@@ -2820,82 +2820,13 @@ body.theme-b #headerShareBtn {
 #petNavThumb.tl51-petnav{width:26px;height:26px;border-radius:50%;padding:0;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 35%,#fff7ed 0%,#ffe4e6 60%,#fbcfe8 100%);box-shadow:inset 0 0 0 1px rgba(251,146,60,.35),0 1px 2px rgba(15,23,42,.12);flex-shrink:0}
 #petNavThumb.tl51-petnav img{width:112%;height:112%;object-fit:contain;transform:translateY(4%);display:block}
 
+
+/* release52-accessories */
+img.pet-acc{position:absolute;height:auto;max-width:none;pointer-events:none;user-select:none;-webkit-user-drag:none;overflow:visible}
 </style>
 </head>
 <body class="theme-b min-h-screen flex flex-col antialiased selection:bg-indigo-100 selection:text-indigo-700">
-    <svg id="petAccSprites" aria-hidden="true" focusable="false" style="position:absolute;width:0;height:0;overflow:hidden" xmlns="http://www.w3.org/2000/svg">
-  <symbol id="acc-hat" viewBox="0 0 140 100">
-    <ellipse cx="70" cy="82" rx="62" ry="10" fill="#1F1C24" opacity=".18"/>
-    <ellipse cx="70" cy="74" rx="64" ry="13" fill="#2B2832" stroke="#3A2A1C" stroke-width="3"/>
-    <ellipse cx="70" cy="71" rx="58" ry="8" fill="#4A4754"/>
-    <path d="M36 70 C38 28, 102 28, 104 70 Z" fill="#3B3946" stroke="#3A2A1C" stroke-width="3" stroke-linejoin="round"/>
-    <path d="M48 68 C50 34, 90 32, 98 66" fill="none" stroke="#5C5868" stroke-width="6" stroke-linecap="round" opacity=".7"/>
-    <rect x="38" y="58" width="64" height="12" rx="4" fill="#E8B84A" stroke="#3A2A1C" stroke-width="2.4"/>
-    <rect x="40" y="60" width="60" height="4" rx="2" fill="#F6E08A" opacity=".8"/>
-    <path d="M70 58 L73.2 64.2 H80 L74.8 68.2 L76.8 75 L70 71.2 L63.2 75 L65.2 68.2 L60 64.2 H66.8 Z" fill="#F4F0E0" stroke="#8A5A12" stroke-width="1.2" stroke-linejoin="round"/>
-    <circle cx="70" cy="30" r="7" fill="#E8B84A" stroke="#3A2A1C" stroke-width="2.2"/>
-    <circle cx="67" cy="27" r="2.4" fill="#FFF6C8"/>
-  </symbol>
-  <symbol id="acc-glasses" viewBox="0 0 140 58">
-    <g fill="none" stroke="#5C3D12" stroke-width="6.2" stroke-linecap="round">
-      <ellipse cx="42" cy="30" rx="22" ry="20"/>
-      <ellipse cx="98" cy="30" rx="22" ry="20"/>
-      <path d="M64 30 H76"/>
-      <path d="M20 26 Q8 22 2 16"/>
-      <path d="M120 26 Q132 22 138 16"/>
-    </g>
-    <g fill="none" stroke="#E8B84A" stroke-width="3.6" stroke-linecap="round">
-      <ellipse cx="42" cy="30" rx="22" ry="20"/>
-      <ellipse cx="98" cy="30" rx="22" ry="20"/>
-      <path d="M64 30 H76"/>
-    </g>
-    <ellipse cx="42" cy="30" rx="16" ry="14" fill="#F7FBFF" opacity=".18"/>
-    <ellipse cx="98" cy="30" rx="16" ry="14" fill="#F7FBFF" opacity=".18"/>
-    <path d="M32 22 Q36 18 42 20" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".75"/>
-    <path d="M88 22 Q92 18 98 20" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".75"/>
-  </symbol>
-  <symbol id="acc-scarf" viewBox="0 0 140 120">
-    <path d="M16 50 C34 40, 106 40, 124 50 C126 58, 112 60, 100 54 C84 62, 56 62, 40 54 C28 60, 14 58, 16 50Z"
-          fill="#C44536" stroke="#6B2A22" stroke-width="3" stroke-linejoin="round"/>
-    <path d="M30 50 C48 44, 92 44, 110 50" fill="none" stroke="#F3E0B8" stroke-width="3.6" stroke-linecap="round"/>
-    <path d="M54 56 C58 78, 42 100, 28 108 C44 98, 66 78, 68 58Z"
-          fill="#D65A4A" stroke="#6B2A22" stroke-width="3" stroke-linejoin="round"/>
-    <path d="M58 70 Q50 88 38 98" fill="none" stroke="#F3E0B8" stroke-width="3" stroke-linecap="round"/>
-    <path d="M86 56 C94 80, 116 100, 130 108 C112 96, 88 78, 80 58Z"
-          fill="#B13328" stroke="#6B2A22" stroke-width="3" stroke-linejoin="round"/>
-    <path d="M94 70 Q110 88 122 98" fill="none" stroke="#F3E0B8" stroke-width="3" stroke-linecap="round"/>
-    <ellipse cx="70" cy="54" rx="11" ry="9" fill="#C44536" stroke="#6B2A22" stroke-width="2.4"/>
-    <circle cx="70" cy="54" r="5" fill="#E8B84A" stroke="#6B2A22" stroke-width="1.8"/>
-    <path d="M70 51.2 L71.6 53.8 H74.6 L72.4 55.6 L73.2 58.6 L70 57 L66.8 58.6 L67.6 55.6 L65.4 53.8 H68.4 Z" fill="#FFF6C8"/>
-  </symbol>
-  <symbol id="acc-kiwi-bowtie" viewBox="0 0 100 90">
-    <path d="M14 30 C32 16, 70 14, 88 30 C90 36, 80 40, 70 36 C52 44, 32 42, 20 34 C14 32, 12 32, 14 30Z"
-          fill="#5EEAD4" stroke="#134E4A" stroke-width="2.4" stroke-linejoin="round"/>
-    <path d="M22 30 C40 22, 66 22, 80 32" fill="none" stroke="#ECFDF5" stroke-width="1.8" stroke-linecap="round"/>
-    <path d="M48 34 L28 22 C24 34, 24 46, 28 52 Z" fill="#99F6E4" stroke="#134E4A" stroke-width="2.2" stroke-linejoin="round"/>
-    <path d="M52 34 L72 22 C76 34, 76 46, 72 52 Z" fill="#5EEAD4" stroke="#134E4A" stroke-width="2.2" stroke-linejoin="round"/>
-    <path d="M32 28 Q40 34 48 30" fill="none" stroke="#ECFDF5" stroke-width="1.6" stroke-linecap="round"/>
-    <rect x="46" y="30" width="8" height="16" rx="2.5" fill="#0F766E" stroke="#134E4A" stroke-width="1.8"/>
-    <path d="M48 46 L42 62 L50 52 Z" fill="#99F6E4" stroke="#134E4A" stroke-width="1.6" stroke-linejoin="round"/>
-    <path d="M52 46 L60 62 L50 52 Z" fill="#2DD4BF" stroke="#134E4A" stroke-width="1.6" stroke-linejoin="round"/>
-    <line x1="50" y1="46" x2="50" y2="58" stroke="#134E4A" stroke-width="1.6"/>
-    <path d="M42 62 C42 54, 58 54, 58 62 C58 70, 42 70, 42 62Z" fill="#E8B84A" stroke="#8A5A12" stroke-width="1.8"/>
-    <path d="M42 62 H58" stroke="#8A5A12" stroke-width="1.4"/>
-    <ellipse cx="50" cy="58" rx="8" ry="3.2" fill="#F6E08A" stroke="#8A5A12" stroke-width="1.4"/>
-    <circle cx="50" cy="68" r="2.2" fill="#E8B84A" stroke="#8A5A12" stroke-width="1.2"/>
-    <circle cx="47.8" cy="56.5" r="1.5" fill="#FFF6C8"/>
-  </symbol>
-  <symbol id="acc-bow" viewBox="0 0 90 76">
-    <path d="M45 40 L12 62 C8 48, 10 28, 22 22 Z" fill="#E0789C" stroke="#A33D66" stroke-width="2.6" stroke-linejoin="round"/>
-    <path d="M45 40 L78 62 C82 48, 80 28, 68 22 Z" fill="#E0789C" stroke="#A33D66" stroke-width="2.6" stroke-linejoin="round"/>
-    <path d="M44 38 L8 16 C4 32, 6 50, 16 58 Z" fill="#F4A0C0" stroke="#A33D66" stroke-width="2.6" stroke-linejoin="round"/>
-    <path d="M46 38 L82 16 C86 32, 84 50, 74 58 Z" fill="#FFC0D6" stroke="#A33D66" stroke-width="2.6" stroke-linejoin="round"/>
-    <path d="M28 28 Q36 36 44 30" fill="none" stroke="#FFE3EE" stroke-width="2.2" stroke-linecap="round" opacity=".8"/>
-    <ellipse cx="45" cy="38" rx="10" ry="11" fill="#E86A96" stroke="#A33D66" stroke-width="2.4"/>
-    <circle cx="45" cy="38" r="5.4" fill="#F7F1E3" stroke="#A33D66" stroke-width="1.6"/>
-    <circle cx="43.5" cy="36.2" r="1.8" fill="#fff"/>
-  </symbol>
-</svg>
+    
 
     <!-- 全局轻量提示框 (替代 alert) -->
     <div id="toastContainer" class="fixed top-5 right-5 z-[100] flex flex-col gap-2 pointer-events-none max-w-sm w-full px-4 sm:px-0"></div>
@@ -4114,7 +4045,7 @@ body.theme-b #headerShareBtn {
         const TL_MAIN_ROOM_NAME = 'Team Main';
         const TL_MAX_GROUP_NAME = 30;
         const TL_MAX_GROUPS_PER_USER = 5;
-        window.__TL_RELEASE = 51; // release51-batch
+        window.__TL_RELEASE = 52; // release52-accessories
         async function forceReloadLatest() {
             if (window.__tlForceReloading) return;
             window.__tlForceReloading = true;
@@ -5009,7 +4940,7 @@ body.theme-b #headerShareBtn {
                 ['questions_done', '做题数'],
                 ['correct_count', '正确数'],
                 ['accuracy_pct', '正确率'],
-                ['streak', '连签'],
+                ['streak', '连续学习'],
                 ['today_minutes', '今日分钟'],
                 ['answers_7d', '近7天做题']
             ];
@@ -5051,7 +4982,7 @@ body.theme-b #headerShareBtn {
                     + '<span>' + t("做题数") + ' ' + t("{n} 题", { n: r.questions_done || 0 }) + '</span>'
                     + '<span>' + t("正确数") + ' ' + t("{n} 对", { n: r.correct_count || 0 }) + '</span>'
                     + '<span>' + t("正确率") + ' ' + acc + '</span>'
-                    + '<span>' + t("连签") + ' ' + t("{n} 天", { n: r.streak || 0 }) + '</span>'
+                    + '<span>' + t("连续学习") + ' ' + t("{n} 天", { n: r.streak || 0 }) + '</span>'
                     + '<span>' + t("今日分钟") + ' ' + mins + '</span>'
                     + '<span>' + t("近7天做题") + ' ' + t("{n} 题", { n: r.answers_7d || 0 }) + '</span>'
                     + '</div></div>';
@@ -5082,7 +5013,7 @@ body.theme-b #headerShareBtn {
                 return appState.groupStats || [];
             }
             try {
-                const { data, error } = await sb.rpc('get_group_member_stats', { p_room_id: appState.currentRoomId });
+                const { data, error } = await (typeof tlGroupStatsRpc === 'function' ? tlGroupStatsRpc(appState.currentRoomId) : sb.rpc('get_group_member_stats', { p_room_id: appState.currentRoomId }));
                 if (error) throw error;
                 appState.groupStats = Array.isArray(data) ? data : [];
             } catch (e) {
@@ -8970,12 +8901,7 @@ body.theme-b #headerShareBtn {
                     ctx.drawImage(img, x, y, size, size);
                 } catch (e) {}
             }
-            const worn = (typeof petNormalizeIdList === 'function') ? petNormalizeIdList(pet.equipped) : [];
-            ctx.font = '64px "Apple Color Emoji","Noto Color Emoji",sans-serif';
-            worn.forEach(function (id, i) {
-                const em = (typeof petAccessoryEmoji === 'function') ? petAccessoryEmoji(id) : '';
-                if (em) ctx.fillText(em, W / 2 - 90 + i * 70, 150);
-            });
+            if (window.tlDrawPetAcc) await window.tlDrawPetAcc(ctx, pet, (W - 340) / 2, 130, 340);
             ctx.fillStyle = '#ffffff';
             ctx.font = '700 44px Fredoka, "Noto Sans", sans-serif';
             ctx.fillText(String(pet.name || ''), W / 2, 500);
@@ -15074,12 +15000,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         ctx.drawImage(img, x, y, size, size);
       } catch (e) {}
     }
-    var worn = (typeof petNormalizeIdList === 'function') ? petNormalizeIdList(pet.equipped) : [];
-    ctx.font = '64px "Apple Color Emoji","Noto Color Emoji",sans-serif';
-    worn.forEach(function (id, i) {
-      var em = (typeof petAccessoryEmoji === 'function') ? petAccessoryEmoji(id) : '';
-      if (em) ctx.fillText(em, W / 2 - 90 + i * 70, 150);
-    });
+    if (window.tlDrawPetAcc) await window.tlDrawPetAcc(ctx, pet, x, y, size);
     ctx.fillStyle = '#ffffff';
     ctx.font = '700 44px Fredoka, "Noto Sans", sans-serif';
     ctx.fillText(String(pet.name || ''), W / 2, 500);
@@ -15492,6 +15413,74 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     var k = REV[v] || v;
     return T(k);
   }
+})();
+
+
+/* release52-accessories: 3D clay accessory art + per-animal placement, merged streak in group stats */
+(function () {
+  'use strict';
+  var LAYOUT = {"art":{"hat":{"src":"acc-hat.webp","ax":0.5,"ay":0.9,"ar":0.66},"hatEars":{"src":"acc-hat-rabbit.webp","ax":0.5,"ay":0.9,"ar":0.66},"glasses":{"src":"acc-glasses.webp","ax":0.5,"ay":0.49,"ar":0.414},"glassesSide":{"src":"acc-glasses-side.webp","ax":0.374,"ay":0.485,"ar":0.445},"scarf":{"src":"acc-scarf.webp","ax":0.5,"ay":0.28,"ar":0.695},"bowtie":{"src":"acc-bowtie.webp","ax":0.5,"ay":0.42,"ar":0.61},"bow":{"src":"acc-bow.webp","ax":0.5,"ay":0.5,"ar":0.797}},"pets":{"cat":{"baby":{"hat":[44,19,28,-3],"glasses":[38.2,41,41.4,7],"scarf":[42,61,40,0],"bow":[66,22,14,15]},"young":{"hat":[45,17,28,-3],"glasses":[40.5,39.2,38.2,7],"scarf":[44,58,38,0],"bow":[66,20,14,15]},"adult":{"hat":[45,17,28,-3],"glasses":[40.5,39,37.8,7],"scarf":[44,57,38,0],"bow":[66,20,14,15]},"tint":{"scarf":120}},"dog":{"baby":{"hat":[49,18,32,0],"glasses":[43.5,37.6,46.2,7],"scarf":[47,63,44,0],"bow":[70,21,13,18]},"young":{"hat":[48.5,18,32,0],"glasses":[43.6,37.2,46.0,7],"scarf":[45,62,42,0],"bow":[71,20,13,18]},"adult":{"hat":[49,18,32,0],"glasses":[43.4,37.2,46.0,7],"scarf":[45,62,42,0],"bow":[71,20,13,18]},"tint":{"bow":190}},"rabbit":{"baby":{"hat":[50.5,43.5,44,0],"glasses":[43.1,53,38.0,5],"scarf":[46,69,38,0],"bow":[65,21,12,15]},"young":{"hat":[50.5,43.5,44,0],"glasses":[44.8,50.9,35.6,5],"scarf":[47,68,36,0],"bow":[65,21,12,15]},"adult":{"hat":[50.5,43.5,44,0],"glasses":[44.9,50.9,35.4,5],"scarf":[47,68,36,0],"bow":[65,21,12,15]},"tint":{}},"panda":{"baby":{"hat":[51,19,26,0],"glasses":[45.2,38,45.5,4],"scarf":[49,60,42,0],"bow":[70,28,14,12]},"young":{"hat":[51,19,26,0],"glasses":[45.3,37.6,44.9,4],"scarf":[49,60,42,0],"bow":[70,28,14,12]},"adult":{"hat":[51,19,26,0],"glasses":[45.2,37.5,44.9,4],"scarf":[49,60,42,0],"bow":[70,28,14,12]},"tint":{"scarf":210}},"kiwi":{"baby":{"hat":[43,14,26,-8],"glasses":[37.3,31.5,56,-1],"scarf":[45,50,18,0],"bow":[63,15,13,20]},"young":{"hat":[45,14,26,-8],"glasses":[38.7,30,52,0],"scarf":[45,52,18,0],"bow":[63,15,13,20]},"adult":{"hat":[47,14,26,-8],"glasses":[38.5,34.9,56,-10.6],"scarf":[46,53,18,0],"bow":[64,16,13,20]},"tint":{"bow":-60}},"fox":{"baby":{"hat":[47,24,28,0],"glasses":[41.1,43.6,41.5,6],"scarf":[44,63,38,0],"bow":[68,24,13,15]},"young":{"hat":[47,24,28,0],"glasses":[41.3,42.8,39.8,6],"scarf":[44,63,38,0],"bow":[68,24,13,15]},"adult":{"hat":[47,24,28,0],"glasses":[41.5,42.8,39.8,6],"scarf":[44,63,38,0],"bow":[68,24,13,15]},"tint":{"scarf":300,"bow":250}}}};
+  var DIR = 'accessories3d/';
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+
+  // which art file + placement for (kind, species, stage)
+  window.tlPetAccLayout = function (kind, species, stage) {
+    var sp = LAYOUT.pets[species] || LAYOUT.pets.cat;
+    var pack = sp[stage] || sp.adult || sp.baby;
+    var p = pack && pack[kind];
+    if (!p) return null;
+    var key = kind;
+    if (kind === 'hat' && species === 'rabbit') key = 'hatEars';       // ear holes
+    if (kind === 'glasses' && species === 'kiwi') key = 'glassesSide'; // 3/4 view
+    if (kind === 'scarf' && species === 'kiwi') key = 'bowtie';        // kiwi-sized bow tie
+    var a = LAYOUT.art[key];
+    var tint = sp.tint && sp.tint[kind];
+    return { src: DIR + a.src, ax: a.ax, ay: a.ay, ar: a.ar, x: p[0], y: p[1], w: p[2], r: p[3] || 0, tint: tint || 0 };
+  };
+
+  window.petAccSvgHtml = function (kind, species, stage) {
+    var L = window.tlPetAccLayout(kind, species, stage);
+    if (!L) return '';
+    var ox = (L.ax * 100).toFixed(1) + '% ' + (L.ay * 100).toFixed(1) + '%';
+    var style = 'left:' + L.x + '%;top:' + L.y + '%;width:' + L.w + '%;transform-origin:' + ox +
+      ';transform:translate(-' + (L.ax * 100).toFixed(1) + '%,-' + (L.ay * 100).toFixed(1) + '%) rotate(' + L.r + 'deg)' +
+      ';filter:' + (L.tint ? 'hue-rotate(' + L.tint + 'deg) ' : '') + 'drop-shadow(0 1px 1.5px rgba(15,23,42,.28))';
+    return '<img class="pet-acc pet-acc-' + esc(kind) + '" src="' + esc(L.src) + '" alt="" draggable="false" style="' + style + '">';
+  };
+
+  // draw worn accessories on a pet card canvas (x,y,size = where the pet image was drawn)
+  var imgCache = {};
+  function loadImg(src) {
+    if (imgCache[src]) return imgCache[src];
+    imgCache[src] = new Promise(function (res, rej) { var i = new Image(); i.onload = function () { res(i); }; i.onerror = rej; i.src = src; });
+    return imgCache[src];
+  }
+  window.tlDrawPetAcc = async function (ctx, pet, x, y, size) {
+    try {
+      var worn = (typeof petNormalizeIdList === 'function') ? petNormalizeIdList(pet.equipped) : [];
+      var order = (typeof PET_ACC_LAYER !== 'undefined') ? PET_ACC_LAYER : ['scarf', 'glasses', 'bow', 'hat'];
+      for (var k = 0; k < order.length; k++) {
+        if (worn.indexOf(order[k]) < 0) continue;
+        var L = window.tlPetAccLayout(order[k], pet.species, pet.stage || 'baby');
+        if (!L) continue;
+        var img = await loadImg(L.src);
+        var w = L.w / 100 * size, h = w * (img.naturalHeight / img.naturalWidth);
+        ctx.save();
+        ctx.translate(x + L.x / 100 * size, y + L.y / 100 * size);
+        ctx.rotate(L.r * Math.PI / 180);
+        if (L.tint && 'filter' in ctx) ctx.filter = 'hue-rotate(' + L.tint + 'deg)';
+        ctx.drawImage(img, -L.ax * w, -L.ay * h, w, h);
+        ctx.restore();
+      }
+    } catch (e) {}
+  };
+
+  // group member stats: merged study streak (additive RPC), fall back to the old one
+  window.tlGroupStatsRpc = async function (roomId) {
+    var res = await sb.rpc('get_group_member_stats_v2', { p_room_id: roomId });
+    if (res && !res.error && Array.isArray(res.data)) return res;
+    return sb.rpc('get_group_member_stats', { p_room_id: roomId });
+  };
 })();
 
 </script>
