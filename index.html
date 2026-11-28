@@ -2823,6 +2823,32 @@ body.theme-b #headerShareBtn {
 
 /* release52-accessories */
 img.pet-acc{position:absolute;height:auto;max-width:none;pointer-events:none;user-select:none;-webkit-user-drag:none;overflow:visible}
+
+/* release53-evolution */
+.tl-evo-btn{display:inline-flex;align-items:center;gap:4px;margin-top:8px;padding:5px 12px;border-radius:999px;border:1px solid #c7d2fe;background:#eef2ff;color:#4338ca;font-size:12px;font-weight:700;cursor:pointer;line-height:1.2}
+.tl-evo-btn:active{transform:scale(.97)}
+.tl-evo-overlay{position:fixed;inset:0;z-index:100000;background:rgba(15,23,42,.55);display:flex;align-items:flex-end;justify-content:center;padding:0}
+@media(min-width:640px){.tl-evo-overlay{align-items:center;padding:16px}}
+.tl-evo-sheet{position:relative;width:100%;max-width:460px;background:#fff;border-radius:22px 22px 0 0;padding:18px 14px 16px;box-shadow:0 -8px 30px rgba(0,0,0,.2);max-height:92vh;overflow:auto}
+@media(min-width:640px){.tl-evo-sheet{border-radius:22px}}
+.tl-evo-x{position:absolute;right:10px;top:8px;width:32px;height:32px;border-radius:50%;border:0;background:#f1f5f9;color:#475569;font-size:20px;line-height:1;cursor:pointer}
+.tl-evo-title{font-size:17px;font-weight:800;color:#1e293b;text-align:center}
+.tl-evo-sub{font-size:12px;color:#64748b;text-align:center;margin:2px 0 12px}
+.tl-evo-row{display:flex;align-items:stretch;justify-content:center;gap:2px}
+.tl-evo-arrow{align-self:center;color:#a5b4fc;font-size:22px;font-weight:800;flex:0 0 auto;margin-top:-30px}
+.tl-evo-card{flex:1 1 0;min-width:0;border-radius:16px;background:#fff7ed;border:2px solid transparent;padding:6px 4px 8px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:3px}
+.tl-evo-card.cur{border-color:#6366f1;background:#eef2ff}
+.tl-evo-card.locked .tl-evo-img img{filter:saturate(.85)}
+.tl-evo-img{width:100%;aspect-ratio:1/1}
+.tl-evo-img img{width:100%;height:100%;object-fit:contain;display:block}
+.tl-evo-name{font-size:13px;font-weight:800;color:#1e293b}
+.tl-evo-cond{font-size:11px;color:#475569;line-height:1.25;min-height:28px}
+.tl-evo-tag{font-size:10px;font-weight:700;padding:2px 7px;border-radius:999px;line-height:1.3}
+.tl-evo-tag.now{background:#6366f1;color:#fff}
+.tl-evo-tag.done{background:#d1fae5;color:#065f46}
+.tl-evo-tag.todo{background:#fef3c7;color:#92400e}
+.tl-evo-hint{margin-top:12px;font-size:11px;color:#94a3b8;text-align:center}
+.tlp-crown.tl-crown-fit{font-size:28px}
 </style>
 </head>
 <body class="theme-b min-h-screen flex flex-col antialiased selection:bg-indigo-100 selection:text-indigo-700">
@@ -4045,7 +4071,7 @@ img.pet-acc{position:absolute;height:auto;max-width:none;pointer-events:none;use
         const TL_MAIN_ROOM_NAME = 'Team Main';
         const TL_MAX_GROUP_NAME = 30;
         const TL_MAX_GROUPS_PER_USER = 5;
-        window.__TL_RELEASE = 52; // release52-accessories
+        window.__TL_RELEASE = 53; // release53-evolution
         async function forceReloadLatest() {
             if (window.__tlForceReloading) return;
             window.__tlForceReloading = true;
@@ -7947,24 +7973,24 @@ img.pet-acc{position:absolute;height:auto;max-width:none;pointer-events:none;use
 
 
         const PET_IMAGES = {
-            "pet-cat-baby": "pets3d/pet-cat-baby.webp",
-            "pet-cat-young": "pets3d/pet-cat-young.webp",
-            "pet-cat-adult": "pets3d/pet-cat-adult.webp",
-            "pet-dog-baby": "pets3d/pet-dog-baby.webp",
-            "pet-dog-young": "pets3d/pet-dog-young.webp",
-            "pet-dog-adult": "pets3d/pet-dog-adult.webp",
-            "pet-rabbit-baby": "pets3d/pet-rabbit-baby.webp",
-            "pet-rabbit-young": "pets3d/pet-rabbit-young.webp",
-            "pet-rabbit-adult": "pets3d/pet-rabbit-adult.webp",
-            "pet-panda-baby": "pets3d/pet-panda-baby.webp",
-            "pet-panda-young": "pets3d/pet-panda-young.webp",
-            "pet-panda-adult": "pets3d/pet-panda-adult.webp",
-            "pet-kiwi-baby": "pets3d/pet-kiwi-baby.webp",
-            "pet-kiwi-young": "pets3d/pet-kiwi-young.webp",
-            "pet-kiwi-adult": "pets3d/pet-kiwi-adult.webp",
-            "pet-fox-baby": "pets3d/pet-fox-baby.webp",
-            "pet-fox-young": "pets3d/pet-fox-young.webp",
-            "pet-fox-adult": "pets3d/pet-fox-adult.webp"
+            "pet-cat-baby": "pets3d/pet-cat-baby.webp?v=53",
+            "pet-cat-young": "pets3d/pet-cat-young.webp?v=53",
+            "pet-cat-adult": "pets3d/pet-cat-adult.webp?v=53",
+            "pet-dog-baby": "pets3d/pet-dog-baby.webp?v=53",
+            "pet-dog-young": "pets3d/pet-dog-young.webp?v=53",
+            "pet-dog-adult": "pets3d/pet-dog-adult.webp?v=53",
+            "pet-rabbit-baby": "pets3d/pet-rabbit-baby.webp?v=53",
+            "pet-rabbit-young": "pets3d/pet-rabbit-young.webp?v=53",
+            "pet-rabbit-adult": "pets3d/pet-rabbit-adult.webp?v=53",
+            "pet-panda-baby": "pets3d/pet-panda-baby.webp?v=53",
+            "pet-panda-young": "pets3d/pet-panda-young.webp?v=53",
+            "pet-panda-adult": "pets3d/pet-panda-adult.webp?v=53",
+            "pet-kiwi-baby": "pets3d/pet-kiwi-baby.webp?v=53",
+            "pet-kiwi-young": "pets3d/pet-kiwi-young.webp?v=53",
+            "pet-kiwi-adult": "pets3d/pet-kiwi-adult.webp?v=53",
+            "pet-fox-baby": "pets3d/pet-fox-baby.webp?v=53",
+            "pet-fox-young": "pets3d/pet-fox-young.webp?v=53",
+            "pet-fox-adult": "pets3d/pet-fox-adult.webp?v=53"
         };
 /* release34-pet-upgrade */
         const PET_RARE_STREAK_DAYS = [7, 30, 100]; // check-in streak unlocks CSS rare variants (gold / shine / rainbow)
@@ -9422,6 +9448,7 @@ img.pet-acc{position:absolute;height:auto;max-width:none;pointer-events:none;use
                         <div class="mt-2">
                             <div class="flex items-center justify-between text-[11px] text-slate-600 mb-0.5"><span>${t("成长")}</span><span id="petGrowthText">${growthText}</span></div>
                             <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden"><div id="petGrowthBar" class="h-full bg-indigo-500 rounded-full" style="width:${growthPct}%"></div></div>
+                            ${typeof tlEvoBtnHtml === 'function' ? tlEvoBtnHtml(pet) : ''}
                         </div>
                     </div>
                 </div>
@@ -14306,9 +14333,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     try { art = petAvatarHtml(petObj, { sizeClass: 'w-44 h-44', alt: p.name, rareTier: 0 }); } catch (e) { art = '<div style="font-size:80px">🐾</div>'; }
     var stageLbl = { baby: T('幼崽'), young: T('少年'), adult: T('成年') }[p.stage] || '';
     var spLbl = ''; try { spLbl = petSpeciesLabel(p.species); } catch (e) {}
-    h += '<div class="tlp-petstage ' + (isC ? 'couple' : 'friend') + '">' + (isC ? '<span class="tlp-crown" aria-hidden="true">👑</span>' : '') + art + '</div>' +
+    h += '<div class="tlp-petstage ' + (isC ? 'couple' : 'friend') + '">' + (isC ? (typeof tlCrownHtml === 'function' ? tlCrownHtml(p) : '<span class="tlp-crown" aria-hidden="true">👑</span>') : '') + art + '</div>' +
       '<span class="tlp-excl' + (isC ? '' : ' fr') + '">' + (isC ? '💕 ' + E(T('情侣专属装扮 · 爱心小皇冠')) : '🧣 ' + E(T('好友专属装扮 · 友谊围巾'))) + '</span>' +
-      '<div class="tlp-petname">' + E(p.name) + '</div><div class="tlp-muted">' + E(stageLbl + spLbl) + ' · ' + E(T('共养第 {d} 天', { d: p.days })) + ' · ' + E(T('成长 {g}', { g: p.growth })) + '</div>' +
+      '<div class="tlp-petname">' + E(p.name) + '</div><div class="tlp-muted">' + E(stageLbl + spLbl) + ' · ' + E(T('共养第 {d} 天', { d: p.days })) + ' · ' + E(T('成长 {g}', { g: p.growth })) + '</div>' + (typeof tlEvoBtnHtml === 'function' ? '<div style="text-align:center">' + tlEvoBtnHtml(p) + '</div>' : '') +
       '<div class="tlp-bars"><div class="tlp-barl"><span>' + E(T('心情')) + '</span><span>' + E(p.mood_value) + '%</span></div><div class="tlp-bart"><div class="tlp-barf mood" style="width:' + (+p.mood_value || 0) + '%"></div></div>' +
       '<div class="tlp-barl"><span>' + E(T('饱食度')) + (p.hungry ? ' · ' + E(T('饿了')) : '') + '</span><span>' + E(p.fullness) + '%</span></div><div class="tlp-bart"><div class="tlp-barf" style="width:' + (+p.fullness || 0) + '%"></div></div></div>';
     var msg;
@@ -15419,7 +15446,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 /* release52-accessories: 3D clay accessory art + per-animal placement, merged streak in group stats */
 (function () {
   'use strict';
-  var LAYOUT = {"art":{"hat":{"src":"acc-hat.webp","ax":0.5,"ay":0.9,"ar":0.66},"hatEars":{"src":"acc-hat-rabbit.webp","ax":0.5,"ay":0.9,"ar":0.66},"glasses":{"src":"acc-glasses.webp","ax":0.5,"ay":0.49,"ar":0.414},"glassesSide":{"src":"acc-glasses-side.webp","ax":0.374,"ay":0.485,"ar":0.445},"scarf":{"src":"acc-scarf.webp","ax":0.5,"ay":0.28,"ar":0.695},"bowtie":{"src":"acc-bowtie.webp","ax":0.5,"ay":0.42,"ar":0.61},"bow":{"src":"acc-bow.webp","ax":0.5,"ay":0.5,"ar":0.797}},"pets":{"cat":{"baby":{"hat":[44,19,28,-3],"glasses":[38.2,41,41.4,7],"scarf":[42,61,40,0],"bow":[66,22,14,15]},"young":{"hat":[45,17,28,-3],"glasses":[40.5,39.2,38.2,7],"scarf":[44,58,38,0],"bow":[66,20,14,15]},"adult":{"hat":[45,17,28,-3],"glasses":[40.5,39,37.8,7],"scarf":[44,57,38,0],"bow":[66,20,14,15]},"tint":{"scarf":120}},"dog":{"baby":{"hat":[49,18,32,0],"glasses":[43.5,37.6,46.2,7],"scarf":[47,63,44,0],"bow":[70,21,13,18]},"young":{"hat":[48.5,18,32,0],"glasses":[43.6,37.2,46.0,7],"scarf":[45,62,42,0],"bow":[71,20,13,18]},"adult":{"hat":[49,18,32,0],"glasses":[43.4,37.2,46.0,7],"scarf":[45,62,42,0],"bow":[71,20,13,18]},"tint":{"bow":190}},"rabbit":{"baby":{"hat":[50.5,43.5,44,0],"glasses":[43.1,53,38.0,5],"scarf":[46,69,38,0],"bow":[65,21,12,15]},"young":{"hat":[50.5,43.5,44,0],"glasses":[44.8,50.9,35.6,5],"scarf":[47,68,36,0],"bow":[65,21,12,15]},"adult":{"hat":[50.5,43.5,44,0],"glasses":[44.9,50.9,35.4,5],"scarf":[47,68,36,0],"bow":[65,21,12,15]},"tint":{}},"panda":{"baby":{"hat":[51,19,26,0],"glasses":[45.2,38,45.5,4],"scarf":[49,60,42,0],"bow":[70,28,14,12]},"young":{"hat":[51,19,26,0],"glasses":[45.3,37.6,44.9,4],"scarf":[49,60,42,0],"bow":[70,28,14,12]},"adult":{"hat":[51,19,26,0],"glasses":[45.2,37.5,44.9,4],"scarf":[49,60,42,0],"bow":[70,28,14,12]},"tint":{"scarf":210}},"kiwi":{"baby":{"hat":[43,14,26,-8],"glasses":[37.3,31.5,56,-1],"scarf":[45,50,18,0],"bow":[63,15,13,20]},"young":{"hat":[45,14,26,-8],"glasses":[38.7,30,52,0],"scarf":[45,52,18,0],"bow":[63,15,13,20]},"adult":{"hat":[47,14,26,-8],"glasses":[38.5,34.9,56,-10.6],"scarf":[46,53,18,0],"bow":[64,16,13,20]},"tint":{"bow":-60}},"fox":{"baby":{"hat":[47,24,28,0],"glasses":[41.1,43.6,41.5,6],"scarf":[44,63,38,0],"bow":[68,24,13,15]},"young":{"hat":[47,24,28,0],"glasses":[41.3,42.8,39.8,6],"scarf":[44,63,38,0],"bow":[68,24,13,15]},"adult":{"hat":[47,24,28,0],"glasses":[41.5,42.8,39.8,6],"scarf":[44,63,38,0],"bow":[68,24,13,15]},"tint":{"scarf":300,"bow":250}}}};
+  var LAYOUT = {"art":{"hat":{"src":"acc-hat.webp","ax":0.5,"ay":0.9,"ar":0.66},"hatEars":{"src":"acc-hat-rabbit.webp","ax":0.5,"ay":0.9,"ar":0.66},"glasses":{"src":"acc-glasses.webp","ax":0.5,"ay":0.49,"ar":0.414},"glassesSide":{"src":"acc-glasses-side.webp","ax":0.374,"ay":0.485,"ar":0.445},"scarf":{"src":"acc-scarf.webp","ax":0.5,"ay":0.28,"ar":0.695},"bowtie":{"src":"acc-bowtie.webp","ax":0.5,"ay":0.42,"ar":0.61},"bow":{"src":"acc-bow.webp","ax":0.5,"ay":0.5,"ar":0.797}},"pets":{"cat":{"baby":{"hat":[38,29,26,-12],"glasses":[36.5,50,46,-14],"scarf":[40,67,40,-6],"bow":[57,26,13,15]},"young":{"hat":[45,26,28,8],"glasses":[45.6,38.2,38,14],"scarf":[42,60,34,8],"bow":[66,26,13,15]},"adult":{"hat":[49,24,35,2],"glasses":[43.3,37.2,33.5,0],"scarf":[44,57,38,0],"bow":[67,24,12,15]},"tint":{"scarf":120}},"dog":{"baby":{"hat":[37,27,28,-30],"glasses":[37.5,53,44,-35],"scarf":[54,63,34,-30],"bow":[62,30,13,15]},"young":{"hat":[46,25,30,8],"glasses":[47,33,40,10],"scarf":[50,58,36,5],"bow":[70,24,13,18]},"adult":{"hat":[41,20,28,3],"glasses":[42.2,28.8,36,6],"scarf":[41,52,36,0],"bow":[66,22,12,15]},"tint":{"bow":190}},"rabbit":{"baby":{"hat":[35,33,28,-8,"hat"],"glasses":[36,54,46,-9],"scarf":[42,69,34,-5],"bow":[22,24,13,-20]},"young":{"hat":[45,40,30,6],"glasses":[43,48.6,41,10],"scarf":[42,68,32,8],"bow":[62,34,12,15]},"adult":{"hat":[43,39,27,3],"glasses":[43.1,44.2,32,5],"scarf":[44,64,34,0],"bow":[59,32,11,15]},"tint":{}},"panda":{"baby":{"hat":[37,32,28,-25],"glasses":[43.5,39.4,50,-30],"scarf":[47,64,34,-20],"bow":[52,13,12,10]},"young":{"hat":[47,23,28,5],"glasses":[48.5,33.4,46,8],"scarf":[46,56,34,0],"bow":[68,26,12,15]},"adult":{"hat":[43,31,34,3],"glasses":[41,33.9,38,4],"scarf":[44,57,36,0],"bow":[68,22,12,15]},"tint":{"scarf":210}},"kiwi":{"baby":{"hat":[48,24,30,0],"glasses":[43,32,42,0,"glasses"],"scarf":[52,50,20,0],"bow":[62,20,13,15]},"young":{"hat":[45,22,28,3],"glasses":[37.7,33.7,38,6,"glasses"],"scarf":[44,54,20,0],"bow":[63,17,12,15]},"adult":{"hat":[51,27,42,0],"glasses":[41,31.7,32,3,"glasses"],"scarf":[44,49,20,0],"bow":[65,38,11,10]},"tint":{"bow":-60}},"fox":{"baby":{"hat":[40,30,27,-15],"glasses":[45.5,48.9,49,-16],"scarf":[41,67,34,-8],"bow":[55,24,12,15]},"young":{"hat":[38,29,26,5],"glasses":[37.4,45.2,37,7],"scarf":[46,62,28,8],"bow":[56,22,11,15]},"adult":{"hat":[42,28,30,3],"glasses":[42.3,36.5,32,3],"scarf":[41,55,34,0],"bow":[60,25,11,15]},"tint":{"scarf":300,"bow":250}}}};
   var DIR = 'accessories3d/';
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 
@@ -15433,6 +15460,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     if (kind === 'hat' && species === 'rabbit') key = 'hatEars';       // ear holes
     if (kind === 'glasses' && species === 'kiwi') key = 'glassesSide'; // 3/4 view
     if (kind === 'scarf' && species === 'kiwi') key = 'bowtie';        // kiwi-sized bow tie
+    if (p[4] && LAYOUT.art[p[4]]) key = p[4];
     var a = LAYOUT.art[key];
     var tint = sp.tint && sp.tint[kind];
     return { src: DIR + a.src, ax: a.ax, ay: a.ay, ar: a.ar, x: p[0], y: p[1], w: p[2], r: p[3] || 0, tint: tint || 0 };
@@ -15480,6 +15508,93 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     var res = await sb.rpc('get_group_member_stats_v2', { p_room_id: roomId });
     if (res && !res.error && Array.isArray(res.data)) return res;
     return sb.rpc('get_group_member_stats', { p_room_id: roomId });
+  };
+})();
+
+
+/* release53-evolution: growth preview + head-gear rule for the shared-pet crown */
+(function () {
+  'use strict';
+  // ---- i18n (zh is the key) ----
+  try {
+    var D = window.__TL_I18N_DATA || {};
+    var A = {
+      en: { '成长预览': 'Growth preview', '看看{sp}长大后的样子': 'See how your {sp} grows up', '领养即得': 'From adoption', '成长值达到 {n}': 'Reach {n} growth', '当前阶段': 'Now', '已解锁': 'Unlocked', '还差 {n} 成长': '{n} growth to go', '喂养和每日目标都会增加成长值。': 'Feeding and daily goals both add growth.' },
+      es: { '成长预览': 'Vista de crecimiento', '看看{sp}长大后的样子': 'Mira cómo crece tu {sp}', '领养即得': 'Desde la adopción', '成长值达到 {n}': 'Llega a {n} de crecimiento', '当前阶段': 'Ahora', '已解锁': 'Desbloqueado', '还差 {n} 成长': 'Faltan {n} de crecimiento', '喂养和每日目标都会增加成长值。': 'Alimentar y cumplir las metas diarias suman crecimiento.' },
+      vi: { '成长预览': 'Xem trước tăng trưởng', '看看{sp}长大后的样子': 'Xem {sp} của bạn lớn lên thế nào', '领养即得': 'Có ngay khi nhận nuôi', '成长值达到 {n}': 'Đạt {n} điểm tăng trưởng', '当前阶段': 'Hiện tại', '已解锁': 'Đã mở khóa', '还差 {n} 成长': 'Còn {n} điểm tăng trưởng', '喂养和每日目标都会增加成长值。': 'Cho ăn và mục tiêu hằng ngày đều tăng điểm tăng trưởng.' },
+      ja: { '成长预览': '成長プレビュー', '看看{sp}长大后的样子': '{sp}が大きくなった姿を見てみよう', '领养即得': '迎えた時から', '成长值达到 {n}': '成長値が {n} に到達', '当前阶段': '今ここ', '已解锁': '解放済み', '还差 {n} 成长': 'あと成長 {n}', '喂养和每日目标都会增加成长值。': 'お世話と毎日の目標で成長値が増えます。' },
+      ko: { '成长预览': '성장 미리보기', '看看{sp}长大后的样子': '{sp}가 자란 모습을 미리 보세요', '领养即得': '입양하면 바로', '成长值达到 {n}': '성장치 {n} 달성', '当前阶段': '현재', '已解锁': '해금됨', '还差 {n} 成长': '성장치 {n} 남음', '喂养和每日目标都会增加成长值。': '먹이 주기와 일일 목표로 성장치가 올라가요.' },
+      th: { '成长预览': 'ดูตัวอย่างการเติบโต', '看看{sp}长大后的样子': 'ดูว่า{sp}ของคุณโตขึ้นเป็นอย่างไร', '领养即得': 'ได้ตั้งแต่รับเลี้ยง', '成长值达到 {n}': 'ถึงค่าการเติบโต {n}', '当前阶段': 'ตอนนี้', '已解锁': 'ปลดล็อกแล้ว', '还差 {n} 成长': 'อีก {n} การเติบโต', '喂养和每日目标都会增加成长值。': 'การให้อาหารและเป้าหมายรายวันช่วยเพิ่มค่าการเติบโต' }
+    };
+    Object.keys(A).forEach(function (l) { var d = D[l] || (D[l] = {}); for (var k in A[l]) { if (d[k] == null) d[k] = A[l][k]; } });
+  } catch (e) {}
+
+  function tr(k, v) { try { return (typeof t === 'function') ? t(k, v) : k; } catch (e) { return k; } }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+
+  // growth thresholds mirror private.pet_stage_of (young >= 100, adult >= 300); the live pet's next_stage_at confirms them
+  var STAGES = [
+    { id: 'baby', key: '幼崽', min: 0 },
+    { id: 'young', key: '少年', min: 100 },
+    { id: 'adult', key: '成年', min: 300 }
+  ];
+
+  window.tlEvoBtnHtml = function (pet) {
+    if (!pet || !pet.species) return '';
+    return '<button type="button" class="tl-evo-btn" data-evo-sp="' + esc(pet.species) + '" data-evo-st="' + esc(pet.stage || 'baby') +
+      '" data-evo-g="' + (+pet.growth || 0) + '">🌱 ' + esc(tr('成长预览')) + '</button>';
+  };
+
+  window.tlOpenEvolution = function (species, stage, growth) {
+    try {
+      var old = document.getElementById('tlEvoModal'); if (old) old.remove();
+      var spLabel = (typeof petSpeciesLabel === 'function') ? petSpeciesLabel(species) : species;
+      var cur = stage || 'baby', g = +growth || 0;
+      var curIdx = Math.max(0, STAGES.map(function (s) { return s.id; }).indexOf(cur));
+      var cards = STAGES.map(function (s, i) {
+        var src = (typeof petImageSrc === 'function') ? petImageSrc(species, s.id) : ('pets3d/pet-' + species + '-' + s.id + '.webp');
+        var cond = s.min === 0 ? tr('领养即得') : tr('成长值达到 {n}', { n: s.min });
+        var state;
+        if (i === curIdx) state = '<span class="tl-evo-tag now">' + esc(tr('当前阶段')) + '</span>';
+        else if (i < curIdx) state = '<span class="tl-evo-tag done">✓ ' + esc(tr('已解锁')) + '</span>';
+        else state = '<span class="tl-evo-tag todo">' + esc(tr('还差 {n} 成长', { n: Math.max(0, s.min - g) })) + '</span>';
+        return '<div class="tl-evo-card' + (i === curIdx ? ' cur' : '') + (i > curIdx ? ' locked' : '') + '">' +
+          '<div class="tl-evo-img"><img alt="" draggable="false" src="' + esc(src) + '"></div>' +
+          '<div class="tl-evo-name">' + esc(tr(s.key)) + '</div>' +
+          '<div class="tl-evo-cond">' + esc(cond) + '</div>' + state + '</div>';
+      }).join('<div class="tl-evo-arrow" aria-hidden="true">›</div>');
+      var el = document.createElement('div');
+      el.id = 'tlEvoModal'; el.className = 'tl-evo-overlay'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true');
+      el.innerHTML = '<div class="tl-evo-sheet"><button type="button" class="tl-evo-x" aria-label="' + esc(tr('关闭')) + '">×</button>' +
+        '<div class="tl-evo-title">🌱 ' + esc(tr('成长预览')) + '</div>' +
+        '<div class="tl-evo-sub">' + esc(tr('看看{sp}长大后的样子', { sp: spLabel })) + '</div>' +
+        '<div class="tl-evo-row">' + cards + '</div>' +
+        '<div class="tl-evo-hint">' + esc(tr('喂养和每日目标都会增加成长值。')) + '</div></div>';
+      el.addEventListener('click', function (ev) { if (ev.target === el || (ev.target.closest && ev.target.closest('.tl-evo-x'))) el.remove(); });
+      document.body.appendChild(el);
+    } catch (e) {}
+  };
+
+  document.addEventListener('click', function (ev) {
+    var b = ev.target && ev.target.closest && ev.target.closest('.tl-evo-btn');
+    if (!b) return;
+    ev.preventDefault(); ev.stopPropagation();
+    window.tlOpenEvolution(b.getAttribute('data-evo-sp'), b.getAttribute('data-evo-st'), b.getAttribute('data-evo-g'));
+  }, true);
+  document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') { var m = document.getElementById('tlEvoModal'); if (m) m.remove(); } });
+
+  // ---- shared pets: the exclusive heart crown is a head slot too ----
+  // hat equipped, or an adult that already wears head gear (cat crown, kiwi grad cap, panda headband): the crown steps aside.
+  var HEADGEAR_ADULT = { cat: 1, kiwi: 1, panda: 1 };
+  window.tlCrownHtml = function (p) {
+    try {
+      var worn = (typeof petNormalizeIdList === 'function') ? petNormalizeIdList(p.equipped) : (p.equipped || []);
+      if (worn.indexOf('hat') >= 0) return '';
+      if (p.stage === 'adult' && HEADGEAR_ADULT[p.species]) return '';
+      var L = window.tlPetAccLayout && window.tlPetAccLayout('hat', p.species, p.stage || 'baby');
+      if (!L) return '<span class="tlp-crown" aria-hidden="true">👑</span>';
+      return '<span class="tlp-crown tl-crown-fit" aria-hidden="true" style="left:' + L.x + '%;top:' + (L.y - 3) + '%;transform:translate(-50%,-85%) rotate(' + L.r + 'deg)">👑</span>';
+    } catch (e) { return '<span class="tlp-crown" aria-hidden="true">👑</span>'; }
   };
 })();
 
