@@ -2998,6 +2998,146 @@ img.pet-acc{position:absolute;height:auto;max-width:none;pointer-events:none;use
   line-height: 1;
 }
 .tl-support-wx .tl-wx-copy:active { transform: scale(.97); }
+
+/* release55-partner-list: option A compact horizontal rows inside one white card */
+#partnerHomeBanner.bound {
+  overflow: visible;
+}
+#partnerHomeBanner.bound .pe-list {
+  background: #fff;
+  border-radius: 18px;
+  box-shadow: 0 1px 0 rgba(255,255,255,.5), 0 8px 24px rgba(76, 29, 149, .18);
+  overflow: hidden;
+}
+#partnerHomeBanner.bound .pe-list .pe-ban,
+#partnerHomeBanner.bound .pe-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 56px;
+  height: 56px;
+  padding: 0 12px;
+  box-sizing: border-box;
+  border: 0;
+  border-radius: 0;
+  text-align: left;
+  cursor: pointer;
+  font-family: inherit;
+  color: #1E293B;
+  background: #fff;
+  box-shadow: none;
+}
+#partnerHomeBanner.bound .pe-item + .pe-item {
+  border-top: 1px solid #F1F5F9;
+}
+#partnerHomeBanner.bound .pe-item.couple {
+  background: linear-gradient(90deg, #FFF1F7 0%, #FCE7F3 70%, #FDF2F8 100%);
+  color: #9D174D;
+}
+#partnerHomeBanner.bound .pe-av {
+  flex-shrink: 0;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  font-size: 16px;
+  font-weight: 800;
+  box-shadow: 0 1px 0 rgba(0,0,0,.12);
+}
+#partnerHomeBanner.bound .pe-ban-body {
+  flex: 1;
+  min-width: 0;
+}
+#partnerHomeBanner.bound .pe-top {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+#partnerHomeBanner.bound .pe-name {
+  font-size: 14px;
+  font-weight: 800;
+  color: #1E293B;
+  line-height: 1.2;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow-wrap: normal;
+}
+#partnerHomeBanner.bound .pe-item.couple .pe-name { color: #9D174D; }
+#partnerHomeBanner.bound .pe-kind {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 18px;
+  padding: 0 7px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 800;
+  background: #F1F5F9;
+  color: #334155;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+#partnerHomeBanner.bound .pe-item.couple .pe-kind {
+  background: #FBCFE8;
+  color: #9D174D;
+}
+#partnerHomeBanner.bound .pe-item.friend .pe-kind {
+  background: #DBEAFE;
+  color: #1D4ED8;
+}
+#partnerHomeBanner.bound .pe-meta {
+  margin-top: 2px;
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 8px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #64748B;
+  line-height: 1.2;
+  overflow: hidden;
+  white-space: nowrap;
+}
+#partnerHomeBanner.bound .pe-meta span {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#partnerHomeBanner.bound .pe-meta .ok { color: #047857; }
+#partnerHomeBanner.bound .pe-meta .no { color: #C2410C; }
+#partnerHomeBanner.bound .pe-poke {
+  flex-shrink: 0;
+  height: 26px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  color: #831843;
+  background: linear-gradient(180deg, #FDE68A, #FBBF24);
+  box-shadow: 0 2px 0 #D97706;
+  cursor: pointer;
+  font-family: inherit;
+  white-space: nowrap;
+}
+
+@media (min-width: 640px) {
+  #partnerHomeBanner.bound .pe-list .pe-ban,
+  #partnerHomeBanner.bound .pe-item {
+    padding: 0 14px;
+    height: 56px;
+    min-height: 56px;
+  }
+  #partnerHomeBanner.bound .pe-poke {
+    height: 26px;
+    padding: 0 10px;
+    font-size: 11px;
+  }
+}
 </style>
 </head>
 <body class="theme-b min-h-screen flex flex-col antialiased selection:bg-indigo-100 selection:text-indigo-700">
@@ -4212,7 +4352,7 @@ img.pet-acc{position:absolute;height:auto;max-width:none;pointer-events:none;use
         const TL_MAIN_ROOM_NAME = 'Team Main';
         const TL_MAX_GROUP_NAME = 30;
         const TL_MAX_GROUPS_PER_USER = 5;
-        window.__TL_RELEASE = 54; // release54-partner-row
+        window.__TL_RELEASE = 55; // release55-partner-list
         async function forceReloadLatest() {
             if (window.__tlForceReloading) return;
             window.__tlForceReloading = true;
@@ -14224,16 +14364,18 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     }
     var rels = homeRelations();
     if (rels.length) {
-      wrap.className = 'bound pe-' + (rels.length === 1 ? 'one' : 'many');
-      wrap.innerHTML = '<div class="pe-row" role="list">' + rels.map(function (r) {
+      wrap.className = 'bound';
+      wrap.innerHTML = '<div class="pe-list" role="list">' + rels.map(function (r) {
         var checked = !!(r.partner && r.partner.studied_today);
         var isC = r.kind === 'couple';
         var poke = checked ? '' : ('<button type="button" class="pe-poke" data-pe="poke" data-id="' + E(r.id) + '">👉 ' + E(T('戳一戳')) + '</button>');
-        return '<div class="pe-ban pe-card ' + (isC ? 'couple' : 'friend') + '" role="listitem" tabindex="0" data-rel="' + E(r.id) + '">' +
-          avatar(r.partner.name, r.partner.avatar, 'lg').replace('class="tlp-av', 'class="pe-av tlp-av') +
-          '<div class="pe-ban-body"><div class="pe-name">' + E(r.partner.name) + '</div>' +
-          '<div class="pe-meta"><span class="pe-kind">' + (isC ? '💕 ' + E(T('情侣')) : '🤝 ' + E(T('好友'))) + '</span>' +
-          '<span class="' + (checked ? 'ok' : 'no') + '">' + (checked ? '✓ ' + E(T('今日已打卡')) : E(T('今日未打卡'))) + '</span>' +
+        var name = (r.partner && r.partner.name) || '';
+        var av = (r.partner && r.partner.avatar) || '';
+        return '<div class="pe-ban pe-item ' + (isC ? 'couple' : 'friend') + '" role="listitem" tabindex="0" data-rel="' + E(r.id) + '">' +
+          avatar(name, av, 'lg').replace('class="tlp-av', 'class="pe-av tlp-av') +
+          '<div class="pe-ban-body"><div class="pe-top"><span class="pe-name">' + E(name) + '</span>' +
+          '<span class="pe-kind">' + (isC ? '💕 ' + E(T('情侣')) : '🤝 ' + E(T('好友'))) + '</span></div>' +
+          '<div class="pe-meta"><span class="' + (checked ? 'ok' : 'no') + '">' + (checked ? '✓ ' + E(T('今日已打卡')) : E(T('今日未打卡'))) + '</span>' +
           '<span>🔥 ' + E(T('{n} 天双人火苗', { n: r.streak || 0 })) + '</span></div></div>' + poke + '</div>';
       }).join('') + '</div>';
     } else {
