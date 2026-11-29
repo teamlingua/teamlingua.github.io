@@ -2849,6 +2849,155 @@ img.pet-acc{position:absolute;height:auto;max-width:none;pointer-events:none;use
 .tl-evo-tag.todo{background:#fef3c7;color:#92400e}
 .tl-evo-hint{margin-top:12px;font-size:11px;color:#94a3b8;text-align:center}
 .tlp-crown.tl-crown-fit{font-size:28px}
+
+/* release54-partner-row: compact scroll-snap partner row + leaderboard shared-pet thumb */
+#partnerHomeBanner { overflow: visible; }
+#partnerHomeBanner .pe-row {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  padding: 1px 0 8px;
+}
+#partnerHomeBanner .pe-row::-webkit-scrollbar { display: none; }
+#partnerHomeBanner .pe-card { scroll-snap-align: start; box-sizing: border-box; min-width: 0; }
+#partnerHomeBanner.pe-one .pe-card {
+  flex: 1 1 100%;
+  min-width: 100%;
+  width: 100%;
+}
+/* ~2.3 cards visible at a 390px-wide home column */
+#partnerHomeBanner.pe-many .pe-card {
+  flex: 0 0 auto;
+  width: calc((100% - 16px) / 2.3);
+  min-width: calc((100% - 16px) / 2.3);
+  max-width: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  text-align: center;
+  gap: 5px;
+  padding: 10px 8px 8px;
+}
+#partnerHomeBanner.pe-many .pe-ban-body { width: 100%; min-width: 0; }
+#partnerHomeBanner.pe-many .pe-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 100%;
+  font-size: 13px;
+}
+#partnerHomeBanner.pe-many .pe-meta {
+  flex-direction: column;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 3px;
+  margin-top: 2px;
+  width: 100%;
+}
+#partnerHomeBanner.pe-many .pe-meta span {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  line-height: 1.2;
+  font-size: 11px;
+}
+#partnerHomeBanner.pe-many .pe-av {
+  width: 36px;
+  height: 36px;
+  font-size: 16px;
+  border-radius: 12px;
+}
+#partnerHomeBanner.pe-many .pe-poke {
+  height: 24px;
+  padding: 0 8px;
+  font-size: 11px;
+  box-shadow: 0 2px 0 #D97706;
+  margin-top: 2px;
+}
+#partnerHomeBanner .pe-card.couple {
+  background: linear-gradient(105deg, #FFF7ED 0%, #FCE7F3 45%, #F5D0FE 100%);
+  color: #6B21A8;
+  box-shadow: 0 3px 0 #F9A8D4, inset 0 0 0 2px rgba(255,255,255,0.7);
+}
+#partnerHomeBanner .pe-card.friend {
+  background: linear-gradient(105deg, #F0F9FF 0%, #E0F2FE 55%, #DBEAFE 100%);
+  color: #1E3A8A;
+  box-shadow: 0 3px 0 #93C5FD, inset 0 0 0 2px rgba(255,255,255,0.75);
+}
+#partnerHomeBanner .pe-card.friend .pe-name { color: #1E40AF; }
+#partnerHomeBanner .pe-card.friend .pe-meta { color: #1D4ED8; }
+#partnerHomeBanner .pe-card.friend .pe-av { background: linear-gradient(180deg, #60A5FA, #2563EB); box-shadow: 0 2px 0 #1D4ED8; }
+#partnerHomeBanner .pe-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#partnerHomeBanner .pe-kind {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 7px;
+  height: 18px;
+  border-radius: 999px;
+  background: rgba(255,255,255,.7);
+  font-size: 11px;
+  font-weight: 800;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+#partnerHomeBanner .pe-card.couple .pe-kind { color: #9D174D; }
+#partnerHomeBanner .pe-card.friend .pe-kind { color: #1E40AF; }
+#partnerHomeBanner .pe-meta .no { color: #C2410C; }
+@media (min-width: 640px) {
+  /* all four partners fit with no scroll from tablet up, including 1280 */
+  #partnerHomeBanner.pe-many .pe-row { overflow-x: hidden; }
+  #partnerHomeBanner.pe-many .pe-card {
+    flex: 1 1 0;
+    width: auto;
+    min-width: 0;
+    max-width: none;
+  }
+}
+
+/* shared-pet thumbnail on couple/friend leaderboard rows */
+.tlp-lbpet {
+  width: 36px;
+  height: 36px;
+  object-fit: contain;
+  flex-shrink: 0;
+  display: block;
+  pointer-events: none;
+}
+
+/* login: support WeChat line */
+.tl-support-wx {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 12px 0 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: #64748b;
+  line-height: 1.3;
+}
+.tl-support-wx .tl-wx-copy {
+  appearance: none;
+  border: 1px solid #cbd5e1;
+  background: #f8fafc;
+  color: #334155;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 8px;
+  height: 24px;
+  border-radius: 999px;
+  cursor: pointer;
+  line-height: 1;
+}
+.tl-support-wx .tl-wx-copy:active { transform: scale(.97); }
 </style>
 </head>
 <body class="theme-b min-h-screen flex flex-col antialiased selection:bg-indigo-100 selection:text-indigo-700">
@@ -2979,21 +3128,13 @@ img.pet-acc{position:absolute;height:auto;max-width:none;pointer-events:none;use
                     <input type="password" id="authConfirmPasswordInput" maxlength="20" autocomplete="new-password" placeholder="请再次输入密码确认" data-i18n-placeholder="请再次输入密码确认" class="w-full px-4 py-3 rounded-2xl border border-slate-300 text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition text-sm">
                 </div>
 
-                <!-- 团队已注册成员快捷填充（仅填充用户名方便输入密码） -->
-                <div id="registeredMembersSection" class="hidden pt-1">
-                    <div class="flex items-center justify-between mb-1.5">
-                        <span class="text-xs font-semibold text-slate-500"><span data-i18n="团队已注册成员 (">团队已注册成员 (</span><span id="registeredCount">0</span><span data-i18n="人)：">人)：</span></span>
-                        <span class="text-[11px] text-slate-400" data-i18n="点击快速填入用户名">点击快速填入用户名</span>
-                    </div>
-                    <div id="registeredMembersChips" class="flex flex-wrap gap-1.5 max-h-20 overflow-y-auto custom-scrollbar"></div>
-                </div>
-
                 <button type="submit" id="authSubmitBtn" class="w-full py-3.5 px-5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white font-semibold shadow-lg shadow-indigo-200 transition flex items-center justify-center gap-2 text-sm cursor-pointer">
                     <span id="authSubmitSpinner" class="hidden w-4 h-4 rounded-full border-2 border-white/40 border-t-white tl-spin" aria-hidden="true"></span>
                     <span id="authSubmitText">登录我的学习空间</span>
                     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="arrow-right" aria-hidden="true" class="lucide lucide-arrow-right w-4 h-4"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg>
                 </button>
             </form>
+            <p id="tlSupportWechat" class="tl-support-wx"><span data-i18n="客服微信：TeamLingua">客服微信：TeamLingua</span><button type="button" id="tlWxCopyBtn" class="tl-wx-copy" data-i18n="复制">复制</button></p>
         </div>
             <style>
               /* release45-featured-on */
@@ -4071,7 +4212,7 @@ img.pet-acc{position:absolute;height:auto;max-width:none;pointer-events:none;use
         const TL_MAIN_ROOM_NAME = 'Team Main';
         const TL_MAX_GROUP_NAME = 30;
         const TL_MAX_GROUPS_PER_USER = 5;
-        window.__TL_RELEASE = 53; // release53-evolution
+        window.__TL_RELEASE = 54; // release54-partner-row
         async function forceReloadLatest() {
             if (window.__tlForceReloading) return;
             window.__tlForceReloading = true;
@@ -10404,6 +10545,14 @@ img.pet-acc{position:absolute;height:auto;max-width:none;pointer-events:none;use
                         }
                         const email = await usernameToEmail(rawName);
                         if (appState.authMode === 'register') {
+                            try {
+                                const takenRes = await sb.rpc('username_taken', { p_username: rawName });
+                                if (!takenRes.error && takenRes.data) {
+                                    if (typeof tlSwitchToExistingLogin === 'function') { tlSwitchToExistingLogin(rawName); return; }
+                                    showToast(t("这个用户名已经注册过，请用原来的密码登录"), 'warning');
+                                    return;
+                                }
+                            } catch (e) {}
                             const color = colorForName(rawName);
                             const { data, error } = await sb.auth.signUp({
                                 email,
@@ -10415,10 +10564,9 @@ img.pet-acc{position:absolute;height:auto;max-width:none;pointer-events:none;use
                             });
                             if (error) {
                                 const msg = error.message || t("注册失败");
-                                if (/already registered|already exists|User already/i.test(msg) || error.status === 422) {
-                                    showToast(t("该用户名可能已被注册，请更换用户名或直接登录"), 'error');
-                                } else if (/duplicate|unique/i.test(msg)) {
-                                    showToast(t("该用户名已被注册，请更换用户名或直接登录"), 'error');
+                                if (/already registered|already exists|User already/i.test(msg) || error.status === 422 || /duplicate|unique/i.test(msg)) {
+                                    if (typeof tlSwitchToExistingLogin === 'function') { tlSwitchToExistingLogin(rawName); }
+                                    else showToast(t("这个用户名已经注册过，请用原来的密码登录"), 'warning');
                                 } else {
                                     showToast(t("注册失败：") + msg, 'error');
                                 }
@@ -10427,7 +10575,8 @@ img.pet-acc{position:absolute;height:auto;max-width:none;pointer-events:none;use
                             if (!data.session) {
                                 const signed = await sb.auth.signInWithPassword({ email, password });
                                 if (signed.error || !signed.data.session) {
-                                    showToast(t("账号已创建，但暂时没能自动登录。请稍后用刚才的用户名和密码登录；如果还是不行，请联系管理员。"), 'warning');
+                                    if (typeof tlSwitchToExistingLogin === 'function') { tlSwitchToExistingLogin(rawName); }
+                                    else showToast(t("这个用户名已经注册过，请用原来的密码登录"), 'warning');
                                     return;
                                 }
                             }
@@ -10443,7 +10592,7 @@ img.pet-acc{position:absolute;height:auto;max-width:none;pointer-events:none;use
                                     if (/email not confirmed/i.test(msg)) {
                                         showToast(t("这个账号暂时无法登录，请稍后再试；如果一直不行，请联系管理员。"), 'error');
                                     } else {
-                                        showToast(t("用户名或密码错误，请重试"), 'error');
+                                        showToast(t("密码不对。请检查大小写是否输对了。如果忘了密码，请用微信联系客服 TeamLingua。"), 'error');
                                     }
                                 } else {
                                     showToast(t("登录失败：") + msg, 'error');
@@ -14020,6 +14169,17 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     if (nudge.length) return nudge[0];
     return fr.slice().sort(function (a, b) { return (b.streak || 0) - (a.streak || 0); })[0];
   }
+  function homeRelations() {
+    var list = ((S.ov && S.ov.relations) || []).slice();
+    list.sort(function (a, b) {
+      var ac = a.kind === 'couple' ? 0 : 1, bc = b.kind === 'couple' ? 0 : 1;
+      if (ac !== bc) return ac - bc;
+      var ain = (a.partner && a.partner.studied_today) ? 1 : 0;
+      var bin = (b.partner && b.partner.studied_today) ? 1 : 0;
+      return ain - bin;
+    });
+    return list;
+  }
   function placeHomeBanner() {
     var host = $('dailyGoalWrap') || $('heroStats') || $('playerHero');
     var wrap = $('partnerHomeBanner');
@@ -14030,20 +14190,52 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       if (host.id === 'dailyGoalWrap' && host.parentNode) host.insertAdjacentElement('afterend', wrap);
       else host.appendChild(wrap);
     }
-    var r = featuredRelation();
-    if (r) {
-      wrap.className = 'bound';
-      var checked = r.partner.studied_today;
-      wrap.innerHTML =
-        '<div class="pe-ban" role="button">' +
+    if (!wrap._r54bound) {
+      wrap._r54bound = true;
+      wrap.addEventListener('click', function (e) {
+        var pokeBtn = e.target.closest && e.target.closest('[data-pe=poke]');
+        if (pokeBtn) { e.preventDefault(); e.stopPropagation(); openPoke(pokeBtn.getAttribute('data-id')); return; }
+        var inv = e.target.closest && e.target.closest('[data-pe=invite]');
+        if (inv) {
+          e.preventDefault(); e.stopPropagation();
+          window.openPartnerPage();
+          setTimeout(function () { openInvite(); }, 200);
+          return;
+        }
+        var card = e.target.closest && e.target.closest('.pe-ban[data-rel]');
+        if (card) {
+          var id = card.getAttribute('data-rel');
+          var r = rel(id);
+          window.openPartnerPage('home', r && r.kind === 'friend' ? r.id : null);
+          return;
+        }
+        if (wrap.className.indexOf('bound') < 0 && e.target.closest && e.target.closest('.pe-ban')) {
+          window.openPartnerPage();
+        }
+      });
+      wrap.addEventListener('keydown', function (e) {
+        if (e.key !== 'Enter' && e.key !== ' ') return;
+        if (e.target.closest && e.target.closest('[data-pe=poke]')) return;
+        var card = e.target.closest && e.target.closest('.pe-ban[data-rel]');
+        if (!card) return;
+        e.preventDefault();
+        card.click();
+      });
+    }
+    var rels = homeRelations();
+    if (rels.length) {
+      wrap.className = 'bound pe-' + (rels.length === 1 ? 'one' : 'many');
+      wrap.innerHTML = '<div class="pe-row" role="list">' + rels.map(function (r) {
+        var checked = !!(r.partner && r.partner.studied_today);
+        var isC = r.kind === 'couple';
+        var poke = checked ? '' : ('<button type="button" class="pe-poke" data-pe="poke" data-id="' + E(r.id) + '">👉 ' + E(T('戳一戳')) + '</button>');
+        return '<div class="pe-ban pe-card ' + (isC ? 'couple' : 'friend') + '" role="listitem" tabindex="0" data-rel="' + E(r.id) + '">' +
           avatar(r.partner.name, r.partner.avatar, 'lg').replace('class="tlp-av', 'class="pe-av tlp-av') +
           '<div class="pe-ban-body"><div class="pe-name">' + E(r.partner.name) + '</div>' +
-          '<div class="pe-meta"><span>' + E(r.kind === 'couple' ? T('情侣学习搭档') : T('好友学习搭档')) + '</span>' +
-          '<span class="' + (checked ? 'ok' : '') + '">' + (checked ? '✓ ' + E(T('今日已打卡')) : E(T('今日未打卡'))) + '</span>' +
-          '<span>🔥 ' + E(T('{n} 天双人火苗', { n: r.streak || 0 })) + '</span></div></div>' +
-          '<button type="button" class="pe-poke" data-pe="poke">👉 ' + E(T('戳一戳')) + '</button></div>';
-      wrap.querySelector('.pe-ban').addEventListener('click', function () { window.openPartnerPage('home', r.kind === 'friend' ? r.id : null); });
-      wrap.querySelector('[data-pe=poke]').addEventListener('click', function (e) { e.stopPropagation(); openPoke(r.id); });
+          '<div class="pe-meta"><span class="pe-kind">' + (isC ? '💕 ' + E(T('情侣')) : '🤝 ' + E(T('好友'))) + '</span>' +
+          '<span class="' + (checked ? 'ok' : 'no') + '">' + (checked ? '✓ ' + E(T('今日已打卡')) : E(T('今日未打卡'))) + '</span>' +
+          '<span>🔥 ' + E(T('{n} 天双人火苗', { n: r.streak || 0 })) + '</span></div></div>' + poke + '</div>';
+      }).join('') + '</div>';
     } else {
       wrap.className = '';
       wrap.innerHTML =
@@ -14052,12 +14244,6 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           '<div class="pe-ban-body"><div class="pe-ban-title">' + E(T('邀请 TA 一起学，双人 PK，各得 50 积分')) + '</div>' +
           '<div class="pe-ban-sub">' + E(T('情侣或好友搭档 · 一起打卡、比做题、养宠物')) + '</div></div>' +
           '<button type="button" class="pe-cta" data-pe="invite">' + E(T('去邀请')) + '</button></div>';
-      wrap.querySelector('.pe-ban').addEventListener('click', function () { window.openPartnerPage(); });
-      wrap.querySelector('[data-pe=invite]').addEventListener('click', function (e) {
-        e.stopPropagation();
-        window.openPartnerPage();
-        setTimeout(function () { openInvite(); }, 200);
-      });
     }
   }
 
@@ -14278,10 +14464,20 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     var b = S.board, key = b.kind + b.track + b.period;
     S.boardData = S.boardData || {};
     try {
-      var d = await rpc('partner_get_leaderboard', { p_kind: b.kind, p_track: b.track, p_period: b.period });
+      var args = { p_kind: b.kind, p_track: b.track, p_period: b.period };
+      var d = null;
+      try { d = await rpc('partner_get_leaderboard_v2', args); } catch (e) { d = null; }
+      if (!d || d.ok === false) d = await rpc('partner_get_leaderboard', args);
       S.boardData[key] = d;
     } catch (e) { toast(T('排行榜加载失败：') + (e.message || e), 'error'); }
     if (isOpen() && S.view === 'board') render();
+  }
+  function lbPetThumb(x) {
+    if (!x || !x.pet_species) return '';
+    var st = x.pet_stage || 'baby', src = '';
+    try { src = (typeof petImageSrc === 'function') ? petImageSrc(x.pet_species, st) : ''; } catch (e) {}
+    if (!src) src = 'pets3d/pet-' + x.pet_species + '-' + st + '.webp';
+    return '<img class="tlp-lbpet" alt="" width="36" height="36" src="' + E(src) + '">';
   }
   function renderBoard() {
     var b = S.board, d = (S.boardData || {})[b.kind + b.track + b.period];
@@ -14299,11 +14495,11 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     else if (!d.rows.length) h += '<div class="tlp-muted" style="padding:16px;text-align:center">' + E(T('还没有搭档上榜，快邀请一个搭档一起冲榜吧')) + '</div>';
     else d.rows.forEach(function (x) {
       var medal = x.rank === 1 ? '🥇' : x.rank === 2 ? '🥈' : x.rank === 3 ? '🥉' : x.rank;
-      h += '<div class="tlp-lbrow ' + (x.rank <= 3 ? 'top' + x.rank : '') + (x.is_me ? ' me' : '') + '"><span class="tlp-rank">' + medal + '</span><span class="tlp-avs">' + avatar(x.a_name, x.a_avatar, 'sm') + avatar(x.b_name, x.b_avatar, 'sm ov') + '</span>' +
+      h += '<div class="tlp-lbrow ' + (x.rank <= 3 ? 'top' + x.rank : '') + (x.is_me ? ' me' : '') + '"><span class="tlp-rank">' + medal + '</span><span class="tlp-avs">' + avatar(x.a_name, x.a_avatar, 'sm') + avatar(x.b_name, x.b_avatar, 'sm ov') + '</span>' + lbPetThumb(x) +
         '<span class="tlp-lbn">' + E(x.a_name) + ' &amp; ' + E(x.b_name) + '</span><span class="tlp-lbs">' + E(x.score) + '<small>' + E(T('道')) + '</small></span></div>';
     });
     h += '</div>';
-    if (d && d.me) h += '<div class="tlp-card tlp-mine"><span class="lbl">' + E(T('我的排名')) + '</span><b>' + E(d.me.rank) + '</b>' + avatar(d.me.a_name, d.me.a_avatar, 'sm') + avatar(d.me.b_name, d.me.b_avatar, 'sm ov') + '<span class="tlp-lbn">' + E(d.me.a_name) + ' &amp; ' + E(d.me.b_name) + '</span><span class="tlp-lbs">' + E(d.me.score) + '<small>' + E(T('道')) + '</small></span></div>';
+    if (d && d.me) h += '<div class="tlp-card tlp-mine"><span class="lbl">' + E(T('我的排名')) + '</span><b>' + E(d.me.rank) + '</b>' + avatar(d.me.a_name, d.me.a_avatar, 'sm') + avatar(d.me.b_name, d.me.b_avatar, 'sm ov') + lbPetThumb(d.me) + '<span class="tlp-lbn">' + E(d.me.a_name) + ' &amp; ' + E(d.me.b_name) + '</span><span class="tlp-lbs">' + E(d.me.score) + '<small>' + E(T('道')) + '</small></span></div>';
     else if (d) h += '<div class="tlp-nudge info">' + E(b.kind === 'couple' ? T('你还没有情侣搭档，绑定后就能上情侣榜') : T('你还没有好友搭档，绑定后就能上好友榜')) + '</div>';
     h += '<p class="tlp-muted" style="margin:10px 4px">' + E(T('总榜从绑定那天起一直累计；周榜每周一（新西兰时间）重新开始。一个人在多个好友组里，只算排名最高的一组。')) + '</p>';
     return h;
@@ -14697,6 +14893,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     var b2 = $('partnerHomeBanner'); if (b2) b2.remove();
   };
   window.tlPartnerReload = load;
+  S.renderEntry = renderEntry;
 
   function init() {
     capturePartnerParam();
@@ -15595,6 +15792,93 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       if (!L) return '<span class="tlp-crown" aria-hidden="true">👑</span>';
       return '<span class="tlp-crown tl-crown-fit" aria-hidden="true" style="left:' + L.x + '%;top:' + (L.y - 3) + '%;transform:translate(-50%,-85%) rotate(' + L.r + 'deg)">👑</span>';
     } catch (e) { return '<span class="tlp-crown" aria-hidden="true">👑</span>'; }
+  };
+})();
+
+
+/* release54-partner-row: i18n + login support WeChat line */
+(function () {
+  'use strict';
+  try {
+    var D = window.__TL_I18N_DATA || (window.__TL_I18N_DATA = {});
+    var A = {
+      en: {
+        '客服微信：TeamLingua': 'Support WeChat: TeamLingua',
+        '已复制微信号': 'WeChat ID copied',
+        '这个用户名已经注册过，请用原来的密码登录': 'This username is already registered. Please log in with your original password.',
+        '密码不对。请检查大小写是否输对了。如果忘了密码，请用微信联系客服 TeamLingua。': 'Wrong password. Check your capitalization. If you forgot it, contact support on WeChat TeamLingua.'
+      },
+      es: {
+        '客服微信：TeamLingua': 'WeChat de soporte: TeamLingua',
+        '已复制微信号': 'ID de WeChat copiado',
+        '这个用户名已经注册过，请用原来的密码登录': 'Este nombre de usuario ya está registrado. Inicia sesión con tu contraseña original.',
+        '密码不对。请检查大小写是否输对了。如果忘了密码，请用微信联系客服 TeamLingua。': 'Contraseña incorrecta. Revisa mayúsculas y minúsculas. Si la olvidaste, contacta a soporte por WeChat TeamLingua.'
+      },
+      vi: {
+        '客服微信：TeamLingua': 'WeChat hỗ trợ: TeamLingua',
+        '已复制微信号': 'Đã sao chép ID WeChat',
+        '这个用户名已经注册过，请用原来的密码登录': 'Tên người dùng này đã được đăng ký. Hãy đăng nhập bằng mật khẩu ban đầu.',
+        '密码不对。请检查大小写是否输对了。如果忘了密码，请用微信联系客服 TeamLingua。': 'Sai mật khẩu. Hãy kiểm tra chữ hoa và chữ thường. Nếu quên, hãy liên hệ hỗ trợ qua WeChat TeamLingua.'
+      },
+      ja: {
+        '客服微信：TeamLingua': 'カスタマーWeChat：TeamLingua',
+        '已复制微信号': 'WeChat IDをコピーしました',
+        '这个用户名已经注册过，请用原来的密码登录': 'このユーザー名は既に登録されています。元のパスワードでログインしてください。',
+        '密码不对。请检查大小写是否输对了。如果忘了密码，请用微信联系客服 TeamLingua。': 'パスワードが違います。大文字と小文字を確認してください。忘れた場合は、WeChat（TeamLingua）でサポートに連絡してください。'
+      },
+      ko: {
+        '客服微信：TeamLingua': '고객 지원 위챗: TeamLingua',
+        '已复制微信号': '위챗 아이디를 복사했어요',
+        '这个用户名已经注册过，请用原来的密码登录': '이 사용자 이름은 이미 등록되어 있어요. 원래 비밀번호로 로그인해 주세요.',
+        '密码不对。请检查大小写是否输对了。如果忘了密码，请用微信联系客服 TeamLingua。': '비밀번호가 올바르지 않아요. 대소문자를 확인해 주세요. 잊어버렸다면 위챗 TeamLingua로 문의하세요.'
+      },
+      th: {
+        '客服微信：TeamLingua': 'วีแชทฝ่ายบริการ: TeamLingua',
+        '已复制微信号': 'คัดลอกไอดี WeChat แล้ว',
+        '这个用户名已经注册过，请用原来的密码登录': 'ชื่อผู้ใช้นี้ลงทะเบียนแล้ว กรุณาเข้าสู่ระบบด้วยรหัสผ่านเดิม',
+        '密码不对。请检查大小写是否输对了。如果忘了密码，请用微信联系客服 TeamLingua。': 'รหัสผ่านไม่ถูกต้อง โปรดตรวจสอบตัวพิมพ์ใหญ่-เล็ก หากลืม กรุณาติดต่อฝ่ายบริการทาง WeChat TeamLingua'
+      }
+    };
+    Object.keys(A).forEach(function (l) { var d = D[l] || (D[l] = {}); for (var k in A[l]) { if (d[k] == null) d[k] = A[l][k]; } });
+  } catch (e) {}
+  try { if (typeof applyI18n === 'function') applyI18n(); } catch (e) {}
+
+  var WX_ID = 'TeamLingua';
+  function copyWx() {
+    function done(ok) {
+      try { showToast(ok ? t('已复制微信号') : t('复制失败，请手动复制'), ok ? 'success' : 'warning'); } catch (e) {}
+    }
+    function fallback() {
+      try {
+        var ta = document.createElement('textarea');
+        ta.value = WX_ID; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.left = '-9999px';
+        document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, WX_ID.length);
+        var ok = document.execCommand('copy'); ta.remove(); done(ok);
+      } catch (e) { done(false); }
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(WX_ID).then(function () { done(true); }).catch(fallback);
+    } else fallback();
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target && e.target.closest && e.target.closest('#tlWxCopyBtn');
+    if (!b) return;
+    e.preventDefault();
+    copyWx();
+  });
+
+  window.tlSwitchToExistingLogin = function (name) {
+    try {
+      if (typeof switchAuthMode === 'function') switchAuthMode('login');
+      var input = document.getElementById('authUsernameInput');
+      if (input && name) {
+        input.value = name;
+        try { if (typeof validateUsernameInput === 'function') validateUsernameInput(); } catch (e) {}
+      }
+      var pwd = document.getElementById('authPasswordInput');
+      if (pwd) { pwd.focus(); }
+      showToast(t('这个用户名已经注册过，请用原来的密码登录'), 'warning');
+    } catch (e) {}
   };
 })();
 
