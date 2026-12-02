@@ -2020,8 +2020,16 @@ body.theme-b #heroStats .hero-stat span {
         #groupModal .group-name-display { word-break: break-word; }
         #groupNameInput { font-size: 16px; }
         @media (min-width: 640px) { #groupNameInput { font-size: 14px; } }
-        #dictationAnswerInput { font-size: 16px; }
+        #dictationAnswerInput {
+            font-size: 16px;
+            font-family: Verdana, 'DejaVu Sans', ui-monospace, 'SFMono-Regular', Menlo, Consolas, sans-serif;
+            letter-spacing: 0.01em;
+        }
         @media (min-width: 640px) { #dictationAnswerInput { font-size: 14px; } }
+        #dictationResultBox .tl-dict-chip {
+            font-family: Verdana, 'DejaVu Sans', ui-monospace, 'SFMono-Regular', Menlo, Consolas, sans-serif;
+            letter-spacing: 0.01em;
+        }
 </style>
 <style id="tlpStyle">
 /* release48-study-partners */
@@ -4402,7 +4410,7 @@ img.pet-acc{position:absolute;height:auto;max-width:none;pointer-events:none;use
         const TL_MAIN_ROOM_NAME = 'Team Main';
         const TL_MAX_GROUP_NAME = 30;
         const TL_MAX_GROUPS_PER_USER = 5;
-        window.__TL_RELEASE = 65; // release65-dictation-80
+        window.__TL_RELEASE = 66; // release66-dictation-I-l
         async function forceReloadLatest() {
             if (window.__tlForceReloading) return;
             window.__tlForceReloading = true;
@@ -11334,7 +11342,11 @@ img.pet-acc{position:absolute;height:auto;max-width:none;pointer-events:none;use
         }
 
         function normalizeDictationApostrophe(s) {
-            return String(s || '').replace(/[\u2018\u2019\u201A\u201B\u2032]/g, "'");
+            let out = String(s || '');
+            if (typeof out.normalize === 'function') {
+                try { out = out.normalize('NFKC'); } catch (e) {}
+            }
+            return out.replace(/[\u2018\u2019\u201A\u201B\u2032]/g, "'");
         }
 
         function normalizeDictationToken(raw) {
@@ -11348,8 +11360,13 @@ img.pet-acc{position:absolute;height:auto;max-width:none;pointer-events:none;use
         }
 
         function expandDictationToken(token) {
-            const t = normalizeDictationApostrophe(token).toLowerCase().replace(/^'+|'+$/g, '');
+            let t = normalizeDictationApostrophe(token).toLowerCase().replace(/^'+|'+$/g, '');
             if (!t) return [];
+            if (t === 'l') t = 'i';
+            else if (t === "l'm") t = "i'm";
+            else if (t === "l'll") t = "i'll";
+            else if (t === "l've") t = "i've";
+            else if (t === "l'd") t = "i'd";
             let expanded = DICTATION_CONTRACTIONS[t] || DICTATION_CONTRACTIONS_COMPACT[t.replace(/'/g, '')] || t;
             return expanded.split(/\s+/).map(normalizeDictationToken).filter(Boolean);
         }
@@ -11358,7 +11375,7 @@ img.pet-acc{position:absolute;height:auto;max-width:none;pointer-events:none;use
             const s = normalizeDictationApostrophe(text || '')
                 .replace(/[:/]/g, ' ')
                 .replace(/-/g, ' ')
-                .replace(/[.,!?;:"“”()[\]{}]/g, ' ');
+                .replace(/[.,!?;:"“”()[\]{}，。！？；：、（）【】]/g, ' ');
             const raw = s.split(/\s+/).filter(Boolean);
             const out = [];
             raw.forEach(function (tok) {
@@ -11505,8 +11522,9 @@ img.pet-acc{position:absolute;height:auto;max-width:none;pointer-events:none;use
                     <label class="block min-w-0">
                         <span class="sr-only">${escapeHTML(t("在此输入你听到的英文"))}</span>
                         <textarea id="dictationAnswerInput" rows="3" maxlength="500"
+                            lang="en" inputmode="text"
                             placeholder="${escapeHTML(t("在此输入你听到的英文"))}"
-                            autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"
+                            autocomplete="off" autocorrect="off" autocapitalize="sentences" spellcheck="false"
                             class="w-full p-3.5 rounded-2xl border border-slate-300 text-base sm:text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition min-w-0"></textarea>
                     </label>
                     <div class="flex items-center justify-end">
