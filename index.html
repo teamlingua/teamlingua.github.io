@@ -49,6 +49,7 @@
     <meta name="twitter:description" content="TeamLingua 是免费的团队职场英语练习工具，无需下载，打开网页就能用。还可以邀请学习搭档：双人火苗、PK排行榜、共养宠物。成为搭档后，对方第一次学习，你们各得 +50 积分。">
     <meta name="twitter:image" content="https://teamlingua.github.io/icons/icon-512.png">
     <meta name="theme-color" content="#FFFBF2">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23FFFBF2'/%3E%3Cellipse cx='32' cy='36' rx='20' ry='17' fill='%2322C55E'/%3E%3Cellipse cx='32' cy='39' rx='13' ry='10' fill='%23FDE68A'/%3E%3Ccircle cx='25' cy='31' r='3' fill='%23fff'/%3E%3Ccircle cx='39' cy='31' r='3' fill='%23fff'/%3E%3Ccircle cx='25.8' cy='31.4' r='1.5' fill='%23166534'/%3E%3Ccircle cx='39.8' cy='31.4' r='1.5' fill='%23166534'/%3E%3Cpath d='M29 36l3 3 3-3z' fill='%23F59E0B'/%3E%3C/svg%3E">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -4505,8 +4506,8 @@ body.tl69 #checkinCard:has(#checkinBody:empty){display:none !important}
                 <div id="reviewSessionBar" class="hidden mb-4 px-3.5 py-2.5 rounded-2xl bg-indigo-50 border border-indigo-200"></div>
                 <div class="flex items-center justify-between gap-2 mb-4">
                     <div class="flex items-center gap-2 flex-wrap">
-                        <span id="questionCategoryTag" class="px-2.5 py-1 rounded-lg bg-violet-50 text-violet-700 text-xs font-semibold" data-i18n="📖 阅读">📖 阅读</span>
-                        <span id="questionDiffTag" class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 text-xs font-medium">难度 Lv.1</span>
+                        <span id="questionCategoryTag" class="px-2.5 py-1 rounded-lg bg-violet-50 text-violet-700 text-xs font-semibold">📖 阅读</span>
+                        <span id="questionDiffTag" class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 text-xs font-medium">Lv.1</span>
                     </div>
                     <button type="button" id="aiGenerateBtn" onclick="generateNewQuestionWithAI(true)" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold transition cursor-pointer shrink-0" title="Generate a fresh question at your current level">
                         <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="sparkles" aria-hidden="true" class="lucide lucide-sparkles w-3.5 h-3.5"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"></path><path d="M20 2v4"></path><path d="M22 4h-4"></path><circle cx="4" cy="20" r="2"></circle></svg>
@@ -4521,7 +4522,7 @@ body.tl69 #checkinCard:has(#checkinBody:empty){display:none !important}
                 <!-- 题干与情境文本 -->
                 <div class="mb-5">
                     <p id="questionContextText" class="hidden text-sm text-slate-700 bg-slate-50 p-3.5 rounded-2xl border border-slate-200/70 mb-3 leading-relaxed"></p>
-                    <h3 id="questionPromptText" class="text-base sm:text-lg font-bold text-slate-900 leading-snug" data-i18n="加载题目中…">加载题目中…</h3>
+                    <h3 id="questionPromptText" class="text-base sm:text-lg font-bold text-slate-900 leading-snug">加载题目中…</h3>
                 </div>
 
                 <!-- 专属互动区域：听力播放器 / 口语麦克风跟读 / 选择题选项 / 写作输入框 -->
@@ -4911,7 +4912,7 @@ body.tl69 #checkinCard:has(#checkinBody:empty){display:none !important}
         const TL_MAIN_ROOM_NAME = 'Team Main';
         const TL_MAX_GROUP_NAME = 30;
         const TL_MAX_GROUPS_PER_USER = 5;
-        window.__TL_RELEASE = 71; // release71-social-redesign + yutong-fixes (base: release70-mobile-layout-fixes (base: release69-lively-ui-1to1)
+        window.__TL_RELEASE = 72; // release72-9-bugfixes (base: release71-social-redesign + yutong-fixes (base: release70-mobile-layout-fixes (base: release69-lively-ui-1to1)
         async function forceReloadLatest() {
             if (window.__tlForceReloading) return;
             window.__tlForceReloading = true;
@@ -6724,9 +6725,8 @@ body.tl69 #checkinCard:has(#checkinBody:empty){display:none !important}
             return new Date(Date.now() + days * 24 * 60 * 60 * 1000).toISOString();
         }
         function isWrongItemDue(item) {
-            if (!item || item.mastered) return false;
-            if (!item.next_review_at) return true;
-            return new Date(item.next_review_at).getTime() <= endOfLocalToday().getTime();
+            // release72: every un-mastered wrong answer can be retried right away (no waiting until tomorrow)
+            return !!item && !item.mastered;
         }
         function dueWrongCount() {
             return (appState.wrongAnswers || []).filter(isWrongItemDue).length;
@@ -6864,16 +6864,20 @@ body.tl69 #checkinCard:has(#checkinBody:empty){display:none !important}
                 const status = describeWrongItemStatus(it);
                 const due = isWrongItemDue(it);
                 const title = escapeStatusText((it.question_content || it.question_id || t("错题")).slice(0, 120));
-                const skill = escapeStatusText(it.skill || '');
-                return `<div class="p-3 rounded-2xl border border-slate-200 bg-white flex flex-col gap-2">
-                    <div class="text-sm font-semibold text-slate-800 leading-snug break-words">${title}</div>
+                const skill = escapeStatusText(it.skill ? t(String(it.skill)) : '');
+                const pl = (it.question_payload && typeof it.question_payload === 'object') ? it.question_payload : {};
+                const fullQ = escapeStatusText(String(pl.prompt || it.question_content || it.question_id || ''));
+                const ctxQ = pl.context ? `<div class="mt-1 text-slate-600">${escapeStatusText(String(pl.context).slice(0, 400))}</div>` : '';
+                const ansQ = it.correct_answer ? `<div class="mt-1 text-emerald-700 font-semibold">✔ ${escapeStatusText(String(it.correct_answer).slice(0, 200))}</div>` : '';
+                return `<div class="p-3 rounded-2xl border border-slate-200 bg-white flex flex-col gap-2" data-wrong-id="${it.id}">
+                    <details class="tl72-wq"><summary class="text-sm font-semibold text-slate-800 leading-snug break-words cursor-pointer">${title}</summary><div class="mt-2 text-xs text-slate-700 leading-relaxed">${fullQ}${ctxQ}${ansQ}</div></details>
                     <div class="flex flex-wrap items-center gap-1.5 text-[11px] text-slate-500">
                         ${skill ? `<span class="px-1.5 py-0.5 rounded-md bg-slate-100">${skill}</span>` : ''}
                         <span>${t("错 {v0} 次", {"v0": it.times_wrong || 1})}</span>
                         <span class="${it.mastered ? 'text-emerald-600 font-semibold' : (due ? 'text-amber-700 font-semibold' : '')}">${escapeStatusText(status)}</span>
                     </div>
                     <div class="flex flex-wrap gap-2">
-                        ${due && !it.mastered ? `<button type="button" onclick="startWrongBookReview('${it.id}')" class="px-2.5 py-1 rounded-lg bg-indigo-600 text-white text-[11px] font-semibold cursor-pointer">开始复习</button>` : ''}
+                        ${!it.mastered ? `<button type="button" data-tl72-retry="${it.id}" onclick="startWrongBookReview('${it.id}')" class="px-3 py-1.5 rounded-lg bg-indigo-600 text-white text-[11px] font-semibold cursor-pointer">${t("立即重练")}</button>` : ''}
                         <button type="button" onclick="removeWrongAnswer('${it.id}')" class="px-2.5 py-1 rounded-lg border border-slate-200 text-slate-600 text-[11px] font-semibold cursor-pointer">${t("移除")}</button>
                     </div>
                 </div>`;
@@ -10244,17 +10248,17 @@ body.tl69 #checkinCard:has(#checkinBody:empty){display:none !important}
                 return;
             }
             if (!pet) {
-                const need = Math.max(0, 100 - points);
+                const need = Math.max(0, (window.TL_ADOPT_POINTS || 30) - points);
                 if (badge) {
-                    badge.textContent = points >= 100 ? t("可领养") : t("未解锁");
-                    badge.className = 'shrink-0 px-2 py-0.5 rounded-full text-[11px] font-bold ' + (points >= 100 ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-600');
+                    badge.textContent = points >= (window.TL_ADOPT_POINTS || 30) ? t("可领养") : t("未解锁");
+                    badge.className = 'shrink-0 px-2 py-0.5 rounded-full text-[11px] font-bold ' + (points >= (window.TL_ADOPT_POINTS || 30) ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-600');
                 }
-                if (points < 100) {
+                if (points < (window.TL_ADOPT_POINTS || 30)) {
                     body.innerHTML = `
                         <div id="petLockedBox" class="p-3 rounded-2xl border border-slate-200 bg-slate-50 min-w-0">
-                            <p class="text-xs text-slate-700 mb-2">${t("还差")} <strong>${need}</strong> ${t("积分就能免费领养（{points} / 100）。", {"points": points})}</p>
+                            <p class="text-xs text-slate-700 mb-2">${t("还差")} <strong>${need}</strong> ${t("积分就能免费领养（{points} / {max}）。", {"points": points, "max": (window.TL_ADOPT_POINTS || 30)})}</p>
                             <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
-                                <div class="h-full bg-orange-400 rounded-full" style="width:${Math.min(100, points)}%"></div>
+                                <div class="h-full bg-orange-400 rounded-full" style="width:${Math.min(100, Math.round(points * 100 / (window.TL_ADOPT_POINTS || 30)))}%"></div>
                             </div>
                         </div>` + renderPetBoardBox();
                     return;
@@ -10931,7 +10935,7 @@ body.tl69 #checkinCard:has(#checkinBody:empty){display:none !important}
             { kind: 'base', target: 'colPractice', title: '先问一句：你的英语基础怎么样？', body: '我们按你的基础推荐从哪里开始，之后随时可以在练习区切换。' },
             { target: 'colPractice', title: '第 1 步：先做一道题', body: '练习区有听、说、读、写四种题。答对一题 +1 积分；今天累计学满 20 分钟，再奖 +10 分。', zeroBody: '已为你打开「🌱 零基础」，从第 1 关的字母和常用词开始。答对一题 +1 积分；今天累计学满 20 分钟，再奖 +10 分。' },
             { target: 'colLeaderboard', title: '第 2 步：看看排行榜', body: '这里能看到队友今天学了多久、谁的积分最高。看到谁还没学，可以点「督促」拍拍 TA。' },
-            { target: 'petPanel', title: '第 3 步：积分能干什么', body: '积分满 100 可以免费领养一只宠物；积分越高，头衔越高，还能解锁头衔技能。连续打卡还有额外奖励。' }
+            { target: 'petPanel', title: '第 3 步：积分能干什么', body: '积分满 30 就能免费领养第一只宠物；积分越高，头衔越高，还能解锁头衔技能。连续打卡还有额外奖励。' }
         ];
         function onboardingKey() { return 'tl_onboarded_' + ((appState.currentUser && appState.currentUser.id) || 'guest'); }
         function clearOnboardingFocus() { document.querySelectorAll('.tl-onb-focus').forEach(el => el.classList.remove('tl-onb-focus')); }
@@ -11076,7 +11080,13 @@ body.tl69 #checkinCard:has(#checkinBody:empty){display:none !important}
             if (om && !om.classList.contains('hidden')) return false; // tour still open; finishOnboarding re-triggers
             appState.firstQMode = true;
             appState.zeroStage = 0;
-            window.setPracticeTab('zero', { noLoad: true });
+            let r72Base = ''; try { r72Base = localStorage.getItem(englishBaseKey()) || ''; } catch (_) {}
+            if (r72Base && r72Base !== 'zero') {
+                // release72: 「会一点 / 还不错」 must land in regular Lv.1+ practice, never in 🌱 Zero basics
+                window.setPracticeTab('practice', { noLoad: true });
+            } else {
+                window.setPracticeTab('zero', { noLoad: true });
+            }
             window.loadNextAdaptiveQuestion();
             const b = document.getElementById('firstQBanner');
             if (b) b.classList.remove('hidden');
@@ -11467,7 +11477,7 @@ body.tl69 #checkinCard:has(#checkinBody:empty){display:none !important}
             if (goalText) goalText.textContent = pct >= 100 ? t("已达标 🎉") : `${pct}%`;
             if (bar) bar.style.width = `${pct}%`;
             if (ptsText) ptsText.textContent = pts;
-            if (solvedEl) solvedEl.textContent = solved;
+            if (solvedEl) solvedEl.textContent = correct; // release72: only correct answers advance today's progress
             if (accEl) accEl.textContent = acc;
             if (streakEl) streakEl.textContent = t("{v0} 天", {"v0": (window.tlStudyStreak ? window.tlStudyStreak(u) : (u.streak || 1))});
             const checkinEl = document.getElementById('myCheckinStreakDays');
@@ -13093,7 +13103,7 @@ body.tl69 #checkinCard:has(#checkinBody:empty){display:none !important}
             const area = document.getElementById('exerciseInteractiveArea');
             const feedbackBox = document.getElementById('feedbackBox');
 
-            if (catTag) catTag.textContent = q.category || q.skill.toUpperCase();
+            if (catTag) catTag.textContent = t(q.category || '') || q.skill.toUpperCase();
             const zeroQ = isZeroQuestion(q);
             if (diffTag) {
                 if (zeroQ) diffTag.textContent = t("零基础 · 第") + (Number(q.stage) || 1) + t("关");
@@ -13119,13 +13129,13 @@ body.tl69 #checkinCard:has(#checkinBody:empty){display:none !important}
                 ctxEl.style.textAlign = q.bigContext ? 'center' : '';
                 ctxEl.style.whiteSpace = zeroQ ? 'pre-line' : '';
                 if (q.context) {
-                    ctxEl.textContent = q.context;
+                    ctxEl.textContent = t(q.context);
                     ctxEl.classList.remove('hidden');
                 } else {
                     ctxEl.classList.add('hidden');
                 }
             }
-            if (promptEl) promptEl.textContent = q.prompt || '';
+            if (promptEl) promptEl.textContent = t(q.prompt || '');
             renderPrinceBountyBar();
             renderOfficialQuestionBar();
             renderTeamChallengeBar();
@@ -13149,10 +13159,10 @@ body.tl69 #checkinCard:has(#checkinBody:empty){display:none !important}
                         <button type="button" onclick="playCurrentListeningAudio()"
                             class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition flex items-center gap-2 shadow-xs cursor-pointer">
                             <i data-lucide="volume-2" class="w-4 h-4"></i>
-                            <span>Play Audio</span>
+                            <span>${t("Play Audio")}</span>
                         </button>
                         <div class="flex items-center gap-1.5">
-                            <span class="text-[11px] text-slate-500 mr-1">Speed:</span>
+                            <span class="text-[11px] text-slate-500 mr-1">${t("Speed")}:</span>
                             <button type="button" id="speedBtn_0_75" onclick="playCurrentListeningAudio(0.75)"
                                 class="${Math.abs(currentAudioRate - 0.75) < 0.01 ? 'px-2.5 py-1.5 rounded-xl bg-indigo-600 text-white text-xs font-bold shadow-2xs transition cursor-pointer' : 'px-2.5 py-1.5 rounded-xl bg-white hover:bg-indigo-50 text-slate-700 hover:text-indigo-600 border border-slate-200 text-xs font-semibold transition cursor-pointer'}">
                                 0.75x
@@ -13194,16 +13204,12 @@ body.tl69 #checkinCard:has(#checkinBody:empty){display:none !important}
                                 <i data-lucide="mic" class="w-4 h-4"></i>
                                 <span id="recordSpeechBtnLabel">${t("开始录音")}</span>
                             </button>
-                            <button type="button" onclick="completeSpeakingSelfCheck()"
+                            <button type="button" id="speechMarkBtn" onclick="completeSpeakingSelfCheck()"
                                 class="px-3.5 py-2.5 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs font-semibold transition cursor-pointer">
                                 ${t("标记已练习")}
                             </button>
-                            <button type="button" id="speechManualBtn" onclick="markSpeakingManually()"
-                                class="${speechEnvProblem() ? '' : 'hidden '}px-3.5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-semibold transition cursor-pointer shadow-xs">
-                                ${t("手动标记已练习（不计分）")}
-                            </button>
                         </div>
-                        <p id="speechStatusLine" class="${speechEnvProblem() ? 'text-[11px] leading-relaxed text-rose-600' : 'text-[11px] text-slate-500 leading-relaxed'}">${speechEnvProblem() ? escapeHTML(speechEnvProblem() + ' 你可以先点上面的喇叭听示范、大声跟读，再点「手动标记已练习」完成本题（不计分）。') : '点击「开始录音」，跟读上面的句子，再点「点击停止」。若浏览器不支持语音识别，仍可录音试听后标记练习。'}</p>
+                        <p id="speechStatusLine" class="${speechEnvProblem() ? 'text-[11px] leading-relaxed text-rose-600' : 'text-[11px] text-slate-500 leading-relaxed'}">${speechEnvProblem() ? escapeHTML(speechEnvProblem() + ' ' + t("麦克风暂时用不了？可以先点喇叭听示范、大声跟读，再点「标记已练习」完成本题（无录音不计分）。")) : escapeHTML(t("点击「开始录音」，跟读上面的句子，再点「点击停止」。若浏览器不支持语音识别，仍可录音试听后标记练习。"))}</p>
                         <audio id="speechPlayback" class="hidden w-full" controls=""></audio>
                         <div id="speechResultPreview" class="hidden text-xs bg-white p-3 rounded-xl border border-slate-200/80 text-slate-700"></div>
                     </div>
@@ -13665,11 +13671,11 @@ body.tl69 #checkinCard:has(#checkinBody:empty){display:none !important}
             } else if (isCorrect) {
                 feedbackBox.classList.add('bg-emerald-50', 'border-emerald-200', 'text-emerald-900');
                 feedbackIcon.innerHTML = `<i data-lucide="check-circle-2" class="w-5 h-5 text-emerald-600"></i>`;
-                feedbackTitle.textContent = `Well Done!${pointsNotice}${levelChangeNotice}`;
+                feedbackTitle.textContent = `${t("Well Done!")}${pointsNotice}${levelChangeNotice}`;
             } else {
                 feedbackBox.classList.add('bg-rose-50', 'border-rose-200', 'text-rose-900');
                 feedbackIcon.innerHTML = `<i data-lucide="alert-circle" class="w-5 h-5 text-rose-600"></i>`;
-                feedbackTitle.textContent = `Keep Practicing — Review the Explanation${levelChangeNotice}`;
+                feedbackTitle.textContent = `${t("Keep Practicing — Review the Explanation")}${levelChangeNotice}`;
             }
             feedbackExplanation.textContent = explanationText;
             if (q && isZeroQuestion(q) && !appState.reviewMode) recordZeroProgress(q, isCorrect, skipScoring);
@@ -13710,7 +13716,7 @@ body.tl69 #checkinCard:has(#checkinBody:empty){display:none !important}
                 t("完成了一道 [{v0}] 练习，分享核心解析：{v1}", {"v0": localizeText(q.category || ''), "v1": questionExplanation(q)}),
                 'chat'
             );
-            showToast(t("学习笔记已同步到右侧团队动态墙！"), 'success');
+            showToast(t("学习笔记已分享到「搭档 → 广场话题墙」！"), 'success');
         };
 
         window.generateNewQuestionWithAI = async function(manualTrigger = false) {
@@ -15772,6 +15778,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     var b2 = $('partnerHomeBanner'); if (b2) b2.remove();
   };
   window.tlPartnerReload = load;
+  window.tlPartnerRelations = function () { return (S.ov && S.ov.relations) || []; };
+  window.tlPartnerLoaded = function () { return !!S.ov; };
   S.renderEntry = renderEntry;
 
   function init() {
@@ -16922,12 +16930,12 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       '<div><div class="nm">' + esc(p ? p.name : 'Kiwi & 小橘') + '</div><div class="st">' + esc(p ? T((STAGE[p.stage] || STAGE.baby)[0]) + ' · Lv.' + (STAGE[p.stage] || STAGE.baby)[1] : (me() ? petLockText() : T('登录后领养你的第一只宠物'))) + '</div></div></div>' +
       '<div class="tl69-bubble tl69-petbubble">' + esc(T('答对就能喂我吃零食啦～')) + '<span class="tail"></span></div>' +
       '<div class="tl69-wordline">' + esc(T('今日一词')) + '：<em>' + esc(word()) + '</em></div>';
-    var list = others().slice().sort(function (a, b) { return (studied(b) ? 1 : 0) - (studied(a) ? 1 : 0) || (b.points || 0) - (a.points || 0); }).slice(0, 5);
+    var list = (window.tl72BoundPartners ? window.tl72BoundPartners() : []).slice(0, 5);
     if ($('tl69RBud')) $('tl69RBud').innerHTML = '<h3>' + esc(T('搭档今日打卡')) + '</h3>' + (list.length ? '<div class="tl69-chk-list">' + list.map(function (m) {
-      var ok = studied(m); return '<div class="tl69-chk">' + av(m.name) + '<div class="nm">' + esc(m.name) + '</div><div class="tl69-ok' + (ok ? '' : ' off') + '"><span class="tl69-dot"></span>' + esc(T(ok ? '已打卡' : '未打卡')) + '</div></div>';
+      var ok = m.__st != null ? !!m.__st : studied(m); return '<div class="tl69-chk">' + av(m.name) + '<div class="nm">' + esc(m.name) + '</div><div class="tl69-ok' + (ok ? '' : ' off') + '"><span class="tl69-dot"></span>' + esc(T(ok ? '已打卡' : '未打卡')) + '</div></div>';
     }).join('') + '</div>' : '<div class="tl69-empty">' + esc(T('还没有搭档，邀请好友一起练')) + '<button type="button" class="tl69-btn orange" data-tl69-act="invite">' + esc(T('邀请好友')) + '</button></div>');
   }
-  function petLockText() { var pts = points(); return pts >= 100 ? T('可以免费领养啦！') : T('再攒 {n} 积分即可免费领养', { n: 100 - pts }); }
+  function petLockText() { var pts = points(), need = window.TL_ADOPT_POINTS || 30; return pts >= need ? T('可以免费领养啦！') : T('再攒 {n} 积分即可免费领养', { n: need - pts }); }
   function titleInfo() {
     var L = window.NOBLE_TITLES || [], pts = points(), cur = null, next = null;
     for (var i = L.length - 1; i >= 0; i--) { if (L[i].id === 'king') continue; if (pts >= L[i].minPoints) cur = L[i]; else if (!next && cur) { next = L[i]; } }
@@ -17627,9 +17635,11 @@ body.tl69-tab-pet .tl71-house.open #petHouse{display:block !important}
   }
 
   /* ---------- 搭档 redesign ---------- */
+  function boundPartners() { try { return window.tl72BoundPartners ? window.tl72BoundPartners() : []; } catch (_) { return []; } }
+  function isOk(m) { return m && m.__st != null ? !!m.__st : studied(m); }
   function renderPartners() {
     var root = $('tl69PartnerView'); if (!root) return;
-    var list = others().slice().sort(function (a, b) { return (studied(b) ? 1 : 0) - (studied(a) ? 1 : 0) || (b.streak || 0) - (a.streak || 0); });
+    var list = boundPartners().slice().sort(function (a, b) { return (isOk(b) ? 1 : 0) - (isOk(a) ? 1 : 0) || (b.streak || 0) - (a.streak || 0); });
     var vis = Array.isArray(A().petVisitors) ? A().petVisitors : [];
     root.innerHTML =
       '<div class="tl69-sech"><h2>' + esc(T('我的搭档')) + '</h2><div style="display:flex;gap:10px;align-items:center">'
@@ -17645,7 +17655,7 @@ body.tl69-tab-pet .tl71-house.open #petHouse{display:block !important}
   }
   function actionBar(name, id) {
     var ref = esc(id || name);
-    return '<div class="tl71-acts" onclick="event.stopPropagation()">'
+    return '<div class="tl71-acts">'
       + '<button type="button" data-tl71="poke" data-ref="' + ref + '">' + esc(T('👋 戳一戳')) + '</button>'
       + '<button type="button" data-tl71="snack" data-ref="' + ref + '">' + esc(T('🍪 送零食')) + '</button>'
       + '<button type="button" data-tl71="visit" data-ref="' + ref + '">' + esc(T('🐾 看宠物')) + '</button>'
@@ -17654,10 +17664,10 @@ body.tl69-tab-pet .tl71-house.open #petHouse{display:block !important}
   function renderBuddyList(list) {
     if (!list.length) {
       return '<div class="tl71-pcard" style="cursor:default"><div class="mt">' + esc(T('还没有搭档，邀请好友一起练')) + '</div>'
-        + '<button type="button" class="tl69-btn orange" data-tl71="invite" style="margin-top:10px;width:100%;height:40px">' + esc(T('邀请好友')) + '</button></div>';
+        + '<div class="tl72-empty-sub">' + esc(T('邀请好友成为学习搭档，或去广场看看大家在练什么。')) + '</div><div style="display:flex;gap:8px;margin-top:10px"><button type="button" class="tl69-btn orange" data-tl71="invite" style="flex:1;height:40px">' + esc(T('邀请好友')) + '</button><button type="button" class="tl69-btn" data-tl71-hub="plaza" style="flex:1;height:40px">' + esc(T('去广场看看')) + '</button></div></div>';
     }
     return list.map(function (m) {
-      var ok = studied(m);
+      var ok = isOk(m);
       return '<div class="tl71-pcard" data-tl71="card" data-ref="' + esc(m.id || m.name) + '" data-name="' + esc(m.name) + '">'
         + '<div class="top">' + av(m.name) + '<div style="min-width:0;flex:1"><div class="nm">' + esc(m.name) + '</div>'
         + '<div class="mt">' + (ok ? '<span style="color:var(--green)">● ' + esc(T('今日已打卡')) + '</span>' : esc(T('今日未打卡')))
@@ -17690,7 +17700,9 @@ body.tl69-tab-pet .tl71-house.open #petHouse{display:block !important}
   function wallHtml(feed) {
     return '<div class="tl71-wall"><h3>💬 ' + esc(T('话题墙')) + '</h3><div class="list" id="tl71WallList">'
       + (feed.length ? feed.map(function (c) {
-        return '<div class="tl71-frow"><div class="tx"><b>' + esc(c.author || '') + '</b> ' + esc(c.content || c.text || '') + '</div></div>';
+        return '<div class="tl71-frow" data-cid="' + esc(c.id || '') + '"><div class="tx"><b>' + esc(c.author || '') + '</b> ' + esc(c.content || c.text || '') + '</div>'
+          + '<div class="tl72-wact"><button type="button" data-tl72="like" data-cid="' + esc(c.id || '') + '">👍 ' + esc(T('点赞')) + ' <span>' + (+c.likes || 0) + '</span></button>'
+          + '<button type="button" data-tl72="reply" data-au="' + esc(c.author || '') + '">💬 ' + esc(T('回复')) + '</button></div></div>';
       }).join('') : '<div class="tl69-empty" style="padding:12px;text-align:center">' + esc(T('动态墙还是空的')) + '</div>')
       + '</div><form class="composer" id="tl71WallForm"><input name="q" maxlength="160" placeholder="' + esc(T('发一条话题…')) + '" aria-label="post"><button type="submit" class="tl69-btn" style="height:40px;padding:0 14px">' + esc(T('发布')) + '</button></form></div>';
   }
@@ -18018,6 +18030,736 @@ body.tl69-tab-pet .tl71-house.open #petHouse{display:block !important}
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
+})();
+
+</script>
+<style id="r72Fixes">
+/* ===== release72 ===== */
+#toastContainer{z-index:300 !important}
+body.tl69 #tl72PetSheet{z-index:90 !important}
+.tl72-egg{position:relative;display:flex;align-items:center;justify-content:center;height:190px}
+.tl72-egg .egg{font-size:112px;line-height:1;filter:drop-shadow(0 8px 10px rgba(180,120,40,.25));animation:tl72wob 2.6s ease-in-out infinite}
+.tl72-egg .sil{position:absolute;right:calc(50% - 86px);top:18px;width:30px;height:30px;border-radius:50%;background:#FDE68A;color:#92400E;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:16px}
+@keyframes tl72wob{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
+.tl72-bounce{animation:tl72bounce .6s ease}
+@keyframes tl72bounce{0%{transform:scale(1)}30%{transform:scale(1.08) rotate(-3deg)}60%{transform:scale(.97) rotate(2deg)}100%{transform:scale(1)}}
+.tl72-wait{display:flex;align-items:center;gap:12px;padding:6px 2px}
+.tl72-wait .egg{font-size:48px;line-height:1}
+.tl72-wait .tx{flex:1;min-width:0}
+.tl72-wait .tx b{display:block;font-size:14px;color:var(--ink);font-weight:800}
+.tl72-wait .tx span{display:block;font-size:12px;font-weight:750;color:var(--muted);margin:2px 0 8px}
+.tl72-house-empty{padding:10px 4px;font-size:12.5px;font-weight:750;color:var(--muted)}
+.tl72-pets{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px}
+.tl72-petcard{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 6px;border:1.5px solid var(--line);border-radius:14px;background:#fff;text-align:center}
+.tl72-petcard.on{border-color:#FDBA74;background:#FFF7ED}
+.tl72-petcard img{width:64px;height:64px;object-fit:contain}
+.tl72-petcard b{font-size:13px;color:var(--ink)}
+.tl72-petcard small{font-size:11px;color:var(--muted);font-weight:750}
+.tl72-petcard em{font-style:normal;font-size:11px;font-weight:800;color:#C2410C}
+#tl72PetSheetBody #petShop,#tl72PetSheetBody #petAccShop{margin-top:6px}
+.tl71-house .body{min-height:0}
+.tl69-petimg{cursor:pointer}
+
+.tl72-petcard.slot{border-style:dashed;background:#FFFCF5;color:var(--muted)}
+.tl72-petcard.slot .em{font-size:30px;line-height:64px;color:#F59E0B}
+.tl72-rule{margin-top:8px;font-size:11.5px;font-weight:700;color:var(--muted);line-height:1.4}
+.tl72-empty-sub{font-size:12.5px;color:var(--ink-2);margin-top:6px;line-height:1.5}
+.tl72-wact{display:flex;gap:6px;margin-top:6px}
+.tl72-wact button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:4px 10px;font-size:11.5px;font-weight:800;color:var(--ink-2);cursor:pointer}
+.tl72-wact button.on{background:#ECFDF5;border-color:#86EFAC;color:#166534}
+.tl72-hint{display:block;margin-top:3px;font-size:11px;font-weight:700;color:#92400E;background:#FFFBEB;border-radius:8px;padding:3px 7px}
+#tl72Cheer{z-index:90 !important}
+.tl72-phr{display:grid;gap:8px;margin-top:8px}
+.tl72-phr button{text-align:left;border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:10px 12px;font-size:13px;font-weight:750;color:var(--ink);cursor:pointer}
+.tl72-phr button.on{border-color:#22C55E;background:#ECFDF5}
+.tl72-prev{margin-top:10px;font-size:12px;font-weight:750;color:var(--muted)}
+.tl72-pcards{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.tl72-pcards .c{border:1px solid #FDE68A;background:#FFFBEB;border-radius:14px;padding:10px}
+.tl72-pcards .c b{display:block;font-size:13px;color:#78350F}
+.tl72-pcards .c span{display:block;font-size:11.5px;color:#92400E;margin-top:2px;line-height:1.35}
+.tl72-fullrules>summary{cursor:pointer;font-size:12.5px;font-weight:800;color:#4338CA;padding:8px 0}
+.tl72-wq>summary{list-style:none}
+/* dictation buttons: crisp contrast */
+#dictationReplayBtn,#dictationSlowBtn,#dictationPlayBtn{background:#ECFDF5 !important;color:#14532D !important;border:1.5px solid #4ADE80 !important;border-radius:999px !important;font-weight:800 !important}
+#dictationReplayBtn *,#dictationSlowBtn *,#dictationPlayBtn *{color:#14532D !important}
+
+</style>
+<script id="r72Script">
+/* release72: 9 confirmed bugs from 语桐's real-user walkthrough (Tong). */
+(function () {
+  'use strict';
+  function $(id) { return document.getElementById(id); }
+  function A() { return window.appState || {}; }
+  function me() { return A().currentUser || null; }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); }
+  function lang() { try { return (window.getLang && window.getLang()) || 'zh'; } catch (_) { return 'zh'; } }
+  function T(k, v) { try { return window.t ? window.t(k, v) : k; } catch (_) { return k; } }
+  function toast(msg, type) { try { if (typeof window.showToast === 'function') return window.showToast(msg, type || 'info'); } catch (_) {} }
+  function hidden(el) { return !el || el.classList.contains('hidden') || getComputedStyle(el).display === 'none'; }
+
+  /* ================= i18n keys ================= */
+  var NEW = {
+    /* key: [zh, en, ja, es, vi, ko, th] — es/vi/ko/th use English when omitted */
+    '学习笔记已分享到「搭档 → 广场话题墙」！': ['学习笔记已同步到「搭档 → 广场话题墙」！', 'Shared to Partner → Plaza Topic Wall!', '「パートナー → 広場トピックウォール」に共有しました！', '¡Compartido en Compañeros → Muro de temas de la plaza!', 'Đã chia sẻ lên Bạn học → Tường chủ đề quảng trường!', '「파트너 → 광장 토픽 월」에 공유했어요!', 'แชร์ไปที่ คู่เรียน → กระดานหัวข้อลานกลางแล้ว!'],
+    'Play Audio': ['播放音频', 'Play Audio', '音声を再生', 'Reproducir audio', 'Phát âm thanh', '오디오 재생', 'เล่นเสียง'],
+    'Speed': ['语速', 'Speed', '速度', 'Velocidad', 'Tốc độ', '속도', 'ความเร็ว'],
+    'Well Done!': ['答对啦！', 'Well Done!', 'よくできました！', '¡Bien hecho!', 'Làm tốt lắm!', '잘했어요!', 'เก่งมาก!'],
+    'Keep Practicing — Review the Explanation': ['继续加油——看看解析', 'Keep Practicing — Review the Explanation', '練習を続けよう——解説を確認しましょう', 'Sigue practicando: revisa la explicación', 'Tiếp tục luyện tập — xem phần giải thích', '계속 연습해요 — 해설을 확인하세요', 'ฝึกต่อไป — ดูคำอธิบาย'],
+    '为了保护隐私，用户名请勿使用手机号或邮箱': ['为了保护隐私，用户名请勿使用手机号或邮箱', 'To protect your privacy, please don’t use a phone number or email as your username', 'プライバシー保護のため、ユーザー名に電話番号やメールアドレスは使わないでください', 'Para proteger tu privacidad, no uses un teléfono o correo como nombre de usuario', 'Để bảo vệ quyền riêng tư, vui lòng không dùng số điện thoại hoặc email làm tên người dùng', '개인정보 보호를 위해 전화번호나 이메일을 사용자 이름으로 쓰지 마세요', 'เพื่อความเป็นส่วนตัว โปรดอย่าใช้เบอร์โทรหรืออีเมลเป็นชื่อผู้ใช้'],
+    '等待领养': ['等待领养', 'Waiting to adopt', '飼い主を待っています', 'Esperando adopción', 'Đang chờ nhận nuôi', '입양 대기 중', 'รอการรับเลี้ยง'],
+    '领养进度': ['领养进度', 'Adoption progress', '飼育進捗', 'Progreso de adopción', 'Tiến độ nhận nuôi', '입양 진행도', 'ความคืบหน้าการรับเลี้ยง'],
+    '还差 {n} 积分即可领养（{pts} / {max}）': ['还差 {n} 积分即可领养（{pts} / {max}）', '{n} more points to adopt ({pts} / {max})', 'あと {n} ポイントで飼えます（{pts} / {max}）', 'Faltan {n} puntos para adoptar ({pts} / {max})', 'Còn {n} điểm nữa là nhận nuôi được ({pts} / {max})', '입양까지 {n}점 남았어요 ({pts} / {max})', 'อีก {n} คะแนนก็รับเลี้ยงได้ ({pts} / {max})'],
+    '积分够啦！打开「宠物小屋」免费领养你的第一只宠物': ['积分够啦！打开「宠物小屋」免费领养你的第一只宠物', 'You have enough points! Open “Pet house” to adopt your first pet for free', 'ポイントが貯まりました！「ペットハウス」で最初のペットを無料で迎えましょう', '¡Tienes suficientes puntos! Abre “Casa de mascotas” para adoptar gratis', 'Đủ điểm rồi! Mở “Nhà thú cưng” để nhận nuôi miễn phí', '포인트가 충분해요! “펫 하우스”에서 첫 펫을 무료로 입양하세요', 'คะแนนพอแล้ว! เปิด “บ้านสัตว์เลี้ยง” เพื่อรับเลี้ยงฟรี'],
+    '还没有宠物': ['还没有宠物', 'No pet yet', 'まだペットがいません', 'Aún no hay mascota', 'Chưa có thú cưng', '아직 펫이 없어요', 'ยังไม่มีสัตว์เลี้ยง'],
+    '还没有领养宠物，积分满 100 即可免费领养': ['还没有领养宠物，积分满 100 即可免费领养', 'No pet yet — reach 100 points to adopt one for free', 'まだペットがいません。100ポイントで無料で迎えられます', 'Aún no tienes mascota: con 100 puntos adoptas gratis', 'Chưa có thú cưng — đạt 100 điểm để nhận nuôi miễn phí', '아직 펫이 없어요 — 100점이면 무료 입양', 'ยังไม่มีสัตว์เลี้ยง — ครบ 100 คะแนนรับเลี้ยงฟรี'],
+    '宠物很开心！': ['宠物很开心！', 'Your pet is happy!', 'ペットは大喜びです！', '¡Tu mascota está feliz!', 'Thú cưng rất vui!', '펫이 정말 좋아해요!', 'สัตว์เลี้ยงมีความสุขมาก!'],
+    '喂食 & 道具': ['喂食 & 道具', 'Feed & items', 'ごはん＆アイテム', 'Comida y objetos', 'Cho ăn & vật phẩm', '먹이 & 아이템', 'อาหาร & ไอเทม'],
+    '装扮商店': ['装扮商店', 'Dress-up shop', 'おしゃれショップ', 'Tienda de accesorios', 'Cửa hàng trang phục', '꾸미기 상점', 'ร้านแต่งตัว'],
+    '功能加载中，请稍后再试': ['功能加载中，请稍后再试', 'Still loading — please try again in a moment', '読み込み中です。少し待ってからもう一度お試しください', 'Cargando… inténtalo de nuevo en un momento', 'Đang tải — vui lòng thử lại sau giây lát', '불러오는 중이에요. 잠시 후 다시 시도해 주세요', 'กำลังโหลด โปรดลองใหม่อีกครั้ง'],
+    '当前宠物': ['当前宠物', 'Current pet', '現在のペット', 'Mascota actual', 'Thú cưng hiện tại', '현재 펫', 'สัตว์เลี้ยงปัจจุบัน'],
+    '{name} 还没有领养宠物，暂时不能互动': ['{name} 还没有领养宠物，暂时不能互动', '{name} hasn’t adopted a pet yet, so you can’t visit', '{name} さんはまだペットを飼っていないため、訪問できません', '{name} aún no tiene mascota, no se puede visitar', '{name} chưa nhận nuôi thú cưng nên chưa thể ghé thăm', '{name}님은 아직 펫이 없어 방문할 수 없어요', '{name} ยังไม่ได้รับเลี้ยงสัตว์เลี้ยง จึงเยี่ยมไม่ได้'],
+    '请先登录后再互动': ['请先登录后再互动', 'Please log in to interact', 'ログインしてから操作してください', 'Inicia sesión para interactuar', 'Vui lòng đăng nhập để tương tác', '로그인 후 이용해 주세요', 'โปรดเข้าสู่ระบบก่อน'],
+    '已向 {name} 送出零食': ['已向 {name} 送出零食', 'Snack sent to {name}', '{name} さんにおやつを送りました', 'Snack enviado a {name}', 'Đã gửi đồ ăn vặt cho {name}', '{name}님에게 간식을 보냈어요', 'ส่งขนมให้ {name} แล้ว'],
+    '正在打开约战大厅…': ['正在打开约战大厅…', 'Opening the battle lobby…', 'バトルロビーを開いています…', 'Abriendo el lobby de batalla…', 'Đang mở sảnh đấu…', '배틀 로비를 여는 중…', 'กำลังเปิดล็อบบี้ประลอง…'],
+    '宠物小屋里还没有宠物': ['宠物小屋里还没有宠物', 'Your pet house is empty for now', 'ペットハウスはまだ空です', 'Tu casa de mascotas está vacía', 'Nhà thú cưng đang trống', '펫 하우스가 아직 비어 있어요', 'บ้านสัตว์เลี้ยงยังว่างอยู่'],
+    '加载题目中…': ['加载题目中…', 'Loading question…', '問題を読み込み中…', 'Cargando pregunta…', 'Đang tải câu hỏi…', '문제를 불러오는 중…', 'กำลังโหลดคำถาม…'],
+    '积分就能免费领养（{points} / {max}）。': ['积分就能免费领养（{points} / {max}）。', 'points to adopt for free ({points} / {max}).', 'ポイントで無料で迎えられます（{points} / {max}）。'],
+    '规则：今天答对 1 题，连续学习就 +1 🔥；进度环只统计答对的题数。': ['规则：今天答对 1 题，连续学习就 +1 🔥；进度环只统计答对的题数。', 'Rule: one correct answer today adds +1 🔥 to your streak; the ring counts correct answers only.', 'ルール：今日1問正解すると連続学習 +1 🔥。リングは正解数のみカウントします。'],
+    '今日已开启': ['今日已开启', 'Opened today', '今日は開封済み'],
+    '新手第一步': ['新手第一步', 'First step', '最初の一歩'],
+    '攒够 {n} 分，免费领养第一只宠物': ['攒够 {n} 分，免费领养第一只宠物', 'Reach {n} points to adopt your first pet free', '{n}ポイントで最初のペットを無料で迎えられます'],
+    '每题 +1': ['每题 +1', '+1 per answer', '1問ごとに +1'],
+    '答对任意一题立刻到账': ['答对任意一题立刻到账', 'Any correct answer counts instantly', '正解するとすぐに加算'],
+    '每日 +10': ['每日 +10', '+10 daily', '毎日 +10'],
+    '每天学满 20 分钟额外奖励': ['每天学满 20 分钟额外奖励', 'Bonus for 20 minutes of study a day', '1日20分の学習でボーナス'],
+    '邀请 +50': ['邀请 +50', '+50 per invite', '招待 +50'],
+    '搭档第一次学习后各得 50 分': ['搭档第一次学习后各得 50 分', 'Both get 50 after the buddy’s first study', 'パートナーの初学習で双方に50'],
+    '查看完整规则（头衔、技能、连签奖励）': ['查看完整规则（头衔、技能、连签奖励）', 'Full rules (titles, skills, streak bonuses)', '詳しいルール（称号・スキル・連続ボーナス）'],
+    '选一句话鼓励大家': ['选一句话鼓励大家', 'Pick a message to cheer everyone on', 'みんなを励ますメッセージを選ぶ'],
+    '取消': ['取消', 'Cancel', 'キャンセル'],
+    '发送': ['发送', 'Send', '送信'],
+    '预览：': ['预览：', 'Preview: ', 'プレビュー：'],
+    '今天谁还没开始练？一起打卡吧！💪': ['今天谁还没开始练？一起打卡吧！💪', 'Who hasn’t practised yet today? Let’s check in together! 💪', '今日まだ練習していない人は？一緒に頑張ろう！💪'],
+    '我已经练完啦，轮到你了！😄': ['我已经练完啦，轮到你了！😄', 'I’m done for today — your turn! 😄', '今日の練習は終わったよ、次はあなた！😄'],
+    '加油，每天 5 分钟就够了！🔥': ['加油，每天 5 分钟就够了！🔥', 'Keep going — 5 minutes a day is enough! 🔥', '毎日5分で十分、頑張ろう！🔥'],
+    '一起把今天的目标完成吧！🎯': ['一起把今天的目标完成吧！🎯', 'Let’s hit today’s goal together! 🎯', '今日の目標を一緒に達成しよう！🎯'],
+    '已发送鼓励 ✅': ['已发送鼓励 ✅', 'Cheer sent ✅', '励ましを送りました ✅'],
+    '规则：偷积分是头衔技能，被偷的人会损失 2 分，每天次数有限。': ['规则：偷积分是头衔技能，被偷的人会损失 2 分，每天次数有限。', 'Rule: stealing points is a title skill — the victim loses 2 points and daily uses are limited.', 'ルール：ポイントを盗むのは称号スキル。盗まれた人は2ポイント失い、1日の回数に限りがあります。'],
+    '点赞': ['点赞', 'Like', 'いいね'],
+    '回复': ['回复', 'Reply', '返信'],
+    '已点赞 👍': ['已点赞 👍', 'Liked 👍', 'いいねしました 👍'],
+    '点赞已记录 👍': ['点赞已记录 👍', 'Like noted 👍', 'いいね済み 👍'],
+    '回复一下 TA 吧～': ['回复一下 TA 吧～', 'Say something back~', '返信してみよう〜'],
+    '请先登录后再点赞': ['请先登录后再点赞', 'Please log in to like', 'ログインしていいねしてください'],
+    '立即重练': ['立即重练', 'Retry now', '今すぐやり直す'],
+    '麦克风暂时用不了？可以先点喇叭听示范、大声跟读，再点「标记已练习」完成本题（无录音不计分）。': ['麦克风暂时用不了？可以先点喇叭听示范、大声跟读，再点「标记已练习」完成本题（无录音不计分）。', 'Mic not working? Tap the speaker to hear the demo, read it aloud, then tap “Mark as practised” (no recording = no points).', 'マイクが使えない場合：スピーカーでお手本を聞き、声に出して読んでから「練習済みにする」をタップ（録音なしはポイントなし）。'],
+    '邀请好友成为学习搭档，或去广场看看大家在练什么。': ['邀请好友成为学习搭档，或去广场看看大家在练什么。', 'Invite a friend to be your study buddy, or visit the plaza to see what everyone is practising.', '友だちを学習パートナーに招待するか、広場でみんなの練習を見てみよう。'],
+    '去广场看看': ['去广场看看', 'Visit the plaza', '広場を見る'],
+    '积分满 30 就能免费领养第一只宠物；积分越高，头衔越高，还能解锁头衔技能。连续打卡还有额外奖励。': ['积分满 30 就能免费领养第一只宠物；积分越高，头衔越高，还能解锁头衔技能。连续打卡还有额外奖励。', 'Reach 30 points to adopt your first pet free; more points mean higher titles and unlockable skills, and streaks earn bonuses.', '30ポイントで最初のペットを無料で迎えられます。ポイントが増えるほど称号が上がり、スキルも解放。連続学習でボーナスも。'],
+    '标记已练习': ['标记已练习', 'Mark as Practiced', '練習済みにする'],
+    '领养位': ['领养位', 'Pet slot', 'ペット枠'],
+    '领养新宠物': ['领养新宠物', 'Adopt a new pet', '新しいペットを迎える'],
+    '难度': ['难度', 'Level', 'レベル', 'Nivel', 'Cấp độ', '난이도', 'ระดับ']
+  };
+  /* r69/r71/r72 UI strings that only had an English entry: add Japanese (and en identity where missing) */
+  var JA = {
+    '学习': '学習', '宠物': 'ペット', '搭档': 'パートナー', '我的': 'マイページ', '早上好': 'おはよう', '中午好': 'こんにちは', '下午好': 'こんにちは', '晚上好': 'こんばんは', '同学': 'みなさん',
+    '今日题数': '今日', '题': '問', '今日目标': '今日の目標', '再练 {n} 题，就能完成今日目标': 'あと{n}問で今日の目標達成', '再练 {n} 题': 'あと{n}問', '就能完成今日目标': 'で今日の目標達成', '今日目标已完成 🎉': '今日の目標達成 🎉', '继续加油，多练多进步': 'この調子で続けよう', '继续综合轮换练习': 'ミックス練習を続ける', '开始练习': '練習を始める', '综合轮换': 'ミックス',
+    '🌱 零基础': '🌱 ゼロから', '🎧 听力': '🎧 リスニング', '🗣️ 口语': '🗣️ スピーキング', '📖 阅读': '📖 リーディング', '✍️ 写作': '✍️ ライティング', '📝 听写': '📝 ディクテーション', '📕 错题本': '📕 復習ノート',
+    '答对就能喂我吃零食啦～': '正解したらおやつがもらえるよ〜', '今日一词': '今日の一語', '换一题': '次の問題', '加油，听清关键词！': 'キーワードを聞き取ろう！', '慢慢读，找关键信息～': 'ゆっくり読んで要点を探そう〜', '大声说出来，你超棒！': '声に出してみよう！', '一句一句写，稳稳的～': '一文ずつ書こう〜', '每个字母都听仔细～': '一文字ずつよく聞こう〜', '答对一题就进步一点！': '1問正解するごとに前進！',
+    '我的宠物': 'マイペット', '搭档今日打卡': '今日のパートナー', '已打卡': '済み', '未打卡': '未実施', '还没有搭档，邀请好友一起练': 'まだパートナーがいません。友だちを招待しよう', '邀请好友': '友だちを招待', '幼年': '幼体', '成长中': '成長中', '成年': '成体', '登录后领养你的第一只宠物': 'ログインして最初のペットを迎えよう', '再攒 {n} 积分即可免费领养': 'あと{n}ポイントで無料で迎えられます', '可以免费领养啦！': '無料で迎えられます！',
+    '成长进度': '成長の進み具合', '喂食': 'ごはん', '装扮': 'おしゃれ', '成长预览': '成長プレビュー', '每日惊喜盒': 'デイリーサプライズ', '每天练习后自动开启': '毎日の練習後に自動で開きます', '待开启': '未開封', '当前称号': '現在の称号', '下一称号': '次の称号', '再获得 {n} 分，即可解锁「{name}」': 'あと{n}ポイントで「{name}」を解放', '已是最高称号': '最高の称号です', '更多宠物功能': 'ペットのその他の機能', '小屋 · 商店 · 游戏 · 串门': 'ハウス · ショップ · ゲーム · 訪問',
+    '我的搭档': 'マイパートナー', '管理学习搭档 ›': '学習パートナーを管理 ›', '戳一戳': 'つんつん', '排行榜': 'ランキング', '团队动态': 'チームの投稿', '趣味互动': 'ふれあい', '你': 'あなた', '小组与完整排行榜 ▾': 'グループと全ランキング ▾', '收起 ▴': '閉じる ▴', '还没有排行数据': 'ランキングデータがまだありません',
+    '连续学习': '連続学習', '累计积分': '累計ポイント', '今日已练': '今日の練習', '使用说明': '使い方', '积分说明': 'ポイントの説明', '错题本': '復習ノート', '立下今日学习 Flag': '今日の目標を宣言', '设置': '設定', '学习与进度': '学習と進捗', '其他': 'その他', '界面语言': '表示言語', '番茄钟': 'ポモドーロ', '添加到手机桌面': 'ホーム画面に追加', '开启练习提醒': '練習リマインダー', '分享网址': 'URLを共有', '刷新到最新版本': '最新版に更新', '隐私政策': 'プライバシーポリシー', '退出登录': 'ログアウト', '登录 / 注册': 'ログイン / 登録', '未登录': '未ログイン', '语言': '言語',
+    '永久免费的职场英语练习': 'ずっと無料の職場英語練習', '每天 5 分钟，': '毎日5分、', '轻松练好职场英语': '楽しく職場英語をマスター', '听、说、读、写、听写全覆盖': 'リスニング・スピーキング・リーディング・ライティング・ディクテーション', '零基础也能上手': '初心者でも安心', '永久免费': '永久無料', '先免费试做 1 题': '無料で1問お試し', '30 秒注册账号': '30秒で登録', '每天 5 分钟，我陪你练！': '毎日5分、一緒に練習しよう！', '试做预览': 'お試しプレビュー', '职场阅读 · Lv.1': '職場リーディング · Lv.1', '职场听力': '職場リスニング', '职场口语': '職場スピーキング', '职场阅读': '職場リーディング', '职场写作': '職場ライティング', '职场听写': '職場ディクテーション', '零基础': 'ゼロから', '3,000+ 精校题库': '3,000問以上の厳選問題', '宠物陪伴打卡': 'ペットと一緒に学習', '好友组队互相督促': '友だちとチームで励まし合い', '登录': 'ログイン',
+    '搭档互动': 'パートナー交流', '小组聊天': 'グループチャット', '广场/大组': '広場', '管理搭档': '管理', '👋 戳一戳': '👋 つんつん', '🍪 送零食': '🍪 おやつ', '🐾 看宠物': '🐾 ペット訪問', '⚔️ 约战': '⚔️ 対戦', '回访': '訪問返し', '回礼': 'お返し', '最近互动': '最近の交流', '最近来访': '最近の訪問者', '送来一份小零食': 'おやつを贈ってくれました', '拜访了你的宠物': 'あなたのペットを訪問しました', '今日已打卡': '今日は実施済み', '今日未打卡': '今日は未実施', '公告': 'お知らせ', '话题墙': 'トピックウォール', '发一条话题…': 'ひとこと投稿…', '发布': '投稿', '宠物约战': 'ペットバトル', '发起约战': '対戦を申し込む', '选择对手': '相手を選ぶ', '对战模式': 'モード', '轻松对练': 'のんびり練習', '积分赛': 'ポイント戦', '即将开始（试运行）': 'まもなく開始（試験運用）', '分享今日打卡': '今日の記録を共有', '互相鼓励': '励まし合う', '展开设置 ▾': '設定を開く ▾', '收起设置 ▴': '設定を閉じる ▴', '展开小屋 ▾': 'ハウスを開く ▾', '宠物小屋': 'ペットハウス', '点开查看你的宠物和领养入口': 'ペットと迎え入れ口を確認', '关闭': '閉じる'
+  };
+  function fillI18n() {
+    var D = window.__TL_I18N_DATA; if (!D) return;
+    ['zh', 'en', 'es', 'vi', 'ja', 'ko', 'th'].forEach(function (l) { D[l] = D[l] || {}; });
+    var order = ['zh', 'en', 'ja', 'es', 'vi', 'ko', 'th'];
+    Object.keys(NEW).forEach(function (k) {
+      order.forEach(function (l, i) {
+        var v = NEW[k][i];
+        if (v == null) v = NEW[k][1];
+        D[l][k] = v;
+      });
+    });
+    Object.keys(JA).forEach(function (k) { if (D.ja[k] == null || D.ja[k] === k) D.ja[k] = JA[k]; });
+    /* English-only category names that leak into zh/ja UIs */
+    var topics = { 'Workplace': ['职场', '職場'], 'Daily': ['日常', '日常'], 'NZ Life': ['新西兰生活', 'NZ生活'], 'Civic': ['社区公民', '市民生活'], 'Travel': ['出行', '旅行'], 'Health': ['健康', '健康'], 'Shopping': ['购物', 'ショッピング'], 'Business': ['商务', 'ビジネス'], 'Tech': ['科技', 'テック'], 'Science': ['科学', '科学'], 'Practical': ['实用', '実用'], 'Analytical': ['分析', '分析'] };
+    var skills = { '🎧': ['Listening', '听力', 'リスニング'], '🗣️': ['Speaking', '口语', 'スピーキング'], '📖': ['Reading', '阅读', 'リーディング'], '✍️': ['Writing', '写作', 'ライティング'] };
+    Object.keys(skills).forEach(function (ic) {
+      Object.keys(topics).forEach(function (tp) {
+        var key = ic + ' ' + tp + ' ' + skills[ic][0];
+        D.en[key] = D.en[key] || key;
+        D.zh[key] = topics[tp][0] + skills[ic][1];
+        D.zh[key] = ic + ' ' + topics[tp][0] + skills[ic][1];
+        D.ja[key] = ic + ' ' + topics[tp][1] + skills[ic][2];
+      });
+    });
+    [['reading', '阅读', 'リーディング'], ['listening', '听力', 'リスニング'], ['speaking', '口语', 'スピーキング'], ['writing', '写作', 'ライティング'], ['dictation', '听写', 'ディクテーション']].forEach(function (s) {
+      D.zh[s[0]] = s[1]; D.ja[s[0]] = s[2]; D.en[s[0]] = s[0].charAt(0).toUpperCase() + s[0].slice(1);
+    });
+    ['baby', 'young', 'adult'].forEach(function (k, i) {
+      D.zh[k] = ['幼年', '成长中', '成年'][i]; D.ja[k] = ['幼体', '成長中', '成体'][i]; D.en[k] = ['Baby', 'Growing', 'Adult'][i];
+    });
+    D.en['复制'] = D.en['复制'] || 'Copy'; D.ja['复制'] = D.ja['复制'] || 'コピー';
+  }
+  try { fillI18n(); } catch (e) { console.warn('[r72] i18n', e); }
+
+  /* ================= privacy: sanitizePublicUsername ================= */
+  var PHONE = /\d{7,}/;
+  window.sanitizePublicUsername = function (name) {
+    var s = String(name == null ? '' : name).trim();
+    if (!s) return s;
+    var hasAt = s.indexOf('@') >= 0;
+    if (!hasAt && !PHONE.test(s.replace(/[\s\-().+]/g, ''))) return s;
+    var local = (hasAt ? s.split('@')[0] : s).replace(/[\s\-().+]/g, '');
+    if (!local) return '***';
+    if (local.length <= 5) return local.slice(0, 1) + '***';
+    return local.slice(0, 3) + '***' + local.slice(-2);
+  };
+  var TOKEN = /[\w.+\-]*\d{7,}[\w.+\-]*(?:@[\w.\-]*)?|[\w.+\-]*@[\w.\-]*/g;
+  window.maskPublicText = function (s) {
+    return String(s == null ? '' : s).replace(TOKEN, function (m) { return window.sanitizePublicUsername(m); });
+  };
+  var PUBLIC_SEL = '#commentFeedList, #colActivity, #tl71Plaza, #tl71GroupChat, #tl71Interact, #tl69Rank, #colLeaderboard, #groupStatsList, #tl69PartnerView, #tl69Buds, #tl71PetVis, #tl71Battle, #tl71Sheet, #petVisitorBox, #petVisitBody, #tl69Home, #leaderboardList, #rankList';
+  var sweeping = false;
+  function sweep() {
+    if (sweeping) return; sweeping = true;
+    try {
+      document.querySelectorAll(PUBLIC_SEL).forEach(function (root) {
+        var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
+        var n, list = [];
+        while ((n = w.nextNode())) { if (n.nodeValue && (n.nodeValue.indexOf('@') >= 0 || PHONE.test(n.nodeValue))) list.push(n); }
+        list.forEach(function (node) { var m = window.maskPublicText(node.nodeValue); if (m !== node.nodeValue) node.nodeValue = m; });
+        root.querySelectorAll('option, [title], [aria-label], input[value]').forEach(function (e) {
+          ['title', 'aria-label'].forEach(function (a) { var v = e.getAttribute(a); if (v && (v.indexOf('@') >= 0 || PHONE.test(v))) e.setAttribute(a, window.maskPublicText(v)); });
+        });
+      });
+    } catch (e) {}
+    sweeping = false;
+  }
+  var sweepT = 0;
+  function queueSweep() { if (sweepT) return; sweepT = setTimeout(function () { sweepT = 0; sweep(); }, 0); }
+  function wrapActivity() {
+    if (typeof window.postTeamActivity === 'function' && !window.postTeamActivity.__r72) {
+      var o = window.postTeamActivity;
+      window.postTeamActivity = function (author, color, content, type) { return o.call(this, author, color, window.maskPublicText(content), type); };
+      window.postTeamActivity.__r72 = true;
+    }
+  }
+  /* registration form: block phone / email usernames */
+  function badUsername(v) { v = String(v || '').trim(); return v.indexOf('@') >= 0 || /\d{8,}/.test(v.replace(/[\s\-]/g, '')); }
+  function showNameWarn(on) {
+    var inp = $('authUsernameInput'); if (!inp) return;
+    var w = $('tl72NameWarn');
+    if (!on) { if (w) w.remove(); inp.removeAttribute('aria-invalid'); return; }
+    if (!w) { w = document.createElement('p'); w.id = 'tl72NameWarn'; w.setAttribute('role', 'alert'); w.style.cssText = 'color:#be123c;font-size:12px;font-weight:700;margin:6px 2px 0'; (inp.closest('.relative') || inp).insertAdjacentElement('afterend', w); }
+    w.textContent = T('为了保护隐私，用户名请勿使用手机号或邮箱');
+    inp.setAttribute('aria-invalid', 'true');
+  }
+  function bindSignup() {
+    document.addEventListener('submit', function (e) {
+      if (!e.target || e.target.id !== 'authForm') return;
+      if (A().authMode !== 'register') return;
+      var inp = $('authUsernameInput');
+      if (inp && badUsername(inp.value)) {
+        e.preventDefault(); e.stopImmediatePropagation();
+        showNameWarn(true); toast(T('为了保护隐私，用户名请勿使用手机号或邮箱'), 'warning');
+        try { inp.focus(); } catch (_) {}
+      }
+    }, true);
+    document.addEventListener('input', function (e) {
+      if (e.target && e.target.id === 'authUsernameInput') showNameWarn(A().authMode === 'register' && badUsername(e.target.value));
+    });
+  }
+
+  /* ================= single-active modal guard ================= */
+  var freshSession = false;
+  function onboardingOpen() { var m = $('onboardingModal'); return !!m && !hidden(m); }
+  function onboardingPending() {
+    var u = me(); if (!u) return false;
+    try { return !localStorage.getItem('tl_onboarded_' + (u.id || 'guest')); } catch (_) { return false; }
+  }
+  function guard() {
+    if (onboardingOpen() || (me() && onboardingPending())) freshSession = true;
+    var quiet = freshSession;
+    ['petSurpriseModal', 'partnerIntroModal', 'notifyPracticePrompt'].forEach(function (id) {
+      var el = $(id); if (el && !hidden(el) && quiet) el.classList.add('hidden');
+    });
+    if (onboardingOpen()) { var fq = $('firstQDoneModal'); if (fq && !hidden(fq)) fq.classList.add('hidden'); }
+    var s = $('petSurpriseModal'), p = $('partnerIntroModal');
+    if (s && p && !hidden(s) && !hidden(p)) p.classList.add('hidden');
+  }
+  window.tl72ModalGuard = guard;
+  function watchModals() {
+    var seen = {};
+    function attach() {
+      ['petSurpriseModal', 'partnerIntroModal', 'onboardingModal', 'notifyPracticePrompt', 'firstQDoneModal'].forEach(function (id) {
+        var el = $(id);
+        if (el && !seen[id] && window.MutationObserver) { seen[id] = true; new MutationObserver(guard).observe(el, { attributes: true, attributeFilter: ['class', 'style'] }); }
+      });
+    }
+    attach(); guard();
+    if (window.MutationObserver) new MutationObserver(function (muts) { try { attach(); guard(); } catch (e) { console.warn('[r72] guard', e && e.message); } queueSweep(); }).observe(document.body, { childList: true, subtree: true });
+  }
+
+  /* ================= quiz chrome ================= */
+  function quizChrome() {
+    var p = $('questionPromptText');
+    if (p) {
+      p.removeAttribute('data-i18n');
+      var q = A().currentQuestion;
+      var txt = (p.textContent || '').trim();
+      var loading = /^Loading question/i.test(txt) || txt === T('加载题目中…') || txt === '加载题目中…';
+      if (loading) {
+        if (q && q.prompt) p.textContent = (q.skill === 'dictation') ? T(q.prompt || '请听录音，写下你听到的英文。') : T(q.prompt);
+        else p.textContent = T('加载题目中…');
+      } else if (q && q.prompt && /[\u4e00-\u9fff]/.test(txt) && lang() !== 'zh') {
+        var tr = T(q.prompt); if (tr && tr !== txt && !/[\u4e00-\u9fff]/.test(tr)) p.textContent = tr;
+      }
+    }
+    var c = $('questionCategoryTag'); if (c) c.removeAttribute('data-i18n');
+    var d = $('questionDiffTag');
+    if (d && !A().currentQuestion) d.textContent = 'Lv.1';
+    ['tl69QChip', 'tl69FChip'].forEach(function (id) {
+      var chip = $(id); if (!chip || !chip.lastChild) return;
+      var s = chip.lastChild.textContent || '';
+      var fixed = s.replace(/难度\s*(Lv\.)/, '$1').replace(/Difficulty\s*(Lv\.)/i, '$1');
+      if (lang() === 'zh') fixed = fixed.replace(/\bReading\b/, '阅读').replace(/\bListening\b/, '听力').replace(/\bSpeaking\b/, '口语').replace(/\bWriting\b/, '写作').replace(/\bDictation\b/, '听写');
+      if (fixed !== s) chip.lastChild.textContent = fixed;
+    });
+    var cp = $('tlWxCopyBtn'); if (cp) cp.textContent = T('复制');
+  }
+
+  /* ================= pets ================= */
+  function petCtx() {
+    var s = A().petStatus || {}, u = me();
+    var pts = s.points != null ? +s.points : ((u && +u.points) || 0);
+    return { logged: !!u, pet: s.pet || null, pts: pts, need: Math.max(0, ADOPT() - pts), pets: Array.isArray(s.pets) ? s.pets : [] };
+  }
+  function ensureSheet() {
+    if ($('tl72PetSheet')) return $('tl72PetSheet');
+    var d = document.createElement('div'); d.id = 'tl72PetSheet'; d.className = 'tl71-ov';
+    d.innerHTML = '<div class="tl71-sheet" role="dialog" aria-modal="true"><h3 id="tl72PetSheetTitle"></h3><div id="tl72PetSheetBody"></div><button type="button" class="tl71-close" data-tl72="close-pet-sheet"></button></div>';
+    document.body.appendChild(d);
+    d.addEventListener('click', function (e) { if (e.target === d) closeSheet(); });
+    return d;
+  }
+  function closeSheet() { var d = $('tl72PetSheet'); if (d) d.classList.remove('on'); }
+  var sheetKind = null;
+  function openPetSheet(kind) {
+    var d = ensureSheet(), body = $('tl72PetSheetBody');
+    var id = kind === 'feed' ? 'petShop' : 'petAccShop';
+    var node = document.querySelector('#petBody #' + id) || $(id);
+    $('tl72PetSheetTitle').textContent = kind === 'feed' ? T('喂食 & 道具') : T('装扮商店');
+    d.querySelector('.tl71-close').textContent = T('关闭');
+    body.innerHTML = '';
+    if (!node) { toast(T('功能加载中，请稍后再试'), 'info'); return false; }
+    body.appendChild(node);
+    sheetKind = kind;
+    d.classList.add('on');
+    return true;
+  }
+  function petToastNeed(c) {
+    if (!c.logged) { toast(T('请先登录后再互动'), 'info'); return; }
+    if (c.pts >= ADOPT()) { toast(T('积分够啦！打开「宠物小屋」免费领养你的第一只宠物'), 'success'); openHouse(true); }
+    else toast(T('还差 {n} 积分即可领养（{pts} / {max}）', { n: c.need, pts: c.pts, max: ADOPT() }), 'info');
+  }
+  function openHouse(open) {
+    window.__tl72HouseOpen = !!open;
+    var h = $('tl71House'); if (!h) return;
+    h.classList.toggle('open', !!open);
+    var lab = h.querySelector('[data-tl71-house-lab]'); if (lab) lab.textContent = open ? T('收起 ▴') : T('展开小屋 ▾');
+    if (open) fillHouse();
+  }
+  function stageLabel(s) { return T({ baby: '幼年', young: '成长中', adult: '成年' }[s] || s || ''); }
+  function petImgSrc(p) { try { return window.petImageSrc ? window.petImageSrc(p.species, p.stage) : ''; } catch (_) { return ''; } }
+  function fillHouse() {
+    var h = $('tl71House'); if (!h) return;
+    var body = h.querySelector('.body'); if (!body) return;
+    var c = petCtx();
+    var legacy = document.querySelector('#petBody #petHouse');
+    var adoptBox = document.querySelector('#petBody #petAdoptBox');
+    body.innerHTML = '';
+    if (!c.logged) {
+      body.innerHTML = '<div class="tl72-house-empty">' + esc(T('登录后领养你的第一只宠物')) + '</div>';
+      return;
+    }
+    if (!c.pet && !c.pets.length) {
+      var pct = Math.min(100, Math.round(c.pts * 100 / ADOPT()));
+      var html = '<div class="tl72-wait"><div class="egg" aria-hidden="true">🥚</div><div class="tx"><b>' + esc(T('等待领养')) + '</b>' +
+        '<span>' + esc(c.pts >= ADOPT() ? T('积分够啦！打开「宠物小屋」免费领养你的第一只宠物') : T('还差 {n} 积分即可领养（{pts} / {max}）', { n: c.need, pts: c.pts, max: ADOPT() })) + '</span>' +
+        '<div class="tl69-bar"><i style="width:' + pct + '%"></i></div></div></div>';
+      body.innerHTML = html;
+      if (c.pts >= ADOPT() && adoptBox) body.appendChild(adoptBox);
+      return;
+    }
+    if (legacy) { body.appendChild(legacy); return; }
+    var list = c.pets.length ? c.pets : [c.pet];
+    body.innerHTML = '<div class="tl72-pets">' + list.map(function (p) {
+      var src = petImgSrc(p);
+      return '<div class="tl72-petcard' + (p.is_active !== false ? ' on' : '') + '">' + (src ? '<img alt="" src="' + esc(src) + '">' : '<span class="em">🐾</span>') +
+        '<b>' + esc(p.name || '') + '</b><small>' + esc(stageLabel(p.stage)) + ' · ' + esc(T('成长')) + ' ' + (p.growth || 0) + '</small>' +
+        (p.is_active !== false ? '<em>' + esc(T('当前宠物')) + '</em>' : '') + '</div>';
+    }).join('') + Array.apply(null, Array(Math.min(2, Math.max(0, 6 - list.length)))).map(function (_, i) {
+      return '<div class="tl72-petcard slot"><span class="em">＋</span><b>' + esc(T('领养新宠物')) + '</b><small>' + esc(T('领养位')) + ' ' + (list.length + i + 1) + ' / 6 · 100 ' + esc(T('积分')) + '</small></div>';
+    }).join('') + '</div>';
+  }
+  function enhancePet() {
+    var v = $('tl69PetView'); if (!v) return;
+    var c = petCtx();
+    /* unadopted: egg / waiting state instead of someone else's cat */
+    if (c.logged && !c.pet) {
+      var show = v.querySelector('.tl69-show');
+      if (show && !show.querySelector('.tl72-egg')) {
+        show.innerHTML = '<div class="tl72-egg"><div class="egg" aria-hidden="true">🥚</div><div class="sil" aria-hidden="true">?</div></div>';
+      }
+      var nm = v.querySelector('.tl69-pethead .nm');
+      if (nm) nm.textContent = T('等待领养');
+      var pill = v.querySelector('.tl69-lvpill');
+      if (pill) pill.textContent = c.pts >= ADOPT() ? T('可以免费领养啦！') : T('再攒 {n} 积分即可免费领养', { n: c.need });
+      var lbl = v.querySelector('.tl69-xp .lbl span'); if (lbl) lbl.textContent = T('领养进度');
+      var st = v.querySelector('.tl69-xp .lbl b'); if (st) st.textContent = Math.min(c.pts, ADOPT()) + ' / ' + ADOPT();
+      var ev = v.querySelector('.tl-evo-btn'); if (ev) { ev.classList.remove('tl-evo-btn'); ev.removeAttribute('data-evo-sp'); ev.setAttribute('data-tl69-act', 'more'); }
+    }
+    var house = $('tl71House');
+    if (house) {
+      if (window.__tl72HouseOpen) { house.classList.add('open'); var lab = house.querySelector('[data-tl71-house-lab]'); if (lab) lab.textContent = T('收起 ▴'); }
+      var b = house.querySelector('.body');
+      if (house.classList.contains('open') && b && !b.firstElementChild) fillHouse();
+    }
+    var img = v.querySelector('.tl69-petimg'); if (img) { img.setAttribute('data-tl72-petimg', '1'); img.style.cursor = 'pointer'; }
+  }
+  function bindPets() {
+    document.addEventListener('click', function (e) {
+      var t = e.target; if (!t || !t.closest) return;
+      var x;
+      if ((x = t.closest('[data-tl72="close-pet-sheet"]'))) { e.preventDefault(); e.stopImmediatePropagation(); closeSheet(); return; }
+      var inPet = t.closest('#tl69PetView'); if (!inPet) return;
+      var c = petCtx();
+      var act = (x = t.closest('[data-tl69-act]')) ? x.getAttribute('data-tl69-act') : null;
+      var evo = t.closest('.tl-evo-btn');
+      var pic = t.closest('.tl69-show');
+      if (act === 'feed' || act === 'dress') {
+        e.preventDefault(); e.stopImmediatePropagation();
+        if (!c.pet) return petToastNeed(c);
+        openPetSheet(act); return;
+      }
+      if (evo && !c.pet) { e.preventDefault(); e.stopImmediatePropagation(); return petToastNeed(c); }
+      if (act === 'word' || act === 'more') {
+        if (!c.pet) { e.preventDefault(); e.stopImmediatePropagation(); return petToastNeed(c); }
+        if (act === 'more') { e.preventDefault(); e.stopImmediatePropagation(); openHouse(true); return; }
+        return;
+      }
+      if (pic) {
+        e.preventDefault(); e.stopImmediatePropagation();
+        if (!c.pet) return petToastNeed(c);
+        var line = '';
+        try { if (typeof window.playWithPet === 'function') window.playWithPet(); } catch (_) {}
+        var bub = $('petSpeechBubble'); line = bub ? (bub.textContent || '').trim() : '';
+        toast('🐾 ' + ((lang() === 'en' && line) ? line : T('宠物很开心！')), 'success');
+        var im = pic.querySelector('img'); if (im) { im.classList.remove('tl72-bounce'); void im.offsetWidth; im.classList.add('tl72-bounce'); }
+        return;
+      }
+    }, true);
+    /* remember the accordion state across r69 re-renders; fill real content on open */
+    document.addEventListener('click', function (e) {
+      var b = e.target && e.target.closest && e.target.closest('[data-tl71-house]'); if (!b) return;
+      var h = b.closest('.tl71-house'); if (!h) return;
+      window.__tl72HouseOpen = h.classList.contains('open');
+      if (window.__tl72HouseOpen) fillHouse();
+    });
+  }
+  function wrapPetRender() {
+    ['renderPetPanel', 'refreshPetPanel'].forEach(function (n) {
+      var f = window[n]; if (typeof f !== 'function' || f.__r72) return;
+      window[n] = function () {
+        var r = f.apply(this, arguments);
+        var after = function () { try { if (sheetKind && $('tl72PetSheet') && $('tl72PetSheet').classList.contains('on')) openPetSheet(sheetKind); enhancePet(); } catch (_) {} };
+        if (r && r.then) r.then(after); else after();
+        return r;
+      };
+      window[n].__r72 = true;
+    });
+  }
+
+  /* ================= partner 1-tap actions ================= */
+  function overlaySig() { return ['petVisitModal', 'shareModal'].map(function (id) { return hidden($(id)) ? 0 : 1; }).join('') + (['tl71Battle', 'tl71Sheet'].map(function (id) { var e = $(id); return e && e.classList.contains('on') ? 1 : 0; }).join('')); }
+  function withFeedback(fn, fallback) {
+    var tc = $('toastContainer'), n0 = tc ? tc.children.length : 0, sig0 = overlaySig();
+    try { fn(); } catch (e) { console.warn('[r72] action', e && e.message); }
+    setTimeout(function () {
+      var tc2 = $('toastContainer');
+      if ((tc2 ? tc2.children.length : 0) <= n0 && overlaySig() === sig0) toast(fallback, 'info');
+    }, 500);
+  }
+  function resolve(ref) {
+    var raw = String(ref || '').trim(), low = raw.toLowerCase();
+    var pets = A().roomPets || {}, mem = Array.isArray(A().teamMembers) ? A().teamMembers : [];
+    var id = null, name = raw;
+    if (pets[raw]) id = raw;
+    var m = mem.find(function (x) { return x && (String(x.id) === raw || String(x.name || '').toLowerCase() === low); });
+    if (m) { name = m.name || name; if (!id && pets[m.id]) id = m.id; else if (!id) id = m.id; }
+    if (!id || !pets[id]) {
+      var k = Object.keys(pets).find(function (pid) { var p = pets[pid] || {}; return pid.toLowerCase() === low || String(p.display_name || p.owner_name || p.user_name || '').toLowerCase() === low; });
+      if (k) id = k;
+    }
+    var vis = (Array.isArray(A().petVisitors) ? A().petVisitors : []).find(function (v) { return v && (String(v.visitor_id || v.user_id || '').toLowerCase() === low || String(v.visitor_name || v.name || '').toLowerCase() === low); });
+    if (vis && !id) id = vis.visitor_id || vis.user_id || raw;
+    return { id: id, name: window.sanitizePublicUsername(name), hasPet: !!(id && (pets[id] || vis)), raw: raw };
+  }
+  function partnerAction(act, ref) {
+    var u = me();
+    if (!u) { toast(T('请先登录后再互动'), 'info'); return; }
+    var r = resolve(ref);
+    if (act === 'poke') return withFeedback(function () { if (typeof window.nudgeMember === 'function') window.nudgeMember(r.name || ref); }, T('已向 {targetName} 发送学习督促提醒！', { targetName: r.name || ref }));
+    if (act === 'battle') return withFeedback(function () { window.TLPetBattle && window.TLPetBattle.challengeUser(ref); }, T('正在打开约战大厅…'));
+    /* snack / visit */
+    if (!r.hasPet) { toast(T('{name} 还没有领养宠物，暂时不能互动', { name: r.name || ref }), 'info'); return; }
+    withFeedback(function () { window.openPetVisit(r.id); }, T('{name} 还没有领养宠物，暂时不能互动', { name: r.name || ref }));
+  }
+  function bindPartner() {
+    document.addEventListener('click', function (e) {
+      var b = e.target && e.target.closest && e.target.closest('[data-tl71="poke"],[data-tl71="snack"],[data-tl71="visit"],[data-tl71="battle"]');
+      if (!b || b.closest('#tl71Battle')) return;
+      e.preventDefault(); e.stopImmediatePropagation();
+      var act = b.getAttribute('data-tl71'), ref = b.getAttribute('data-ref') || '';
+      if (b.closest('#tl71Sheet')) { var sh = $('tl71Sheet'); if (sh && act !== 'battle') sh.classList.remove('on'); }
+      partnerAction(act, ref);
+    }, true);
+  }
+
+
+  /* ================= UX package (approved by Aaron) ================= */
+  var ADOPT = function () { return window.TL_ADOPT_POINTS || 30; };
+  window.TL_ADOPT_POINTS = window.TL_ADOPT_POINTS || 30;
+  function todayStr() { try { return new Date().toLocaleDateString('en-CA', { timeZone: 'Pacific/Auckland' }); } catch (_) { return new Date().toISOString().slice(0, 10); } }
+
+  /* 1a. bound study partners only (never the whole site) */
+  window.tl72BoundPartners = function () {
+    var rels = [];
+    try { rels = (window.tlPartnerRelations && window.tlPartnerRelations()) || []; } catch (_) {}
+    var seen = {};
+    return rels.map(function (r) {
+      var p = (r && r.partner) || {};
+      var id = p.id || p.user_id || r.partner_id || r.id;
+      return { id: id, name: p.name || '?', streak: p.streak || p.study_streak || 0, points: p.points || 0, todayMinutes: p.today_minutes || 0, todayCount: p.today_count || 0, __st: !!p.studied_today, __rel: r.id, kind: r.kind };
+    }).filter(function (m) { if (!m.id || seen[m.id]) return false; seen[m.id] = 1; return true; });
+  };
+  /* 1b. streak counts as soon as the first correct answer of the day is in */
+  function wrapStreak() {
+    var f = window.tlStudyQualifiedToday;
+    if (typeof f !== 'function' || f.__r72) return;
+    window.tlStudyQualifiedToday = function (m) {
+      var r = f.apply(this, arguments);
+      try { var u = me(); if (!r && m && u && (m === u || m.id === u.id) && (u.correctCount || 0) >= 1) return true; } catch (_) {}
+      return r;
+    };
+    window.tlStudyQualifiedToday.__r72 = true;
+  }
+  function addRule(host) {
+    if (!host || host.querySelector('.tl72-rule')) return;
+    var d = document.createElement('div'); d.className = 'tl72-rule';
+    d.textContent = T('规则：今天答对 1 题，连续学习就 +1 🔥；进度环只统计答对的题数。');
+    host.appendChild(d);
+  }
+  function ruleHints() {
+    ['tl69RGoal', 'tl69HomeGoal'].forEach(function (id) { addRule($(id)); });
+    document.querySelectorAll('#tl69Home .tl69-goalrow, #tl69Home .tl69-goal').forEach(function (g) { addRule(g.parentNode); });
+  }
+
+  /* 2. surprise-box state + adoption threshold + points rules cards */
+  function giftKey() { var u = me(); return 'tl72_gift_' + (u && u.id || 'g') + '_' + todayStr(); }
+  function markGift() { try { localStorage.setItem(giftKey(), '1'); } catch (_) {} syncGift(); }
+  function giftOpened() { try { return localStorage.getItem(giftKey()) === '1'; } catch (_) { return false; } }
+  function syncGift() {
+    if (!giftOpened()) return;
+    var root = $('tl69PetView'); if (!root) return;
+    var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null), n, hit = [];
+    var wait = T('待开启');
+    while ((n = w.nextNode())) { if (n.nodeValue && n.nodeValue.indexOf(wait) >= 0) hit.push(n); }
+    hit.forEach(function (x) { x.nodeValue = x.nodeValue.replace(wait, '✅ ' + T('今日已开启')).replace('🎁 ✅', '✅'); if (x.parentElement) x.parentElement.style.color = '#15803D'; });
+  }
+  function wrapGift() {
+    var s = window.showPetSurpriseModal;
+    if (typeof s === 'function' && !s.__r72) {
+      window.showPetSurpriseModal = function (data, opts) {
+        var r = s.apply(this, arguments);
+        var btn = $('petSurpriseOpen');
+        if (btn && !btn.__r72) { btn.__r72 = 1; btn.addEventListener('click', markGift); }
+        if (data && data.already) markGift();
+        return r;
+      };
+      window.showPetSurpriseModal.__r72 = true;
+    }
+    var c = window.maybeClaimDailySurprise;
+    if (typeof c === 'function' && !c.__r72) {
+      window.maybeClaimDailySurprise = function () {
+        var p = c.apply(this, arguments);
+        if (p && p.then) p.then(function (d) { if (d && (d.already || d.reward)) { if (d.already) markGift(); } });
+        return p;
+      };
+      window.maybeClaimDailySurprise.__r72 = true;
+    }
+  }
+  function pointsModal() {
+    var m = $('pointsRulesModal'); if (!m || m.getAttribute('data-r72')) return;
+    var box = m.firstElementChild; if (!box) return;
+    var kids = Array.prototype.slice.call(box.children);
+    if (kids.length < 3) return;
+    m.setAttribute('data-r72', '1');
+    var cards = document.createElement('div'); cards.className = 'tl72-pcards';
+    cards.innerHTML =
+      '<div class="c"><b>🐣 ' + esc(T('新手第一步')) + '</b><span>' + esc(T('攒够 {n} 分，免费领养第一只宠物', { n: ADOPT() })) + '</span></div>' +
+      '<div class="c"><b>✅ ' + esc(T('每题 +1')) + '</b><span>' + esc(T('答对任意一题立刻到账')) + '</span></div>' +
+      '<div class="c"><b>🎯 ' + esc(T('每日 +10')) + '</b><span>' + esc(T('每天学满 20 分钟额外奖励')) + '</span></div>' +
+      '<div class="c"><b>🤝 ' + esc(T('邀请 +50')) + '</b><span>' + esc(T('搭档第一次学习后各得 50 分')) + '</span></div>';
+    var det = document.createElement('details'); det.className = 'tl72-fullrules';
+    var sum = document.createElement('summary'); sum.textContent = T('查看完整规则（头衔、技能、连签奖励）');
+    det.appendChild(sum);
+    kids.slice(1).forEach(function (k) { det.appendChild(k); });
+    box.appendChild(cards); box.appendChild(det);
+  }
+
+  /* 3. speaking handled in markup (single button). */
+
+  /* 5. cheer picker + wall like/reply + steal rule hint */
+  function ensureCheer() {
+    if ($('tl72Cheer')) return $('tl72Cheer');
+    var d = document.createElement('div'); d.id = 'tl72Cheer'; d.className = 'tl71-ov';
+    d.innerHTML = '<div class="tl71-sheet" role="dialog" aria-modal="true"><h3></h3><div class="tl72-phr"></div><div class="tl72-prev"></div><div style="display:flex;gap:8px;margin-top:12px"><button type="button" class="tl69-btn" data-tl72="cheer-cancel" style="flex:1;height:42px"></button><button type="button" class="tl69-btn orange" data-tl72="cheer-send" style="flex:1;height:42px"></button></div></div>';
+    document.body.appendChild(d);
+    d.addEventListener('click', function (e) { if (e.target === d) d.classList.remove('on'); });
+    return d;
+  }
+  var cheerPick = 0;
+  function cheerPhrases() { return [T('今天谁还没开始练？一起打卡吧！💪'), T('我已经练完啦，轮到你了！😄'), T('加油，每天 5 分钟就够了！🔥'), T('一起把今天的目标完成吧！🎯')]; }
+  function openCheer() {
+    var d = ensureCheer(), ph = cheerPhrases(); cheerPick = 0;
+    d.querySelector('h3').textContent = T('选一句话鼓励大家');
+    d.querySelector('[data-tl72="cheer-cancel"]').textContent = T('取消');
+    d.querySelector('[data-tl72="cheer-send"]').textContent = T('发送');
+    var box = d.querySelector('.tl72-phr');
+    box.innerHTML = ph.map(function (p, i) { return '<button type="button" data-tl72="cheer-pick" data-i="' + i + '" class="' + (i === 0 ? 'on' : '') + '">' + esc(p) + '</button>'; }).join('');
+    d.querySelector('.tl72-prev').textContent = T('预览：') + ph[0];
+    d.classList.add('on');
+  }
+  function sendCheer() {
+    var ph = cheerPhrases(), u = me(); var d = $('tl72Cheer');
+    if (u && typeof window.postTeamActivity === 'function') window.postTeamActivity(u.name, u.color, ph[cheerPick], 'chat');
+    if (d) d.classList.remove('on');
+    toast(T('已发送鼓励 ✅'), 'success');
+  }
+  function stealHints() {
+    document.querySelectorAll('#tl71Plaza .tl71-frow .tx, #tl71GroupChat .tl71-frow .tx, #tl71Interact .tl71-frow .tx').forEach(function (tx) {
+      if (tx.querySelector('.tl72-hint')) return;
+      if (!/偷|steal|stole|被扣|-\s?2\s?分|-2\b/i.test(tx.textContent)) return;
+      var s = document.createElement('small'); s.className = 'tl72-hint'; s.setAttribute('title', T('规则：偷积分是头衔技能，被偷的人会损失 2 分，每天次数有限。'));
+      s.textContent = ' ⓘ ' + T('规则：偷积分是头衔技能，被偷的人会损失 2 分，每天次数有限。');
+      tx.appendChild(s);
+    });
+  }
+  function bindUx() {
+    document.addEventListener('click', function (e) {
+      var t = e.target; if (!t || !t.closest) return;
+      var c = t.closest('[data-tl71="cheer"]');
+      if (c) { e.preventDefault(); e.stopImmediatePropagation(); openCheer(); return; }
+      var x = t.closest('[data-tl72]'); if (!x) return;
+      var a = x.getAttribute('data-tl72');
+      if (a === 'cheer-pick') { e.preventDefault(); cheerPick = +x.getAttribute('data-i') || 0; var d = $('tl72Cheer'); d.querySelectorAll('[data-tl72="cheer-pick"]').forEach(function (b) { b.classList.toggle('on', b === x); }); d.querySelector('.tl72-prev').textContent = T('预览：') + cheerPhrases()[cheerPick]; }
+      else if (a === 'cheer-cancel') { $('tl72Cheer').classList.remove('on'); }
+      else if (a === 'cheer-send') { sendCheer(); }
+      else if (a === 'like') {
+        e.preventDefault(); e.stopImmediatePropagation();
+        var id = x.getAttribute('data-cid'), n0 = A().comments && A().comments.find(function (cm) { return String(cm.id) === String(id); });
+        if (!me()) { toast(T('请先登录后再点赞'), 'warning'); return; }
+        var before = n0 ? (n0.likedBy || []).length : 0;
+        try { if (typeof window.likeComment === 'function') window.likeComment(id); } catch (_) {}
+        var after = n0 ? (n0.likedBy || []).length : 0;
+        var sp = x.querySelector('span'); if (sp) sp.textContent = String(n0 ? (n0.likes || after) : (+sp.textContent || 0));
+        if (after > before) { x.classList.add('on'); toast(T('已点赞 👍'), 'success'); }
+        else { var tcn = $('toastContainer'); if (!tcn || !tcn.children.length) toast(T('点赞已记录 👍'), 'info'); x.classList.add('on'); }
+      } else if (a === 'reply') {
+        e.preventDefault(); e.stopImmediatePropagation();
+        var pre = '@' + window.sanitizePublicUsername(x.getAttribute('data-au') || '') + ' ';
+        window.__tl72Prefill = { v: pre, t: Date.now(), hub: x.closest('#tl71GroupChat') ? '#tl71GroupChat' : '#tl71Plaza' };
+        toast(T('回复一下 TA 吧～'), 'info');
+        applyPrefill(true);
+      }
+    }, true);
+  }
+  function applyPrefill(focus) {
+    var p = window.__tl72Prefill; if (!p || Date.now() - p.t > 8000) return;
+    var inp = document.querySelector(p.hub + ' input[name="q"]'); if (!inp) return;
+    if (!inp.value) inp.value = p.v;
+    if (focus) { try { inp.focus(); } catch (_) {} }
+  }
+  function privacyLinks() {
+    document.querySelectorAll('a[href*="privacy"]').forEach(function (a) {
+      if (a.getAttribute('target') !== '_blank') a.setAttribute('target', '_blank');
+      a.setAttribute('rel', 'noopener noreferrer');
+    });
+  }
+  /* 4b. wrong book: remember originating tab (我的 → 错题本 → 返回 lands on 我的) */
+  function wrongOrigin() {
+    document.addEventListener('click', function (e) {
+      var t = e.target && e.target.closest && e.target.closest('[data-tl69-act="wrong"],[data-tl69-mode="wrong"]');
+      if (t) { try { window._tlWrongBookOriginTab = (window.tl69GetTab && window.tl69GetTab()) || 'learn'; } catch (_) {} }
+    }, true);
+    document.addEventListener('click', function (e) {
+      var b = e.target && e.target.closest && e.target.closest('#tl69Back');
+      if (!b) return;
+      var inWrong = A().practiceTab === 'wrongbook' || A().reviewMode;
+      var o = window._tlWrongBookOriginTab;
+      if (inWrong && o) {
+        setTimeout(function () {
+          try { if (window.tl69GetTab && window.tl69GetTab() !== o) window.tl69SetTab(o); window._tlWrongBookOriginTab = null; } catch (_) {}
+        }, 60);
+      }
+    }, false);
+  }
+
+  /* root cause of 错题本 back always landing on 学习: r71 read window.tl69GetTab, which never existed */
+  if (typeof window.tl69GetTab !== 'function') {
+    window.tl69GetTab = function () {
+      var m = (document.body.className || '').match(/tl69-tab-(learn|pet|partner|me)/);
+      return m ? m[1] : 'learn';
+    };
+  }
+  /* ================= wire-up ================= */
+  function hookEnhance() {
+    var o = window.tl71Enhance;
+    if (typeof o !== 'function' || o.__r72) return;
+    window.tl71Enhance = function (tab) {
+      var r = o.apply(this, arguments);
+      try { quizChrome(); if (tab === 'pet') enhancePet(); privacyLinks(); ruleHints(); stealHints(); syncGift(); applyPrefill(false); sweep(); queueSweep(); } catch (e) { console.warn('[r72] enhance', e); }
+      return r;
+    };
+    window.tl71Enhance.__r72 = true;
+  }
+  function wrapRender() {
+    if (typeof window.renderCurrentQuestion === 'function' && !window.renderCurrentQuestion.__r72) {
+      var o = window.renderCurrentQuestion;
+      window.renderCurrentQuestion = function () { var r = o.apply(this, arguments); try { quizChrome(); } catch (_) {} return r; };
+      window.renderCurrentQuestion.__r72 = true;
+    }
+    if (typeof window.setLang === 'function' && !window.setLang.__r72) {
+      var sl = window.setLang;
+      window.setLang = function () { var r = sl.apply(this, arguments); try { fillI18n(); quizChrome(); queueSweep(); } catch (_) {} return r; };
+      window.setLang.__r72 = true;
+    }
+  }
+  function init() {
+    document.addEventListener('click', function () { setTimeout(function () { sweep(); stealHints(); privacyLinks(); }, 0); setTimeout(sweep, 150); }, false);
+    hookEnhance(); wrapRender(); wrapActivity(); wrapPetRender(); wrapStreak(); wrapGift(); bindUx(); wrongOrigin();
+    bindSignup(); bindPets(); bindPartner(); watchModals();
+    quizChrome(); sweep();
+    setInterval(function () { try { wrapRender(); wrapActivity(); wrapPetRender(); wrapStreak(); wrapGift(); quizChrome(); sweep(); privacyLinks(); ruleHints(); stealHints(); pointsModal(); syncGift(); } catch (_) {} }, 1500);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
 
 </script>
