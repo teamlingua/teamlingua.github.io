@@ -4912,7 +4912,7 @@ body.tl69 #checkinCard:has(#checkinBody:empty){display:none !important}
         const TL_MAIN_ROOM_NAME = 'Team Main';
         const TL_MAX_GROUP_NAME = 30;
         const TL_MAX_GROUPS_PER_USER = 5;
-        window.__TL_RELEASE = 77; // release77-plaza-leaderboard (base: release76-partner-overhaul // release76-partner-overhaul (base: release75-ar-poses-copet (base: release74-3d-clay-visuals (base: release73-pet-yard (base: release72-9-bugfixes (base: release71-social-redesign + yutong-fixes (base: release70-mobile-layout-fixes (base: release69-lively-ui-1to1)
+        window.__TL_RELEASE = 78; // release78-hotfix (base: release77-plaza-leaderboard // release76-partner-overhaul (base: release75-ar-poses-copet (base: release74-3d-clay-visuals (base: release73-pet-yard (base: release72-9-bugfixes (base: release71-social-redesign + yutong-fixes (base: release70-mobile-layout-fixes (base: release69-lively-ui-1to1)
         async function forceReloadLatest() {
             if (window.__tlForceReloading) return;
             window.__tlForceReloading = true;
@@ -6863,10 +6863,10 @@ body.tl69 #checkinCard:has(#checkinBody:empty){display:none !important}
             list.innerHTML = items.map(it => {
                 const status = describeWrongItemStatus(it);
                 const due = isWrongItemDue(it);
-                const title = escapeStatusText((it.question_content || it.question_id || t("错题")).slice(0, 120));
+                const title = escapeStatusText(t(String(it.question_content || it.question_id || "错题")).slice(0, 120));
                 const skill = escapeStatusText(it.skill ? t(String(it.skill)) : '');
                 const pl = (it.question_payload && typeof it.question_payload === 'object') ? it.question_payload : {};
-                const fullQ = escapeStatusText(String(pl.prompt || it.question_content || it.question_id || ''));
+                const fullQ = escapeStatusText(t(String(pl.prompt || it.question_content || it.question_id || '')));
                 const ctxQ = pl.context ? `<div class="mt-1 text-slate-600">${escapeStatusText(String(pl.context).slice(0, 400))}</div>` : '';
                 const ansQ = it.correct_answer ? `<div class="mt-1 text-emerald-700 font-semibold">✔ ${escapeStatusText(String(it.correct_answer).slice(0, 200))}</div>` : '';
                 return `<div class="p-3 rounded-2xl border border-slate-200 bg-white flex flex-col gap-2" data-wrong-id="${it.id}">
@@ -17077,13 +17077,13 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   function renderPet() {
     var v = $('tl69PetView'); if (!v) return;
     var p = petInfo(), u = me(), stg = p ? (STAGE[p.stage] || STAGE.baby) : null;
-    var growth = p ? (+p.growth || 0) : 0, nextAt = p ? (+p.next_stage_at || 0) : 0, pct = p ? (nextAt ? Math.min(100, Math.round(growth / nextAt * 100)) : 100) : Math.min(100, points());
+    var growth = p ? (+p.growth || 0) : 0, nextAt = p ? (+p.next_stage_at || 0) : 0, _need = window.TL_ADOPT_POINTS || 30, pct = p ? (nextAt ? Math.min(100, Math.round(growth / nextAt * 100)) : 100) : Math.min(100, Math.round(Math.min(points(), _need) * 100 / Math.max(1, _need)));
     var sp = ''; try { sp = p && window.petSpeciesLabel ? window.petSpeciesLabel(p.species) : ''; } catch (_) {}
     var ti = titleInfo();
     v.innerHTML =
       '<div class="tl69-show">' + (p ? img(petImg(p), p.name, 'tl69-petimg') : img(CAT, '', 'tl69-petimg')) + '</div>' +
       '<div class="tl69-pethead"><div class="nm">' + esc(p ? p.name : (u ? T('我的宠物') : 'Kiwi & 小橘')) + (sp ? '<small>' + esc(sp) + '</small>' : '') + '</div><span class="tl69-lvpill">' + esc(p ? T(stg[0]) + ' · Lv.' + stg[1] : (u ? petLockText() : T('登录后领养你的第一只宠物'))) + '</span></div>' +
-      '<div class="tl69-xp"><div class="lbl"><span>' + esc(T('成长进度')) + '</span><b>' + (p ? growth + ' / ' + (nextAt || growth) : Math.min(100, points()) + ' / 100') + '</b></div><div class="tl69-bar"><i style="width:' + pct + '%"></i></div></div>' + (window.tl76PetBars ? window.tl76PetBars(p) : '') +
+      '<div class="tl69-xp"><div class="lbl"><span>' + esc(T('成长进度')) + '</span><b>' + (p ? growth + ' / ' + (nextAt || growth) : Math.min(_need, points()) + ' / ' + _need) + '</b></div><div class="tl69-bar"><i style="width:' + pct + '%"></i></div></div>' + (window.tl76PetBars ? window.tl76PetBars(p) : '') +
       '<div class="tl69-acts"><button type="button" class="tl69-act" data-tl69-act="feed"><span class="ci g">🍖</span><span class="l">' + esc(T('喂食')) + '</span></button>' +
       '<button type="button" class="tl69-act" data-tl69-act="dress"><span class="ci o">🎀</span><span class="l">' + esc(T('装扮')) + '</span></button>' +
       (p && p.species ? '<button type="button" class="tl69-act tl-evo-btn" data-evo-sp="' + esc(p.species) + '" data-evo-st="' + esc(p.stage || 'baby') + '" data-evo-g="' + growth + '">' : '<button type="button" class="tl69-act tl-evo-btn" data-evo-sp="cat" data-evo-st="baby" data-evo-g="-1">') + '<span class="ci h">🌱</span><span class="l">' + esc(T('成长预览')) + '</span></button></div>' +
@@ -18441,7 +18441,7 @@ body.tl69 #tl72PetSheet{z-index:90 !important}
   /* ================= pets ================= */
   function petCtx() {
     var s = A().petStatus || {}, u = me();
-    var pts = s.points != null ? +s.points : ((u && +u.points) || 0);
+    var pts = (u && u.points != null && u.points !== '') ? +u.points : ((s.points != null) ? +s.points : 0);
     return { logged: !!u, pet: s.pet || null, pts: pts, need: Math.max(0, ADOPT() - pts), pets: Array.isArray(s.pets) ? s.pets : [] };
   }
   function ensureSheet() {
@@ -18475,7 +18475,11 @@ body.tl69 #tl72PetSheet{z-index:90 !important}
   function openHouse(open) {
     window.__tl72HouseOpen = !!open;
     if (open) {
-      try { if (window.TLMyPets && typeof window.TLMyPets.open === 'function') { window.TLMyPets.open(); return; } } catch (_) {}
+      try {
+        var noPet = !(window.appState && window.appState.petStatus && (window.appState.petStatus.pet || (window.appState.petStatus.pets && window.appState.petStatus.pets.length)));
+        if (noPet && typeof window.openPetAdoptModal === 'function') { window.openPetAdoptModal(); return; }
+        if (window.TLMyPets && typeof window.TLMyPets.open === 'function') { window.TLMyPets.open(); return; }
+      } catch (_) {}
     }
     var h = $('tl71House'); if (!h) return;
     h.classList.toggle('open', !!open);
@@ -18530,6 +18534,7 @@ body.tl69 #tl72PetSheet{z-index:90 !important}
       if (pill) pill.textContent = c.pts >= ADOPT() ? T('可以免费领养啦！') : T('再攒 {n} 积分即可免费领养', { n: c.need });
       var lbl = v.querySelector('.tl69-xp .lbl span'); if (lbl) lbl.textContent = T('领养进度');
       var st = v.querySelector('.tl69-xp .lbl b'); if (st) st.textContent = Math.min(c.pts, ADOPT()) + ' / ' + ADOPT();
+      var bar = v.querySelector('.tl69-xp .tl69-bar i'); if (bar) bar.style.width = Math.min(100, Math.round(Math.min(c.pts, ADOPT()) * 100 / Math.max(1, ADOPT()))) + '%';
     }
     var house = $('tl71House');
     if (house) {
@@ -19297,7 +19302,7 @@ body.tl73-ar-open{overflow:hidden}
   }
   function petCtx() {
     var s = A().petStatus || {}, u = me();
-    var pts = s.points != null ? +s.points : ((u && +u.points) || 0);
+    var pts = (u && u.points != null && u.points !== '') ? +u.points : ((s.points != null) ? +s.points : 0);
     return { logged: !!u, pet: s.pet || null, pts: pts };
   }
   function partners() { try { return (window.tl72BoundPartners && window.tl72BoundPartners()) || []; } catch (_) { return []; } }
@@ -19409,8 +19414,9 @@ body.tl73-ar-open{overflow:hidden}
     h += '<div class="tl73-ctl"><button type="button" class="tl73-btn or" data-tl73="visit-picker"><span>🍚 ' + esc(Z('串门蹭饭', 'Visit & snack')) + '</span><small>' + esc(sub1) + '</small></button>' +
       '<button type="button" class="tl73-btn mint" data-tl73="office"><span>💼 ' + esc(Z('抢工位', 'Grab a desk')) + '</span><small>' + esc(Z('1F 英语办公室 · 8 个热门工位', '1F English Office · 8 desks')) + '</small></button></div>';
     var desk = window.innerWidth >= 1024;
-    if (desk) h += '<div class="tl73-dgrid"><div>';
-    if (y.has_pet && (y.visitors || []).length) {
+    var hasVis = !!(y.has_pet && (y.visitors || []).length);
+    if (desk && hasVis) h += '<div class="tl73-dgrid"><div>';
+    if (hasVis) {
       h += '<div class="tl73-vlist" data-tl73-vlist="1"><h4>' + esc(fmt(Z('来蹭饭的小伙伴（院内最多 {max} 只）', 'Visiting pets (max {max} inside)'), { max: MAX_VISITORS })) + '</h4>' +
         y.visitors.map(function (v) {
           return '<div class="tl73-vrow">' + img(v.pet) + '<div class="tx">' + esc(safeName(v.visitor_name || '')) + '<small>' + esc(Z('正在蹭饭 · 好香 +3分', 'Snacking · +3')) + '</small></div><div class="acts">' +
@@ -19419,7 +19425,8 @@ body.tl73-ar-open{overflow:hidden}
             '<button type="button" class="tl73-btn sm" data-tl73="shoo" data-id="' + esc(v.visit_id) + '">💨 ' + esc(Z('轻轻赶走', 'Shoo')) + '</button></div></div>';
         }).join('') + (y.queue_count ? '<div class="tl73-note">' + esc(fmt(Z('院外还有 {n} 只在排队，空出位置会自动进院', '{n} more queuing outside the fence'), { n: y.queue_count })) + '</div>' : '') + '</div>';
     }
-    if (desk) h += '</div><div id="tl73OfficeInline">' + officeHTML() + '</div></div>';
+    if (desk && hasVis) h += '</div><div id="tl73OfficeInline">' + officeHTML() + '</div></div>';
+    else if (desk) h += '<div id="tl73OfficeInline" class="tl78-office-full">' + officeHTML() + '</div>';
     return h;
   }
 
@@ -19525,8 +19532,8 @@ body.tl73-ar-open{overflow:hidden}
     d.querySelector('.tl71-close').textContent = Z('关闭', 'Close');
     return d;
   }
-  function openSheet(html, id) { var d = sheet(id); d.querySelector('[data-tl73-body]').innerHTML = html; d.classList.add('on'); return d; }
-  function closeSheet(id) { var d = $(id || 'tl73Sheet'); if (d) d.classList.remove('on'); }
+  function openSheet(html, id) { var d = sheet(id); d.querySelector('[data-tl73-body]').innerHTML = html; d.classList.add('on'); d.style.display = 'flex'; d.style.pointerEvents = 'auto'; d.removeAttribute('aria-hidden'); return d; }
+  function closeSheet(id) { var d = $(id || 'tl73Sheet'); if (d) { d.classList.remove('on'); d.style.display = 'none'; d.style.pointerEvents = 'none'; d.setAttribute('aria-hidden', 'true'); } }
 
   /* ---------------- 串门蹭饭 ---------------- */
   function plazaYards() {
@@ -19800,7 +19807,8 @@ body.tl73-ar-open{overflow:hidden}
 
   /* ---------------- adopt CTA ---------------- */
   function goAdopt() {
-    closeSheet();
+    try { closeSheet(); } catch (_) {}
+    if (typeof window.openPetAdoptModal === 'function') { window.openPetAdoptModal(); return; }
     try { if (window.tl69SetTab && window.tl69GetTab && window.tl69GetTab() !== 'pet') window.tl69SetTab('pet'); } catch (_) {}
     setTimeout(function () {
       try { if (window.TLMyPets && typeof window.TLMyPets.open === 'function') window.TLMyPets.open(); } catch (_) {}
@@ -19933,7 +19941,7 @@ body.tl73-ar-open{overflow:hidden}
     return list.slice(0, MAX_PETS).map(function (p) { var o = Object.assign({}, p); o.__main = act ? String(p.id) === String(act) : p.is_active !== false; if (s.pet && o.__main) o = Object.assign({}, p, s.pet, { __main: true }); return o; });
   }
   function away() { try { var st = window.TLPetYard && window.TLPetYard.getState(); return !!(st && st.yard && st.yard.away_visit); } catch (_) { return false; } }
-  function countLabel() { return Z('我的宠物', 'My pets') + ' (' + myPets().length + '/' + MAX_PETS + ')'; }
+  function countLabel() { var lab = (typeof window.t === 'function') ? window.t('我的宠物') : Z('我的宠物', 'My pets'); return lab + ' (' + myPets().length + '/' + MAX_PETS + ')'; }
   function openMyPets() {
     var list = myPets(), out = away();
     var mainP = list.filter(function (p) { return p.__main; })[0] || list[0];
@@ -19948,7 +19956,7 @@ body.tl73-ar-open{overflow:hidden}
     });
     for (var i = list.length; i < MAX_PETS; i++) html += '<button type="button" class="tl73-mp slot" data-tl73m="adopt-slot"><span class="em">＋</span><div class="tx"><b>' + esc(Z('+ 领养新宠物', '+ Adopt a new pet')) + '</b><small>' + esc(Z('领养位', 'Slot')) + ' ' + (i + 1) + ' / 6</small></div></button>';
     html += '</div>';
-    var d = ensureSheet(); d.querySelector('[data-tl73-body]').innerHTML = html; d.classList.add('on');
+    var d = ensureSheet(); d.querySelector('[data-tl73-body]').innerHTML = html; d.classList.add('on'); d.style.display = 'flex'; d.style.pointerEvents = 'auto'; d.removeAttribute('aria-hidden');
   }
   function ensureSheet() {
     var d = $('tl73Sheet');
@@ -20217,7 +20225,7 @@ body.tl73-ar-open{overflow:hidden}
     else if (a === 'share') shareTo(v);
     else if (m === 'open') openMyPets();
     else if (m === 'set-main') setMain(b.getAttribute('data-id'));
-    else if (m === 'adopt-slot') { var d = $('tl73Sheet'); if (d) d.classList.remove('on'); var ad = document.querySelector('[data-tl73="adopt"]'); if (ad) ad.click(); else { try { window.tl69SetTab && window.tl69SetTab('pet'); } catch (_) {} setTimeout(function () { try { if (window.TLMyPets && window.TLMyPets.open) window.TLMyPets.open(); } catch (_) {} }, 80); } }
+    else if (m === 'adopt-slot') { var d = $('tl73Sheet'); if (d) { d.classList.remove('on'); d.style.display = 'none'; d.style.pointerEvents = 'none'; } if (typeof window.openPetAdoptModal === 'function') window.openPetAdoptModal(); else { try { window.tl69SetTab && window.tl69SetTab('pet'); } catch (_) {} } }
   }, true);
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && $('tl73AR') && $('tl73AR').classList.contains('on')) closeAR(); });
 
@@ -21107,6 +21115,457 @@ body.tl69-tab-partner #tl77PlazaLbHost #colLeaderboard,
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
   setTimeout(function () { try { wrapEnhance(); wrapHub(); if (plazaOpen()) dock(); if ((window.tl69GetTab && window.tl69GetTab()) === 'pet') stripPetHouse(); } catch (_) {} }, 0);
+})();
+
+</script>
+<style id="tl78css">
+/* ===== release78: adopt modal, progress bar, 0-pet desktop layout, sheet close ===== */
+#tl73Sheet:not(.on),
+#tl72PetSheet:not(.on),
+#tl76Sheet:not(.on),
+#tl78Adopt:not(.on),
+#tl73Quiz:not(.on){
+  display:none !important;
+  pointer-events:none !important;
+  visibility:hidden !important;
+}
+#tl73Sheet.on,#tl72PetSheet.on,#tl76Sheet.on,#tl78Adopt.on,#tl73Quiz.on{
+  display:flex !important;
+  pointer-events:auto !important;
+  visibility:visible !important;
+}
+
+/* 0-pet / no-visitor desktop: office map spans full width, no empty left column */
+@media (min-width:1024px){
+  .tl73-dgrid:not(:has(.tl73-vlist)){display:block !important}
+  .tl73-dgrid:not(:has(.tl73-vlist)) > div:empty{display:none !important}
+  .tl73-dgrid:not(:has(.tl73-vlist)) #tl73OfficeInline,
+  #tl73Yard .tl73-office.o74{width:100%}
+}
+
+/* first-pet progress: ensure the fill bar can reach 100% */
+.tl69-xp .tl69-bar i,.a74-prog i{min-width:0;max-width:100%;box-sizing:border-box}
+
+/* adopt picker sheet */
+#tl78Adopt{z-index:120 !important}
+#tl78Adopt .tl71-sheet{max-width:520px;width:min(96vw,520px)}
+.tl78-adopt{padding:2px 0 8px}
+.tl78-adopt .lead{font-size:13px;font-weight:750;color:var(--ink-2,#5A4633);line-height:1.5;margin:0 0 12px}
+.tl78-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 12px}
+.tl78-sp{border:2px solid #E8D9BE;background:#fff;border-radius:16px;padding:8px 6px 10px;cursor:pointer;font-family:inherit;text-align:center}
+.tl78-sp.on{border-color:#F57A4B;background:#FFF4EC;box-shadow:0 0 0 3px rgba(245,122,75,.18)}
+.tl78-sp .im{height:64px;display:grid;place-items:center}
+.tl78-sp .im img{height:60px;width:auto;object-fit:contain}
+.tl78-sp .nm{display:block;margin-top:4px;font-size:12px;font-weight:850;color:#3F2F1E}
+.tl78-adopt input[type=text]{width:100%;height:42px;border-radius:14px;border:1.5px solid #E8D9BE;padding:0 12px;font:inherit;box-sizing:border-box;margin:0 0 12px}
+.tl78-adopt .tl78-go{width:100%;height:46px;border:0;border-radius:999px;background:linear-gradient(#FF9A6E,#F57A4B);color:#fff;font-weight:900;font-size:15px;cursor:pointer;font-family:inherit;box-shadow:0 3px 0 #D9602F}
+.tl78-adopt .tl78-go:disabled{opacity:.55;cursor:not-allowed;box-shadow:none}
+@media (max-width:420px){
+  .tl78-grid{grid-template-columns:repeat(3,1fr);gap:6px}
+  .tl78-sp .im{height:54px}
+  .tl78-sp .im img{height:50px}
+}
+
+</style>
+<script id="r78Script">
+/* release78: adopt modal wiring, live points / first-pet bar, i18n, sheet Escape, punct, tab sync */
+(function () {
+  'use strict';
+  function $(id) { return document.getElementById(id); }
+  function A() { return window.appState || {}; }
+  function me() { return A().currentUser || null; }
+  function lang() { try { return (window.getLang && window.getLang()) || 'zh'; } catch (_) { return 'zh'; } }
+  function T(k, v) { try { if (typeof window.t === 'function') return window.t(k, v); } catch (_) {} return k; }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
+    });
+  }
+  function adoptNeed() { return window.TL_ADOPT_POINTS || 30; }
+  function livePoints() {
+    var u = me(), s = A().petStatus || {};
+    if (u && u.points != null && u.points !== '') return Math.max(0, +u.points || 0);
+    if (s.points != null) return Math.max(0, +s.points || 0);
+    return 0;
+  }
+  function petCount() {
+    var s = A().petStatus || {};
+    if (s.pet_count != null) return +s.pet_count || 0;
+    if (Array.isArray(s.pets) && s.pets.length) return s.pets.length;
+    return s.pet ? 1 : 0;
+  }
+  function hasPet() { return petCount() > 0; }
+  function syncPetPoints() {
+    var u = me(); if (!u) return livePoints();
+    A().petStatus = A().petStatus || {};
+    if (u.points != null) A().petStatus.points = +u.points || 0;
+    return livePoints();
+  }
+
+  /* ---------- i18n: Me-page + dictation prompt for all UI langs ---------- */
+  function addI18n() {
+    try {
+      var D = window.__TL_I18N_DATA = window.__TL_I18N_DATA || {};
+      var langs = ['en', 'ja', 'ko', 'es', 'vi', 'th'];
+      langs.forEach(function (l) { D[l] = D[l] || {}; });
+      var pack = {
+        '客服与反馈': { en: 'Support & feedback', ja: 'サポートとフィードバック', ko: '고객지원 및 피드백', es: 'Soporte y comentarios', vi: 'Hỗ trợ & góp ý', th: 'ฝ่ายสนับสนุนและข้อเสนอแนะ' },
+        '客服微信': { en: 'Support WeChat', ja: 'カスタマーWeChat', ko: '고객지원 위챗', es: 'WeChat de soporte', vi: 'WeChat hỗ trợ', th: 'WeChat ฝ่ายสนับสนุน' },
+        '意见反馈': { en: 'Send feedback', ja: 'フィードバックを送る', ko: '피드백 보내기', es: 'Enviar comentarios', vi: 'Gửi góp ý', th: 'ส่งข้อเสนอแนะ' },
+        '复制': { en: 'Copy', ja: 'コピー', ko: '복사', es: 'Copiar', vi: 'Sao chép', th: 'คัดลอก' },
+        '我的宠物': { en: 'My pets', ja: 'マイペット', ko: '내 펫', es: 'Mis mascotas', vi: 'Thú cưng của tôi', th: 'สัตว์เลี้ยงของฉัน' },
+        '请听录音，写下你听到的英文。': {
+          en: 'Listen to the recording and write the English you hear.',
+          ja: '音声を聞いて、聞こえた英語を書きましょう。',
+          ko: '녹음을 듣고 들린 영어를 적어 주세요.',
+          es: 'Escucha la grabación y escribe el inglés que oigas.',
+          vi: 'Hãy nghe bản ghi và viết lại tiếng Anh bạn nghe được.',
+          th: 'ฟังเสียงแล้วเขียนภาษาอังกฤษที่คุณได้ยิน'
+        },
+        '给它起个名字': { en: 'Give it a name', ja: '名前をつけてね', ko: '이름을 지어 주세요', es: 'Ponle un nombre', vi: 'Đặt tên cho bé', th: 'ตั้งชื่อให้มัน' },
+        '免费领养': { en: 'Adopt for free', ja: '無料で迎える', ko: '무료 입양', es: 'Adoptar gratis', vi: 'Nhận nuôi miễn phí', th: 'รับเลี้ยงฟรี' },
+        '领养 · 100 积分': { en: 'Adopt · 100 pts', ja: '迎える · 100ポイント', ko: '입양 · 100점', es: 'Adoptar · 100 pts', vi: 'Nhận nuôi · 100 điểm', th: 'รับเลี้ยง · 100 คะแนน' },
+        '选一只宠物，给它起个名字（免费，不扣积分）。': { en: 'Pick a pet and give it a name (free, no points deducted).', ja: 'ペットを選んで名前をつけましょう（無料・ポイントは減りません）。', ko: '펫을 고르고 이름을 지어 주세요 (무료, 점수 차감 없음).', es: 'Elige una mascota y ponle nombre (gratis, no gasta puntos).', vi: 'Chọn một thú cưng và đặt tên (miễn phí, không trừ điểm).', th: 'เลือกสัตว์เลี้ยงแล้วตั้งชื่อ (ฟรี ไม่หักคะแนน)' },
+        '选一只宠物，给它起个名字（再领养一只需 100 积分）。': { en: 'Pick a pet and give it a name (100 points for an extra pet).', ja: 'ペットを選んで名前をつけましょう（追加は 100 ポイント）。', ko: '펫을 고르고 이름을 지어 주세요 (추가 입양은 100점).', es: 'Elige una mascota y ponle nombre (100 puntos por una extra).', vi: 'Chọn thú cưng và đặt tên (thú thêm tốn 100 điểm).', th: 'เลือกสัตว์เลี้ยงแล้วตั้งชื่อ (ตัวถัดไป 100 คะแนน)' },
+        '关闭': { en: 'Close', ja: '閉じる', ko: '닫기', es: 'Cerrar', vi: 'Đóng', th: 'ปิด' },
+        '加载题目中…': { en: 'Loading question…', ja: '問題を読み込み中…', ko: '문제를 불러오는 중…', es: 'Cargando pregunta…', vi: 'Đang tải câu hỏi…', th: 'กำลังโหลดคำถาม…' }
+      };
+      Object.keys(pack).forEach(function (k) {
+        var row = pack[k];
+        langs.forEach(function (l) { if (row[l] && !D[l][k]) D[l][k] = row[l]; });
+        D.en[k] = D.en[k] || row.en;
+      });
+    } catch (e) { console.warn('[r78] i18n', e); }
+  }
+
+  /* ---------- #3 Me-page support strings via T() (Z() was zh/en only) ---------- */
+  function wrapSupportHtml() {
+    var o = window.tl76SupportHtml;
+    window.tl76SupportHtml = function () {
+      var WECHAT = 'TeamLingua';
+      return '<div class="tl69-group" id="tl76Support"><div class="gh">' + esc(T('客服与反馈')) + '</div>' +
+        '<div class="tl69-item" style="cursor:default"><span class="ic">💬</span><span>' + esc(T('客服微信')) + ' <b style="font-family:ui-monospace,Menlo,monospace;color:#15803D">' + WECHAT + '</b></span>' +
+        '<button type="button" class="tl76-b gr" style="margin-left:auto;height:30px" data-tl76="copywx">' + esc(T('复制')) + '</button></div>' +
+        '<button type="button" class="tl69-item" data-tl76="feedback"><span class="ic">📝</span><span>' + esc(T('意见反馈')) + '</span><span class="rt">›</span></button></div>';
+    };
+    if (o) window.tl76SupportHtml.__r78base = o;
+  }
+
+  /* ---------- #2 first-pet progress bar + live points ---------- */
+  function firstPetPct() {
+    var pts = syncPetPoints(), need = adoptNeed();
+    return Math.max(0, Math.min(100, Math.round((Math.min(pts, need) / Math.max(1, need)) * 100)));
+  }
+  function fixAdoptBars() {
+    if (hasPet()) return;
+    var pts = syncPetPoints(), need = adoptNeed();
+    var shown = Math.min(pts, need);
+    var pct = firstPetPct();
+    document.querySelectorAll('.a74-prog').forEach(function (bar) {
+      var i = bar.querySelector('i'); if (i) i.style.width = pct + '%';
+      bar.setAttribute('data-tl73-prog', String(shown));
+      var sm = bar.parentElement && bar.parentElement.querySelector('small');
+      if (sm) sm.textContent = shown + ' / ' + need;
+    });
+    document.querySelectorAll('#tl69PetView .tl69-xp').forEach(function (xp) {
+      var lab = xp.querySelector('.lbl span'); if (lab) lab.textContent = T('领养进度') === '领养进度' && lang() !== 'zh' ? (lang() === 'ja' ? 'お迎え進捗' : 'Adoption progress') : T('领养进度');
+      var st = xp.querySelector('.lbl b'); if (st) st.textContent = shown + ' / ' + need;
+      var i = xp.querySelector('.tl69-bar i'); if (i) i.style.width = pct + '%';
+    });
+  }
+  function wrapSyncPoints() {
+    if (typeof window.syncCurrentUserToUI === 'function' && !window.syncCurrentUserToUI.__r78) {
+      var o = window.syncCurrentUserToUI;
+      window.syncCurrentUserToUI = function () {
+        var r = o.apply(this, arguments);
+        try { syncPetPoints(); if ((window.tl69GetTab && window.tl69GetTab()) === 'pet') { fixAdoptBars(); if (window.TLPetYard && window.TLPetYard.render) window.TLPetYard.render(); } } catch (_) {}
+        return r;
+      };
+      window.syncCurrentUserToUI.__r78 = true;
+    }
+  }
+
+  /* ---------- #6 reliable sheet close + Escape / backdrop ---------- */
+  function sheetOpen(el) { return !!(el && el.classList && el.classList.contains('on')); }
+  window.tl78CloseSheet = function (id) {
+    var ids = id ? [id] : ['tl73Sheet', 'tl72PetSheet', 'tl76Sheet', 'tl78Adopt', 'tl73Quiz'];
+    ids.forEach(function (sid) {
+      var d = $(sid);
+      if (!d) return;
+      d.classList.remove('on');
+      d.style.display = 'none';
+      d.style.pointerEvents = 'none';
+      d.setAttribute('aria-hidden', 'true');
+    });
+  };
+  function openOverlay(d) {
+    if (!d) return d;
+    d.classList.add('on');
+    d.style.display = 'flex';
+    d.style.pointerEvents = 'auto';
+    d.removeAttribute('aria-hidden');
+    return d;
+  }
+  function bindSheetChrome() {
+    if (bindSheetChrome.ok) return;
+    bindSheetChrome.ok = true;
+    document.addEventListener('keydown', function (e) {
+      if (e.key !== 'Escape') return;
+      var order = ['tl78Adopt', 'tl73AR', 'tl73Quiz', 'tl73Sheet', 'tl72PetSheet', 'tl76Sheet'];
+      for (var i = 0; i < order.length; i++) {
+        var el = $(order[i]);
+        if (order[i] === 'tl73AR' && el && el.classList.contains('on') && window.TLPetAR && window.TLPetAR.close) {
+          e.preventDefault(); window.TLPetAR.close(); return;
+        }
+        if (sheetOpen(el)) { e.preventDefault(); window.tl78CloseSheet(order[i]); return; }
+      }
+    }, true);
+    document.addEventListener('click', function (e) {
+      var t = e.target;
+      if (!t || !t.id) return;
+      if ((t.id === 'tl73Sheet' || t.id === 'tl72PetSheet' || t.id === 'tl76Sheet' || t.id === 'tl78Adopt' || t.id === 'tl73Quiz') && t.classList.contains('on')) {
+        window.tl78CloseSheet(t.id);
+      }
+    }, true);
+  }
+
+  /* ---------- #1 real adopt picker ---------- */
+  function speciesList() { return window.PET_SPECIES || [{ id: 'cat', key: '小猫' }, { id: 'dog', key: '小狗' }, { id: 'rabbit', key: '兔子' }, { id: 'panda', key: '熊猫' }, { id: 'kiwi', key: '几维鸟' }, { id: 'fox', key: '小狐狸' }]; }
+  function petThumb(sp) {
+    try {
+      if (typeof window.petAvatarHtml === 'function') {
+        return window.petAvatarHtml({ species: sp.id, stage: 'baby', name: T(sp.key), equipped: [] }, {
+          sizeClass: 'w-16 h-16 mx-auto object-contain', wrapClass: 'mx-auto', fontClass: 'text-xl', alt: T(sp.key)
+        });
+      }
+      if (typeof window.petImageSrc === 'function') {
+        var src = window.petImageSrc(sp.id, 'baby');
+        if (src) return '<img alt="" src="' + esc(src) + '">';
+      }
+    } catch (_) {}
+    return '<span style="font-size:32px">🐾</span>';
+  }
+  function ensureAdopt() {
+    var d = $('tl78Adopt');
+    if (d) return d;
+    d = document.createElement('div');
+    d.id = 'tl78Adopt';
+    d.className = 'tl71-ov';
+    d.setAttribute('role', 'dialog');
+    d.setAttribute('aria-modal', 'true');
+    d.innerHTML = '<div class="tl71-sheet" role="document"><div data-tl78-body></div><button type="button" class="tl71-close" data-tl78="close-adopt"></button></div>';
+    document.body.appendChild(d);
+    d.addEventListener('click', function (e) { if (e.target === d) window.tl78CloseSheet('tl78Adopt'); });
+    return d;
+  }
+  function renderAdoptBody() {
+    var more = hasPet();
+    var pts = livePoints();
+    var pick = (A().petPick) || 'cat';
+    var cards = speciesList().map(function (sp) {
+      return '<button type="button" class="tl78-sp' + (pick === sp.id ? ' on' : '') + '" data-tl78="pick" data-sp="' + esc(sp.id) + '"><span class="im">' + petThumb(sp) + '</span><span class="nm">' + esc(T(sp.key || sp.id)) + '</span></button>';
+    }).join('');
+    var enough = more ? pts >= 100 : pts >= adoptNeed();
+    var lead = more ? T('选一只宠物，给它起个名字（再领养一只需 100 积分）。') : T('选一只宠物，给它起个名字（免费，不扣积分）。');
+    var cta = more ? T('领养 · 100 积分') : T('免费领养');
+    return '<div class="tl78-adopt"><h3>🐾 ' + esc(T('领养新宠物')) + '</h3>' +
+      '<p class="lead">' + esc(lead) + '</p>' +
+      '<div class="tl78-grid">' + cards + '</div>' +
+      '<input type="text" id="petNameInput" maxlength="12" placeholder="' + esc(T('给它起个名字')) + '" data-i18n-placeholder="给它起个名字">' +
+      '<button type="button" class="tl78-go" id="petAdoptBtn" data-tl78="confirm-adopt"' + (enough ? '' : ' disabled') + '>' + esc(cta) + '</button></div>';
+  }
+  window.openPetAdoptModal = function (opts) {
+    opts = opts || {};
+    try { window.tl78CloseSheet(); } catch (_) {}
+    try { if (window.tl69SetTab && window.tl69GetTab && window.tl69GetTab() !== 'pet') window.tl69SetTab('pet'); } catch (_) {}
+    var u = me();
+    if (!u) {
+      try { if (typeof window.showToast === 'function') window.showToast(T('请先登录后再互动') || 'Please log in first', 'info'); } catch (_) {}
+      return false;
+    }
+    var pts = livePoints();
+    if (!hasPet() && pts < adoptNeed() && !opts.force) {
+      try { if (typeof window.showToast === 'function') window.showToast(T('还差 {n} 积分即可领养（{pts} / {max}）', { n: adoptNeed() - pts, pts: pts, max: adoptNeed() }), 'info'); } catch (_) {}
+      /* still open the picker so the user can look — confirm stays disabled */
+    }
+    if (!A().petPick) A().petPick = 'cat';
+    var d = ensureAdopt();
+    var body = d.querySelector('[data-tl78-body]');
+    if (body) body.innerHTML = renderAdoptBody();
+    var close = d.querySelector('[data-tl78="close-adopt"]');
+    if (close) close.textContent = T('关闭');
+    openOverlay(d);
+    return d;
+  };
+  function bindAdoptClicks() {
+    if (bindAdoptClicks.ok) return;
+    bindAdoptClicks.ok = true;
+    document.addEventListener('click', function (e) {
+      var t = e.target; if (!t || !t.closest) return;
+      var close = t.closest('[data-tl78="close-adopt"]');
+      if (close) { e.preventDefault(); e.stopImmediatePropagation(); window.tl78CloseSheet('tl78Adopt'); return; }
+      var pick = t.closest('[data-tl78="pick"]');
+      if (pick) {
+        e.preventDefault(); e.stopImmediatePropagation();
+        var sp = pick.getAttribute('data-sp');
+        A().petPick = sp;
+        try { if (typeof window.pickPetSpecies === 'function') window.pickPetSpecies(sp); } catch (_) {}
+        var root = $('tl78Adopt');
+        if (root) root.querySelectorAll('[data-tl78="pick"]').forEach(function (b) { b.classList.toggle('on', b === pick); });
+        return;
+      }
+      var go = t.closest('[data-tl78="confirm-adopt"], #petAdoptBtn, #petAdoptMoreBtn');
+      if (go && go.closest('#tl78Adopt')) {
+        e.preventDefault(); e.stopImmediatePropagation();
+        if (go.disabled) return;
+        Promise.resolve(typeof window.adoptPet === 'function' ? window.adoptPet() : null).then(function (data) {
+          if (data && data.ok === false) return;
+          if (data === null && !(window.sb && me() && A().currentRoomId)) {
+            try { if (typeof window.showToast === 'function') window.showToast(T('领养失败') || 'Could not adopt right now', 'error'); } catch (_) {}
+            return;
+          }
+          window.tl78CloseSheet('tl78Adopt');
+          try { if (window.TLPetYard && window.TLPetYard.refresh) window.TLPetYard.refresh(true); } catch (_) {}
+        });
+        return;
+      }
+      /* entry points: 去领养宠物 / + 领养新宠物 / 领养宠物 */
+      var slot = t.closest('[data-tl73m="adopt-slot"]');
+      var adopt = t.closest('[data-tl73="adopt"]');
+      var labeled = t.closest('button, [role="button"], a, .tl69-item, .tl69-petmini');
+      var txt = labeled && ((labeled.innerText || labeled.textContent || '').replace(/\s+/g, ''));
+      var isLabel = labeled && /^(去)?领养宠物$|^领养新宠物|^[＋+]?领养新宠物|Adoptapet|Adoptanewpet|ペットを迎える|新しいペットを迎える/.test(txt || '');
+      if (slot || adopt || (isLabel && /领养|Adopt|ペットを迎/.test(txt))) {
+        /* let our modal win over the old goAdopt / MyPets loop */
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        window.openPetAdoptModal();
+      }
+    }, true);
+  }
+  function wrapAdoptPet() {
+    if (typeof window.adoptPet !== 'function' || window.adoptPet.__r78) return;
+    var o = window.adoptPet;
+    window.adoptPet = async function () {
+      if (!window.sb || !me()) {
+        try { if (typeof window.showToast === 'function') window.showToast(T('请先登录后再互动'), 'info'); } catch (_) {}
+        return null;
+      }
+      if (!A().currentRoomId) {
+        try { if (typeof window.showToast === 'function') window.showToast(T('功能加载中，请稍后再试') || 'Still loading, try again shortly', 'info'); } catch (_) {}
+        return null;
+      }
+      var r = await o.apply(this, arguments);
+      try { if (r && r.ok !== false) window.tl78CloseSheet('tl78Adopt'); } catch (_) {}
+      return r;
+    };
+    window.adoptPet.__r78 = true;
+  }
+
+  /* ---------- #2c dictation/writing tab: clear stale prompt immediately ---------- */
+  function wrapSkillFilter() {
+    if (typeof window.setSkillFilter !== 'function' || window.setSkillFilter.__r78) return;
+    var o = window.setSkillFilter;
+    window.setSkillFilter = function (skill) {
+      try {
+        var p = $('questionPromptText');
+        if (p) p.textContent = T('加载题目中…');
+        var ctx = $('questionContextText') || $('questionPassage') || $('questionContext');
+        if (ctx) { ctx.textContent = ''; ctx.classList.add('hidden'); }
+      } catch (_) {}
+      return o.apply(this, arguments);
+    };
+    window.setSkillFilter.__r78 = true;
+  }
+
+  /* ---------- #4 keep '!' and normal punctuation in topic-wall posts ---------- */
+  function wrapMask() {
+    if (typeof window.maskPublicText === 'function' && !window.maskPublicText.__r78keep) {
+      var o = window.maskPublicText;
+      window.maskPublicText = function (s) {
+        var src = String(s == null ? '' : s);
+        var out = o(src);
+        /* never drop punctuation that is not part of an email/phone token */
+        if (src.indexOf('!') >= 0 && String(out).indexOf('!') < 0) {
+          /* if the only change was swallowing '!', restore the original (mask should only touch emails/phones) */
+          if (!/@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}/.test(src) && !/\d{7,}/.test(src.replace(/\D/g, ''))) return src;
+        }
+        return out;
+      };
+      window.maskPublicText.__r78keep = true;
+    }
+  }
+
+  /* ---------- layout cleanup if an empty dgrid column slipped through ---------- */
+  function tidyYardGrid() {
+    document.querySelectorAll('.tl73-dgrid').forEach(function (g) {
+      if (g.querySelector('.tl73-vlist')) return;
+      var empty = Array.prototype.filter.call(g.children, function (c) { return c.id !== 'tl73OfficeInline' && !c.querySelector('.tl73-vlist') && !c.querySelector('.tl73-office') && !((c.textContent || '').trim()); });
+      empty.forEach(function (c) { c.remove(); });
+    });
+  }
+
+  function wrapEnhance() {
+    var o = window.tl71Enhance;
+    if (typeof o !== 'function' || o.__r78) return;
+    window.tl71Enhance = function (tab) {
+      var r = o.apply(this, arguments);
+      try {
+        syncPetPoints();
+        if (tab === 'pet') { fixAdoptBars(); tidyYardGrid(); }
+        if (tab === 'me') {
+          /* re-apply support html language in case renderMe ran with stale Z() */
+        }
+      } catch (e) { console.warn('[r78] enhance', e); }
+      return r;
+    };
+    window.tl71Enhance.__r78 = true;
+  }
+  function wrapYardRender() {
+    if (!window.TLPetYard || typeof window.TLPetYard.render !== 'function' || window.TLPetYard.render.__r78) return;
+    var o = window.TLPetYard.render;
+    window.TLPetYard.render = function () {
+      syncPetPoints();
+      var r = o.apply(this, arguments);
+      try { fixAdoptBars(); tidyYardGrid(); } catch (_) {}
+      return r;
+    };
+    window.TLPetYard.render.__r78 = true;
+  }
+  function wrapSetTab() {
+    if (typeof window.tl69SetTab !== 'function' || window.tl69SetTab.__r78) return;
+    var o = window.tl69SetTab;
+    window.tl69SetTab = function (tab) {
+      var r = o.apply(this, arguments);
+      try {
+        if (tab === 'pet') {
+          syncPetPoints();
+          setTimeout(function () { try { fixAdoptBars(); tidyYardGrid(); wrapYardRender(); } catch (_) {} }, 0);
+        }
+      } catch (_) {}
+      return r;
+    };
+    window.tl69SetTab.__r78 = true;
+  }
+
+  function init() {
+    addI18n();
+    wrapSupportHtml();
+    wrapSyncPoints();
+    wrapMask();
+    wrapSkillFilter();
+    wrapAdoptPet();
+    bindSheetChrome();
+    bindAdoptClicks();
+    wrapEnhance();
+    wrapYardRender();
+    wrapSetTab();
+    try { syncPetPoints(); fixAdoptBars(); tidyYardGrid(); } catch (_) {}
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+  setTimeout(init, 0);
+  setTimeout(init, 400);
 })();
 
 </script>
