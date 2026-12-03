@@ -4912,7 +4912,7 @@ body.tl69 #checkinCard:has(#checkinBody:empty){display:none !important}
         const TL_MAIN_ROOM_NAME = 'Team Main';
         const TL_MAX_GROUP_NAME = 30;
         const TL_MAX_GROUPS_PER_USER = 5;
-        window.__TL_RELEASE = 76; // release76-partner-overhaul (base: release75-ar-poses-copet (base: release74-3d-clay-visuals (base: release73-pet-yard (base: release72-9-bugfixes (base: release71-social-redesign + yutong-fixes (base: release70-mobile-layout-fixes (base: release69-lively-ui-1to1)
+        window.__TL_RELEASE = 77; // release77-plaza-leaderboard (base: release76-partner-overhaul // release76-partner-overhaul (base: release75-ar-poses-copet (base: release74-3d-clay-visuals (base: release73-pet-yard (base: release72-9-bugfixes (base: release71-social-redesign + yutong-fixes (base: release70-mobile-layout-fixes (base: release69-lively-ui-1to1)
         async function forceReloadLatest() {
             if (window.__tlForceReloading) return;
             window.__tlForceReloading = true;
@@ -17670,29 +17670,8 @@ body.tl69-tab-pet .tl71-house.open #petHouse{display:block !important}
     });
     var oldH = $('tl71House'); if (oldH) oldH.remove();
     var oldV = $('tl71PetVis'); if (oldV) oldV.remove();
-    var n = (A().petStatus && A().petStatus.pets && A().petStatus.pets.length) || 0;
-    var wrap = document.createElement('div');
-    wrap.className = 'tl71-house';
-    wrap.id = 'tl71House';
-    wrap.innerHTML = '<button type="button" data-tl71-house="1"><div><div class="k">' + esc(T('宠物小屋')) + '</div><div class="s">' + esc(T('点开查看你的宠物和领养入口')) + (n ? ' · ' + n : '') + '</div></div><span data-tl71-house-lab>' + esc(T('展开小屋 ▾')) + '</span></button>';
-    var body = document.createElement('div');
-    body.className = 'body';
-    wrap.appendChild(body);
-    var house = $('petHouse');
-    if (house) body.appendChild(house);
     var more = v.querySelector('.tl69-more');
-    if (more) more.replaceWith(wrap);
-    else v.appendChild(wrap);
-    var nestHouse = function () {
-      var h = $('petHouse'), b = wrap.querySelector('.body');
-      if (h && b && h.parentNode !== b) b.appendChild(h);
-    };
-    try {
-      var rr = (typeof window.renderPetHouse === 'function') ? window.renderPetHouse() : null;
-      if (rr && rr.then) rr.then(nestHouse);
-    } catch (_) {}
-    nestHouse();
-    setTimeout(nestHouse, 0);
+    if (more) more.remove(); /* r77: drop unused 宠物小屋 / 小屋 teaser */
     var rows = Array.isArray(A().petVisitors) ? A().petVisitors.slice() : [];
     var vis = document.createElement('div');
     vis.id = 'tl71PetVis';
@@ -17705,7 +17684,7 @@ body.tl69-tab-pet .tl71-house.open #petHouse{display:block !important}
         + (r.message ? '<small>“' + esc(r.message) + '”</small>' : '') + '</div>'
         + '<button type="button" class="tl69-poke" data-tl71-visit="' + esc(id) + '">' + esc(T(gift ? '回礼' : '回访')) + '</button></div>';
     }).join('') : '<div class="tl69-empty" style="padding:8px 2px">' + esc(T('还没有同学来拜访')) + '</div>');
-    wrap.after(vis);
+    v.appendChild(vis);
     enhanceVisitors();
   }
   /* ---------- 我的 ---------- */
@@ -18495,6 +18474,9 @@ body.tl69 #tl72PetSheet{z-index:90 !important}
   }
   function openHouse(open) {
     window.__tl72HouseOpen = !!open;
+    if (open) {
+      try { if (window.TLMyPets && typeof window.TLMyPets.open === 'function') { window.TLMyPets.open(); return; } } catch (_) {}
+    }
     var h = $('tl71House'); if (!h) return;
     h.classList.toggle('open', !!open);
     var lab = h.querySelector('[data-tl71-house-lab]'); if (lab) lab.textContent = open ? T('收起 ▴') : T('展开小屋 ▾');
@@ -19382,9 +19364,7 @@ body.tl73-ar-open{overflow:hidden}
   /* ---------------- personal yard render ---------------- */
   function cd(ms) { var s = Math.max(0, Math.round(ms / 1000)); return Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2); }
   function cottage() {
-    /* corner little house is now part of the 3D backdrop: visual-only badge, deliberately NO handler */
-    return '<div class="tl73-cottage" data-tl73-cottage="1" aria-hidden="true"></div>' +
-      '<div class="tl73-badge" data-tl73-badge="1">' + esc(Z('待开发 · 敬请期待', 'Coming soon · Stay tuned')) + '</div>';
+    return ''; // r77: unused 宠物小屋 / coming-soon badge removed from the yard scene
   }
   function scenery() { return ''; }
   var BUBBLES = [['来蹭饭啦！', 'Lunch time!', '❤️'], ['好香 +3分', 'Yummy +3', '⭐'], ['再来一口~', 'One more bite~', '💛']];
@@ -19823,11 +19803,7 @@ body.tl73-ar-open{overflow:hidden}
     closeSheet();
     try { if (window.tl69SetTab && window.tl69GetTab && window.tl69GetTab() !== 'pet') window.tl69SetTab('pet'); } catch (_) {}
     setTimeout(function () {
-      var h = $('tl71House');
-      if (h && !h.classList.contains('open')) { var b = h.querySelector('[data-tl71-house]'); if (b) b.click(); }
-      h = $('tl71House');
-      var target = document.querySelector('#tl71House #petAdoptBox') || h;
-      if (target && target.scrollIntoView) target.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      try { if (window.TLMyPets && typeof window.TLMyPets.open === 'function') window.TLMyPets.open(); } catch (_) {}
       var c = petCtx();
       if (c.pts < ADOPT()) toast(fmt(Z('还差 {n} 积分即可免费领养（{pts} / {max}），先去练几题吧！', 'Need {n} more points to adopt'), { n: ADOPT() - c.pts, pts: c.pts, max: ADOPT() }), 'info');
     }, 80);
@@ -20241,7 +20217,7 @@ body.tl73-ar-open{overflow:hidden}
     else if (a === 'share') shareTo(v);
     else if (m === 'open') openMyPets();
     else if (m === 'set-main') setMain(b.getAttribute('data-id'));
-    else if (m === 'adopt-slot') { var d = $('tl73Sheet'); if (d) d.classList.remove('on'); var ad = document.querySelector('[data-tl73="adopt"]'); if (ad) ad.click(); else { try { window.tl69SetTab && window.tl69SetTab('pet'); } catch (_) {} setTimeout(function () { var h = $('tl71House'); if (h && !h.classList.contains('open')) { var hb = h.querySelector('[data-tl71-house]'); if (hb) hb.click(); } if (h && h.scrollIntoView) h.scrollIntoView({ block: 'center' }); }, 80); } }
+    else if (m === 'adopt-slot') { var d = $('tl73Sheet'); if (d) d.classList.remove('on'); var ad = document.querySelector('[data-tl73="adopt"]'); if (ad) ad.click(); else { try { window.tl69SetTab && window.tl69SetTab('pet'); } catch (_) {} setTimeout(function () { try { if (window.TLMyPets && window.TLMyPets.open) window.TLMyPets.open(); } catch (_) {} }, 80); } }
   }, true);
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && $('tl73AR') && $('tl73AR').classList.contains('on')) closeAR(); });
 
@@ -20823,6 +20799,314 @@ window.AR_PET_POSE_SPRITES={cat:{peace:"data:image/webp;base64,UklGRlYqAABXRUJQV
     }, true);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();
+
+</script>
+<style id="tl77css">
+/* ===== release77: plaza personal leaderboard + drop duplicate topic shortcut ===== */
+#tl77LbPark{display:none !important;position:absolute;width:0;height:0;overflow:hidden}
+
+#tl77PlazaLbHost{
+  background:#fff;
+  border:1.5px solid var(--line,#EFE3CF);
+  border-radius:18px;
+  box-shadow:0 3px 0 #F0E6D2;
+  margin:0 0 12px;
+  overflow:hidden;
+}
+#tl77PlazaLbHost .tl77-lbhead{
+  display:flex;align-items:center;gap:10px;
+  padding:12px 14px 6px;
+}
+#tl77PlazaLbHost .tl77-lbhead .em{font-size:22px;line-height:1}
+#tl77PlazaLbHost .tl77-lbhead .tx{
+  flex:1;min-width:0;
+  font-size:14px;font-weight:850;color:var(--ink,#2A1A0E);
+  font-family:var(--tlf),system-ui,sans-serif;
+}
+#tl77PlazaLbHost .tl77-lbhead .tx small{
+  display:block;font-size:11.5px;font-weight:650;color:var(--muted,#8A7B6A);margin-top:2px;
+}
+
+html body.theme-b.tl69-tab-partner #tl77PlazaLbHost #colLeaderboard,
+body.tl69-tab-partner #tl77PlazaLbHost #colLeaderboard,
+#tl77PlazaLbHost #colLeaderboard{
+  display:flex !important;
+  background:transparent !important;
+  border:0 !important;
+  border-radius:0 !important;
+  box-shadow:none !important;
+  margin:0 !important;
+  overflow:visible !important;
+}
+
+#tl77PlazaLbHost #colLeaderboard > div:first-child{
+  padding:0 10px 8px !important;
+  border-bottom:0 !important;
+  background:transparent !important;
+}
+#tl77PlazaLbHost #colLeaderboard > div:first-child > .flex.items-center.justify-between,
+#tl77PlazaLbHost #colLeaderboard h2,
+#tl77PlazaLbHost #colLeaderboard h2 + p,
+#tl77PlazaLbHost #groupEntryBtn,
+#tl77PlazaLbHost #leaderboardExpandBtn,
+#tl77PlazaLbHost #leaderboardMePin,
+#tl77PlazaLbHost #inviteLeaderboardBanner,
+#tl77PlazaLbHost .tl77-lbmore,
+#tl77PlazaLbHost #colLeaderboard button[onclick="manualRefreshCloud()"]{
+  display:none !important;
+}
+
+#tl77PlazaLbHost #colLeaderboard .grid.grid-cols-4{margin:0 !important}
+#tl77PlazaLbHost #leaderboardList{
+  max-height:none !important;
+  padding:2px 10px 10px !important;
+  overflow:visible !important;
+}
+#tl77PlazaLbHost #leaderboardList .tl51-row{
+  padding:8px 10px !important;
+  margin:0 0 6px !important;
+}
+
+/* pinned own-rank footer when outside Top 10 — static, not sticky/expandable */
+#tl77PlazaLbHost #leaderboardList .tl51-row.tl51-sticky{
+  position:static !important;
+  bottom:auto !important;
+  z-index:auto !important;
+  margin:12px 0 2px !important;
+  padding:10px 10px 8px !important;
+  background:#F0FDF4 !important;
+  border:1.5px solid #86EFAC !important;
+  box-shadow:none !important;
+  border-radius:16px !important;
+}
+#tl77PlazaLbHost #leaderboardList .tl51-row.tl51-sticky::before{
+  content:"";
+  display:block;
+  height:1px;
+  background:#E8D9BE;
+  margin:0 2px 10px;
+}
+#tl77PlazaLbHost #leaderboardList .tl51-row.tl51-sticky .tl51-myrank{
+  font-size:11.5px;
+  font-weight:850;
+  color:#15803D;
+  margin:0 0 6px;
+  letter-spacing:.01em;
+}
+
+@media (min-width:1024px){
+  #tl77PlazaLbHost #leaderboardList .tl51-row{padding:9px 12px !important}
+  #tl77PlazaLbHost #leaderboardList .tl51-row.tl51-sticky{padding:10px 12px 9px !important}
+}
+
+/* r77: 宠物小屋 accordion + yard coming-soon badge removed */
+#tl71House,.tl71-house,#tl69PetView .tl69-more,
+#tl69PetView .tl73-badge,.tl73-badge[data-tl73-badge]{display:none !important}
+
+</style>
+<script>
+/* release77: plaza personal leaderboard, drop duplicate 小组话题, unmask @names in topic wall */
+(function () {
+  function $(id) { return document.getElementById(id); }
+  function lang() {
+    try { return (window.getLang && window.getLang()) || 'zh'; } catch (_) { return 'zh'; }
+  }
+  function Z(zh, en) { return (lang() === 'zh' || lang() === 'zh-CN') ? zh : (en || zh); }
+  function T(k, v) {
+    try { if (typeof window.t === 'function') return window.t(k, v); } catch (_) {}
+    return k;
+  }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
+    });
+  }
+
+  function addI18n() {
+    try {
+      var D = window.__TL_I18N_DATA = window.__TL_I18N_DATA || {};
+      D.en = D.en || {};
+      var pairs = {
+        '个人排行榜': 'Personal leaderboard',
+        '按积分、今日时长、做题数或连续学习排行': 'Ranked by points, time spent, questions or streak',
+        '我的排名': 'Your rank',
+        '我的排名 #{n}': 'Your rank #{n}'
+      };
+      Object.keys(pairs).forEach(function (k) { D.en[k] = pairs[k]; });
+    } catch (_) {}
+  }
+
+  /* ================= #3 unmask @mentions / display names; still mask emails & phones ================= */
+  var EMAIL_RE = /[A-Za-z0-9._%+\-]+@[A-Za-z0-9\-]+(?:\.[A-Za-z0-9\-]+)+/g;
+  var EMAIL_ONE = /^[A-Za-z0-9._%+\-]+@[A-Za-z0-9\-]+(?:\.[A-Za-z0-9\-]+)+$/;
+  var PHONE_DIGITS = /\d{7,}/;
+
+  function maskSecret(local) {
+    if (!local) return '***';
+    if (local.length <= 5) return local.slice(0, 1) + '***';
+    return local.slice(0, 3) + '***' + local.slice(-2);
+  }
+
+  window.sanitizePublicUsername = function (name) {
+    var s = String(name == null ? '' : name).trim();
+    if (!s) return s;
+    if (EMAIL_ONE.test(s)) return maskSecret(s.split('@')[0]);
+    var digits = s.replace(/[\s\-().+]/g, '');
+    if (s.indexOf('@') < 0 && PHONE_DIGITS.test(digits)) return maskSecret(digits);
+    return s;
+  };
+
+  window.maskPublicText = function (s) {
+    s = String(s == null ? '' : s);
+    s = s.replace(EMAIL_RE, function (m) { return window.sanitizePublicUsername(m); });
+    s = s.replace(/(^|[^\w@])(\+?\d[\d\s\-().]{5,}\d)/g, function (all, pre, num) {
+      var digits = num.replace(/\D/g, '');
+      if (digits.length < 7) return all;
+      return pre + window.sanitizePublicUsername(num);
+    });
+    return s;
+  };
+
+  /* ================= #1 drop duplicate 小组话题墙 from Plaza ================= */
+  window.tl76PlazaExtra = function () {
+    var row = function (em, t1, t2, btn, attr) {
+      return '<div class="tl76-pz"><span class="em">' + em + '</span><div class="tx">' + esc(t1) + '<small>' + esc(t2) + '</small></div><button type="button" class="tl76-b or" ' + attr + '>' + esc(btn) + '</button></div>';
+    };
+    return row('🏆', Z('搭档排行榜', 'Partner leaderboard'), Z('情侣榜 / 好友榜 · 每一组搭档单独上榜', 'Couple & friend boards · every pair ranked'), Z('看榜', 'View'), 'data-tl76="board"') +
+      row('🎲', Z('找学习搭档', 'Find a study partner'), Z('系统帮你匹配水平相近的同学', 'We match you with a similar learner'), Z('去匹配', 'Match'), 'data-tl76="gomatch"');
+  };
+
+  /* ================= #2 dock live #colLeaderboard into Plaza (Top 10 + pinned own rank) ================= */
+  function park() {
+    var el = $('colLeaderboard');
+    var box = $('tl77LbPark');
+    if (!box) {
+      box = document.createElement('div');
+      box.id = 'tl77LbPark';
+      box.setAttribute('aria-hidden', 'true');
+      var col = $('colLeft');
+      if (col) col.insertBefore(box, col.firstChild);
+      else document.body.appendChild(box);
+    }
+    if (el && el.parentElement !== box) box.appendChild(el);
+    return el;
+  }
+
+  function headHtml() {
+    return '<div class="tl77-lbhead"><span class="em">🏆</span><div class="tx">' +
+      esc(T('个人排行榜') === '个人排行榜' ? Z('个人排行榜', 'Personal leaderboard') : T('个人排行榜')) +
+      '<small>' + esc(T('按积分、今日时长、做题数或连续学习排行') === '按积分、今日时长、做题数或连续学习排行'
+        ? Z('按积分、今日时长、做题数或连续学习排行', 'Ranked by points, time spent, questions or streak')
+        : T('按积分、今日时长、做题数或连续学习排行')) +
+      '</small></div></div>';
+  }
+
+  function plazaOpen() {
+    var pz = $('tl71Plaza');
+    if (!pz) return false;
+    var tab = (window.tl69GetTab && window.tl69GetTab()) || '';
+    var seg = document.body.getAttribute('data-seg') || '';
+    var hidden = pz.style.display === 'none' || (pz.offsetParent === null && pz.getClientRects().length === 0);
+    return (tab === 'partner' || document.body.classList.contains('tl69-tab-partner')) && seg === 'plaza' && !hidden;
+  }
+
+  function ensureHost() {
+    var pz = $('tl71Plaza');
+    if (!pz) return null;
+    var host = $('tl77PlazaLbHost');
+    if (!host) {
+      host = document.createElement('div');
+      host.id = 'tl77PlazaLbHost';
+      host.innerHTML = headHtml();
+    } else {
+      var h = host.querySelector('.tl77-lbhead');
+      if (h) h.outerHTML = headHtml();
+      host.querySelectorAll('.tl77-lbmore').forEach(function (b) { b.remove(); });
+    }
+    var battle = pz.querySelector('.tl71-battle');
+    var ann = pz.querySelector('#tl71Ann, .tl71-ann');
+    var yard = pz.querySelector('[data-tl73-plaza]');
+    var anchor = null;
+    if (ann && ann.parentNode === pz) anchor = ann.nextSibling;
+    else if (yard && yard.parentNode === pz) anchor = yard.nextSibling;
+    else if (battle && battle.parentNode === pz) anchor = battle;
+    if (host.parentNode !== pz || (anchor && host !== anchor && host.nextSibling !== anchor && anchor.previousSibling !== host)) {
+      if (anchor) pz.insertBefore(host, anchor);
+      else if (battle && battle.parentNode === pz) pz.insertBefore(host, battle);
+      else pz.insertBefore(host, pz.firstChild);
+    }
+    return host;
+  }
+
+  function dock() {
+    var host = ensureHost();
+    var el = $('colLeaderboard') || park();
+    if (!host || !el) return;
+    if (el.parentElement !== host) host.appendChild(el);
+    try { if (typeof window.renderLeaderboard === 'function') window.renderLeaderboard(); } catch (e) {}
+  }
+
+
+  function stripPetHouse() {
+    var v = $('tl69PetView');
+    if (!v) return;
+    var house = $('tl71House');
+    if (house) {
+      var ph = house.querySelector('#petHouse') || $('petHouse');
+      var park = $('tl71PetLegacy');
+      if (!park) {
+        park = document.createElement('div');
+        park.id = 'tl71PetLegacy';
+        park.hidden = true;
+        park.style.display = 'none';
+        document.body.appendChild(park);
+      }
+      if (ph && ph.parentNode !== park) park.appendChild(ph);
+      house.remove();
+    }
+    v.querySelectorAll('.tl69-more').forEach(function (el) {
+      if (/宠物小屋|展开小屋|小屋\s*·/.test(el.textContent || '')) el.remove();
+    });
+    document.querySelectorAll('#tl69PetView .tl73-badge, .tl73-badge[data-tl73-badge]').forEach(function (el) { el.remove(); });
+  }
+  function wrapEnhance() {
+    var o = window.tl71Enhance;
+    if (typeof o !== 'function' || o.__r77) return;
+    window.tl71Enhance = function (tab) {
+      try { park(); } catch (_) {}
+      var r = o.apply(this, arguments);
+      try {
+        if (tab === 'partner' && plazaOpen()) dock();
+        if (tab === 'pet') stripPetHouse();
+      } catch (e) { console.warn('[r77] dock', e); }
+      return r;
+    };
+    window.tl71Enhance.__r77 = true;
+  }
+
+  function wrapHub() {
+    var o = window.tl76SetHub;
+    if (typeof o !== 'function' || o.__r77) return;
+    window.tl76SetHub = function (h) {
+      try { park(); } catch (_) {}
+      var r = o.apply(this, arguments);
+      try { if ((h || document.body.getAttribute('data-seg')) === 'plaza') dock(); } catch (e) { console.warn('[r77] hub', e); }
+      return r;
+    };
+    window.tl76SetHub.__r77 = true;
+  }
+
+  function init() {
+    addI18n();
+    wrapEnhance();
+    wrapHub();
+    try { if (plazaOpen()) dock(); } catch (_) {}
+    try { if ((window.tl69GetTab && window.tl69GetTab()) === 'pet') stripPetHouse(); } catch (_) {}
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+  setTimeout(function () { try { wrapEnhance(); wrapHub(); if (plazaOpen()) dock(); if ((window.tl69GetTab && window.tl69GetTab()) === 'pet') stripPetHouse(); } catch (_) {} }, 0);
 })();
 
 </script>
