@@ -4912,7 +4912,7 @@ body.tl69 #checkinCard:has(#checkinBody:empty){display:none !important}
         const TL_MAIN_ROOM_NAME = 'Team Main';
         const TL_MAX_GROUP_NAME = 30;
         const TL_MAX_GROUPS_PER_USER = 5;
-        window.__TL_RELEASE = 72; // release72-9-bugfixes (base: release71-social-redesign + yutong-fixes (base: release70-mobile-layout-fixes (base: release69-lively-ui-1to1)
+        window.__TL_RELEASE = 73; // release73-pet-yard (base: release72-9-bugfixes (base: release71-social-redesign + yutong-fixes (base: release70-mobile-layout-fixes (base: release69-lively-ui-1to1)
         async function forceReloadLatest() {
             if (window.__tlForceReloading) return;
             window.__tlForceReloading = true;
@@ -18760,6 +18760,1159 @@ body.tl69 #tl72PetSheet{z-index:90 !important}
     setInterval(function () { try { wrapRender(); wrapActivity(); wrapPetRender(); wrapStreak(); wrapGift(); quizChrome(); sweep(); privacyLinks(); ruleHints(); stealHints(); pointsModal(); syncGift(); } catch (_) {} }, 1500);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();
+
+</script>
+<style id="r73Yard">
+/* release73: 宠物小院子 · 串门蹭饭 · 英语办公室抢工位 · 搭档共享院 */
+#tl73Yard{--y-cream:#FFFBF2;--y-coral:#FF8A5B;--y-coral2:#FFB38A;--y-mint:#9BE3C3;--y-mint2:#6CCFA6;--y-wood:#C98B5A;--y-wood2:#A9693F;--y-ink:#3F2F1E;margin:0 0 12px;font-family:var(--tlf,inherit)}
+#tl69PetView.tl73-on .tl69-show{display:none !important}
+.tl73-sw{display:flex;gap:6px;background:#FFF1DF;border-radius:999px;padding:4px;margin-bottom:10px}
+.tl73-sw button{flex:1;border:0;background:none;border-radius:999px;padding:8px 6px;font-weight:800;font-size:13px;color:#8A6A4A;cursor:pointer;font-family:inherit}
+.tl73-sw button.on{background:#fff;color:var(--y-ink);box-shadow:0 2px 0 #F0E0C8}
+.tl73-stage{position:relative;width:100%;height:268px;border-radius:22px;overflow:hidden;border:1.5px solid #F0E2CC;box-shadow:0 4px 0 #F0E6D2;background:linear-gradient(#FFF0D6 0%,#FFF8EA 34%,#BFF0D6 34.2%,#9BE3C3 100%);user-select:none}
+.tl73-stage.mini{height:230px}
+.tl73-stage .sun{position:absolute;left:14px;top:12px;width:34px;height:34px;border-radius:50%;background:radial-gradient(#FFE08A,#FFC85A);box-shadow:0 0 0 7px rgba(255,214,120,.25)}
+.tl73-stage .cloud{position:absolute;top:18px;left:46%;width:54px;height:16px;border-radius:12px;background:#fff;opacity:.9}
+.tl73-stage .cloud:after{content:'';position:absolute;left:12px;top:-9px;width:24px;height:20px;border-radius:50%;background:#fff}
+.tl73-stage .fence{position:absolute;left:0;right:0;top:25%;height:46px;background:repeating-linear-gradient(90deg,transparent 0 6px,var(--y-wood) 6px 22px,transparent 22px 28px);-webkit-mask:linear-gradient(#000,#000);opacity:.95}
+.tl73-stage .fence:before,.tl73-stage .fence:after{content:'';position:absolute;left:0;right:0;height:6px;background:var(--y-wood2);border-radius:3px}
+.tl73-stage .fence:before{top:12px}.tl73-stage .fence:after{top:30px}
+.tl73-stage .lawn{position:absolute;left:0;right:0;bottom:0;top:42%;background:radial-gradient(circle at 20% 30%,rgba(255,255,255,.35) 0 2px,transparent 3px),radial-gradient(circle at 70% 60%,rgba(255,255,255,.3) 0 2px,transparent 3px),linear-gradient(#A8E8C9,#86D9B2);background-size:38px 30px,46px 34px,auto}
+.tl73-stage .stone{position:absolute;width:30px;height:13px;border-radius:50%;background:#EDE3D2;box-shadow:inset 0 -2px 0 #D9CBB4}
+.tl73-stage .cushion{position:absolute;left:12%;bottom:40px;width:104px;height:30px;border-radius:50%;background:radial-gradient(#FFB89A,#FF8A5B);box-shadow:0 4px 0 #E8724A}
+.tl73-stage .bowl{position:absolute;right:30%;bottom:34px;width:46px;height:20px;border-radius:0 0 24px 24px;background:linear-gradient(#FF9E7A,#FF7A4D);box-shadow:0 3px 0 #D9623A}
+.tl73-stage .bowl:before{content:'';position:absolute;left:3px;right:3px;top:-6px;height:10px;border-radius:50%;background:radial-gradient(#C27A3A 0 40%,#E8A86A 41%)}
+/* corner cottage placeholder: pure visual, never clickable */
+.tl73-cottage{position:absolute;right:10px;top:30px;width:86px;height:84px;pointer-events:none;cursor:default}
+.tl73-cottage .roof{position:absolute;left:0;right:0;top:0;height:40px;background:linear-gradient(#FF9E7A,#F07A50);clip-path:polygon(50% 0,100% 100%,0 100%)}
+.tl73-cottage .wall{position:absolute;left:10px;right:10px;top:38px;bottom:0;background:linear-gradient(#F6D3A8,#E9B987);border-radius:0 0 6px 6px;box-shadow:inset 0 -4px 0 rgba(0,0,0,.06)}
+.tl73-cottage .door{position:absolute;left:50%;transform:translateX(-50%);bottom:0;width:18px;height:26px;border-radius:9px 9px 0 0;background:var(--y-wood2)}
+.tl73-cottage .win{position:absolute;left:14px;top:46px;width:13px;height:13px;border-radius:3px;background:#BDE8FF;box-shadow:inset 0 0 0 2px #fff}
+.tl73-cottage .chim{position:absolute;right:16px;top:6px;width:9px;height:16px;background:#C9744E}
+.tl73-badge{position:absolute;right:2px;top:6px;z-index:6;pointer-events:none;background:#fff;color:#E8663A;border:1.5px dashed #FFB38A;border-radius:999px;padding:3px 9px;font-size:11px;font-weight:900;white-space:nowrap;box-shadow:0 3px 8px rgba(232,102,58,.18);animation:tl73float 2.6s ease-in-out infinite}
+@keyframes tl73float{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+.tl73-pet{position:absolute;display:flex;flex-direction:column;align-items:center;z-index:4}
+.tl73-pet img{width:70px;height:70px;object-fit:contain;filter:drop-shadow(0 4px 3px rgba(80,50,20,.18))}
+.tl73-pet.host{left:calc(12% + 52px);bottom:52px;transform:translateX(-50%);cursor:pointer}
+.tl73-pet.host img{width:96px;height:96px;animation:tl73breath 3s ease-in-out infinite}
+.tl73-pet.host.patrol img{animation:tl73patrol 6s ease-in-out infinite}
+@keyframes tl73breath{0%,100%{transform:scale(1)}50%{transform:scale(1.04)}}
+@keyframes tl73patrol{0%,100%{transform:translateX(-14px) scaleX(1)}49%{transform:translateX(14px) scaleX(1)}50%{transform:translateX(14px) scaleX(-1)}99%{transform:translateX(-14px) scaleX(-1)}}
+.tl73-pill{margin-top:-6px;background:rgba(255,255,255,.95);border-radius:999px;padding:2px 8px;font-size:10.5px;font-weight:850;color:var(--y-ink);white-space:nowrap;box-shadow:0 2px 0 rgba(0,0,0,.06)}
+.tl73-pill.away{background:#FFF4E6;color:#C0602F}
+.tl73-bub{position:absolute;top:-22px;left:50%;transform:translateX(-50%);background:#fff;border-radius:10px;padding:2px 7px;font-size:10.5px;font-weight:850;color:#E8663A;white-space:nowrap;box-shadow:0 2px 5px rgba(0,0,0,.08)}
+.tl73-bub:after{content:'';position:absolute;left:50%;bottom:-4px;margin-left:-4px;border:4px solid transparent;border-bottom:0;border-top-color:#fff}
+.tl73-pet.v{bottom:30px}
+.tl73-pet.v.s0{right:calc(30% + 40px)}
+.tl73-pet.v.s1{right:calc(30% - 34px);bottom:70px}
+.tl73-pet.v.s2{right:6px;bottom:22px}
+.tl73-pet.v img{width:58px;height:58px}
+.tl73-pet.v .nm{font-size:10px;font-weight:800;color:#3F5F4E;background:rgba(255,255,255,.75);border-radius:6px;padding:0 5px}
+.tl73-pet.v.fleeing{animation:tl73flee .7s ease-in forwards}
+@keyframes tl73flee{to{transform:translate(80px,-40px) scale(.4);opacity:0}}
+.tl73-pet.v.patted img{animation:tl73hop .5s ease 2}
+@keyframes tl73hop{50%{transform:translateY(-10px)}}
+.tl73-sign{position:absolute;left:calc(12% + 52px);bottom:58px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;z-index:4}
+.tl73-sign .board{background:linear-gradient(#E9B987,#D49A66);border:2px solid var(--y-wood2);border-radius:8px;padding:5px 9px;font-size:11.5px;font-weight:900;color:#5A3416;box-shadow:0 3px 0 rgba(0,0,0,.08)}
+.tl73-sign .post{width:5px;height:18px;background:var(--y-wood2)}
+.tl73-queue{position:absolute;left:58px;top:58px;z-index:5;display:flex;align-items:center;gap:2px}
+.tl73-queue img{width:26px;height:26px;object-fit:contain;border-radius:50%;background:rgba(255,255,255,.85);border:1.5px solid #fff;margin-left:-6px}
+.tl73-queue .q{margin-left:4px;background:#FFF4E6;color:#C0602F;border:1px solid #FFD1B0;border-radius:999px;padding:2px 8px;font-size:10.5px;font-weight:900;white-space:nowrap}
+.tl73-cap{position:absolute;left:10px;bottom:8px;z-index:5;background:rgba(255,255,255,.88);border-radius:999px;padding:2px 8px;font-size:10.5px;font-weight:850;color:#3F5F4E}
+.tl73-adopt{position:absolute;left:50%;top:56%;transform:translate(-50%,-50%);width:min(86%,300px);z-index:7;background:rgba(255,251,242,.86);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);border:1.5px solid rgba(255,179,138,.7);border-radius:18px;padding:12px 14px;text-align:center;box-shadow:0 6px 18px rgba(120,80,40,.12)}
+.tl73-adopt p{margin:0 0 10px;font-size:13.5px;font-weight:850;color:var(--y-ink);line-height:1.45}
+.tl73-btn{border:0;border-radius:14px;padding:10px 14px;font-weight:900;font-size:13.5px;cursor:pointer;font-family:inherit;background:#fff;color:var(--y-ink);box-shadow:0 3px 0 #EADBC4}
+.tl73-btn.or{background:linear-gradient(#FF9E6E,#FF7A45);color:#fff;box-shadow:0 3px 0 #D9602F}
+.tl73-btn.mint{background:linear-gradient(#8FE0BD,#5FC99D);color:#fff;box-shadow:0 3px 0 #3FA97C}
+.tl73-btn.pink{background:linear-gradient(#FF9DB5,#FF6F93);color:#fff;box-shadow:0 3px 0 #D84E73}
+.tl73-btn.sm{padding:6px 9px;font-size:12px;border-radius:11px}
+.tl73-btn:disabled{opacity:.55;cursor:not-allowed}
+.tl73-ctl{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.tl73-ctl .tl73-btn{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:10px 12px}
+.tl73-ctl .tl73-btn small{font-size:11px;font-weight:750;opacity:.9}
+.tl73-vlist{margin-top:10px;background:#fff;border:1.5px solid #F0E2CC;border-radius:16px;padding:8px 10px}
+.tl73-vlist h4{margin:2px 0 6px;font-size:12.5px;font-weight:900;color:var(--y-ink)}
+.tl73-vrow{display:flex;align-items:center;gap:8px;padding:5px 0;border-top:1px dashed #F2E6D4}
+.tl73-vrow:first-of-type{border-top:0}
+.tl73-vrow img{width:30px;height:30px;object-fit:contain}
+.tl73-vrow .tx{flex:1;min-width:0;font-size:12px;font-weight:800;color:var(--y-ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tl73-vrow .tx small{display:block;font-weight:700;color:#9A8266;font-size:10.5px}
+.tl73-vrow .acts{display:flex;gap:4px}
+.tl73-note{margin-top:8px;font-size:11.5px;color:#9A8266;font-weight:750;text-align:center}
+/* shared yard */
+.tl73-stage.shared{background:linear-gradient(#FFE8EE 0%,#FFF6F0 34%,#CFF3DF 34.2%,#A6E6C6 100%)}
+.tl73-online{position:absolute;left:10px;top:10px;z-index:6;background:rgba(255,255,255,.92);border-radius:999px;padding:3px 9px;font-size:11px;font-weight:900;color:#3F5F4E;display:flex;align-items:center;gap:5px}
+.tl73-online i{width:8px;height:8px;border-radius:50%;background:#bbb;display:inline-block}
+.tl73-online.on i{background:#2ECC71;box-shadow:0 0 0 3px rgba(46,204,113,.25)}
+.tl73-swing{position:absolute;left:8%;top:30%;width:70px;height:96px;z-index:3}
+.tl73-swing .bar{position:absolute;left:-6px;right:-6px;top:0;height:7px;border-radius:4px;background:var(--y-wood2)}
+.tl73-swing .ropes{position:absolute;left:10px;right:10px;top:6px;height:70px;border-left:2px solid #B07A50;border-right:2px solid #B07A50;transform-origin:top center;animation:tl73swing 3s ease-in-out infinite}
+.tl73-swing .ropes:after{content:'';position:absolute;left:-6px;right:-6px;bottom:-6px;height:9px;border-radius:5px;background:linear-gradient(#FFB38A,#FF8A5B)}
+@keyframes tl73swing{0%,100%{transform:rotate(7deg)}50%{transform:rotate(-7deg)}}
+.tl73-feeder{position:absolute;right:9%;bottom:36px;z-index:3;display:flex;flex-direction:column;align-items:center}
+.tl73-feeder .top{width:34px;height:34px;border-radius:8px 8px 4px 4px;background:linear-gradient(#FFF,#FFE3D3);border:2px solid #FFB38A}
+.tl73-feeder .tray{width:56px;height:14px;border-radius:0 0 18px 18px;background:linear-gradient(#FF9DB5,#FF6F93)}
+.tl73-tree{position:absolute;left:50%;top:14%;transform:translateX(-50%);z-index:2;font-size:44px;filter:drop-shadow(0 3px 2px rgba(0,0,0,.08))}
+.tl73-duo{position:absolute;left:50%;bottom:36px;transform:translateX(-50%);display:flex;gap:6px;z-index:4;align-items:flex-end}
+.tl73-duo .tl73-pet{position:relative}
+.tl73-duo .mat{position:absolute;left:-10px;right:-10px;bottom:4px;height:26px;border-radius:50%;background:radial-gradient(#FFC6D3,#FF9DB5);z-index:-1}
+.tl73-hearts{position:absolute;inset:0;pointer-events:none;z-index:8;overflow:hidden}
+.tl73-hearts span{position:absolute;bottom:20px;font-size:18px;animation:tl73heart 3.2s ease-in infinite;opacity:0}
+@keyframes tl73heart{0%{transform:translateY(0) scale(.6);opacity:0}15%{opacity:1}100%{transform:translateY(-200px) scale(1.2);opacity:0}}
+.tl73-hearts.burst span{animation:tl73heart 1.6s ease-out 1 forwards}
+.tl73-peace{margin-top:8px;background:#FFF0F4;border:1px dashed #FFB3C6;color:#C0476A;border-radius:12px;padding:7px 10px;font-size:12px;font-weight:850;text-align:center}
+.tl73-chips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.tl73-chips button{border:1.5px solid #F0E2CC;background:#fff;border-radius:999px;padding:4px 10px;font-weight:800;font-size:12px;cursor:pointer;font-family:inherit}
+.tl73-chips button.on{border-color:#FF9DB5;background:#FFF0F4;color:#C0476A}
+.tl73-empty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;z-index:7}
+/* office map */
+.tl73-office{background:linear-gradient(#FFF7EC,#FFF1E0);border:1.5px solid #F0E2CC;border-radius:18px;padding:10px;margin-top:10px}
+.tl73-office h4{margin:0 0 2px;font-size:14px;font-weight:900;color:#3F2F1E}
+.tl73-office .sub{font-size:11.5px;color:#9A8266;font-weight:750;margin-bottom:8px}
+.tl73-desks{display:grid;grid-template-columns:1fr 1fr;gap:7px;background:repeating-linear-gradient(0deg,#FBEBD6 0 1px,transparent 1px 22px),repeating-linear-gradient(90deg,#FBEBD6 0 1px,transparent 1px 22px);border-radius:12px;padding:6px}
+
+.tl73-desk{position:relative;background:#fff;border:1.5px solid #EEDCC4;border-radius:13px;padding:7px 8px;cursor:pointer;text-align:left;font-family:inherit;display:flex;gap:6px;align-items:center;min-height:58px}
+.tl73-desk:hover{border-color:#FFB38A}
+.tl73-desk .ic{font-size:20px}
+.tl73-desk .tx{flex:1;min-width:0}
+.tl73-desk .nm{font-size:12px;font-weight:900;color:#3F2F1E;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tl73-desk .oc{font-size:10.5px;font-weight:750;color:#8A7258;display:flex;align-items:center;gap:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tl73-desk .oc img{width:20px;height:20px;object-fit:contain}
+.tl73-desk .mul{position:absolute;right:5px;top:-7px;background:linear-gradient(#FFB38A,#FF7A45);color:#fff;border-radius:999px;padding:0 6px;font-size:10.5px;font-weight:900}
+.tl73-desk.mine{border-color:#5FC99D;background:#F0FBF5}
+.tl73-desk.partner .oc{color:#C0476A}
+.tl73-quiz{margin-top:10px;background:#fff;border:1.5px solid #FFD1B0;border-radius:14px;padding:10px}
+.tl73-quiz .q{font-size:13.5px;font-weight:850;color:#3F2F1E;margin-bottom:8px}
+.tl73-quiz .opts{display:grid;gap:6px}
+.tl73-quiz .opts button{text-align:left;border:1.5px solid #F0E2CC;background:#FFFBF2;border-radius:11px;padding:8px 10px;font-weight:800;font-size:12.5px;cursor:pointer;font-family:inherit}
+.tl73-yrow{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px dashed #F2E6D4}
+.tl73-yrow img{width:36px;height:36px;object-fit:contain}
+.tl73-yrow .tx{flex:1;min-width:0;font-size:12.5px;font-weight:850;color:#3F2F1E}
+.tl73-yrow .tx small{display:block;font-size:11px;color:#9A8266;font-weight:700}
+.tl73-sec{font-size:12px;font-weight:900;color:#8A6A4A;margin:10px 0 2px}
+.tl73-plaza{display:flex;align-items:center;gap:10px;background:linear-gradient(90deg,#FFF1DF,#EFFBF4);border:1.5px solid #F0E2CC;border-radius:16px;padding:10px 12px;margin:8px 0 10px}
+.tl73-plaza .tx{flex:1;font-size:13px;font-weight:900;color:#3F2F1E}
+.tl73-plaza .tx small{display:block;font-size:11px;font-weight:750;color:#9A8266}
+#tl73Sheet{z-index:95 !important}
+#tl73Sheet .tl71-sheet{max-width:520px}
+/* 1F 英语办公室 · light-3D isometric ring diorama */
+.tl73-ring{perspective:900px;margin-top:4px}
+.tl73-floor{display:grid;grid-template-columns:1fr .78fr 1fr;grid-template-rows:auto auto auto;grid-template-areas:"pe li mi" "wl hub wr" "bu wb sk";gap:6px;padding:8px;border-radius:18px;background:linear-gradient(135deg,#FFF8EE,#F7EEDF);box-shadow:0 10px 0 #EAD9C0,0 14px 22px rgba(120,80,40,.12);transform:rotateX(14deg);transform-origin:center top}
+.tl73-zone{border-radius:14px;padding:6px 5px 5px;display:flex;flex-direction:column;gap:5px;box-shadow:0 4px 0 rgba(0,0,0,.07)}
+.tl73-zone .zt{font-size:10px;font-weight:900;color:rgba(63,47,30,.65);padding-left:3px}
+.tl73-zone.pe{grid-area:pe;background:#FFE1D2}.tl73-zone.mi{grid-area:mi;background:#D3F3E3}
+.tl73-zone.sk{grid-area:sk;background:#D6EBFF}.tl73-zone.bu{grid-area:bu;background:#FFF0B8}
+.tl73-lift{grid-area:li;align-self:start;justify-self:center;pointer-events:none;cursor:default;width:62px;text-align:center}
+.tl73-lift .doors{height:44px;border-radius:9px 9px 3px 3px;background:linear-gradient(90deg,#DDE3EA 0 49%,#C9D1DA 49% 51%,#DDE3EA 51%);border:2.5px solid #B9C2CC;box-shadow:0 4px 0 #A9B2BC}
+.tl73-lift .lb{margin-top:3px;font-size:10px;font-weight:900;color:#6B7785;background:#fff;border-radius:999px;padding:1px 6px;display:inline-block}
+.tl73-hub{grid-area:hub;border-radius:50%;width:72px;height:72px;justify-self:center;align-self:center;background:radial-gradient(#FFFDF6 0 45%,#F3E6D2 46%);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:10px;font-weight:900;color:#9A7A55;box-shadow:inset 0 -4px 0 rgba(0,0,0,.05);text-align:center;pointer-events:none}
+.tl73-hub b{font-size:20px}
+.tl73-walk{border-radius:10px;background:repeating-linear-gradient(45deg,#F4E7D3 0 6px,#EFE0C9 6px 12px);opacity:.7;min-height:10px}
+.tl73-walk.l{grid-area:wl}.tl73-walk.r{grid-area:wr}.tl73-walk.b{grid-area:wb}
+.tl73-floor .tl73-desk{min-height:50px;padding:6px 6px;border-radius:11px;box-shadow:0 3px 0 rgba(0,0,0,.08);border-width:1px}
+.tl73-floor .tl73-desk .ic{font-size:16px}
+.tl73-floor .tl73-desk .nm{font-size:11px}
+.tl73-floor .tl73-desk .oc{font-size:9.5px}
+.tl73-floor .tl73-desk .oc img{width:16px;height:16px}
+.tl73-floor .tl73-desk .mul{font-size:9.5px;right:3px;top:-6px}
+@media (min-width:1024px){.tl73-dgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start}.tl73-dgrid .tl73-office{margin-top:10px}.tl73-dgrid .tl73-vrow .acts .tl73-btn{padding:5px 6px;font-size:11px}}
+#tl73Quiz{z-index:97 !important}
+/* top bar: switcher + 我的宠物 (N/6) */
+.tl73-bar{display:flex;gap:6px;align-items:center;margin-bottom:10px}
+.tl73-bar .tl73-sw{flex:1;margin:0;min-width:0}
+.tl73-sw button{font-size:12.5px;padding:8px 4px;white-space:nowrap}
+.tl73-mypill{flex:none;border:1.5px solid #FFB38A;background:linear-gradient(#FFF6EE,#FFE6D6);color:#C2512A;border-radius:999px;padding:8px 10px;font-weight:900;font-size:12.5px;cursor:pointer;font-family:inherit;white-space:nowrap;box-shadow:0 2px 0 #F3CDB5}
+.tl73-arbtn{position:absolute;left:54px;top:14px;z-index:6;border:0;background:rgba(255,255,255,.92);color:#C2512A;border-radius:999px;padding:4px 9px;font-size:11px;font-weight:900;cursor:pointer;box-shadow:0 2px 0 rgba(0,0,0,.06);font-family:inherit}
+/* my pets */
+.tl73-mypets{display:grid;gap:8px}
+.tl73-mp{display:flex;align-items:center;gap:10px;background:#fff;border:1.5px solid #F0E2CC;border-radius:16px;padding:8px 10px;text-align:left;font-family:inherit;width:100%}
+.tl73-mp.on{border-color:#FFB38A;background:#FFF8F2}
+.tl73-mp img{width:52px;height:52px;object-fit:contain}
+.tl73-mp .em{width:52px;text-align:center;font-size:24px;color:#C9B79F}
+.tl73-mp .tx{flex:1;min-width:0}
+.tl73-mp b{font-size:13.5px;color:#3F2F1E}
+.tl73-mp small{display:block;font-size:11px;color:#9A8266;font-weight:750}
+.tl73-mp .bs{display:flex;gap:4px;flex-wrap:wrap;margin-top:3px}
+.tl73-mp .b{font-style:normal;font-size:10.5px;font-weight:900;border-radius:999px;padding:1px 7px}
+.tl73-mp .b.main{background:#FFE6D6;color:#C2512A}.tl73-mp .b.home{background:#DDF6EA;color:#2F8F66}.tl73-mp .b.away{background:#FFF0D9;color:#B8741E}
+.tl73-mp.slot{border-style:dashed;cursor:pointer;background:#FFFCF7}
+/* AR photo check-in */
+#tl73AR{display:none;position:fixed;inset:0;z-index:120;background:#FFFBF2;overflow-y:auto;padding:0 12px 16px;font-family:var(--tlf,inherit)}
+#tl73AR.on{display:block}
+body.tl73-ar-open{overflow:hidden}
+.tl73-ar-top{display:flex;align-items:center;justify-content:space-between;height:44px;font-size:15px;color:#3F2F1E}
+.tl73-ar-x{border:0;background:#fff;border-radius:50%;width:32px;height:32px;font-size:15px;cursor:pointer;box-shadow:0 2px 0 #EADBC4}
+.tl73-ar-view{position:relative;height:min(36vh,300px);border-radius:20px;overflow:hidden;background:#F6D2B4;touch-action:none;box-shadow:0 4px 0 #EAD9C0}
+.tl73-ar-view canvas,.tl73-ar-view video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.tl73-ar-view video{display:none}.tl73-ar-view.live video{display:block}.tl73-ar-view.live canvas{display:none}
+.tl73-ar-view .br{position:absolute;width:22px;height:22px;border:3px solid rgba(255,255,255,.95);z-index:3;pointer-events:none}
+.tl73-ar-view .br.tl{left:10px;top:10px;border-right:0;border-bottom:0;border-radius:8px 0 0 0}
+.tl73-ar-view .br.tr{right:10px;top:10px;border-left:0;border-bottom:0;border-radius:0 8px 0 0}
+.tl73-ar-view .br.bl{left:10px;bottom:10px;border-right:0;border-top:0;border-radius:0 0 0 8px}
+.tl73-ar-view .br.brr{right:10px;bottom:10px;border-left:0;border-top:0;border-radius:0 0 8px 0}
+.tl73-ar-day{position:absolute;left:38px;top:14px;z-index:4;background:rgba(255,255,255,.92);color:#E8663A;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:900}
+.tl73-ar-live{position:absolute;right:38px;top:14px;z-index:4;background:rgba(63,47,30,.55);color:#fff;border-radius:999px;padding:3px 9px;font-size:11px;font-weight:800}
+.tl73-ar-pet{position:absolute;z-index:5;cursor:grab;touch-action:none;user-select:none}
+.tl73-ar-pet img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 6px 4px rgba(60,40,20,.22));transition:transform .25s}
+.tl73-ar-pet .prop{position:absolute;font-size:28px;transition:all .25s}
+.tl73-ar-pet .nm{position:absolute;left:50%;bottom:-8px;transform:translateX(-50%);background:rgba(255,255,255,.92);border-radius:999px;padding:1px 8px;font-size:11px;font-weight:900;color:#3F2F1E;white-space:nowrap}
+.tl73-ar-pet.pose-yeah img{transform:rotate(-6deg)}.tl73-ar-pet.pose-yeah .prop{right:-6px;top:14%}
+.tl73-ar-pet.pose-coffee .prop{right:-4px;bottom:16%}
+.tl73-ar-pet.pose-sleep img{transform:rotate(9deg) scaleY(.94);filter:drop-shadow(0 6px 4px rgba(60,40,20,.22)) brightness(.96)}.tl73-ar-pet.pose-sleep .prop{right:-2px;top:-4%;animation:tl73float 2s ease-in-out infinite}
+.tl73-ar-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0 2px}
+.tl73-ar-tools .tl73-chips{margin:0;flex:1}
+.tl73-up{border:1.5px solid #F0E2CC;background:#fff;border-radius:999px;padding:4px 10px;font-weight:800;font-size:12px;cursor:pointer}
+.tl73-ar-size{display:flex;align-items:center;gap:4px;font-size:11.5px;font-weight:800;color:#8A6A4A}
+.tl73-ar-size input{width:84px;accent-color:#FF7A45}
+.tl73-poses{display:flex;gap:6px;margin:6px 0 10px}
+.tl73-poses button{flex:1;border:1.5px solid #F0E2CC;background:#fff;border-radius:999px;padding:7px 4px;font-weight:900;font-size:12.5px;cursor:pointer;font-family:inherit;color:#3F2F1E}
+.tl73-poses button.on{background:linear-gradient(#FF9E6E,#FF7A45);border-color:#FF7A45;color:#fff}
+.tl73-ar-bottom{display:flex;gap:10px;align-items:flex-start}
+.tl73-polaroid{flex:0 0 52%;background:#fff;padding:5px;border-radius:6px;box-shadow:0 6px 16px rgba(80,50,20,.18);transform:rotate(-1.5deg)}
+.tl73-polaroid canvas{display:block;width:100%;height:auto}
+.tl73-ar-share{flex:1;display:flex;flex-direction:column;gap:6px}
+.tl73-ar-share .tl73-btn{width:100%;text-align:left}
+@media (min-width:768px){#tl73AR{padding:0 calc(50% - 280px) 20px}}
+
+.tl73-ar-tools .tl73-chips{flex:1 1 100%}
+.tl73-ar-tools .tl73-chips button,.tl73-ar-tools .tl73-up{font-size:12px;padding:4px 9px}
+.tl73-ar-size{margin-left:auto}
+
+</style>
+<script id="r73Script">
+/* release73: 宠物小院子 (个人院 / 搭档共享院) · 串门蹭饭 · 1F 英语办公室抢工位
+   Decoupled module: window.TLPetYard + extensions on window.TLPetBattle.
+   Works with the R73 Supabase RPCs (migration_r73_pet_yard.sql) and falls back to
+   clean local state when the RPCs are not deployed yet. */
+(function () {
+  'use strict';
+  function $(id) { return document.getElementById(id); }
+  function A() { return window.appState || {}; }
+  function me() { return A().currentUser || null; }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); }
+  function lang() { try { return (window.getLang && window.getLang()) || 'zh'; } catch (_) { return 'zh'; } }
+  function Z(zh, en) { return lang() === 'zh' ? zh : (en || zh); }
+  function toast(msg, type) { try { if (typeof window.showToast === 'function') window.showToast(msg, type || 'info'); } catch (_) {} }
+  function fmt(s, v) { return String(s).replace(/\{(\w+)\}/g, function (_, k) { return v && v[k] != null ? v[k] : ''; }); }
+  function today() { try { return new Date().toLocaleDateString('en-CA', { timeZone: 'Pacific/Auckland' }); } catch (_) { return new Date().toISOString().slice(0, 10); } }
+  function ADOPT() { return window.TL_ADOPT_POINTS || 30; }
+  function petSrc(sp, st) { try { return window.petImageSrc ? window.petImageSrc(sp || 'cat', st || 'baby') : ''; } catch (_) { return ''; } }
+  function img(p, cls) { var s = p ? petSrc(p.species, p.stage) : ''; return s ? '<img alt="" draggable="false" src="' + esc(s) + '"' + (cls ? ' class="' + cls + '"' : '') + '>' : '<span style="font-size:34px">🐾</span>'; }
+  function safeName(n) { try { return window.sanitizePublicUsername ? window.sanitizePublicUsername(n) : n; } catch (_) { return n; } }
+
+  var MAX_VISITORS = 3, DAILY_CAP = 3, COOLDOWN_MS = 10 * 60000, VISIT_MS = 20 * 60000;
+  var REWARD = { points: 3, growth: 5 };
+  /* seat-warmer companion pets: shown like ordinary user pets (data flag only) */
+  var COMPANIONS = [
+    { id: 'c_boss_cat', name: '爱摸鱼的老板猫', pet: { name: '老板猫', species: 'cat', stage: 'adult' }, is_companion: true },
+    { id: 'c_kiwi', name: '卷王 Kiwi', pet: { name: 'Kiwi', species: 'kiwi', stage: 'adult' }, is_companion: true },
+    { id: 'c_fox', name: '奶茶狐狸', pet: { name: '奶茶', species: 'fox', stage: 'young' }, is_companion: true },
+    { id: 'c_dog', name: '团子同学', pet: { name: '团子', species: 'dog', stage: 'young' }, is_companion: true },
+    { id: 'c_cat2', name: '早起的橘子', pet: { name: '橘子', species: 'cat', stage: 'young' }, is_companion: true }
+  ];
+  var DESKS = [
+    { desk_id: 1, zone: 'peach', desk_name: '窗边咖啡座', en: 'Window Café Seat', rate_multiplier: 2.0, ic: '☕' },
+    { desk_id: 2, zone: 'peach', desk_name: '老板零食柜', en: "Boss's Snack Cabinet", rate_multiplier: 1.8, ic: '🍪' },
+    { desk_id: 3, zone: 'mint', desk_name: '会议室C位', en: 'Meeting Room Center', rate_multiplier: 1.6, ic: '📊' },
+    { desk_id: 4, zone: 'mint', desk_name: '摸鱼沙发', en: 'Chill Sofa', rate_multiplier: 1.5, ic: '🛋️' },
+    { desk_id: 5, zone: 'sky', desk_name: '茶水间吧台', en: 'Pantry Bar', rate_multiplier: 1.5, ic: '🧋' },
+    { desk_id: 6, zone: 'sky', desk_name: '阳光阳台位', en: 'Sunny Balcony', rate_multiplier: 1.4, ic: '🌤️' },
+    { desk_id: 7, zone: 'butter', desk_name: '绿植氧吧位', en: 'Plant Corner', rate_multiplier: 1.3, ic: '🪴' },
+    { desk_id: 8, zone: 'butter', desk_name: '静音电话亭', en: 'Quiet Phone Booth', rate_multiplier: 1.2, ic: '📞' }
+  ];
+  var ZONES = { peach: ['pe', '蜜桃区', 'Peach'], mint: ['mi', '薄荷区', 'Mint'], sky: ['sk', '天空区', 'Sky'], butter: ['bu', '奶油区', 'Butter'] };
+  var QUIZ = [
+    { id: 1, prompt: 'Could you ___ me the report by Friday?', options: ['send', 'sending', 'sent', 'sends'], a: 0 },
+    { id: 2, prompt: "Let's ___ a meeting for next Monday.", options: ['schedule', 'scheduled', 'scheduling', 'schedules'], a: 0 },
+    { id: 3, prompt: "I can't make it. Can we ___ the call?", options: ['reschedule', 'rescheduled', 'rescheduling', 'reschedules'], a: 0 },
+    { id: 4, prompt: 'What does "ASAP" mean?', options: ['as soon as possible', 'after sales and purchase', 'all staff are present', 'as simple as possible'], a: 0 },
+    { id: 5, prompt: 'Please ___ me in the email so I stay updated.', options: ['cc', 'cv', 'pm', 'hr'], a: 0 },
+    { id: 6, prompt: 'The deadline is tight, so we need to ___ priorities.', options: ['set', 'sit', 'sat', 'seat'], a: 0 },
+    { id: 7, prompt: 'Thank you for your ___. I will reply soon.', options: ['patience', 'patient', 'patients', 'patiently'], a: 0 },
+    { id: 8, prompt: 'Which is the most polite?', options: ['Would you mind checking this?', 'Check this.', 'You check this now.', 'Checking this, you.'], a: 0 }
+  ];
+
+  /* ---------------- state ---------------- */
+  var S = { mode: 'personal', yard: null, remote: false, desks: null, desksRemote: false, sharedRef: null, shared: {}, quiz: null, lastLoad: 0, loading: false };
+  function key() { var u = me(); return 'tl73_state_' + (u ? (u.id || u.name) : 'guest'); }
+  function L() { var d; try { d = JSON.parse(localStorage.getItem(key()) || '{}'); } catch (_) { d = {}; } if (!d.day || d.day !== today()) { d.day = today(); d.count = 0; d.bonus = null; } return d; }
+  function saveL(d) { try { localStorage.setItem(key(), JSON.stringify(d)); } catch (_) {} }
+
+  function sbc() { return window.sb && typeof window.sb.rpc === 'function' ? window.sb : null; }
+  function rpc(name, args) {
+    var c = sbc(); if (!c || !me()) return Promise.resolve(null);
+    try {
+      return Promise.resolve(c.rpc(name, args || {})).then(function (r) {
+        if (!r || r.error || r.data == null) return null; return r.data;
+      }, function () { return null; });
+    } catch (_) { return Promise.resolve(null); }
+  }
+  function petCtx() {
+    var s = A().petStatus || {}, u = me();
+    var pts = s.points != null ? +s.points : ((u && +u.points) || 0);
+    return { logged: !!u, pet: s.pet || null, pts: pts };
+  }
+  function partners() { try { return (window.tl72BoundPartners && window.tl72BoundPartners()) || []; } catch (_) { return []; } }
+  function partnerPet(id) {
+    var rp = (A().roomPets || {})[id]; if (rp && rp.species) return { name: rp.name || rp.pet_name, species: rp.species, stage: rp.stage || 'young' };
+    return null;
+  }
+  function findPartner(ref) {
+    var low = String(ref || '').toLowerCase();
+    return partners().find(function (p) { return String(p.id) === String(ref) || String(p.name || '').toLowerCase() === low; }) || null;
+  }
+
+  /* ---------------- yard data (remote first, local fallback) ---------------- */
+  function localYard() {
+    var c = petCtx(), d = L();
+    var away = d.away && d.away.return_at > Date.now() ? d.away : null;
+    var pool = [];
+    (Array.isArray(A().petVisitors) ? A().petVisitors : []).slice(0, 4).forEach(function (v) {
+      var id = v.visitor_id || v.user_id; if (!id) return;
+      var p = partnerPet(id) || (v.pet_species ? { species: v.pet_species, stage: v.pet_stage || 'young', name: v.pet_name } : null);
+      if (p) pool.push({ visit_id: 'l_' + id, visitor_id: id, visitor_name: safeName(v.visitor_name || v.name || '同学'), pet: p });
+    });
+    COMPANIONS.forEach(function (c2) { if (pool.length < 5) pool.push({ visit_id: 'l_' + c2.id, visitor_id: c2.id, visitor_name: c2.name, pet: c2.pet, is_companion: true }); });
+    pool = pool.filter(function (v) { return !(d.shooed || {})[v.visit_id]; });
+    var spots = ['snack_bowl', 'grass_left', 'fence_corner'];
+    var inside = pool.slice(0, MAX_VISITORS).map(function (v, i) { v.yard_spot = spots[i]; v.visual_state = (d.vs || {})[v.visit_id] || 'eating'; return v; });
+    var queue = pool.slice(MAX_VISITORS);
+    return {
+      has_pet: !!c.pet, host_pet: c.pet, host_pet_in_yard: !!c.pet && !away,
+      away_visit: away, visitors: c.pet ? inside : [], queue: c.pet ? queue : [], queue_count: c.pet ? queue.length : 0,
+      today_visits: d.count || 0, daily_cap: DAILY_CAP, cooldown_until: d.last_return ? d.last_return + COOLDOWN_MS : null, local: true
+    };
+  }
+  function normYard(y) {
+    if (!y || typeof y !== 'object' || y.has_pet == null) return null;
+    var c = petCtx();
+    var out = Object.assign({}, y);
+    out.host_pet = y.host_pet || c.pet;
+    out.visitors = (Array.isArray(y.visitors) ? y.visitors : []).slice(0, MAX_VISITORS);
+    out.queue = Array.isArray(y.queue) ? y.queue : [];
+    out.queue_count = +y.queue_count || out.queue.length;
+    if (y.away_visit && y.away_visit.return_at) out.away_visit = Object.assign({}, y.away_visit, { return_at: new Date(y.away_visit.return_at).getTime() });
+    out.host_pet_in_yard = !!out.has_pet && !out.away_visit;
+    if (y.cooldown_until) out.cooldown_until = new Date(y.cooldown_until).getTime();
+    return out;
+  }
+  function refresh(force) {
+    if (!me()) { S.yard = localYard(); render(); return Promise.resolve(S.yard); }
+    if (S.loading && !force) return Promise.resolve(S.yard);
+    S.loading = true;
+    return rpc('tl73_get_my_yard').then(function (d) {
+      S.loading = false; S.lastLoad = Date.now();
+      var y = normYard(d);
+      S.remote = !!y;
+      var before = S.yard && S.yard.away_visit;
+      S.yard = y || localYard();
+      if (before && !S.yard.away_visit && S.remote) toast(Z('宠物串门回来啦！+3 积分 +5 成长', 'Your pet is back! +3 pts +5 growth'), 'success');
+      render();
+      return S.yard;
+    });
+  }
+  function yard() { if (!S.yard) S.yard = localYard(); return S.yard; }
+
+  /* ---------------- personal yard render ---------------- */
+  function cd(ms) { var s = Math.max(0, Math.round(ms / 1000)); return Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2); }
+  function cottage() {
+    /* corner little house: visual placeholder only, deliberately NO handler */
+    return '<div class="tl73-cottage" data-tl73-cottage="1" aria-hidden="true"><div class="chim"></div><div class="roof"></div><div class="wall"><div class="win"></div><div class="door"></div></div></div>' +
+      '<div class="tl73-badge" data-tl73-badge="1">' + esc(Z('待开发 · 敬请期待', 'Coming soon · Stay tuned')) + '</div>';
+  }
+  function scenery() {
+    return '<div class="sun"></div><div class="cloud"></div><div class="fence"></div><div class="lawn"></div>' +
+      '<div class="stone" style="left:42%;bottom:18px"></div><div class="stone" style="left:52%;bottom:44px"></div><div class="stone" style="left:60%;bottom:70px;width:24px"></div>';
+  }
+  var BUBBLES = [['来蹭饭啦!', 'Lunch time!'], ['好香 +3分', 'Yummy +3'], ['再来一口~', 'One more bite~']];
+  function stageHTML(y, opts) {
+    opts = opts || {};
+    var h = '<div class="tl73-stage' + (opts.mini ? ' mini' : '') + '" data-tl73-stage="personal">' + scenery() + '<div class="cushion"></div><div class="bowl"></div>' + cottage();
+    if (!y.has_pet) {
+      if (opts.readonly) h += '<div class="tl73-adopt"><p>' + esc(Z('这个小院子还没有宠物入住', 'No pet lives here yet')) + '</p></div>';
+      else h += '<div class="tl73-adopt" data-tl73-adopt-card="1"><p>' + esc(Z('小院子空荡荡的，领养一只宠物来看家吧！', 'Your yard is empty — adopt a pet to guard it!')) + '</p>' +
+        '<button type="button" class="tl73-btn or" data-tl73="adopt">' + esc(Z('去领养宠物', 'Adopt a pet')) + '</button></div>';
+      return h + '</div>';
+    }
+    if (y.host_pet_in_yard && y.host_pet) {
+      if (!opts.readonly) h += '<button type="button" class="tl73-arbtn" data-tl73="ar">📷 ' + esc(Z('拍照打卡', 'Photo check-in')) + '</button>';
+      h += '<div class="tl73-pet host' + (opts.patrol ? ' patrol' : '') + '" data-tl73-host="1">' + img(y.host_pet) +
+        '<span class="tl73-pill">' + esc(opts.readonly ? Z('主人宠物 · 在院看家', 'Host pet · guarding') : Z('自家宠物 · 在院看家', 'My pet · guarding home')) + '</span></div>';
+    } else if (y.away_visit) {
+      h += '<div class="tl73-sign" data-tl73-away="1"><div class="board">' + esc(Z('出门蹭饭去啦', 'Out for a snack')) + '</div><div class="post"></div>' +
+        '<span class="tl73-pill away">' + esc(Z('外出串门中 · 归来倒计时', 'Visiting · back in')) + ' <b data-tl73-cd="' + (y.away_visit.return_at || 0) + '">' + cd((y.away_visit.return_at || 0) - Date.now()) + '</b></span></div>';
+    }
+    (y.visitors || []).slice(0, MAX_VISITORS).forEach(function (v, i) {
+      var b = BUBBLES[i % BUBBLES.length];
+      h += '<div class="tl73-pet v s' + i + ' ' + esc(v.visual_state || '') + '" data-tl73-visitor="' + esc(v.visit_id) + '"><span class="tl73-bub">' + esc(Z(b[0], b[1])) + '</span>' + img(v.pet) + '<span class="nm">' + esc(safeName(v.visitor_name || '')) + '</span></div>';
+    });
+    if (y.queue_count > 0) {
+      h += '<div class="tl73-queue" data-tl73-queue="' + y.queue_count + '">' + (y.queue || []).slice(0, 3).map(function (q) { var s = q.pet ? petSrc(q.pet.species, q.pet.stage) : ''; return s ? '<img alt="" src="' + esc(s) + '">' : ''; }).join('') +
+        '<span class="q">' + esc(fmt(Z('院外排队中 · +{n} 只', 'Queuing outside · +{n}'), { n: y.queue_count })) + '</span></div>';
+    }
+    h += '<div class="tl73-cap" data-tl73-cap="1">' + esc(fmt(Z('来客 {n}/{max}', 'Guests {n}/{max}'), { n: (y.visitors || []).length, max: MAX_VISITORS })) + '</div>';
+    return h + '</div>';
+  }
+  function personalHTML() {
+    var y = yard(), c = petCtx();
+    var cool = y.cooldown_until && y.cooldown_until > Date.now();
+    var sub1 = !c.pet ? Z('领养宠物后可串门', 'Adopt a pet first') : y.away_visit ? Z('宠物外出中 · 可召回', 'Pet away · recall') :
+      fmt(Z('今日 {n}/{cap} · 归来 +3分 +5成长', 'Today {n}/{cap} · +3 pts +5 growth'), { n: y.today_visits || 0, cap: y.daily_cap || DAILY_CAP }) + (cool ? ' · ' + Z('冷却中', 'cooldown') : '');
+    var h = stageHTML(y, {});
+    h += '<div class="tl73-ctl"><button type="button" class="tl73-btn or" data-tl73="visit-picker"><span>🍚 ' + esc(Z('串门蹭饭', 'Visit & snack')) + '</span><small>' + esc(sub1) + '</small></button>' +
+      '<button type="button" class="tl73-btn mint" data-tl73="office"><span>💼 ' + esc(Z('抢工位', 'Grab a desk')) + '</span><small>' + esc(Z('1F 英语办公室 · 8 个热门工位', '1F English Office · 8 desks')) + '</small></button></div>';
+    var desk = window.innerWidth >= 1024;
+    if (desk) h += '<div class="tl73-dgrid"><div>';
+    if (y.has_pet && (y.visitors || []).length) {
+      h += '<div class="tl73-vlist" data-tl73-vlist="1"><h4>' + esc(fmt(Z('来蹭饭的小伙伴（院内最多 {max} 只）', 'Visiting pets (max {max} inside)'), { max: MAX_VISITORS })) + '</h4>' +
+        y.visitors.map(function (v) {
+          return '<div class="tl73-vrow">' + img(v.pet) + '<div class="tx">' + esc(safeName(v.visitor_name || '')) + '<small>' + esc(Z('正在蹭饭 · 好香 +3分', 'Snacking · +3')) + '</small></div><div class="acts">' +
+            '<button type="button" class="tl73-btn sm" data-tl73="welcome" data-id="' + esc(v.visit_id) + '">👋 ' + esc(Z('欢迎', 'Welcome')) + '</button>' +
+            '<button type="button" class="tl73-btn sm" data-tl73="pat" data-id="' + esc(v.visit_id) + '">🤲 ' + esc(Z('摸摸', 'Pat')) + '</button>' +
+            '<button type="button" class="tl73-btn sm" data-tl73="shoo" data-id="' + esc(v.visit_id) + '">💨 ' + esc(Z('轻轻赶走', 'Shoo')) + '</button></div></div>';
+        }).join('') + (y.queue_count ? '<div class="tl73-note">' + esc(fmt(Z('院外还有 {n} 只在排队，空出位置会自动进院', '{n} more queuing outside the fence'), { n: y.queue_count })) + '</div>' : '') + '</div>';
+    }
+    if (desk) h += '</div><div id="tl73OfficeInline">' + officeHTML() + '</div></div>';
+    return h;
+  }
+
+  /* ---------------- partner shared yard ---------------- */
+  function sharedData(p) {
+    var st = S.shared[p.id] || {};
+    var mine = petCtx().pet;
+    var pp = st.partner_pet || partnerPet(p.id) || { name: Z('搭档的宠物', "Partner's pet"), species: 'dog', stage: 'young' };
+    var online = st.partner_online != null ? !!st.partner_online : !!(p.__st || p.online);
+    return { mine: mine, pp: pp, online: online, simulated: st.partner_online == null, hearts: st.hearts_total || 0 };
+  }
+  function heartsHTML(n, burst) {
+    var a = []; for (var i = 0; i < n; i++) a.push('<span style="left:' + (8 + (i * 37) % 84) + '%;animation-delay:' + (burst ? (i * 0.08) : (i * 0.45)).toFixed(2) + 's">' + (i % 3 ? '💗' : '❤️') + '</span>');
+    return '<div class="tl73-hearts' + (burst ? ' burst' : '') + '" data-tl73-hearts="' + (burst ? 'burst' : 'loop') + '">' + a.join('') + '</div>';
+  }
+  function sharedHTML() {
+    var list = partners();
+    if (!list.length) {
+      return '<div class="tl73-stage shared" data-tl73-stage="shared">' + scenery() + '<div class="tl73-tree">🌳</div>' +
+        '<div class="tl73-empty"><div class="tl73-adopt" style="position:static;transform:none"><p>' + esc(Z('还没有绑定学习搭档～绑定后就能和 TA 共建双人小院啦！', 'No study partner yet — bind one to share a yard!')) + '</p>' +
+        '<div style="display:flex;gap:8px;justify-content:center"><button type="button" class="tl73-btn pink" data-tl73="bind-partner">' + esc(Z('去绑定搭档', 'Find a partner')) + '</button>' +
+        '<button type="button" class="tl73-btn" data-tl73="goto-plaza">' + esc(Z('逛逛广场', 'Visit Plaza')) + '</button></div></div></div></div>' +
+        '<div class="tl73-peace">' + esc(Z('搭档专属共享小院 · 仅限感情互动', 'Partner-only shared yard · affection only')) + '</div>';
+    }
+    var p = findPartner(S.sharedRef) || list[0]; S.sharedRef = p.id;
+    var d = sharedData(p);
+    var meOnline = !!me();
+    var both = meOnline && d.online;
+    var h = list.length > 1 ? '<div class="tl73-chips">' + list.map(function (x) { return '<button type="button" class="' + (x.id === p.id ? 'on' : '') + '" data-tl73="shared-pick" data-ref="' + esc(x.id) + '">' + esc(safeName(x.name)) + '</button>'; }).join('') + '</div>' : '';
+    h += '<div class="tl73-stage shared" data-tl73-stage="shared" data-partner="' + esc(p.id) + '">' + scenery() + '<div class="tl73-tree">🌳💞</div>' +
+      '<div class="tl73-online' + (both ? ' on' : '') + '" data-tl73-online="' + (both ? 1 : 0) + '"><i></i>' + esc(both ? Z('双人在线 · 爱心特效已激活', 'Both online · hearts on') : Z('搭档离线 · 双人在线时激活爱心', 'Partner offline · hearts when both online')) + (d.simulated && both ? esc(Z('（模拟）', ' (sim)')) : '') + '</div>' +
+      '<div class="tl73-swing" title="' + esc(Z('秋千', 'Swing')) + '"><div class="bar"></div><div class="ropes"></div></div>' +
+      '<div class="tl73-feeder" title="' + esc(Z('共享喂食器', 'Shared feeder')) + '"><div class="top"></div><div class="tray"></div></div>' +
+      '<div class="tl73-duo" data-tl73-duo="1"><div class="mat"></div>' +
+      '<div class="tl73-pet">' + (d.mine ? img(d.mine) : '<span style="font-size:34px">🥚</span>') + '<span class="tl73-pill">' + esc(d.mine ? (d.mine.name || Z('我的宠物', 'My pet')) : Z('待领养', 'Not adopted')) + '</span></div>' +
+      '<div class="tl73-pet">' + img(d.pp) + '<span class="tl73-pill">' + esc(safeName(p.name) + Z('的', "'s ") + (d.pp.name || '')) + '</span></div></div>' +
+      (both ? heartsHTML(6, false) : '') + '<div id="tl73HeartBurst">' + (S.burstUntil > Date.now() ? heartsHTML(10, true) : '') + '</div></div>' +
+      '<div class="tl73-ctl"><button type="button" class="tl73-btn pink" data-tl73="send-heart"><span>💗 ' + esc(Z('送爱心', 'Send love')) + '</span><small>' + esc(fmt(Z('共享爱心 {n}', 'Shared hearts {n}'), { n: d.hearts })) + '</small></button>' +
+      '<button type="button" class="tl73-btn" data-tl73="view-yard" data-ref="' + esc(p.id) + '"><span>🏡 ' + esc(Z('看TA的个人院', 'Their yard')) + '</span><small>' + esc(Z('秋千 · 共享喂食器 · 爱心小树', 'Swing · feeder · heart tree')) + '</small></button></div>' +
+      '<div class="tl73-peace" data-tl73-peace="1">' + esc(Z('搭档专属共享小院 · 仅限感情互动 · 院内和平不抢，不开放蹭饭', 'Partner-only shared yard · affection only · no snack-raids')) + '</div>';
+    return h;
+  }
+  function loadShared(p) {
+    if (!p || !p.__rel) return;
+    rpc('tl73_get_shared_yard', { p_relation_id: p.__rel }).then(function (d) {
+      if (d && d.ok) { S.shared[p.id] = d; if (S.mode === 'shared') render(); }
+    });
+  }
+
+  /* ---------------- mount into Pets tab ---------------- */
+  function render() {
+    var v = $('tl69PetView'); if (!v) return;
+    var box = $('tl73Yard');
+    if (!box || box.parentNode !== v) {
+      box = document.createElement('div'); box.id = 'tl73Yard';
+      v.insertBefore(box, v.firstChild);
+    }
+    v.classList.add('tl73-on');
+    var mpl = (window.TLMyPets && window.TLMyPets.label) ? window.TLMyPets.label() : Z('我的宠物', 'My pets');
+    box.innerHTML = '<div class="tl73-bar"><div class="tl73-sw" role="tablist"><button type="button" role="tab" data-tl73="mode" data-mode="personal" class="' + (S.mode === 'personal' ? 'on' : '') + '">🏡 ' + esc(Z('我的个人院', 'My yard')) + '</button>' +
+      '<button type="button" role="tab" data-tl73="mode" data-mode="shared" class="' + (S.mode === 'shared' ? 'on' : '') + '">💞 ' + esc(Z('搭档共享院', 'Partner yard')) + '</button></div>' +
+      '<button type="button" class="tl73-mypill" data-tl73m="open" data-yardbar="1">🐾 ' + esc(mpl) + '</button></div>' +
+      (S.mode === 'shared' ? sharedHTML() : personalHTML());
+  }
+  var obs = null;
+  function attach() {
+    var v = $('tl69PetView'); if (!v) return;
+    if (!$('tl73Yard') || $('tl73Yard').parentNode !== v) render();
+    if (obs && obs.__v === v) return;
+    if (obs) obs.disconnect();
+    obs = new MutationObserver(function () { if (!$('tl73Yard') || $('tl73Yard').parentNode !== v) { obs.disconnect(); render(); obs.observe(v, { childList: true }); } });
+    obs.__v = v; obs.observe(v, { childList: true });
+  }
+
+  /* ---------------- sheets ---------------- */
+  function sheet(id) {
+    id = id || 'tl73Sheet';
+    var d = $(id);
+    if (!d) {
+      d = document.createElement('div'); d.id = id; d.className = 'tl71-ov';
+      d.innerHTML = '<div class="tl71-sheet" role="dialog" aria-modal="true"><div data-tl73-body></div><button type="button" class="tl71-close" data-tl73="close" data-sheet="' + id + '"></button></div>';
+      document.body.appendChild(d);
+      d.addEventListener('click', function (e) { if (e.target === d) d.classList.remove('on'); });
+    }
+    d.querySelector('.tl71-close').textContent = Z('关闭', 'Close');
+    return d;
+  }
+  function openSheet(html, id) { var d = sheet(id); d.querySelector('[data-tl73-body]').innerHTML = html; d.classList.add('on'); return d; }
+  function closeSheet(id) { var d = $(id || 'tl73Sheet'); if (d) d.classList.remove('on'); }
+
+  /* ---------------- 串门蹭饭 ---------------- */
+  function plazaYards() {
+    return rpc('tl73_list_public_yards', { p_limit: 12 }).then(function (rows) {
+      if (Array.isArray(rows) && rows.length) return rows.map(function (r) { return { id: r.host_id, name: r.host_name, pet: r.pet, visitors: +r.visitors || 0, queued: +r.queued || 0 }; });
+      var out = [], seen = {}, u = me();
+      var rp = A().roomPets || {};
+      (A().teamMembers || []).forEach(function (m) { if (!m || !m.id || (u && m.id === u.id) || seen[m.id]) return; var p = partnerPet(m.id); if (p) { seen[m.id] = 1; out.push({ id: m.id, name: m.name, pet: p, visitors: 0, queued: 0 }); } });
+      Object.keys(rp).forEach(function (id) { if (seen[id] || (u && id === u.id)) return; var p = partnerPet(id); if (p) { seen[id] = 1; out.push({ id: id, name: rp[id].display_name || rp[id].owner_name || rp[id].name || '同学', pet: p, visitors: 0, queued: 0 }); } });
+      COMPANIONS.slice(0, 3).forEach(function (c, i) { out.push({ id: c.id, name: c.name, pet: c.pet, visitors: [2, 3, 1][i], queued: i === 1 ? 2 : 0, is_companion: true }); });
+      return out;
+    });
+  }
+  function yardRow(r, partner) {
+    var full = r.visitors >= MAX_VISITORS;
+    return '<div class="tl73-yrow" data-tl73-yard-row="' + esc(r.id) + '">' + img(r.pet) + '<div class="tx">' + esc(safeName(r.name)) + (partner ? ' · ' + esc(Z('搭档', 'partner')) : '') +
+      '<small>' + esc(full ? fmt(Z('院内已满 3/3 · 去了会在院外排队', 'Full 3/3 · you will queue outside'), {}) : fmt(Z('院内来客 {n}/3', 'Guests {n}/3'), { n: r.visitors })) + '</small></div>' +
+      '<button type="button" class="tl73-btn sm" data-tl73="view-yard" data-ref="' + esc(r.id) + '">' + esc(Z('看院子', 'View')) + '</button>' +
+      '<button type="button" class="tl73-btn sm or" data-tl73="send-visit" data-ref="' + esc(r.id) + '" data-name="' + esc(r.name) + '">' + esc(Z('去蹭饭', 'Visit')) + '</button></div>';
+  }
+  function openVisitPicker(focus) {
+    var c = petCtx(), y = yard();
+    var head = '<h3>🍚 ' + esc(Z('串门蹭饭 · 选一个个人小院', 'Visit a personal yard')) + '</h3><div class="sub">' + esc(Z('只能去个人小院蹭饭（搭档共享院不开放）。每天 3 次，归来 +3 积分 +5 成长，回家后冷却 10 分钟。', 'Personal yards only. 3/day, +3 pts +5 growth, 10-min cooldown.')) + '</div>';
+    if (!c.pet) return openSheet(head + '<div class="tl73-adopt" style="position:static;transform:none;width:auto"><p>' + esc(Z('先领养一只宠物，才能派它去串门哦～', 'Adopt a pet first to send it visiting.')) + '</p><button type="button" class="tl73-btn or" data-tl73="adopt">' + esc(Z('去领养宠物', 'Adopt a pet')) + '</button></div>');
+    if (y.away_visit) return openSheet(head + '<div class="tl73-peace" style="background:#FFF4E6;color:#C0602F;border-color:#FFD1B0">' + esc(fmt(Z('你的宠物正在 {name} 的小院蹭饭（同一时间只能在一个院子）', 'Your pet is at {name}\'s yard (one yard at a time)'), { name: safeName(y.away_visit.host_name || '') })) + '</div><div style="margin-top:10px;text-align:center"><button type="button" class="tl73-btn or" data-tl73="recall">' + esc(Z('召回宠物', 'Recall pet')) + '</button></div>');
+    var d = openSheet(head + '<div data-tl73-yards><div class="tl73-note">' + esc(Z('加载中…', 'Loading…')) + '</div></div>');
+    var ps = partners().map(function (p) { return { id: p.id, name: p.name, pet: partnerPet(p.id), visitors: 0, queued: 0 }; }).filter(function (p) { return p.pet; });
+    plazaYards().then(function (rows) {
+      var box = d.querySelector('[data-tl73-yards]'); if (!box) return;
+      var pid = {}; ps.forEach(function (p) { pid[p.id] = 1; });
+      var html = '';
+      if (ps.length && focus !== 'plaza') html += '<div class="tl73-sec">' + esc(Z('我的搭档 · 个人院', 'Partners · personal yards')) + '</div>' + ps.map(function (r) { return yardRow(r, true); }).join('');
+      html += '<div class="tl73-sec">' + esc(Z('广场 · 公开小院', 'Plaza · public yards')) + '</div>' + rows.filter(function (r) { return !pid[r.id]; }).map(function (r) { return yardRow(r, false); }).join('');
+      box.innerHTML = html || '<div class="tl73-note">' + esc(Z('暂时没有可串门的小院', 'No yards to visit yet')) + '</div>';
+    });
+  }
+  function sendVisit(hostId, hostName) {
+    var c = petCtx(), y = yard();
+    if (!me()) { toast(Z('请先登录后再互动', 'Please log in first'), 'info'); return Promise.resolve(false); }
+    if (!c.pet) { toast(Z('先领养一只宠物才能串门哦', 'Adopt a pet first'), 'info'); return Promise.resolve(false); }
+    if (y.away_visit) { toast(Z('宠物已经在外面串门啦，同一时间只能在一个院子', 'Your pet is already out visiting'), 'info'); return Promise.resolve(false); }
+    if ((y.today_visits || 0) >= DAILY_CAP) { toast(Z('今天的 3 次串门蹭饭已用完，明天再来～', 'Daily visits used up'), 'info'); return Promise.resolve(false); }
+    if (y.cooldown_until && y.cooldown_until > Date.now()) { toast(fmt(Z('宠物刚回家休息中，{t} 后可再出门', 'Resting, ready in {t}'), { t: cd(y.cooldown_until - Date.now()) }), 'info'); return Promise.resolve(false); }
+    return rpc('tl73_send_pet_visit', { p_host_id: hostId }).then(function (r) {
+      if (r && r.ok === false) {
+        var why = { daily_cap: Z('今天的串门次数用完啦', 'Daily cap reached'), cooldown: Z('宠物还在冷却中', 'Still cooling down'), already_away: Z('宠物已经在外面啦', 'Already away'), host_no_pet: Z('对方还没有宠物', 'They have no pet yet'), yard_private: Z('对方小院暂未开放', 'Yard is private'), no_pet: Z('先领养一只宠物', 'Adopt a pet first') }[r.reason] || Z('暂时无法串门，请稍后再试', 'Cannot visit right now');
+        toast(why, 'info'); return false;
+      }
+      var ret = r && r.return_at ? new Date(r.return_at).getTime() : Date.now() + VISIT_MS;
+      var queued = r && r.status === 'queued';
+      var away = { host_id: hostId, host_name: hostName || '', return_at: ret, status: queued ? 'queued' : 'active', visit_id: r && r.visit_id };
+      if (!r) { var d = L(); d.away = away; d.count = (d.count || 0) + 1; saveL(d); }
+      /* 在院/离院互斥: host pet leaves own yard immediately */
+      S.yard = Object.assign({}, yard(), { away_visit: away, host_pet_in_yard: false, today_visits: (yard().today_visits || 0) + 1 });
+      S.remote = !!r;
+      closeSheet(); S.mode = 'personal'; render();
+      toast(queued ? fmt(Z('{name} 的小院满员啦，宠物已在院外排队 🐾', "{name}'s yard is full — queuing outside"), { name: safeName(hostName || '') })
+        : fmt(Z('宠物出发去 {name} 的小院蹭饭啦！归来可得 +3 积分 +5 成长', 'Off to {name}\'s yard! +3 pts +5 growth on return'), { name: safeName(hostName || '') }), 'success');
+      return true;
+    });
+  }
+  function recall() {
+    return rpc('tl73_recall_pet_visit').then(function (r) {
+      if (!r) { var d = L(); if (d.away) { d.away = null; d.last_return = Date.now(); saveL(d); } }
+      S.yard = Object.assign({}, yard(), { away_visit: null, host_pet_in_yard: !!petCtx().pet });
+      if (!r) S.yard.cooldown_until = Date.now() + COOLDOWN_MS;
+      closeSheet(); render();
+      toast(Z('宠物已召回，回到自家小院看家啦（提前召回不计奖励）', 'Pet recalled home (no reward when recalled early)'), 'success');
+      if (r) refresh(true);
+    });
+  }
+  function settleLocalIfDue() {
+    var y = S.yard; if (!y || !y.away_visit) return;
+    if (y.away_visit.return_at > Date.now()) return;
+    if (S.remote) { refresh(true); return; }
+    var d = L(); d.away = null; d.last_return = Date.now(); saveL(d);
+    S.yard = localYard(); render();
+    toast(Z('宠物串门回来啦！奖励将在服务端结算后到账', 'Your pet is back home!'), 'success');
+  }
+  function ownerAct(act, id) {
+    var y = yard();
+    var v = (y.visitors || []).find(function (x) { return String(x.visit_id) === String(id); }); if (!v) return;
+    rpc('tl73_yard_owner_action', { p_visit_id: id, p_action: act });
+    var d = L(); d.vs = d.vs || {}; d.shooed = d.shooed || {};
+    var el = document.querySelector('[data-tl73-visitor="' + (window.CSS && CSS.escape ? CSS.escape(String(id)) : id) + '"]');
+    if (act === 'shoo') {
+      if (el) el.classList.add('fleeing');
+      if (y.local) { d.shooed[id] = 1; saveL(d); }
+      toast(fmt(Z('已轻轻请 {name} 回家～院外排队的小伙伴可以进来啦', '{name} gently shooed'), { name: safeName(v.visitor_name) }), 'info');
+      setTimeout(function () {
+        var q = (y.queue || []).slice(); var rest = (y.visitors || []).filter(function (x) { return x !== v; });
+        if (q.length) { var n = q.shift(); n.visit_id = n.visit_id || ('q_' + Date.now()); n.visual_state = 'eating'; rest.push(n); }
+        S.yard = Object.assign({}, yard(), { visitors: rest, queue: q, queue_count: Math.max(0, (y.queue_count || 0) - (y.queue_count ? 1 : 0)) });
+        render(); if (S.remote) refresh(true);
+      }, 700);
+      return;
+    }
+    v.visual_state = act === 'pat' ? 'patted' : 'welcomed';
+    if (y.local) { d.vs[id] = v.visual_state; saveL(d); }
+    if (el) { el.classList.remove('patted'); void el.offsetWidth; el.classList.add('patted'); }
+    toast(act === 'pat' ? fmt(Z('摸摸 {name} 的宠物，它开心地蹭了蹭你 💕', 'You patted {name}\'s pet 💕'), { name: safeName(v.visitor_name) }) : fmt(Z('已欢迎 {name}，友好度 +1', 'Welcomed {name}'), { name: safeName(v.visitor_name) }), 'success');
+  }
+
+  /* ---------------- view someone else's personal yard (看院子 / 逛院) ---------------- */
+  function openYardOf(ref, name) {
+    var p = findPartner(ref);
+    var nm = (p && p.name) || name || ref;
+    var comp = COMPANIONS.find(function (c) { return c.id === ref; });
+    var pet = partnerPet(ref) || (comp && comp.pet) || null;
+    var fallback = { has_pet: !!pet, host_pet: pet, host_pet_in_yard: !!pet, visitors: comp ? COMPANIONS.filter(function (c) { return c.id !== ref; }).slice(0, 2).map(function (c, i) { return { visit_id: 'v' + i, visitor_name: c.name, pet: c.pet }; }) : [], queue: [], queue_count: 0 };
+    var draw = function (y) {
+      var html = '<h3>🏡 ' + esc(fmt(Z('{name} 的个人小院', "{name}'s yard"), { name: safeName(nm) })) + '</h3><div class="sub">' + esc(Z('个人小院可以串门蹭饭；院内最多 3 位来客，满员时在院外排队。', 'Personal yards allow visits; max 3 guests inside.')) + '</div>' +
+        stageHTML(y, { readonly: true, mini: true }) +
+        '<div class="tl73-ctl"><button type="button" class="tl73-btn or" data-tl73="send-visit" data-ref="' + esc(ref) + '" data-name="' + esc(nm) + '"' + (y.has_pet ? '' : ' disabled') + '><span>🍚 ' + esc(Z('派宠物来蹭饭', 'Send my pet')) + '</span><small>' + esc(Z('归来 +3分 +5成长', '+3 pts +5 growth')) + '</small></button>' +
+        (p ? '<button type="button" class="tl73-btn pink" data-tl73="open-shared" data-ref="' + esc(p.id) + '"><span>💞 ' + esc(Z('进入双人共享院', 'Shared yard')) + '</span><small>' + esc(Z('仅限感情互动', 'affection only')) + '</small></button>' : '<button type="button" class="tl73-btn" data-tl73="close" data-sheet="tl73Sheet"><span>' + esc(Z('再逛逛', 'Back')) + '</span><small>&nbsp;</small></button>') + '</div>';
+      openSheet(html);
+    };
+    draw(fallback);
+    if (!comp) rpc('tl73_get_yard', { p_host_id: ref }).then(function (d) { var y = normYard(d); if (y && $('tl73Sheet') && $('tl73Sheet').classList.contains('on')) { if (!y.host_pet) y.host_pet = pet; draw(y); } });
+  }
+  function openShared(ref) {
+    S.mode = 'shared'; if (ref) S.sharedRef = ref;
+    closeSheet();
+    try { if (window.tl69SetTab) window.tl69SetTab('pet'); } catch (_) {}
+    setTimeout(function () { attach(); render(); var b = $('tl73Yard'); if (b && b.scrollIntoView) b.scrollIntoView({ block: 'start' }); }, 60);
+    var p = findPartner(S.sharedRef) || partners()[0]; if (p) loadShared(p);
+  }
+  function sendHeart() {
+    var p = findPartner(S.sharedRef) || partners()[0]; if (!p) return;
+    var st = S.shared[p.id] = S.shared[p.id] || {};
+    st.hearts_total = (st.hearts_total || 0) + 1;
+    if (p.__rel) rpc('tl73_send_partner_heart', { p_relation_id: p.__rel }).then(function (r) { if (r && r.ok) { st.hearts_total = r.hearts_total; } });
+    S.burstUntil = Date.now() + 2200;
+    var b = $('tl73HeartBurst'); if (b) b.innerHTML = heartsHTML(10, true);
+    toast(fmt(Z('爱心已送达 {name} ❤ 默契度 +1', 'Love sent to {name} ❤'), { name: safeName(p.name) }), 'success');
+    var sm = document.querySelector('[data-tl73="send-heart"] small'); if (sm) sm.textContent = fmt(Z('共享爱心 {n}', 'Shared hearts {n}'), { n: st.hearts_total });
+  }
+
+  /* ---------------- 1F 英语办公室 · 抢工位 ---------------- */
+  function desks() {
+    if (S.desks) return S.desks;
+    var d = L(), mine = d.myDesk || null, u = me();
+    var ps = partners();
+    S.desks = DESKS.map(function (k) {
+      var x = Object.assign({}, k);
+      if (k.desk_id === 1) { x.occupant_id = COMPANIONS[0].id; x.occupant_name = COMPANIONS[0].name; x.occupant_pet = COMPANIONS[0].pet; }
+      if (k.desk_id === 3) { x.occupant_id = COMPANIONS[1].id; x.occupant_name = COMPANIONS[1].name; x.occupant_pet = COMPANIONS[1].pet; }
+      if (k.desk_id === 5) { x.occupant_id = COMPANIONS[2].id; x.occupant_name = COMPANIONS[2].name; x.occupant_pet = COMPANIONS[2].pet; }
+      if (k.desk_id === 4 && ps[0] && partnerPet(ps[0].id)) { x.occupant_id = ps[0].id; x.occupant_name = ps[0].name; x.occupant_pet = partnerPet(ps[0].id); }
+      if (mine === k.desk_id && u) { x.occupant_id = u.id; x.occupant_name = u.name; x.occupant_pet = petCtx().pet; }
+      return x;
+    });
+    return S.desks;
+  }
+  function loadDesks() {
+    return rpc('tl73_list_office_desks').then(function (rows) {
+      if (Array.isArray(rows) && rows.length) {
+        S.desksRemote = true;
+        S.desks = rows.map(function (r) { var k = DESKS.find(function (x) { return x.desk_id === +r.desk_id; }) || {}; return Object.assign({}, k, r, { rate_multiplier: +r.rate_multiplier || k.rate_multiplier, zone: r.zone || k.zone }); }).filter(function (r) { return (r.floor || 1) === 1; });
+        redrawOffice();
+      }
+    });
+  }
+  function deskHTML(k) {
+    var u = me(), pid = {}; partners().forEach(function (p) { pid[p.id] = 1; });
+    var mine = u && k.occupant_id && String(k.occupant_id) === String(u.id);
+    var partner = k.occupant_id && pid[k.occupant_id];
+    var occ = k.occupant_id ? img(k.occupant_pet) + esc(mine ? Z('我的工位', 'My desk') : safeName(k.occupant_name || '')) + (partner ? ' · ' + esc(Z('搭档占位，照样可抢', 'partner — still grabbable')) : '') : esc(Z('空位 · 快来抢', 'Free · grab it'));
+    return '<button type="button" class="tl73-desk' + (mine ? ' mine' : '') + (partner ? ' partner' : '') + '" data-tl73="desk" data-desk="' + k.desk_id + '"><span class="mul">×' + Number(k.rate_multiplier).toFixed(1) + '</span><span class="ic">' + (k.ic || '💺') + '</span><span class="tx"><span class="nm">' + k.desk_id + '. ' + esc(lang() === 'zh' ? k.desk_name : (k.en || k.desk_name)) + '</span><span class="oc">' + occ + '</span></span></button>';
+  }
+  function officeHTML() {
+    var list = desks(), u = me();
+    var my = u && list.find(function (k) { return k.occupant_id && String(k.occupant_id) === String(u.id); });
+    var zone = function (z) { var Zn = ZONES[z]; return '<div class="tl73-zone ' + Zn[0] + '" data-zone="' + z + '"><span class="zt">' + esc(Z(Zn[1], Zn[2])) + '</span>' + list.filter(function (k) { return k.zone === z; }).map(deskHTML).join('') + '</div>'; };
+    var d = L();
+    return '<div class="tl73-office" data-tl73-office="1"><h4>💼 ' + esc(Z('抢工位 · 1F 英语办公室', 'Desk Grab · 1F English Office')) + '</h4>' +
+      '<div class="sub">' + esc(Z('公共地图 · 点任意工位答 1 道职场英语题，答对立刻抢位 · 搭档占的也能抢', 'Public map · answer 1 workplace-English question to grab any desk · partners not exempt')) + '</div>' +
+      '<div class="tl73-ring"><div class="tl73-floor">' + zone('peach') +
+      '<div class="tl73-lift" aria-hidden="true" data-tl73-lift="1"><div class="doors"></div><span class="lb">1F ' + esc(Z('电梯', 'Lift')) + '</span></div>' + zone('mint') +
+      '<div class="tl73-walk l"></div><div class="tl73-hub" aria-hidden="true"><b>🛋️</b>' + esc(Z('中央休息区', 'Lounge')) + '</div><div class="tl73-walk r"></div>' +
+      zone('butter') + '<div class="tl73-walk b"></div>' + zone('sky') + '</div></div>' +
+      (my ? '<div style="margin-top:12px;display:flex;align-items:center;gap:8px"><div class="tl73-note" style="flex:1;text-align:left;margin:0">' + esc(fmt(Z('你占着「{d}」×{m}，每日可领 +{p} 积分', 'You hold {d} ×{m}: +{p}/day'), { d: my.desk_name, m: Number(my.rate_multiplier).toFixed(1), p: Math.round(2 * my.rate_multiplier) })) + '</div>' +
+        '<button type="button" class="tl73-btn sm mint" data-tl73="desk-bonus"' + (d.bonus ? ' disabled' : '') + '>' + esc(d.bonus ? Z('今日已领', 'Collected') : Z('领今日奖励', 'Collect')) + '</button></div>' : '') + '</div>';
+  }
+  function redrawOffice() {
+    var html = officeHTML();
+    var s = $('tl73Sheet'); if (s && s.classList.contains('on')) { var o = s.querySelector('[data-tl73-office]'); if (o) o.outerHTML = html; }
+    var inl = $('tl73OfficeInline'); if (inl) inl.innerHTML = html;
+  }
+  function openOffice() {
+    openSheet(officeHTML());
+    loadDesks();
+  }
+  function openQuiz(deskId) {
+    var k = desks().find(function (x) { return x.desk_id === +deskId; }); if (!k) return;
+    var u = me();
+    if (!u) { toast(Z('请先登录后再互动', 'Please log in first'), 'info'); return; }
+    if (!petCtx().pet) { toast(Z('先领养一只宠物，才能派它去抢工位哦', 'Adopt a pet first'), 'info'); return; }
+    if (k.occupant_id && String(k.occupant_id) === String(u.id)) { toast(Z('这是你的工位啦，宠物正在认真上班～', 'This is already your desk'), 'info'); return; }
+    var draw = function (q) {
+      S.quiz = { desk: k.desk_id, q: q };
+      openSheet('<h3>📝 ' + esc(fmt(Z('抢「{d}」×{m}', 'Grab {d} ×{m}'), { d: k.desk_name, m: Number(k.rate_multiplier).toFixed(1) })) + '</h3><div class="sub">' + esc(Z('答对 1 道职场英语题，立刻抢位！', 'Answer correctly to grab the desk!')) + '</div>' +
+        '<div class="tl73-quiz" data-tl73-quiz="' + esc(q.id) + '"><div class="q">' + esc(q.prompt) + '</div><div class="opts">' +
+        q.options.map(function (o, i) { return '<button type="button" data-tl73="quiz-ans" data-i="' + i + '">' + 'ABCD'[i] + '. ' + esc(o) + '</button>'; }).join('') + '</div></div>', 'tl73Quiz');
+    };
+    var local = QUIZ[Math.floor(Math.random() * QUIZ.length)];
+    rpc('tl73_get_office_quiz').then(function (q) {
+      if (q && q.id && Array.isArray(q.options)) { q.remote = true; draw(q); } else draw(local);
+    });
+  }
+  function answerQuiz(i) {
+    var st = S.quiz; if (!st) return;
+    var k = desks().find(function (x) { return x.desk_id === st.desk; });
+    var done = function (ok) {
+      closeSheet('tl73Quiz'); S.quiz = null;
+      if (!ok) { toast(Z('答错啦，这次没抢到～再练练职场英语吧', 'Wrong answer — desk not grabbed'), 'info'); return; }
+      var u = me();
+      desks().forEach(function (x) { if (x.occupant_id && String(x.occupant_id) === String(u.id)) { x.occupant_id = null; x.occupant_name = null; x.occupant_pet = null; } });
+      k.occupant_id = u.id; k.occupant_name = u.name; k.occupant_pet = petCtx().pet;
+      var d = L(); d.myDesk = k.desk_id; saveL(d);
+      redrawOffice();
+      toast(fmt(Z('答对啦！成功抢到「{d}」×{m} 🎉', 'Correct! You grabbed {d} ×{m} 🎉'), { d: k.desk_name, m: Number(k.rate_multiplier).toFixed(1) }), 'success');
+    };
+    if (st.q.remote) {
+      rpc('tl73_claim_office_desk', { p_desk_id: st.desk, p_question_id: st.q.id, p_choice: +i }).then(function (r) { done(!!(r && r.ok)); if (r && r.ok) loadDesks(); });
+    } else done(+i === st.q.a);
+  }
+  function deskBonus() {
+    rpc('tl73_collect_desk_bonus').then(function (r) {
+      var d = L(); d.bonus = true; saveL(d);
+      if (r && r.ok) { var u = me(); if (u) u.points = (+u.points || 0) + r.points; toast(fmt(Z('工位奖励 +{p} 积分已到账', '+{p} pts collected'), { p: r.points }), 'success'); }
+      else if (r && r.reason === 'already_collected') toast(Z('今天已经领过工位奖励啦', 'Already collected today'), 'info');
+      else toast(Z('已记录今日工位奖励，服务端结算后到账', 'Desk reward recorded'), 'success');
+      redrawOffice();
+    });
+  }
+
+  /* ---------------- adopt CTA ---------------- */
+  function goAdopt() {
+    closeSheet();
+    try { if (window.tl69SetTab && window.tl69GetTab && window.tl69GetTab() !== 'pet') window.tl69SetTab('pet'); } catch (_) {}
+    setTimeout(function () {
+      var h = $('tl71House');
+      if (h && !h.classList.contains('open')) { var b = h.querySelector('[data-tl71-house]'); if (b) b.click(); }
+      h = $('tl71House');
+      var target = document.querySelector('#tl71House #petAdoptBox') || h;
+      if (target && target.scrollIntoView) target.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      var c = petCtx();
+      if (c.pts < ADOPT()) toast(fmt(Z('还差 {n} 积分即可免费领养（{pts} / {max}），先去练几题吧！', 'Need {n} more points to adopt'), { n: ADOPT() - c.pts, pts: c.pts, max: ADOPT() }), 'info');
+    }, 80);
+  }
+
+  /* ---------------- entries: partner card 「看院子」 + plaza 「逛院」 ---------------- */
+  function decorate() {
+    document.querySelectorAll('#tl69PartnerView .tl71-pcard[data-tl71="card"]').forEach(function (card) {
+      if (card.querySelector('[data-tl73="view-yard"]')) return;
+      var acts = card.querySelector('.tl71-acts'); if (!acts) return;
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'tl73-yardbtn';
+      b.setAttribute('data-tl73', 'view-yard'); b.setAttribute('data-ref', card.getAttribute('data-ref') || ''); b.setAttribute('data-name', card.getAttribute('data-name') || '');
+      b.textContent = Z('🏡 看院子', '🏡 Yard');
+      acts.appendChild(b);
+    });
+    var pz = $('tl71Plaza');
+    if (pz && !pz.querySelector('[data-tl73-plaza]')) {
+      var d = document.createElement('div'); d.className = 'tl73-plaza'; d.setAttribute('data-tl73-plaza', '1');
+      d.innerHTML = '<span style="font-size:26px">🏡</span><div class="tx">' + esc(Z('逛院 · 去大家的小院子串门', 'Yard tour · visit public yards')) + '<small>' + esc(Z('看看公开个人院，一键派宠物去蹭饭', 'Browse yards and send your pet for a snack')) + '</small></div>' +
+        '<button type="button" class="tl73-btn sm or" data-tl73="plaza-tour">' + esc(Z('逛院', 'Tour')) + '</button>';
+      pz.insertBefore(d, pz.firstChild);
+    }
+  }
+
+  /* ---------------- events ---------------- */
+  document.addEventListener('click', function (e) {
+    var t = e.target; if (!t || !t.closest) return;
+    var b = t.closest('[data-tl73]');
+    if (!b) {
+      var host = t.closest('[data-tl73-host]');
+      if (host && !host.closest('#tl73Sheet')) {
+        e.preventDefault(); e.stopImmediatePropagation();
+        if (window.TLPetAR && typeof window.TLPetAR.open === 'function') window.TLPetAR.open();
+        else toast('🐾 ' + Z('宠物很开心！', 'Your pet is happy!'), 'success');
+      }
+      return;
+    }
+    var a = b.getAttribute('data-tl73');
+    e.preventDefault(); e.stopImmediatePropagation();
+    if (b.disabled) return;
+    var ref = b.getAttribute('data-ref'), nm = b.getAttribute('data-name');
+    switch (a) {
+      case 'mode': S.mode = b.getAttribute('data-mode') === 'shared' ? 'shared' : 'personal'; render(); if (S.mode === 'shared') { var p = findPartner(S.sharedRef) || partners()[0]; if (p) loadShared(p); } else refresh(); break;
+      case 'adopt': goAdopt(); break;
+      case 'ar': if (window.TLPetAR) window.TLPetAR.open(); break;
+      case 'visit-picker': openVisitPicker(); break;
+      case 'plaza-tour': openVisitPicker('plaza'); break;
+      case 'office': openOffice(); break;
+      case 'send-visit': sendVisit(ref, nm); break;
+      case 'recall': recall(); break;
+      case 'welcome': case 'pat': case 'shoo': ownerAct(a, b.getAttribute('data-id')); break;
+      case 'view-yard': openYardOf(ref, nm); break;
+      case 'open-shared': openShared(ref); break;
+      case 'shared-pick': S.sharedRef = ref; render(); loadShared(findPartner(ref)); break;
+      case 'send-heart': sendHeart(); break;
+      case 'bind-partner': { var inv = document.querySelector('[data-tl71="invite"]'); if (inv) inv.click(); else { try { if (window.tl69SetTab) window.tl69SetTab('partner'); } catch (_) {} } break; }
+      case 'goto-plaza': { try { if (window.tl69SetTab) window.tl69SetTab('partner'); } catch (_) {} setTimeout(function () { var hb = document.querySelector('[data-tl71-hub="plaza"]'); if (hb) hb.click(); }, 80); break; }
+      case 'desk': openQuiz(b.getAttribute('data-desk')); break;
+      case 'quiz-ans': answerQuiz(b.getAttribute('data-i')); break;
+      case 'desk-bonus': deskBonus(); break;
+      case 'close': closeSheet(b.getAttribute('data-sheet') || 'tl73Sheet'); break;
+    }
+  }, true);
+
+  /* ---------------- public API ---------------- */
+  window.TLPetYard = {
+    version: '1.0', MAX_VISITORS: MAX_VISITORS, DAILY_CAP: DAILY_CAP, REWARD: REWARD,
+    refresh: refresh, render: render, getState: function () { return { mode: S.mode, yard: yard(), remote: S.remote }; },
+    setMode: function (m) { S.mode = m === 'shared' ? 'shared' : 'personal'; render(); },
+    openVisitPicker: openVisitPicker, sendVisit: sendVisit, recall: recall,
+    openYard: openYardOf, openShared: openShared, sendHeart: sendHeart,
+    _setYard: function (y) { S.yard = normYard(y) || y; render(); }
+  };
+  var B = window.TLPetBattle = window.TLPetBattle || { version: '1.0', getHooks: function () { return this._hooks || {}; }, registerProvider: function (fn) { this._provider = fn; return true; } };
+  B.office = { floor: 1, desks: function () { return desks(); }, open: openOffice, claim: openQuiz, collectBonus: deskBonus };
+  B.openOffice = openOffice;
+  B._hooks = Object.assign(B._hooks || {}, { yard: window.TLPetYard, office: B.office });
+
+  /* ---------------- lifecycle ---------------- */
+  var lastUser = null, pobs = null;
+  function watchPartner() {
+    var pv = $('tl69PartnerView'); if (!pv || (pobs && pobs.__v === pv)) return;
+    if (pobs) pobs.disconnect();
+    pobs = new MutationObserver(function () { try { decorate(); } catch (_) {} });
+    pobs.__v = pv; pobs.observe(pv, { childList: true, subtree: true });
+  }
+  function tick() {
+    try {
+      attach(); decorate(); watchPartner();
+      var u = me(), uid = u ? (u.id || u.name) : null;
+      if (uid !== lastUser) { lastUser = uid; S.yard = null; S.desks = null; S.shared = {}; refresh(true); }
+      else if (u && Date.now() - S.lastLoad > 60000 && window.tl69GetTab && window.tl69GetTab() === 'pet' && !document.hidden) refresh();
+      if (S.yard && !S.yard.away_visit && !S.remote && S.yard.has_pet !== !!petCtx().pet) { S.yard = localYard(); render(); }
+    } catch (err) { console.warn('[r73] tick', err && err.message); }
+  }
+  setInterval(function () {
+    document.querySelectorAll('[data-tl73-cd]').forEach(function (el) { el.textContent = cd(+el.getAttribute('data-tl73-cd') - Date.now()); });
+    settleLocalIfDue();
+  }, 1000);
+  function init() { tick(); setInterval(tick, 1200); document.addEventListener('click', function () { setTimeout(decorate, 0); setTimeout(decorate, 200); }); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();
+
+/* release73b: 「我的宠物」总览 (≤6) + 「AR 拍照打卡」 — window.TLPetAR / window.TLMyPets */
+(function () {
+  'use strict';
+  function $(id) { return document.getElementById(id); }
+  function A() { return window.appState || {}; }
+  function me() { return A().currentUser || null; }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); }
+  function lang() { try { return (window.getLang && window.getLang()) || 'zh'; } catch (_) { return 'zh'; } }
+  function Z(zh, en) { return lang() === 'zh' ? zh : (en || zh); }
+  function toast(msg, type) { try { if (typeof window.showToast === 'function') window.showToast(msg, type || 'info'); } catch (_) {} }
+  function petSrc(p) { try { return p && window.petImageSrc ? window.petImageSrc(p.species || 'cat', p.stage || 'baby') : ''; } catch (_) { return ''; } }
+  function spLabel(sp) { try { return window.petSpeciesLabel ? window.petSpeciesLabel(sp) : sp; } catch (_) { return sp; } }
+  var STAGE = { baby: ['幼年', 'Baby'], young: ['成长中', 'Young'], adult: ['成年', 'Adult'] };
+  var MAX_PETS = 6, SITE = 'https://teamlingua.github.io/';
+
+  /* =================== 我的宠物 (N/6) =================== */
+  function myPets() {
+    var s = A().petStatus || {};
+    var list = Array.isArray(s.pets) && s.pets.length ? s.pets.slice() : (s.pet ? [s.pet] : []);
+    var act = s.pet && s.pet.id;
+    return list.slice(0, MAX_PETS).map(function (p) { var o = Object.assign({}, p); o.__main = act ? String(p.id) === String(act) : p.is_active !== false; if (s.pet && o.__main) o = Object.assign({}, p, s.pet, { __main: true }); return o; });
+  }
+  function away() { try { var st = window.TLPetYard && window.TLPetYard.getState(); return !!(st && st.yard && st.yard.away_visit); } catch (_) { return false; } }
+  function countLabel() { return Z('我的宠物', 'My pets') + ' (' + myPets().length + '/' + MAX_PETS + ')'; }
+  function openMyPets() {
+    var list = myPets(), out = away();
+    var html = '<h3>🐾 ' + esc(countLabel()) + '</h3><div class="sub">' + esc(Z('最多可同时拥有 6 只宠物；主宠会在小院看家、出门串门和拍照打卡。', 'Up to 6 pets. Your main pet guards the yard, visits and poses for photos.')) + '</div><div class="tl73-mypets" data-tl73-mypets="1">';
+    list.forEach(function (p) {
+      var st = STAGE[p.stage] || STAGE.baby, src = petSrc(p);
+      var badges = p.__main ? '<em class="b main">' + esc(Z('当前主宠', 'Main pet')) + '</em><em class="b ' + (out ? 'away' : 'home') + '">' + esc(out ? Z('外出串门中', 'Out visiting') : Z('在院看家', 'Guarding yard')) + '</em>'
+        : '<em class="b home">' + esc(Z('在院看家', 'Guarding yard')) + '</em>';
+      html += '<div class="tl73-mp' + (p.__main ? ' on' : '') + '" data-pet-id="' + esc(p.id) + '">' + (src ? '<img alt="" src="' + esc(src) + '">' : '<span class="em">🐾</span>') +
+        '<div class="tx"><b>' + esc(p.name || '') + '</b><small>' + esc(spLabel(p.species)) + ' · ' + esc(Z(st[0], st[1])) + ' · ' + esc(Z('成长', 'Growth')) + ' ' + (+p.growth || 0) + '</small><div class="bs">' + badges + '</div></div>' +
+        (p.__main ? '<button type="button" class="tl73-btn sm" disabled>' + esc(Z('主宠中', 'Main')) + '</button>' : '<button type="button" class="tl73-btn sm or" data-tl73m="set-main" data-id="' + esc(p.id) + '">' + esc(Z('设为主宠', 'Set main')) + '</button>') + '</div>';
+    });
+    for (var i = list.length; i < MAX_PETS; i++) html += '<button type="button" class="tl73-mp slot" data-tl73m="adopt-slot"><span class="em">＋</span><div class="tx"><b>' + esc(Z('+ 领养新宠物', '+ Adopt a new pet')) + '</b><small>' + esc(Z('领养位', 'Slot')) + ' ' + (i + 1) + ' / 6</small></div></button>';
+    html += '</div>';
+    var d = ensureSheet(); d.querySelector('[data-tl73-body]').innerHTML = html; d.classList.add('on');
+  }
+  function ensureSheet() {
+    var d = $('tl73Sheet');
+    if (!d) {
+      d = document.createElement('div'); d.id = 'tl73Sheet'; d.className = 'tl71-ov';
+      d.innerHTML = '<div class="tl71-sheet" role="dialog" aria-modal="true"><div data-tl73-body></div><button type="button" class="tl71-close" data-tl73="close" data-sheet="tl73Sheet"></button></div>';
+      document.body.appendChild(d);
+      d.addEventListener('click', function (e) { if (e.target === d) d.classList.remove('on'); });
+    }
+    d.querySelector('.tl71-close').textContent = Z('关闭', 'Close');
+    return d;
+  }
+  function setMain(id) {
+    var s = A().petStatus || {}; var list = Array.isArray(s.pets) ? s.pets : [];
+    var target = list.find(function (p) { return String(p.id) === String(id); }); if (!target) return;
+    var local = function () {
+      list.forEach(function (p) { p.is_active = String(p.id) === String(id); });
+      s.pet = Object.assign({}, s.pet && String(s.pet.id) === String(id) ? s.pet : {}, target, { is_active: true });
+      toast(Z('已设为主宠：', 'Main pet: ') + (target.name || ''), 'success');
+    };
+    var after = function () { try { if (window.TLPetYard) { window.TLPetYard.refresh(true); } } catch (_) {} openMyPets(); try { if (typeof window.renderPetPanel === 'function') window.renderPetPanel(A().petStatus); } catch (_) {} };
+    if (typeof window.setActivePet === 'function' && window.sb && A().currentRoomId) {
+      Promise.resolve(window.setActivePet(id)).then(function (r) { if (!r || r.ok === false) local(); after(); }, function () { local(); after(); });
+    } else { local(); after(); }
+  }
+  function decorateMe() {
+    var mv = $('tl69MeView'); if (!mv || !me()) return;
+    var row = mv.querySelector('[data-tl73m="open"]');
+    if (row) { var lb = row.querySelector('[data-tl73m-lab]'); if (lb && lb.textContent !== countLabel()) lb.textContent = countLabel(); return; }
+    var wrong = mv.querySelector('[data-tl69-act="wrong"]'); if (!wrong) return;
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'tl69-item'; b.setAttribute('data-tl73m', 'open');
+    b.innerHTML = '<span class="ic">🐾</span><span data-tl73m-lab>' + esc(countLabel()) + '</span><span class="rt">›</span>';
+    wrong.parentNode.insertBefore(b, wrong.nextSibling);
+  }
+
+  /* =================== AR 拍照打卡 =================== */
+  var POSES = [['yeah', '✌️', '比耶', 'Peace'], ['coffee', '☕', '喝咖啡', 'Coffee'], ['sleep', '😴', '打瞌睡', 'Nap']];
+  var QUOTES = ['Small steps every day make big progress.', 'One word a day keeps the worry away.', 'Practice makes progress, not perfect.', 'Today’s effort is tomorrow’s fluency.'];
+  var AR = { pose: 'yeah', scene: 'cafe', x: 0.62, y: 0.62, size: 0.42, stream: null, upload: null, live: false };
+  function streak() { var u = me() || {}; return Math.max(1, +(u.streak || u.study_streak || u.checkin_streak || 0) || 1); }
+  function curPet() { var s = A().petStatus || {}; return s.pet || { name: Z('我的宠物', 'My pet'), species: 'cat', stage: 'baby' }; }
+  function quote() { var d = new Date(); return QUOTES[(d.getDate() + d.getMonth()) % QUOTES.length]; }
+
+  function drawScene(c, w, h, kind) {
+    if (kind === 'desk') {
+      var g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#FFF6D9'); g.addColorStop(1, '#FFE9B8'); c.fillStyle = g; c.fillRect(0, 0, w, h);
+      c.fillStyle = '#CFEFFF'; rr(c, w * 0.08, h * 0.08, w * 0.42, h * 0.38, 10); c.fill();
+      c.fillStyle = 'rgba(255,214,120,.9)'; c.beginPath(); c.arc(w * 0.2, h * 0.18, h * 0.07, 0, 7); c.fill();
+      c.strokeStyle = '#fff'; c.lineWidth = Math.max(3, w * 0.01); c.beginPath(); c.moveTo(w * 0.29, h * 0.08); c.lineTo(w * 0.29, h * 0.46); c.moveTo(w * 0.08, h * 0.27); c.lineTo(w * 0.5, h * 0.27); c.stroke();
+      c.fillStyle = 'rgba(255,230,150,.35)'; c.beginPath(); c.moveTo(w * 0.1, h * 0.46); c.lineTo(w * 0.5, h * 0.46); c.lineTo(w * 0.85, h * 0.75); c.lineTo(w * 0.3, h * 0.75); c.fill();
+      c.fillStyle = '#E8B77E'; c.fillRect(0, h * 0.72, w, h * 0.28); c.fillStyle = '#D29A5E'; c.fillRect(0, h * 0.72, w, h * 0.025);
+      [['#FF9E7A', 0.06], ['#8FD9B6', 0.11], ['#9CC9FF', 0.155]].forEach(function (b, i) { c.fillStyle = b[0]; rr(c, w * 0.08, h * (0.66 - b[1] + 0.06), w * 0.24, h * 0.045, 4); c.fill(); });
+      c.fillStyle = '#FFB38A'; c.beginPath(); c.moveTo(w * 0.78, h * 0.3); c.lineTo(w * 0.9, h * 0.42); c.lineTo(w * 0.66, h * 0.42); c.fill();
+      c.fillStyle = '#A9693F'; c.fillRect(w * 0.775, h * 0.42, w * 0.012, h * 0.3);
+    } else {
+      var g2 = c.createLinearGradient(0, 0, 0, h); g2.addColorStop(0, '#FBE3CF'); g2.addColorStop(1, '#F6D2B4'); c.fillStyle = g2; c.fillRect(0, 0, w, h);
+      c.fillStyle = '#BFE6F7'; rr(c, w * 0.55, h * 0.07, w * 0.36, h * 0.34, 12); c.fill();
+      c.fillStyle = '#fff'; c.beginPath(); c.ellipse(w * 0.68, h * 0.2, w * 0.06, h * 0.03, 0, 0, 7); c.fill();
+      c.fillStyle = '#FF8A5B'; c.beginPath(); c.moveTo(w * 0.52, h * 0.07); c.lineTo(w * 0.94, h * 0.07); c.lineTo(w * 0.94, h * 0.14);
+      for (var i = 0; i < 6; i++) c.quadraticCurveTo(w * (0.94 - i * 0.07 - 0.035), h * 0.19, w * (0.94 - (i + 1) * 0.07), h * 0.14);
+      c.fill();
+      c.fillStyle = '#6CCFA6'; c.beginPath(); c.arc(w * 0.16, h * 0.42, h * 0.1, 0, 7); c.fill(); c.fillStyle = '#C98B5A'; rr(c, w * 0.1, h * 0.48, w * 0.12, h * 0.16, 6); c.fill();
+      c.fillStyle = '#C98B5A'; c.fillRect(0, h * 0.68, w, h * 0.32); c.fillStyle = '#B07A50'; c.fillRect(0, h * 0.68, w, h * 0.03);
+      c.fillStyle = '#fff'; rr(c, w * 0.18, h * 0.6, w * 0.12, h * 0.1, 6); c.fill(); c.strokeStyle = '#fff'; c.lineWidth = Math.max(3, w * 0.012); c.beginPath(); c.arc(w * 0.31, h * 0.65, h * 0.03, -1.4, 1.4); c.stroke();
+      c.fillStyle = '#8A5A3A'; c.beginPath(); c.ellipse(w * 0.24, h * 0.605, w * 0.05, h * 0.012, 0, 0, 7); c.fill();
+    }
+  }
+  function rr(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
+  function drawCover(c, src, w, h) {
+    var sw = src.videoWidth || src.naturalWidth || src.width, sh = src.videoHeight || src.naturalHeight || src.height; if (!sw || !sh) return false;
+    var s = Math.max(w / sw, h / sh), dw = sw * s, dh = sh * s; c.drawImage(src, (w - dw) / 2, (h - dh) / 2, dw, dh); return true;
+  }
+  function drawBg(c, w, h) {
+    var v = $('tl73ArVideo');
+    if (AR.live && v && v.readyState >= 2 && drawCover(c, v, w, h)) return;
+    if (AR.upload && AR.upload.complete && drawCover(c, AR.upload, w, h)) return;
+    drawScene(c, w, h, AR.scene);
+  }
+  function poseTf(p) { return p === 'yeah' ? -0.1 : p === 'sleep' ? 0.16 : 0; }
+  function drawPet(c, w, h) {
+    var im = document.querySelector('#tl73ArPet img'); var size = AR.size * Math.min(w, h) * 1.6, cx = AR.x * w, cy = AR.y * h;
+    c.save(); c.translate(cx, cy); c.rotate(poseTf(AR.pose));
+    c.fillStyle = 'rgba(60,40,20,.18)'; c.beginPath(); c.ellipse(0, size * 0.46, size * 0.36, size * 0.07, 0, 0, 7); c.fill();
+    if (im && im.complete && im.naturalWidth) c.drawImage(im, -size / 2, -size / 2, size, size);
+    c.restore();
+    var em = POSES.find(function (x) { return x[0] === AR.pose; })[1];
+    c.font = Math.round(size * 0.3) + 'px "Noto Color Emoji",sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+    var off = AR.pose === 'coffee' ? [0.36, 0.22] : AR.pose === 'sleep' ? [0.34, -0.38] : [0.38, -0.2];
+    c.fillText(AR.pose === 'sleep' ? '💤' : em, cx + size * off[0], cy + size * off[1]);
+  }
+  function qrCanvas(c, x, y, size) {
+    c.fillStyle = '#fff'; c.fillRect(x, y, size, size);
+    if (typeof window.qrcode !== 'function') return false;
+    try {
+      var q = window.qrcode(0, 'M'); q.addData(SITE); q.make();
+      var n = q.getModuleCount(), quiet = 2, cell = size / (n + quiet * 2);
+      c.fillStyle = '#3F2F1E';
+      for (var r = 0; r < n; r++) for (var k = 0; k < n; k++) if (q.isDark(r, k)) c.fillRect(Math.floor(x + (k + quiet) * cell), Math.floor(y + (r + quiet) * cell), Math.ceil(cell), Math.ceil(cell));
+      return n;
+    } catch (_) { return false; }
+  }
+  function wrapText(c, text, x, y, maxW, lh) {
+    var words = text.split(' '), line = '', yy = y;
+    words.forEach(function (wd) { var t = line ? line + ' ' + wd : wd; if (c.measureText(t).width > maxW && line) { c.fillText(line, x, yy); line = wd; yy += lh; } else line = t; });
+    if (line) c.fillText(line, x, yy); return yy;
+  }
+  function renderCard(cv) {
+    var W = 600, H = 820; cv.width = W; cv.height = H; var c = cv.getContext('2d');
+    c.fillStyle = '#FFFDF8'; c.fillRect(0, 0, W, H);
+    c.fillStyle = '#3F2F1E'; c.font = '900 40px "Noto Sans CJK SC","PingFang SC",sans-serif'; c.textAlign = 'center'; c.textBaseline = 'alphabetic';
+    c.fillText('我的英语小可爱上线啦', W / 2, 70);
+    var px = 36, py = 96, pw = W - 72, ph = 440;
+    c.save(); rr(c, px, py, pw, ph, 14); c.clip();
+    var off = document.createElement('canvas'); off.width = pw; off.height = ph; var oc = off.getContext('2d');
+    drawBg(oc, pw, ph); drawPet(oc, pw, ph); c.drawImage(off, px, py);
+    c.restore();
+    c.fillStyle = 'rgba(255,255,255,.92)'; rr(c, px + 14, py + 14, 150, 40, 20); c.fill();
+    c.fillStyle = '#E8663A'; c.font = '900 22px "Noto Sans CJK SC",sans-serif'; c.textAlign = 'left'; c.fillText('Day ' + streak() + ' 连签', px + 30, py + 42);
+    c.textAlign = 'left'; c.fillStyle = '#3F2F1E'; c.font = 'italic 700 25px Georgia,serif';
+    var ly = wrapText(c, '“' + quote() + '”', 40, 584, 380, 32);
+    c.fillStyle = '#E8663A'; c.font = '900 25px "Noto Sans CJK SC",sans-serif'; c.fillText('打卡第 ' + streak() + ' 天 · TeamLingua', 40, Math.max(ly + 44, 660));
+    c.fillStyle = '#9A8266'; c.font = '700 19px "Noto Sans CJK SC",sans-serif'; c.fillText((curPet().name || '') + ' · ' + new Date().toLocaleDateString('zh-CN'), 40, Math.max(ly + 80, 696));
+    var qs = 128; var ok = qrCanvas(c, W - 40 - qs, 580, qs);
+    c.fillStyle = '#9A8266'; c.font = '700 16px "Noto Sans CJK SC",sans-serif'; c.textAlign = 'center'; c.fillText('扫码一起练英语', W - 40 - qs / 2, 580 + qs + 24);
+    cv.setAttribute('data-qr', ok ? String(ok) : '0');
+    return cv;
+  }
+  function caption() { return '我的英语小可爱上线啦！打卡第 ' + streak() + ' 天 · ' + quote() + ' #TeamLingua #英语打卡 ' + SITE; }
+  function exportBlob() {
+    var cv = renderCard(document.createElement('canvas'));
+    return new Promise(function (res) { if (cv.toBlob) cv.toBlob(function (b) { res(b); }, 'image/png'); else res(null); });
+  }
+  function download(blob) {
+    if (!blob) return false;
+    var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'teamlingua-checkin-day' + streak() + '.png';
+    document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1500); return true;
+  }
+  function copy(text) { try { if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(text).then(function () { return true; }, function () { return false; }); } catch (_) {} return Promise.resolve(false); }
+  function shareTo(kind) {
+    exportBlob().then(function (blob) {
+      if (kind === 'save') { download(blob); toast(Z('打卡图片已保存 📸', 'Photo saved 📸'), 'success'); return; }
+      if (kind === 'all' && navigator.share && blob) {
+        var file = null; try { file = new File([blob], 'teamlingua-checkin.png', { type: 'image/png' }); } catch (_) {}
+        var data = { title: '我的英语小可爱上线啦', text: caption() };
+        if (file && navigator.canShare && navigator.canShare({ files: [file] })) data.files = [file]; else data.url = SITE;
+        navigator.share(data).then(function () { toast(Z('分享成功，打卡完成！', 'Shared!'), 'success'); }, function () {});
+        return;
+      }
+      download(blob);
+      copy(caption()).then(function (ok) {
+        var app = { xhs: '小红书', wechat: '微信朋友圈', ig: 'Instagram', all: '' }[kind] || '';
+        toast(app ? fmt(Z('图片已保存{c}，打开{app}选图发布即可', 'Saved{c} — open {app} to post'), { app: app, c: ok ? Z('、文案已复制', ' & caption copied') : '' })
+          : Z('图片已保存', 'Photo saved') + (ok ? Z('，文案已复制，快去分享吧！', ' & caption copied') : Z('，快去分享吧！', '!')), 'success');
+      });
+    });
+  }
+  function fmt(s, v) { return String(s).replace(/\{(\w+)\}/g, function (_, k) { return v && v[k] != null ? v[k] : ''; }); }
+
+  function ensureAR() {
+    var d = $('tl73AR'); if (d) return d;
+    d = document.createElement('div'); d.id = 'tl73AR'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true');
+    document.body.appendChild(d); return d;
+  }
+  function arHTML() {
+    var p = curPet(), src = petSrc(p);
+    return '<div class="tl73-ar-top"><b>📷 ' + esc(Z('AR 拍照打卡', 'AR photo check-in')) + '</b><button type="button" class="tl73-ar-x" data-tl73ar="close" aria-label="close">✕</button></div>' +
+      '<div class="tl73-ar-view" id="tl73ArView"><canvas id="tl73ArBg"></canvas><video id="tl73ArVideo" playsinline muted autoplay></video>' +
+      '<i class="br tl"></i><i class="br tr"></i><i class="br bl"></i><i class="br brr"></i>' +
+      '<span class="tl73-ar-day">Day ' + streak() + ' ' + esc(Z('连签', 'streak')) + '</span><span class="tl73-ar-live" id="tl73ArLive">' + esc(Z('插画场景', 'Scene')) + '</span>' +
+      '<div class="tl73-ar-pet pose-' + AR.pose + '" id="tl73ArPet">' + (src ? '<img alt="" draggable="false" src="' + esc(src) + '">' : '') + '<span class="prop"></span><span class="nm">' + esc(p.name || '') + '</span></div></div>' +
+      '<div class="tl73-ar-tools"><div class="tl73-chips" id="tl73ArScenes"><button type="button" data-tl73ar="scene" data-v="cafe" class="on">☕ ' + esc(Z('咖啡馆桌面', 'Café table')) + '</button><button type="button" data-tl73ar="scene" data-v="desk">🌤️ ' + esc(Z('阳光书桌', 'Sunny desk')) + '</button>' +
+      '<label class="tl73-up">📁 ' + esc(Z('上传', 'Upload')) + '<input type="file" accept="image/*" id="tl73ArFile" hidden></label></div>' +
+      '<label class="tl73-ar-size">' + esc(Z('大小', 'Size')) + '<input type="range" min="20" max="70" value="' + Math.round(AR.size * 100) + '" id="tl73ArSize"></label></div>' +
+      '<div class="tl73-poses" id="tl73ArPoses">' + POSES.map(function (x) { return '<button type="button" data-tl73ar="pose" data-v="' + x[0] + '" class="' + (x[0] === AR.pose ? 'on' : '') + '">' + x[1] + ' ' + esc(Z(x[2], x[3])) + '</button>'; }).join('') + '</div>' +
+      '<div class="tl73-ar-bottom"><div class="tl73-polaroid"><canvas id="tl73ArCard" data-tl73-card="1"></canvas></div><div class="tl73-ar-share">' +
+      '<button type="button" class="tl73-btn or" data-tl73ar="share" data-v="all">🚀 ' + esc(Z('一键分享打卡', 'Share check-in')) + '</button>' +
+      '<button type="button" class="tl73-btn sm" data-tl73ar="share" data-v="save">💾 ' + esc(Z('保存图片', 'Save image')) + '</button>' +
+      '<button type="button" class="tl73-btn sm" data-tl73ar="share" data-v="xhs">📕 小红书</button>' +
+      '<button type="button" class="tl73-btn sm" data-tl73ar="share" data-v="wechat">💬 ' + esc(Z('微信朋友圈', 'WeChat Moments')) + '</button>' +
+      '<button type="button" class="tl73-btn sm" data-tl73ar="share" data-v="ig">📸 Instagram</button></div></div>';
+  }
+  var raf = 0, lastCard = 0;
+  function loop() {
+    var bg = $('tl73ArBg'), view = $('tl73ArView'); if (!bg || !view || !$('tl73AR') || !$('tl73AR').classList.contains('on')) { raf = 0; return; }
+    if (!AR.live) {
+      var w = view.clientWidth, h = view.clientHeight, dpr = Math.min(2, window.devicePixelRatio || 1);
+      if (bg.width !== Math.round(w * dpr)) { bg.width = Math.round(w * dpr); bg.height = Math.round(h * dpr); }
+      var c = bg.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0);
+      if (AR.upload && AR.upload.complete) drawCover(c, AR.upload, w, h); else drawScene(c, w, h, AR.scene);
+    }
+    if (Date.now() - lastCard > (AR.live ? 700 : 400)) { lastCard = Date.now(); var cv = $('tl73ArCard'); if (cv) renderCard(cv); }
+    raf = requestAnimationFrame(loop);
+  }
+  function placePet() {
+    var el = $('tl73ArPet'), view = $('tl73ArView'); if (!el || !view) return;
+    var s = AR.size * Math.min(view.clientWidth, view.clientHeight) * 1.6;
+    el.style.width = s + 'px'; el.style.height = s + 'px';
+    el.style.left = (AR.x * view.clientWidth - s / 2) + 'px'; el.style.top = (AR.y * view.clientHeight - s / 2) + 'px';
+    el.className = 'tl73-ar-pet pose-' + AR.pose;
+    var pr = el.querySelector('.prop'); if (pr) pr.textContent = AR.pose === 'yeah' ? '✌️' : AR.pose === 'coffee' ? '☕' : '💤';
+    lastCard = 0;
+  }
+  function startCamera() {
+    AR.live = false;
+    var lab = $('tl73ArLive');
+    var md = navigator.mediaDevices;
+    if (!md || typeof md.getUserMedia !== 'function' || !window.isSecureContext) { if (lab) lab.textContent = Z('插画场景', 'Scene'); return; }
+    var done = false;
+    var timer = setTimeout(function () { done = true; if (lab) lab.textContent = Z('插画场景', 'Scene'); }, 2500);
+    md.getUserMedia({ video: { facingMode: 'environment' }, audio: false }).then(function (st) {
+      clearTimeout(timer);
+      if (done || !$('tl73AR') || !$('tl73AR').classList.contains('on')) { st.getTracks().forEach(function (t) { t.stop(); }); return; }
+      AR.stream = st; var v = $('tl73ArVideo'); if (!v) return;
+      v.srcObject = st; var pl = v.play && v.play(); if (pl && pl.catch) pl.catch(function () {});
+      AR.live = true; $('tl73ArView').classList.add('live'); if (lab) lab.textContent = '● LIVE AR';
+    }, function () { clearTimeout(timer); AR.live = false; if (lab) lab.textContent = Z('插画场景', 'Scene'); });
+  }
+  function stopCamera() { if (AR.stream) { AR.stream.getTracks().forEach(function (t) { try { t.stop(); } catch (_) {} }); AR.stream = null; } AR.live = false; }
+  function openAR() {
+    if (!me()) { toast(Z('请先登录后再拍照打卡', 'Please log in first'), 'info'); return; }
+    if (!(A().petStatus && A().petStatus.pet)) { toast(Z('先领养一只宠物，再来拍照打卡吧！', 'Adopt a pet first'), 'info'); return; }
+    var d = ensureAR(); d.innerHTML = arHTML(); d.classList.add('on'); document.body.classList.add('tl73-ar-open');
+    placePet(); bindDrag(); startCamera();
+    var f = $('tl73ArFile'); if (f) f.addEventListener('change', function () { var file = f.files && f.files[0]; if (!file) return; var im = new Image(); im.onload = function () { lastCard = 0; }; im.src = URL.createObjectURL(file); AR.upload = im; stopCamera(); $('tl73ArView').classList.remove('live'); setChip(''); });
+    var sz = $('tl73ArSize'); if (sz) sz.addEventListener('input', function () { AR.size = (+sz.value || 42) / 100; placePet(); });
+    var im = document.querySelector('#tl73ArPet img'); if (im) im.addEventListener('load', function () { lastCard = 0; });
+    if (!raf) raf = requestAnimationFrame(loop);
+  }
+  function closeAR() { stopCamera(); var d = $('tl73AR'); if (d) d.classList.remove('on'); document.body.classList.remove('tl73-ar-open'); }
+  function setChip(v) { document.querySelectorAll('#tl73ArScenes [data-tl73ar="scene"]').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-v') === v); }); }
+  function bindDrag() {
+    var el = $('tl73ArPet'), view = $('tl73ArView'); if (!el || !view) return;
+    var drag = null;
+    el.addEventListener('pointerdown', function (e) { drag = { id: e.pointerId }; try { el.setPointerCapture(e.pointerId); } catch (_) {} e.preventDefault(); });
+    el.addEventListener('pointermove', function (e) {
+      if (!drag) return; var r = view.getBoundingClientRect();
+      AR.x = Math.min(0.92, Math.max(0.08, (e.clientX - r.left) / r.width)); AR.y = Math.min(0.92, Math.max(0.12, (e.clientY - r.top) / r.height)); placePet();
+    });
+    var end = function () { drag = null; }; el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
+  }
+
+  document.addEventListener('click', function (e) {
+    var t = e.target; if (!t || !t.closest) return;
+    var b = t.closest('[data-tl73ar],[data-tl73m]'); if (!b) return;
+    if (b.tagName === 'LABEL' || t.tagName === 'INPUT') return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    var a = b.getAttribute('data-tl73ar'), m = b.getAttribute('data-tl73m'), v = b.getAttribute('data-v');
+    if (a === 'close') closeAR();
+    else if (a === 'pose') { AR.pose = v; document.querySelectorAll('#tl73ArPoses button').forEach(function (x) { x.classList.toggle('on', x.getAttribute('data-v') === v); }); placePet(); }
+    else if (a === 'scene') { AR.scene = v; AR.upload = null; stopCamera(); var vw = $('tl73ArView'); if (vw) vw.classList.remove('live'); var lb = $('tl73ArLive'); if (lb) lb.textContent = Z('插画场景', 'Scene'); setChip(v); lastCard = 0; }
+    else if (a === 'share') shareTo(v);
+    else if (m === 'open') openMyPets();
+    else if (m === 'set-main') setMain(b.getAttribute('data-id'));
+    else if (m === 'adopt-slot') { var d = $('tl73Sheet'); if (d) d.classList.remove('on'); var ad = document.querySelector('[data-tl73="adopt"]'); if (ad) ad.click(); else { try { window.tl69SetTab && window.tl69SetTab('pet'); } catch (_) {} setTimeout(function () { var h = $('tl71House'); if (h && !h.classList.contains('open')) { var hb = h.querySelector('[data-tl71-house]'); if (hb) hb.click(); } if (h && h.scrollIntoView) h.scrollIntoView({ block: 'center' }); }, 80); } }
+  }, true);
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && $('tl73AR') && $('tl73AR').classList.contains('on')) closeAR(); });
+
+  window.TLPetAR = { version: '1.0', open: openAR, close: closeAR, renderCard: renderCard, exportBlob: exportBlob, setPose: function (p) { AR.pose = p; placePet(); }, state: function () { return { pose: AR.pose, scene: AR.scene, live: AR.live, x: AR.x, y: AR.y, size: AR.size }; } };
+  window.TLMyPets = { open: openMyPets, list: myPets, label: countLabel, setMain: setMain };
+  setInterval(function () { try { decorateMe(); var pill = document.querySelector('[data-tl73m="open"][data-yardbar]'); if (pill && pill.textContent.indexOf(countLabel()) < 0) pill.textContent = '🐾 ' + countLabel(); } catch (_) {} }, 1000);
+  var mo = null;
+  setInterval(function () { var mv = $('tl69MeView'); if (mv && (!mo || mo.__v !== mv)) { if (mo) mo.disconnect(); mo = new MutationObserver(function () { try { decorateMe(); } catch (_) {} }); mo.__v = mv; mo.observe(mv, { childList: true }); decorateMe(); } }, 1000);
 })();
 
 </script>
