@@ -4912,7 +4912,7 @@ body.tl69 #checkinCard:has(#checkinBody:empty){display:none !important}
         const TL_MAIN_ROOM_NAME = 'Team Main';
         const TL_MAX_GROUP_NAME = 30;
         const TL_MAX_GROUPS_PER_USER = 5;
-        window.__TL_RELEASE = 75; // release75-ar-poses-copet (base: release74-3d-clay-visuals (base: release73-pet-yard (base: release72-9-bugfixes (base: release71-social-redesign + yutong-fixes (base: release70-mobile-layout-fixes (base: release69-lively-ui-1to1)
+        window.__TL_RELEASE = 76; // release76-partner-overhaul (base: release75-ar-poses-copet (base: release74-3d-clay-visuals (base: release73-pet-yard (base: release72-9-bugfixes (base: release71-social-redesign + yutong-fixes (base: release70-mobile-layout-fixes (base: release69-lively-ui-1to1)
         async function forceReloadLatest() {
             if (window.__tlForceReloading) return;
             window.__tlForceReloading = true;
@@ -5170,7 +5170,7 @@ body.tl69 #checkinCard:has(#checkinBody:empty){display:none !important}
                 const awarded = (data && data.awarded) || 0;
                 const already = data && data.already;
                 const result = isCorrect ? t("答对了！") : t("已记录。");
-                if (!already && awarded) showToast(result + ' ' + t("打卡成功，+{points} 积分！", { points: awarded }), 'success');
+                if (!already && awarded) { showToast(result + ' ' + t("打卡成功，+{points} 积分！", { points: awarded }), 'success'); try { if (window.tlPartnerReload) window.tlPartnerReload(true); } catch (_) {} } // r76: partners see check-in at once
                 else if (already) showToast(t("今日已打卡"), 'info');
                 renderCheckinCard();
                 try { if (typeof refreshPetPanel === 'function') await refreshPetPanel(); } catch (e) {}
@@ -10230,6 +10230,7 @@ body.tl69 #checkinCard:has(#checkinBody:empty){display:none !important}
                     <div id="petAdoptBox" class="space-y-3 min-w-0">
                         <p class="text-xs text-slate-600">${t(hideBtn ? "选一只宠物，给它起个名字（再领养一只需 100 积分）。" : "选一只宠物，给它起个名字（免费，不扣积分）。")}</p>
                         <div class="pet-pick-grid">${cards}</div>
+                        <button type="button" class="tl-evo-btn tl76-evo-all" data-evo-sp="${pick}" data-evo-st="baby" data-evo-g="-1">🌱 ${t("成长预览")} · ${t("看看 6 种宠物长大后的样子")}</button>
                         <input type="text" id="petNameInput" maxlength="12" placeholder="${t("给它起个名字")}" data-i18n-placeholder="给它起个名字" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs">
                         ${hideBtn ? '' : `<button type="button" id="petAdoptBtn" onclick="window.adoptPet()" class="w-full px-3 py-2 rounded-xl bg-orange-500 hover:bg-orange-600 text-white text-xs font-semibold cursor-pointer">${t("免费领养")}</button>`}
                     </div>`;
@@ -12750,6 +12751,7 @@ body.tl69 #checkinCard:has(#checkinBody:empty){display:none !important}
         function pickAudioRecorderMime() {
             if (!window.MediaRecorder) return '';
             const ua = speakingUAInfo();
+            // iOS Safari / Home Screen PWA: prefer mp4/aac; never assume audio/webm is usable
             const appleFirst = ['audio/mp4', 'audio/aac', 'audio/mpeg', 'audio/wav', 'audio/webm;codecs=opus', 'audio/webm', 'audio/ogg;codecs=opus', 'audio/ogg'];
             const others = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/aac', 'audio/ogg;codecs=opus', 'audio/ogg', 'audio/mpeg', 'audio/wav'];
             const list = ua.isIOS ? appleFirst : others;
@@ -12760,6 +12762,68 @@ body.tl69 #checkinCard:has(#checkinBody:empty){display:none !important}
             }
             return '';
         }
+        function isIosStandaloneSpeaking() {
+            try {
+                if (!speakingUAInfo().isIOS) return false;
+                if (window.navigator && window.navigator.standalone === true) return true;
+                if (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) return true;
+                if (window.matchMedia && window.matchMedia('(display-mode: fullscreen)').matches) return true;
+            } catch (_) {}
+            return false;
+        }
+        function iosSpeakingSttTip() {
+            return t("iPhone 添加到主屏幕（桌面模式）时，系统限制了实时语音转文字。你可以继续录音并回听自测，或在下方手动输入你说的句子；也可以用 Safari 浏览器打开本站，即可启用实时语音识别。");
+        }
+        function revealSpeechTypedFallback(reason) {
+            const tip = document.getElementById('speechIosTip');
+            if (tip) {
+                tip.classList.remove('hidden');
+                if (reason) tip.textContent = reason;
+            }
+            const box = document.getElementById('speechTypedBox');
+            if (box) box.classList.remove('hidden');
+            const btn = document.getElementById('speechManualBtn');
+            if (btn) btn.classList.remove('hidden');
+        }
+        function createSpeechRecorder(stream) {
+            /* Negotiate mime cleanly; if isTypeSupported is false or the constructor throws, fall back to new MediaRecorder(stream). */
+            if (!window.MediaRecorder) return null;
+            const mime = pickAudioRecorderMime();
+            let recorder = null;
+            if (mime) {
+                try { recorder = new MediaRecorder(stream, { mimeType: mime }); } catch (_) { recorder = null; }
+            }
+            if (!recorder) {
+                try { recorder = new MediaRecorder(stream); } catch (_) { return null; }
+            }
+            appState.speechMimeType = (recorder.mimeType || mime || '');
+            recorder.ondataavailable = (ev) => {
+                if (ev && ev.data && ev.data.size) appState.speechChunks.push(ev.data);
+            };
+            recorder.onerror = () => { setSpeechStatus(t("录音出现问题，请重试。"), 'error'); };
+            try {
+                if (speakingUAInfo().isIOS) recorder.start();
+                else recorder.start(250);
+            } catch (_) {
+                try { recorder.start(); } catch (e2) { return null; }
+            }
+            return recorder;
+        }
+        try {
+            const D = window.__TL_I18N_DATA || (window.__TL_I18N_DATA = {});
+            const en = D.en || (D.en = {});
+            const add = {
+                'iPhone 添加到主屏幕（桌面模式）时，系统限制了实时语音转文字。你可以继续录音并回听自测，或在下方手动输入你说的句子；也可以用 Safari 浏览器打开本站，即可启用实时语音识别。': 'On iPhone Home Screen (standalone) mode, the system blocks live speech-to-text. You can still record and play it back, type what you said below, or open this site in Safari to enable live recognition.',
+                '点击「开始录音」跟读并回听，或在下方手动输入句子来打分。': 'Tap Record to practise and play back, or type your sentence below to be scored.',
+                '把你刚才说的英文写在这里（选填，用于打分）': 'Type the English you just said (optional, for scoring)',
+                '用这段文字打分': 'Score this text',
+                '请先输入你说的英文句子': 'Please type the English sentence you said first',
+                '已用手动输入的句子打分。': 'Scored using the sentence you typed.'
+            };
+            Object.keys(add).forEach(function (k) { if (en[k] == null) en[k] = add[k]; });
+        } catch (_) {}
+        window.__tlPickAudioRecorderMime = pickAudioRecorderMime;
+        window.__tlIsIosStandaloneSpeaking = isIosStandaloneSpeaking;
         function setSpeechStatus(msg, kind) {
             const el = document.getElementById('speechStatusLine');
             if (!el) return;
@@ -12833,6 +12897,23 @@ body.tl69 #checkinCard:has(#checkinBody:empty){display:none !important}
                 }
             } catch (_) {}
         }
+        function explainMicError(e) {
+            const name = (e && (e.name || e.message)) || '';
+            if (name === 'NotAllowedError' || name === 'PermissionDeniedError' || /permission|denied|notallowed/i.test(name)) {
+                return t("麦克风权限被拒绝。请在浏览器设置里允许本站使用麦克风，然后刷新重试。");
+            }
+            if (name === 'NotFoundError' || name === 'DevicesNotFoundError') {
+                return t("没有找到可用的麦克风，请检查设备后重试。");
+            }
+            if (name === 'NotReadableError' || name === 'TrackStartError') {
+                return t("麦克风被其他应用占用，请关闭后再试。");
+            }
+            if (name === 'SecurityError') {
+                return t("当前页面无法访问麦克风（需要 HTTPS）。请用 https:// 打开本站。");
+            }
+            if (e && e.message && /超过 .* 没拿到麦克风权限/.test(e.message)) return e.message;
+            return t("无法打开麦克风：") + (name || t("未知错误"));
+        }
         async function requestMicStream() {
             if (!window.isSecureContext) {
                 throw new Error(t("需要在 HTTPS 安全页面里使用麦克风。请用 https:// 打开本站。"));
@@ -12845,28 +12926,16 @@ body.tl69 #checkinCard:has(#checkinBody:empty){display:none !important}
             try {
                 return await navigator.mediaDevices.getUserMedia({ audio: true });
             } catch (e) {
-                const name = (e && (e.name || e.message)) || '';
-                if (name === 'NotAllowedError' || name === 'PermissionDeniedError' || /permission|denied|notallowed/i.test(name)) {
-                    throw new Error(t("麦克风权限被拒绝。请在浏览器设置里允许本站使用麦克风，然后刷新重试。"));
-                }
-                if (name === 'NotFoundError' || name === 'DevicesNotFoundError') {
-                    throw new Error(t("没有找到可用的麦克风，请检查设备后重试。"));
-                }
-                if (name === 'NotReadableError' || name === 'TrackStartError') {
-                    throw new Error(t("麦克风被其他应用占用，请关闭后再试。"));
-                }
-                if (name === 'SecurityError') {
-                    throw new Error(t("当前页面无法访问麦克风（需要 HTTPS）。请用 https:// 打开本站。"));
-                }
-                throw new Error(t("无法打开麦克风：") + (name || t("未知错误")));
+                throw new Error(explainMicError(e));
             }
         }
         function speechRecErrorMessage(err) {
             const code = (err && (err.error || err.name || err.message)) || '';
-            if (code === 'not-allowed' || code === 'service-not-allowed') {
+            if (code === 'not-allowed' || code === 'service-not-allowed' || code === 'audio-capture') {
+                if (isIosStandaloneSpeaking()) return iosSpeakingSttTip();
+                if (code === 'audio-capture') return t("无法采集麦克风声音，请检查设备是否被占用。");
                 return t("麦克风或语音识别权限被拒绝。请在浏览器设置中允许后重试。");
             }
-            if (code === 'audio-capture') return t("无法采集麦克风声音，请检查设备是否被占用。");
             if (code === 'network') return t("语音识别服务暂时不可用（可能是网络限制）。你仍可完成本地录音并试听，再点「Mark as Practiced」。若要自动打分，建议使用 Chrome 并确认网络可用。");
             if (code === 'no-speech') return t("没有听到声音，请靠近麦克风后再录一次。");
             if (code === 'aborted') return '';
@@ -12888,9 +12957,11 @@ body.tl69 #checkinCard:has(#checkinBody:empty){display:none !important}
         }
         function showSpeechFallback(reason) {
             appState.speechFallbackReason = reason || t("无法使用麦克风");
-            const btn = document.getElementById('speechManualBtn');
-            if (btn) btn.classList.remove('hidden');
-            setSpeechStatus(appState.speechFallbackReason + t(" 你可以先听示范、大声跟读，再点「手动标记已练习」完成本题（不计分）；也可以修好麦克风后再点「开始录音」重试。"), 'error');
+            revealSpeechTypedFallback(isIosStandaloneSpeaking() ? iosSpeakingSttTip() : '');
+            const extra = isIosStandaloneSpeaking()
+                ? (' ' + t("点击「开始录音」跟读并回听，或在下方手动输入句子来打分。"))
+                : t(" 你可以先听示范、大声跟读，再点「手动标记已练习」完成本题（不计分）；也可以修好麦克风后再点「开始录音」重试。");
+            setSpeechStatus(appState.speechFallbackReason + extra, 'error');
         }
         window.markSpeakingManually = async function() {
             if (appState.questionAnswered) return;
@@ -13209,7 +13280,14 @@ body.tl69 #checkinCard:has(#checkinBody:empty){display:none !important}
                                 ${t("标记已练习")}
                             </button>
                         </div>
-                        <p id="speechStatusLine" class="${speechEnvProblem() ? 'text-[11px] leading-relaxed text-rose-600' : 'text-[11px] text-slate-500 leading-relaxed'}">${speechEnvProblem() ? escapeHTML(speechEnvProblem() + ' ' + t("麦克风暂时用不了？可以先点喇叭听示范、大声跟读，再点「标记已练习」完成本题（无录音不计分）。")) : escapeHTML(t("点击「开始录音」，跟读上面的句子，再点「点击停止」。若浏览器不支持语音识别，仍可录音试听后标记练习。"))}</p>
+                        <p id="speechStatusLine" class="${speechEnvProblem() ? 'text-[11px] leading-relaxed text-rose-600' : (isIosStandaloneSpeaking() ? 'text-[11px] leading-relaxed text-amber-800' : 'text-[11px] text-slate-500 leading-relaxed')}">${speechEnvProblem() ? escapeHTML(speechEnvProblem() + ' ' + t("麦克风暂时用不了？可以先点喇叭听示范、大声跟读，再点「标记已练习」完成本题（无录音不计分）。")) : escapeHTML(isIosStandaloneSpeaking() ? t("点击「开始录音」跟读并回听，或在下方手动输入句子来打分。") : t("点击「开始录音」，跟读上面的句子，再点「点击停止」。若浏览器不支持语音识别，仍可录音试听后标记练习。"))}</p>
+                        <div id="speechIosTip" class="${isIosStandaloneSpeaking() ? '' : 'hidden'} text-[11px] leading-relaxed text-amber-900 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2">${escapeHTML(iosSpeakingSttTip())}</div>
+                        <div id="speechTypedBox" class="${isIosStandaloneSpeaking() ? '' : 'hidden'} space-y-2">
+                            <label for="speechTypedInput" class="block text-[11px] font-semibold text-slate-600">${escapeHTML(t("把你刚才说的英文写在这里（选填，用于打分）"))}</label>
+                            <textarea id="speechTypedInput" rows="2" class="w-full p-2.5 rounded-xl border border-slate-300 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-500" placeholder="Could we reschedule…"></textarea>
+                            <button type="button" id="speechTypedBtn" onclick="submitSpeechTypedTranscript()"
+                                class="px-3.5 py-2 rounded-xl bg-white hover:bg-sky-50 text-sky-800 border border-sky-200 text-xs font-semibold transition cursor-pointer">${t("用这段文字打分")}</button>
+                        </div>
                         <audio id="speechPlayback" class="hidden w-full" controls=""></audio>
                         <div id="speechResultPreview" class="hidden text-xs bg-white p-3 rounded-xl border border-slate-200/80 text-slate-700"></div>
                     </div>
@@ -13352,41 +13430,73 @@ body.tl69 #checkinCard:has(#checkinBody:empty){display:none !important}
                     const gram = await checkEnglishGrammar(appState.latestSpeechTranscript, { speech: true });
                     appState.latestGrammar = gram;
                     renderGrammarFeedback('speechResultPreview', appState.latestSpeechTranscript, gram, { title: t("识别文本的语法建议") });
-                    // keep match score visible: prepend if preview was replaced
                 }
                 return;
             }
 
             const SpeechRec = getSpeechRecognitionCtor();
-            const canRecord = !!(window.MediaRecorder && navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
-            if (!canRecord && !SpeechRec) {
+            const canGum = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
+            const canRecord = !!(window.MediaRecorder && canGum);
+            const iosPwa = isIosStandaloneSpeaking();
+            // iOS Home Screen PWAs expose webkitSpeechRecognition but it fails (service-not-allowed / silent end). Don't rely on it.
+            const useLiveStt = !!(SpeechRec && !iosPwa);
+            if (!canGum && !useLiveStt) {
                 const ua = speakingUAInfo();
-                const msg = ua.isWeChat
+                const msg = iosPwa
+                    ? iosSpeakingSttTip()
+                    : ua.isWeChat
                     ? t("当前微信内置浏览器不支持录音或语音识别。请点击右上角「…」，用 Safari 或 Chrome 打开本页。")
                     : t("当前浏览器不支持录音和语音识别。请用 Safari 或 Chrome 打开本页后再试。");
                 showSpeechFallback(msg);
                 showToast(msg, 'warning');
                 return;
             }
+            if (!window.isSecureContext && canGum) {
+                const msg = t("需要在 HTTPS 安全页面里使用麦克风。请用 https:// 打开本站。");
+                showSpeechFallback(msg);
+                showToast(msg, 'warning');
+                return;
+            }
 
+            // Call getUserMedia directly inside the user click gesture — no async delay, no helper await — or iOS will silently deny the mic.
+            let micPromise = null;
+            if (canGum) {
+                try {
+                    micPromise = navigator.mediaDevices.getUserMedia({ audio: true });
+                } catch (gumErr) {
+                    const msg = explainMicError(gumErr);
+                    showSpeechFallback(msg);
+                    showToast(msg, 'warning');
+                    return;
+                }
+            }
+
+            if (iosPwa) revealSpeechTypedFallback(iosSpeakingSttTip());
             setSpeechStatus(t("正在申请麦克风权限…（请在弹窗里点「允许」）"), '');
             setRecordButtonUI(true);
             const attemptId = (appState.speechAttemptId || 0) + 1;
             appState.speechAttemptId = attemptId;
             appState.speechRequesting = true;
+            const micWaitMs = speakingUAInfo().isIOS ? 20000 : MIC_REQUEST_TIMEOUT_MS;
             try {
-                let timeoutHandle = null;
-                const micPromise = requestMicStream();
-                // if permission arrives after we gave up (timeout / cancel), release the mic immediately
-                micPromise.then((late) => { if (appState.speechAttemptId !== attemptId) stopMicTracks(late); }).catch(() => {});
-                const stream = await Promise.race([
-                    micPromise,
-                    new Promise((_, reject) => {
-                        timeoutHandle = setTimeout(() => reject(new Error(t("超过 5 秒没拿到麦克风权限，可能是权限弹窗没出现或被忽略，也可能设备没有麦克风。"))), MIC_REQUEST_TIMEOUT_MS);
-                    })
-                ]).finally(() => { if (timeoutHandle) clearTimeout(timeoutHandle); });
+                let stream = null;
+                if (micPromise) {
+                    let timeoutHandle = null;
+                    micPromise.then((late) => { if (appState.speechAttemptId !== attemptId) stopMicTracks(late); }).catch(() => {});
+                    try {
+                        stream = await Promise.race([
+                            micPromise,
+                            new Promise((_, reject) => {
+                                timeoutHandle = setTimeout(() => reject(new Error(t("超过 5 秒没拿到麦克风权限，可能是权限弹窗没出现或被忽略，也可能设备没有麦克风。"))), micWaitMs);
+                            })
+                        ]);
+                    } catch (micErr) {
+                        throw new Error(explainMicError(micErr));
+                    } finally {
+                        if (timeoutHandle) clearTimeout(timeoutHandle);
+                    }
+                }
                 if (appState.speechAttemptId !== attemptId || appState.questionAnswered) {
-                    // cancelled / timed out / question changed while waiting
                     stopMicTracks(stream);
                     return;
                 }
@@ -13397,21 +13507,13 @@ body.tl69 #checkinCard:has(#checkinBody:empty){display:none !important}
                 appState.isRecordingSpeech = true;
                 appState.hasRecordedSpeech = false;
 
-                if (window.MediaRecorder) {
-                    const mime = pickAudioRecorderMime();
-                    appState.speechMimeType = mime;
-                    const recorder = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream);
+                if (stream && window.MediaRecorder) {
+                    const recorder = createSpeechRecorder(stream);
                     appState.speechRecorder = recorder;
-                    recorder.ondataavailable = (ev) => {
-                        if (ev && ev.data && ev.data.size) appState.speechChunks.push(ev.data);
-                    };
-                    recorder.onerror = () => {
-                        setSpeechStatus(t("录音出现问题，请重试。"), 'error');
-                    };
-                    try { recorder.start(250); } catch (_) { recorder.start(); }
+                    if (!recorder) setSpeechStatus(t("当前浏览器无法保存录音，请改用手动输入，或用 Safari 打开。"), 'error');
                 }
 
-                if (SpeechRec) {
+                if (useLiveStt) {
                     try {
                         const rec = new SpeechRec();
                         rec.lang = 'en-US';
@@ -13419,6 +13521,7 @@ body.tl69 #checkinCard:has(#checkinBody:empty){display:none !important}
                         rec.continuous = true;
                         rec.maxAlternatives = 1;
                         let finalized = '';
+                        let fatalStt = false;
                         rec.onresult = (event) => {
                             let interim = '';
                             for (let i = event.resultIndex; i < event.results.length; i++) {
@@ -13430,19 +13533,25 @@ body.tl69 #checkinCard:has(#checkinBody:empty){display:none !important}
                         };
                         rec.onerror = (ev) => {
                             if (ev && ev.error === 'aborted') return;
-                            const msg = speechRecErrorMessage(ev);
-                            if (ev && (ev.error === 'not-allowed' || ev.error === 'service-not-allowed' || ev.error === 'audio-capture') && !appState.speechChunks.length) {
-                                const btnM = document.getElementById('speechManualBtn');
-                                if (btnM) btnM.classList.remove('hidden');
-                                appState.speechFallbackReason = msg;
+                            if (ev && (ev.error === 'not-allowed' || ev.error === 'service-not-allowed' || ev.error === 'audio-capture')) {
+                                fatalStt = true;
+                                revealSpeechTypedFallback(speechRecErrorMessage(ev));
                             }
+                            const msg = speechRecErrorMessage(ev);
                             if (msg) {
                                 setSpeechStatus(msg, ev && ev.error === 'no-speech' ? '' : 'error');
                                 if (ev && ev.error !== 'no-speech' && ev.error !== 'network') showToast(msg, 'warning');
                             }
                         };
                         rec.onend = () => {
-                            // If user is still in a recording session, try to restart recognition.
+                            if (fatalStt) return; // do not loop on iOS-style permission / capture failures
+                            // Silent end with no transcript while still recording: treat as STT failure, keep the mic recording.
+                            if (appState.isRecordingSpeech && appState.recognitionInstance === rec && !appState.latestSpeechTranscript) {
+                                fatalStt = true;
+                                revealSpeechTypedFallback(iosPwa ? iosSpeakingSttTip() : t("语音识别没有返回结果。你仍可继续录音并回听自测，或手动输入句子来打分。"));
+                                setSpeechStatus(iosPwa ? iosSpeakingSttTip() : t("语音识别没有返回结果。你仍可继续录音并回听自测，或手动输入句子来打分。"), '');
+                                return;
+                            }
                             if (appState.isRecordingSpeech && appState.recognitionInstance === rec) {
                                 try { rec.start(); } catch (_) {}
                             }
@@ -13450,18 +13559,25 @@ body.tl69 #checkinCard:has(#checkinBody:empty){display:none !important}
                         appState.recognitionInstance = rec;
                         rec.start();
                     } catch (recErr) {
-                        setSpeechStatus(t("语音识别无法启动，已改为只录音。请跟读后停止，可以试听再标记练习。"), 'error');
+                        revealSpeechTypedFallback(iosPwa ? iosSpeakingSttTip() : '');
+                        setSpeechStatus(iosPwa ? iosSpeakingSttTip() : t("语音识别无法启动，已改为只录音。请跟读后停止，可以试听再标记练习。"), iosPwa ? '' : 'error');
                     }
                 } else {
                     const ua = speakingUAInfo();
-                    const hint = ua.isWeChat
+                    if (iosPwa) revealSpeechTypedFallback(iosSpeakingSttTip());
+                    else if (ua.isWeChat || ua.isIOS || ua.isFirefox || !SpeechRec) revealSpeechTypedFallback('');
+                    const hint = iosPwa
+                        ? t("正在录音，请跟读句子，完成后点「点击停止」。")
+                        : ua.isWeChat
                         ? t("当前环境不支持语音识别（常见于微信内置浏览器）。已改用本地录音，可试听后标记练习；如需自动打分，请用 Safari 或 Chrome 打开。")
                         : (ua.isIOS || ua.isFirefox)
                             ? t("当前浏览器不支持自动语音识别。已改用本地录音，跟读后可试听并标记练习。自动打分请用 Chrome 打开。")
                             : t("当前浏览器不支持自动语音识别。已改用本地录音，跟读后可试听并标记练习。");
                     setSpeechStatus(hint, '');
                 }
-                setSpeechStatus((document.getElementById('speechStatusLine') && /语音识别无法启动|不支持自动|微信/.test(document.getElementById('speechStatusLine').textContent || '')) ? document.getElementById('speechStatusLine').textContent : t("正在录音，请跟读句子，完成后点「点击停止」。"), '');
+                const statusEl = document.getElementById('speechStatusLine');
+                const keepHint = statusEl && /语音识别无法启动|不支持自动|微信/.test(statusEl.textContent || '');
+                if (!keepHint) setSpeechStatus(t("正在录音，请跟读句子，完成后点「点击停止」。"), '');
                 setRecordButtonUI(true);
             } catch (e) {
                 if (appState.speechAttemptId !== attemptId) return; // already cancelled by the user
@@ -13475,8 +13591,18 @@ body.tl69 #checkinCard:has(#checkinBody:empty){display:none !important}
                 showSpeechFallback(msg);
                 showToast(msg, 'warning');
             }
-        };
+        }
 
+        window.submitSpeechTypedTranscript = async function() {
+            if (appState.questionAnswered) return;
+            const input = document.getElementById('speechTypedInput');
+            const text = ((input && input.value) || '').trim();
+            if (!text) { showToast(t("请先输入你说的英文句子"), 'warning'); return; }
+            if (appState.isRecordingSpeech || appState.speechRequesting) stopSpeakingCapture(true);
+            applySpeechTranscript(text, true);
+            setSpeechStatus(t("已用手动输入的句子打分。"), 'ok');
+            await window.completeSpeakingSelfCheck();
+        };
         window.completeSpeakingSelfCheck = async function() {
             if (appState.questionAnswered) return;
             const q = appState.currentQuestion;
@@ -14948,7 +15074,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     S.loading = (async function () {
       try {
         var d = await rpc('partner_get_overview');
-        if (d && d.ok) { S.ov = d; S.lastLoad = Date.now(); handleNotices(d.notices || []); partnerDoneReminder(); renderEntry(); }
+        if (d && d.ok) { S.ov = d; S.lastLoad = Date.now(); handleNotices(d.notices || []); partnerDoneReminder(); renderEntry(); try { document.dispatchEvent(new CustomEvent('tl:partner-updated')); } catch (_) {} }
         return d;
       } catch (e) {
         if (!silent) toast(T('学习搭档加载失败：') + (e.message || e), 'error');
@@ -15118,7 +15244,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           avatar(name, av, 'lg').replace('class="tlp-av', 'class="pe-av tlp-av') +
           '<div class="pe-ban-body"><div class="pe-top"><span class="pe-name">' + E(name) + '</span>' +
           '<span class="pe-kind">' + (isC ? '💕 ' + E(T('情侣')) : '🤝 ' + E(T('好友'))) + '</span></div>' +
-          '<div class="pe-meta"><span class="' + (checked ? 'ok' : 'no') + '">' + (checked ? '✓ ' + E(T('今日已打卡')) : E(T('今日未打卡'))) + '</span>' +
+          '<div class="pe-meta"><span class="' + (checked ? 'ok' : 'no') + '">' + (checked ? '✓ ' + E(T('今日已学习')) + (r.partner && r.partner.checkin_today ? ' · ' + E(T('已打卡')) : '') : E(T('今日未学习'))) + '</span>' +
           '<span>🔥 ' + E(T('{n} 天双人火苗', { n: r.streak || 0 })) + '</span></div></div>' + poke + '</div>';
       }).join('') + '</div>';
     } else {
@@ -15239,6 +15365,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   function headerH() { var h = document.querySelector('header'); return h ? Math.max(0, Math.round(h.getBoundingClientRect().bottom)) : 0; }
   window.openPartnerPage = function (view, relId) {
     if (!me()) { toast(T('请先登录'), 'warning'); try { $('loginModal').classList.remove('hidden'); } catch (e) {} return; }
+    if ((!view || view === 'home') && window.tl76GoPartnerMain && window.tl76GoPartnerMain(relId)) return; // r76: management lives on the main 搭档 page
     var p = $('tlpPage');
     p.style.setProperty('--tlp-hh', headerH() + 'px');
     S.view = view || 'home'; S.relId = relId || null;
@@ -15386,7 +15513,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     h += '</div>';
     if (d && d.me) h += '<div class="tlp-card tlp-mine"><span class="lbl">' + E(T('我的排名')) + '</span><b>' + E(d.me.rank) + '</b>' + avatar(d.me.a_name, d.me.a_avatar, 'sm') + avatar(d.me.b_name, d.me.b_avatar, 'sm ov') + lbPetThumb(d.me) + '<span class="tlp-lbn">' + E(d.me.a_name) + ' &amp; ' + E(d.me.b_name) + '</span><span class="tlp-lbs">' + E(d.me.score) + '<small>' + E(T('道')) + '</small></span></div>';
     else if (d) h += '<div class="tlp-nudge info">' + E(b.kind === 'couple' ? T('你还没有情侣搭档，绑定后就能上情侣榜') : T('你还没有好友搭档，绑定后就能上好友榜')) + '</div>';
-    h += '<p class="tlp-muted" style="margin:10px 4px">' + E(T('总榜从绑定那天起一直累计；周榜每周一（新西兰时间）重新开始。一个人在多个好友组里，只算排名最高的一组。')) + '</p>';
+    h += '<p class="tlp-muted" style="margin:10px 4px">' + E(T('总榜从绑定那天起一直累计；周榜每周一（新西兰时间）重新开始。每一组搭档都会单独上榜。')) + '</p>';
     return h;
   }
 
@@ -15657,7 +15784,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     ev.preventDefault();
     switch (a) {
       case 'close': closeModal(); break;
-      case 'back': if (S.view === 'home' && !S.relId) window.closePartnerPage(); else go('home'); break;
+      case 'back': if (window.tl76GoPartnerMain && window.tl76GoPartnerMain(S.relId)) break; if (S.view === 'home' && !S.relId) window.closePartnerPage(); else go('home'); break;
       case 'home': go('home'); break;
       case 'friend': go('home', id); break;
       case 'board': go('board'); break;
@@ -15763,7 +15890,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     if (code) setTimeout(function () { showAcceptFor(code); }, 700);
     else maybeShowIntro();
     if (S.timer) clearInterval(S.timer);
-    S.timer = setInterval(function () { if (me() && !document.hidden && S.ov && ((S.ov.relations || []).length || (S.ov.match && S.ov.match.opt_in))) load(true); }, 120000);
+    S.timer = setInterval(function () { if (!me() || document.hidden || !S.ov) return; var vis = document.body.classList.contains('tl69-tab-partner') || isOpen(); var has = (S.ov.relations || []).length || (S.ov.match && S.ov.match.opt_in) || (S.ov.invites || []).length; if (vis || (has && Date.now() - S.lastLoad > 120000)) load(true); }, 25000); // r76: ~25s while the partner view is visible
   };
   window.tlPartnerOnAnswer = function () {
     if (!me()) return;
@@ -15780,6 +15907,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   window.tlPartnerReload = load;
   window.tlPartnerRelations = function () { return (S.ov && S.ov.relations) || []; };
   window.tlPartnerLoaded = function () { return !!S.ov; };
+  window.tlPartnerAPI = { ov: function () { return S.ov; }, rel: rel, load: load, openInvite: openInvite, showAcceptFor: showAcceptFor, openUnbind: openUnbind, openReport: openReport, openPoke: openPoke, act: act, copyText: copyText, inviteUrl: inviteUrl, pendingCode: getPending, goPractice: goPractice }; // r76
   S.renderEntry = renderEntry;
 
   function init() {
@@ -16955,10 +17083,10 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     v.innerHTML =
       '<div class="tl69-show">' + (p ? img(petImg(p), p.name, 'tl69-petimg') : img(CAT, '', 'tl69-petimg')) + '</div>' +
       '<div class="tl69-pethead"><div class="nm">' + esc(p ? p.name : (u ? T('我的宠物') : 'Kiwi & 小橘')) + (sp ? '<small>' + esc(sp) + '</small>' : '') + '</div><span class="tl69-lvpill">' + esc(p ? T(stg[0]) + ' · Lv.' + stg[1] : (u ? petLockText() : T('登录后领养你的第一只宠物'))) + '</span></div>' +
-      '<div class="tl69-xp"><div class="lbl"><span>' + esc(T('成长进度')) + '</span><b>' + (p ? growth + ' / ' + (nextAt || growth) : Math.min(100, points()) + ' / 100') + '</b></div><div class="tl69-bar"><i style="width:' + pct + '%"></i></div></div>' +
+      '<div class="tl69-xp"><div class="lbl"><span>' + esc(T('成长进度')) + '</span><b>' + (p ? growth + ' / ' + (nextAt || growth) : Math.min(100, points()) + ' / 100') + '</b></div><div class="tl69-bar"><i style="width:' + pct + '%"></i></div></div>' + (window.tl76PetBars ? window.tl76PetBars(p) : '') +
       '<div class="tl69-acts"><button type="button" class="tl69-act" data-tl69-act="feed"><span class="ci g">🍖</span><span class="l">' + esc(T('喂食')) + '</span></button>' +
       '<button type="button" class="tl69-act" data-tl69-act="dress"><span class="ci o">🎀</span><span class="l">' + esc(T('装扮')) + '</span></button>' +
-      (p && p.species ? '<button type="button" class="tl69-act tl-evo-btn" data-evo-sp="' + esc(p.species) + '" data-evo-st="' + esc(p.stage || 'baby') + '" data-evo-g="' + growth + '">' : '<button type="button" class="tl69-act" data-tl69-act="more">') + '<span class="ci h">🌱</span><span class="l">' + esc(T('成长预览')) + '</span></button></div>' +
+      (p && p.species ? '<button type="button" class="tl69-act tl-evo-btn" data-evo-sp="' + esc(p.species) + '" data-evo-st="' + esc(p.stage || 'baby') + '" data-evo-g="' + growth + '">' : '<button type="button" class="tl69-act tl-evo-btn" data-evo-sp="cat" data-evo-st="baby" data-evo-g="-1">') + '<span class="ci h">🌱</span><span class="l">' + esc(T('成长预览')) + '</span></button></div>' +
       '<div class="tl69-mini2"><div class="tl69-mini" data-tl69-act="word"><div class="k">' + esc(T('今日一词')) + '</div><div class="w">' + esc(word()) + '</div><div class="m">' + esc(T('答对就能喂我吃零食啦～')) + '</div></div>' +
       '<div class="tl69-mini" data-tl69-act="more"><div class="k">' + esc(T('每日惊喜盒')) + '</div><div class="gift">🎁 ' + esc(T('待开启')) + '</div><div class="m">' + esc(T('每天练习后自动开启')) + '</div></div></div>' +
       (ti.cur ? '<div class="tl69-title" data-tl69-act="points"><div class="top"><span class="a">' + esc(T('当前称号')) + ' · ' + esc(ti.cur.icon + ' ' + T(ti.cur.name)) + '</span><span class="b">' + esc(ti.next ? T('下一称号') + ' ' + ti.pct + '%' : '') + '</span></div>' +
@@ -17001,6 +17129,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       '<div class="tl69-group"><div class="gh">' + esc(T('设置')) + '</div><div class="tl69-item" style="cursor:default"><span class="ic">🌐</span><span>' + esc(T('界面语言')) + '</span><span class="rt">' + esc(langLabel(L)) + '</span></div>' +
         '<div class="tl69-langs">' + LANGS.map(function (x) { return '<button type="button" class="tl69-pill' + (x[0] === L ? ' on' : '') + '" data-tl69-lang="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div>' +
         item('pomo', '⏱️', '番茄钟', esc(pomo)) + item('install', '📲', '添加到手机桌面') + item('notify', '🔔', '开启练习提醒') + item('share', '🔗', '分享网址') + item('refresh', '🔄', '刷新到最新版本') + '</div>' +
+      (window.tl76SupportHtml ? window.tl76SupportHtml() : '') +
       '<div class="tl69-group"><div class="gh">' + esc(T('其他')) + '</div><a class="tl69-item" href="privacy.html"><span class="ic">🔒</span><span data-i18n="隐私政策">' + esc(T('隐私政策')) + '</span><span class="rt">›</span></a>' +
         (u ? '<button type="button" class="tl69-item danger" data-tl69-act="logout">' + esc(T('退出登录')) + '</button>' : '') + '</div>';
     if (help && document.body.classList.contains('tl69-help-open')) $('tl69HelpSlot').appendChild(help);
@@ -17070,7 +17199,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     else if (a === 'logout') { var r = call('logoutUser'); if (r && r.then) r.then(function () { setTab('learn'); }, function () {}); }
     else if (a === 'feed') scrollToEl($('petCareGrid') ? 'petCareGrid' : ($('petShop') ? 'petShop' : 'petPanel'));
     else if (a === 'dress') scrollToEl($('petAccShop') ? 'petAccShop' : 'petPanel');
-    else if (a === 'word') scrollToEl($('petWordBox') ? 'petWordBox' : 'petPanel');
+    else if (a === 'word') { if (window.tl76OpenWord) window.tl76OpenWord(); else scrollToEl($('petWordBox') ? 'petWordBox' : 'petPanel'); } // r76: #petPanel is hidden on the pet tab
     else if (a === 'more') scrollToEl('petPanel');
     else if (a === 'rankmore') { document.body.classList.toggle('tl69-rank-more'); renderPartner(); }
   }
@@ -17643,16 +17772,17 @@ body.tl69-tab-pet .tl71-house.open #petHouse{display:block !important}
     var vis = Array.isArray(A().petVisitors) ? A().petVisitors : [];
     root.innerHTML =
       '<div class="tl69-sech"><h2>' + esc(T('我的搭档')) + '</h2><div style="display:flex;gap:10px;align-items:center">'
-      + '<button type="button" class="tl69-link" data-tl71="invite">' + esc(T('邀请好友')) + '</button>'
-      + '<button type="button" class="tl69-link" data-tl71="manage" style="color:var(--muted)">' + esc(T('管理搭档')) + '</button></div></div>'
+      + '<button type="button" class="tl69-link" data-tl76="invite">' + esc(T('邀请搭档')) + '</button>'
+      + '<button type="button" class="tl69-link" data-tl76="board">🏆 ' + esc(T('排行榜')) + '</button></div></div>'
       + '<div class="tl71-hub">'
-      + [['interact', '搭档互动'], ['group', '小组聊天'], ['plaza', '广场/大组']].map(function (s) {
+      + [['interact', '搭档互动'], ['group', '小组聊天'], ['plaza', '广场']].map(function (s) {
         return '<button type="button" data-tl71-hub="' + s[0] + '" class="' + (hub === s[0] ? 'on' : '') + '">' + esc(T(s[1])) + '</button>';
       }).join('') + '</div>'
-      + '<div id="tl71Interact" style="display:' + (hub === 'interact' ? 'block' : 'none') + '">' + renderBuddyList(list) + renderFeed(vis) + '</div>'
+      + '<div id="tl71Interact" style="display:' + (hub === 'interact' ? 'block' : 'none') + '">' + (window.tl76InteractHtml ? window.tl76InteractHtml(list) : renderBuddyList(list)) + renderFeed(vis) + '</div>'
       + '<div id="tl71GroupChat" style="display:' + (hub === 'group' ? 'block' : 'none') + '">' + renderGroupChat() + '</div>'
       + '<div id="tl71Plaza" style="display:' + (hub === 'plaza' ? 'block' : 'none') + '">' + renderPlaza() + '</div>';
   }
+  window.tl76SetHub = function (h) { hub = h || 'interact'; document.body.setAttribute('data-seg', hub); renderPartners(); mountGroupSettings(); }; // r76
   function actionBar(name, id) {
     var ref = esc(id || name);
     return '<div class="tl71-acts">'
@@ -17695,7 +17825,7 @@ body.tl69-tab-pet .tl71-house.open #petHouse{display:block !important}
     return (dismissed ? '' : '<div class="tl71-ann" id="tl71Ann"><button type="button" class="x" data-tl71="ann-hide">✕</button><h3>📢 ' + esc(T('公告')) + '</h3><p>' + esc(T('欢迎来到 TeamLingua 广场：在这里分享打卡、互相鼓励，也可以直接约战。')) + '</p></div>')
       + '<div class="tl71-battle"><h3>⚔️ ' + esc(T('宠物约战')) + '</h3><p style="font-size:12.5px;color:var(--ink-2);margin:0 0 10px">' + esc(T('选一位搭档，用宠物来一场轻松对练。不需要加入小组。')) + '</p>'
       + '<button type="button" class="tl69-btn orange" data-tl71="battle" data-ref="" style="height:42px;width:100%">' + esc(T('发起约战')) + '</button></div>'
-      + wallHtml(feed);
+      + (window.tl76PlazaExtra ? window.tl76PlazaExtra() : ''); // r76: group topic wall stays in 小组聊天 only
   }
   function wallHtml(feed) {
     return '<div class="tl71-wall"><h3>💬 ' + esc(T('话题墙')) + '</h3><div class="list" id="tl71WallList">'
@@ -17715,7 +17845,7 @@ body.tl69-tab-pet .tl71-house.open #petHouse{display:block !important}
   }
   function renderGroupChat() {
     var feed = collectFeed();
-    return '<div class="tl71-set" id="tl71GroupSet"><button type="button" class="tog" data-tl71="group-set">' + esc(T('展开设置 ▾')) + '</button><div class="box" id="tl71GroupBox"></div></div>'
+    return '<div class="tl71-set' + (window.__tl76GroupSetOpen ? ' open' : '') + '" id="tl71GroupSet"><button type="button" class="tog" data-tl71="group-set">' + esc(window.__tl76GroupSetOpen ? T('收起设置 ▴') : T('展开设置 ▾')) + '</button><div class="box" id="tl71GroupBox"></div></div>'
       + '<div class="tl71-qbar">'
       + '<button type="button" class="tl69-pill" data-tl71="share-checkin">' + esc(T('分享今日打卡')) + '</button>'
       + '<button type="button" class="tl69-pill" data-tl71="battle" data-ref="">⚔️ ' + esc(T('发起约战')) + '</button>'
@@ -17723,15 +17853,9 @@ body.tl69-tab-pet .tl71-house.open #petHouse{display:block !important}
       + wallHtml(feed);
   }
   function mountGroupSettings() {
-    var box = $('tl71GroupBox'); if (!box || box.getAttribute('data-in')) return;
-    var panel = $('groupStatsPanel');
-    var switcher = $('groupSwitcherPage');
-    if (switcher) {
-      box.appendChild(switcher);
-      box.setAttribute('data-in', '1');
-    }
-    var invite = $('inviteToGroupBtn');
-    if (invite) box.appendChild(invite);
+    /* r76: render real settings every time (never move live nodes out of #groupStatsPanel) */
+    var box = $('tl71GroupBox'); if (!box) return;
+    if (window.tl76MountGroupSettings) window.tl76MountGroupSettings(box);
   }
 
   /* ---------- sheets / battle ---------- */
@@ -17748,6 +17872,7 @@ body.tl69-tab-pet .tl71-house.open #petHouse{display:block !important}
   function show(id) { ensureSheet(); $(id).classList.add('on'); }
   function hide(id) { var e = $(id); if (e) e.classList.remove('on'); }
   function openCard(ref, name) {
+    if (window.tl76OpenPartnerCard && window.tl76OpenPartnerCard(ref, name)) return; // r76: bound partner -> learning stats sheet
     var r = resolveUser(ref) || {};
     var m = others().find(function (x) { return String(x.id) === String(r.id) || String(x.name) === String(name || r.name); }) || { name: name || r.name || ref, streak: 1 };
     var ok = studied(m);
@@ -17878,7 +18003,7 @@ body.tl69-tab-pet .tl71-house.open #petHouse{display:block !important}
         else if (act === 'close-guide') hide('tl71Guide');
         else if (act === 'ann-hide') { try { localStorage.setItem('tl71_ann_hide', '1'); } catch (_) {} var a = $('tl71Ann'); if (a) a.remove(); }
         else if (act === 'group-set') {
-          var g = $('tl71GroupSet'); if (g) { g.classList.toggle('open'); mountGroupSettings(); var tb = g.querySelector('.tog'); if (tb) tb.textContent = g.classList.contains('open') ? T('收起设置 ▴') : T('展开设置 ▾'); }
+          var g = $('tl71GroupSet'); if (g) { g.classList.toggle('open'); window.__tl76GroupSetOpen = g.classList.contains('open'); mountGroupSettings(); var tb = g.querySelector('.tog'); if (tb) tb.textContent = g.classList.contains('open') ? T('收起设置 ▴') : T('展开设置 ▾'); }
         }
         else if (act === 'share-checkin') post(T('打卡完成！听说读写各练了一组 💪'));
         else if (act === 'cheer') post(T('今天谁还没开始练？快上线卷起来 🔥'));
@@ -18423,7 +18548,6 @@ body.tl69 #tl72PetSheet{z-index:90 !important}
       if (pill) pill.textContent = c.pts >= ADOPT() ? T('可以免费领养啦！') : T('再攒 {n} 积分即可免费领养', { n: c.need });
       var lbl = v.querySelector('.tl69-xp .lbl span'); if (lbl) lbl.textContent = T('领养进度');
       var st = v.querySelector('.tl69-xp .lbl b'); if (st) st.textContent = Math.min(c.pts, ADOPT()) + ' / ' + ADOPT();
-      var ev = v.querySelector('.tl-evo-btn'); if (ev) { ev.classList.remove('tl-evo-btn'); ev.removeAttribute('data-evo-sp'); ev.setAttribute('data-tl69-act', 'more'); }
     }
     var house = $('tl71House');
     if (house) {
@@ -18448,7 +18572,6 @@ body.tl69 #tl72PetSheet{z-index:90 !important}
         if (!c.pet) return petToastNeed(c);
         openPetSheet(act); return;
       }
-      if (evo && !c.pet) { e.preventDefault(); e.stopImmediatePropagation(); return petToastNeed(c); }
       if (act === 'word' || act === 'more') {
         if (!c.pet) { e.preventDefault(); e.stopImmediatePropagation(); return petToastNeed(c); }
         if (act === 'more') { e.preventDefault(); e.stopImmediatePropagation(); openHouse(true); return; }
@@ -18514,6 +18637,7 @@ body.tl69 #tl72PetSheet{z-index:90 !important}
   function partnerAction(act, ref) {
     var u = me();
     if (!u) { toast(T('请先登录后再互动'), 'info'); return; }
+    if (window.tl76PartnerAction && window.tl76PartnerAction(act, ref)) return; // r76: bound partners by real user id
     var r = resolve(ref);
     if (act === 'poke') return withFeedback(function () { if (typeof window.nudgeMember === 'function') window.nudgeMember(r.name || ref); }, T('已向 {targetName} 发送学习督促提醒！', { targetName: r.name || ref }));
     if (act === 'battle') return withFeedback(function () { window.TLPetBattle && window.TLPetBattle.challengeUser(ref); }, T('正在打开约战大厅…'));
@@ -18545,8 +18669,11 @@ body.tl69 #tl72PetSheet{z-index:90 !important}
     var seen = {};
     return rels.map(function (r) {
       var p = (r && r.partner) || {};
-      var id = p.id || p.user_id || r.partner_id || r.id;
-      return { id: id, name: p.name || '?', streak: p.streak || p.study_streak || 0, points: p.points || 0, todayMinutes: p.today_minutes || 0, todayCount: p.today_count || 0, __st: !!p.studied_today, __rel: r.id, kind: r.kind, pet: r.pet || null };
+      var id = p.id || p.user_id || r.partner_id || null; // r76: never fall back to the relation UUID
+      return { id: id, name: p.name || T('同学'), avatar: p.avatar || '', level: p.level || 1, streak: p.study_streak || p.streak || 0, studyStreak: p.study_streak || 0, checkinStreak: p.checkin_streak || 0,
+        points: p.points || 0, todayMinutes: p.today_minutes || 0, todayCount: p.today_count || 0, questionsDone: p.questions_done || 0, correctCount: p.correct_count || 0, lastStudyDate: p.last_study_date || null,
+        hasPersonalPet: !!p.has_personal_pet, studiedToday: !!p.studied_today, checkinToday: !!p.checkin_today, inactiveDays: p.inactive_days || 0,
+        __st: !!p.studied_today, __rel: r.id, kind: r.kind, pet: r.pet || null, relStreak: r.streak || 0, meStudied: !!r.me_studied, makeup: r.makeup || null };
     }).filter(function (m) { if (!m.id || seen[m.id]) return false; seen[m.id] = 1; return true; });
   };
   /* 1b. streak counts as soon as the first correct answer of the day is in */
@@ -19525,20 +19652,37 @@ body.tl73-ar-open{overflow:hidden}
 
   /* ---------------- view someone else's personal yard (看院子 / 逛院) ---------------- */
   function openYardOf(ref, name) {
+    /* r76: always resolve to the partner's real user UUID; never call tl73_get_yard / ensure_yard with a relation id */
     var p = findPartner(ref);
-    var nm = (p && p.name) || name || ref;
     var comp = COMPANIONS.find(function (c) { return c.id === ref; });
-    var pet = partnerPet(ref) || (comp && comp.pet) || null;
+    var hostId = p ? p.id : ref;
+    var UUIDRE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+    var validHost = !comp && UUIDRE.test(String(hostId || ''));
+    var nm = (p && p.name) || (comp && comp.name) || (name && !UUIDRE.test(String(name)) ? name : '') || Z('TA', 'Them');
+    var pet = partnerPet(hostId) || (comp && comp.pet) || null;
     var fallback = { has_pet: !!pet, host_pet: pet, host_pet_in_yard: !!pet, visitors: comp ? COMPANIONS.filter(function (c) { return c.id !== ref; }).slice(0, 2).map(function (c, i) { return { visit_id: 'v' + i, visitor_name: c.name, pet: c.pet }; }) : [], queue: [], queue_count: 0 };
+    var head = '<h3>🏡 ' + esc(fmt(Z('{name} 的个人小院', "{name}'s yard"), { name: safeName(nm) })) + '</h3>';
     var draw = function (y) {
-      var html = '<h3>🏡 ' + esc(fmt(Z('{name} 的个人小院', "{name}'s yard"), { name: safeName(nm) })) + '</h3><div class="sub">' + esc(Z('个人小院可以串门蹭饭；院内最多 3 位来客，满员时在院外排队。', 'Personal yards allow visits; max 3 guests inside.')) + '</div>' +
+      var html = head + '<div class="sub">' + esc(Z('个人小院可以串门蹭饭；院内最多 3 位来客，满员时在院外排队。', 'Personal yards allow visits; max 3 guests inside.')) + '</div>' +
         stageHTML(y, { readonly: true, mini: true }) +
-        '<div class="tl73-ctl"><button type="button" class="tl73-btn or" data-tl73="send-visit" data-ref="' + esc(ref) + '" data-name="' + esc(nm) + '"' + (y.has_pet ? '' : ' disabled') + '><span>🍚 ' + esc(Z('派宠物来蹭饭', 'Send my pet')) + '</span><small>' + esc(Z('归来 +3分 +5成长', '+3 pts +5 growth')) + '</small></button>' +
+        '<div class="tl73-ctl"><button type="button" class="tl73-btn or" data-tl73="send-visit" data-ref="' + esc(hostId) + '" data-name="' + esc(nm) + '"' + (y.has_pet ? '' : ' disabled') + '><span>🍚 ' + esc(Z('派宠物来蹭饭', 'Send my pet')) + '</span><small>' + esc(Z('归来 +3分 +5成长', '+3 pts +5 growth')) + '</small></button>' +
         (p ? '<button type="button" class="tl73-btn pink" data-tl73="open-shared" data-ref="' + esc(p.id) + '"><span>💞 ' + esc(Z('进入双人共享院', 'Shared yard')) + '</span><small>' + esc(Z('仅限感情互动', 'affection only')) + '</small></button>' : '<button type="button" class="tl73-btn" data-tl73="close" data-sheet="tl73Sheet"><span>' + esc(Z('再逛逛', 'Back')) + '</span><small>&nbsp;</small></button>') + '</div>';
       openSheet(html);
     };
-    draw(fallback);
-    if (!comp) rpc('tl73_get_yard', { p_host_id: ref }).then(function (d) { var y = normYard(d); if (y && $('tl73Sheet') && $('tl73Sheet').classList.contains('on')) { if (!y.host_pet) y.host_pet = pet; draw(y); } });
+    if (!comp && !validHost) { toast(Z('没找到这位同学的小院', "Couldn't find this yard"), 'warning'); return; }
+    if (!pet && p && p.hasPersonalPet) openSheet(head + '<div class="sub">' + esc(Z('正在打开小院…', 'Opening the yard…')) + '</div>');
+    else draw(fallback);
+    if (comp) return;
+    var fail = function () {
+      if (!$('tl73Sheet') || !$('tl73Sheet').classList.contains('on')) return;
+      draw(fallback); toast(Z('小院暂时打不开，请稍后再试', 'Yard unavailable, please try again later'), 'warning');
+    };
+    rpc('tl73_get_yard', { p_host_id: hostId }).then(function (d) {
+      var y = normYard(d);
+      if (!y) return fail();
+      if (!$('tl73Sheet') || !$('tl73Sheet').classList.contains('on')) return;
+      if (!y.host_pet) y.host_pet = pet; draw(y);
+    }).catch(fail);
   }
   function openShared(ref) {
     S.mode = 'shared'; if (ref) S.sharedRef = ref;
@@ -19816,13 +19960,14 @@ body.tl73-ar-open{overflow:hidden}
   function countLabel() { return Z('我的宠物', 'My pets') + ' (' + myPets().length + '/' + MAX_PETS + ')'; }
   function openMyPets() {
     var list = myPets(), out = away();
-    var html = '<h3>🐾 ' + esc(countLabel()) + '</h3><div class="sub">' + esc(Z('最多可同时拥有 6 只宠物；主宠会在小院看家、出门串门和拍照打卡。', 'Up to 6 pets. Your main pet guards the yard, visits and poses for photos.')) + '</div><div class="tl73-mypets" data-tl73-mypets="1">';
+    var mainP = list.filter(function (p) { return p.__main; })[0] || list[0];
+    var html = '<h3>🐾 ' + esc(countLabel()) + '</h3>' + '<button type="button" class="tl-evo-btn tl76-evo-all" data-evo-sp="' + esc((mainP && mainP.species) || 'cat') + '" data-evo-st="' + esc((mainP && mainP.stage) || 'baby') + '" data-evo-g="' + (mainP ? (+mainP.growth || 0) : -1) + '">🌱 ' + esc(Z('成长预览 · 6 种宠物', 'Growth preview · all 6 pets')) + '</button>' + '<div class="sub">' + esc(Z('最多可同时拥有 6 只宠物；主宠会在小院看家、出门串门和拍照打卡。', 'Up to 6 pets. Your main pet guards the yard, visits and poses for photos.')) + '</div><div class="tl73-mypets" data-tl73-mypets="1">';
     list.forEach(function (p) {
       var st = STAGE[p.stage] || STAGE.baby, src = petSrc(p);
       var badges = p.__main ? '<em class="b main">' + esc(Z('当前主宠', 'Main pet')) + '</em><em class="b ' + (out ? 'away' : 'home') + '">' + esc(out ? Z('外出串门中', 'Out visiting') : Z('在院看家', 'Guarding yard')) + '</em>'
         : '<em class="b home">' + esc(Z('在院看家', 'Guarding yard')) + '</em>';
       html += '<div class="tl73-mp' + (p.__main ? ' on' : '') + '" data-pet-id="' + esc(p.id) + '">' + (src ? '<img alt="" src="' + esc(src) + '">' : '<span class="em">🐾</span>') +
-        '<div class="tx"><b>' + esc(p.name || '') + '</b><small>' + esc(spLabel(p.species)) + ' · ' + esc(Z(st[0], st[1])) + ' · ' + esc(Z('成长', 'Growth')) + ' ' + (+p.growth || 0) + '</small><div class="bs">' + badges + '</div></div>' +
+        '<div class="tx"><b>' + esc(p.name || '') + '</b><small>' + esc(spLabel(p.species)) + ' · ' + esc(Z(st[0], st[1])) + ' · ' + esc(Z('成长', 'Growth')) + ' ' + (+p.growth || 0) + '</small>' + (window.tl76MiniStats ? window.tl76MiniStats(p) : '') + '<div class="bs">' + badges + '</div></div>' +
         (p.__main ? '<button type="button" class="tl73-btn sm" disabled>' + esc(Z('主宠中', 'Main')) + '</button>' : '<button type="button" class="tl73-btn sm or" data-tl73m="set-main" data-id="' + esc(p.id) + '">' + esc(Z('设为主宠', 'Set main')) + '</button>') + '</div>';
     });
     for (var i = list.length; i < MAX_PETS; i++) html += '<button type="button" class="tl73-mp slot" data-tl73m="adopt-slot"><span class="em">＋</span><div class="tx"><b>' + esc(Z('+ 领养新宠物', '+ Adopt a new pet')) + '</b><small>' + esc(Z('领养位', 'Slot')) + ' ' + (i + 1) + ' / 6</small></div></button>';
@@ -20127,4 +20272,558 @@ window.AR_PET_POSE_SPRITES={cat:{peace:"data:image/webp;base64,UklGRlYqAABXRUJQV
 .s74.shared .tl73-empty-copet{z-index:7}
 .s74.shared .tl73-empty-copet .tl73-adopt.a74{width:min(78%,320px)}
 </style>
+<style id="tl76css">
+/* ===== release76: partner overhaul ===== */
+.tl76-sec{display:flex;align-items:center;justify-content:space-between;margin:14px 2px 8px}
+.tl76-sec h3{font-size:15px;font-weight:850;color:var(--ink,#2A1A0E);margin:0}
+.tl76-sec small{font-size:11.5px;font-weight:750;color:var(--muted,#8A7B6A)}
+.tl76-card{background:#fff;border:1.5px solid var(--line,#EFE3CF);border-radius:18px;padding:12px;box-shadow:0 3px 0 #F0E6D2;margin-bottom:10px}
+.tl76-pend{background:linear-gradient(135deg,#FFF7ED,#FFF1F5);border-color:#FBCFE8}
+.tl76-pend .row{display:flex;align-items:center;gap:10px;padding:6px 0}
+.tl76-pend .row+.row{border-top:1px dashed #F5D0DE}
+.tl76-pend .tx{flex:1;min-width:0;font-size:13px;font-weight:750;color:var(--ink,#2A1A0E);line-height:1.35}
+.tl76-pend .tx small{display:block;font-size:11px;font-weight:650;color:var(--muted,#8A7B6A)}
+.tl76-code{font-family:ui-monospace,Menlo,monospace;font-weight:900;letter-spacing:2px;color:#BE185D;font-size:15px}
+.tl76-b{display:inline-flex;align-items:center;justify-content:center;gap:4px;height:34px;padding:0 12px;border-radius:999px;border:1.5px solid var(--line,#EFE3CF);background:#fff;color:var(--ink,#2A1A0E);font-size:12.5px;font-weight:800;cursor:pointer;white-space:nowrap}
+.tl76-b:active{transform:scale(.97)}
+.tl76-b.or{background:#FF8A3D;border-color:#FF8A3D;color:#fff}
+.tl76-b.pk{background:#EC4899;border-color:#EC4899;color:#fff}
+.tl76-b.gr{background:#22C55E;border-color:#22C55E;color:#fff}
+.tl76-b.ghost{background:transparent;color:var(--muted,#8A7B6A)}
+.tl76-b[disabled]{opacity:.5;cursor:default}
+.tl76-pc{cursor:pointer}
+.tl76-pc .top{display:flex;align-items:center;gap:10px}
+.tl76-av{width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;color:#fff;font-size:18px;flex:0 0 auto;overflow:hidden;box-shadow:0 2px 0 rgba(0,0,0,.08)}
+.tl76-av img{width:100%;height:100%;object-fit:cover}
+.tl76-av.lg{width:58px;height:58px;font-size:22px}
+.tl76-nm{font-size:15px;font-weight:850;color:var(--ink,#2A1A0E);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.tl76-tag{font-size:10.5px;font-weight:800;padding:2px 8px;border-radius:999px;background:#EEF6FF;color:#1D4ED8}
+.tl76-tag.couple{background:#FCE7F3;color:#BE185D}
+.tl76-tag.lv{background:#FEF3C7;color:#92400E}
+.tl76-mt{font-size:11.5px;font-weight:700;color:var(--muted,#8A7B6A);margin-top:3px}
+.tl76-chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0}
+.tl76-chip{font-size:11.5px;font-weight:800;padding:4px 9px;border-radius:999px;background:#F5F5F4;color:#78716C}
+.tl76-chip.ok{background:#DCFCE7;color:#15803D}
+.tl76-chip.ck{background:#E0F2FE;color:#0369A1}
+.tl76-chip.fire{background:#FFEDD5;color:#C2410C}
+.tl76-acts{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px}
+.tl76-acts button{height:36px;border-radius:12px;border:1.5px solid var(--line,#EFE3CF);background:#FFFBF5;font-size:12px;font-weight:800;color:var(--ink,#2A1A0E);cursor:pointer;padding:0 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tl76-acts button:active{transform:scale(.97)}
+.tl76-nudge{margin-top:10px;background:#FFF7ED;border-radius:12px;padding:8px 10px;font-size:12px;font-weight:750;color:#9A3412;display:flex;align-items:center;gap:8px}
+.tl76-nudge span{flex:1}
+.tl76-more{position:absolute;right:10px;top:10px;width:30px;height:30px;border-radius:50%;border:0;background:#F5F5F4;color:#78716C;font-weight:900;cursor:pointer}
+.tl76-pc{position:relative}
+.tl76-add .two{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.tl76-add .two button{height:44px;border-radius:14px;font-size:13px}
+.tl76-codein{display:flex;gap:8px;margin-top:10px}
+.tl76-codein input{flex:1;min-width:0;height:40px;border-radius:12px;border:1.5px solid var(--line,#EFE3CF);padding:0 12px;font-size:15px;font-weight:800;letter-spacing:3px;background:#FFFBF5;color:var(--ink,#2A1A0E)}
+.tl76-codein input::placeholder{letter-spacing:0;font-weight:650;font-size:13px}
+.tl76-hint{font-size:11.5px;color:var(--muted,#8A7B6A);font-weight:650;line-height:1.45;margin-top:6px}
+.tl76-set .line{display:flex;align-items:center;gap:10px;padding:8px 0}
+.tl76-set .line+.line{border-top:1px dashed var(--line,#EFE3CF)}
+.tl76-set .line .tx{flex:1;font-size:13px;font-weight:800;color:var(--ink,#2A1A0E)}
+.tl76-set .line .tx small{display:block;font-size:11px;font-weight:650;color:var(--muted,#8A7B6A)}
+.tl76-sw{position:relative;width:46px;height:26px;flex:0 0 auto}
+.tl76-sw input{opacity:0;width:0;height:0;position:absolute}
+.tl76-sw i{position:absolute;inset:0;border-radius:999px;background:#D6D3D1;transition:.2s;cursor:pointer}
+.tl76-sw i:after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.tl76-sw input:checked+i{background:#22C55E}
+.tl76-sw input:checked+i:after{left:23px}
+.tl76-empty{text-align:center;padding:18px 10px}
+.tl76-empty .em{font-size:40px}
+.tl76-empty b{display:block;font-size:15px;font-weight:850;color:var(--ink,#2A1A0E);margin-top:4px}
+/* stats sheet */
+#tl76Sheet{z-index:9500}
+.tl76-sh-head{display:flex;align-items:center;gap:12px;margin-bottom:12px;padding-right:40px}
+.tl76-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.tl76-tile{background:#FFFBF5;border:1.5px solid var(--line,#EFE3CF);border-radius:14px;padding:9px 10px}
+.tl76-tile small{display:block;font-size:11px;font-weight:750;color:var(--muted,#8A7B6A)}
+.tl76-tile b{font-size:18px;font-weight:900;color:var(--ink,#2A1A0E)}
+.tl76-tile b em{font-style:normal;font-size:11.5px;font-weight:750;color:var(--muted,#8A7B6A);margin-left:2px}
+.tl76-pets{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.tl76-pet{border-radius:14px;padding:9px 10px;background:#F0FDF4;border:1.5px solid #BBF7D0;font-size:12px;font-weight:750;color:#166534;display:flex;align-items:center;gap:8px;min-height:54px}
+.tl76-pet.no{background:#F5F5F4;border-color:#E7E5E4;color:#78716C}
+.tl76-pet.co{background:#FDF2F8;border-color:#FBCFE8;color:#9D174D}
+.tl76-pet img{width:40px;height:40px;object-fit:contain;flex:0 0 auto}
+.tl76-pet small{display:block;font-size:10.5px;opacity:.85}
+.tl76-sh-acts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.tl76-sh-acts button{height:44px;border-radius:14px;font-size:13px}
+/* plaza extra */
+.tl76-pz{display:flex;align-items:center;gap:10px;background:#fff;border:1.5px solid var(--line,#EFE3CF);border-radius:16px;padding:12px;margin-top:10px;box-shadow:0 3px 0 #F0E6D2}
+.tl76-pz .em{font-size:26px}
+.tl76-pz .tx{flex:1;min-width:0;font-size:13.5px;font-weight:850;color:var(--ink,#2A1A0E)}
+.tl76-pz .tx small{display:block;font-size:11.5px;font-weight:650;color:var(--muted,#8A7B6A);margin-top:2px}
+/* group settings */
+.tl76-gset{padding:6px 2px 2px}
+.tl76-gset .cur{font-size:13px;font-weight:800;color:var(--ink,#2A1A0E)}
+.tl76-gset .cur small{color:var(--muted,#8A7B6A);font-weight:700}
+.tl76-gset .lbl{font-size:11.5px;font-weight:800;color:var(--muted,#8A7B6A);margin:10px 0 6px}
+.tl76-gset .chips{display:flex;flex-wrap:wrap;gap:6px}
+.tl76-gset .chips button{height:32px;padding:0 12px;border-radius:999px;border:1.5px solid var(--line,#EFE3CF);background:#fff;font-size:12.5px;font-weight:800;color:var(--ink,#2A1A0E);cursor:pointer}
+.tl76-gset .chips button.on{background:#FF8A3D;border-color:#FF8A3D;color:#fff}
+.tl76-gset .btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.tl76-gset .btns .danger{color:#BE123C;border-color:#FECDD3;background:#FFF1F2}
+/* pet bars */
+.tl76-bars{display:grid;gap:7px;margin:10px 0 2px}
+.tl76-bar .lb{display:flex;justify-content:space-between;font-size:12px;font-weight:800;color:var(--ink-2,#5A4632)}
+.tl76-bar .lb b{font-weight:900}
+.tl76-bar .tr{height:9px;border-radius:999px;background:#F3EDE2;overflow:hidden;margin-top:3px}
+.tl76-bar .tr i{display:block;height:100%;border-radius:999px}
+.tl76-bar.f .tr i{background:linear-gradient(90deg,#FDBA74,#F97316)}
+.tl76-bar.m .tr i{background:linear-gradient(90deg,#FDE68A,#EAB308)}
+.tl76-bar.b .tr i{background:linear-gradient(90deg,#F9A8D4,#EC4899)}
+.tl76-mini{display:flex;gap:8px;flex-wrap:wrap;font-size:11px;font-weight:800;color:var(--ink-2,#5A4632);margin-top:3px}
+.tl76-mini span{background:#FFF7ED;border-radius:999px;padding:1px 7px}
+.tl76-evo-all{display:flex;width:100%;justify-content:center;height:38px;font-size:13px;margin:8px 0 10px}
+/* evolution tabs */
+.tl76-evo-tabs{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin:0 0 12px}
+.tl76-evo-tabs button{border:1.5px solid #EFE3CF;background:#FFFBF5;border-radius:12px;padding:4px 1px 5px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:1px;font-size:10.5px;font-weight:800;color:#57534E;min-width:0}
+.tl76-evo-tabs button img{width:34px;height:34px;object-fit:contain}
+.tl76-evo-tabs button.on{border-color:#22C55E;background:#ECFDF3;color:#15803D}
+.tl76-evo-tabs button .own{font-size:9px;color:#EA580C}
+/* word of the day */
+.tl76-word{font-size:30px;font-weight:900;color:#1F2937;text-align:center;margin:8px 0 2px;letter-spacing:.5px}
+.tl76-wcn{text-align:center;font-size:15px;font-weight:800;color:#EA580C}
+.tl76-wex{background:#FFFBF5;border:1.5px solid var(--line,#EFE3CF);border-radius:14px;padding:10px 12px;margin-top:12px;font-size:13px;line-height:1.5;color:#44403C}
+.tl76-wex small{display:block;color:#78716C;font-size:12px;margin-top:2px}
+.tl76-wacts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.tl76-wacts button{height:44px;border-radius:14px;font-size:13px}
+.tl76-wacts .full{grid-column:1/-1}
+@media(min-width:900px){.tl76-acts button{font-size:12.5px}}
+
+</style>
+<script>
+/* release76: partner overhaul — real-time status, real partner ids, stats card, merged 管理搭档, plaza/chat split,
+   6-species growth preview, pet status bars, 今日一词 sheet, 我的 → 客服微信 + 意见反馈 */
+(function () {
+  'use strict';
+  function $(id) { return document.getElementById(id); }
+  function A() { return window.appState || {}; }
+  function me() { return A().currentUser || null; }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); }
+  function lang() { try { return (window.getLang && window.getLang()) || 'zh'; } catch (_) { return 'zh'; } }
+  function Z(zh, en) { return lang() === 'zh' ? zh : (en || zh); }
+  function T(k, v) { try { return typeof window.t === 'function' ? window.t(k, v) : k; } catch (_) { return k; } }
+  function fmt(s, v) { return String(s).replace(/\{(\w+)\}/g, function (m, k) { return v && v[k] != null ? v[k] : m; }); }
+  function toast(m, ty) { try { window.showToast(m, ty || 'info'); } catch (_) {} }
+  function api() { return window.tlPartnerAPI || null; }
+  function ov() { var a = api(); return a ? a.ov() : null; }
+  function bound() { try { return (window.tl72BoundPartners && window.tl72BoundPartners()) || []; } catch (_) { return []; } }
+  var UUIDRE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  function byRef(ref) {
+    var s = String(ref || ''), low = s.toLowerCase(); if (!s) return null;
+    return bound().filter(function (p) { return String(p.id) === s || String(p.__rel) === s || String(p.name || '').toLowerCase() === low; })[0] || null;
+  }
+  function relOf(id) { try { return api() ? api().rel(id) : null; } catch (_) { return null; } }
+  function cleanName(n) { n = String(n || '').trim(); return (!n || UUIDRE.test(n)) ? T('同学') : n; }
+  function clamp(n) { n = +n; return isFinite(n) ? Math.max(0, Math.min(100, Math.round(n))) : 0; }
+
+  /* ---------- i18n (en) ---------- */
+  try {
+    var D = window.__TL_I18N_DATA || (window.__TL_I18N_DATA = {}); var en = D.en || (D.en = {});
+    var add = { '今日已学习': 'Studied today', '今日未学习': 'Not studied yet', '已打卡': 'checked in', '广场': 'Plaza', '收起设置 ▴': 'Hide settings ▴', '同学': 'Classmate',
+      '邀请搭档': 'Invite partner', '看看 6 种宠物长大后的样子': 'See how all 6 pets grow up', '成长预览': 'Growth preview',
+      '总榜从绑定那天起一直累计；周榜每周一（新西兰时间）重新开始。每一组搭档都会单独上榜。': 'All-time counts from the day you paired; weekly resets every Monday (NZ time). Every pair is ranked separately.' };
+    for (var k in add) if (en[k] == null) en[k] = add[k];
+  } catch (_) {}
+
+  /* ---------- small UI bits ---------- */
+  var AVC = ['#F97316', '#EC4899', '#8B5CF6', '#0EA5E9', '#22C55E', '#EAB308', '#14B8A6', '#F43F5E'];
+  function avatar(name, url, cls) {
+    name = cleanName(name);
+    if (url && /^(https?:|data:image)/.test(url)) return '<span class="tl76-av ' + (cls || '') + '"><img alt="" src="' + esc(url) + '"></span>';
+    var h = 0; for (var i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) >>> 0;
+    return '<span class="tl76-av ' + (cls || '') + '" style="background:' + AVC[h % AVC.length] + '">' + esc(name.charAt(0).toUpperCase()) + '</span>';
+  }
+  function petImg(p) { try { return p && p.species && window.petImageSrc ? window.petImageSrc(p.species, p.stage || 'baby') : ''; } catch (_) { return ''; } }
+  function spName(sp) { try { return window.petSpeciesLabel ? window.petSpeciesLabel(sp) : sp; } catch (_) { return sp; } }
+  function sheet(html) {
+    var d = $('tl76Sheet');
+    if (!d) {
+      d = document.createElement('div'); d.id = 'tl76Sheet'; d.className = 'tl71-ov';
+      d.innerHTML = '<div class="tl71-sheet" role="dialog" aria-modal="true"><div data-tl76-body></div><button type="button" class="tl71-close" data-tl76="close"></button></div>';
+      document.body.appendChild(d);
+      d.addEventListener('click', function (e) { if (e.target === d) d.classList.remove('on'); });
+    }
+    d.querySelector('.tl71-close').textContent = Z('关闭', 'Close');
+    d.querySelector('[data-tl76-body]').innerHTML = html; d.classList.add('on');
+    return d;
+  }
+  function closeSheet() { var d = $('tl76Sheet'); if (d) d.classList.remove('on'); }
+  function partnerVisible() { return document.body.classList.contains('tl69-tab-partner'); }
+
+  /* ================= #11 merged 搭档 management (interact hub) ================= */
+  function statusChips(p) {
+    return '<div class="tl76-chips">' +
+      '<span class="tl76-chip' + (p.studiedToday ? ' ok' : '') + '">' + (p.studiedToday ? '✓ ' + esc(T('今日已学习')) : esc(T('今日未学习'))) + '</span>' +
+      '<span class="tl76-chip' + (p.checkinToday ? ' ck' : '') + '">' + (p.checkinToday ? '✓ ' + esc(Z('今日已打卡', 'Checked in')) : esc(Z('今日未打卡', 'Not checked in'))) + '</span>' +
+      '<span class="tl76-chip fire">🔥 ' + esc(fmt(Z('连学 {n} 天', '{n}-day streak'), { n: p.studyStreak || 0 })) + '</span>' +
+      '<span class="tl76-chip">' + esc(fmt(Z('今日 {q} 题 · {m} 分钟', 'Today {q} Qs · {m} min'), { q: p.todayCount || 0, m: Math.round(p.todayMinutes || 0) })) + '</span></div>';
+  }
+  function partnerCard(p) {
+    var r = relOf(p.__rel) || {};
+    var couple = p.kind === 'couple';
+    var h = '<div class="tl76-card tl76-pc" data-tl76="stats" data-ref="' + esc(p.id) + '" data-rel="' + esc(p.__rel) + '">' +
+      '<button type="button" class="tl76-more" data-tl76="more" data-rel="' + esc(p.__rel) + '" aria-label="more">⋯</button>' +
+      '<div class="top">' + avatar(p.name, p.avatar) + '<div style="min-width:0;flex:1"><div class="tl76-nm">' + esc(cleanName(p.name)) +
+      '<span class="tl76-tag lv">Lv.' + esc(p.level || 1) + '</span><span class="tl76-tag' + (couple ? ' couple' : '') + '">' + (couple ? '💕 ' + esc(Z('情侣', 'Couple')) : '🤝 ' + esc(Z('好友', 'Friend'))) + '</span></div>' +
+      '<div class="tl76-mt">⭐ ' + esc(p.points || 0) + ' ' + esc(Z('积分', 'pts')) + ' · ' + esc(fmt(Z('双人火苗 {n} 天', 'Pair streak {n}d'), { n: p.relStreak || 0 })) +
+      (p.inactiveDays >= 3 ? ' · <span style="color:#BE123C">' + esc(fmt(Z('{n} 天没上线', '{n} days away'), { n: p.inactiveDays })) + '</span>' : '') + '</div></div></div>' +
+      statusChips(p);
+    if (p.studiedToday && !p.meStudied) h += '<div class="tl76-nudge"><span>' + esc(fmt(Z('{name} 今天已学习，就差你了 💪', '{name} studied today — your turn 💪'), { name: cleanName(p.name) })) + '</span><button type="button" class="tl76-b or" data-tl76="practice">' + esc(Z('去做题', 'Practice')) + '</button></div>';
+    if (p.makeup && p.makeup.available) h += '<div class="tl76-nudge"><span>' + esc(fmt(Z('火苗断了，可用 {c} 积分补签', 'Streak broke — restore for {c} pts'), { c: p.makeup.cost })) + '</span><button type="button" class="tl76-b" data-tl76="makeup" data-rel="' + esc(p.__rel) + '">' + esc(Z('补签', 'Restore')) + '</button></div>';
+    h += '<div class="tl76-acts">' +
+      '<button type="button" data-tl76="poke" data-rel="' + esc(p.__rel) + '">👋 ' + esc(Z('戳一戳', 'Poke')) + '</button>' +
+      '<button type="button" data-tl76="yard" data-ref="' + esc(p.id) + '">🏡 ' + esc(Z('看院子', 'Yard')) + '</button>' +
+      '<button type="button" data-tl76="copet" data-rel="' + esc(p.__rel) + '">🐾 ' + esc(r.pet ? Z('共养宠', 'Co-pet') : Z('领共养', 'Co-adopt')) + '</button>' +
+      '<button type="button" data-tl76="stats" data-ref="' + esc(p.id) + '">📊 ' + esc(Z('学习数据', 'Stats')) + '</button></div></div>';
+    return h;
+  }
+  function pendingHtml(o) {
+    var rows = [];
+    var props = (o && o.match && o.match.proposals) || [];
+    props.forEach(function (p) {
+      var c = p.card || {};
+      if (!p.me_ok) rows.push('<div class="row">' + avatar(c.name, c.avatar) + '<div class="tx">' + esc(fmt(Z('{name} 想和你成为学习搭档', '{name} wants to be your partner'), { name: cleanName(c.name) })) +
+        '<small>' + esc(fmt(Z('累计做题 {q} · 近14天学习 {d} 天', '{q} Qs · {d} study days / 14'), { q: c.questions || 0, d: c.study_days_14 || 0 })) + '</small></div>' +
+        '<button type="button" class="tl76-b gr" data-tl76="respond" data-id="' + esc(p.id) + '" data-v="1">' + esc(Z('接受', 'Accept')) + '</button><button type="button" class="tl76-b ghost" data-tl76="respond" data-id="' + esc(p.id) + '" data-v="0">' + esc(Z('拒绝', 'Decline')) + '</button></div>');
+      else rows.push('<div class="row">' + avatar(c.name, c.avatar) + '<div class="tx">' + esc(fmt(Z('等待 {name} 确认', 'Waiting for {name}'), { name: cleanName(c.name) })) + '<small>' + esc(Z('48 小时内有效', 'Valid for 48 hours')) + '</small></div></div>');
+    });
+    var pc = ''; try { pc = api() && api().pendingCode(); } catch (_) {}
+    if (pc) rows.push('<div class="row"><span style="font-size:26px">💌</span><div class="tx">' + esc(Z('你收到一个搭档邀请', 'You received a partner invite')) + '<small>' + esc(Z('搭档码', 'Code')) + ' ' + esc(pc) + '</small></div><button type="button" class="tl76-b pk" data-tl76="pending">' + esc(Z('查看', 'View')) + '</button></div>');
+    ((o && o.invites) || []).forEach(function (iv) {
+      rows.push('<div class="row"><span style="font-size:24px">' + (iv.kind === 'couple' ? '💕' : '🤝') + '</span><div class="tx">' + esc(fmt(Z('我发出的{kind}邀请', 'My {kind} invite'), { kind: iv.kind === 'couple' ? Z('情侣', 'couple') : Z('好友', 'friend') })) +
+        ' <span class="tl76-code">' + esc(iv.code) + '</span><small>' + esc(fmt(Z('等待对方接受 · {d} 前有效', 'Waiting · valid until {d}'), { d: iv.expires_at ? new Date(iv.expires_at).toLocaleDateString() : '' })) + '</small></div>' +
+        '<button type="button" class="tl76-b" data-tl76="copycode" data-code="' + esc(iv.code) + '">' + esc(Z('复制', 'Copy')) + '</button><button type="button" class="tl76-b ghost" data-tl76="cancelinv" data-id="' + esc(iv.id) + '">' + esc(Z('撤回', 'Cancel')) + '</button></div>');
+    });
+    if (!rows.length) return '';
+    return '<div class="tl76-sec"><h3>📬 ' + esc(Z('待处理', 'Pending')) + '</h3><small>' + rows.length + '</small></div><div class="tl76-card tl76-pend">' + rows.join('') + '</div>';
+  }
+  window.tl76InteractHtml = function () {
+    var u = me(), o = ov();
+    if (!u) return '<div class="tl76-card tl76-empty"><div class="em">🤝</div><b>' + esc(Z('登录后就能绑定学习搭档', 'Log in to add study partners')) + '</b><div class="tl76-hint">' + esc(Z('互相监督打卡、一起养宠物、上搭档排行榜。', 'Keep each other on track, raise a pet together, climb the board.')) + '</div><button type="button" class="tl76-b or" style="margin-top:10px" data-tl69-act="login">' + esc(Z('登录 / 注册', 'Log in / Sign up')) + '</button></div>';
+    var list = bound();
+    var fr = list.filter(function (p) { return p.kind !== 'couple'; }).length, cp = list.filter(function (p) { return p.kind === 'couple'; }).length;
+    var h = pendingHtml(o);
+    h += '<div class="tl76-sec"><h3>💞 ' + esc(Z('我的学习搭档', 'My study partners')) + '</h3><small>' + esc(fmt(Z('好友 {f}/3 · 情侣 {c}/1', 'Friends {f}/3 · Couple {c}/1'), { f: fr, c: cp })) + '</small></div>';
+    if (!o) h += '<div class="tl76-card tl76-empty"><div class="tl76-hint">' + esc(Z('加载中…', 'Loading…')) + '</div></div>';
+    else if (!list.length) h += '<div class="tl76-card tl76-empty"><div class="em">🌱</div><b>' + esc(Z('还没有搭档', 'No partners yet')) + '</b><div class="tl76-hint">' + esc(Z('邀请好友或情侣一起学，每天互相看到对方是否已学习、已打卡。', 'Invite a friend or partner and see each other\'s daily progress.')) + '</div></div>';
+    else h += list.map(partnerCard).join('');
+    h += '<div class="tl76-card tl76-add"><div class="tl76-nm">➕ ' + esc(Z('添加搭档', 'Add a partner')) + '</div>' +
+      '<div class="two"><button type="button" class="tl76-b pk" data-tl76="invite" data-kind="couple"' + (cp >= 1 ? ' disabled' : '') + '>💕 ' + esc(Z('邀请情侣', 'Invite couple')) + '</button>' +
+      '<button type="button" class="tl76-b or" data-tl76="invite" data-kind="friend"' + (fr >= 3 ? ' disabled' : '') + '>🤝 ' + esc(Z('邀请好友', 'Invite friend')) + '</button></div>' +
+      '<div class="tl76-codein"><input id="tl76CodeInput" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="' + esc(Z('收到搭档码？输入 6 位数字', 'Got a code? Enter 6 digits')) + '" aria-label="code"><button type="button" class="tl76-b gr" data-tl76="usecode">' + esc(Z('绑定', 'Bind')) + '</button></div></div>';
+    var m = (o && o.match) || {};
+    h += '<div class="tl76-card tl76-set"><div class="line"><span style="font-size:22px">🎲</span><div class="tx">' + esc(Z('接受系统匹配', 'Accept matching')) + '<small>' + esc(Z('允许系统把我推荐给水平相近的学习者（仅好友搭档）', 'Let us suggest you to similar learners (friends only)')) + '</small></div>' +
+      (m.adult ? '<label class="tl76-sw"><input type="checkbox" data-tl76="optin"' + (m.opt_in ? ' checked' : '') + '><i></i></label>' : '<button type="button" class="tl76-b" data-tl76="gomatch">' + esc(Z('去设置', 'Set up')) + '</button>') + '</div>' +
+      '<div class="line"><span style="font-size:22px">🔍</span><div class="tx">' + esc(Z('帮我找一个搭档', 'Find me a partner')) + '<small>' + esc(Z('注册满 3 天、累计学习 60 分钟后可用', 'After 3 days and 60 study minutes')) + '</small></div><button type="button" class="tl76-b" data-tl76="gomatch">' + esc(Z('去匹配', 'Match')) + '</button></div>' +
+      '<div class="line"><span style="font-size:22px">🏆</span><div class="tx">' + esc(Z('搭档排行榜', 'Partner leaderboard')) + '<small>' + esc(Z('情侣榜 / 好友榜，每一组搭档单独上榜', 'Couple & friend boards, every pair ranked')) + '</small></div><button type="button" class="tl76-b" data-tl76="board">' + esc(Z('查看', 'View')) + '</button></div>' +
+      '<div class="line"><span style="font-size:22px">🔒</span><div class="tx">' + esc(Z('隐私', 'Privacy')) + '<small>' + esc(Z('搭档只能看到你的昵称、头像、等级、积分、学习与打卡数据，看不到邮箱等其他信息。', 'Partners only see your nickname, avatar, level, points and study/check-in data.')) + '</small></div></div></div>';
+    return h;
+  };
+
+  /* ================= #5 partner stats sheet ================= */
+  window.tl76OpenPartnerCard = function (ref) {
+    var p = byRef(ref); if (!p) return false;
+    var r = relOf(p.__rel) || {};
+    var acc = p.questionsDone > 0 ? Math.round(100 * (p.correctCount || 0) / p.questionsDone) + '%' : '—';
+    var tile = function (lab, val, unit) { return '<div class="tl76-tile"><small>' + esc(lab) + '</small><b>' + esc(val) + (unit ? '<em>' + esc(unit) + '</em>' : '') + '</b></div>'; };
+    var rp = (A().roomPets || {})[p.id];
+    var cop = r.pet || p.pet;
+    var h = '<div class="tl76-sh-head">' + avatar(p.name, p.avatar, 'lg') + '<div style="min-width:0"><div class="tl76-nm" style="font-size:18px">' + esc(cleanName(p.name)) + '</div>' +
+      '<div class="tl76-mt"><span class="tl76-tag lv">Lv.' + esc(p.level || 1) + '</span> <span class="tl76-tag' + (p.kind === 'couple' ? ' couple' : '') + '">' + (p.kind === 'couple' ? '💕 ' + esc(Z('情侣搭档', 'Couple')) : '🤝 ' + esc(Z('好友搭档', 'Friend'))) + '</span>' +
+      (p.lastStudyDate ? ' · ' + esc(fmt(Z('最近学习 {d}', 'Last studied {d}'), { d: p.lastStudyDate })) : '') + '</div></div></div>' +
+      statusChips(p) + '<div class="tl76-grid" style="margin-top:10px">' +
+      tile(Z('等级', 'Level'), 'Lv.' + (p.level || 1)) + tile(Z('积分', 'Points'), p.points || 0) +
+      tile(Z('今日做题', 'Today'), p.todayCount || 0, Z(' 道', ' Qs')) + tile(Z('今日学习', 'Today'), Math.round(p.todayMinutes || 0), Z(' 分钟', ' min')) +
+      tile(Z('学习连续', 'Study streak'), '🔥 ' + (p.studyStreak || 0), Z(' 天', ' d')) + tile(Z('打卡连续', 'Check-in streak'), '📅 ' + (p.checkinStreak || 0), Z(' 天', ' d')) +
+      tile(Z('累计做题', 'Total questions'), p.questionsDone || 0) + tile(Z('正确率', 'Accuracy'), acc) + '</div>' +
+      '<div class="tl76-pets">' +
+      (p.hasPersonalPet || rp ? '<div class="tl76-pet">' + (rp && petImg(rp) ? '<img alt="" src="' + esc(petImg(rp)) + '">' : '<span style="font-size:26px">🐾</span>') + '<div>' + esc(Z('个人宠物', 'Own pet')) + '<small>' + esc(rp ? (rp.name || rp.pet_name || spName(rp.species)) : Z('已领养，在院子里', 'Adopted, in the yard')) + '</small></div></div>'
+        : '<div class="tl76-pet no"><span style="font-size:26px">🥚</span><div>' + esc(Z('个人宠物', 'Own pet')) + '<small>' + esc(Z('还没有领养', 'Not adopted yet')) + '</small></div></div>') +
+      (cop ? '<div class="tl76-pet co">' + (petImg(cop) ? '<img alt="" src="' + esc(petImg(cop)) + '">' : '<span style="font-size:26px">💞</span>') + '<div>' + esc(Z('共养宠', 'Co-pet')) + '<small>' + esc((cop.name || spName(cop.species)) + ' · ' + Z('成长', 'growth') + ' ' + (+cop.growth || 0)) + '</small></div></div>'
+        : '<div class="tl76-pet no"><span style="font-size:26px">💞</span><div>' + esc(Z('共养宠', 'Co-pet')) + '<small>' + esc(Z('还没有共养宠', 'None yet')) + '</small></div></div>') + '</div>' +
+      '<div class="tl76-sh-acts"><button type="button" class="tl76-b or" data-tl76="yard" data-ref="' + esc(p.id) + '">🏡 ' + esc(Z('看个人院', 'Yard')) + '</button>' +
+      '<button type="button" class="tl76-b" data-tl76="poke" data-rel="' + esc(p.__rel) + '">👋 ' + esc(Z('戳一戳', 'Poke')) + '</button>' +
+      '<button type="button" class="tl76-b pk" data-tl76="copet" data-rel="' + esc(p.__rel) + '">🐾 ' + esc(Z('共养宠', 'Co-pet')) + '</button></div>';
+    sheet(h);
+    return true;
+  };
+
+  /* ================= #2/#3 legacy r71/r72 actions routed by real ids ================= */
+  window.tl76PartnerAction = function (act, ref) {
+    var p = byRef(ref); if (!p || !UUIDRE.test(String(p.id || ''))) return false;
+    if (act === 'poke' && p.__rel && api()) { api().openPoke(p.__rel); return true; }
+    if (act === 'visit') { openYard(p); return true; }
+    if (act === 'snack' && !(A().roomPets || {})[p.id]) { openYard(p); toast(Z('可以派你的宠物去 TA 的院子蹭饭 🍚', 'Send your pet to their yard for a snack 🍚'), 'info'); return true; }
+    return false;
+  };
+  function openYard(p) {
+    if (!p || !UUIDRE.test(String(p.id || ''))) { toast(Z('没找到这位同学的小院', "Couldn't find this yard"), 'warning'); return; }
+    try { if (window.TLPetYard && window.TLPetYard.openYard) window.TLPetYard.openYard(p.id, cleanName(p.name)); } catch (e) { toast(Z('小院暂时打不开', 'Yard unavailable'), 'warning'); }
+  }
+
+  /* ================= main 搭档 tab routing ================= */
+  window.tl76GoPartnerMain = function (relId) {
+    if (typeof window.tl69SetTab !== 'function' || !document.body.classList.contains('tl69')) return false;
+    try { if (window.closePartnerPage) window.closePartnerPage(); } catch (_) {}
+    try { window.tl69SetTab('partner'); } catch (_) { return false; }
+    try { if (window.tl76SetHub) window.tl76SetHub('interact'); } catch (_) {}
+    if (relId) setTimeout(function () { var c = document.querySelector('.tl76-pc[data-rel="' + String(relId).replace(/"/g, '') + '"]'); if (c && c.scrollIntoView) c.scrollIntoView({ block: 'center', behavior: 'smooth' }); }, 120);
+    return true;
+  };
+
+  /* ================= #6 plaza content (no duplicated topic wall) ================= */
+  window.tl76PlazaExtra = function () {
+    var row = function (em, t1, t2, btn, attr) { return '<div class="tl76-pz"><span class="em">' + em + '</span><div class="tx">' + esc(t1) + '<small>' + esc(t2) + '</small></div><button type="button" class="tl76-b or" ' + attr + '>' + esc(btn) + '</button></div>'; };
+    return row('🏆', Z('搭档排行榜', 'Partner leaderboard'), Z('情侣榜 / 好友榜 · 每一组搭档单独上榜', 'Couple & friend boards · every pair ranked'), Z('看榜', 'View'), 'data-tl76="board"') +
+      row('🎲', Z('找学习搭档', 'Find a study partner'), Z('系统帮你匹配水平相近的同学', 'We match you with a similar learner'), Z('去匹配', 'Match'), 'data-tl76="gomatch"') +
+      row('💬', Z('小组话题墙', 'Group topic wall'), Z('和小组成员聊天、发话题，请去「小组聊天」', 'Chat with your group in Group chat'), Z('去聊天', 'Open'), 'data-tl71-hub="group"');
+  };
+
+  /* ================= #7 group settings (rebuilt every render) ================= */
+  var lastGroupsLoad = 0;
+  function groupName() { try { return typeof getCurrentRoomName === 'function' ? getCurrentRoomName() : ''; } catch (_) { return ''; } }
+  function inCustomGroup() { try { return typeof ROOM_ID !== 'undefined' && ROOM_ID && typeof TL_MAIN_ROOM_SLUG !== 'undefined' && ROOM_ID !== TL_MAIN_ROOM_SLUG; } catch (_) { return false; } }
+  function chipsHtml() {
+    var src = $('groupSwitcherPage');
+    var btns = src ? Array.prototype.slice.call(src.querySelectorAll('button')) : [];
+    if (!btns.length) return '<span class="tl76-hint" style="margin:0">' + esc(Z('只在大组里？可以创建或加入一个小组。', 'Only in the main group? Create or join one.')) + '</span>';
+    return btns.map(function (b) {
+      var oc = b.getAttribute('onclick') || '';
+      var on = b.classList.contains('is-current');
+      var parts = Array.prototype.slice.call(b.childNodes).map(function (n) { return (n.textContent || '').trim(); }).filter(function (x) { return x && x !== T('当前') && x !== '当前'; });
+      return '<button type="button"' + (on ? ' class="on"' : '') + (oc && !on ? ' onclick="' + esc(oc) + '"' : '') + '>' + (on ? '✓ ' : '') + esc(parts.join(' ')) + '</button>';
+    }).join('');
+  }
+  window.tl76MountGroupSettings = function (box) {
+    if (!box) return;
+    var custom = inCustomGroup();
+    box.innerHTML = '<div class="tl76-gset"><div class="cur">' + esc(Z('当前小组', 'Current group')) + '：' + esc(groupName() || Z('TeamLingua 大组', 'TeamLingua main group')) + '</div>' +
+      '<div class="lbl">' + esc(Z('切换小组', 'Switch group')) + '</div><div class="chips" data-tl76-chips>' + chipsHtml() + '</div>' +
+      '<div class="btns"><button type="button" class="tl76-b or" onclick="openGroupModal()">➕ ' + esc(custom ? Z('邀请朋友进组', 'Invite to group') : Z('创建 / 加入小组', 'Create / join group')) + '</button>' +
+      (custom ? '<button type="button" class="tl76-b" onclick="switchToTeamMain()">🏠 ' + esc(Z('回到大组', 'Main group')) + '</button><button type="button" class="tl76-b danger" onclick="startLeaveGroupFromPage()">🚪 ' + esc(Z('退出小组', 'Leave group')) + '</button>' : '') + '</div></div>';
+    if (me() && typeof loadMyGroups === 'function' && Date.now() - lastGroupsLoad > 30000) {
+      lastGroupsLoad = Date.now();
+      try { Promise.resolve(loadMyGroups()).then(function () { var c = box.querySelector('[data-tl76-chips]'); if (c) c.innerHTML = chipsHtml(); }).catch(function () {}); } catch (_) {}
+    }
+  };
+
+  /* ================= #9 pet status bars ================= */
+  function moodVal(p) { if (p.mood_value != null) return clamp(p.mood_value); return p.mood === 'hungry' ? 30 : (p.mood === 'happy' ? 80 : 60); }
+  function bondVal(p) { var b = p.bond != null ? p.bond : (p.bond_value != null ? p.bond_value : (p.intimacy != null ? p.intimacy : 20)); return clamp(b); }
+  function fullVal(p) { return clamp(p.fullness != null ? p.fullness : (p.hunger != null ? 100 - p.hunger : 60)); }
+  window.tl76PetBars = function (p) {
+    if (!p) return '';
+    var bar = function (cls, em, lab, v) { return '<div class="tl76-bar ' + cls + '"><div class="lb"><span>' + em + ' ' + esc(lab) + '</span><b>' + v + '</b></div><div class="tr"><i style="width:' + v + '%"></i></div></div>'; };
+    return '<div class="tl76-bars">' + bar('f', '🍖', Z('饱食度', 'Fullness'), fullVal(p)) + bar('m', '😊', Z('心情', 'Mood'), moodVal(p)) + bar('b', '💗', Z('亲密度', 'Bond'), bondVal(p)) + '</div>';
+  };
+  window.tl76MiniStats = function (p) {
+    if (!p) return '';
+    return '<div class="tl76-mini"><span>🍖 ' + fullVal(p) + '</span><span>😊 ' + moodVal(p) + '</span><span>💗 ' + bondVal(p) + '</span></div>';
+  };
+
+  /* ================= #8 six-species growth preview ================= */
+  var SPECIES = [['cat', '小猫', 'Kitten'], ['dog', '柯基', 'Corgi'], ['rabbit', '小兔', 'Bunny'], ['panda', '熊猫', 'Panda'], ['kiwi', '奇异鸟', 'Kiwi'], ['fox', '小狐狸', 'Fox']];
+  var STAGES = [['baby', '幼崽', 'Baby', 0], ['young', '少年', 'Young', 100], ['adult', '成年', 'Adult', 300]];
+  function evoSrc(sp, st) { try { return window.petImageSrc ? window.petImageSrc(sp, st) : 'pets3d/pet-' + sp + '-' + st + '.webp'; } catch (_) { return ''; } }
+  window.tlOpenEvolution = function (species, stage, growth) {
+    try {
+      var g = +growth; var owned = isFinite(g) && g >= 0 && !!stage;
+      var ownSp = owned ? species : null;
+      var cur = SPECIES.some(function (s) { return s[0] === species; }) ? species : 'cat';
+      var old = $('tlEvoModal'); if (old) old.remove();
+      var el = document.createElement('div');
+      el.id = 'tlEvoModal'; el.className = 'tl-evo-overlay'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true');
+      var draw = function () {
+        var curIdx = Math.max(0, STAGES.map(function (s) { return s[0]; }).indexOf(stage || 'baby'));
+        var mine = ownSp && cur === ownSp;
+        var label = Z(SPECIES.filter(function (s) { return s[0] === cur; })[0][1], SPECIES.filter(function (s) { return s[0] === cur; })[0][2]);
+        var tabs = SPECIES.map(function (s) {
+          return '<button type="button" class="' + (s[0] === cur ? 'on' : '') + '" data-evo-tab="' + s[0] + '"><img alt="" draggable="false" src="' + esc(evoSrc(s[0], 'adult')) + '"><span>' + esc(Z(s[1], s[2])) + '</span>' + (s[0] === ownSp ? '<span class="own">' + esc(Z('我的', 'Mine')) + '</span>' : '') + '</button>';
+        }).join('');
+        var cards = STAGES.map(function (s, i) {
+          var cond = s[3] === 0 ? T('领养即得') : T('成长值达到 {n}', { n: s[3] });
+          var tag;
+          if (!mine) tag = '<span class="tl-evo-tag todo">' + esc(s[3] === 0 ? Z('领养后从这里开始', 'Starts here') : fmt(Z('成长 {n}', 'Growth {n}'), { n: s[3] })) + '</span>';
+          else if (i === curIdx) tag = '<span class="tl-evo-tag now">' + esc(T('当前阶段')) + '</span>';
+          else if (i < curIdx) tag = '<span class="tl-evo-tag done">✓ ' + esc(T('已解锁')) + '</span>';
+          else tag = '<span class="tl-evo-tag todo">' + esc(T('还差 {n} 成长', { n: Math.max(0, s[3] - g) })) + '</span>';
+          return '<div class="tl-evo-card' + (mine && i === curIdx ? ' cur' : '') + (mine && i > curIdx ? ' locked' : '') + '"><div class="tl-evo-img"><img alt="" draggable="false" src="' + esc(evoSrc(cur, s[0])) + '"></div>' +
+            '<div class="tl-evo-name">' + esc(Z(s[1], s[2])) + '</div><div class="tl-evo-cond">' + esc(cond) + '</div>' + tag + '</div>';
+        }).join('<div class="tl-evo-arrow" aria-hidden="true">›</div>');
+        el.innerHTML = '<div class="tl-evo-sheet"><button type="button" class="tl-evo-x" aria-label="close">×</button>' +
+          '<div class="tl-evo-title">🌱 ' + esc(T('成长预览')) + '</div><div class="tl-evo-sub">' + esc(fmt(Z('6 种宠物 · 看看{sp}长大后的样子', 'All 6 pets · see how the {sp} grows'), { sp: label })) + '</div>' +
+          '<div class="tl76-evo-tabs">' + tabs + '</div><div class="tl-evo-row">' + cards + '</div>' +
+          '<div class="tl-evo-hint">' + esc(Z('幼崽 0 → 少年 100 → 成年 300 成长值。喂养和完成每日目标都会增加成长值。', 'Baby 0 → Young 100 → Adult 300 growth. Feeding and daily goals add growth.')) + '</div></div>';
+      };
+      draw();
+      el.addEventListener('click', function (ev) {
+        var tb = ev.target.closest && ev.target.closest('[data-evo-tab]');
+        if (tb) { cur = tb.getAttribute('data-evo-tab'); draw(); return; }
+        if (ev.target === el || (ev.target.closest && ev.target.closest('.tl-evo-x'))) el.remove();
+      });
+      document.body.appendChild(el);
+    } catch (e) { console.warn('[r76] evo', e); }
+  };
+
+  /* ================= #12 今日一词 ================= */
+  function dayKey() { var u = me(); var d = ''; try { d = typeof getTodayDateString === 'function' ? getTodayDateString() : new Date().toISOString().slice(0, 10); } catch (_) {} return 'tl76word_' + (u ? u.id : 'guest') + '_' + d; }
+  function wordLearned() { try { var u = me(); if (u && u.pet_word_awarded_date && typeof getTodayDateString === 'function' && u.pet_word_awarded_date === getTodayDateString()) return true; return localStorage.getItem(dayKey()) === '1'; } catch (_) { return false; } }
+  window.tl76OpenWord = function () {
+    var u = me(), item = null;
+    try { item = window.petWordOfTheDay ? window.petWordOfTheDay(u && u.id) : null; } catch (_) {}
+    var pet = (A().petStatus || {}).pet;
+    if (!item) { toast(Z('今日单词还在准备中，稍后再来～', 'Word of the day is loading, try again soon'), 'info'); return; }
+    var done = wordLearned();
+    var h = '<h3>📖 ' + esc(Z('今日一词', 'Word of the day')) + '</h3><div class="sub">' + esc(fmt(Z('{name} 今天教你一个单词', '{name} teaches you a word today'), { name: (pet && pet.name) || Z('宠物', 'Your pet') })) + '</div>' +
+      (pet && petImg(pet) ? '<div style="text-align:center"><img alt="" src="' + esc(petImg(pet)) + '" style="width:92px;height:92px;object-fit:contain"></div>' : '') +
+      '<div class="tl76-word" id="tl76WordTerm">' + esc(item.word) + '</div>' + (item.zh || item.meaning ? '<div class="tl76-wcn">' + esc(item.zh || item.meaning) + '</div>' : '') +
+      (item.example ? '<div class="tl76-wex">' + esc(Z('例句', 'Example')) + '：' + esc(item.example) + '</div>' : '') +
+      '<div class="tl76-wacts"><button type="button" class="tl76-b" data-tl76="say" data-v="word">🔊 ' + esc(Z('听发音', 'Listen')) + '</button>' +
+      (item.example ? '<button type="button" class="tl76-b" data-tl76="say" data-v="example">🗣️ ' + esc(Z('听宠物说', 'Pet says it')) + '</button>' : '<span></span>') +
+      '<button type="button" class="tl76-b gr full" id="tl76WordLearn" data-tl76="learnword"' + (done ? ' disabled' : '') + '>' + esc(done ? Z('今天已学会 ✓', 'Learned today ✓') : Z('✅ 学会了 +2 积分', '✅ Learned it +2 pts')) + '</button></div>';
+    sheet(h);
+  };
+
+  /* ================= #14 我的：客服微信 + 意见反馈 ================= */
+  var WECHAT = 'TeamLingua';
+  window.tl76SupportHtml = function () {
+    return '<div class="tl69-group" id="tl76Support"><div class="gh">' + esc(Z('客服与反馈', 'Support & feedback')) + '</div>' +
+      '<div class="tl69-item" style="cursor:default"><span class="ic">💬</span><span>' + esc(Z('客服微信', 'Support WeChat')) + ' <b style="font-family:ui-monospace,Menlo,monospace;color:#15803D">' + WECHAT + '</b></span>' +
+      '<button type="button" class="tl76-b gr" style="margin-left:auto;height:30px" data-tl76="copywx">' + esc(Z('复制', 'Copy')) + '</button></div>' +
+      '<button type="button" class="tl69-item" data-tl76="feedback"><span class="ic">📝</span><span>' + esc(Z('意见反馈', 'Send feedback')) + '</span><span class="rt">›</span></button></div>';
+  };
+  var FB_CATS = [['bug', 'Bug 反馈', 'Bug report'], ['feature', '功能建议', 'Feature idea'], ['ux', '体验问题', 'Experience issue']];
+  var fbCat = 'bug';
+  function openFeedback() {
+    fbCat = 'bug';
+    var h = '<h3>📝 ' + esc(Z('意见反馈', 'Send feedback')) + '</h3><div class="sub">' + esc(Z('遇到问题或有好点子？告诉我们，我们会认真看每一条。', 'Found a problem or have an idea? We read every message.')) + '</div>' +
+      '<div class="tl76-chips" id="tl76FbCats" style="margin:4px 0 10px">' + FB_CATS.map(function (c) { return '<button type="button" class="tl76-b' + (c[0] === fbCat ? ' or' : '') + '" data-tl76="fbcat" data-v="' + c[0] + '">' + esc(Z(c[1], c[2])) + '</button>'; }).join('') + '</div>' +
+      '<textarea id="tl76FbText" maxlength="2000" rows="5" placeholder="' + esc(Z('请描述你遇到的问题或建议（必填）', 'Describe the problem or idea (required)')) + '" style="width:100%;border:1.5px solid var(--line,#EFE3CF);border-radius:14px;padding:10px 12px;font-size:14px;background:#FFFBF5;resize:vertical;box-sizing:border-box"></textarea>' +
+      '<input id="tl76FbContact" maxlength="120" placeholder="' + esc(Z('联系方式（选填：微信 / 邮箱）', 'Contact (optional: WeChat / email)')) + '" style="width:100%;height:42px;margin-top:8px;border:1.5px solid var(--line,#EFE3CF);border-radius:12px;padding:0 12px;font-size:14px;background:#FFFBF5;box-sizing:border-box">' +
+      '<button type="button" class="tl76-b or" id="tl76FbSubmit" data-tl76="fbsubmit" style="width:100%;height:46px;margin-top:12px;font-size:14px">' + esc(Z('提交反馈', 'Submit')) + '</button>' +
+      '<div class="tl76-hint" style="text-align:center">' + esc(Z('也可以直接加客服微信', 'Or add our WeChat')) + ' <b>' + WECHAT + '</b></div>';
+    sheet(h);
+  }
+  async function submitFeedback(btn) {
+    var u = me();
+    if (!u) { toast(Z('请先登录后再提交反馈', 'Please log in first'), 'warning'); return; }
+    var txt = (($('tl76FbText') || {}).value || '').trim(), contact = (($('tl76FbContact') || {}).value || '').trim();
+    if (txt.length < 2) { toast(Z('请先写下你的问题或建议', 'Please write your feedback first'), 'warning'); return; }
+    if (!window.sb) { toast(Z('网络未连接，请稍后再试', 'Offline, please try again later'), 'error'); return; }
+    btn.disabled = true; btn.textContent = Z('提交中…', 'Sending…');
+    try {
+      var row = { user_id: u.id, username: String(u.username || u.name || '').slice(0, 80) || null, category: fbCat, content: txt.slice(0, 2000), contact: contact ? contact.slice(0, 120) : null,
+        app_release: +window.__TL_RELEASE || null, user_agent: String(navigator.userAgent || '').slice(0, 400) };
+      var res = await window.sb.from('user_feedback').insert(row);
+      if (res && res.error) throw res.error;
+      closeSheet();
+      toast(Z('反馈已提交，谢谢你！我们会尽快处理 💛', 'Thanks! Your feedback was sent 💛'), 'success');
+    } catch (e) {
+      btn.disabled = false; btn.textContent = Z('提交反馈', 'Submit');
+      toast(Z('提交失败，请稍后再试，或加客服微信 TeamLingua', 'Failed to send. Try again or add WeChat TeamLingua'), 'error');
+    }
+  }
+  async function copy(text, ok) {
+    try { if (navigator.clipboard && window.isSecureContext) { await navigator.clipboard.writeText(text); toast(ok, 'success'); return; } } catch (_) {}
+    try { var ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); toast(ok, 'success'); }
+    catch (_) { toast(text, 'info'); }
+  }
+
+  /* ================= click handling (window capture: runs before r71/r72/tl73 document listeners) ================= */
+  window.addEventListener('click', async function (e) {
+    var t = e.target; if (!t || !t.closest) return;
+    var b = t.closest('[data-tl76]'); if (!b) return;
+    var a = b.getAttribute('data-tl76');
+    if (a === 'optin') return; // handled on change
+    e.preventDefault(); e.stopImmediatePropagation();
+    if (b.disabled) return;
+    var P = api();
+    var rel = b.getAttribute('data-rel'), ref = b.getAttribute('data-ref'), id = b.getAttribute('data-id'), v = b.getAttribute('data-v');
+    try {
+      switch (a) {
+        case 'close': closeSheet(); break;
+        case 'stats': window.tl76OpenPartnerCard(ref); break;
+        case 'yard': closeSheet(); openYard(byRef(ref)); break;
+        case 'poke': closeSheet(); if (P && rel) P.openPoke(rel); break;
+        case 'copet': closeSheet(); if (window.openPartnerPage) window.openPartnerPage('pet', rel); break;
+        case 'more': {
+          var p = bound().filter(function (x) { return String(x.__rel) === String(rel); })[0];
+          sheet('<h3>' + esc(cleanName(p && p.name)) + '</h3><div class="sub">' + esc(Z('搭档设置', 'Partner settings')) + '</div><div style="display:grid;gap:8px">' +
+            '<button type="button" class="tl76-b" style="height:44px" data-tl76="stats" data-ref="' + esc(p ? p.id : '') + '">📊 ' + esc(Z('查看学习数据', 'View stats')) + '</button>' +
+            '<button type="button" class="tl76-b" style="height:44px;color:#BE123C" data-tl76="unbind" data-rel="' + esc(rel) + '">💔 ' + esc(Z('解除搭档', 'Unpair')) + '</button>' +
+            '<button type="button" class="tl76-b ghost" style="height:40px" data-tl76="report" data-rel="' + esc(rel) + '">🚩 ' + esc(Z('举报 / 拉黑', 'Report / block')) + '</button></div>');
+          break;
+        }
+        case 'unbind': closeSheet(); if (P) P.openUnbind(rel); break;
+        case 'report': closeSheet(); if (P) P.openReport('relation', rel); break;
+        case 'invite': if (P) P.openInvite(b.getAttribute('data-kind') || undefined); break;
+        case 'usecode': {
+          var inp = $('tl76CodeInput'), code = ((inp && inp.value) || '').replace(/\D/g, '');
+          if (code.length !== 6) { toast(Z('请输入 6 位数字搭档码', 'Enter the 6-digit code'), 'warning'); return; }
+          if (P) P.showAcceptFor(code); break;
+        }
+        case 'pending': if (P) P.showAcceptFor(P.pendingCode()); break;
+        case 'copycode': if (P) { var c = b.getAttribute('data-code'); await copy(fmt(Z('来做我的 TeamLingua 学习搭档吧！搭档码 {code}，打开 {url}', 'Be my TeamLingua study partner! Code {code}: {url}'), { code: c, url: P.inviteUrl(c) }), Z('邀请已复制，发给 TA 吧', 'Invite copied')); } break;
+        case 'cancelinv': if (P) { var d1 = await P.act('partner_cancel_invite', { p_invite_id: id }, T('邀请已撤回')); if (d1) P.load(true); } break;
+        case 'respond': if (P) { var d2 = await P.act('partner_respond_match', { p_proposal_id: id, p_accept: v === '1' }); if (d2 && d2.ok) { toast(d2.status === 'accepted' ? T('匹配成功，你们成为好友学习搭档了！') : (d2.status === 'waiting' ? T('已确认，等待对方确认') : T('已拒绝')), 'success'); P.load(true); } } break;
+        case 'makeup': if (P) { var r = relOf(rel); if (!r || !r.makeup) return; if (!confirm(T('用 {cost} 积分补签昨天的火苗？每次断签只能补一次。', { cost: r.makeup.cost }))) return; var d3 = await P.act('partner_makeup_streak', { p_relation_id: rel }); if (d3 && d3.ok) { toast(T('补签成功，火苗 {n} 天 🔥', { n: d3.streak }), 'success'); P.load(true); } } break;
+        case 'practice': if (P) P.goPractice(); break;
+        case 'board': if (window.openPartnerPage) window.openPartnerPage('board'); break;
+        case 'gomatch': if (window.openPartnerPage) window.openPartnerPage('match'); break;
+        case 'say': try { window.speakPetWord && window.speakPetWord(v); } catch (_) {} break;
+        case 'learnword': {
+          if (!me()) { toast(Z('请先登录', 'Please log in'), 'warning'); return; }
+          b.disabled = true; var dw = null;
+          try { dw = window.claimPetWordReward ? await window.claimPetWordReward() : null; } catch (_) {}
+          if (dw) { try { localStorage.setItem(dayKey(), '1'); } catch (_) {} b.textContent = Z('今天已学会 ✓', 'Learned today ✓'); }
+          else b.disabled = false;
+          break;
+        }
+        case 'copywx': await copy(WECHAT, Z('已复制客服微信号 TeamLingua，去微信添加吧', 'WeChat ID TeamLingua copied')); break;
+        case 'feedback': openFeedback(); break;
+        case 'fbcat': fbCat = v || 'bug'; document.querySelectorAll('#tl76FbCats [data-tl76="fbcat"]').forEach(function (x) { x.classList.toggle('or', x.getAttribute('data-v') === fbCat); }); break;
+        case 'fbsubmit': await submitFeedback(b); break;
+      }
+    } catch (err) { console.warn('[r76] action', a, err); }
+  }, true);
+  document.addEventListener('change', async function (e) {
+    var b = e.target && e.target.closest && e.target.closest('[data-tl76="optin"]'); if (!b || !api()) return;
+    var d = await api().act('partner_set_settings', { p_match_opt_in: !!b.checked });
+    if (d && d.ok) { toast(b.checked ? Z('已开启接受匹配', 'Matching on') : Z('已关闭接受匹配', 'Matching off'), 'success'); api().load(true); } else b.checked = !b.checked;
+  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeSheet(); if (e.key === 'Enter' && e.target && e.target.id === 'tl76CodeInput') { var bb = document.querySelector('[data-tl76="usecode"]'); if (bb) bb.click(); } });
+
+  /* ================= #1 real-time refresh ================= */
+  function editing() { var ae = document.activeElement; return !!(ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName) && ae.closest && ae.closest('#tl69PartnerView')); }
+  document.addEventListener('tl:partner-updated', function () {
+    if (!partnerVisible() || editing()) return;
+    try { if (window.tl71Enhance) window.tl71Enhance('partner'); } catch (_) {}
+    var sh = $('tl76Sheet'); var cardRef = sh && sh.classList.contains('on') && sh.querySelector('[data-tl76="yard"][data-ref]');
+    if (cardRef && sh.querySelector('.tl76-grid')) window.tl76OpenPartnerCard(cardRef.getAttribute('data-ref'));
+  });
+  function init() {
+    var o = window.tl71Enhance;
+    if (typeof o === 'function' && !o.__r76) {
+      var w = function (tab) {
+        var r = o.apply(this, arguments);
+        if (tab === 'partner' && me() && window.tlPartnerReload) {
+          var S = window.__tlPartner || null;
+          var last = (S && S.lastLoad) || window.__tl76LastReload || 0;
+          if (Date.now() - last > 4000) { window.__tl76LastReload = Date.now(); try { window.tlPartnerReload(true); } catch (_) {} }
+        }
+        return r;
+      };
+      w.__r76 = 1; window.tl71Enhance = w;
+    }
+    document.addEventListener('click', function (e) {
+      var t = e.target && e.target.closest && e.target.closest('[data-tl69-tab="partner"],[data-tl69-go="partner"],#partnerEntryBtn,[data-tlp="open"]');
+      if (t && me() && window.tlPartnerReload) setTimeout(function () { try { window.tlPartnerReload(true); } catch (_) {} }, 50);
+    }, true);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();
+
+</script>
 </body></html>
