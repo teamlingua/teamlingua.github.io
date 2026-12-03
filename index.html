@@ -3758,7 +3758,7 @@ body.tl69 #checkinCard:has(#checkinBody:empty){display:none !important}
                 <div class="tl-lang-switch" data-lang-switch>
                         <button type="button" class="tl-lang-btn" data-lang-btn aria-haspopup="listbox" aria-expanded="false" title="Language / 语言" data-i18n-title="Language / 语言" aria-label="Language">
                             <span aria-hidden="true">🌐</span>
-                            <span class="tl-lang-short" data-lang-label data-i18n="中文">中文</span>
+                            <span class="tl-lang-short" data-lang-label>中文</span>
                         </button>
                         <div class="tl-lang-menu hidden" data-lang-menu role="listbox" hidden-ok="1"></div>
                     </div>
@@ -3779,7 +3779,7 @@ body.tl69 #checkinCard:has(#checkinBody:empty){display:none !important}
                 <button type="button" id="sampleToggleBtn" onclick="openSampleQuestion()" class="w-full min-h-[44px] px-4 py-2.5 rounded-2xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-sm font-semibold transition cursor-pointer" data-i18n="👀 先试一道题（不用注册）">👀 先试一道题（不用注册）</button>
                 <div id="sampleQuestionBox" class="hidden p-4 rounded-2xl border border-emerald-200 bg-emerald-50/60 space-y-2.5"></div>
             </div>
-            <div class="flex items-center justify-between mb-3 px-0.5">
+            <div class="flex items-center justify-between mb-3 px-0.5 flex-wrap gap-2">
                 <span class="text-xs text-slate-500" data-i18n="账号保存在云端，可在任意设备登录">账号保存在云端，可在任意设备登录</span>
                 <span id="cloudSyncLoginBadge" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200">⏳ 正在连接云端...</span>
             </div>
@@ -3827,7 +3827,7 @@ body.tl69 #checkinCard:has(#checkinBody:empty){display:none !important}
                 </button>
             </form>
             <p id="tlSupportWechat" class="tl-support-wx"><span data-i18n="客服微信：TeamLingua">客服微信：TeamLingua</span><button type="button" id="tlWxCopyBtn" class="tl-wx-copy" data-i18n="复制">复制</button></p>
-            <p class="tl-privacy-link"><a href="privacy.html">Privacy Policy · 隐私政策</a></p>
+            <p class="tl-privacy-link"><a href="privacy.html" data-i18n="隐私政策">隐私政策</a></p>
         </div>
             <style>
               /* release45-featured-on */
@@ -4113,7 +4113,7 @@ body.tl69 #checkinCard:has(#checkinBody:empty){display:none !important}
                 <div class="tl-lang-switch" data-lang-switch>
                         <button type="button" class="tl-lang-btn" data-lang-btn aria-haspopup="listbox" aria-expanded="false" title="Language / 语言" data-i18n-title="Language / 语言" aria-label="Language">
                             <span aria-hidden="true">🌐</span>
-                            <span class="tl-lang-short" data-lang-label data-i18n="中文">中文</span>
+                            <span class="tl-lang-short" data-lang-label>中文</span>
                         </button>
                         <div class="tl-lang-menu hidden" data-lang-menu role="listbox" hidden-ok="1"></div>
                     </div>
@@ -4505,8 +4505,8 @@ body.tl69 #checkinCard:has(#checkinBody:empty){display:none !important}
                 <div id="reviewSessionBar" class="hidden mb-4 px-3.5 py-2.5 rounded-2xl bg-indigo-50 border border-indigo-200"></div>
                 <div class="flex items-center justify-between gap-2 mb-4">
                     <div class="flex items-center gap-2 flex-wrap">
-                        <span id="questionCategoryTag" class="px-2.5 py-1 rounded-lg bg-violet-50 text-violet-700 text-xs font-semibold">📖 Reading</span>
-                        <span id="questionDiffTag" class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 text-xs font-medium">Difficulty Lv.1</span>
+                        <span id="questionCategoryTag" class="px-2.5 py-1 rounded-lg bg-violet-50 text-violet-700 text-xs font-semibold" data-i18n="📖 阅读">📖 阅读</span>
+                        <span id="questionDiffTag" class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 text-xs font-medium">难度 Lv.1</span>
                     </div>
                     <button type="button" id="aiGenerateBtn" onclick="generateNewQuestionWithAI(true)" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold transition cursor-pointer shrink-0" title="Generate a fresh question at your current level">
                         <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="sparkles" aria-hidden="true" class="lucide lucide-sparkles w-3.5 h-3.5"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"></path><path d="M20 2v4"></path><path d="M22 4h-4"></path><circle cx="4" cy="20" r="2"></circle></svg>
@@ -4521,7 +4521,7 @@ body.tl69 #checkinCard:has(#checkinBody:empty){display:none !important}
                 <!-- 题干与情境文本 -->
                 <div class="mb-5">
                     <p id="questionContextText" class="hidden text-sm text-slate-700 bg-slate-50 p-3.5 rounded-2xl border border-slate-200/70 mb-3 leading-relaxed"></p>
-                    <h3 id="questionPromptText" class="text-base sm:text-lg font-bold text-slate-900 leading-snug">Loading question...</h3>
+                    <h3 id="questionPromptText" class="text-base sm:text-lg font-bold text-slate-900 leading-snug" data-i18n="加载题目中…">加载题目中…</h3>
                 </div>
 
                 <!-- 专属互动区域：听力播放器 / 口语麦克风跟读 / 选择题选项 / 写作输入框 -->
@@ -4911,7 +4911,7 @@ body.tl69 #checkinCard:has(#checkinBody:empty){display:none !important}
         const TL_MAIN_ROOM_NAME = 'Team Main';
         const TL_MAX_GROUP_NAME = 30;
         const TL_MAX_GROUPS_PER_USER = 5;
-        window.__TL_RELEASE = 70; // release70-mobile-layout-fixes (base: release69-lively-ui-1to1)
+        window.__TL_RELEASE = 71; // release71-social-redesign + yutong-fixes (base: release70-mobile-layout-fixes (base: release69-lively-ui-1to1)
         async function forceReloadLatest() {
             if (window.__tlForceReloading) return;
             window.__tlForceReloading = true;
@@ -14040,15 +14040,15 @@ body.tl69 #checkinCard:has(#checkinBody:empty){display:none !important}
             const grid = document.getElementById('titleLadderGrid');
             if (grid) {
                 const myTitle = appState.currentUser ? getMemberNobleTitle(appState.currentUser) : null;
-                grid.innerHTML = NOBLE_TITLES.map(t => {
-                    const isCurrent = myTitle && myTitle.id === t.id;
+                grid.innerHTML = NOBLE_TITLES.map(nt => {
+                    const isCurrent = myTitle && myTitle.id === nt.id;
                     return `
                         <div class="p-2.5 rounded-xl border ${isCurrent ? 'border-indigo-400 bg-indigo-50/60 ring-1 ring-indigo-300' : 'border-slate-200/80 bg-slate-50/70'} flex flex-col justify-between">
                             <div class="flex items-center justify-between gap-1">
-                                <span class="px-2 py-0.5 rounded-md text-xs font-bold ${t.badgeClass}">${t.icon} ${t.name}</span>
+                                <span class="px-2 py-0.5 rounded-md text-xs font-bold ${nt.badgeClass}">${nt.icon} ${nt.name}</span>
                                 ${isCurrent ? `<span class="text-[10px] font-bold text-indigo-600">${t("当前")}</span>` : ''}
                             </div>
-                            <span class="text-[11px] text-slate-500 mt-1.5">${t.desc}</span>
+                            <span class="text-[11px] text-slate-500 mt-1.5">${nt.desc}</span>
                         </div>
                     `;
                 }).join('');
@@ -16993,7 +16993,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       '<div class="tl69-group"><div class="gh">' + esc(T('设置')) + '</div><div class="tl69-item" style="cursor:default"><span class="ic">🌐</span><span>' + esc(T('界面语言')) + '</span><span class="rt">' + esc(langLabel(L)) + '</span></div>' +
         '<div class="tl69-langs">' + LANGS.map(function (x) { return '<button type="button" class="tl69-pill' + (x[0] === L ? ' on' : '') + '" data-tl69-lang="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div>' +
         item('pomo', '⏱️', '番茄钟', esc(pomo)) + item('install', '📲', '添加到手机桌面') + item('notify', '🔔', '开启练习提醒') + item('share', '🔗', '分享网址') + item('refresh', '🔄', '刷新到最新版本') + '</div>' +
-      '<div class="tl69-group"><div class="gh">' + esc(T('其他')) + '</div><a class="tl69-item" href="privacy.html"><span class="ic">🔒</span><span>Privacy Policy · 隐私政策</span><span class="rt">›</span></a>' +
+      '<div class="tl69-group"><div class="gh">' + esc(T('其他')) + '</div><a class="tl69-item" href="privacy.html"><span class="ic">🔒</span><span data-i18n="隐私政策">' + esc(T('隐私政策')) + '</span><span class="rt">›</span></a>' +
         (u ? '<button type="button" class="tl69-item danger" data-tl69-act="logout">' + esc(T('退出登录')) + '</button>' : '') + '</div>';
     if (help && document.body.classList.contains('tl69-help-open')) $('tl69HelpSlot').appendChild(help);
   }
@@ -17015,6 +17015,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     if (tab === 'pet') try { renderPet(); } catch (e) { console.warn('[r69] pet', e); }
     if (tab === 'partner') try { renderPartner(); } catch (e) { console.warn('[r69] partner', e); }
     if (tab === 'me') try { renderMe(); } catch (e) { console.warn('[r69] me', e); }
+    try { if (window.tl71Enhance) window.tl71Enhance(tab); } catch (e) { console.warn('[r71] enhance', e); }
   }
   var rq = 0; function schedule() { if (rq) return; rq = setTimeout(function () { rq = 0; renderAll(); }, 120); }
 
@@ -17177,6 +17178,846 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     if (typeof os === 'function' && !os.__r69) { var ws = function () { var r = os.apply(this, arguments); try { rebuildLangUI(); renderAll(); } catch (_) {} return r; }; ws.__r69 = true; window.setLang = ws; }
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();
+
+</script>
+<style id="r71Fixes">
+/* ===== release71: P0/P1/P2 + Yutong landing/login fixes. Keeps R70 mobile rules. ===== */
+body.tl69 #tlpPage{z-index:80 !important;padding-top:max(12px,env(safe-area-inset-top)) !important}
+body.tl69 #shareModal,body.tl69 #pointsRulesModal,body.tl69 #petVisitModal,body.tl69 #flagModal,body.tl69 #installGuideModal,body.tl69 #notifyGuideModal{z-index:85 !important}
+body.tl69 #tlpModal,body.tl69 #tl71Sheet,body.tl69 #tl71Battle,body.tl69 #tl71Guide{z-index:90 !important}
+
+/* login badge wrap */
+#loginModal .flex.items-center.justify-between.mb-3{flex-wrap:wrap;gap:8px;align-items:center}
+#cloudSyncLoginBadge{flex:none;max-width:100%}
+
+/* one privacy link in the login modal (keep the one under the form) */
+#loginModal .tl-featured-on__copy a[href="privacy.html"]{display:none !important}
+
+/* neutralize R69 partner segment layout — r71 owns this tab */
+body.tl69-tab-partner #colLeft,
+body.tl69-tab-partner #colPractice,
+body.tl69-tab-partner #colActivity,
+body.tl69-tab-partner #gameDuo,
+body.tl69-tab-partner #colLeaderboard,
+body.tl69-tab-partner #groupStatsPanel,
+body.tl69-tab-partner #titleSkillsPanel,
+body.tl69-tab-partner #stealPanel,
+body.tl69-tab-partner #tl69Rank{display:none !important}
+body.tl69-tab-partner #tl69PartnerView{display:block !important;max-width:720px;margin:0 auto}
+
+.tl71-hub{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:#F6EEDD;border-radius:14px;padding:4px;margin:0 0 14px}
+.tl71-hub button{height:34px;border-radius:11px;font-size:12px;font-weight:800;color:var(--muted);background:none;border:0;cursor:pointer;font-family:var(--tlf)}
+.tl71-hub button.on{background:#fff;color:var(--green-deep);box-shadow:0 2px 0 #E8D9BE}
+.tl71-pcard{background:#fff;border:1.5px solid var(--line);border-radius:18px;padding:12px;box-shadow:0 3px 0 #F0E6D2;margin-bottom:10px;cursor:pointer;text-align:left;width:100%}
+.tl71-pcard .top{display:flex;align-items:center;gap:10px}
+.tl71-pcard .nm{font-size:14px;font-weight:800;color:var(--ink)}
+.tl71-pcard .mt{font-size:11.5px;font-weight:750;color:var(--muted);margin-top:2px}
+.tl71-acts{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px}
+.tl71-acts button{height:36px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg-warm);font-size:11px;font-weight:800;color:var(--ink-2);cursor:pointer;font-family:var(--tlf);white-space:nowrap;padding:0 2px}
+.tl71-acts button:active{transform:translateY(1px)}
+.tl71-feed{margin-top:8px}
+.tl71-feed h3{font-size:13px;font-weight:800;color:var(--ink);margin:12px 2px 8px;font-family:var(--tlf)}
+.tl71-frow{display:flex;align-items:center;gap:8px;background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:10px;box-shadow:0 2px 0 #F0E6D2;margin-bottom:8px}
+.tl71-frow .tx{flex:1;min-width:0;font-size:12.5px;font-weight:750;color:var(--ink);line-height:1.4}
+.tl71-frow .tx small{display:block;color:var(--muted);font-size:11px;margin-top:2px}
+.tl71-ann{background:#fff;border:1.5px solid var(--line);border-radius:18px;padding:12px 14px;box-shadow:0 3px 0 #F0E6D2;margin-bottom:12px}
+.tl71-ann h3{font-size:13px;font-weight:800;margin:0 0 6px;color:var(--ink);font-family:var(--tlf)}
+.tl71-ann p{font-size:12.5px;color:var(--ink-2);line-height:1.5;margin:0}
+.tl71-ann .x{float:right;background:none;border:0;font-weight:800;color:var(--muted);cursor:pointer}
+.tl71-battle{background:linear-gradient(180deg,#FFFDF8,#FFF3E8);border:1.5px solid #FED7AA;border-radius:18px;padding:14px;box-shadow:0 3px 0 #FED7AA;margin:12px 0}
+.tl71-battle h3{font-size:15px;font-weight:800;margin:0 0 6px;color:var(--ink);font-family:var(--tlf)}
+.tl71-wall{background:#fff;border:1.5px solid var(--line);border-radius:18px;box-shadow:0 3px 0 #F0E6D2;overflow:hidden}
+.tl71-wall h3{font-size:13px;font-weight:800;margin:0;padding:12px 14px 8px;color:var(--ink);font-family:var(--tlf)}
+.tl71-wall .list{padding:0 10px 10px;max-height:280px;overflow-y:auto}
+.tl71-wall .composer{display:flex;gap:8px;padding:10px;border-top:1.5px solid #F6EEDD;background:#FFFBF2}
+.tl71-wall .composer input{flex:1;min-width:0;height:40px;border-radius:12px;border:1.5px solid var(--line);padding:0 12px;font:inherit}
+.tl71-qbar{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.tl71-set{margin:0 0 12px}
+.tl71-set > button.tog{width:100%;height:40px;border-radius:14px;border:1.5px solid var(--line);background:#fff;font-weight:800;font-size:13px;color:var(--ink-2);cursor:pointer;font-family:var(--tlf)}
+.tl71-set .box{display:none;margin-top:8px}
+.tl71-set.open .box{display:block}
+
+/* sheets */
+.tl71-ov{display:none;position:fixed;inset:0;background:rgba(63,47,30,.4);align-items:flex-end;justify-content:center;padding:0}
+.tl71-ov.on{display:flex}
+.tl71-sheet{background:#fff;border-radius:22px 22px 0 0;width:100%;max-width:480px;padding:16px 16px max(20px,env(safe-area-inset-bottom));box-shadow:0 -8px 24px rgba(92,60,20,.12);max-height:86vh;overflow-y:auto}
+@media(min-width:769px){.tl71-ov{align-items:center}.tl71-sheet{border-radius:22px;max-width:400px;margin-bottom:0}}
+.tl71-sheet h3{font-size:16px;font-weight:800;margin:0 0 4px;color:var(--ink);font-family:var(--tlf)}
+.tl71-sheet .sub{font-size:12px;color:var(--muted);margin-bottom:12px}
+.tl71-sheet .row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tl71-sheet .row button,.tl71-sheet .full{min-height:44px;border-radius:14px;border:1.5px solid var(--line);background:var(--bg-warm);font-weight:800;font-size:13px;cursor:pointer;font-family:var(--tlf)}
+.tl71-sheet .full{width:100%;margin-top:8px}
+.tl71-close{width:100%;margin-top:10px;height:40px;border:0;background:none;font-weight:800;color:var(--muted);cursor:pointer}
+
+/* pet house accordion + hide upper growth / title on pet */
+#tl69PetView .tl69-title{display:none !important}
+.tl71-house{margin-top:12px;background:#fff;border:1.5px solid var(--line);border-radius:18px;box-shadow:0 3px 0 #F0E6D2;overflow:hidden}
+.tl71-house > button{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 14px;background:none;border:0;cursor:pointer;font-family:var(--tlf);text-align:left}
+.tl71-house > button .k{font-size:13px;font-weight:800;color:var(--ink)}
+.tl71-house > button .s{font-size:11.5px;color:var(--muted);font-weight:750;margin-top:2px}
+.tl71-house .body{display:none;padding:0 12px 12px}
+.tl71-house.open .body{display:block}
+#petHouse{margin-top:0 !important;border:0 !important;background:transparent !important;padding:0 !important;box-shadow:none !important}
+
+/* me: lang collapse + title card */
+.tl71-lang{margin:0 16px 12px}
+.tl71-lang > button{width:100%;height:44px;border-radius:14px;border:1.5px solid var(--line);background:#fff;font-weight:800;font-size:14px;color:var(--ink);cursor:pointer;font-family:var(--tlf);display:flex;align-items:center;justify-content:space-between;padding:0 14px}
+.tl71-lang .opts{display:none;flex-wrap:wrap;gap:6px;padding:8px 0 0}
+.tl71-lang.open .opts{display:flex}
+
+.tl71-titlecard{background:#fff;border:1.5px solid var(--line);border-radius:18px;box-shadow:0 3px 0 #F0E6D2;padding:12px 14px;margin-top:12px}
+.tl71-titlecard .top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.tl71-titlecard .a{font-size:13px;font-weight:800;color:var(--ink)}
+.tl71-titlecard .b{font-size:11px;font-weight:800;color:var(--muted)}
+.tl71-titlecard .m{margin-top:8px;font-size:11px;font-weight:750;color:var(--muted)}
+
+/* hide leftover pre-r69 site footer under the new shell (login form keeps .tl-privacy-link) */
+body.tl69 > .tl-site-footer { display: none !important; }
+
+@media (max-width: 420px) {
+  .tl71-acts { grid-template-columns: 1fr 1fr; }
+}
+
+/* hide visible member roster in plaza (IDs remain in DOM) */
+body.tl69-tab-partner #memberList,
+body.tl69-tab-partner #teamMembersList { display: none !important; }
+
+#tl71PetLegacy{display:none !important}
+.tl71-house:not(.open) #petHouse{display:none !important}
+
+#tl71Lang + .tl69-item,
+#tl69MeView .tl69-item[hidden]{display:none !important}
+#tl69PetView > #petHouse,
+.tl71-house:not(.open) .body,
+.tl71-house:not(.open) #petHouse{display:none !important}
+
+/* old right-rail pet panel must not leak under the new pet tab; house moves into the accordion */
+body.tl69-tab-pet #colRight,
+body.tl69-tab-pet #petPanelSlot,
+body.tl69-tab-pet #petPanel{display:none !important}
+body.tl69-tab-pet #tl71House #petHouse,
+body.tl69-tab-pet .tl71-house.open #petHouse{display:block !important}
+
+
+</style>
+<script id="r71Script">
+/* release71: P0/P1/P2 social redesign + Yutong landing/login fixes. */
+(function () {
+  'use strict';
+  var EN = {
+    '管理搭档': 'Manage', '搭档互动': 'Buddies', '小组聊天': 'Group chat', '广场/大组': 'Plaza',
+    '👋 戳一戳': '👋 Poke', '🍪 送零食': '🍪 Snack', '🐾 看宠物': '🐾 Visit pet', '⚔️ 约战': '⚔️ Battle',
+    '回访': 'Visit back', '回礼': 'Gift back', '最近互动': 'Recent activity',
+    '最近来访': 'Recent visitors',
+    '送来一份小零食': 'sent you a snack', '拜访了你的宠物': 'visited your pet',
+    '还没有搭档，邀请好友一起练': 'No buddies yet — invite a friend',
+    '今日已打卡': 'Checked in today', '今日未打卡': 'Not yet today',
+    '公告': 'Announcement', '话题墙': 'Topic wall', '发一条话题…': 'Write a quick post…', '发布': 'Post',
+    '欢迎来到 TeamLingua 广场：在这里分享打卡、互相鼓励，也可以直接约战。': 'Welcome to the TeamLingua plaza — share a check-in, cheer someone on, or start a pet battle.',
+    '宠物约战': 'Pet Battle', '选一位搭档，用宠物来一场轻松对练。不需要加入小组。': 'Challenge a buddy to a friendly pet battle — no study group needed.',
+    '发起约战': 'Start a battle', '选择对手': 'Choose an opponent', '对战模式': 'Mode',
+    '轻松对练': 'Friendly practice', '积分赛': 'Points match', '即将开始（试运行）': 'Ready to start (preview)',
+    '已向 {name} 发出约战邀请！': 'Battle invite sent to {name}!',
+    '请先选一位对手': 'Pick an opponent first',
+    '分享今日打卡': 'Share today’s check-in', '互相鼓励': 'Cheer on',
+    '小组设置': 'Group settings', '展开设置 ▾': 'Settings ▾', '收起设置 ▴': 'Hide settings ▴',
+    '展开小屋 ▾': 'Open house ▾', '收起 ▴': 'Collapse ▴',
+    '宠物小屋': 'Pet house', '点开查看你的宠物和领养入口': 'View your pets and adopt another',
+    '使用说明': 'How it works', '当前称号': 'Current title', '下一称号': 'Next',
+    '再获得 {n} 分，即可解锁「{name}」': '{n} more points to unlock “{name}”', '已是最高称号': 'Top title reached',
+    '语言': 'Language', '先免费试做 1 题': 'Try 1 question free',
+    '加载题目中…': 'Loading question…', '难度': 'Difficulty',
+    '关闭': 'Close', '正在连接云端...': 'Connecting…', '云端已连接': 'Cloud connected',
+    '今天打卡 {n} 题 · 连续 {s} 天': 'Practised {n} today · {s}-day streak'
+  };
+  try {
+    var D = window.__TL_I18N_DATA = window.__TL_I18N_DATA || {};
+    D.en = D.en || {};
+    Object.keys(EN).forEach(function (k) { if (D.en[k] == null) D.en[k] = EN[k]; });
+  } catch (_) {}
+  function T(k, v) { try { return window.t ? window.t(k, v) : k; } catch (_) { return k; } }
+  function $(id) { return document.getElementById(id); }
+  function A() { return window.appState || {}; }
+  function me() { return A().currentUser || null; }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); }
+  function call(fn) { var a = [].slice.call(arguments, 1); try { if (typeof window[fn] === 'function') return window[fn].apply(window, a); } catch (e) { console.warn('[r71]', fn, e && e.message); } }
+  function lang() { try { return (window.getLang && window.getLang()) || 'zh'; } catch (_) { return 'zh'; } }
+  function langLabel(id) {
+    var M = { zh: '中文', en: 'English', es: 'Español', vi: 'Tiếng Việt', ja: '日本語', ko: '한국어', th: 'ไทย' };
+    return M[id] || id;
+  }
+  var COLORS = ['#FB7185', '#38BDF8', '#FBBF24', '#22C55E', '#A78BFA', '#FB923C', '#2DD4BF'];
+  function avColor(name) { var h = 0, s = String(name || '?'); for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0; return COLORS[h % COLORS.length]; }
+  function av(name) { var c = avColor(name); return '<div class="tl69-av" style="background:' + c + (c === '#FBBF24' ? ';color:#78350F' : '') + '">' + esc(String(name || '?').slice(0, 1).toUpperCase()) + '</div>'; }
+  function members() { return Array.isArray(A().teamMembers) ? A().teamMembers : []; }
+  function others() {
+    var u = me();
+    return members().filter(function (m) {
+      return m && m.name && !(u && ((u.id && m.id === u.id) || String(m.name).toLowerCase() === String(u.name || '').toLowerCase()));
+    });
+  }
+  function studied(m) { return (m && ((m.todayMinutes || 0) > 0 || (m.todayCount || 0) > 0)); }
+  var hub = 'interact';
+  var navStack = [];
+
+  /* ---------- privacy / i18n ---------- */
+  function syncPrivacyLinks() {
+    var zh = lang() === 'zh';
+    var label = zh ? '隐私政策' : 'Privacy Policy';
+    document.querySelectorAll('a[href="privacy.html"]').forEach(function (a) {
+      if (a.closest('#tl69Side')) return;
+      if (a.getAttribute('data-i18n') === '隐私政策' || a.children.length === 0) a.textContent = T('隐私政策') || label;
+    });
+  }
+  function syncLangLabels() {
+    try { if (window.updateLangSwitcherUI) window.updateLangSwitcherUI(); } catch (_) {}
+    document.querySelectorAll('[data-lang-label]').forEach(function (el) {
+      el.textContent = langLabel(lang());
+      el.removeAttribute('data-i18n');
+    });
+    var badge = $('cloudSyncLoginBadge');
+    if (badge) {
+      var tx = (badge.textContent || '').trim();
+      if (/云端已连接|Cloud connected/i.test(tx)) badge.textContent = '✅ ' + T('云端已连接');
+      else if (/正在连接|Connecting/i.test(tx)) badge.textContent = '⏳ ' + T('正在连接云端...');
+    }
+    syncPrivacyLinks();
+  }
+  function localizeQuizChrome() {
+    var p = $('questionPromptText');
+    if (p && /Loading question/i.test(p.textContent || '')) p.textContent = T('加载题目中…');
+    var d = $('questionDiffTag');
+    if (d && /^Difficulty\b/i.test((d.textContent || '').trim())) d.textContent = (d.textContent || '').replace(/^Difficulty/i, T('难度'));
+    var c = $('questionCategoryTag');
+    if (c && /\bReading\b/i.test(c.textContent || '') && !/[\u4e00-\u9fff]/.test(c.textContent || '') && lang() === 'zh') {
+      c.textContent = (c.textContent || '').replace(/Reading/i, '阅读');
+    }
+  }
+
+  /* ---------- audio: tighter text match before speechSynthesis ---------- */
+  function audioNorm(s) {
+    return String(s || '').toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, ' ').replace(/\s+/g, ' ').trim();
+  }
+  function improveAudioLookup() {
+    if (window.__tl71Audio) return;
+    window.__tl71Audio = { reason: 'R67+ cloud bank ids/text drifted from the 125+125 sprite map in audio/speaking.mp3 & audio/listening.mp3' };
+    var origFind = window.findPracticeClipId;
+    var idx = window.PRACTICE_AUDIO_TEXT_INDEX || {};
+    var entries = Object.keys(idx).map(function (k) { return { n: audioNorm(k), id: idx[k], raw: k }; });
+    window.findPracticeClipId = function (idOrText) {
+      if (idOrText && window.PRACTICE_AUDIO_MAP && window.PRACTICE_AUDIO_MAP[idOrText]) return idOrText;
+      if (typeof origFind === 'function') {
+        var hit = origFind(idOrText);
+        if (hit) return hit;
+      }
+      var key = audioNorm(idOrText);
+      if (!key || key.length < 8) return null;
+      var i, e, best = null, bestN = 0;
+      for (i = 0; i < entries.length; i++) {
+        e = entries[i];
+        if (e.n === key || (key.length >= 18 && (e.n.indexOf(key) === 0 || key.indexOf(e.n) === 0))) return e.id;
+        var a = key.split(' '), b = e.n.split(' '), n = 0, j;
+        var lim = Math.min(a.length, b.length, 10);
+        for (j = 0; j < lim; j++) if (a[j] && a[j] === b[j]) n++; else break;
+        if (n >= 6 && n > bestN) { bestN = n; best = e.id; }
+      }
+      return best;
+    };
+    var origSpeakDemo = window.playSpeakingDemo;
+    window.playSpeakingDemo = function () {
+      var q = A().currentQuestion;
+      var rate = 0.95;
+      if (typeof window.playPracticeForQuestion === 'function' && window.playPracticeForQuestion(q, rate)) {
+        window.__tl71Audio.last = 'sprite';
+        return;
+      }
+      window.__tl71Audio.last = 'speechSynthesis-fallback';
+      if (typeof origSpeakDemo === 'function') return origSpeakDemo.apply(this, arguments);
+    };
+    window.__tl71Audio.improvedLookup = true;
+  }
+
+  /* ---------- pet visit resolution (VIC23 etc.) ---------- */
+  function resolveUser(ref) {
+    var raw = String(ref || '').trim();
+    if (!raw) return null;
+    var low = raw.toLowerCase();
+    var pets = A().roomPets || {};
+    if (pets[raw]) return { id: raw, pet: pets[raw] };
+    var k = Object.keys(pets).find(function (id) {
+      var p = pets[id] || {};
+      return id.toLowerCase() === low
+        || String(p.display_name || '').toLowerCase() === low
+        || String(p.owner_name || '').toLowerCase() === low
+        || String(p.user_name || '').toLowerCase() === low;
+    });
+    if (k) return { id: k, pet: pets[k] };
+    var list = members().concat(A().petVisitors || []);
+    var m = list.find(function (x) {
+      return x && (
+        String(x.id || x.visitor_id || x.user_id || '') === raw
+        || String(x.id || x.visitor_id || x.user_id || '').toLowerCase() === low
+        || String(x.name || x.visitor_name || '').toLowerCase() === low
+      );
+    });
+    if (m) {
+      var mid = m.id || m.visitor_id || m.user_id || raw;
+      return { id: mid, name: m.name || m.visitor_name, pet: pets[mid] || null };
+    }
+    return { id: raw, name: raw, pet: null };
+  }
+  function wrapOpenPetVisit() {
+    if (typeof window.openPetVisit !== 'function' || window.openPetVisit.__r71) return;
+    var orig = window.openPetVisit;
+    window.openPetVisit = function (userId) {
+      var r = resolveUser(userId);
+      var uid = r && r.id;
+      if (r && !r.pet && !(A().roomPets || {})[uid]) {
+        var pets = A().roomPets || {};
+        /* still try original — it toasts if missing; we synthesize a minimal pet so gift-back works */
+        pets[uid] = pets[uid] || {
+          name: (r.name || 'Pet'), species: 'cat', stage: 'young',
+          display_name: r.name || uid, user_id: uid
+        };
+        A().roomPets = pets;
+      }
+      return orig.call(this, uid);
+    };
+    window.openPetVisit.__r71 = true;
+  }
+  function enhanceVisitors() {
+    var box = $('petVisitorBox'); if (!box || box.getAttribute('data-r71')) return;
+    box.setAttribute('data-r71', '1');
+    var rows = Array.isArray(A().petVisitors) ? A().petVisitors : [];
+    rows.forEach(function (v, i) {
+      var row = box.querySelectorAll('.py-1\\.5, .border-b')[i] || box.children[1 + i];
+      if (!row || row.querySelector('[data-tl71-visit]')) return;
+      var id = v.visitor_id || v.user_id || v.visitor_name;
+      var lab = (v.gift === 'snack') ? T('回礼') : T('回访');
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'tl69-poke';
+      btn.setAttribute('data-tl71-visit', String(id || ''));
+      btn.textContent = lab;
+      btn.style.marginTop = '6px';
+      row.appendChild(btn);
+    });
+  }
+
+  /* ---------- pet house accordion, hide upper preview ---------- */
+  function ensurePetPark() {
+    var p = $('tl71PetLegacy');
+    if (!p) {
+      p = document.createElement('div');
+      p.id = 'tl71PetLegacy';
+      p.hidden = true;
+      p.style.display = 'none';
+      document.body.appendChild(p);
+    }
+    return p;
+  }
+  function parkPetNodes() {
+    var park = ensurePetPark();
+    ['petHouse', 'petVisitorBox'].forEach(function (id) {
+      var el = $(id);
+      if (el && el.parentNode !== park) park.appendChild(el);
+    });
+  }
+  function polishPet() {
+    parkPetNodes();
+    var v = $('tl69PetView'); if (!v) return;
+    v.querySelectorAll('.tl69-title').forEach(function (el) {
+      el.setAttribute('hidden', '');
+      el.style.display = 'none';
+    });
+    var oldH = $('tl71House'); if (oldH) oldH.remove();
+    var oldV = $('tl71PetVis'); if (oldV) oldV.remove();
+    var n = (A().petStatus && A().petStatus.pets && A().petStatus.pets.length) || 0;
+    var wrap = document.createElement('div');
+    wrap.className = 'tl71-house';
+    wrap.id = 'tl71House';
+    wrap.innerHTML = '<button type="button" data-tl71-house="1"><div><div class="k">' + esc(T('宠物小屋')) + '</div><div class="s">' + esc(T('点开查看你的宠物和领养入口')) + (n ? ' · ' + n : '') + '</div></div><span data-tl71-house-lab>' + esc(T('展开小屋 ▾')) + '</span></button>';
+    var body = document.createElement('div');
+    body.className = 'body';
+    wrap.appendChild(body);
+    var house = $('petHouse');
+    if (house) body.appendChild(house);
+    var more = v.querySelector('.tl69-more');
+    if (more) more.replaceWith(wrap);
+    else v.appendChild(wrap);
+    var nestHouse = function () {
+      var h = $('petHouse'), b = wrap.querySelector('.body');
+      if (h && b && h.parentNode !== b) b.appendChild(h);
+    };
+    try {
+      var rr = (typeof window.renderPetHouse === 'function') ? window.renderPetHouse() : null;
+      if (rr && rr.then) rr.then(nestHouse);
+    } catch (_) {}
+    nestHouse();
+    setTimeout(nestHouse, 0);
+    var rows = Array.isArray(A().petVisitors) ? A().petVisitors.slice() : [];
+    var vis = document.createElement('div');
+    vis.id = 'tl71PetVis';
+    vis.className = 'tl71-feed';
+    vis.innerHTML = '<h3>' + esc(T('最近来访')) + '</h3>' + (rows.length ? rows.map(function (r) {
+      var name = r.visitor_name || r.name || T('同学');
+      var id = r.visitor_id || r.user_id || name;
+      var gift = r.gift === 'snack';
+      return '<div class="tl71-frow">' + av(name) + '<div class="tx">' + esc(name) + ' ' + esc(T(gift ? '送来一份小零食' : '拜访了你的宠物'))
+        + (r.message ? '<small>“' + esc(r.message) + '”</small>' : '') + '</div>'
+        + '<button type="button" class="tl69-poke" data-tl71-visit="' + esc(id) + '">' + esc(T(gift ? '回礼' : '回访')) + '</button></div>';
+    }).join('') : '<div class="tl69-empty" style="padding:8px 2px">' + esc(T('还没有同学来拜访')) + '</div>');
+    wrap.after(vis);
+    enhanceVisitors();
+  }
+  /* ---------- 我的 ---------- */
+  function titleInfo() {
+    var L = (window.NOBLE_TITLES || []).filter(function (x) { return x.id !== 'king'; }).slice().sort(function (a, b) { return a.minPoints - b.minPoints; });
+    var pts = me() ? (me().points || 0) : 0;
+    var cur = L[0] || null, next = null;
+    for (var i = 0; i < L.length; i++) { if (pts >= L[i].minPoints) cur = L[i]; else { next = L[i]; break; } }
+    var pct = next ? Math.round(100 * (pts - cur.minPoints) / Math.max(1, next.minPoints - cur.minPoints)) : 100;
+    return { cur: cur, next: next, pct: pct, need: next ? next.minPoints - pts : 0 };
+  }
+  function enhanceMe() {
+    var v = $('tl69MeView'); if (!v) return;
+    /* move 当前称号 here if missing */
+    if (!$('tl71TitleCard')) {
+      var ti = titleInfo();
+      if (ti.cur) {
+        var card = document.createElement('div');
+        card.id = 'tl71TitleCard';
+        card.className = 'tl71-titlecard';
+        card.innerHTML = '<div class="top"><span class="a">' + esc(T('当前称号')) + ' · ' + esc((ti.cur.icon || '') + ' ' + T(ti.cur.name)) + '</span><span class="b">'
+          + esc(ti.next ? T('下一称号') + ' ' + ti.pct + '%' : '') + '</span></div>'
+          + '<div class="tl69-bar g"><i style="width:' + ti.pct + '%"></i></div>'
+          + '<div class="m">' + esc(ti.next ? T('再获得 {n} 分，即可解锁「{name}」', { n: ti.need, name: T(ti.next.name) }) : T('已是最高称号')) + '</div>';
+        var grp = v.querySelector('.tl69-group');
+        if (grp && grp.nextSibling) v.insertBefore(card, grp.nextSibling);
+        else v.appendChild(card);
+      }
+    }
+    /* collapse language pills + hide the static 界面语言 row */
+    var pills = v.querySelector('.tl69-langs, .me-langs');
+    if (pills && !$('tl71Lang')) {
+      var wrap = document.createElement('div');
+      wrap.className = 'tl71-lang';
+      wrap.id = 'tl71Lang';
+      var cur = langLabel(lang());
+      wrap.innerHTML = '<button type="button" data-tl71-langtog="1"><span>' + esc(T('语言')) + ' · ' + esc(cur) + ' ▾</span></button>';
+      var opts = document.createElement('div');
+      opts.className = 'opts';
+      var row = pills.previousElementSibling;
+      var anchor = (row && row.classList.contains('tl69-item')) ? row : pills;
+      pills.parentNode.insertBefore(wrap, anchor);
+      if (row && row.classList.contains('tl69-item')) row.setAttribute('hidden', '');
+      wrap.appendChild(opts);
+      opts.appendChild(pills);
+    } else if ($('tl71Lang') && !$('tl71Lang').classList.contains('open')) {
+      var b = $('tl71Lang').querySelector('button');
+      if (b) b.innerHTML = '<span>' + esc(T('语言')) + ' · ' + esc(langLabel(lang())) + ' ▾</span>';
+    }
+    /* privacy link language */
+    v.querySelectorAll('a[href="privacy.html"]').forEach(function (a) {
+      var span = a.querySelector('span:not(.ar):not(.ic)');
+      if (span) span.textContent = T('隐私政策');
+      else if (a.childElementCount === 0) a.textContent = T('隐私政策');
+    });
+  }
+
+  /* ---------- 搭档 redesign ---------- */
+  function renderPartners() {
+    var root = $('tl69PartnerView'); if (!root) return;
+    var list = others().slice().sort(function (a, b) { return (studied(b) ? 1 : 0) - (studied(a) ? 1 : 0) || (b.streak || 0) - (a.streak || 0); });
+    var vis = Array.isArray(A().petVisitors) ? A().petVisitors : [];
+    root.innerHTML =
+      '<div class="tl69-sech"><h2>' + esc(T('我的搭档')) + '</h2><div style="display:flex;gap:10px;align-items:center">'
+      + '<button type="button" class="tl69-link" data-tl71="invite">' + esc(T('邀请好友')) + '</button>'
+      + '<button type="button" class="tl69-link" data-tl71="manage" style="color:var(--muted)">' + esc(T('管理搭档')) + '</button></div></div>'
+      + '<div class="tl71-hub">'
+      + [['interact', '搭档互动'], ['group', '小组聊天'], ['plaza', '广场/大组']].map(function (s) {
+        return '<button type="button" data-tl71-hub="' + s[0] + '" class="' + (hub === s[0] ? 'on' : '') + '">' + esc(T(s[1])) + '</button>';
+      }).join('') + '</div>'
+      + '<div id="tl71Interact" style="display:' + (hub === 'interact' ? 'block' : 'none') + '">' + renderBuddyList(list) + renderFeed(vis) + '</div>'
+      + '<div id="tl71GroupChat" style="display:' + (hub === 'group' ? 'block' : 'none') + '">' + renderGroupChat() + '</div>'
+      + '<div id="tl71Plaza" style="display:' + (hub === 'plaza' ? 'block' : 'none') + '">' + renderPlaza() + '</div>';
+  }
+  function actionBar(name, id) {
+    var ref = esc(id || name);
+    return '<div class="tl71-acts" onclick="event.stopPropagation()">'
+      + '<button type="button" data-tl71="poke" data-ref="' + ref + '">' + esc(T('👋 戳一戳')) + '</button>'
+      + '<button type="button" data-tl71="snack" data-ref="' + ref + '">' + esc(T('🍪 送零食')) + '</button>'
+      + '<button type="button" data-tl71="visit" data-ref="' + ref + '">' + esc(T('🐾 看宠物')) + '</button>'
+      + '<button type="button" data-tl71="battle" data-ref="' + ref + '">' + esc(T('⚔️ 约战')) + '</button></div>';
+  }
+  function renderBuddyList(list) {
+    if (!list.length) {
+      return '<div class="tl71-pcard" style="cursor:default"><div class="mt">' + esc(T('还没有搭档，邀请好友一起练')) + '</div>'
+        + '<button type="button" class="tl69-btn orange" data-tl71="invite" style="margin-top:10px;width:100%;height:40px">' + esc(T('邀请好友')) + '</button></div>';
+    }
+    return list.map(function (m) {
+      var ok = studied(m);
+      return '<div class="tl71-pcard" data-tl71="card" data-ref="' + esc(m.id || m.name) + '" data-name="' + esc(m.name) + '">'
+        + '<div class="top">' + av(m.name) + '<div style="min-width:0;flex:1"><div class="nm">' + esc(m.name) + '</div>'
+        + '<div class="mt">' + (ok ? '<span style="color:var(--green)">● ' + esc(T('今日已打卡')) + '</span>' : esc(T('今日未打卡')))
+        + ' · 🔥 ' + (m.streak || 1) + '</div></div></div>' + actionBar(m.name, m.id || m.name) + '</div>';
+    }).join('');
+  }
+  function renderFeed(vis) {
+    var rows = (vis || []).slice(0, 8);
+    var html = '<div class="tl71-feed"><h3>' + esc(T('最近互动')) + '</h3>';
+    if (!rows.length) return html + '<div class="tl69-empty" style="padding:8px 2px">' + esc(T('还没有同学来拜访')) + '</div></div>';
+    html += rows.map(function (v) {
+      var name = v.visitor_name || v.name || T('同学');
+      var id = v.visitor_id || v.user_id || name;
+      var gift = v.gift === 'snack';
+      return '<div class="tl71-frow">' + av(name) + '<div class="tx">' + esc(name) + ' ' + esc(T(gift ? '送来一份小零食' : '拜访了你的宠物'))
+        + (v.message ? '<small>“' + esc(v.message) + '”</small>' : '') + '</div>'
+        + '<button type="button" class="tl69-poke" data-tl71="' + (gift ? 'snack' : 'visit') + '" data-ref="' + esc(id) + '">' + esc(T(gift ? '回礼' : '回访')) + '</button></div>';
+    }).join('') + '</div>';
+    return html;
+  }
+  function renderPlaza() {
+    var dismissed = false;
+    try { dismissed = localStorage.getItem('tl71_ann_hide') === '1'; } catch (_) {}
+    var feed = collectFeed();
+    return (dismissed ? '' : '<div class="tl71-ann" id="tl71Ann"><button type="button" class="x" data-tl71="ann-hide">✕</button><h3>📢 ' + esc(T('公告')) + '</h3><p>' + esc(T('欢迎来到 TeamLingua 广场：在这里分享打卡、互相鼓励，也可以直接约战。')) + '</p></div>')
+      + '<div class="tl71-battle"><h3>⚔️ ' + esc(T('宠物约战')) + '</h3><p style="font-size:12.5px;color:var(--ink-2);margin:0 0 10px">' + esc(T('选一位搭档，用宠物来一场轻松对练。不需要加入小组。')) + '</p>'
+      + '<button type="button" class="tl69-btn orange" data-tl71="battle" data-ref="" style="height:42px;width:100%">' + esc(T('发起约战')) + '</button></div>'
+      + wallHtml(feed);
+  }
+  function wallHtml(feed) {
+    return '<div class="tl71-wall"><h3>💬 ' + esc(T('话题墙')) + '</h3><div class="list" id="tl71WallList">'
+      + (feed.length ? feed.map(function (c) {
+        return '<div class="tl71-frow"><div class="tx"><b>' + esc(c.author || '') + '</b> ' + esc(c.content || c.text || '') + '</div></div>';
+      }).join('') : '<div class="tl69-empty" style="padding:12px;text-align:center">' + esc(T('动态墙还是空的')) + '</div>')
+      + '</div><form class="composer" id="tl71WallForm"><input name="q" maxlength="160" placeholder="' + esc(T('发一条话题…')) + '" aria-label="post"><button type="submit" class="tl69-btn" style="height:40px;padding:0 14px">' + esc(T('发布')) + '</button></form></div>';
+  }
+  function collectFeed() {
+    var src = A().comments || A().activity || A().feed || [];
+    if (Array.isArray(src) && src.length) return src.slice(0, 20);
+    var dom = [];
+    document.querySelectorAll('#commentFeedList .text-xs, #commentFeedList [data-author]').forEach(function () {});
+    return src;
+  }
+  function renderGroupChat() {
+    var feed = collectFeed();
+    return '<div class="tl71-set" id="tl71GroupSet"><button type="button" class="tog" data-tl71="group-set">' + esc(T('展开设置 ▾')) + '</button><div class="box" id="tl71GroupBox"></div></div>'
+      + '<div class="tl71-qbar">'
+      + '<button type="button" class="tl69-pill" data-tl71="share-checkin">' + esc(T('分享今日打卡')) + '</button>'
+      + '<button type="button" class="tl69-pill" data-tl71="battle" data-ref="">⚔️ ' + esc(T('发起约战')) + '</button>'
+      + '<button type="button" class="tl69-pill" data-tl71="cheer">' + esc(T('互相鼓励')) + '</button></div>'
+      + wallHtml(feed);
+  }
+  function mountGroupSettings() {
+    var box = $('tl71GroupBox'); if (!box || box.getAttribute('data-in')) return;
+    var panel = $('groupStatsPanel');
+    var switcher = $('groupSwitcherPage');
+    if (switcher) {
+      box.appendChild(switcher);
+      box.setAttribute('data-in', '1');
+    }
+    var invite = $('inviteToGroupBtn');
+    if (invite) box.appendChild(invite);
+  }
+
+  /* ---------- sheets / battle ---------- */
+  function ensureSheet() {
+    if ($('tl71Sheet')) return;
+    document.body.insertAdjacentHTML('beforeend',
+      '<div class="tl71-ov" id="tl71Sheet"><div class="tl71-sheet" role="dialog" aria-modal="true"></div></div>'
+      + '<div class="tl71-ov" id="tl71Battle"><div class="tl71-sheet" role="dialog" aria-modal="true"></div></div>'
+      + '<div class="tl71-ov" id="tl71Guide"><div class="tl71-sheet" role="dialog" aria-modal="true"></div></div>');
+    $('tl71Sheet').addEventListener('click', function (e) { if (e.target === this) hide('tl71Sheet'); });
+    $('tl71Battle').addEventListener('click', function (e) { if (e.target === this) hide('tl71Battle'); });
+    $('tl71Guide').addEventListener('click', function (e) { if (e.target === this) hide('tl71Guide'); });
+  }
+  function show(id) { ensureSheet(); $(id).classList.add('on'); }
+  function hide(id) { var e = $(id); if (e) e.classList.remove('on'); }
+  function openCard(ref, name) {
+    var r = resolveUser(ref) || {};
+    var m = others().find(function (x) { return String(x.id) === String(r.id) || String(x.name) === String(name || r.name); }) || { name: name || r.name || ref, streak: 1 };
+    var ok = studied(m);
+    var u = me();
+    $('tl71Sheet').querySelector('.tl71-sheet').innerHTML =
+      '<h3>' + av(m.name) + ' ' + esc(m.name) + '</h3>'
+      + '<div class="sub">' + esc(ok ? T('今日已打卡') : T('今日未打卡')) + ' · 🔥 ' + (m.streak || 1)
+      + (u ? ' · ' + esc(T('今天打卡 {n} 题 · 连续 {s} 天', { n: m.todayCount || (ok ? 1 : 0), s: m.streak || 1 })) : '') + '</div>'
+      + '<div class="row">'
+      + '<button type="button" data-tl71="poke" data-ref="' + esc(m.name) + '">' + esc(T('👋 戳一戳')) + '</button>'
+      + '<button type="button" data-tl71="snack" data-ref="' + esc(r.id || m.name) + '">' + esc(T('🍪 送零食')) + '</button>'
+      + '<button type="button" data-tl71="visit" data-ref="' + esc(r.id || m.name) + '">' + esc(T('🐾 看宠物')) + '</button>'
+      + '<button type="button" data-tl71="battle" data-ref="' + esc(m.name) + '">' + esc(T('⚔️ 约战')) + '</button></div>'
+      + '<button type="button" class="tl71-close" data-tl71="close-sheet">' + esc(T('关闭')) + '</button>';
+    show('tl71Sheet');
+  }
+  function openGuide() {
+    ensureSheet();
+    var body = ($('skillsHelpBody') && $('skillsHelpBody').innerHTML) || '<p>' + esc(T('使用说明')) + '</p>';
+    $('tl71Guide').querySelector('.tl71-sheet').innerHTML =
+      '<h3>' + esc(T('使用说明')) + '</h3><div class="sub" style="line-height:1.55">' + body + '</div>'
+      + '<button type="button" class="tl69-btn" data-tl71="close-guide" style="width:100%;height:42px;margin-top:8px">' + esc(T('关闭')) + '</button>';
+    show('tl71Guide');
+  }
+  function openBattle(target) {
+    ensureSheet();
+    var opts = others();
+    var sel = String(target || '');
+    var pet = A().petStatus && A().petStatus.pet;
+    $('tl71Battle').querySelector('.tl71-sheet').innerHTML =
+      '<h3>⚔️ ' + esc(T('宠物约战')) + '</h3>'
+      + '<p class="sub">' + esc(T('选一位搭档，用宠物来一场轻松对练。不需要加入小组。')) + '</p>'
+      + (pet ? '<div class="tl71-frow" style="margin-bottom:10px">' + (pet.name ? '<div class="tx"><b>' + esc(pet.name) + '</b><small>' + esc(pet.species || '') + ' · ' + esc(pet.stage || '') + ' · ' + esc(T('成长')) + ' ' + (pet.growth || 0) + '</small></div>' : '') + '</div>' : '')
+      + '<label class="sub" style="display:block">' + esc(T('选择对手')) + '</label>'
+      + '<select id="tl71Opp" style="width:100%;height:40px;border-radius:12px;border:1.5px solid var(--line);margin:4px 0 10px;padding:0 8px;font:inherit">'
+      + '<option value="">—</option>' + opts.map(function (m) {
+        return '<option value="' + esc(m.name) + '"' + (m.name === sel ? ' selected' : '') + '>' + esc(m.name) + '</option>';
+      }).join('') + (sel && !opts.some(function (m) { return m.name === sel; }) ? '<option value="' + esc(sel) + '" selected>' + esc(sel) + '</option>' : '')
+      + '</select>'
+      + '<label class="sub" style="display:block">' + esc(T('对战模式')) + '</label>'
+      + '<div class="row" style="margin-bottom:10px"><button type="button" class="on" data-tl71-mode="friendly">' + esc(T('轻松对练')) + '</button>'
+      + '<button type="button" data-tl71-mode="points">' + esc(T('积分赛')) + '</button></div>'
+      + '<button type="button" class="tl69-btn orange" data-tl71="battle-go" style="width:100%;height:44px">' + esc(T('即将开始（试运行）')) + '</button>'
+      + '<button type="button" class="tl71-close" data-tl71="close-battle">' + esc(T('关闭')) + '</button>';
+    show('tl71Battle');
+  }
+  window.TLPetBattle = {
+    version: '1.0',
+    openLobby: function (opts) { openBattle(opts && (opts.opponent || opts.target || opts.user)); return true; },
+    challengeUser: function (target, opts) { openBattle(typeof target === 'string' ? target : (target && target.name)); return true; },
+    getHooks: function () { return this._hooks || {}; },
+    registerProvider: function (fn) { this._provider = fn; return true; }
+  };
+
+  function doPoke(ref) { call('nudgeMember', ref); }
+  function doVisit(ref, gift) {
+    wrapOpenPetVisit();
+    call('openPetVisit', ref);
+    if (gift) setTimeout(function () { var c = $('petVisitGift'); if (c && !c.disabled) c.checked = true; }, 50);
+  }
+  function post(text) {
+    if (typeof window.quickSendComment === 'function') window.quickSendComment(text);
+    else if (typeof window.postTeamActivity === 'function' && me()) window.postTeamActivity(me().name, me().color || '', text, 'chat');
+  }
+
+  /* ---------- guest trial CTA ---------- */
+  window.tl71StartGuestTrial = function () {
+    var lm = $('loginModal');
+    if (lm) lm.classList.add('hidden');
+    document.body.classList.remove('tl69-landing', 'tl69-auth');
+    try { sessionStorage.setItem('tl69_tab', 'learn'); } catch (_) {}
+    if (window.tl69SetTab) window.tl69SetTab('learn');
+    if (typeof window.setPracticeTab === 'function') window.setPracticeTab('practice');
+    if (typeof window.setSkillFilter === 'function') window.setSkillFilter('reading');
+    if (typeof window.loadNextAdaptiveQuestion === 'function') window.loadNextAdaptiveQuestion();
+    localizeQuizChrome();
+    if (window.tl69SetFocus) window.tl69SetFocus(true);
+    return true;
+  };
+
+  /* ---------- enhance hook ---------- */
+  window.tl71Enhance = function (tab) {
+    try { syncLangLabels(); localizeQuizChrome(); } catch (_) {}
+    if (tab === 'partner') try { renderPartners(); mountGroupSettings(); } catch (e) { console.warn('[r71] partner', e); }
+    if (tab === 'me') try { enhanceMe(); } catch (e) { console.warn('[r71] me', e); }
+    if (tab === 'pet') try { polishPet(); } catch (e) { console.warn('[r71] pet', e); }
+  };
+
+  function bind() {
+    document.addEventListener('click', function (e) {
+      var t = e.target; if (!t || !t.closest) return;
+      var x;
+      if ((x = t.closest('[data-tl71-hub]'))) { hub = x.getAttribute('data-tl71-hub'); document.body.setAttribute('data-seg', hub); renderPartners(); mountGroupSettings(); return; }
+      if ((x = t.closest('[data-tl71-langtog]'))) { $('tl71Lang') && $('tl71Lang').classList.toggle('open'); return; }
+      if ((x = t.closest('[data-tl71-house]'))) {
+        var h = x.closest('.tl71-house'); if (!h) return;
+        h.classList.toggle('open');
+        var lab = h.querySelector('[data-tl71-house-lab]');
+        if (lab) lab.textContent = h.classList.contains('open') ? T('收起 ▴') : T('展开小屋 ▾');
+        return;
+      }
+      if ((x = t.closest('[data-tl71-visit]'))) { e.preventDefault(); doVisit(x.getAttribute('data-tl71-visit')); return; }
+      if ((x = t.closest('[data-tl71]'))) {
+        var act = x.getAttribute('data-tl71');
+        var ref = x.getAttribute('data-ref') || '';
+        if (act === 'invite') {
+          try { call('openShareModal'); } catch (_) {}
+          var sm = $('shareModal'); if (sm) { sm.classList.remove('hidden'); sm.style.zIndex = '85'; }
+        }
+        else if (act === 'manage') {
+          if (me()) { try { call('openPartnerPage'); } catch (_) {} var tp = $('tlpPage'); if (tp) { tp.classList.remove('hidden'); } }
+          else { try { call('openShareModal'); } catch (_) {} var sm2 = $('shareModal'); if (sm2) sm2.classList.remove('hidden'); }
+        }
+        else if (act === 'card') { openCard(ref, x.getAttribute('data-name') || ref); }
+        else if (act === 'poke') { doPoke(ref); }
+        else if (act === 'snack') { doVisit(ref, true); }
+        else if (act === 'visit') { doVisit(ref); }
+        else if (act === 'battle') { window.TLPetBattle.challengeUser(ref); }
+        else if (act === 'battle-go') {
+          var sel = $('tl71Opp'); var name = sel && sel.value;
+          if (!name) { if (window.showToast) window.showToast(T('请先选一位对手'), 'warning'); return; }
+          if (window.showToast) window.showToast(T('已向 {name} 发出约战邀请！', { name: name }), 'success');
+          post('⚔️ ' + T('已向 {name} 发出约战邀请！', { name: name }));
+          hide('tl71Battle');
+        }
+        else if (act === 'close-sheet') hide('tl71Sheet');
+        else if (act === 'close-battle') hide('tl71Battle');
+        else if (act === 'close-guide') hide('tl71Guide');
+        else if (act === 'ann-hide') { try { localStorage.setItem('tl71_ann_hide', '1'); } catch (_) {} var a = $('tl71Ann'); if (a) a.remove(); }
+        else if (act === 'group-set') {
+          var g = $('tl71GroupSet'); if (g) { g.classList.toggle('open'); mountGroupSettings(); var tb = g.querySelector('.tog'); if (tb) tb.textContent = g.classList.contains('open') ? T('收起设置 ▴') : T('展开设置 ▾'); }
+        }
+        else if (act === 'share-checkin') post(T('打卡完成！听说读写各练了一组 💪'));
+        else if (act === 'cheer') post(T('今天谁还没开始练？快上线卷起来 🔥'));
+        else if (act === 'help') { openGuide(); }
+        e.stopPropagation();
+        return;
+      }
+    });
+    document.addEventListener('submit', function (e) {
+      if (e.target && e.target.id === 'tl71WallForm') {
+        e.preventDefault();
+        var inp = e.target.querySelector('input');
+        var tx = inp && inp.value.trim();
+        if (tx) { post(tx); if (inp) inp.value = ''; if (window.tl71Enhance) window.tl71Enhance('partner'); }
+      }
+    });
+    /* capture: landing CTA, 使用说明, 积分说明 already via data-tl69-act — we intercept help */
+    document.addEventListener('click', function (e) {
+      var t = e.target && e.target.closest && e.target.closest('#tl69LTry, [data-tl69-act="help"], #tl69Back, #tl69Inv, #tl69OpenP, [data-tl69-act="wrong"], [data-tl69-mode="wrong"]');
+      if (!t) return;
+      if (t.id === 'tl69LTry') {
+        e.preventDefault(); e.stopImmediatePropagation();
+        window.tl71StartGuestTrial();
+        return;
+      }
+      if (t.getAttribute('data-tl69-act') === 'help') {
+        e.preventDefault(); e.stopImmediatePropagation();
+        openGuide();
+        return;
+      }
+      if (t.id === 'tl69Inv') { e.preventDefault(); e.stopImmediatePropagation(); call('openShareModal'); return; }
+      if (t.id === 'tl69OpenP') { e.preventDefault(); e.stopImmediatePropagation(); call('openPartnerPage'); return; }
+      if (t.getAttribute('data-tl69-act') === 'wrong' || t.getAttribute('data-tl69-mode') === 'wrong') {
+        navStack.push({ tab: (window.tl69GetTab && window.tl69GetTab()) || 'learn', focus: document.body.classList.contains('tl69-focus') });
+        return;
+      }
+      if (t.id === 'tl69Back') {
+        var inWrong = A().practiceTab === 'wrongbook' || A().reviewMode;
+        if (inWrong) {
+          e.preventDefault(); e.stopImmediatePropagation();
+          if (A().reviewMode && typeof window.exitWrongBookReview === 'function') {
+            /* stock exit jumps to wrongbook list; we want practice/origin */
+            A().reviewMode = false;
+          }
+          var prev = navStack.pop() || { tab: 'learn', focus: false };
+          if (typeof window.setPracticeTab === 'function') window.setPracticeTab('practice');
+          if (window.tl69SetTab) window.tl69SetTab(prev.tab || 'learn');
+          if (prev.tab === 'learn' && prev.focus && window.tl69SetFocus) window.tl69SetFocus(true);
+          else if (window.tl69SetFocus) window.tl69SetFocus(false);
+        }
+      }
+    }, true);
+
+    var tryBtn = $('tl69LTry');
+    if (tryBtn && !tryBtn.__r71) {
+      tryBtn.__r71 = true;
+    }
+  }
+
+  function wrapRefresh() {
+    ['refreshPetPanel', 'renderPetPanel'].forEach(function (n) {
+      if (typeof window[n] !== 'function' || window[n].__r71) return;
+      var o = window[n];
+      window[n] = function () {
+        var r = o.apply(this, arguments);
+        if (r && r.then) r.then(function () { polishPet(); });
+        else try { polishPet(); } catch (_) {}
+        return r;
+      };
+      window[n].__r71 = true;
+    });
+    if (typeof window.setLang === 'function' && !window.setLang.__r71) {
+      var sl = window.setLang;
+      window.setLang = function () {
+        var r = sl.apply(this, arguments);
+        try { syncLangLabels(); if (window.tl71Enhance) window.tl71Enhance((window.tl69GetTab && window.tl69GetTab()) || 'learn'); } catch (_) {}
+        return r;
+      };
+      window.setLang.__r71 = true;
+    }
+    if (typeof window.openShareModal === 'function' && !window.openShareModal.__r71z) {
+      var os = window.openShareModal;
+      window.openShareModal = function () { var r = os.apply(this, arguments); var m = $('shareModal'); if (m) m.style.zIndex = '85'; return r; };
+      window.openShareModal.__r71z = true;
+    }
+
+    if (typeof window.renderCurrentQuestion === 'function' && !window.renderCurrentQuestion.__r71) {
+      var rq = window.renderCurrentQuestion;
+      window.renderCurrentQuestion = function () {
+        var r = rq.apply(this, arguments);
+        try {
+          var cat = $('questionCategoryTag');
+          if (cat) {
+            var raw = (cat.textContent || '').trim();
+            var skillMap = {
+              reading: '📖 阅读', listening: '🎧 听力', speaking: '🗣️ 口语', writing: '✍️ 写作', dictation: '📝 听写',
+              READING: '📖 阅读', LISTENING: '🎧 听力', SPEAKING: '🗣️ 口语', WRITING: '✍️ 写作', DICTATION: '📝 听写'
+            };
+            var q = A().currentQuestion || {};
+            var key = skillMap[q.skill] || skillMap[raw] || skillMap[raw.replace(/^📖\s*/,'reading')];
+            if (!key) {
+              var low = raw.toLowerCase();
+              if (/listen/.test(low)) key = '🎧 听力';
+              else if (/speak/.test(low)) key = '🗣️ 口语';
+              else if (/writ/.test(low)) key = '✍️ 写作';
+              else if (/dictat/.test(low)) key = '📝 听写';
+              else if (/read/.test(low)) key = '📖 阅读';
+            }
+            if (key) cat.textContent = T(key);
+          }
+          localizeQuizChrome();
+        } catch (_) {}
+        return r;
+      };
+      window.renderCurrentQuestion.__r71 = true;
+    }
+    if (typeof window.tl69OpenAuth === 'function' && !window.tl69OpenAuth.__r71) {
+      var oa = window.tl69OpenAuth;
+      window.tl69OpenAuth = function () {
+        var r = oa.apply(this, arguments);
+        try { syncLangLabels(); } catch (_) {}
+        return r;
+      };
+      window.tl69OpenAuth.__r71 = true;
+    }
+    
+        if (typeof window.openPointsRulesModal === 'function' && !window.openPointsRulesModal.__r71) {
+      var op = window.openPointsRulesModal;
+      window.openPointsRulesModal = function () {
+        try { op.apply(this, arguments); } catch (err) {
+          console.warn('[r71] points modal recovered', err && err.message);
+          var m = $('pointsRulesModal'); if (m) m.classList.remove('hidden');
+        }
+      };
+      window.openPointsRulesModal.__r71 = true;
+    }
+  }
+
+  function init() {
+    improveAudioLookup();
+    wrapOpenPetVisit();
+    wrapRefresh();
+    try { parkPetNodes(); } catch (_) {}
+    bind();
+    syncLangLabels();
+    localizeQuizChrome();
+    ensureSheet();
+    if (window.tl71Enhance) window.tl71Enhance((window.tl69GetTab && window.tl69GetTab()) || 'learn');
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
 })();
 
 </script>
