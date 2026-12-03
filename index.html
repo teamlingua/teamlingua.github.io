@@ -48,7 +48,7 @@
     <meta name="twitter:title" content="TeamLingua · 免费团队英语练习 · 学习搭档 | Free Team English Practice">
     <meta name="twitter:description" content="TeamLingua 是免费的团队职场英语练习工具，无需下载，打开网页就能用。还可以邀请学习搭档：双人火苗、PK排行榜、共养宠物。成为搭档后，对方第一次学习，你们各得 +50 积分。">
     <meta name="twitter:image" content="https://teamlingua.github.io/icons/icon-512.png">
-    <meta name="theme-color" content="#6D28D9">
+    <meta name="theme-color" content="#FFFBF2">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -3558,6 +3558,139 @@ body.tl69-landing.tl69-auth #tl69AuthClose{display:grid;place-items:center}
 body.tl69 #checkinCard:has(#checkinBody:empty){display:none !important}
 
 </style>
+<style id="r70MobileFixes">
+/* ===== release70: mobile-only fixes — desktop (≥769px) layout is unchanged ===== */
+
+/* 1) Mobile landing: normal vertical flow, no absolute overlap */
+@media (max-width: 768px) {
+  body.tl69-landing #tl69Landing {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    height: auto;
+    min-height: 100dvh;
+    min-height: 100svh;
+    overflow-x: hidden;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    gap: 0;
+  }
+  body.tl69-landing .tl69-lm {
+    flex: 0 0 auto !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    height: auto !important;
+    min-height: 0 !important;
+    width: 100%;
+    gap: 20px;
+    padding: 20px 16px 8px !important;
+  }
+  body.tl69-landing .tl69-lk {
+    position: static !important;
+    order: 3;
+    display: flex !important;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    height: auto !important;
+    width: auto !important;
+    max-width: 100%;
+    align-self: center !important;
+    margin: 0 !important;
+    z-index: auto !important;
+  }
+  body.tl69-landing .tl69-lk img {
+    position: static !important;
+    width: 92px !important;
+    height: auto !important;
+    left: auto !important;
+    right: auto !important;
+    top: auto !important;
+    bottom: auto !important;
+    margin: 0;
+    flex: none;
+  }
+  body.tl69-landing .tl69-lk .tl69-bubble {
+    position: relative !important;
+    top: auto !important;
+    left: auto !important;
+    right: auto !important;
+    bottom: auto !important;
+    margin: 0;
+    padding: 8px 12px;
+    border-radius: 12px 12px 12px 4px !important;
+    white-space: nowrap;
+    flex: none;
+  }
+  body.tl69-landing .tl69-lk .tl69-bubble .tail {
+    left: -6px !important;
+    right: auto !important;
+    bottom: 12px !important;
+    top: auto !important;
+    transform: rotate(135deg) !important;
+  }
+  body.tl69-landing #tl69Try {
+    position: static !important;
+    order: 4;
+    width: 100%;
+    margin: 0 !important;
+    margin-top: 0 !important;
+    align-self: stretch !important;
+    z-index: auto !important;
+    transform: none;
+  }
+  body.tl69-landing .tl69-lb {
+    position: static !important;
+    flex: 0 0 auto;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-start;
+    gap: 14px;
+    padding: 20px 16px max(28px, calc(env(safe-area-inset-bottom) + 16px)) !important;
+    margin-top: 4px;
+  }
+  body.tl69-landing .tl69-lb .feats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+}
+
+/* 2) Mobile login/register: never clip the top of the card */
+@media (max-width: 768px) {
+  body.tl69-landing.tl69-auth #loginModal,
+  body.theme-b.tl69 #loginModal {
+    align-items: flex-start !important;
+    justify-content: flex-start !important;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch;
+    padding-top: max(36px, calc(env(safe-area-inset-top) + 20px)) !important;
+    padding-bottom: max(24px, calc(env(safe-area-inset-bottom) + 20px)) !important;
+    padding-left: 16px !important;
+    padding-right: 16px !important;
+  }
+  body.tl69-landing.tl69-auth #loginModal .tl-login-stack,
+  body.theme-b.tl69 #loginModal .tl-login-stack {
+    margin-top: 8px !important;
+    margin-bottom: 24px !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+  }
+}
+
+/* 3) Mobile 搭档 cards: one full-width column so 戳一戳 never overlaps streak text */
+@media (max-width: 640px) {
+  .tl69-buddies { grid-template-columns: 1fr !important; }
+  .tl69-bud.wide { grid-column: auto; }
+  .tl69-bud { gap: 10px; }
+  .tl69-bud .tx { min-width: 0; flex: 1 1 auto; }
+  .tl69-poke { flex-shrink: 0 !important; }
+}
+
+</style>
 </head>
 <body class="theme-b min-h-screen flex flex-col antialiased selection:bg-indigo-100 selection:text-indigo-700">
     
@@ -3610,7 +3743,7 @@ body.tl69 #checkinCard:has(#checkinBody:empty){display:none !important}
         <div class="tl-login-stack flex flex-col items-center w-full max-w-md my-auto">
         <div class="tl-login-card bg-white rounded-3xl shadow-2xl border border-slate-200/80 w-full p-6 sm:p-8 animate-float-up">
             <!-- 顶部品牌与切换按钮 -->
-            <div class="flex items-center justify-between mb-5">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
                 <div class="flex items-center gap-3">
                     <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-indigo-600 to-violet-600 flex items-center justify-center text-white shadow-lg shadow-indigo-200">
                         <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="sparkles" aria-hidden="true" class="lucide lucide-sparkles w-5 h-5"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"></path><path d="M20 2v4"></path><path d="M22 4h-4"></path><circle cx="4" cy="20" r="2"></circle></svg>
@@ -4778,7 +4911,7 @@ body.tl69 #checkinCard:has(#checkinBody:empty){display:none !important}
         const TL_MAIN_ROOM_NAME = 'Team Main';
         const TL_MAX_GROUP_NAME = 30;
         const TL_MAX_GROUPS_PER_USER = 5;
-        window.__TL_RELEASE = 69; // release69-lively-ui-1to1 (base: release67-level-progression)
+        window.__TL_RELEASE = 70; // release70-mobile-layout-fixes (base: release69-lively-ui-1to1)
         async function forceReloadLatest() {
             if (window.__tlForceReloading) return;
             window.__tlForceReloading = true;
