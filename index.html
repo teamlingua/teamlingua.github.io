@@ -2384,7 +2384,7 @@ body.theme-b #heroStats .hero-stat span {
   #notifyToggleBtn #notifyToggleLabel { display: none !important; }
 }
 
-/* Home banner: directly under the hero/score (stats) card, before 今日打卡题 */
+/* Home banner: directly under the hero/score (stats) card */
 #partnerHomeBanner {
   margin: 12px 0 4px;
   border-radius: 18px;
@@ -3473,8 +3473,7 @@ body.tl69 button.bg-indigo-600:not([id^="speedBtn_"]),body.tl69 button.bg-violet
  html body.theme-b.tl69-tab-learn #tl69Rail{display:flex;flex-direction:column;gap:14px;position:fixed;right:0;top:0;bottom:0;width:280px;padding:24px 18px;border-left:1.5px solid var(--line);background:rgba(255,255,255,.35);overflow-y:auto;z-index:20}
  #tl69Greet,#tl69Goal,#tl69CatRow{display:none !important}
  #tl69Modes{margin:0 0 18px}
- #tl69Home #checkinCard{display:none}
- #tl69Rail #checkinCard{margin:0 !important;background:#fff !important;border:1.5px solid var(--line) !important;border-radius:20px !important;box-shadow:0 3px 0 #F0E6D2 !important}
+ #checkinCard,#checkinBody{display:none !important}
  .tl69-show{height:230px}.tl69-show img{height:210px}
  body.tl69 #tl69PetView,body.tl69 #tl69PartnerView{max-width:680px}
 }
@@ -3556,7 +3555,7 @@ body.tl69-landing.tl69-auth #tl69AuthClose{display:grid;place-items:center}
  .tl69-lb{flex-direction:column;align-items:flex-start;padding:18px 16px 26px}
  .tl69-lb .feats{gap:8px}
 }
-body.tl69 #checkinCard:has(#checkinBody:empty){display:none !important}
+body.tl69 #checkinCard,body.tl69 #checkinBody{display:none !important}
 
 </style>
 <style id="r70MobileFixes">
@@ -4342,13 +4341,6 @@ body.tl69 #checkinCard:has(#checkinBody:empty){display:none !important}
                     
                 </div>
             </div>
-            <div id="checkinCard" class="mt-3 bg-white rounded-2xl p-3.5 border border-indigo-100 shadow-xs">
-                <div class="flex justify-between items-center text-xs mb-1.5">
-                    <span class="font-semibold text-slate-700" data-i18n="今日打卡题">今日打卡题</span>
-                    
-                </div>
-                <div id="checkinBody"></div>
-            </div>
         </section>
 
         <div id="gameBoard">
@@ -4559,14 +4551,14 @@ body.tl69 #checkinCard:has(#checkinBody:empty){display:none !important}
                     </button>
                     <div id="wrongBookHelpBody" class="px-3.5 pb-3 text-xs text-slate-700 leading-relaxed space-y-1.5">
                         <p data-i18n="答错的题目会自动保存到错题本。">答错的题目会自动保存到错题本。</p>
-                        <p data-i18n="请在 1 天后复习；每次复习答对，间隔依次变为 3 天、7 天、14 天。">请在 1 天后复习；每次复习答对，间隔依次变为 3 天、7 天、14 天。</p>
-                        <p data-i18n="再次答错会重置为 1 天后复习。在 14 天那一轮复习中答对，记为「已掌握」。">再次答错会重置为 1 天后复习。在 14 天那一轮复习中答对，记为「已掌握」。</p>
-                        <p data-i18n="每天登录时，若有到期题目，会提示「今天有 N 道题待复习」。">每天登录时，若有到期题目，会提示「今天有 N 道题待复习」。</p>
+                        <p data-i18n="可立即复练；计划复习间隔仍为 1 天、3 天、7 天、14 天（也可以现在重试）。">可立即复练；计划复习间隔仍为 1 天、3 天、7 天、14 天（也可以现在重试）。</p>
+                        <p data-i18n="再次答错会重置计划间隔；题目仍可立即复练。在 14 天那一轮复习中答对，记为「已掌握」。">再次答错会重置计划间隔；题目仍可立即复练。在 14 天那一轮复习中答对，记为「已掌握」。</p>
+                        <p data-i18n="每天登录时，若有可复练题目，会提示「有 N 道题可立即复练」。">每天登录时，若有可复练题目，会提示「有 N 道题可立即复练」。</p>
                         <p data-i18n="复习答对计 +1 积分，不会重复计分。也可以随时手动移除。">复习答对计 +1 积分，不会重复计分。也可以随时手动移除。</p>
                     </div>
                 </div>
                 <div id="wrongBookFilters" class="flex flex-wrap gap-1 p-1 bg-slate-100 rounded-2xl mb-3">
-                    <button type="button" id="wrongFilterDue" onclick="setWrongBookFilter('due')" class="px-2.5 py-1 rounded-lg bg-white text-indigo-600 shadow-2xs text-xs font-semibold cursor-pointer" data-i18n="待复习">待复习</button>
+                    <button type="button" id="wrongFilterDue" onclick="setWrongBookFilter('due')" class="px-2.5 py-1 rounded-lg bg-white text-indigo-600 shadow-2xs text-xs font-semibold cursor-pointer" data-i18n="立即复练">立即复练</button>
                     <button type="button" id="wrongFilterAll" onclick="setWrongBookFilter('all')" class="px-2.5 py-1 rounded-lg text-slate-600 text-xs font-semibold cursor-pointer" data-i18n="全部">全部</button>
                     <button type="button" id="wrongFilterMastered" onclick="setWrongBookFilter('mastered')" class="px-2.5 py-1 rounded-lg text-slate-600 text-xs font-semibold cursor-pointer" data-i18n="已掌握">已掌握</button>
                 </div>
@@ -4836,7 +4828,7 @@ body.tl69 #checkinCard:has(#checkinBody:empty){display:none !important}
                     <span data-i18n="📒 错题本与复习提醒：">📒 错题本与复习提醒：</span>
                 </div>
                 <p class="text-xs text-rose-900 mt-1 leading-relaxed">
-                    <span data-i18n="答错的题目会">答错的题目会</span><strong data-i18n="自动保存">自动保存</strong><span data-i18n="到错题本。请在 1 天后复习；每次复习答对，间隔依次变为 3 天、7 天、14 天。再次答错会重置为 1 天后复习。在 14 天那一轮复习中答对，题目记为「已掌握」。每天登录时，若有到期题目，会提示「今天有 N 道题待复习」。复习答对计">到错题本。请在 1 天后复习；每次复习答对，间隔依次变为 3 天、7 天、14 天。再次答错会重置为 1 天后复习。在 14 天那一轮复习中答对，题目记为「已掌握」。每天登录时，若有到期题目，会提示「今天有 N 道题待复习」。复习答对计</span> <strong data-i18n="+1 积分">+1 积分</strong><span data-i18n="（不会重复计分）。也可以随时手动移除。">（不会重复计分）。也可以随时手动移除。</span>
+                    <span data-i18n="答错的题目会">答错的题目会</span><strong data-i18n="自动保存">自动保存</strong><span data-i18n="到错题本。可立即复练；计划复习间隔仍为 1 天、3 天、7 天、14 天（也可以现在重试）。再次答错会重置计划间隔；题目仍可立即复练。在 14 天那一轮复习中答对，题目记为「已掌握」。每天登录时，若有可复练题目，会提示「有 N 道题可立即复练」。复习答对计">到错题本。可立即复练；计划复习间隔仍为 1 天、3 天、7 天、14 天（也可以现在重试）。再次答错会重置计划间隔；题目仍可立即复练。在 14 天那一轮复习中答对，题目记为「已掌握」。每天登录时，若有可复练题目，会提示「有 N 道题可立即复练」。复习答对计</span> <strong data-i18n="+1 积分">+1 积分</strong><span data-i18n="（不会重复计分）。也可以随时手动移除。">（不会重复计分）。也可以随时手动移除。</span>
                 </p>
             </div>
 
@@ -4912,7 +4904,7 @@ body.tl69 #checkinCard:has(#checkinBody:empty){display:none !important}
         const TL_MAIN_ROOM_NAME = 'Team Main';
         const TL_MAX_GROUP_NAME = 30;
         const TL_MAX_GROUPS_PER_USER = 5;
-        window.__TL_RELEASE = 78; // release78-hotfix (base: release77-plaza-leaderboard // release76-partner-overhaul (base: release75-ar-poses-copet (base: release74-3d-clay-visuals (base: release73-pet-yard (base: release72-9-bugfixes (base: release71-social-redesign + yutong-fixes (base: release70-mobile-layout-fixes (base: release69-lively-ui-1to1)
+        window.__TL_RELEASE = 79; // release79-experience (base: release78-hotfix // release76-partner-overhaul (base: release75-ar-poses-copet (base: release74-3d-clay-visuals (base: release73-pet-yard (base: release72-9-bugfixes (base: release71-social-redesign + yutong-fixes (base: release70-mobile-layout-fixes (base: release69-lively-ui-1to1)
         async function forceReloadLatest() {
             if (window.__tlForceReloading) return;
             window.__tlForceReloading = true;
@@ -5118,6 +5110,9 @@ body.tl69 #checkinCard:has(#checkinBody:empty){display:none !important}
             return list[idx];
         }
         function renderCheckinCard() {
+            /* R79 final: daily check-in question card removed from Learn home. Function kept as a safe no-op so existing callers do not throw. */
+            try { var _cc = document.getElementById('checkinCard'); if (_cc && _cc.parentNode) _cc.parentNode.removeChild(_cc); } catch (_) {}
+            return;
             const body = document.getElementById('checkinBody');
             const streakEl = document.getElementById('checkinStreakText');
             const u = appState.currentUser;
@@ -6742,7 +6737,11 @@ body.tl69 #checkinCard:has(#checkinBody:empty){display:none !important}
         function describeWrongItemStatus(item) {
             if (!item) return '';
             if (item.mastered) return t("已掌握");
-            if (isWrongItemDue(item)) return t("今天待复习");
+            if (isWrongItemDue(item)) {
+                const dueAt = item.next_review_at ? new Date(item.next_review_at) : null;
+                const startTomorrow = dueAt && dueAt.getTime() > Date.now() + 2 * 60 * 60 * 1000;
+                return startTomorrow ? (t("立即复练") + " · " + t("明日计划复习（可现在重试）")) : t("立即复练");
+            }
             return t("下次复习 ") + formatReviewDate(item.next_review_at);
         }
         function extractCorrectAnswer(q) {
@@ -6828,7 +6827,7 @@ body.tl69 #checkinCard:has(#checkinBody:empty){display:none !important}
                 const countEl = document.getElementById('reviewReminderCount');
                 if (countEl) countEl.textContent = String(n);
                 const textEl = document.getElementById('reviewReminderText');
-                if (textEl) textEl.textContent = t("今天有 ") + n + t(" 道题待复习");
+                if (textEl) textEl.textContent = t("有 ") + n + t(" 道题可立即复练");
             } else {
                 bar.classList.add('hidden');
             }
@@ -6853,7 +6852,7 @@ body.tl69 #checkinCard:has(#checkinBody:empty){display:none !important}
             if (!items.length) {
                 if (filter === 'due') {
                     const total = (appState.wrongAnswers || []).filter(it => !it.mastered).length;
-                    list.innerHTML = `<div class="text-center text-xs text-slate-500 py-6 px-3 leading-relaxed">${t("今天没有到期要复习的错题。")}<br>${t("新答错的题会")}<strong>${t("从明天开始")}</strong>${t("出现在「待复习」里{v0}。", {"v0": total ? `，现在已收录 <strong>${total}</strong> 道` : ''})}<br><button type="button" onclick="setWrongBookFilter('all')" class="mt-3 min-h-[40px] px-4 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-semibold cursor-pointer">${t("去「全部」里查看")}</button></div>`;
+                    list.innerHTML = `<div class="text-center text-xs text-slate-500 py-6 px-3 leading-relaxed">${t("暂时没有可立即复练的错题。")}<br>${t("新答错的题会立刻出现在「立即复练」里，计划复习日为明天，但现在也可以重试。")}${total ? t("现在已收录 {n} 道。", {n: total}) : ''}<br><button type="button" onclick="setWrongBookFilter('all')" class="mt-3 min-h-[40px] px-4 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-semibold cursor-pointer">${t("去「全部」里查看")}</button></div>`;
                     return;
                 }
                 const empty = filter === 'mastered' ? t("还没有已掌握的题目。") : t("错题本还是空的，答错的题目会自动出现在这里。");
@@ -7068,7 +7067,7 @@ body.tl69 #checkinCard:has(#checkinBody:empty){display:none !important}
                     const idx = appState.wrongAnswers.findIndex(it => it.id === data.id);
                     if (idx >= 0) appState.wrongAnswers[idx] = data;
                     if (data.mastered) showToast(t("这道题已掌握，已移入「已掌握」"), 'success');
-                    else if (!isCorrect) showToast(t("再错一次，复习间隔已重置为 1 天"), 'warning');
+                    else if (!isCorrect) showToast(t("再错一次，间隔已重置；可立即复练（明日计划复习，也可现在重试）"), 'warning');
                 }
                 renderWrongBookUI();
                 advanceReviewAfterAnswer();
@@ -7116,7 +7115,7 @@ body.tl69 #checkinCard:has(#checkinBody:empty){display:none !important}
                 const idx = (appState.wrongAnswers || []).findIndex(it => it.id === res.data.id);
                 if (idx >= 0) appState.wrongAnswers[idx] = res.data;
                 else appState.wrongAnswers.push(res.data);
-                showToast(t("已加入错题本，1 天后可复习"), 'info');
+                showToast(t("已加入错题本，可立即复练（明日计划复习，也可现在重试）"), 'info');
             }
             renderWrongBookUI();
         }
@@ -11478,7 +11477,7 @@ body.tl69 #checkinCard:has(#checkinBody:empty){display:none !important}
             if (goalText) goalText.textContent = pct >= 100 ? t("已达标 🎉") : `${pct}%`;
             if (bar) bar.style.width = `${pct}%`;
             if (ptsText) ptsText.textContent = pts;
-            if (solvedEl) solvedEl.textContent = correct; // release72: only correct answers advance today's progress
+            if (solvedEl) solvedEl.textContent = solved; // release79: any answered question (even wrong) advances the 20-question ring
             if (accEl) accEl.textContent = acc;
             if (streakEl) streakEl.textContent = t("{v0} 天", {"v0": (window.tlStudyStreak ? window.tlStudyStreak(u) : (u.streak || 1))});
             const checkinEl = document.getElementById('myCheckinStreakDays');
@@ -16904,7 +16903,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 (function () {
   'use strict';
   var KIWI = 'pets3d/pet-kiwi-young.webp?v=53', CAT = 'pets3d/pet-cat-young.webp?v=53';
-  var GOAL_Q = 10;
+  var GOAL_Q = 20;
   var EN = {
     '学习': 'Learn', '宠物': 'Pet', '搭档': 'Buddies', '我的': 'Me',
     '早上好': 'Good morning', '中午好': 'Good afternoon', '下午好': 'Good afternoon', '晚上好': 'Good evening', '同学': 'friend',
@@ -17063,7 +17062,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       var ok = m.__st != null ? !!m.__st : studied(m); return '<div class="tl69-chk">' + av(m.name) + '<div class="nm">' + esc(m.name) + '</div><div class="tl69-ok' + (ok ? '' : ' off') + '"><span class="tl69-dot"></span>' + esc(T(ok ? '已打卡' : '未打卡')) + '</div></div>';
     }).join('') + '</div>' : '<div class="tl69-empty">' + esc(T('还没有搭档，邀请好友一起练')) + '<button type="button" class="tl69-btn orange" data-tl69-act="invite">' + esc(T('邀请好友')) + '</button></div>');
   }
-  function petLockText() { var pts = points(), need = window.TL_ADOPT_POINTS || 30; return pts >= need ? T('可以免费领养啦！') : T('再攒 {n} 积分即可免费领养', { n: need - pts }); }
+  function petLockText() { try { if (window.tl79FirstPetUnlocked && window.tl79FirstPetUnlocked()) return T('🥚 首宠蛋可以领啦！'); } catch (_) {}
+    try { var n = 0, u = me() || {}; n = Math.min(3, Math.max(Number(u.todayCount||0), Number(u.solvedCount||0), Number(u.questions_done||0))); return T('完成 3 题即可免费领首宠蛋 🥚') + ' · ' + n + ' / 3'; } catch (_) {}
+    var pts = points(), need = window.TL_ADOPT_POINTS || 30; return pts >= need ? T('可以免费领养啦！') : T('再攒 {n} 积分即可免费领养', { n: need - pts }); }
   function titleInfo() {
     var L = window.NOBLE_TITLES || [], pts = points(), cur = null, next = null;
     for (var i = L.length - 1; i >= 0; i--) { if (L[i].id === 'king') continue; if (pts >= L[i].minPoints) cur = L[i]; else if (!next && cur) { next = L[i]; } }
@@ -17153,6 +17154,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     if (tab === 'partner') try { renderPartner(); } catch (e) { console.warn('[r69] partner', e); }
     if (tab === 'me') try { renderMe(); } catch (e) { console.warn('[r69] me', e); }
     try { if (window.tl71Enhance) window.tl71Enhance(tab); } catch (e) { console.warn('[r71] enhance', e); }
+    try { if (window.tl79AfterRender) window.tl79AfterRender(tab); } catch (e) { console.warn('[r79] enhance', e); }
   }
   var rq = 0; function schedule() { if (rq) return; rq = setTimeout(function () { rq = 0; renderAll(); }, 120); }
 
@@ -17232,7 +17234,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     }
     setInterval(function () { if (!document.hidden) renderHome(); }, 15000);
     var mq = window.matchMedia('(max-width: 768px)');
-    var placeCheckin = function () { var c = $('checkinCard'); if (!c) return; var host = mq.matches ? $('tl69Home') : $('tl69Rail'); if (host && c.parentNode !== host) host.appendChild(c); if (!mq.matches) document.body.classList.remove('tl69-focus'); };
+    var placeCheckin = function () { var c = $('checkinCard'); if (c && c.parentNode) { try { c.parentNode.removeChild(c); } catch (_) {} } if (!mq.matches) document.body.classList.remove('tl69-focus'); };
     placeCheckin(); try { mq.addEventListener('change', placeCheckin); } catch (_) { mq.addListener(placeCheckin); }
   }
 
@@ -18677,7 +18679,7 @@ body.tl69 #tl72PetSheet{z-index:90 !important}
   function addRule(host) {
     if (!host || host.querySelector('.tl72-rule')) return;
     var d = document.createElement('div'); d.className = 'tl72-rule';
-    d.textContent = T('规则：今天答对 1 题，连续学习就 +1 🔥；进度环只统计答对的题数。');
+    d.textContent = T('完成任意 1 题即保连胜 🔥，练满 20 题达成今日目标');
     host.appendChild(d);
   }
   function ruleHints() {
@@ -19380,10 +19382,12 @@ body.tl73-ar-open{overflow:hidden}
     if (!y.has_pet) {
       if (opts.readonly) h += '<div class="tl73-adopt a74"><p>' + esc(Z('这个小院子还没有宠物入住', 'No pet lives here yet')) + '</p></div>';
       else {
-        var pts = Math.max(0, Math.min(ADOPT(), petCtx().pts || 0));
+        var _egg = (window.tl79EggProgress && window.tl79EggProgress()) || null;
+        var pts = _egg ? _egg.n : Math.max(0, Math.min(ADOPT(), petCtx().pts || 0));
+        var need = _egg ? _egg.need : ADOPT();
         h += '<div class="tl73-adopt a74" data-tl73-adopt-card="1"><span class="hr">❤</span><p>' + esc(Z('小院子空荡荡的，领养一只宠物来看家吧！', 'Your yard is empty — adopt a pet to guard it!')) + '</p>' +
           '<button type="button" class="tl73-btn or cta74" data-tl73="adopt">' + esc(Z('去领养宠物', 'Adopt a pet')) + '</button>' +
-          '<div class="a74-prog" data-tl73-prog="' + pts + '"><i style="width:' + Math.round(pts / ADOPT() * 100) + '%"></i></div><small>' + pts + ' / ' + ADOPT() + '</small></div>';
+          '<div class="a74-prog" data-tl73-prog="' + pts + '"><i style="width:' + Math.round(pts / Math.max(1, need) * 100) + '%"></i></div><small>' + pts + ' / ' + need + '</small></div>';
       }
       return h + '</div>';
     }
@@ -21257,6 +21261,7 @@ body.tl69-tab-partner #tl77PlazaLbHost #colLeaderboard,
     return Math.max(0, Math.min(100, Math.round((Math.min(pts, need) / Math.max(1, need)) * 100)));
   }
   function fixAdoptBars() {
+    if (typeof window.tl79ApplyEggBars === 'function') { var handled = window.tl79ApplyEggBars(); if (handled) return; }
     if (hasPet()) return;
     var pts = syncPetPoints(), need = adoptNeed();
     var shown = Math.min(pts, need);
@@ -21566,6 +21571,974 @@ body.tl69-tab-partner #tl77PlazaLbHost #colLeaderboard,
   else init();
   setTimeout(init, 0);
   setTimeout(init, 400);
+})();
+
+</script>
+<style id="tl79css">
+/* R79 experience upgrade */
+.tl79-hint{margin:6px 0 0;font-size:12px;line-height:1.55;color:#3F3A32;background:#FFF8E8;border:1px solid #F3E0B5;border-radius:12px;padding:8px 10px}
+.tl79-hint b{color:#B45309}
+.tl79-wordx{display:block;margin-top:2px;font-style:normal;font-weight:600;color:#166534;font-size:12px}
+.tl79-wordex{display:block;margin-top:2px;font-size:11px;color:#57534E;font-weight:400}
+.tl79-plaza{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:1.5px solid #F3E0B5;background:linear-gradient(180deg,#FFFDF7,#FFF4D6);border-radius:16px;padding:10px 12px;cursor:pointer;margin-top:10px;box-shadow:0 1px 0 rgba(255,255,255,.8) inset}
+.tl79-plaza:hover{border-color:#E8C56A}
+.tl79-plaza .ic{font-size:22px;flex:none}
+.tl79-plaza .tx{min-width:0;flex:1}
+.tl79-plaza .tx b{display:block;font-size:13px;color:#1C1917}
+.tl79-plaza .tx small{display:block;font-size:11px;color:#78716C;margin-top:1px}
+.tl79-plaza .go{flex:none;font-size:11px;font-weight:700;color:#B45309}
+.tl79-preview{margin:10px 0 0;padding:12px 14px;border-radius:16px;background:linear-gradient(180deg,#ECFDF5,#D1FAE5);border:1.5px solid #A7F3D0;color:#14532D}
+.tl79-preview h4{margin:0 0 6px;font-size:13px;font-weight:800}
+.tl79-preview p{margin:0;font-size:12px;line-height:1.6}
+.tl79-egg{display:inline-flex;align-items:center;gap:6px;font-weight:800;color:#92400E}
+.tl79-match{width:100%;margin:8px 0 0;height:46px;border:0;border-radius:14px;background:linear-gradient(180deg,#FB923C,#EA580C);color:#fff;font-weight:800;font-size:14px;cursor:pointer;box-shadow:0 6px 16px rgba(234,88,12,.25)}
+.tl79-match:hover{filter:brightness(1.05)}
+.tl79-match:disabled{opacity:.65;cursor:wait}
+.tl79-official{display:flex;gap:10px;align-items:center;padding:12px;border-radius:16px;background:#EEF2FF;border:1.5px solid #C7D2FE;margin:8px 0}
+.tl79-official .badge{display:inline-block;margin-left:6px;font-size:10px;font-weight:800;color:#3730A3;background:#E0E7FF;border-radius:999px;padding:1px 7px;vertical-align:middle}
+.tl79-ice{position:fixed;inset:0;z-index:90;display:none;align-items:flex-end;justify-content:center;background:rgba(28,25,23,.45);pointer-events:none}
+.tl79-ice.on{display:flex;pointer-events:auto}
+.tl79-ice .card{width:min(440px,calc(100% - 24px));background:#FFFDF8;border-radius:22px 22px 16px 16px;padding:20px 18px 16px;margin-bottom:12px;box-shadow:0 20px 50px rgba(0,0,0,.2)}
+.tl79-ice h3{margin:0 0 6px;font-size:18px}
+.tl79-ice p{margin:0 0 14px;font-size:13px;color:#57534E;line-height:1.55}
+.tl79-ice .row{display:flex;gap:8px;flex-wrap:wrap}
+.tl79-ice .row button{flex:1;min-width:140px;height:44px;border:0;border-radius:14px;font-weight:800;cursor:pointer}
+.tl79-ice .row .a{background:#16A34A;color:#fff}
+.tl79-ice .row .b{background:#FFF7ED;color:#C2410C;border:1.5px solid #FDBA74}
+.tl79-ice .skip{display:block;width:100%;margin-top:8px;background:none;border:0;color:#78716C;font-size:12px;cursor:pointer}
+.tl79-report{display:inline-flex;align-items:center;margin-left:8px;border:0;background:transparent;color:#A8A29E;font-size:11px;cursor:pointer;padding:0 4px}
+.tl79-report:hover{color:#B45309}
+.tl79-nommic{margin-top:10px;padding:10px 12px;border-radius:14px;background:#F8FAFC;border:1px dashed #CBD5E1}
+.tl79-nommic label{display:flex;align-items:flex-start;gap:8px;font-size:12px;color:#334155;margin:4px 0;cursor:pointer}
+.tl79-nommic .ok{margin-top:8px;height:38px;width:100%;border:0;border-radius:12px;background:#0F766E;color:#fff;font-weight:700;cursor:pointer}
+.tl79-nommic .ok:disabled{opacity:.45;cursor:not-allowed}
+.tl79-solo{padding:14px 12px;border-radius:16px;background:#FFFDF7;border:1.5px dashed #F3E0B5;text-align:center}
+@media (min-width:1024px){
+  #tl69Rail .tl79-plaza{margin-top:12px}
+}
+
+</style>
+<script id="r79Script">
+/* release79: experience upgrade — word-of-day by level, daily goal 20,
+   streak clarity, first-pet egg, moderation + report, plaza shortcut,
+   no-mic speaking fallback, one-click partner match + day-1 icebreaker */
+(function () {
+  'use strict';
+  function $(id) { return document.getElementById(id); }
+  function A() { return window.appState || {}; }
+  function me() { return A().currentUser || null; }
+  function lang() { try { return (window.getLang && window.getLang()) || 'zh'; } catch (_) { return 'zh'; } }
+  function T(k, v) {
+    try { if (typeof window.t === 'function') return window.t(k, v); } catch (_) {}
+    return k;
+  }
+  function Z(zh, en) { return lang() === 'zh' ? zh : (T(zh) !== zh ? T(zh) : en); }
+  function toast(msg, kind) { try { if (typeof window.showToast === 'function') window.showToast(msg, kind || 'info'); } catch (_) {} }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
+    });
+  }
+  function today() {
+    try { if (typeof window.getTodayDateString === 'function') return window.getTodayDateString(); } catch (_) {}
+    try { return new Date().toLocaleDateString('en-CA', { timeZone: 'Pacific/Auckland' }); } catch (_) {}
+    return new Date().toISOString().slice(0, 10);
+  }
+  window.TL_GOAL_Q = 20;
+
+  /* ================= i18n ================= */
+  function addI18n() {
+    try {
+      var D = window.__TL_I18N_DATA = window.__TL_I18N_DATA || {};
+      var langs = ['en', 'ja', 'ko', 'es', 'vi', 'th'];
+      langs.forEach(function (l) { D[l] = D[l] || {}; });
+      var pack = {
+        '完成任意 1 题即保连胜 🔥，练满 20 题达成今日目标': {
+          en: 'Answer any 1 question to keep your streak 🔥. Finish 20 questions to hit today’s goal.',
+          ja: '1問解けば連続学習をキープ🔥。20問で今日の目標達成。',
+          ko: '문제 1개만 풀면 연속 학습이 유지돼요 🔥. 20문제를 채우면 오늘의 목표 달성!',
+          es: 'Responde 1 pregunta para mantener la racha 🔥. Completa 20 para la meta de hoy.',
+          vi: 'Làm 1 câu là giữ được chuỗi 🔥. Làm đủ 20 câu để hoàn thành mục tiêu hôm nay.',
+          th: 'ทำข้อใดข้อหนึ่งเพื่อรักษาสตรีค 🔥 ทำครบ 20 ข้อถึงเป้าหมายวันนี้'
+        },
+        '再练 {n} 题，就能完成今日目标': { en: '{n} more to reach today’s 20-question goal', ja: 'あと{n}問で今日の20問目標', ko: '오늘 목표 20문제까지 {n}문제 남았어요', es: 'Te faltan {n} para la meta de 20', vi: 'Còn {n} câu nữa là đạt mục tiêu 20 câu', th: 'อีก {n} ข้อก็ถึงเป้า 20 ข้อ' },
+        '已加入错题本，可立即复练（明日计划复习，也可现在重试）': {
+          en: 'Saved to your review book. You can retry now (also scheduled for tomorrow).',
+          ja: '間違いノートに保存しました。今すぐ再挑戦できます（予定は明日、今すぐもOK）。',
+          ko: '오답노트에 저장됐어요. 지금 바로 다시 풀 수 있어요(예정은 내일, 지금 복습도 가능).',
+          es: 'Guardado en el cuaderno. Puedes reintentarlo ahora (también queda para mañana).',
+          vi: 'Đã lưu vào sổ sai. Bạn có thể luyện lại ngay (lịch chính thức là ngày mai).',
+          th: 'บันทึกในสมุดทบทวนแล้ว ลองใหม่ได้ทันที (กำหนดทบทวนพรุ่งนี้ แต่ลองได้เลย)'
+        },
+        '立即复练': { en: 'Review now', ja: '今すぐ再練習', ko: '바로 복습', es: 'Repasar ahora', vi: 'Luyện lại ngay', th: 'ทบทวนทันที' },
+        '明日计划复习（可现在重试）': { en: 'Scheduled tomorrow (can retry now)', ja: '予定は明日（今すぐ再挑戦可）', ko: '내일 계획 복습(지금 다시 풀기 가능)', es: 'Programado para mañana (puedes reintentar ahora)', vi: 'Lịch ngày mai (có thể thử lại ngay)', th: 'กำหนดทบทวนพรุ่งนี้ (ลองใหม่ได้เลย)' },
+        '完成 3 题即可免费领首宠蛋 🥚': {
+          en: 'Complete 3 questions to claim your free first pet egg 🥚',
+          ja: '3問解けば最初のペットのタマゴを無料で受け取れます 🥚',
+          ko: '문제 3개를 풀면 첫 펫 알을 무료로 받을 수 있어요 🥚',
+          es: 'Completa 3 preguntas para reclamar tu primer huevo gratis 🥚',
+          vi: 'Làm 3 câu để nhận trứng pet đầu tiên miễn phí 🥚',
+          th: 'ทำ 3 ข้อเพื่อรับไข่สัตว์เลี้ยงฟรี 🥚'
+        },
+        '领养后解锁：💼 1F 英语办公室抢工位 · 🍚 串门蹭饭 · 📸 AR 拍照打卡': {
+          en: 'After adopting you unlock: 💼 1F English office desk · 🍚 visit a yard for snacks · 📸 AR photo check-in',
+          ja: '迎えると解除：💼 1F英語オフィスの席取り · 🍚 おすそわけ訪問 · 📸 AR写真撮影',
+          ko: '입양하면 잠금 해제: 💼 1F 영어 사무실 자리 잡기 · 🍚 방문해 간식 · 📸 AR 사진 출석',
+          es: 'Al adoptar desbloqueas: 💼 puesto en la oficina 1F · 🍚 visita y merienda · 📸 foto AR',
+          vi: 'Sau khi nhận nuôi sẽ mở: 💼 giữ chỗ văn phòng tiếng Anh tầng 1 · 🍚 ghé chơi · 📸 check-in AR',
+          th: 'เมื่อรับเลี้ยงจะปลดล็อก: 💼 จองโต๊ะออฟฟิศชั้น 1 · 🍚 แวะกินขนม · 📸 ถ่าย AR'
+        },
+        '广场 & 个人 Top 10 排行榜': { en: 'Plaza & personal Top 10', ja: '広場と個人トップ10', ko: '광장 & 개인 Top 10', es: 'Plaza y Top 10 personal', vi: 'Quảng trường & Top 10 cá nhân', th: 'พลาซ่าและท็อป 10 ส่วนตัว' },
+        '去广场看看活跃同学和个人排行': { en: 'See active learners and the personal leaderboard', ja: '活発な仲間と個人ランキングを見る', ko: '활발한 학습자와 개인 순위를 확인해 보세요', es: 'Mira a los alumnos activos y el ranking personal', vi: 'Xem bạn học năng động và bảng xếp hạng cá nhân', th: 'ดูผู้เรียนที่แอคทีฟและอันดับส่วนตัว' },
+        '去广场': { en: 'Open plaza', ja: '広場を開く', ko: '광장 열기', es: 'Ir a la plaza', vi: 'Vào quảng trường', th: 'ไปที่พลาซ่า' },
+        '一键匹配活跃学习搭档': { en: 'One-click match a study partner', ja: 'ワンクリックで学習パートナーをマッチ', ko: '원클릭으로 학습 파트너 매칭', es: 'Emparejar compañero al instante', vi: 'Ghép bạn học một chạm', th: 'จับคู่เพื่อนร่วมเรียนในคลิกเดียว' },
+        'TeamLingua 官方陪跑搭档': { en: 'TeamLingua official study companion', ja: 'TeamLingua公式伴走パートナー', ko: 'TeamLingua 공식 러닝메이트', es: 'Compañero oficial de TeamLingua', vi: 'Bạn học chính thức TeamLingua', th: 'เพื่อนเรียนทางการของ TeamLingua' },
+        '官方陪跑': { en: 'Official companion', ja: '公式伴走', ko: '공식 메이트', es: 'Compañero oficial', vi: 'Bạn chính thức', th: 'เพื่อนทางการ' },
+        '暂时没有空闲的真人搭档，先由官方陪跑搭档陪你开启第一天～': {
+          en: 'No idle learner is free right now, so an official companion will start Day 1 with you.',
+          ja: '今は空いている学習者がいないので、公式伴走パートナーが初日を一緒に過ごします。',
+          ko: '지금 매칭할 학습자가 없어서, 공식 러닝메이트가 첫날을 함께해요.',
+          es: 'No hay nadie libre ahora, así que un compañero oficial te acompaña el primer día.',
+          vi: 'Tạm thời chưa có bạn học rảnh, bạn đồng hành chính thức sẽ đi cùng bạn ngày đầu.',
+          th: 'ยังไม่มีผู้เรียนว่าง ทางเราจะให้เพื่อนทางการ陪คุณในวันแรก'
+        },
+        '已为你匹配到活跃学习搭档，等待对方确认～': { en: 'We found an active learner — waiting for them to confirm.', ja: '活発な学習者とマッチしました。相手の確認待ちです。', ko: '활발한 학습자와 매칭됐어요. 상대 확인을 기다려 주세요.', es: 'Encontramos a alguien activo; esperando su confirmación.', vi: 'Đã ghép với một bạn đang học, chờ họ xác nhận.', th: 'จับคู่ผู้เรียนที่แอคทีฟแล้ว รออีกฝ่ายยืนยัน' },
+        '内容不符合社区规范，请换个表达后再发送。我们一起专注英语学习、友善交流。': {
+          en: 'That message can’t be sent. Please rephrase — let’s keep the space kind and focused on English learning.',
+          ja: 'この内容は送信できません。表現を変えて、英語学習に集中したやさしい交流をお願いします。',
+          ko: '이 내용은 보낼 수 없어요. 영어 학습에 집중하는 따뜻한 표현으로 다시 작성해 주세요.',
+          es: 'No se puede enviar. Reformúlalo, por favor: aquí practicamos inglés con respeto.',
+          vi: 'Nội dung này không gửi được. Hãy diễn đạt lại và giữ không gian học tiếng Anh thân thiện.',
+          th: 'ส่งข้อความนี้ไม่ได้ โปรดเขียนใหม่ให้สุภาพและโฟกัสที่การเรียนภาษาอังกฤษ'
+        },
+        '举报': { en: 'Report', ja: '通報', ko: '신고', es: 'Reportar', vi: 'Báo cáo', th: 'รายงาน' },
+        '已收到举报，我们会尽快查看。谢谢你维护学习社区。': { en: 'Report received. Thanks for helping keep this a kind learning space.', ja: '通報を受け付けました。コミュニティを守ってくれてありがとう。', ko: '신고가 접수됐어요. 학습 공간을 지켜 주셔서 감사합니다.', es: 'Hemos recibido el reporte. Gracias por cuidar la comunidad.', vi: 'Đã nhận báo cáo. Cảm ơn bạn đã giữ cộng đồng học tập.', th: 'รับเรื่องร้องเรียนแล้ว ขอบคุณที่ช่วยดูแลชุมชนการเรียน' },
+        '无麦跟读自评': { en: 'No-mic self practice', ja: 'マイクなし自己練習', ko: '마이크 없이 따라 읽기', es: 'Práctica sin micrófono', vi: 'Tự luyện không cần mic', th: 'ฝึกอ่านตามโดยไม่ใช้ไมค์' },
+        '我已听过示范发音': { en: 'I listened to the demo', ja: 'お手本を聞いた', ko: '示范 발음을 들었어요', es: 'Ya escuché la demostración', vi: 'Tôi đã nghe phần mẫu', th: 'ฟังตัวอย่างแล้ว' },
+        '我已大声跟读': { en: 'I read it aloud', ja: '声に出して読んだ', ko: '소리 내어 따라 읽었어요', es: 'Lo leí en voz alta', vi: 'Tôi đã đọc to theo', th: 'อ่านออกเสียงตามแล้ว' },
+        '标记已练习（无麦自评）': { en: 'Mark as practiced (no mic)', ja: '練習済みにする（マイクなし）', ko: '연습 완료로 표시 (마이크 없음)', es: 'Marcar como practicado (sin mic)', vi: 'Đánh dấu đã luyện (không mic)', th: 'ทำเครื่องหมายว่าฝึกแล้ว (ไม่มีไมค์)' },
+        '没有麦克风也可以先听示范、大声跟读，再勾选自评后点「标记已练习」。不计分，但会计入今日练习进度。': {
+          en: 'No microphone? Listen to the demo, read it aloud, tick the checklist, then tap “Mark as practiced”. No points, but it still counts toward today’s goal.',
+          ja: 'マイクがなくても、お手本を聞いて声に出し、チェックして「練習済み」を押せます。得点はありませんが、今日の練習数にカウントされます。',
+          ko: '마이크가 없어도 예시를 듣고 따라 읽은 뒤 체크하고 「연습 완료」를 누르면 됩니다. 점수는 없지만 오늘 목표 진행도에 반영돼요.',
+          es: '¿Sin micrófono? Escucha la demo, léelo en voz alta, marca la lista y pulsa “Marcar como practicado”. No da puntos, pero suma a la meta de hoy.',
+          vi: 'Không có mic? Hãy nghe mẫu, đọc to, đánh dấu và bấm “Đã luyện”. Không có điểm, nhưng vẫn tính vào mục tiêu hôm nay.',
+          th: 'ไม่มีไมค์ก็ฟังตัวอย่าง อ่านออกเสียง ติ๊กช่อง แล้วกด «ทำเครื่องหมายว่าฝึกแล้ว» ได้ ไม่ได้คะแนน แต่นับในเป้าหมายวันนี้'
+        },
+        '🥚 首宠蛋可以领啦！': { en: '🥚 Your first pet egg is ready!', ja: '🥚 最初のペットのタマゴを受け取れます！', ko: '🥚 첫 펫 알을 받을 수 있어요!', es: '🥚 ¡Ya puedes recoger tu primer huevo!', vi: '🥚 Trứng pet đầu tiên đã sẵn sàng!', th: '🥚 ไข่สัตว์เลี้ยงใบแรกพร้อมแล้ว!' },
+        '去领养宠物蛋': { en: 'Hatch my pet egg', ja: 'タマゴを迎える', ko: '펫 알 입양하기', es: 'Abrir el huevo', vi: 'Nhận trứng pet', th: 'ฟักไข่สัตว์เลี้ยง' },
+        '🎉 首只宠物领养成功！': { en: '🎉 You adopted your first pet!', ja: '🎉 最初のペットを迎えました！', ko: '🎉 첫 펫을 입양했어요!', es: '🎉 ¡Adoptaste tu primera mascota!', vi: '🎉 Đã nhận thú cưng đầu tiên!', th: '🎉 รับเลี้ยงตัวแรกสำเร็จ!' },
+        '5 分钟走通「做题 + 养宠 + 社交陪伴」：去 1F 抢一个工位，或到广场发一条破冰打卡吧！': {
+          en: 'Finish the 5-minute loop — practice, pet, and a little company. Grab a 1F desk or post your first hello in the plaza!',
+          ja: '5分で「問題を解く＋ペット＋交流」を体験しよう。1Fで席を取るか、広場で最初のチェックインを投稿してね！',
+          ko: '5분 안에 문제 풀기 + 펫 + 교류를 경험해 보세요. 1F 자리를 잡거나 광장에 첫 인사를 남겨 보세요!',
+          es: 'Cierra el circuito de 5 minutos: practica, cuida a tu mascota y saluda. Reserva un puesto 1F o publica en la plaza.',
+          vi: 'Hoàn tất vòng 5 phút: làm bài, nuôi pet và giao lưu. Hãy giữ chỗ tầng 1 hoặc đăng lời chào đầu trên quảng trường!',
+          th: 'จบลูป 5 นาที: ทำโจทย์ เลี้ยงสัตว์ และทักทาย จองโต๊ะชั้น 1 หรือโพสต์ทักทายที่พลาซ่าเลย!'
+        },
+        '💼 去 1F 抢工位': { en: '💼 Grab a 1F desk', ja: '💼 1Fの席を取る', ko: '💼 1F 자리 잡기', es: '💼 Reservar puesto 1F', vi: '💼 Giữ chỗ tầng 1', th: '💼 จองโต๊ะชั้น 1' },
+        '👋 去广场发第一条破冰打卡': { en: '👋 Post a first hello in the plaza', ja: '👋 広場で最初のチェックイン', ko: '👋 광장에 첫 인사 남기기', es: '👋 Publicar un saludo en la plaza', vi: '👋 Đăng lời chào đầu trên quảng trường', th: '👋 โพสต์ทักทายแรกที่พลาซ่า' },
+        '稍后再说': { en: 'Maybe later', ja: 'あとで', ko: '나중에', es: 'Más tarde', vi: 'Để sau', th: 'ไว้ก่อน' },
+        '例句': { en: 'Example', ja: '例文', ko: '예문', es: 'Ejemplo', vi: 'Ví dụ', th: 'ตัวอย่าง' }
+      };
+      Object.keys(pack).forEach(function (k) {
+        var row = pack[k];
+        langs.forEach(function (l) { if (row[l]) D[l][k] = row[l]; });
+        D.en[k] = D.en[k] || row.en;
+      });
+    } catch (e) { console.warn('[r79] i18n', e); }
+  }
+
+  /* ================= 1. Word of the Day by level ================= */
+  var WOD = {
+    1: [
+      { word: 'meeting', example: 'We have a team meeting at ten.', d: { zh: '会议', en: 'a gathering to discuss work', ja: '会議', ko: '회의', es: 'reunión', vi: 'cuộc họp', th: 'การประชุม' } },
+      { word: 'office', example: 'Please come to the office at 9.', d: { zh: '办公室', en: 'a place where people work at desks', ja: 'オフィス', ko: '사무실', es: 'oficina', vi: 'văn phòng', th: 'สำนักงาน' } },
+      { word: 'email', example: 'I will send you an email today.', d: { zh: '电子邮件', en: 'an electronic message', ja: 'メール', ko: '이메일', es: 'correo electrónico', vi: 'email', th: 'อีเมล' } },
+      { word: 'schedule', example: 'What is your schedule this week?', d: { zh: '日程安排', en: 'a plan of times for work', ja: '予定', ko: '일정', es: 'horario', vi: 'lịch trình', th: 'ตารางเวลา' } },
+      { word: 'colleague', example: 'My colleague helped me with the report.', d: { zh: '同事', en: 'a person you work with', ja: '同僚', ko: '동료', es: 'colega', vi: 'đồng nghiệp', th: 'เพื่อนร่วมงาน' } },
+      { word: 'deadline', example: 'The deadline is Friday afternoon.', d: { zh: '截止日期', en: 'the time by which work must be finished', ja: '締め切り', ko: '마감일', es: 'fecha límite', vi: 'hạn chót', th: 'กำหนดส่ง' } },
+      { word: 'customer', example: 'The customer asked a simple question.', d: { zh: '客户', en: 'a person who buys a product or service', ja: '顧客', ko: '고객', es: 'cliente', vi: 'khách hàng', th: 'ลูกค้า' } },
+      { word: 'report', example: 'Please write a short report.', d: { zh: '报告', en: 'a document that gives information', ja: '報告書', ko: '보고서', es: 'informe', vi: 'báo cáo', th: 'รายงาน' } }
+    ],
+    2: [
+      { word: 'agenda', example: 'Let’s follow the agenda for this call.', d: { zh: '议程', en: 'a list of topics for a meeting', ja: '議題', ko: '안건', es: 'orden del día', vi: 'chương trình nghị sự', th: 'วาระการประชุม' } },
+      { word: 'feedback', example: 'Thank you for your useful feedback.', d: { zh: '反馈', en: 'comments about how to improve work', ja: 'フィードバック', ko: '피드백', es: 'comentarios', vi: 'phản hồi', th: 'ข้อเสนอแนะ' } },
+      { word: 'appointment', example: 'I booked an appointment with the client.', d: { zh: '预约', en: 'a planned meeting at a set time', ja: '予約', ko: '약속', es: 'cita', vi: 'cuộc hẹn', th: 'นัดหมาย' } },
+      { word: 'available', example: 'Are you available after lunch?', d: { zh: '有空的；可参加的', en: 'free to meet or help', ja: '都合がつく', ko: '가능한', es: 'disponible', vi: 'rảnh / có mặt', th: 'ว่าง' } },
+      { word: 'update', example: 'I will send an update this afternoon.', d: { zh: '最新进展；更新', en: 'the latest information about a task', ja: '最新情報', ko: '업데이트', es: 'actualización', vi: 'cập nhật', th: 'ข้อมูลอัปเดต' } },
+      { word: 'confirm', example: 'Please confirm the meeting time.', d: { zh: '确认', en: 'to say that something is definite', ja: '確認する', ko: '확인하다', es: 'confirmar', vi: 'xác nhận', th: 'ยืนยัน' } },
+      { word: 'project', example: 'This project will take two weeks.', d: { zh: '项目', en: 'a piece of planned work with a goal', ja: 'プロジェクト', ko: '프로젝트', es: 'proyecto', vi: 'dự án', th: 'โครงการ' } },
+      { word: 'invoice', example: 'We sent the invoice yesterday.', d: { zh: '发票；账单', en: 'a bill for goods or services', ja: '請求書', ko: '청구서', es: 'factura', vi: 'hóa đơn', th: 'ใบแจ้งหนี้' } }
+    ],
+    3: [
+      { word: 'priority', example: 'Client delivery is our first priority.', d: { zh: '优先事项', en: 'the most important thing to do first', ja: '優先事項', ko: '우선순위', es: 'prioridad', vi: 'ưu tiên', th: 'สิ่งสำคัญอันดับแรก' } },
+      { word: 'stakeholder', example: 'We need to update all stakeholders.', d: { zh: '利益相关方', en: 'a person or group with an interest in the work', ja: '利害関係者', ko: '이해관계자', es: 'parte interesada', vi: 'bên liên quan', th: 'ผู้มีส่วนได้ส่วนเสีย' } },
+      { word: 'negotiate', example: 'We will negotiate a better price.', d: { zh: '协商；谈判', en: 'to discuss in order to reach an agreement', ja: '交渉する', ko: '협상하다', es: 'negociar', vi: 'đàm phán', th: 'เจรจา' } },
+      { word: 'budget', example: 'The budget for this quarter is tight.', d: { zh: '预算', en: 'a plan for how money will be spent', ja: '予算', ko: '예산', es: 'presupuesto', vi: 'ngân sách', th: 'งบประมาณ' } },
+      { word: 'deadline-driven', example: 'It is a deadline-driven week for the team.', d: { zh: '以截止日期为导向的', en: 'organized around finishing work on time', ja: '締め切り重視の', ko: '마감 중심의', es: 'orientado a plazos', vi: 'chịu áp lực thời hạn', th: 'เน้นส่งงานตรงเวลา' } },
+      { word: 'workload', example: 'Let’s share the workload more fairly.', d: { zh: '工作量', en: 'the amount of work a person has', ja: '仕事量', ko: '업무량', es: 'carga de trabajo', vi: 'khối lượng công việc', th: 'ปริมาณงาน' } },
+      { word: 'onboard', example: 'We will onboard the new hire on Monday.', d: { zh: '办理入职；接入', en: 'to introduce a new person to the team or system', ja: '受け入れる', ko: '온보딩하다', es: 'incorporar', vi: 'hướng dẫn hội nhập', th: 'ปฐมนิเทศ / รับเข้าทำงาน' } },
+      { word: 'follow-up', example: 'I sent a follow-up after the call.', d: { zh: '跟进', en: 'a later message or action after a meeting', ja: 'フォローアップ', ko: '후속 조치', es: 'seguimiento', vi: 'theo dõi / follow-up', th: 'การติดตามผล' } }
+    ],
+    4: [
+      { word: 'align', example: 'Let’s align on the next steps first.', d: { zh: '对齐共识', en: 'to reach a shared understanding', ja: '認識を合わせる', ko: '의견을 맞추다', es: 'alinear', vi: 'thống nhất quan điểm', th: 'จัดให้ตรงกัน' } },
+      { word: 'leverage', example: 'We can leverage existing research.', d: { zh: '充分利用', en: 'to use something effectively to get a result', ja: '活用する', ko: '활용하다', es: 'aprovechar', vi: 'tận dụng', th: 'ใช้ให้เกิดประโยชน์' } },
+      { word: 'bottleneck', example: 'Legal review is the current bottleneck.', d: { zh: '瓶颈', en: 'a point that slows down the whole process', ja: 'ボトルネック', ko: '병목', es: 'cuello de botella', vi: 'điểm nghẽn', th: 'คอขวด' } },
+      { word: 'deliverable', example: 'The main deliverable is a client proposal.', d: { zh: '可交付成果', en: 'a finished piece of work you must produce', ja: '成果物', ko: '산출물', es: 'entregable', vi: 'sản phẩm bàn giao', th: 'งานส่งมอบ' } },
+      { word: 'escalate', example: 'Please escalate the issue if it is blocked.', d: { zh: '上报；升级处理', en: 'to pass a problem to a more senior person', ja: 'エスカレーションする', ko: '상위에 보고하다', es: 'escalar', vi: 'báo lên cấp trên', th: 'ส่งเรื่องขึ้นบน' } },
+      { word: 'capacity', example: 'The team has no spare capacity this week.', d: { zh: '产能；承接能力', en: 'the amount of work a team can handle', ja: '対応能力', ko: '수용 능력', es: 'capacidad', vi: 'năng lực đảm nhận', th: 'กำลังการรับงาน' } },
+      { word: 'milestone', example: 'We hit a major milestone yesterday.', d: { zh: '里程碑', en: 'an important point in a project timeline', ja: 'マイルストーン', ko: '마일스톤', es: 'hito', vi: 'cột mốc', th: 'จุดสำคัญของโครงการ' } },
+      { word: 'scope', example: 'That request is outside the current scope.', d: { zh: '范围', en: 'the range of work included in a project', ja: '範囲', ko: '범위', es: 'alcance', vi: 'phạm vi', th: 'ขอบเขตงาน' } }
+    ],
+    5: [
+      { word: 'stakeholder buy-in', example: 'We still need stakeholder buy-in.', d: { zh: '相关方认同与支持', en: 'agreement and support from key people', ja: '関係者の同意', ko: '이해관계자 동의', es: 'aceptación de las partes', vi: 'sự ủng hộ của các bên liên quan', th: 'การยอมรับจากผู้มีส่วนได้ส่วนเสีย' } },
+      { word: 'mitigate', example: 'How can we mitigate this risk?', d: { zh: '缓解；降低（风险）', en: 'to make a risk or problem less serious', ja: '軽減する', ko: '완화하다', es: 'mitigar', vi: 'giảm thiểu', th: 'ลดความเสี่ยง' } },
+      { word: 'bandwidth', example: 'I don’t have the bandwidth for another call.', d: { zh: '精力/时间余量', en: 'available time or energy to do more work', ja: '余力', ko: '여유 시간/역량', es: 'disponibilidad', vi: 'dư địa thời gian', th: 'เวลา/แรงงานที่เหลือ' } },
+      { word: 'trade-off', example: 'There is a trade-off between speed and quality.', d: { zh: '权衡；取舍', en: 'a balance between two benefits you cannot fully have together', ja: 'トレードオフ', ko: '트레이드오프', es: 'compensación', vi: 'sự đánh đổi', th: 'การแลกกัน' } },
+      { word: 'accountability', example: 'Clear accountability keeps the project moving.', d: { zh: '责任归属', en: 'being responsible for a result', ja: '説明責任', ko: '책임 소재', es: 'rendición de cuentas', vi: 'trách nhiệm giải trình', th: 'ความรับผิดชอบที่ตรวจสอบได้' } },
+      { word: 'initiative', example: 'She led a cost-saving initiative.', d: { zh: '倡议；主动推进的事项', en: 'a new plan or action to achieve a goal', ja: '取り組み', ko: '이니셔티브', es: 'iniciativa', vi: 'sáng kiến', th: 'โครงการริเริ่ม' } },
+      { word: 'compliance', example: 'The process must meet compliance rules.', d: { zh: '合规', en: 'following official rules or standards', ja: 'コンプライアンス', ko: '컴플라이언스', es: 'cumplimiento', vi: 'tuân thủ', th: 'การปฏิบัติตามกฎ' } },
+      { word: 'kpi', example: 'Customer satisfaction is a key KPI.', d: { zh: '关键绩效指标', en: 'a number used to measure success', ja: '重要業績評価指標', ko: '핵심 성과 지표', es: 'indicador clave', vi: 'chỉ số hiệu suất then chốt', th: 'ตัวชี้วัดผลงานหลัก' } }
+    ],
+    6: [
+      { word: 'governance', example: 'We need stronger project governance.', d: { zh: '治理机制', en: 'the system of rules for how decisions are made', ja: 'ガバナンス', ko: '거버넌스', es: 'gobernanza', vi: 'cơ chế quản trị', th: 'ธรรมาภิบาล' } },
+      { word: 'due diligence', example: 'Legal will complete due diligence this week.', d: { zh: '尽职调查', en: 'a careful review before a decision or deal', ja: 'デューデリジェンス', ko: '실사', es: 'diligencia debida', vi: 'thẩm định chuyên sâu', th: 'การตรวจสอบอย่างรอบคอบ' } },
+      { word: 'synergy', example: 'The merger should create real synergy.', d: { zh: '协同效应', en: 'extra value created by working together', ja: 'シナジー', ko: '시너지', es: 'sinergia', vi: 'hiệp lực', th: 'พลังร่วม' } },
+      { word: 'forecast', example: 'The revenue forecast was revised today.', d: { zh: '预测', en: 'an estimate of what will happen in the future', ja: '予測', ko: '전망', es: 'pronóstico', vi: 'dự báo', th: 'การคาดการณ์' } },
+      { word: 'scalability', example: 'The new process has better scalability.', d: { zh: '可扩展性', en: 'the ability to grow without breaking', ja: '拡張性', ko: '확장성', es: 'escalabilidad', vi: 'khả năng mở rộng', th: 'ความสามารถในการขยาย' } },
+      { word: 'attrition', example: 'High attrition is hurting the support team.', d: { zh: '人员流失', en: 'the rate at which people leave a company', ja: '離職', ko: '이탈률', es: 'rotación / desgaste', vi: 'tỷ lệ nghỉ việc', th: 'อัตราการลาออก' } },
+      { word: 'benchmark', example: 'Let’s benchmark our service against peers.', d: { zh: '对标；基准', en: 'a standard used for comparison', ja: 'ベンチマーク', ko: '벤치마크', es: 'punto de referencia', vi: 'điểm chuẩn / đối sánh', th: 'เกณฑ์เปรียบเทียบ' } },
+      { word: 'resilience', example: 'The team showed resilience under pressure.', d: { zh: '韧性', en: 'the ability to recover quickly from difficulty', ja: '回復力', ko: '회복력', es: 'resiliencia', vi: 'khả năng phục hồi', th: 'ความยืดหยุ่น / ฟื้นตัว' } }
+    ]
+  };
+
+  function userLevel() {
+    var u = me() || {};
+    var n = Number(u.level || 1);
+    if (n < 1) n = 1;
+    if (n > 6) n = 6;
+    return n;
+  }
+  function hashIdx(seed, n) {
+    try { if (typeof window.petHashIndex === 'function') return window.petHashIndex(String(seed), n); } catch (_) {}
+    var h = 0, s = String(seed);
+    for (var i = 0; i < s.length; i++) h = ((h << 5) - h) + s.charCodeAt(i) | 0;
+    return Math.abs(h) % Math.max(1, n);
+  }
+  function meaningOf(item, L) {
+    var d = (item && item.d) || {};
+    return d[L] || d.en || d.zh || item.meaning || item.zh || '';
+  }
+  function pickWordOfDay(userId, dayStr) {
+    var lv = userLevel();
+    var list = WOD[lv] || WOD[1];
+    var day = dayStr || today();
+    var idx = hashIdx(String(userId || 'guest') + '|r79|' + day + '|L' + lv, list.length);
+    var item = list[idx];
+    var L = lang();
+    var meaning = meaningOf(item, L);
+    return {
+      word: item.word,
+      example: item.example,
+      meaning: meaning,
+      zh: meaningOf(item, 'zh'),
+      def: item.d,
+      level: lv,
+      index: idx,
+      day: day,
+      source: 'r79-level-bank'
+    };
+  }
+  window.tl79WordOfTheDay = pickWordOfDay;
+  function wrapWord() {
+    var prev = window.petWordOfTheDay;
+    window.petWordOfTheDay = function (userId, dayStr, bank) {
+      try { return pickWordOfDay(userId, dayStr); } catch (e) {
+        return prev ? prev(userId, dayStr, bank) : null;
+      }
+    };
+  }
+
+  /* ================= 2. Daily goal progress (attempts, not only correct) ================= */
+  function todayPracticeCount(u) {
+    u = u || me() || {};
+    var d = today();
+    var local = 0;
+    try { local = +localStorage.getItem('tl79_goal_' + (u.id || 'guest') + '_' + d) || 0; } catch (_) {}
+    var session = Number(u.todayCount || 0);
+    var solved = Number(u.solvedCount || 0);
+    /* prefer explicit todayCount; solvedCount may be cumulative after a reload */
+    var n = Math.max(local, session);
+    if (session === 0 && solved > 0 && solved <= 40 && (u.todayDate === d || u.lastActiveDate === d || !u.questions_done || solved <= Number(u.questions_done || solved))) {
+      /* same-session daily counter */
+      if (solved >= n) n = solved;
+    }
+    return Math.max(0, n);
+  }
+  function bumpTodayPractice() {
+    var u = me(); if (!u) return todayPracticeCount();
+    var d = today();
+    u.todayDate = u.todayDate || d;
+    u.todayCount = (Number(u.todayCount) || 0) + 1;
+    try { localStorage.setItem('tl79_goal_' + (u.id || 'guest') + '_' + d, String(u.todayCount)); } catch (_) {}
+    var el = $('mySolvedCount');
+    if (el) el.textContent = String(Math.max(todayPracticeCount(u), Number(u.todayCount) || 0));
+    return u.todayCount;
+  }
+  function wrapSyncGoal() {
+    if (typeof window.syncCurrentUserToUI !== 'function' || window.syncCurrentUserToUI.__r79) return;
+    var o = window.syncCurrentUserToUI;
+    window.syncCurrentUserToUI = function () {
+      var r = o.apply(this, arguments);
+      try {
+        var u = me();
+        var el = $('mySolvedCount');
+        if (el && u) el.textContent = String(todayPracticeCount(u));
+      } catch (_) {}
+      return r;
+    };
+    window.syncCurrentUserToUI.__r79 = true;
+  }
+  function wrapFinalize() {
+    if (typeof window.finalizeExerciseResult !== 'function' || window.finalizeExerciseResult.__r79) {
+      /* finalizeExerciseResult is not always on window; hook via later try */
+    }
+    /* bump after any answer by wrapping at the appState path if needed — see hookAnswer */
+  }
+  function hookAnswerProgress() {
+    /* Wrap sync after answers: observe solved/correct changes and also intercept common result functions. */
+    if (hookAnswerProgress.ok) return;
+    hookAnswerProgress.ok = true;
+    var names = ['finalizeExerciseResult'];
+    names.forEach(function (nm) {
+      if (typeof window[nm] !== 'function' || window[nm].__r79g) return;
+      var o = window[nm];
+      window[nm] = function () {
+        try { bumpTodayPractice(); } catch (_) {}
+        return o.apply(this, arguments);
+      };
+      window[nm].__r79g = true;
+    });
+  }
+
+  /* ================= 3. Streak clarity ================= */
+  function wrapStreak() {
+    var prevQ = window.tlStudyQualifiedToday;
+    window.tlStudyQualifiedToday = function (m) {
+      if (!m) return false;
+      var d = today();
+      if (m.lastCheckinDate === d || m.last_checkin_date === d) return true;
+      if (typeof prevQ === 'function' && prevQ(m)) return true;
+      var attempts = Number(m.todayCount || 0);
+      if ((m.todayDate === d || m.lastActiveDate === d) && attempts >= 1) return true;
+      return false;
+    };
+  }
+  function streakLineHtml() {
+    return '<div class="tl79-hint" data-tl79="streak">' + esc(T('完成任意 1 题即保连胜 🔥，练满 20 题达成今日目标')) + '</div>';
+  }
+
+  /* ================= 4. First pet egg ================= */
+  function questionsDoneOf(u) {
+    u = u || me() || {};
+    return Math.max(
+      Number(u.questions_done || 0),
+      Number(u.questionsDone || 0),
+      Number(u.solvedCount || 0),
+      Number(u.todayCount || 0),
+      todayPracticeCount(u)
+    );
+  }
+  function checkinReady(u) {
+    u = u || me() || {};
+    return Number(u.checkinStreak || u.checkin_streak || 0) >= 1 || !!(u.lastCheckinDate || u.last_checkin_date);
+  }
+  function pointsOf() {
+    var u = me() || {}, s = A().petStatus || {};
+    if (u && u.points != null && u.points !== '') return Math.max(0, +u.points || 0);
+    if (s.points != null) return Math.max(0, +s.points || 0);
+    return 0;
+  }
+  function petCount() {
+    var s = A().petStatus || {};
+    if (s.pet_count != null) return +s.pet_count || 0;
+    if (Array.isArray(s.pets) && s.pets.length) return s.pets.length;
+    return s.pet ? 1 : 0;
+  }
+  function hasPet() { return petCount() > 0; }
+  function firstPetUnlocked(u) {
+    u = u || me() || {};
+    return questionsDoneOf(u) >= 3 || checkinReady(u) || pointsOf() >= 30;
+  }
+  window.tl79FirstPetUnlocked = firstPetUnlocked;
+  window.tl79EggProgress = eggProgress;
+  function eggProgress(u) {
+    u = u || me() || {};
+    if (firstPetUnlocked(u)) return { n: 3, need: 3, pct: 100, unlocked: true };
+    var n = Math.min(3, questionsDoneOf(u));
+    return { n: n, need: 3, pct: Math.round(n * 100 / 3), unlocked: false };
+  }
+  function applyEggBars() {
+    if (hasPet()) return false;
+    var g = eggProgress();
+    var label = g.unlocked ? ('🥚 3 / 3') : (g.n + ' / 3');
+    document.querySelectorAll('#tl69PetView .tl69-xp').forEach(function (xp) {
+      var lab = xp.querySelector('.lbl span');
+      if (lab) lab.textContent = T('完成 3 题即可免费领首宠蛋 🥚');
+      var st = xp.querySelector('.lbl b');
+      if (st) st.textContent = label;
+      var i = xp.querySelector('.tl69-bar i');
+      if (i) i.style.width = g.pct + '%';
+    });
+    document.querySelectorAll('.a74-prog').forEach(function (bar) {
+      var i = bar.querySelector('i');
+      if (i) i.style.width = g.pct + '%';
+      var sm = bar.nextElementSibling;
+      if (sm && String(sm.tagName).toLowerCase() === 'small') sm.textContent = label;
+      var inner = bar.querySelector('small');
+      if (inner) inner.textContent = label;
+    });
+    document.querySelectorAll('#tl69PetView .tl69-lvpill, #tl69RPet .st').forEach(function (el) {
+      if (!el) return;
+      el.textContent = g.unlocked ? T('🥚 首宠蛋可以领啦！') : T('完成 3 题即可免费领首宠蛋 🥚') + ' · ' + g.n + ' / 3';
+    });
+    return true;
+  }
+  window.tl79ApplyEggBars = applyEggBars;
+  function previewHtml() {
+    return '<div class="tl79-preview" data-tl79="unlock-preview"><h4>' + esc(Z('领养后就能解锁这些玩法', 'Unlock after you adopt')) + '</h4><p>' +
+      esc(T('领养后解锁：💼 1F 英语办公室抢工位 · 🍚 串门蹭饭 · 📸 AR 拍照打卡')) + '</p></div>';
+  }
+  function ensurePreview() {
+    if (hasPet()) {
+      document.querySelectorAll('[data-tl79="unlock-preview"]').forEach(function (n) { n.remove(); });
+      return;
+    }
+    if (document.querySelector('[data-tl79="unlock-preview"]')) return;
+    var html = previewHtml();
+    var xp = document.querySelector('#tl69PetView .tl69-xp');
+    if (xp) { xp.insertAdjacentHTML('afterend', html); return; }
+    var adopt = document.querySelector('.tl73-adopt, [data-tl73="adopt"], .a74-prog');
+    if (adopt && adopt.closest) {
+      var card = adopt.closest('.tl73-adopt, .tl73-card, .a74, section, div');
+      if (card && card.parentNode) { card.insertAdjacentHTML('afterend', html); return; }
+    }
+    var host = $('tl69PetView') || document.querySelector('#petPanel, #tl73Yard, [data-tl73-yard]');
+    if (host) host.insertAdjacentHTML('beforeend', html);
+  }
+  function maybeEggPrompt() {
+    if (hasPet() || !me() || !firstPetUnlocked()) return;
+    var key = 'tl79_egg_prompt_' + (me().id || 'guest');
+    try { if (sessionStorage.getItem(key) === '1') return; sessionStorage.setItem(key, '1'); } catch (_) {}
+    openEggPrompt();
+  }
+  function openEggPrompt() {
+    var d = ensureIce('tl79EggPrompt');
+    d.querySelector('[data-tl79-body]').innerHTML =
+      '<h3>' + esc(T('🥚 首宠蛋可以领啦！')) + '</h3><p>' + esc(T('完成 3 题即可免费领首宠蛋 🥚')) + '</p>' +
+      '<div class="row"><button type="button" class="a" data-tl79="hatch">' + esc(T('去领养宠物蛋')) + '</button></div>' +
+      '<button type="button" class="skip" data-tl79="ice-skip">' + esc(T('稍后再说')) + '</button>';
+    d.classList.add('on');
+  }
+  function wrapAdoptModal() {
+    if (typeof window.openPetAdoptModal !== 'function' || window.openPetAdoptModal.__r79) return;
+    var o = window.openPetAdoptModal;
+    window.openPetAdoptModal = function (opts) {
+      opts = opts || {};
+      if (!hasPet() && firstPetUnlocked()) opts.force = true;
+      var r = o.call(this, opts);
+      try {
+        var btn = $('petAdoptBtn');
+        if (btn && !hasPet() && firstPetUnlocked()) {
+          btn.disabled = false;
+          btn.textContent = T('免费领养');
+        }
+        var lead = document.querySelector('#tl78Adopt .lead');
+        if (lead && !hasPet()) lead.textContent = T('完成 3 题即可免费领首宠蛋 🥚');
+      } catch (_) {}
+      return r;
+    };
+    window.openPetAdoptModal.__r79 = true;
+  }
+  function wrapAdoptSuccess() {
+    if (typeof window.adoptPet !== 'function' || window.adoptPet.__r79) return;
+    var o = window.adoptPet;
+    window.adoptPet = async function () {
+      var inp = $('petNameInput');
+      var name = inp && inp.value;
+      if (name && !guardText(name, 'pet')) return { ok: false, blocked: true };
+      var was = hasPet();
+      var r = await o.apply(this, arguments);
+      try {
+        if (r && r.ok !== false && r.blocked !== true && !was) {
+          setTimeout(function () { showPostAdoptIcebreaker(); }, 300);
+        }
+      } catch (_) {}
+      return r;
+    };
+    window.adoptPet.__r79 = true;
+  }
+
+  /* ================= 5. Moderation + report ================= */
+  var SAFE_KEEP = /\b(government|policy|policies|election|elections|president|presidential|tax|taxes|congress|parliament|vote|voter|voting|democracy|democratic|minister|ministry|politics|political|campaign|ballot|senate|senator|mayor|governor|legislation|regulation)\b/i;
+  var EN_WORDS = /\b(fuck(?:er|ing|ed)?|shit(?:ty)?|bitch(?:es|y)?|assholes?|bastards?|dickheads?|cunts?|sluts?|whores?|nigg(?:er|a)s?|fagg?ots?|retards?|kikes?|spics?|chinks?|gooks?|trann(?:y|ies)|motherfuckers?)\b/i;
+  var EN_PHRASE = /kill yourself|\bkys\b|pornhub|onlyfans|\bxxx\b|child\s*porn|rape\s+(her|him|you)|gas the jews|heil hitler|\bnazi\b/i;
+  var CJK = /傻逼|傻叉|傻B|煞笔|操你|草你|操死|妈逼|妈的逼|他妈的|去死吧|脑残|智障|尼玛|你妈的|婊砸|妓女|鸡巴|陽萎|阳痿|阴道|阴茎|性爱视频|加微信领取|免费彩票|代刷单|博彩返利|赌场开户|自殺教|自杀教程|死全家|人渣|杂种|支那|小日本鬼子|韓猴子|韓棒子|死黑鬼|死洋鬼子/i;
+  var OTHER = /시발|씨발|개새끼|병신|지랄|꺼져|杂种|จังไร|ควย|เหี้ย|เย็ด|địt|đụ\s|cặc|lồn|ngu vl|hijo de puta|cabronazo|joderte|mierda de|connard|putain de merde/i;
+  function moderate(text) {
+    var s = String(text == null ? '' : text);
+    if (!s.trim()) return { blocked: false, text: s };
+    if (SAFE_KEEP.test(s) && !EN_WORDS.test(s) && !EN_PHRASE.test(s) && !CJK.test(s) && !OTHER.test(s)) {
+      /* normal workplace / news / IELTS wording is allowed even if a later rule is broad */
+    }
+    var hit = EN_WORDS.test(s) || EN_PHRASE.test(s) || CJK.test(s) || OTHER.test(s);
+    return { blocked: !!hit, text: s };
+  }
+  window.tl79Moderate = moderate;
+  function guardText(text, source) {
+    var r = moderate(text);
+    if (r.blocked) {
+      toast(T('内容不符合社区规范，请换个表达后再发送。我们一起专注英语学习、友善交流。'), 'warning');
+      return false;
+    }
+    return true;
+  }
+  window.tl79GuardText = guardText;
+  function wrapPosts() {
+    if (typeof window.postTeamActivity === 'function' && !window.postTeamActivity.__r79) {
+      var o = window.postTeamActivity;
+      window.postTeamActivity = function (author, color, content, type) {
+        if (type === 'chat' || !type) {
+          if (!guardText(content, 'topic')) return;
+        }
+        return o.apply(this, arguments);
+      };
+      window.postTeamActivity.__r79 = true;
+    }
+    if (typeof window.quickSendComment === 'function' && !window.quickSendComment.__r79) {
+      var q = window.quickSendComment;
+      window.quickSendComment = function (text) {
+        if (!guardText(text, 'topic')) return;
+        return q.apply(this, arguments);
+      };
+      window.quickSendComment.__r79 = true;
+    }
+  }
+  function bindModerationCapture() {
+    if (bindModerationCapture.ok) return;
+    bindModerationCapture.ok = true;
+    document.addEventListener('submit', function (e) {
+      var form = e.target;
+      if (!form || !form.querySelector) return;
+      var id = form.id || '';
+      if (!/comment|Wall|Chat|feedback|nick|name|topic/i.test(id) && !form.closest('#tl71Plaza, #tl71GroupChat, #loginModal, #tl76Sheet, #tl78Adopt')) return;
+      var inp = form.querySelector('input[type="text"], input:not([type]), textarea');
+      if (!inp) return;
+      if (!guardText(inp.value, id || 'form')) { e.preventDefault(); e.stopImmediatePropagation(); }
+    }, true);
+    document.addEventListener('click', function (e) {
+      var t = e.target && e.target.closest && e.target.closest('#tl76FbSubmit, [data-tl76="fbsubmit"], #petAdoptBtn, [data-tl78="confirm-adopt"]');
+      if (!t) return;
+      if (t.id === 'tl76FbSubmit' || t.getAttribute('data-tl76') === 'fbsubmit') {
+        var ta = $('tl76FbText');
+        if (ta && !guardText(ta.value, 'feedback')) { e.preventDefault(); e.stopImmediatePropagation(); }
+      }
+      if (t.id === 'petAdoptBtn' || t.getAttribute('data-tl78') === 'confirm-adopt') {
+        var nm = $('petNameInput');
+        if (nm && !guardText(nm.value, 'pet')) { e.preventDefault(); e.stopImmediatePropagation(); }
+      }
+    }, true);
+  }
+  function reportButton(id, typ) {
+    return '<button type="button" class="tl79-report" data-tl79-report="' + esc(String(id || '')) + '" data-type="' + esc(typ || 'topic_post') + '">⚑ ' + esc(T('举报')) + '</button>';
+  }
+  function injectReportButtons(root) {
+    root = root || document;
+    var rows = root.querySelectorAll('#commentFeedList > div, #tl71Plaza .tl71-frow, #tl71GroupChat .tl71-frow, [data-cid], [data-tl71-comment]');
+    rows.forEach(function (row, i) {
+      if (row.querySelector('[data-tl79-report]')) return;
+      var id = row.getAttribute('data-cid') || row.getAttribute('data-id') || row.id || ('local_' + i);
+      var typ = row.closest('#tl71GroupChat') ? 'chat' : (row.getAttribute('data-reply') ? 'topic_reply' : 'topic_post');
+      var host = row.querySelector('.acts, .mt-2, .tl71-frow .tx, .flex.items-center.justify-end') || row;
+      host.insertAdjacentHTML('beforeend', reportButton(id, typ));
+    });
+  }
+  async function submitReport(id, typ, reason) {
+    var u = me();
+    if (!u) { toast(T('请先登录账号后再发送动态') !== '请先登录账号后再发送动态' ? T('请先登录账号后再发送动态') : Z('请先登录后再举报', 'Please log in first'), 'warning'); return; }
+    var snippet = '';
+    try {
+      var el = document.querySelector('[data-cid="' + id + '"], [data-tl79-report="' + id + '"]');
+      var row = el && el.closest('#commentFeedList > div, .tl71-frow');
+      snippet = ((row && row.textContent) || '').replace(/\s+/g, ' ').trim().slice(0, 180);
+    } catch (_) {}
+    var ok = true;
+    try {
+      if (window.sb && u.id && !String(u.id).startsWith('u_')) {
+        var res = await window.sb.from('content_reports').insert({
+          reporter_id: u.id,
+          target_type: typ || 'topic_post',
+          target_id: String(id || '').slice(0, 80),
+          reason: (reason || 'user_report').slice(0, 200),
+          snippet: snippet
+        });
+        if (res && res.error) ok = false;
+      }
+    } catch (e) { ok = false; }
+    toast(T('已收到举报，我们会尽快查看。谢谢你维护学习社区。'), 'success');
+    return ok;
+  }
+  window.tl79SubmitReport = submitReport;
+
+  /* ================= 6. Plaza / Top 10 shortcut ================= */
+  function plazaCardHtml() {
+    return '<button type="button" class="tl79-plaza" data-tl79="plaza">' +
+      '<span class="ic">🏆</span><span class="tx"><b>' + esc(T('广场 & 个人 Top 10 排行榜')) + '</b><small>' +
+      esc(T('去广场看看活跃同学和个人排行')) + '</small></span><span class="go">' + esc(T('去广场')) + ' ›</span></button>';
+  }
+  function ensurePlazaCard() {
+    var rail = $('tl69RBud') || $('tl69Rail');
+    if (rail && !rail.querySelector('[data-tl79="plaza"]')) {
+      rail.insertAdjacentHTML('beforeend', plazaCardHtml());
+    }
+    var empty = document.querySelector('#tl69RBud .tl69-empty, #tl69Buds .tl69-empty, #tl69PartnerView .tl76-empty, .tl76-empty');
+    if (empty && !empty.parentNode.querySelector('[data-tl79="plaza"]')) {
+      empty.insertAdjacentHTML('afterend', plazaCardHtml());
+    }
+  }
+  function goPlaza() {
+    try { if (window.tl69SetTab) window.tl69SetTab('partner'); } catch (_) {}
+    try {
+      document.body.setAttribute('data-seg', 'plaza');
+      var btn = document.querySelector('[data-tl71-hub="plaza"], [data-tl69-seg="plaza"]');
+      if (btn) btn.click();
+    } catch (_) {}
+    setTimeout(function () {
+      var el = $('tl71Plaza') || document.querySelector('[data-tl77-board], #tl77Board');
+      if (el && el.scrollIntoView) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 80);
+  }
+
+  /* ================= 7. No-mic speaking fallback ================= */
+  function enhanceSpeaking() {
+    var area = document.getElementById('questionInteractionArea') || document.getElementById('answerArea');
+    var mark = $('speechMarkBtn');
+    if (!mark) return;
+    if (document.querySelector('[data-tl79="nommic"]')) return;
+    var box = document.createElement('div');
+    box.className = 'tl79-nommic';
+    box.setAttribute('data-tl79', 'nommic');
+    box.innerHTML = '<div style="font-weight:800;font-size:12px;margin-bottom:4px">🎙️ ' + esc(T('无麦跟读自评')) + '</div>' +
+      '<p style="margin:0 0 6px;font-size:11px;color:#475569">' + esc(T('没有麦克风也可以先听示范、大声跟读，再勾选自评后点「标记已练习」。不计分，但会计入今日练习进度。')) + '</p>' +
+      '<label><input type="checkbox" data-tl79="chk1"> ' + esc(T('我已听过示范发音')) + '</label>' +
+      '<label><input type="checkbox" data-tl79="chk2"> ' + esc(T('我已大声跟读')) + '</label>' +
+      '<button type="button" class="ok" data-tl79="mark-nommic" disabled>' + esc(T('标记已练习（无麦自评）')) + '</button>';
+    var host = mark.parentNode && mark.parentNode.parentNode ? mark.parentNode.parentNode : mark.parentNode;
+    if (host) host.appendChild(box);
+    function sync() {
+      var a = box.querySelector('[data-tl79="chk1"]');
+      var b = box.querySelector('[data-tl79="chk2"]');
+      var go = box.querySelector('[data-tl79="mark-nommic"]');
+      if (go) go.disabled = !(a && a.checked && b && b.checked);
+    }
+    box.addEventListener('change', sync);
+  }
+  function wrapSpeaking() {
+    if (typeof window.completeSpeakingSelfCheck !== 'function' || window.completeSpeakingSelfCheck.__r79) return;
+    var o = window.completeSpeakingSelfCheck;
+    window.completeSpeakingSelfCheck = async function () {
+      if (A().questionAnswered) return o.apply(this, arguments);
+      if (A().tl79NoMicReady || A().speechFallbackReason) {
+        return window.tl79MarkNoMic();
+      }
+      return o.apply(this, arguments);
+    };
+    window.completeSpeakingSelfCheck.__r79 = true;
+    if (typeof window.markSpeakingManually === 'function' && !window.markSpeakingManually.__r79) {
+      var m = window.markSpeakingManually;
+      window.markSpeakingManually = async function () {
+        try { bumpTodayPractice(); } catch (_) {}
+        return m.apply(this, arguments);
+      };
+      window.markSpeakingManually.__r79 = true;
+    }
+  }
+  window.tl79MarkNoMic = async function () {
+    if (A().questionAnswered) return;
+    A().speechFallbackReason = A().speechFallbackReason || T('无麦跟读自评');
+    A().tl79NoMicReady = true;
+    if (typeof window.markSpeakingManually === 'function') return window.markSpeakingManually();
+    A().questionAnswered = true;
+    try { bumpTodayPractice(); } catch (_) {}
+    if (typeof window.finalizeExerciseResult === 'function') {
+      await window.finalizeExerciseResult(false, T('没有麦克风也可以先听示范、大声跟读，再勾选自评后点「标记已练习」。不计分，但会计入今日练习进度。'), { skipScoring: true });
+    }
+  };
+  function wrapMicErrors() {
+    if (typeof window.toggleSpeechRecognition !== 'function' || window.toggleSpeechRecognition.__r79) return;
+    var o = window.toggleSpeechRecognition;
+    window.toggleSpeechRecognition = async function () {
+      try {
+        return await o.apply(this, arguments);
+      } catch (e) {
+        var msg = String((e && (e.name || e.message)) || e || '');
+        if (/NotFoundError|NotAllowedError|NotReadableError|DevicesNotFound|PermissionDenied|getUserMedia|麦克风/i.test(msg)) {
+          A().speechFallbackReason = msg;
+          enhanceSpeaking();
+          toast(T('没有麦克风也可以先听示范、大声跟读，再勾选自评后点「标记已练习」。不计分，但会计入今日练习进度。'), 'info');
+          return;
+        }
+        throw e;
+      }
+    };
+    window.toggleSpeechRecognition.__r79 = true;
+  }
+
+  /* ================= 8. One-click match + official companion ================= */
+  function officialPartner() {
+    return {
+      id: 'official-teamlingua',
+      name: T('TeamLingua 官方陪跑搭档'),
+      official: true,
+      level: 3,
+      points: 88,
+      streak: 30,
+      studyStreak: 30,
+      todayCount: 8,
+      todayMinutes: 25,
+      color: 'bg-indigo-600',
+      __official: true
+    };
+  }
+  function officialKey() { var u = me(); return 'tl79_official_buddy_' + (u && u.id ? u.id : 'guest'); }
+  function hasOfficial() { try { return localStorage.getItem(officialKey()) === '1'; } catch (_) { return false; } }
+  function setOfficial(on) { try { localStorage.setItem(officialKey(), on ? '1' : '0'); } catch (_) {} }
+  window.tl79OfficialPartner = officialPartner;
+  function partnerListHasHuman() {
+    try {
+      var list = (window.tl72BoundPartners && window.tl72BoundPartners()) || [];
+      return list.filter(function (p) { return p && !p.__official && p.id !== 'official-teamlingua'; }).length > 0;
+    } catch (_) { return false; }
+  }
+  async function oneClickMatch() {
+    var u = me();
+    if (!u) { toast(Z('请先登录后再匹配搭档', 'Please log in first'), 'warning'); return { ok: false, reason: 'login' }; }
+    var btn = document.querySelector('[data-tl79="match"]');
+    if (btn) btn.disabled = true;
+    var found = null;
+    try {
+      if (window.sb && typeof window.sb.rpc === 'function' && u.id && !String(u.id).startsWith('u_')) {
+        var res = await window.sb.rpc('partner_find_match', {});
+        var data = res && res.data;
+        if (data && data.ok && data.candidate) found = data;
+      }
+    } catch (_) {}
+    if (found && found.ok) {
+      toast(T('已为你匹配到活跃学习搭档，等待对方确认～'), 'success');
+      if (btn) btn.disabled = false;
+      return found;
+    }
+    setOfficial(true);
+    paintOfficial();
+    toast(T('暂时没有空闲的真人搭档，先由官方陪跑搭档陪你开启第一天～'), 'success');
+    if (btn) btn.disabled = false;
+    try { if (window.tl69SetTab) window.tl69SetTab('partner'); } catch (_) {}
+    return { ok: true, official: true, partner: officialPartner() };
+  }
+  window.tl79OneClickMatch = oneClickMatch;
+  function matchButtonHtml() {
+    return '<button type="button" class="tl79-match" data-tl79="match">⚡ ' + esc(T('一键匹配活跃学习搭档')) + '</button>';
+  }
+  function officialCardHtml() {
+    var p = officialPartner();
+    return '<div class="tl79-official" data-tl79="official"><div style="font-size:28px">🤝</div><div><b>' + esc(p.name) +
+      '<span class="badge">' + esc(T('官方陪跑')) + '</span></b><div style="font-size:12px;color:#4338CA;margin-top:2px">🔥 ' + p.studyStreak +
+      (lang() === 'zh' ? ' 天陪跑中' : ' days with you') + '</div></div></div>';
+  }
+  function paintOfficial() {
+    var hosts = [$('tl69Buds'), $('tl69RBud'), document.querySelector('#tl71Partners'), document.querySelector('#tl76PartnerHome')].filter(Boolean);
+    var empty = document.querySelectorAll('#tl69Buds .tl69-empty, #tl69RBud .tl69-empty, .tl76-empty, #tl69PartnerView .tl71-pcard');
+    if (hasOfficial()) {
+      empty.forEach(function (n) { n.style.display = 'none'; });
+      hosts.forEach(function (h) {
+        if (h && !h.querySelector('[data-tl79="official"]')) h.insertAdjacentHTML('afterbegin', officialCardHtml());
+      });
+    }
+    ensureMatchButton();
+  }
+  function ensureMatchButton() {
+    var mount = $('tl69Buds') || $('tl69PartnerView') || document.querySelector('#tl76PartnerHome, #tl71Plaza') || $('tl69RBud');
+    if (!mount) return;
+    var holder = $('tl69PartnerView') || mount;
+    if (!holder.querySelector('[data-tl79="match"]')) {
+      var target = $('tl69Buds') || holder;
+      target.insertAdjacentHTML('afterbegin', '<div data-tl79="matchwrap" style="margin:0 0 10px">' + matchButtonHtml() + '</div>');
+    }
+    /* reduce lonely blank: add plaza card near match */
+    if (holder && !holder.querySelector('[data-tl79="plaza"]') && !partnerListHasHuman()) {
+      var w = holder.querySelector('[data-tl79="matchwrap"]') || holder;
+      w.insertAdjacentHTML('afterend', plazaCardHtml());
+    }
+  }
+
+  /* ================= 9. Day-1 icebreaker ================= */
+  function ensureIce(id) {
+    var d = $(id || 'tl79Ice');
+    if (d) return d;
+    d = document.createElement('div');
+    d.id = id || 'tl79Ice';
+    d.className = 'tl79-ice';
+    d.innerHTML = '<div class="card" role="dialog" aria-modal="true"><div data-tl79-body></div></div>';
+    document.body.appendChild(d);
+    d.addEventListener('click', function (e) { if (e.target === d) d.classList.remove('on'); });
+    return d;
+  }
+  function showPostAdoptIcebreaker() {
+    var d = ensureIce('tl79Ice');
+    d.querySelector('[data-tl79-body]').innerHTML =
+      '<h3>' + esc(T('🎉 首只宠物领养成功！')) + '</h3><p>' + esc(T('5 分钟走通「做题 + 养宠 + 社交陪伴」：去 1F 抢一个工位，或到广场发一条破冰打卡吧！')) + '</p>' +
+      '<div class="row"><button type="button" class="a" data-tl79="go-desk">' + esc(T('💼 去 1F 抢工位')) + '</button>' +
+      '<button type="button" class="b" data-tl79="go-hello">' + esc(T('👋 去广场发第一条破冰打卡')) + '</button></div>' +
+      '<button type="button" class="skip" data-tl79="ice-skip">' + esc(T('稍后再说')) + '</button>';
+    d.classList.add('on');
+  }
+  window.tl79ShowPostAdoptIcebreaker = showPostAdoptIcebreaker;
+
+  function goDesk() {
+    document.querySelectorAll('.tl79-ice.on').forEach(function (n) { n.classList.remove('on'); });
+    try { if (window.tl69SetTab) window.tl69SetTab('pet'); } catch (_) {}
+    setTimeout(function () {
+      var el = $('tl73OfficeInline') || document.querySelector('[data-tl73="office"], #tl73Office, .tl73-office');
+      if (el && el.scrollIntoView) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }, 200);
+  }
+  function goHello() {
+    document.querySelectorAll('.tl79-ice.on').forEach(function (n) { n.classList.remove('on'); });
+    goPlaza();
+    setTimeout(function () {
+      var form = $('tl71WallForm');
+      var inp = form && form.querySelector('input');
+      if (inp) {
+        inp.focus();
+        if (!inp.value) inp.placeholder = Z('打卡完成！今天开始和宠物一起学英语 🐾', 'Checked in! Starting English with my pet today 🐾');
+      }
+    }, 250);
+  }
+
+  function bindClicks() {
+    if (bindClicks.ok) return;
+    bindClicks.ok = true;
+    document.addEventListener('click', function (e) {
+      var t = e.target && e.target.closest && e.target.closest('[data-tl79], [data-tl79-report]');
+      if (!t) return;
+      var act = t.getAttribute('data-tl79');
+      if (t.hasAttribute('data-tl79-report')) {
+        e.preventDefault(); e.stopPropagation();
+        submitReport(t.getAttribute('data-tl79-report'), t.getAttribute('data-type') || 'topic_post');
+        return;
+      }
+      if (act === 'plaza') { e.preventDefault(); goPlaza(); }
+      else if (act === 'match') { e.preventDefault(); oneClickMatch(); }
+      else if (act === 'hatch') { e.preventDefault(); document.querySelectorAll('.tl79-ice.on').forEach(function (n) { n.classList.remove('on'); }); if (window.openPetAdoptModal) window.openPetAdoptModal({ force: true }); }
+      else if (act === 'go-desk') { e.preventDefault(); goDesk(); }
+      else if (act === 'go-hello') { e.preventDefault(); goHello(); }
+      else if (act === 'ice-skip') { e.preventDefault(); document.querySelectorAll('.tl79-ice.on').forEach(function (n) { n.classList.remove('on'); }); }
+      else if (act === 'mark-nommic') { e.preventDefault(); window.tl79MarkNoMic(); }
+    });
+  }
+
+  function decorateWord() {
+    var item = null;
+    try { item = pickWordOfDay(me() && me().id); } catch (_) {}
+    if (!item) return;
+    document.querySelectorAll('.tl69-word, #tl69RPet .tl69-wordline em, #tl69PetView .tl69-mini .w').forEach(function (el) {
+      if (!el) return;
+      el.textContent = item.word;
+      var next = el.nextElementSibling;
+      if (!next || !next.hasAttribute || !next.hasAttribute('data-tl79-meaning')) {
+        var m = document.createElement('span');
+        m.className = 'tl79-wordx';
+        m.setAttribute('data-tl79-meaning', '1');
+        m.textContent = item.meaning || '';
+        el.insertAdjacentElement('afterend', m);
+        if (item.example) {
+          var ex = document.createElement('span');
+          ex.className = 'tl79-wordex';
+          ex.textContent = T('例句') + '：' + item.example;
+          m.insertAdjacentElement('afterend', ex);
+        }
+      } else {
+        next.textContent = item.meaning || '';
+      }
+    });
+    /* word sheet already reads item.meaning / item.zh */
+  }
+  function decorateGoal() {
+    ['tl69Goal', 'tl69RGoal'].forEach(function (id) {
+      var el = $(id);
+      if (!el) return;
+      if (el.querySelector('.tl72-rule')) {
+        var dup = el.querySelector('[data-tl79="streak"]');
+        if (dup) dup.remove();
+        return;
+      }
+      if (!el.querySelector('[data-tl79="streak"]')) el.insertAdjacentHTML('beforeend', streakLineHtml());
+    });
+    var check = $('checkinBody') || document.querySelector('#checkinCard, .checkin-card');
+    if (check && !check.querySelector('[data-tl79="streak"]')) check.insertAdjacentHTML('beforeend', streakLineHtml());
+  }
+
+  function fixRuleHints() {
+    var txt = T('完成任意 1 题即保连胜 🔥，练满 20 题达成今日目标');
+    document.querySelectorAll('.tl72-rule').forEach(function (d) { d.textContent = txt; });
+  }
+  function wrapYardEgg() {
+    if (!window.TLPetYard || typeof window.TLPetYard.render !== 'function' || window.TLPetYard.render.__r79) return;
+    var o = window.TLPetYard.render;
+    window.TLPetYard.render = function () {
+      var r = o.apply(this, arguments);
+      try { applyEggBars(); ensurePreview(); } catch (_) {}
+      return r;
+    };
+    window.TLPetYard.render.__r79 = true;
+  }
+  window.tl79AfterRender = function (tab) {
+    try {
+      decorateGoal();
+      decorateWord();
+      fixRuleHints();
+      ensurePlazaCard();
+      wrapYardEgg();
+      applyEggBars();
+      if (!tab || tab === 'pet') { ensurePreview(); maybeEggPrompt(); }
+      if (!tab || tab === 'partner' || tab === 'learn') { ensureMatchButton(); paintOfficial(); }
+      injectReportButtons();
+      enhanceSpeaking();
+      setTimeout(function () { try { applyEggBars(); fixRuleHints(); decorateWord(); } catch (_) {} }, 60);
+    } catch (e) { console.warn('[r79] afterRender', e); }
+  };
+
+  function init() {
+    addI18n();
+    wrapWord();
+    wrapSyncGoal();
+    hookAnswerProgress();
+    wrapStreak();
+    wrapAdoptModal();
+    wrapAdoptSuccess();
+    wrapPosts();
+    bindModerationCapture();
+    wrapSpeaking();
+    wrapMicErrors();
+    bindClicks();
+    try { window.tl79AfterRender(window.tl69GetTab && window.tl69GetTab()); } catch (_) { window.tl79AfterRender('learn'); }
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+  setTimeout(init, 0);
+  setTimeout(init, 400);
+  setTimeout(function () { try { wrapSpeaking(); hookAnswerProgress(); wrapAdoptSuccess(); wrapPosts(); } catch (_) {} }, 800);
 })();
 
 </script>
