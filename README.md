@@ -1,38 +1,45 @@
 # TeamLingua
 
-免费的团队职场英语练习网页。[打开网站](https://teamlingua.github.io/)
+免费的团队职场英语练习网页。**[👉 30 秒试 3 道职场英语题（免注册）](https://teamlingua.github.io/?src=github)**
 
-TeamLingua is a free web app for small teams to practise workplace English. The interface is currently in Simplified Chinese.
+TeamLingua is a free web app for practising workplace English, alone or with a small team.
+**[Try the 30-second workplace English quiz — no sign-up](https://teamlingua.github.io/?src=github)**
 
 ## 这是什么
 
-TeamLingua 给小团队一起练习职场英语用：听、说、读、写，题目偏向真实上班场景，而不是考试卷。不用下载，用浏览器打开即可。也可以先做一道题，再决定要不要注册。
+TeamLingua 用来练习职场英语：听、说、读、写，题目来自真实上班场景（开会、邮件、请假、订会议室、和同事沟通），不是考试卷。不用下载，用浏览器打开即可。
 
-This is a practice tool, not an exam prep site, and not a paid course.
+从上面的链接进入，会先做 3 道 Lv.1–2 的职场阅读 / 听力小题，马上看到自己答对几道，再决定要不要注册。
+
+This is a practice tool — not exam prep, and not a paid course.
 
 ## 现在已有的功能
 
-- 听 / 说 / 读 / 写练习，场景来自真实工作，例如请假、订会议室、请人看邮件
-- 未注册可以先试一道题
-- 积分；当天累计学习满 20 分钟额外奖励 10 积分
-- 打卡连签
-- 积分达到 100 后，可以免费领养一只宠物
-- 练习结果卡，可以向朋友发起挑战
-- 邀请队友：对方注册并完成首日 20 分钟学习目标后，邀请人获得积分（自己的小号或同一设备上注册的账号不算）
+- 听 / 说 / 读 / 写练习，按 Lv.1 起分级，场景来自真实工作
+- 免注册试玩：先做 3 道小题，看结果后再注册（试玩记录保存在本机浏览器）
+- 界面支持 简体中文 / English / 日本語 / 한국어 / Español / Tiếng Việt / ไทย
+- 积分与每日打卡连签
+- 宠物：完成 3 道题即可免费领取第一只宠物蛋（小猫、小狗、兔子、熊猫、几维鸟或小狐狸）并取名；之后每只需 100 积分
+- 学习搭档：邀请朋友成为搭档，对方完成第一次学习（做 5 道题）后，你们各得 +50 积分（自己的小号或同一设备上注册的账号不算）
+- 练习结果卡，可以分享给朋友发起挑战
 
 以上都是网站里已经有的功能。这里不写用户数量或学习效果，因为那不是现在能诚实提供的数据。
 
 ## 使用
 
-1. 打开 https://teamlingua.github.io/
-2. 可以先点「先试一道题（不用注册）」
-3. 觉得合适再注册，之后可和队友一起练习
+1. 打开 https://teamlingua.github.io/?src=github
+2. 先做 3 道试玩题（不用注册）
+3. 觉得合适再免费注册：保存进度、保持连续打卡、领第一只宠物蛋
 
 ## 目前的限制
 
-- 界面目前是简体中文，没有语言切换
+- 题目内容是英语；部分解析目前只有英文
 - 这是个人业余项目，免费使用，没有付费墙
 - 网站托管在 GitHub Pages
+
+## 反馈
+
+欢迎在本仓库开 Issue 反馈题目错误或使用问题。
 
 ## 仓库说明
 

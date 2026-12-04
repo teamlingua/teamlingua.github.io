@@ -51,7 +51,7 @@
     <meta name="theme-color" content="#FFFBF2">
     <link rel="shortcut icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23FFFBF2'/%3E%3Cellipse cx='32' cy='36' rx='20' ry='17' fill='%2322C55E'/%3E%3Cellipse cx='32' cy='39' rx='13' ry='10' fill='%23FDE68A'/%3E%3Ccircle cx='25' cy='31' r='3' fill='%23fff'/%3E%3Ccircle cx='39' cy='31' r='3' fill='%23fff'/%3E%3Ccircle cx='25.8' cy='31.4' r='1.5' fill='%23166534'/%3E%3Ccircle cx='39.8' cy='31.4' r='1.5' fill='%23166534'/%3E%3Cpath d='M29 36l3 3 3-3z' fill='%23F59E0B'/%3E%3C/svg%3E">
     <style id="r81EarlyCss">html.tl81-sess body.tl69-landing:not(.tl69-auth) #tl69Landing{display:none !important;pointer-events:none !important}html.tl81-sess body.tl69-landing{overflow:auto !important}</style>
-    <script id="r81EarlySession">(function(){try{var v=localStorage.getItem("sb-abcwiryhsqenehhrvojs-auth-token");if(v&&v.indexOf("refresh_token")>-1)document.documentElement.classList.add("tl81-sess");}catch(e){}})();</script>
+    <script id="r81EarlySession">(function(){try{var v=localStorage.getItem("sb-abcwiryhsqenehhrvojs-auth-token");if(v&&v.indexOf("refresh_token")>-1)document.documentElement.classList.add("tl81-sess");}catch(e){}})();</script><script id="r82EarlyTrial">(function(){try{var q=new URLSearchParams(location.search);var s=(q.get("src")||q.get("utm_source")||"").replace(/[^a-zA-Z0-9_.:-]/g,"");if(s&&q.get("notrial")!=="1"&&!document.documentElement.classList.contains("tl81-sess"))document.documentElement.classList.add("tl82-trial");}catch(e){}})();</script><style id="r82WaitCss">html.tl82-wait #gameMain,html.tl82-wait #tl69Rail,html.tl82-wait #tl69Kiwi{visibility:hidden !important}html.tl82-wait body::after{content:"";position:fixed;left:50%;top:40%;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;border:3px solid #FDE68A;border-top-color:#16A34A;animation:tl82spin .8s linear infinite;z-index:35;pointer-events:none}@keyframes tl82spin{to{transform:rotate(360deg)}}@media (prefers-reduced-motion:reduce){html.tl82-wait body::after{animation:none}}</style><script id="r82EarlyWait">(function(){try{var v=localStorage.getItem("sb-abcwiryhsqenehhrvojs-auth-token");if(v&&v.indexOf("refresh_token")>-1)document.documentElement.classList.add("tl82-wait");}catch(e){}})();</script>
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23FFFBF2'/%3E%3Cellipse cx='32' cy='36' rx='20' ry='17' fill='%2322C55E'/%3E%3Cellipse cx='32' cy='39' rx='13' ry='10' fill='%23FDE68A'/%3E%3Ccircle cx='25' cy='31' r='3' fill='%23fff'/%3E%3Ccircle cx='39' cy='31' r='3' fill='%23fff'/%3E%3Ccircle cx='25.8' cy='31.4' r='1.5' fill='%23166534'/%3E%3Ccircle cx='39.8' cy='31.4' r='1.5' fill='%23166534'/%3E%3Cpath d='M29 36l3 3 3-3z' fill='%23F59E0B'/%3E%3C/svg%3E">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -4910,7 +4910,7 @@ body.tl69 #checkinCard,body.tl69 #checkinBody{display:none !important}
         const TL_MAIN_ROOM_NAME = 'Team Main';
         const TL_MAX_GROUP_NAME = 30;
         const TL_MAX_GROUPS_PER_USER = 5;
-        window.__TL_RELEASE = 81; // release81-practice-bank (base: release80-hotfix (base: release79-experience // release76-partner-overhaul (base: release75-ar-poses-copet (base: release74-3d-clay-visuals (base: release73-pet-yard (base: release72-9-bugfixes (base: release71-social-redesign + yutong-fixes (base: release70-mobile-layout-fixes (base: release69-lively-ui-1to1)
+        window.__TL_RELEASE = 82; /* release82-guest-trial (base: release81-bugfix) */ // release81-practice-bank (base: release80-hotfix (base: release79-experience // release76-partner-overhaul (base: release75-ar-poses-copet (base: release74-3d-clay-visuals (base: release73-pet-yard (base: release72-9-bugfixes (base: release71-social-redesign + yutong-fixes (base: release70-mobile-layout-fixes (base: release69-lively-ui-1to1)
         async function forceReloadLatest() {
             if (window.__tlForceReloading) return;
             window.__tlForceReloading = true;
@@ -17165,6 +17165,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     try { if (window.tl79AfterRender) window.tl79AfterRender(tab); } catch (e) { console.warn('[r79] enhance', e); }
   }
   var rq = 0; function schedule() { if (rq) return; rq = setTimeout(function () { rq = 0; renderAll(); }, 120); }
+  window.tl69Schedule = schedule;
 
   /* ---------------- navigation ---------------- */
   function setFocus(on) {
@@ -17819,7 +17820,7 @@ body.tl69-tab-pet .tl71-house.open #petHouse{display:block !important}
   function wallHtml(feed) {
     return '<div class="tl71-wall"><h3>💬 ' + esc(T('话题墙')) + '</h3><div class="list" id="tl71WallList">'
       + (feed.length ? feed.map(function (c) {
-        return '<div class="tl71-frow" data-cid="' + esc(c.id || '') + '"><div class="tx"><b>' + esc(c.author || '') + '</b> ' + esc(c.content || c.text || '') + '</div>'
+        return '<div class="tl71-frow" data-cid="' + esc(c.id || '') + '"><div class="tx"><b>' + esc(c.author || '') + '</b> ' + esc(window.tlLocalizeStored ? window.tlLocalizeStored(c.content || c.text || '') : (c.content || c.text || '')) + '</div>'
           + '<div class="tl72-wact"><button type="button" data-tl72="like" data-cid="' + esc(c.id || '') + '">👍 ' + esc(T('点赞')) + ' <span>' + (+c.likes || 0) + '</span></button>'
           + '<button type="button" data-tl72="reply" data-au="' + esc(c.author || '') + '">💬 ' + esc(T('回复')) + '</button></div></div>';
       }).join('') : '<div class="tl69-empty" style="padding:12px;text-align:center">' + esc(T('动态墙还是空的')) + '</div>')
@@ -22049,6 +22050,7 @@ body.tl69-tab-partner #tl77PlazaLbHost #colLeaderboard,
       '<h3>' + esc(T('🥚 首宠蛋可以领啦！')) + '</h3><p>' + esc(T('你已完成 3 题，可以免费领养第一只宠物啦！')) + '</p>' +
       '<div class="row"><button type="button" class="a" data-tl79="hatch">' + esc(T('去领养宠物蛋')) + '</button></div>' +
       '<button type="button" class="skip" data-tl79="ice-skip">' + esc(T('稍后再说')) + '</button>';
+    document.querySelectorAll('.tl79-ice.on').forEach(function (n) { if (n !== d) n.classList.remove('on'); });
     d.classList.add('on');
   }
   function wrapAdoptModal() {
@@ -22411,6 +22413,7 @@ body.tl69-tab-partner #tl77PlazaLbHost #colLeaderboard,
       '<div class="row"><button type="button" class="a" data-tl79="go-desk">' + esc(T('💼 去 1F 抢工位')) + '</button>' +
       '<button type="button" class="b" data-tl79="go-hello">' + esc(T('👋 去广场发第一条破冰打卡')) + '</button></div>' +
       '<button type="button" class="skip" data-tl79="ice-skip">' + esc(T('稍后再说')) + '</button>';
+    document.querySelectorAll('.tl79-ice.on').forEach(function (n) { if (n !== d) n.classList.remove('on'); });
     d.classList.add('on');
   }
   window.tl79ShowPostAdoptIcebreaker = showPostAdoptIcebreaker;
@@ -23720,5 +23723,466 @@ html.tl81-sess body.tl69-landing:not(.tl69-auth) #tl69Landing{display:none !impo
   window.addEventListener('load', function () { boot(); setTimeout(boot, 1200); });
 })();
 
+</script>
+<style id="r82TrialCss">
+/* release82 guest trial */
+html.tl82-trial body.tl69-landing #tl69Landing{display:none!important}
+#tl82Trial{display:none}
+html.tl82-trial body.tl69-landing #tl82Trial{display:block}
+#tl82Trial{position:fixed;inset:0;z-index:49;overflow-y:auto;-webkit-overflow-scrolling:touch;
+  background:radial-gradient(1200px 500px at 10% -10%,#dcfce7 0,rgba(220,252,231,0) 60%),radial-gradient(900px 500px at 110% 0,#fef3c7 0,rgba(254,243,199,0) 55%),#fffbf2;
+  font-family:inherit;color:#0f172a}
+#tl82Trial .w{max-width:560px;margin:0 auto;padding:18px 16px 40px}
+#tl82Trial .top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#tl82Trial .brand{display:flex;align-items:center;gap:8px;font-weight:800;font-size:18px}
+#tl82Trial .brand .k{width:34px;height:34px;border-radius:10px;background:#22c55e;display:grid;place-items:center;font-size:19px}
+#tl82Trial .brand b{color:#16a34a}
+#tl82Trial .lnk{background:none;border:0;color:#15803d;font-weight:700;font-size:14px;cursor:pointer;padding:8px 6px;min-height:40px}
+#tl82Trial h1{font-size:26px;line-height:1.25;margin:18px 0 6px;font-weight:800;letter-spacing:-.01em}
+#tl82Trial .sub{color:#475569;font-size:15px;line-height:1.5;margin:0 0 14px}
+#tl82Trial .prog{display:flex;align-items:center;justify-content:space-between;font-size:13px;color:#64748b;margin:6px 2px 8px;font-weight:600}
+#tl82Trial .dots{display:flex;gap:6px}
+#tl82Trial .dots i{width:26px;height:6px;border-radius:9px;background:#e2e8f0;display:block}
+#tl82Trial .dots i.on{background:#22c55e}#tl82Trial .dots i.x{background:#f59e0b}
+#tl82Trial .card{background:#fff;border:1px solid #e9e4d6;border-radius:20px;padding:16px;box-shadow:0 10px 30px -18px rgba(15,23,42,.35)}
+#tl82Trial .badge{display:inline-flex;gap:6px;align-items:center;font-size:12px;font-weight:700;color:#166534;background:#dcfce7;border-radius:99px;padding:4px 10px}
+#tl82Trial .ctx{margin:12px 0 10px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:14px;padding:12px;font-size:15px;line-height:1.55;color:#1e293b}
+#tl82Trial .aud{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0 10px}
+#tl82Trial .play{display:inline-flex;align-items:center;gap:6px;background:#16a34a;color:#fff;border:0;border-radius:12px;padding:10px 14px;font-weight:700;font-size:14px;cursor:pointer;min-height:44px}
+#tl82Trial .ghost{background:#fff;border:1px solid #cbd5e1;color:#334155;border-radius:12px;padding:9px 12px;font-size:13px;font-weight:600;cursor:pointer;min-height:44px}
+#tl82Trial .q{font-weight:700;font-size:16px;margin:6px 0 10px;line-height:1.4}
+#tl82Trial .opts{display:grid;gap:8px}
+#tl82Trial .opt{display:flex;gap:10px;align-items:center;text-align:left;width:100%;min-height:48px;padding:10px 12px;border-radius:14px;border:1.5px solid #e2e8f0;background:#fff;font-size:15px;color:#0f172a;cursor:pointer}
+#tl82Trial .opt:hover:not([disabled]){border-color:#22c55e;background:#f0fdf4}
+#tl82Trial .opt .l{flex:none;width:26px;height:26px;border-radius:8px;background:#f1f5f9;display:grid;place-items:center;font-weight:800;font-size:13px;color:#475569}
+#tl82Trial .opt.ok{border-color:#22c55e;background:#f0fdf4}#tl82Trial .opt.ok .l{background:#22c55e;color:#fff}
+#tl82Trial .opt.bad{border-color:#f87171;background:#fef2f2}#tl82Trial .opt.bad .l{background:#ef4444;color:#fff}
+#tl82Trial .opt[disabled]{cursor:default}
+#tl82Trial .fb{margin-top:12px;border-radius:14px;padding:10px 12px;font-size:14px;line-height:1.5}
+#tl82Trial .fb.ok{background:#f0fdf4;color:#166534}#tl82Trial .fb.bad{background:#fff7ed;color:#9a3412}
+#tl82Trial .fb .ex{display:block;color:#475569;margin-top:4px;font-size:13px}
+#tl82Trial .btn{display:block;width:100%;min-height:50px;border:0;border-radius:14px;background:#16a34a;color:#fff;font-weight:800;font-size:16px;cursor:pointer;margin-top:12px;box-shadow:0 8px 18px -10px rgba(22,163,74,.8)}
+#tl82Trial .btn:hover{background:#15803d}
+#tl82Trial .btn2{display:block;width:100%;min-height:46px;border-radius:14px;background:#fff;border:1.5px solid #bbf7d0;color:#166534;font-weight:700;font-size:15px;cursor:pointer;margin-top:8px}
+#tl82Trial .skip{display:block;margin:12px auto 0;background:none;border:0;color:#64748b;font-size:13px;text-decoration:underline;cursor:pointer;min-height:36px}
+#tl82Trial .res{text-align:center;padding-top:24px}
+#tl82Trial .res .em{font-size:46px;line-height:1}
+#tl82Trial .res .sc{font-size:24px;font-weight:800;margin:8px 0 4px}
+#tl82Trial .res .lv{color:#475569;font-size:15px;margin:0 0 12px}
+#tl82Trial .perks{list-style:none;padding:0;margin:12px 0 4px;display:grid;gap:8px;text-align:left}
+#tl82Trial .perks li{display:flex;gap:10px;align-items:center;background:#fffbeb;border:1px solid #fde68a;border-radius:12px;padding:10px 12px;font-size:14px;font-weight:600;color:#334155}
+#tl82Trial .perks li span{font-size:20px}
+#tl82Trial .free{font-size:12px;color:#64748b;margin-top:8px}
+@media (min-width:900px){#tl82Trial .w{padding-top:40px}#tl82Trial h1{font-size:32px}}
+</style>
+<script id="r82TrialJs">
+/* release82 guest trial: src-tagged, logged-out visitors get a 3-question workplace quiz before the signup wall */
+(function () {
+  'use strict';
+  if (window.__tl82TrialBooted) return; window.__tl82TrialBooted = true;
+  var H = document.documentElement;
+  var KEY = 'tl82_trial';
+  function $(id) { return document.getElementById(id); }
+  function me() { try { return (window.appState || {}).currentUser || null; } catch (_) { return null; } }
+  function fmt(s, v) { s = String(s); if (v) Object.keys(v).forEach(function (n) { s = s.split('{' + n + '}').join(String(v[n])); }); return s; }
+  function T(k, v) { var s = k; try { if (typeof window.t === 'function') s = window.t(k); } catch (_) {} if (!s || typeof s !== 'string') s = k; return fmt(s, v); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function san(s) { return String(s || '').trim().toLowerCase().replace(/[^a-z0-9_.:-]/g, '').slice(0, 64); }
+  function today() { try { return new Intl.DateTimeFormat('en-CA', { timeZone: 'Pacific/Auckland' }).format(new Date()); } catch (_) { return new Date().toISOString().slice(0, 10); } }
+  function load() { try { var o = JSON.parse(localStorage.getItem(KEY) || 'null'); return (o && o.v === 1) ? o : null; } catch (_) { return null; } }
+  function save(o) { try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (_) {} }
+
+  /* ---------- i18n (zh is the source key) ---------- */
+  var L = ['en', 'ja', 'ko', 'es', 'vi', 'th'];
+  var P = {
+    '30 秒职场英语小测': ['30-second workplace English quiz', '30秒・職場英語クイズ', '30초 직장 영어 퀴즈', 'Test de inglés laboral en 30 segundos', 'Bài test tiếng Anh công sở 30 giây', 'ควิซภาษาอังกฤษที่ทำงาน 30 วินาที'],
+    '3 道真实职场题，免注册，马上看看你的水平': ['3 real workplace questions. No sign-up — see your level right now.', '職場のリアルな3問。登録不要で今すぐレベルをチェック。', '실제 직장 상황 3문제. 가입 없이 지금 바로 실력 확인!', '3 preguntas reales del trabajo. Sin registrarte: descubre tu nivel ahora.', '3 câu hỏi thực tế nơi công sở. Không cần đăng ký — xem trình độ ngay.', '3 ข้อจากสถานการณ์จริงในที่ทำงาน ไม่ต้องสมัคร — รู้ระดับของคุณทันที'],
+    '第 {i} / {n} 题': ['Question {i} of {n}', '第{i}問 / 全{n}問', '{n}문제 중 {i}번', 'Pregunta {i} de {n}', 'Câu {i} / {n}', 'ข้อ {i} จาก {n}'],
+    '📖 职场阅读': ['📖 Workplace reading', '📖 職場リーディング', '📖 직장 독해', '📖 Lectura laboral', '📖 Đọc hiểu công sở', '📖 การอ่านในที่ทำงาน'],
+    '🎧 职场听力': ['🎧 Workplace listening', '🎧 職場リスニング', '🎧 직장 듣기', '🎧 Comprensión auditiva laboral', '🎧 Nghe hiểu công sở', '🎧 การฟังในที่ทำงาน'],
+    '🔊 播放录音': ['🔊 Play audio', '🔊 音声を再生', '🔊 음성 재생', '🔊 Escuchar audio', '🔊 Phát âm thanh', '🔊 เล่นเสียง'],
+    '看原文': ['Show transcript', 'スクリプトを表示', '스크립트 보기', 'Ver transcripción', 'Xem lời thoại', 'ดูบทพูด'],
+    '收起原文': ['Hide transcript', 'スクリプトを隠す', '스크립트 숨기기', 'Ocultar transcripción', 'Ẩn lời thoại', 'ซ่อนบทพูด'],
+    '✅ 答对啦！': ['✅ Correct!', '✅ 正解！', '✅ 정답!', '✅ ¡Correcto!', '✅ Chính xác!', '✅ ถูกต้อง!'],
+    '❌ 正确答案是 {a}': ['❌ The answer is {a}', '❌ 正解は {a}', '❌ 정답은 {a}', '❌ La respuesta es {a}', '❌ Đáp án đúng là {a}', '❌ คำตอบที่ถูกคือ {a}'],
+    '下一题 →': ['Next →', '次へ →', '다음 →', 'Siguiente →', 'Câu tiếp →', 'ข้อถัดไป →'],
+    '看我的结果 →': ['See my result →', '結果を見る →', '결과 보기 →', 'Ver mi resultado →', 'Xem kết quả →', 'ดูผลของฉัน →'],
+    '你答对了 {s} / {n} 题': ['You got {s} / {n} right', '{n}問中{s}問正解', '{n}문제 중 {s}문제 정답', 'Acertaste {s} de {n}', 'Bạn đúng {s} / {n} câu', 'คุณตอบถูก {s} / {n} ข้อ'],
+    '职场英语底子不错！注册后挑战更高级别。': ['Solid workplace English! Sign up to try higher levels.', '職場英語の基礎はばっちり！登録して上のレベルに挑戦しよう。', '직장 영어 기본기가 탄탄해요! 가입하고 더 높은 레벨에 도전하세요.', '¡Buen nivel de inglés laboral! Regístrate para probar niveles más altos.', 'Nền tảng tiếng Anh công sở tốt! Đăng ký để thử cấp độ cao hơn.', 'พื้นฐานภาษาอังกฤษในที่ทำงานดีมาก! สมัครเพื่อลองระดับที่สูงขึ้น'],
+    '不错！每天练几题，很快就更稳。': ['Nice! A few questions a day will make it stick.', 'いい感じ！毎日数問でどんどん安定します。', '좋아요! 하루 몇 문제씩이면 금방 익숙해져요.', '¡Bien! Con unas preguntas al día lo afianzarás pronto.', 'Tốt lắm! Mỗi ngày vài câu là sẽ vững hơn.', 'ดีมาก! ฝึกวันละไม่กี่ข้อจะคล่องขึ้นเร็ว ๆ นี้'],
+    '从基础开始进步最快，我们每天陪你练。': ['Starting from the basics is the fastest way up — we\'ll practise with you every day.', '基礎からが一番の近道。毎日一緒に練習しましょう。', '기초부터 시작하는 게 가장 빨라요. 매일 함께 연습해요.', 'Empezar por lo básico es lo más rápido: practicamos contigo cada día.', 'Bắt đầu từ cơ bản là cách tiến bộ nhanh nhất — mỗi ngày luyện cùng bạn.', 'เริ่มจากพื้นฐานคือทางที่เร็วที่สุด — เราฝึกไปด้วยกันทุกวัน'],
+    '保存这次的答题进度': ['Save this quiz progress', '今回の進捗を保存', '이번 진행 상황 저장', 'Guarda el progreso de este test', 'Lưu tiến độ bài test này', 'บันทึกความคืบหน้าครั้งนี้'],
+    '每天打卡，保持连续学习': ['Keep your daily streak going', '毎日の連続記録をキープ', '매일 연속 학습 유지', 'Mantén tu racha diaria', 'Giữ chuỗi học mỗi ngày', 'รักษาสถิติเรียนต่อเนื่องทุกวัน'],
+    '免费领取你的第一只宠物蛋': ['Claim your first pet egg for free', '最初のペットのタマゴを無料でゲット', '첫 펫 알을 무료로 받기', 'Reclama gratis tu primer huevo de mascota', 'Nhận miễn phí quả trứng thú cưng đầu tiên', 'รับไข่สัตว์เลี้ยงตัวแรกฟรี'],
+    '免费注册，继续练习': ['Sign up free & keep going', '無料登録して続ける', '무료 가입하고 계속하기', 'Regístrate gratis y sigue', 'Đăng ký miễn phí và học tiếp', 'สมัครฟรีแล้วเรียนต่อ'],
+    '已有账号？登录': ['Have an account? Log in', 'アカウントをお持ちの方はログイン', '계정이 있나요? 로그인', '¿Ya tienes cuenta? Inicia sesión', 'Đã có tài khoản? Đăng nhập', 'มีบัญชีแล้ว? เข้าสู่ระบบ'],
+    '先逛逛网站': ['Look around first', 'まずはサイトを見る', '먼저 둘러보기', 'Primero echar un vistazo', 'Xem trang trước đã', 'ขอดูเว็บก่อน'],
+    '完全免费 · 无需信用卡': ['100% free · no credit card', '完全無料・クレジットカード不要', '100% 무료 · 카드 불필요', '100 % gratis · sin tarjeta', 'Miễn phí 100% · không cần thẻ', 'ฟรี 100% · ไม่ต้องใช้บัตร'],
+    '登录': ['Log in', 'ログイン', '로그인', 'Iniciar sesión', 'Đăng nhập', 'เข้าสู่ระบบ'],
+    '跳过小测': ['Skip quiz', 'クイズをスキップ', '퀴즈 건너뛰기', 'Saltar test', 'Bỏ qua bài test', 'ข้ามควิซ'],
+    '欢迎！试玩的 {n} 道题已记录，不会重复出现 ✅': ['Welcome! Your {n} trial answers are saved and won\'t repeat ✅', 'ようこそ！お試しの{n}問は記録済みで、重複して出題されません ✅', '환영해요! 체험한 {n}문제는 저장되어 다시 나오지 않아요 ✅', '¡Bienvenido! Tus {n} respuestas de prueba están guardadas y no se repetirán ✅', 'Chào mừng! {n} câu thử đã được lưu và sẽ không lặp lại ✅', 'ยินดีต้อนรับ! บันทึกคำตอบทดลอง {n} ข้อแล้ว และจะไม่ซ้ำอีก ✅']
+  };
+  function addI18n() {
+    var D = window.__TL_I18N_DATA || (window.__TL_I18N_DATA = {});
+    if (!D.zh) D.zh = {};
+    Object.keys(P).forEach(function (k) {
+      if (D.zh[k] == null) D.zh[k] = k;
+      L.forEach(function (lg, i) { if (!D[lg]) D[lg] = {}; var c = D[lg][k]; if (c == null || c === k) D[lg][k] = P[k][i]; });
+    });
+  }
+  addI18n();
+
+  /* ---------- trigger: tracking src + logged out ---------- */
+  var q; try { q = new URLSearchParams(location.search); } catch (_) { q = null; }
+  var SRC = q ? san(q.get('src') || q.get('utm_source') || '') : '';
+  if (!SRC) return;                                   /* no src → keep current landing */
+  if (H.classList.contains('tl81-sess')) return;      /* stored session → normal app */
+  if (q && (q.get('notrial') === '1')) return;
+  H.classList.add('tl82-trial');
+
+  /* ---------- funnel tracking via existing record_visit (one row/device/day/event) ---------- */
+  var EV = { start: 's', done: 'd', signup: 'r' };
+  function track(kind) {
+    try {
+      var flag = 'tl82_ev_' + kind + '_' + today();
+      if (localStorage.getItem(flag)) return;
+      var k = localStorage.getItem('tl_visit_key');
+      if (!k || !/^[a-zA-Z0-9_-]{16,80}$/.test(k) || !window.sb || typeof window.sb.rpc !== 'function') return;
+      localStorage.setItem(flag, '1');
+      var ft = {}; try { ft = JSON.parse(localStorage.getItem('tl_first_touch') || '{}') || {}; } catch (_) {}
+      window.sb.rpc('record_visit', { p_src: san(ft.src) || SRC, p_path: '/trial-' + kind, p_client_key: k.slice(0, 64) + '-t' + EV[kind] })
+        .then(function () {}, function () {});
+    } catch (_) {}
+  }
+
+  /* ---------- question pick: Lv.1–2 reading/listening from the live bank ---------- */
+  function bank() {
+    var b = [];
+    try { if (typeof window.collectQuestionBank === 'function') b = window.collectQuestionBank() || []; } catch (_) {}
+    if (!b.length) { try { b = (window.R81_QUESTION_BANK || []).slice(); } catch (_) {} }
+    return b;
+  }
+  function ok(x, sk, lv) {
+    if (!x || x.skill !== sk || !Array.isArray(x.options) || x.options.length < 2 || typeof x.answerIndex !== 'number') return false;
+    if (lv && Number(x.level) !== lv) return false;
+    if (!(Number(x.level) >= 1 && Number(x.level) <= 2)) return false;
+    if (sk === 'reading') return !!x.context && String(x.context).length <= 240;
+    return !!x.audioText && String(x.audioText).length <= 200;
+  }
+  function pick(b) {
+    var r81 = b.filter(function (x) { return x && /^r81_/.test(String(x.id)); });
+    var pool = r81.length ? r81 : b;
+    var used = {};
+    function one(sk, lv) {
+      var c = pool.filter(function (x) { return !used[x.id] && ok(x, sk, lv); });
+      if (!c.length) c = b.filter(function (x) { return !used[x.id] && ok(x, sk, 0); });
+      if (!c.length) return null;
+      var x = c[Math.floor(Math.random() * c.length)]; used[x.id] = 1; return x;
+    }
+    return [one('reading', 1), one('listening', 1), one('reading', 2)].filter(Boolean);
+  }
+
+  /* ---------- state ---------- */
+  var S = load();
+  var QS = [];
+  var B = bank();
+  var byId = {}; B.forEach(function (x) { if (x && x.id) byId[x.id] = x; });
+  if (S && S.ids && S.ids.every(function (id) { return byId[id]; })) {
+    QS = S.ids.map(function (id) { return byId[id]; });
+  } else {
+    QS = pick(B);
+    S = { v: 1, src: SRC, day: today(), ids: QS.map(function (x) { return x.id; }), ans: {}, done: false, merged: false };
+    save(S);
+  }
+  if (!QS.length) { H.classList.remove('tl82-trial'); return; }
+  var cur = 0; while (cur < QS.length && S.ans[QS[cur].id] != null) cur++;
+  var showFb = false, showTx = false;
+  var LET = ['A', 'B', 'C', 'D', 'E'];
+  function score() { var s = 0; QS.forEach(function (x) { if (S.ans[x.id] === x.answerIndex) s++; }); return s; }
+
+  /* ---------- render ---------- */
+  function root() {
+    var el = $('tl82Trial');
+    if (!el) { el = document.createElement('div'); el.id = 'tl82Trial'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); document.body.appendChild(el); el.addEventListener('click', onClick); }
+    return el;
+  }
+  function head() {
+    return '<div class="top"><div class="brand"><span class="k" aria-hidden="true">🥝</span><span>Team<b>Lingua</b></span></div>' +
+      '<button type="button" class="lnk" data-a="login">' + esc(T('登录')) + '</button></div>';
+  }
+  function render() {
+    var el = root(), n = QS.length, h = '<div class="w">' + head();
+    if (S.done || cur >= n) {
+      var s = score();
+      var lv = s >= n ? '职场英语底子不错！注册后挑战更高级别。' : (s >= Math.ceil(n / 2) ? '不错！每天练几题，很快就更稳。' : '从基础开始进步最快，我们每天陪你练。');
+      h += '<div class="card res" id="tl82Result" style="margin-top:22px"><div class="em">' + (s >= n ? '🏆' : s ? '🎉' : '🌱') + '</div>' +
+        '<div class="sc">' + esc(T('你答对了 {s} / {n} 题', { s: s, n: n })) + '</div><p class="lv">' + esc(T(lv)) + '</p>' +
+        '<ul class="perks"><li><span>💾</span>' + esc(T('保存这次的答题进度')) + '</li><li><span>🔥</span>' + esc(T('每天打卡，保持连续学习')) + '</li><li><span>🥚</span>' + esc(T('免费领取你的第一只宠物蛋')) + '</li></ul>' +
+        '<button type="button" class="btn" id="tl82Register" data-a="register">' + esc(T('免费注册，继续练习')) + '</button>' +
+        '<button type="button" class="btn2" data-a="login">' + esc(T('已有账号？登录')) + '</button>' +
+        '<div class="free">' + esc(T('完全免费 · 无需信用卡')) + '</div>' +
+        '<button type="button" class="skip" data-a="skip">' + esc(T('先逛逛网站')) + '</button></div>';
+    } else {
+      var x = QS[cur], picked = S.ans[x.id];
+      h += '<h1>' + esc(T('30 秒职场英语小测')) + '</h1><p class="sub">' + esc(T('3 道真实职场题，免注册，马上看看你的水平')) + '</p>';
+      h += '<div class="prog"><span>' + esc(T('第 {i} / {n} 题', { i: cur + 1, n: n })) + '</span><span class="dots">' +
+        QS.map(function (y, i) { var a = S.ans[y.id]; return '<i class="' + (a == null ? '' : (a === y.answerIndex ? 'on' : 'x')) + (i === cur && a == null ? ' on' : '') + '"></i>'; }).join('') + '</span></div>';
+      h += '<div class="card" id="tl82Card" data-qid="' + esc(x.id) + '"><span class="badge">' + esc(T(x.skill === 'listening' ? '🎧 职场听力' : '📖 职场阅读')) + ' · Lv.' + esc(x.level) + '</span>';
+      if (x.skill === 'listening') {
+        h += '<div class="aud"><button type="button" class="play" data-a="play">' + esc(T('🔊 播放录音')) + '</button>' +
+          '<button type="button" class="ghost" data-a="tx">' + esc(T(showTx || picked != null ? '收起原文' : '看原文')) + '</button></div>';
+        if (showTx || picked != null) h += '<div class="ctx" id="tl82Ctx">' + esc(x.audioText) + '</div>';
+      } else {
+        h += '<div class="ctx" id="tl82Ctx">' + esc(x.context) + '</div>';
+      }
+      h += '<div class="q">' + esc(x.prompt) + '</div><div class="opts">' + x.options.map(function (o, i) {
+        var c = picked == null ? '' : (i === x.answerIndex ? ' ok' : (i === picked ? ' bad' : ''));
+        return '<button type="button" class="opt' + c + '" id="tl82Opt_' + i + '" data-a="ans" data-i="' + i + '"' + (picked != null ? ' disabled' : '') + '><span class="l">' + LET[i] + '</span><span>' + esc(o) + '</span></button>';
+      }).join('') + '</div>';
+      if (picked != null) {
+        var right = picked === x.answerIndex;
+        h += '<div class="fb ' + (right ? 'ok' : 'bad') + '" id="tl82Fb"><b>' + esc(right ? T('✅ 答对啦！') : T('❌ 正确答案是 {a}', { a: LET[x.answerIndex] })) + '</b>' +
+          (x.explanation ? '<span class="ex">' + esc(x.explanation) + '</span>' : '') + '</div>' +
+          '<button type="button" class="btn" id="tl82Next" data-a="next">' + esc(T(cur + 1 >= n ? '看我的结果 →' : '下一题 →')) + '</button>';
+      }
+      h += '</div><button type="button" class="skip" data-a="skip">' + esc(T('跳过小测')) + '</button>';
+    }
+    el.innerHTML = h + '</div>';
+  }
+  function speak(text) {
+    try { if (typeof window.speakEnglishText === 'function') { window.speakEnglishText(text, 0.95); return; } } catch (_) {}
+    try { if ('speechSynthesis' in window) { speechSynthesis.cancel(); var u = new SpeechSynthesisUtterance(text); u.lang = 'en-US'; u.rate = 0.95; speechSynthesis.speak(u); } } catch (_) {}
+  }
+  function openAuth(mode) {
+    try { if (typeof window.tl69OpenAuth === 'function') { window.tl69OpenAuth(mode); return; } } catch (_) {}
+    try { var m = $('loginModal'); if (m) m.classList.remove('hidden'); } catch (_) {}
+  }
+  function onClick(e) {
+    var b = e.target && e.target.closest ? e.target.closest('[data-a]') : null; if (!b) return;
+    var a = b.getAttribute('data-a'), x = QS[cur];
+    if (a === 'ans' && x && S.ans[x.id] == null) {
+      if (!Object.keys(S.ans).length) track('start');
+      S.ans[x.id] = Number(b.getAttribute('data-i')); save(S); render();
+    } else if (a === 'next') {
+      cur++; showTx = false;
+      if (cur >= QS.length) { S.done = true; S.score = score(); S.doneAt = Date.now(); save(S); track('done'); }
+      render(); try { root().scrollTop = 0; } catch (_) {}
+    } else if (a === 'play' && x) { speak(x.audioText);
+    } else if (a === 'tx') { showTx = !showTx; render();
+    } else if (a === 'register') { track('signup'); openAuth('register');
+    } else if (a === 'login') { openAuth('login');
+    } else if (a === 'skip') { H.classList.remove('tl82-trial'); }
+  }
+
+  /* ---------- after login: keep trial answers (local history, no server writes) ---------- */
+  function merge() {
+    var u = me(); if (!u || !S || S.merged) return;
+    var ids = Object.keys(S.ans || {}); if (!ids.length) return;
+    try {
+      var st = window.appState || {};
+      if (Array.isArray(st.answeredHistoryIds)) ids.forEach(function (id) { if (st.answeredHistoryIds.indexOf(id) < 0) st.answeredHistoryIds.push(id); });
+    } catch (_) {}
+    S.merged = true; S.uid = u.id || null; save(S);
+    H.classList.remove('tl82-trial');
+    try { if (typeof window.showToast === 'function') window.showToast(T('欢迎！试玩的 {n} 道题已记录，不会重复出现 ✅', { n: ids.length }), 'success'); } catch (_) {}
+  }
+  function wrapSync() {
+    var f = window.syncCurrentUserToUI;
+    if (typeof f !== 'function' || f.__tl82) return;
+    var g = function () { var r = f.apply(this, arguments); try { merge(); } catch (_) {} return r; };
+    g.__tl82 = true; window.syncCurrentUserToUI = g;
+  }
+  function boot() { if (!document.body) return; addI18n(); render(); wrapSync(); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+  window.addEventListener('load', function () { wrapSync(); if (me()) merge(); });
+  window.tl82Trial = { state: function () { return S; }, questions: function () { return QS.map(function (x) { return x.id; }); }, src: SRC };
+})();
+</script>
+<style id="r82FixCss">
+/* release82-fix: first-pet overlays leave the mobile bottom nav tappable (nav is 62px + safe area) */
+@media (max-width:768px){
+  .tl79-ice{bottom:calc(62px + env(safe-area-inset-bottom))}
+  .tl79-ice .card{margin-bottom:10px}
+}
+</style>
+<script id="r82FixJs">
+/* release82-fix: (1) system wall/chat copy localized at render time, (2) no logged-out flash with a saved session, (3) one 稍后再说 at a time + bottom nav stays tappable, pet refresh after adoption */
+(function () {
+  'use strict';
+  var H = document.documentElement;
+  var D = function () { return window.__TL_I18N_DATA || {}; };
+  function A() { return window.appState || {}; }
+  function me() { return A().currentUser || null; }
+  function lang() { try { return (window.getLang && window.getLang()) || 'zh'; } catch (_) { return 'zh'; } }
+  function $(id) { return document.getElementById(id); }
+  function dict(k, l) { var d = D()[l || lang()]; return (d && d[k] != null) ? d[k] : k; }
+
+  /* ================= 1. system copy rendered in the current UI language ================= */
+  /* DB rows stay untouched (Chinese from RPCs, or English/other if the sender's UI was not zh); we only translate when drawing. */
+  var SYS = [
+    { re: /^(小猫|小狗|兔子|熊猫|几维鸟|小狐狸|宠物)「([\s\S]+)」长大了，进入(幼崽|幼年|成年)阶段！🌟$/, v: ['kind', 'name', 'stage'], tr: ['kind', 'stage'],
+      t: { zh: '{kind}「{name}」长大了，进入{stage}阶段！🌟', en: '{kind} “{name}” grew up and reached the {stage} stage! 🌟', es: '¡{kind} «{name}» ha crecido y ha llegado a la etapa {stage}! 🌟', ja: '{kind}「{name}」が成長して{stage}の段階になりました！🌟', ko: '{kind} 「{name}」이(가) 자라서 {stage} 단계가 되었어요! 🌟', vi: '{kind} “{name}” đã lớn lên và bước sang giai đoạn {stage}! 🌟', th: '{kind}「{name}」เติบโตขึ้นและเข้าสู่ช่วง{stage}แล้ว! 🌟' } },
+    { re: /^加入了公爵的 3 天组队挑战！🤝$/, v: [],
+      t: { zh: '加入了公爵的 3 天组队挑战！🤝', en: 'Joined the {公爵}’s 3-day team challenge! 🤝', es: '¡Se unió al desafío en equipo de 3 días del {公爵}! 🤝', ja: '{公爵}の3日間チームチャレンジに参加しました！🤝', ko: '{공작}의 3일 팀 챌린지에 참여했어요! 🤝', vi: 'Đã tham gia thử thách đồng đội 3 ngày của {公爵}! 🤝', th: 'เข้าร่วมชาเลนจ์ทีม 3 วันของ{公爵}แล้ว! 🤝' } },
+    { re: /^发起了为期 3 天的组队挑战！队友可加入；所有已加入成员在这 3 天每天都完成 20 分钟学习目标后，每人 \+15 积分。🤝$/, v: [],
+      t: { zh: '发起了为期 3 天的组队挑战！队友可加入；所有已加入成员在这 3 天每天都完成 20 分钟学习目标后，每人 +15 积分。🤝', en: 'Started a 3-day team challenge! Teammates can join; once every member who joined hits the 20-minute goal on each of the 3 days, each gets +15 points. 🤝', es: '¡Inició un desafío en equipo de 3 días! Los compañeros pueden unirse; si todos los que se unan cumplen la meta de 20 minutos cada uno de los 3 días, cada uno gana +15 puntos. 🤝', ja: '3日間のチームチャレンジを始めました！仲間も参加できます。参加者全員が3日間毎日20分の学習目標を達成すると、全員に +15点。🤝', ko: '3일간의 팀 챌린지를 시작했어요! 팀원도 참여할 수 있고, 참여한 모든 멤버가 3일 동안 매일 20분 목표를 달성하면 각자 +15점을 받아요. 🤝', vi: 'Đã bắt đầu thử thách đồng đội 3 ngày! Đồng đội có thể tham gia; nếu mọi thành viên đã tham gia đều hoàn thành mục tiêu 20 phút mỗi ngày trong 3 ngày, mỗi người +15 điểm. 🤝', th: 'เริ่มชาเลนจ์ทีม 3 วัน! เพื่อนร่วมทีมเข้าร่วมได้ ถ้าสมาชิกที่เข้าร่วมทุกคนทำเป้าหมาย 20 นาทีครบทั้ง 3 วัน ทุกคนได้ +15 คะแนน 🤝' } },
+    { re: /^组队挑战成功！所有加入的成员 3 天都完成了 20 分钟目标，每人 \+15 积分！🤝$/, v: [],
+      t: { zh: '组队挑战成功！所有加入的成员 3 天都完成了 20 分钟目标，每人 +15 积分！🤝', en: 'Team challenge complete! Every member who joined hit the 20-minute goal for 3 days — +15 points each! 🤝', es: '¡Desafío en equipo superado! Todos los que se unieron cumplieron la meta de 20 minutos durante 3 días: +15 puntos cada uno. 🤝', ja: 'チームチャレンジ成功！参加者全員が3日間20分の目標を達成し、全員に +15点！🤝', ko: '팀 챌린지 성공! 참여한 모든 멤버가 3일 동안 20분 목표를 달성해 각자 +15점을 받아요! 🤝', vi: 'Thử thách đồng đội thành công! Mọi thành viên tham gia đều hoàn thành mục tiêu 20 phút trong 3 ngày, mỗi người +15 điểm! 🤝', th: 'ชาเลนจ์ทีมสำเร็จ! สมาชิกที่เข้าร่วมทุกคนทำเป้าหมาย 20 นาทีครบ 3 วัน ทุกคนได้ +15 คะแนน! 🤝' } },
+    { re: /^点名督促「([\s\S]+?)」：若其在今日结束前完成 20 分钟学习目标，两人各得 \+5 积分！📢( 对方今日目标已完成，两人已各得 \+5 积分。)?$/, v: ['n', 'done'],
+      f: function (o, l) { var s = TT(l, 'call'); if (o.done) s += TT(l, 'calldone'); return fmt(s, { n: o.n }, l); } },
+    { re: /^完成了今日 20 分钟学习目标，点名督促生效：两人各得 \+5 积分！📢$/, v: [],
+      t: { zh: '完成了今日 20 分钟学习目标，点名督促生效：两人各得 +5 积分！📢', en: 'Finished today’s 20-minute goal — the call-out worked: both get +5 points! 📢', es: 'Completó la meta de hoy de 20 minutos: el aviso funcionó y ambos ganan +5 puntos. 📢', ja: '今日の20分学習目標を達成し、督促が成立：2人とも +5点！📢', ko: '오늘의 20분 학습 목표를 달성해 독려가 적용됐어요: 둘 다 +5점! 📢', vi: 'Đã hoàn thành mục tiêu 20 phút hôm nay, lời nhắc có hiệu lực: cả hai +5 điểm! 📢', th: 'ทำเป้าหมาย 20 นาทีของวันนี้สำเร็จ การเรียกชื่อได้ผล: ทั้งคู่ +5 คะแนน! 📢' } },
+    { re: /^开启了双倍时刻：1 小时内自己答对积分翻倍（\+2）！⏱️$/, v: [],
+      t: { zh: '开启了双倍时刻：1 小时内自己答对积分翻倍（+2）！⏱️', en: 'Started {双倍时刻}: correct answers are worth double (+2) for 1 hour! ⏱️', es: 'Activó {双倍时刻}: durante 1 hora sus respuestas correctas valen el doble (+2). ⏱️', ja: '{双倍时刻}を開始：1時間、正解のポイントが2倍（+2）に！⏱️', ko: '{双倍时刻} 시작: 1시간 동안 정답 점수가 2배(+2)예요! ⏱️', vi: 'Đã bật {双倍时刻}: trong 1 giờ, mỗi câu đúng được gấp đôi điểm (+2)! ⏱️', th: 'เปิด{双倍时刻}: 1 ชั่วโมงนี้ตอบถูกได้คะแนนเป็นสองเท่า (+2)! ⏱️' } },
+    { re: /^颁布了国王令：今日答对 (\d+) 题的队员各得 \+10 积分，国王按完成人数每人再 \+2 积分！👑$/, v: ['n'],
+      t: { zh: '颁布了国王令：今日答对 {n} 题的队员各得 +10 积分，国王按完成人数每人再 +2 积分！👑', en: 'Issued a {国王令}: members who answered {n} questions correctly today get +10 points each, and the {国王} earns +2 for every member who qualifies! 👑', es: 'Emitió un {国王令}: los miembros que acierten {n} preguntas hoy ganan +10 puntos cada uno, y el {国王} gana +2 por cada miembro que lo logre. 👑', ja: '{国王令}を発令：今日 {n} 問正解したメンバーは各 +10点、{国王}は達成者1人につき +2点！👑', ko: '{国王令}을 선포했어요: 오늘 {n}문제를 맞힌 멤버는 각 +10점, {国王}은 달성한 멤버 1명당 +2점을 받아요! 👑', vi: 'Đã ban {国王令}: thành viên trả lời đúng {n} câu hôm nay mỗi người +10 điểm, {国王} được +2 cho mỗi người đạt! 👑', th: 'ประกาศ{国王令}: สมาชิกที่ตอบถูก {n} ข้อวันนี้ได้คนละ +10 คะแนน และ{国王}ได้ +2 ต่อสมาชิกที่ทำสำเร็จ! 👑' } },
+    { re: /^更换了侯爵专属称号色！🎨$/, v: [],
+      t: { zh: '更换了侯爵专属称号色！🎨', en: 'Changed the {侯爵}’s exclusive title color! 🎨', es: '¡Cambió el color de título exclusivo del {侯爵}! 🎨', ja: '{侯爵}専用の称号カラーを変更しました！🎨', ko: '{侯爵} 전용 칭호 색상을 바꿨어요! 🎨', vi: 'Đã đổi màu danh hiệu riêng của {侯爵}! 🎨', th: 'เปลี่ยนสีฉายาเฉพาะของ{侯爵}แล้ว! 🎨' } },
+    { re: /^以出题官身份向全队发布了一道练习题。队友答对得 \+1，出题官按答对人数每人 \+1（最多 \+10）。出题官本人不能作答。📝$/, v: [],
+      t: { zh: '以出题官身份向全队发布了一道练习题。队友答对得 +1，出题官按答对人数每人 +1（最多 +10）。出题官本人不能作答。📝', en: 'Posted a practice question to the whole team as {出题官}. Teammates get +1 for a correct answer; the {出题官} gets +1 per correct teammate (up to +10) and cannot answer. 📝', es: 'Publicó una pregunta de práctica para todo el equipo como {出题官}. Los compañeros ganan +1 por acertar; el {出题官} gana +1 por cada acierto (máx. +10) y no puede responder. 📝', ja: '{出题官}として全員に練習問題を出しました。正解した仲間は +1点、{出题官}は正解者1人につき +1点（最大 +10点）。{出题官}本人は回答できません。📝', ko: '{出题官}로서 팀 전체에 연습 문제를 냈어요. 팀원은 정답 시 +1점, {出题官}는 정답자 1명당 +1점(최대 +10점)을 받고 직접 풀 수는 없어요. 📝', vi: 'Đã đăng một câu luyện tập cho cả nhóm với vai {出题官}. Đồng đội trả lời đúng +1 điểm; {出题官} được +1 cho mỗi người đúng (tối đa +10) và không được tự trả lời. 📝', th: 'ในฐานะ{出题官} ได้ส่งโจทย์ฝึกให้ทั้งทีม เพื่อนตอบถูกได้ +1 และ{出题官}ได้ +1 ต่อคนที่ตอบถูก (สูงสุด +10) โดยตอบเองไม่ได้ 📝' } }
+  ];
+  var CALL = {
+    zh: ['点名督促「{n}」：若其在今日结束前完成 20 分钟学习目标，两人各得 +5 积分！📢', ' 对方今日目标已完成，两人已各得 +5 积分。'],
+    en: ['Called out “{n}”: if they finish today’s 20-minute goal before the day ends, you both get +5 points! 📢', ' Their goal is already done — you both got +5 points.'],
+    es: ['Aviso a «{n}»: si completa hoy su meta de 20 minutos, ¡ambos ganan +5 puntos! 📢', ' Su meta de hoy ya está cumplida: ambos recibieron +5 puntos.'],
+    ja: ['「{n}」を指名して督促：今日中に20分の学習目標を達成すれば、2人とも +5点！📢', ' 相手は今日の目標を達成済みで、2人とも +5点を獲得しました。'],
+    ko: ['「{n}」님을 지목해 독려: 오늘 안에 20분 학습 목표를 달성하면 둘 다 +5점! 📢', ' 상대가 이미 오늘 목표를 달성해 둘 다 +5점을 받았어요.'],
+    vi: ['Nhắc “{n}”: nếu bạn ấy hoàn thành mục tiêu 20 phút trước khi hết ngày, cả hai cùng +5 điểm! 📢', ' Mục tiêu hôm nay của bạn ấy đã xong, cả hai đã nhận +5 điểm.'],
+    th: ['เรียกชื่อ「{n}」ให้เร่งเรียน: ถ้าทำเป้าหมาย 20 นาทีให้เสร็จก่อนสิ้นวัน ทั้งคู่ได้ +5 คะแนน! 📢', ' เป้าหมายวันนี้ของเขาเสร็จแล้ว ทั้งคู่ได้ +5 คะแนนแล้ว']
+  };
+  function TT(l, w) { var c = CALL[l] || CALL.en; return w === 'call' ? c[0] : c[1]; }
+  function fmt(s, vars, l) {
+    return String(s).replace(/\{([^}]+)\}/g, function (m, k) { return (vars && vars[k] != null) ? vars[k] : dict(k, l); });
+  }
+  /* reverse lookup (any language value -> zh key) for short labels such as level names */
+  var REV = null;
+  function rev(v) {
+    if (!REV) {
+      REV = {};
+      var all = D();
+      Object.keys(all).forEach(function (l) { var d = all[l] || {}; Object.keys(d).forEach(function (k) { var x = d[k]; if (typeof x === 'string' && x.length < 60 && !(x in REV)) REV[x] = k; }); });
+    }
+    return REV[v] || v;
+  }
+  /* client-posted level-up line is concatenated in the poster's language: "<pre><pct><mid><level>！🚀" */
+  function levelUp(text, l) {
+    var all = D(), keys = Object.keys(all);
+    for (var i = 0; i < keys.length; i++) {
+      var d = all[keys[i]] || {};
+      var pre = d['近15题正确率 '], mid = d['%，成功升阶至 '];
+      if (!pre || !mid) continue;
+      var re = new RegExp('^' + pre.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(\\d+)' + mid.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '([\\s\\S]+)！🚀$');
+      var m = re.exec(text);
+      if (m) return dict('近15题正确率 ', l) + m[1] + dict('%，成功升阶至 ', l) + dict(rev(m[2]), l) + '！🚀';
+    }
+    return null;
+  }
+  var cache = {}, cacheLang = null;
+  function sysLocalize(text) {
+    var l = lang();
+    if (cacheLang !== l) { cache = {}; cacheLang = l; }
+    if (cache[text] !== undefined) return cache[text];
+    var t0 = String(text).trim(), out = null;
+    for (var i = 0; i < SYS.length && out === null; i++) {
+      var s = SYS[i], m = s.re.exec(t0);
+      if (!m) continue;
+      var o = {};
+      s.v.forEach(function (n, j) { o[n] = m[j + 1]; });
+      (s.tr || []).forEach(function (n) { o[n] = String(dict(o[n], l)).trim(); });
+      out = s.f ? s.f(o, l) : fmt(s.t[l] || s.t.en, o, l);
+    }
+    if (out === null) out = levelUp(t0, l);
+    cache[text] = out;
+    return out;
+  }
+  window.tl82SysLocalize = sysLocalize;
+  function wrapLocalize() {
+    var base = window.tlLocalizeStored;
+    if (typeof base !== 'function' || base.__r82) return;
+    var w = function (text) {
+      if (!text || typeof text !== 'string') return text;
+      var out = base.apply(this, arguments);
+      if (out !== text) return out;
+      var s = sysLocalize(text);
+      return s === null ? out : s;
+    };
+    w.__r82 = true;
+    window.tlLocalizeStored = w;
+  }
+  wrapLocalize();
+
+  /* ================= 2. saved session: neutral loading state instead of the logged-out flash ================= */
+  function waitGuard() {
+    if (!H.classList.contains('tl82-wait')) return;
+    var t0 = Date.now(), tMe = 0, synced = false, timer = 0;
+    function done() { H.classList.remove('tl82-wait'); if (timer) clearInterval(timer); timer = 0; }
+    function tab() { try { return (window.tl69GetTab && window.tl69GetTab()) || ''; } catch (_) { return ''; } }
+    function check() {
+      if (!H.classList.contains('tl82-wait')) return done();
+      var now = Date.now();
+      if (now - t0 > 10000) return done();                          /* never leave the page masked */
+      if (!H.classList.contains('tl81-sess')) return done();        /* stored session turned out unusable → show the normal logged-out UI */
+      var lm = $('loginModal');
+      if (lm && !lm.classList.contains('hidden') && getComputedStyle(lm).display !== 'none') return done();
+      if (me()) {
+        if (!tMe) tMe = now;
+        var petNeeded = tab() === 'pet' && !A().petStatus;
+        if ((synced && !petNeeded) || now - tMe > (petNeeded ? 5000 : 1500)) return done();
+      }
+    }
+    function hook() {
+      var f = window.syncCurrentUserToUI;
+      if (typeof f !== 'function' || f.__r82w) return;
+      var g = function () { var r = f.apply(this, arguments); if (me()) synced = true; return r; };
+      Object.keys(f).forEach(function (k) { try { g[k] = f[k]; } catch (_) {} });
+      g.__r82w = true; window.syncCurrentUserToUI = g;
+    }
+    hook();
+    window.addEventListener('load', hook);
+    timer = setInterval(check, 150);
+  }
+  waitGuard();
+
+  /* ================= 3. first-pet overlays: one at a time, bottom nav stays usable ================= */
+  function closeIce(except) {
+    document.querySelectorAll('.tl79-ice.on').forEach(function (n) { if (n !== except) n.classList.remove('on'); });
+  }
+  window.tl82CloseIce = closeIce;
+  /* tapping a bottom/side tab always dismisses any open first-pet card (capture, so it works even if another handler stops the click) */
+  document.addEventListener('click', function (e) {
+    var b = e.target && e.target.closest && e.target.closest('#tl69Tabs [data-tl69-tab], #tl69Side [data-tl69-tab]');
+    if (b) closeIce();
+  }, true);
+  function wrapAdopt82() {
+    var f = window.adoptPet;
+    if (typeof f !== 'function' || f.__r82) return;
+    var g = async function () {
+      var was = !!(A().petStatus && (A().petStatus.pet || (A().petStatus.pets && A().petStatus.pets.length)));
+      var r = await f.apply(this, arguments);
+      try {
+        if (r && r.ok !== false && r.blocked !== true && !r.invalid && !was) {
+          /* the egg prompt is obsolete the moment a pet exists; keep a single 稍后再说 on screen */
+          var egg = $('tl79EggPrompt'); if (egg) egg.classList.remove('on');
+          refreshPetViews();
+          setTimeout(refreshPetViews, 700);
+        }
+      } catch (_) {}
+      return r;
+    };
+    Object.keys(f).forEach(function (k) { try { g[k] = f[k]; } catch (_) {} });
+    g.__r82 = true; window.adoptPet = g;
+  }
+  function refreshPetViews() {
+    try { if (typeof window.refreshPetPanel === 'function') Promise.resolve(window.refreshPetPanel()).then(rerender, rerender); else rerender(); } catch (_) {}
+    function rerender() {
+      try { if (window.TLPetYard && window.TLPetYard.refresh) window.TLPetYard.refresh(true); } catch (_) {}
+      try { if (typeof window.tl69Schedule === 'function') window.tl69Schedule(); } catch (_) {}
+      try { if (typeof window.syncCurrentUserToUI === 'function') window.syncCurrentUserToUI(); } catch (_) {}
+    }
+  }
+  function boot() { wrapLocalize(); wrapAdopt82(); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+  window.addEventListener('load', function () { boot(); setTimeout(boot, 1200); });
+})();
 </script>
 </body></html>
