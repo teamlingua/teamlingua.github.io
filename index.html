@@ -4912,7 +4912,7 @@ body.tl69 #checkinCard,body.tl69 #checkinBody{display:none !important}
         const TL_MAIN_ROOM_NAME = 'Team Main';
         const TL_MAX_GROUP_NAME = 30;
         const TL_MAX_GROUPS_PER_USER = 5;
-        window.__TL_RELEASE = 88; /* release87-furniture (base: release86-anti-farming md5 ec135c384ae70f07de365ba919169a85) */ /* release86-anti-farming (base: release85-plaza-skills) */ /* release85-plaza-skills (base: release84-egg-prompt-once) */ /* release84-egg-prompt-once (base: release83-corgi-pet-art-acc) */ // release83-corgi-pet-art-acc (base: release82-guest-trial) */ // release82-guest-trial (base: release81-bugfix) */ // release81-practice-bank (base: release80-hotfix (base: release79-experience // release76-partner-overhaul (base: release75-ar-poses-copet (base: release74-3d-clay-visuals (base: release73-pet-yard (base: release72-9-bugfixes (base: release71-social-redesign + yutong-fixes (base: release70-mobile-layout-fixes (base: release69-lively-ui-1to1)
+        window.__TL_RELEASE = 89; /* release87-furniture (base: release86-anti-farming md5 ec135c384ae70f07de365ba919169a85) */ /* release86-anti-farming (base: release85-plaza-skills) */ /* release85-plaza-skills (base: release84-egg-prompt-once) */ /* release84-egg-prompt-once (base: release83-corgi-pet-art-acc) */ // release83-corgi-pet-art-acc (base: release82-guest-trial) */ // release82-guest-trial (base: release81-bugfix) */ // release81-practice-bank (base: release80-hotfix (base: release79-experience // release76-partner-overhaul (base: release75-ar-poses-copet (base: release74-3d-clay-visuals (base: release73-pet-yard (base: release72-9-bugfixes (base: release71-social-redesign + yutong-fixes (base: release70-mobile-layout-fixes (base: release69-lively-ui-1to1)
         async function forceReloadLatest() {
             if (window.__tlForceReloading) return;
             window.__tlForceReloading = true;
@@ -8542,15 +8542,18 @@ body.tl69 #checkinCard,body.tl69 #checkinBody{display:none !important}
             if (data && data.title_color && appState.currentUser) {
                 appState.currentUser.titleColor = data.title_color;
             }
-            showToast((data && data.feed_text) || (t("已使用「") + sk.name + '」'), 'success');
+            var feedRaw = (data && data.feed_text) || (t("已使用「") + t(sk.name) + '」');
+            try { if (window.tlLocalizeStored) feedRaw = window.tlLocalizeStored(feedRaw) || feedRaw; } catch (e) {}
+            showToast(feedRaw, 'success');
             const box = document.getElementById('titleSkillActionBox');
             if (box) box.classList.add('hidden');
+            try { if (window.r85CloseSheet) window.r85CloseSheet(); } catch (e) {}
             await refreshRoomData();
             await refreshTitleSkills();
             syncCurrentUserToUI();
             renderLeaderboard();
             renderComments();
-            return data;
+            return data || { ok: true };
         }
 
         async function applyAnswerSkillEffects(isCorrect) {
@@ -9017,6 +9020,7 @@ body.tl69 #checkinCard,body.tl69 #checkinBody{display:none !important}
         function hidePetSurpriseModal() {
             const modal = document.getElementById('petSurpriseModal');
             if (modal) modal.classList.add('hidden');
+            try { if (window.tl79MaybeEggPrompt) window.tl79MaybeEggPrompt(); } catch (e) {}
         }
         function showPetSurpriseModal(data, opts) {
             const modal = document.getElementById('petSurpriseModal');
@@ -22227,7 +22231,7 @@ body.tl69-tab-partner #tl77PlazaLbHost #colLeaderboard,
     var label = g.unlocked ? ('🥚 3 / 3') : (g.n + ' / 3');
     document.querySelectorAll('#tl69PetView .tl69-xp').forEach(function (xp) {
       var lab = xp.querySelector('.lbl span');
-      if (lab) lab.textContent = g.unlocked ? T('你已完成 3 题，可以免费领养第一只宠物啦！') : T('完成 3 题即可免费领首宠蛋 🥚');
+      if (lab) lab.textContent = g.unlocked ? eggPromptBody() : T('完成 3 题即可免费领首宠蛋 🥚');
       var st = xp.querySelector('.lbl b');
       if (st) st.textContent = label;
       var i = xp.querySelector('.tl69-bar i');
@@ -22294,12 +22298,22 @@ body.tl69-tab-partner #tl77PlazaLbHost #colLeaderboard,
   function closeEggPrompt() {
     var egg = $('tl79EggPrompt'); if (egg) egg.classList.remove('on');
   }
+  function giftModalOpen() {
+    var m = document.getElementById('petSurpriseModal');
+    if (!m || m.classList.contains('hidden')) return false;
+    try {
+      var st = window.getComputedStyle(m);
+      if (st.display === 'none' || st.visibility === 'hidden') return false;
+    } catch (_) {}
+    return true;
+  }
   function maybeEggPrompt() {
     if (!me() || !me().id) return;
     if (hasPet()) { closeEggPrompt(); markEggSeen(); return; }
     if (!petReady()) return;
     if (!firstPetUnlocked()) return;
     if (eggSeen()) return;
+    if (giftModalOpen()) return;
     markEggSeen();
     openEggPrompt();
   }
@@ -22328,10 +22342,18 @@ body.tl69-tab-partner #tl77PlazaLbHost #colLeaderboard,
       h.__r84egg = true; window.refreshPetPanel = h;
     }
   }
+  function eggPromptBody() {
+    var u = me() || {};
+    var n = questionsDoneOf(u);
+    if (n >= 3) return T('你已累计完成 {n} 题，可以免费领养第一只宠物啦！').replace('{n}', String(n));
+    if (checkinReady(u)) return T('你已完成今日打卡，可以免费领养第一只宠物啦！');
+    if (pointsOf() >= 30) return T('你的积分已达到 30，可以免费领养第一只宠物啦！');
+    return T('可以免费领养第一只宠物啦！');
+  }
   function openEggPrompt() {
     var d = ensureIce('tl79EggPrompt');
     d.querySelector('[data-tl79-body]').innerHTML =
-      '<h3>' + esc(T('🥚 首宠蛋可以领啦！')) + '</h3><p>' + esc(T('你已完成 3 题，可以免费领养第一只宠物啦！')) + '</p>' +
+      '<h3>' + esc(T('🥚 首宠蛋可以领啦！')) + '</h3><p>' + esc(eggPromptBody()) + '</p>' +
       '<div class="row"><button type="button" class="a" data-tl79="hatch">' + esc(T('去领养宠物蛋')) + '</button></div>' +
       '<button type="button" class="skip" data-tl79="ice-skip">' + esc(T('稍后再说')) + '</button>';
     document.querySelectorAll('.tl79-ice.on').forEach(function (n) { if (n !== d) n.classList.remove('on'); });
@@ -22351,7 +22373,7 @@ body.tl69-tab-partner #tl77PlazaLbHost #colLeaderboard,
           btn.textContent = T('免费领养');
         }
         var lead = document.querySelector('#tl78Adopt .lead');
-        if (lead && !hasPet()) lead.textContent = firstPetUnlocked() ? T('你已完成 3 题，可以免费领养第一只宠物啦！') : T('完成 3 题即可免费领首宠蛋 🥚');
+        if (lead && !hasPet()) lead.textContent = firstPetUnlocked() ? eggPromptBody() : T('完成 3 题即可免费领首宠蛋 🥚');
       } catch (_) {}
       return r;
     };
@@ -24126,7 +24148,7 @@ html.tl82-trial body.tl69-landing #tl82Trial{display:block}
   H.classList.add('tl82-trial');
 
   /* ---------- funnel tracking via existing record_visit (one row/device/day/event) ---------- */
-  var EV = { start: 's', done: 'd', signup: 'r' };
+  var EV = { view: 'v', start: 's', done: 'd', signup: 'r', skip: 'k' }; /* r89: + view/skip so the funnel shows whether the trial was seen */
   function track(kind) {
     try {
       var flag = 'tl82_ev_' + kind + '_' + today();
@@ -24256,7 +24278,7 @@ html.tl82-trial body.tl69-landing #tl82Trial{display:block}
     } else if (a === 'tx') { showTx = !showTx; render();
     } else if (a === 'register') { track('signup'); openAuth('register');
     } else if (a === 'login') { openAuth('login');
-    } else if (a === 'skip') { H.classList.remove('tl82-trial'); }
+    } else if (a === 'skip') { if (!S.done) track('skip'); H.classList.remove('tl82-trial'); }
   }
 
   /* ---------- after login: keep trial answers (local history, no server writes) ---------- */
@@ -24277,7 +24299,7 @@ html.tl82-trial body.tl69-landing #tl82Trial{display:block}
     var g = function () { var r = f.apply(this, arguments); try { merge(); } catch (_) {} return r; };
     g.__tl82 = true; window.syncCurrentUserToUI = g;
   }
-  function boot() { if (!document.body) return; addI18n(); render(); wrapSync(); }
+  function boot() { if (!document.body) return; addI18n(); render(); wrapSync(); try { if (H.classList.contains('tl82-trial') && !me()) setTimeout(function () { if (H.classList.contains('tl82-trial') && $('tl82Trial')) track('view'); }, 0); } catch (_) {} }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
   window.addEventListener('load', function () { wrapSync(); if (me()) merge(); });
   window.tl82Trial = { state: function () { return S; }, questions: function () { return QS.map(function (x) { return x.id; }); }, src: SRC };
@@ -24961,7 +24983,8 @@ html.tl82-trial body.tl69-landing #tl82Trial{display:block}
   }
 
   function after(res) {
-    if (res) closeSheet();
+    if (res !== null && res !== false && res !== undefined) closeSheet();
+    else if (res) closeSheet();
     window.r85SkillsRefresh();
     return res;
   }
@@ -25023,8 +25046,8 @@ html.tl82-trial body.tl69-landing #tl82Trial{display:block}
 <style id="tl86-css">
 /* TeamLingua R86 · 小屋家具系统 */
 html.tl86-lock-scroll,html.tl86-lock-scroll body{overflow:hidden}
-.tl86-ov{position:fixed;inset:0;z-index:9990;background:rgba(60,30,40,.42);display:flex;align-items:flex-end;justify-content:center;-webkit-tap-highlight-color:transparent}
-.tl86-panel{width:100%;max-width:980px;height:96vh;height:96dvh;max-height:96vh;max-height:96dvh;min-height:0;background:#FFF7F9;border-radius:22px 22px 0 0;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 -10px 40px rgba(120,40,70,.25);font-family:inherit;color:#4A2C38}
+.tl86-ov{position:fixed;inset:0;z-index:9990;height:100dvh;max-height:100dvh;background:rgba(60,30,40,.42);display:flex;align-items:flex-end;justify-content:center;-webkit-tap-highlight-color:transparent}
+.tl86-panel{width:100%;max-width:980px;height:100%;max-height:100dvh;min-height:0;background:#FFF7F9;border-radius:22px 22px 0 0;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 -10px 40px rgba(120,40,70,.25);font-family:inherit;color:#4A2C38}
 @media (min-width:760px){.tl86-ov{align-items:center;padding:12px 16px}.tl86-panel{border-radius:22px;height:min(92vh,840px);height:min(92dvh,840px);max-height:92vh;max-height:92dvh;min-height:0}}
 .tl86-head{display:flex;align-items:center;gap:10px;padding:12px 16px 6px;flex:0 0 auto}
 .tl86-head b{font-size:17px;font-weight:850}
@@ -25105,6 +25128,33 @@ html.tl86-lock-scroll,html.tl86-lock-scroll body{overflow:hidden}
 .tl86-house:hover .tl86-house-hint,.tl86-house:focus-visible .tl86-house-hint{filter:brightness(1.06)}
 .tl86-house:focus-visible{outline:2px solid #FF7FA3;outline-offset:3px;border-radius:16px}
 
+/* r89: mobile house layout — match house_mobile_mockup; desktop letterbox unchanged */
+.tl86-empty-hint{position:absolute;top:10px;left:50%;transform:translateX(-50%);z-index:3;background:#fff;color:#4A2C38;font-weight:800;font-size:12.5px;line-height:1.3;border-radius:999px;padding:6px 12px;box-shadow:0 2px 8px rgba(80,40,50,.14);white-space:nowrap;max-width:92%;pointer-events:none}
+.tl86-owned{flex:0 0 auto;margin-top:12px;display:flex;flex-direction:column}
+.tl86-owned .lab{margin:0 2px 8px;font-size:15px;font-weight:850;color:#4A2C38;flex:0 0 auto}
+.tl86-owned .row{display:flex;gap:10px;overflow-x:auto;padding:2px 0 8px;-webkit-overflow-scrolling:touch}
+.tl86-owned .it,.tl86-owned .shop{flex:0 0 auto;width:76px;height:76px;border:0;background:#fff;border-radius:16px;box-shadow:0 1px 4px rgba(80,40,50,.08);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px;cursor:pointer;color:#4A2C38;font-family:inherit}
+.tl86-owned .it img{width:56px;height:56px;object-fit:contain;pointer-events:none}
+.tl86-owned .shop{color:#C2416B;font-weight:850;font-size:12px;line-height:1.25;text-align:center;box-shadow:0 1px 4px rgba(80,40,50,.08)}
+.tl86-owned .empty{font-size:12px;font-weight:750;color:#9A7A86;margin:0 2px 8px}
+.tl86-foot{flex:0 0 auto;padding:8px 14px calc(10px + env(safe-area-inset-bottom,0px));background:#FFF7F9;position:relative;z-index:5}
+.tl86-arrange{display:block;width:100%;height:48px;border:0;border-radius:999px;background:linear-gradient(#FF9AB8,#FF6F98);color:#fff;font-weight:850;font-size:16px;font-family:inherit;cursor:pointer;box-shadow:0 4px 12px rgba(255,111,152,.35)}
+.tl86-foot .tl86-tools{margin-top:0}
+@media (max-width:759px){
+  .tl86-ov{align-items:stretch;height:100dvh;max-height:100dvh}
+  .tl86-panel{height:100dvh;max-height:100dvh;min-height:0;border-radius:22px 22px 0 0}
+  .tl86-body{padding:0 14px 4px;overflow:hidden}
+  .tl86-body.tl86-scroll{overflow:auto;-webkit-overflow-scrolling:touch}
+  .tl86-floors{margin:0 0 8px}
+  .tl86-stage-wrap{flex:0 0 auto;width:100%;position:relative;min-height:0}
+  .tl86-stage{position:relative;top:auto;left:auto;right:auto;bottom:auto;width:100%;height:auto;aspect-ratio:960/716;max-width:100%;max-height:none;margin:0;border-radius:18px}
+  .tl86-owned{flex:1 1 auto;min-height:0}
+  .tl86-owned .it{width:62px;height:64px}
+  .tl86-owned .it img{width:48px;height:48px}
+  .tl86-owned .shop{width:auto;min-width:64px;height:64px;padding:6px 8px;font-size:11px;line-height:1.2;white-space:nowrap}
+  .tl86-owned .row{gap:8px}
+}
+
 </style>
 <script id="tl86-js">
 window.TL86_MANIFEST={"bed__wood":[389,357],"bed__cream":[384,361],"bed__mistblue":[382,365],"wardrobe__wood":[289,490],"wardrobe__cream":[288,493],"wardrobe__mistblue":[290,494],"vanity__wood":[310,442],"vanity__cream":[305,444],"vanity__berry":[303,443],"nightstand__wood":[312,338],"nightstand__cream":[310,340],"nightstand__mistblue":[308,341],"mattress_pad__light":[512,333],"mattress_pad__dark":[512,337],"sofa__sunny":[397,302],"sofa__mint":[394,304],"sofa__mistblue":[394,305],"bookshelf__wood":[338,312],"bookshelf__cream":[334,315],"bookshelf__walnut":[332,318],"coffee_table__wood":[365,231],"coffee_table__cream":[361,234],"coffee_table__walnut":[363,237],"floor_lamp__cream":[154,438],"floor_lamp__honey":[155,438],"floor_lamp__mint":[153,437],"cushion__berry":[372,283],"cushion__honey":[371,283],"cushion__mistblue":[374,286],"small_lamp__cream":[221,354],"small_lamp__honey":[222,354],"small_lamp__berry":[222,356],"rug__sunny":[416,274],"rug__berry":[412,279],"rug__mint":[401,276],"dining_table__wood":[362,260],"dining_table__cream":[352,262],"dining_table__walnut":[358,266],"round_table__wood":[293,270],"round_table__cream":[286,269],"round_table__mistblue":[287,271],"chair__wood":[291,410],"chair__mint":[283,413],"chair__berry":[285,417],"cabinet__wood":[369,311],"cabinet__cream":[359,313],"cabinet__mistblue":[360,316],"linen_curtain__light":[324,480],"linen_curtain__dark":[319,480],"floral_curtain__pinkfloral":[324,480],"floral_curtain__bluefloral":[318,479],"sheer_curtain__light":[295,512],"sheer_curtain__dark":[303,512],"floor_mirror__woodframe":[207,512],"floor_mirror__creamframe":[206,512],"clock__wood":[287,336],"clock__cream":[283,337],"clock__berry":[285,339],"plant_stand__wood":[298,492],"plant_stand__cream":[289,488],"painting__landscape":[287,330],"painting__floral":[284,329],"painting__pets":[285,330],"plant__terracotta":[288,512],"plant__creampot":[287,512]};
@@ -25133,15 +25183,983 @@ window.TL86_MANIFEST={"bed__wood":[389,357],"bed__cream":[384,361],"bed__mistblu
   function $(s, r) { return (r || document).querySelector(s); }
   function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  /* r89: house i18n */
   var HOUSE_I18N = {
-    zh: { '进入小屋': '进入小屋', '参观小屋': '参观小屋', '进入我的小屋': '进入我的小屋', '看看 TA 的小屋': '看看 TA 的小屋' },
-    en: { '进入小屋': 'Enter', '参观小屋': 'Visit', '进入我的小屋': 'Enter my cottage', '看看 TA 的小屋': 'See their cottage' },
-    es: { '进入小屋': 'Entrar', '参观小屋': 'Visitar', '进入我的小屋': 'Entrar a mi casita', '看看 TA 的小屋': 'Ver su casita' },
-    vi: { '进入小屋': 'Vào nhà', '参观小屋': 'Tham quan', '进入我的小屋': 'Vào nhà nhỏ của tôi', '看看 TA 的小屋': 'Xem nhà nhỏ của bạn ấy' },
-    ja: { '进入小屋': '小屋へ', '参观小屋': '見学', '进入我的小屋': '自分の小屋に入る', '看看 TA 的小屋': '相手の小屋を見る' },
-    ko: { '进入小屋': '들어가기', '参观小屋': '구경하기', '进入我的小屋': '내 오두막 들어가기', '看看 TA 的小屋': '상대의 오두막 보기' },
-    th: { '进入小屋': 'เข้าบ้าน', '参观小屋': 'เยี่ยมชม', '进入我的小屋': 'เข้าบ้านเล็กของฉัน', '看看 TA 的小屋': 'ดูบ้านเล็กของเขา' }
+    "zh": {
+      "进入小屋": "进入小屋",
+      "参观小屋": "参观小屋",
+      "进入我的小屋": "进入我的小屋",
+      "看看 TA 的小屋": "看看 TA 的小屋",
+      "我的小屋": "我的小屋",
+      "{name} 的小屋": "{name} 的小屋",
+      "🏠 小屋": "🏠 小屋",
+      "🛋️ 家具店": "🛋️ 家具店",
+      "🔁 交易市场": "🔁 交易市场",
+      "一楼": "一楼",
+      "二楼": "二楼",
+      "布置房间": "布置房间",
+      "✏️ 布置房间": "✏️ 布置房间",
+      "保存布局": "保存布局",
+      "取消": "取消",
+      "关闭": "关闭",
+      "收回背包": "收回背包",
+      "参观中 · 只能看不能动": "参观中 · 只能看不能动",
+      "点家具选中，拖动移动；转圈圈旋转": "点家具选中，拖动移动；转圈圈旋转",
+      "角度吸附 15°": "角度吸附 15°",
+      "放大": "放大",
+      "缩小": "缩小",
+      "分": "分",
+      "{n} 分": "{n} 分",
+      "{n} 分 购买": "{n} 分 购买",
+      "二楼还没解锁": "二楼还没解锁",
+      "解锁 {n} 分": "解锁 {n} 分",
+      "解锁后多 96 格可以布置（花分后积分不能低于当前头衔线）": "解锁后多 96 格可以布置（花分后积分不能低于当前头衔线）",
+      "TA 还没解锁二楼": "TA 还没解锁二楼",
+      "背包空空的，去家具店逛逛吧": "背包空空的，去家具店逛逛吧",
+      "🎒 背包（{n}）": "🎒 背包（{n}）",
+      "另一层已摆 {n} 件": "另一层已摆 {n} 件",
+      "颜色在购买时选定，买后不能改色；同款不同色同价。": "颜色在购买时选定，买后不能改色；同款不同色同价。",
+      "挂墙": "挂墙",
+      "挂窗": "挂窗",
+      "叠放": "叠放",
+      "1×1 / 吊顶": "1×1 / 吊顶",
+      "{w}×{h} 格": "{w}×{h} 格",
+      " · 靠墙": " · 靠墙",
+      "全部": "全部",
+      "卧室": "卧室",
+      "客厅": "客厅",
+      "餐厅": "餐厅",
+      "装饰": "装饰",
+      "全部家具": "全部家具",
+      "全部颜色": "全部颜色",
+      "价格从低到高": "价格从低到高",
+      "价格从高到低": "价格从高到低",
+      "加载中…": "加载中…",
+      "正在打开小屋…": "正在打开小屋…",
+      "小屋": "小屋",
+      "小屋暂时打不开": "小屋暂时打不开",
+      "手续费 5%（直接销毁，不给任何人）；不能买自己的挂单；售价须在官方价 50%–200% 之间。": "手续费 5%（直接销毁，不给任何人）；不能买自己的挂单；售价须在官方价 50%–200% 之间。",
+      "暂时没有符合条件的挂单": "暂时没有符合条件的挂单",
+      "官方价 {n}": "官方价 {n}",
+      "可定价 {a}–{b}": "可定价 {a}–{b}",
+      "🏷️ 我的挂单（{n}）": "🏷️ 我的挂单（{n}）",
+      "📦 我要卖（背包里的家具）": "📦 我要卖（背包里的家具）",
+      "背包里没有可以卖的家具（摆着的要先收回背包）": "背包里没有可以卖的家具（摆着的要先收回背包）",
+      "上架": "上架",
+      "买下": "买下",
+      "撤单": "撤单",
+      "放在地上": "放在地上",
+      "放在{name}上": "放在{name}上",
+      "床垫软垫要放在床上，先摆一张床吧": "床垫软垫要放在床上，先摆一张床吧",
+      "有家具放不下（红色的），挪一下再保存": "有家具放不下（红色的），挪一下再保存",
+      "布局已保存 ✨": "布局已保存 ✨",
+      "二楼已经解锁过了": "二楼已经解锁过了",
+      "二楼解锁啦 🎉": "二楼解锁啦 🎉",
+      "已放进背包 🎒": "已放进背包 🎒",
+      "买到啦，已放进背包 🎒": "买到啦，已放进背包 🎒",
+      "已撤单，家具回到背包": "已撤单，家具回到背包",
+      "先填一个价格": "先填一个价格",
+      "已上架": "已上架",
+      "请先登录": "请先登录",
+      "花 {n} 分解锁二楼？": "花 {n} 分解锁二楼？",
+      "花 {n} 分买「{name}」？颜色买后不能改。": "花 {n} 分买「{name}」？颜色买后不能改。",
+      "花 {n} 分买下这件家具？": "花 {n} 分买下这件家具？",
+      "连续打卡奖励：送你 {items}，已放进小屋背包 🎁": "连续打卡奖励：送你 {items}，已放进小屋背包 🎁",
+      "网络未连接，请稍后再试": "网络未连接，请稍后再试",
+      "操作失败": "操作失败",
+      "积分不够": "积分不够",
+      "未登录": "未登录",
+      "请先把家具收回背包再挂单": "请先把家具收回背包再挂单",
+      "不能买自己的挂单": "不能买自己的挂单",
+      "这单已经卖掉或撤下了": "这单已经卖掉或撤下了",
+      "两块地毯重叠了": "两块地毯重叠了",
+      "和别的家具重叠了": "和别的家具重叠了",
+      "超出房间范围": "超出房间范围",
+      "门口被挡住了，建议留出 1 格通道": "门口被挡住了，建议留出 1 格通道",
+      "格空地走不到，建议留出 1 格通道（只是提示）": "格空地走不到，建议留出 1 格通道（只是提示）",
+      "压到楼梯了": "压到楼梯了",
+      "挂位已被占用": "挂位已被占用",
+      "有家具放不下（红色的家具需要挪一下）": "有家具放不下（红色的家具需要挪一下）",
+      "双人床": "双人床",
+      "衣柜": "衣柜",
+      "梳妆台": "梳妆台",
+      "床头柜": "床头柜",
+      "床垫软垫": "床垫软垫",
+      "双人沙发": "双人沙发",
+      "书架": "书架",
+      "茶几": "茶几",
+      "落地灯": "落地灯",
+      "抱枕": "抱枕",
+      "小台灯": "小台灯",
+      "暖阳地毯": "暖阳地毯",
+      "餐桌": "餐桌",
+      "小圆桌": "小圆桌",
+      "靠背椅": "靠背椅",
+      "储物矮柜": "储物矮柜",
+      "亚麻窗帘": "亚麻窗帘",
+      "碎花窗帘": "碎花窗帘",
+      "纱帘": "纱帘",
+      "落地镜": "落地镜",
+      "挂钟": "挂钟",
+      "花架": "花架",
+      "挂画": "挂画",
+      "绿植盆栽": "绿植盆栽",
+      "原木": "原木",
+      "奶白": "奶白",
+      "雾蓝": "雾蓝",
+      "莓粉": "莓粉",
+      "浅色": "浅色",
+      "深色": "深色",
+      "暖阳黄": "暖阳黄",
+      "薄荷绿": "薄荷绿",
+      "深胡桃": "深胡桃",
+      "蜜黄": "蜜黄",
+      "粉花": "粉花",
+      "蓝花": "蓝花",
+      "原木框": "原木框",
+      "奶白框": "奶白框",
+      "风景": "风景",
+      "花卉": "花卉",
+      "萌宠": "萌宠",
+      "陶土盆": "陶土盆",
+      "奶白盆": "奶白盆"
+    },
+    "en": {
+      "进入小屋": "Enter",
+      "参观小屋": "Visit",
+      "进入我的小屋": "Enter my house",
+      "看看 TA 的小屋": "See their house",
+      "我的小屋": "My house",
+      "{name} 的小屋": "{name}'s house",
+      "🏠 小屋": "🏠 House",
+      "🛋️ 家具店": "🛋️ Furniture shop",
+      "🔁 交易市场": "🔁 Marketplace",
+      "一楼": "1F",
+      "二楼": "2F",
+      "布置房间": "Arrange room",
+      "✏️ 布置房间": "✏️ Arrange room",
+      "保存布局": "Save layout",
+      "取消": "Cancel",
+      "关闭": "Close",
+      "收回背包": "Put in bag",
+      "参观中 · 只能看不能动": "Visiting · look only",
+      "点家具选中，拖动移动；转圈圈旋转": "Tap a piece to select, drag to move, use the arrows to rotate",
+      "角度吸附 15°": "Snap 15°",
+      "放大": "Zoom in",
+      "缩小": "Zoom out",
+      "分": "pts",
+      "{n} 分": "{n} pts",
+      "{n} 分 购买": "{n} pts · Buy",
+      "二楼还没解锁": "2F is still locked",
+      "解锁 {n} 分": "Unlock · {n} pts",
+      "解锁后多 96 格可以布置（花分后积分不能低于当前头衔线）": "Unlocks 96 more cells to decorate (your points cannot fall below your current title line).",
+      "TA 还没解锁二楼": "They haven't unlocked 2F yet",
+      "背包空空的，去家具店逛逛吧": "Your bag is empty — browse the furniture shop",
+      "🎒 背包（{n}）": "🎒 Bag ({n})",
+      "另一层已摆 {n} 件": "{n} placed on the other floor",
+      "颜色在购买时选定，买后不能改色；同款不同色同价。": "Pick a colour when you buy; it cannot be changed later. Same item, same price in every colour.",
+      "挂墙": "Wall",
+      "挂窗": "Window",
+      "叠放": "Stack",
+      "1×1 / 吊顶": "1×1 / ceiling",
+      "{w}×{h} 格": "{w}×{h} cells",
+      " · 靠墙": " · against wall",
+      "全部": "All",
+      "卧室": "Bedroom",
+      "客厅": "Living room",
+      "餐厅": "Dining",
+      "装饰": "Decor",
+      "全部家具": "All furniture",
+      "全部颜色": "All colours",
+      "价格从低到高": "Price: low to high",
+      "价格从高到低": "Price: high to low",
+      "加载中…": "Loading…",
+      "正在打开小屋…": "Opening the house…",
+      "小屋": "House",
+      "小屋暂时打不开": "The house cannot be opened right now",
+      "手续费 5%（直接销毁，不给任何人）；不能买自己的挂单；售价须在官方价 50%–200% 之间。": "5% fee (removed, paid to no one). You cannot buy your own listing. Price must be 50%–200% of the official price.",
+      "暂时没有符合条件的挂单": "No matching listings",
+      "官方价 {n}": "Official price {n}",
+      "可定价 {a}–{b}": "You can list {a}–{b}",
+      "🏷️ 我的挂单（{n}）": "🏷️ My listings ({n})",
+      "📦 我要卖（背包里的家具）": "📦 Sell (items in your bag)",
+      "背包里没有可以卖的家具（摆着的要先收回背包）": "Nothing in your bag to sell (stow placed items first)",
+      "上架": "List",
+      "买下": "Buy",
+      "撤单": "Cancel listing",
+      "放在地上": "Place on the floor",
+      "放在{name}上": "Place on {name}",
+      "床垫软垫要放在床上，先摆一张床吧": "The mattress pad goes on a bed — place a bed first",
+      "有家具放不下（红色的），挪一下再保存": "Some pieces do not fit (shown in red). Move them before saving.",
+      "布局已保存 ✨": "Layout saved ✨",
+      "二楼已经解锁过了": "2F is already unlocked",
+      "二楼解锁啦 🎉": "2F unlocked 🎉",
+      "已放进背包 🎒": "Added to your bag 🎒",
+      "买到啦，已放进背包 🎒": "Purchased and added to your bag 🎒",
+      "已撤单，家具回到背包": "Listing cancelled — item returned to your bag",
+      "先填一个价格": "Enter a price first",
+      "已上架": "Listed for sale",
+      "请先登录": "Please sign in first",
+      "花 {n} 分解锁二楼？": "Spend {n} pts to unlock 2F?",
+      "花 {n} 分买「{name}」？颜色买后不能改。": "Spend {n} pts to buy “{name}”? Colour cannot be changed after purchase.",
+      "花 {n} 分买下这件家具？": "Spend {n} pts to buy this piece?",
+      "连续打卡奖励：送你 {items}，已放进小屋背包 🎁": "Streak reward: {items} — added to your house bag 🎁",
+      "网络未连接，请稍后再试": "No connection, please try again later",
+      "操作失败": "That didn’t work",
+      "积分不够": "Not enough points",
+      "未登录": "Not signed in",
+      "请先把家具收回背包再挂单": "Stow the item in your bag before listing it",
+      "不能买自己的挂单": "You cannot buy your own listing",
+      "这单已经卖掉或撤下了": "This listing was already sold or removed",
+      "两块地毯重叠了": "Two rugs overlap",
+      "和别的家具重叠了": "It overlaps another piece",
+      "超出房间范围": "Outside the room",
+      "门口被挡住了，建议留出 1 格通道": "The doorway is blocked — leave a 1-cell path",
+      "格空地走不到，建议留出 1 格通道（只是提示）": "Some floor cells are unreachable — leaving a 1-cell path is recommended (just a tip)",
+      "压到楼梯了": "It covers the stairs",
+      "挂位已被占用": "That wall slot is taken",
+      "有家具放不下（红色的家具需要挪一下）": "Some pieces do not fit (move the red ones)",
+      "双人床": "Double bed",
+      "衣柜": "Wardrobe",
+      "梳妆台": "Vanity",
+      "床头柜": "Nightstand",
+      "床垫软垫": "Mattress pad",
+      "双人沙发": "Sofa",
+      "书架": "Bookshelf",
+      "茶几": "Coffee table",
+      "落地灯": "Floor lamp",
+      "抱枕": "Cushion",
+      "小台灯": "Small lamp",
+      "暖阳地毯": "Sunshine rug",
+      "餐桌": "Dining table",
+      "小圆桌": "Round table",
+      "靠背椅": "Chair",
+      "储物矮柜": "Low cabinet",
+      "亚麻窗帘": "Linen curtains",
+      "碎花窗帘": "Floral curtains",
+      "纱帘": "Sheer curtains",
+      "落地镜": "Floor mirror",
+      "挂钟": "Wall clock",
+      "花架": "Plant stand",
+      "挂画": "Painting",
+      "绿植盆栽": "Potted plant",
+      "原木": "Wood",
+      "奶白": "Cream",
+      "雾蓝": "Mist blue",
+      "莓粉": "Berry pink",
+      "浅色": "Light",
+      "深色": "Dark",
+      "暖阳黄": "Sunny yellow",
+      "薄荷绿": "Mint",
+      "深胡桃": "Walnut",
+      "蜜黄": "Honey",
+      "粉花": "Pink floral",
+      "蓝花": "Blue floral",
+      "原木框": "Wood frame",
+      "奶白框": "Cream frame",
+      "风景": "Landscape",
+      "花卉": "Floral",
+      "萌宠": "Pets",
+      "陶土盆": "Terracotta pot",
+      "奶白盆": "Cream pot"
+    },
+    "es": {
+      "进入小屋": "Entrar",
+      "参观小屋": "Visitar",
+      "进入我的小屋": "Entrar a mi casita",
+      "看看 TA 的小屋": "Ver su casita",
+      "我的小屋": "Mi casita",
+      "{name} 的小屋": "Casita de {name}",
+      "🏠 小屋": "🏠 Casita",
+      "🛋️ 家具店": "🛋️ Tienda de muebles",
+      "🔁 交易市场": "🔁 Mercado",
+      "一楼": "Planta 1",
+      "二楼": "Planta 2",
+      "布置房间": "Decorar la habitación",
+      "✏️ 布置房间": "✏️ Decorar la habitación",
+      "保存布局": "Guardar diseño",
+      "取消": "Cancelar",
+      "关闭": "Cerrar",
+      "收回背包": "Guardar en la mochila",
+      "参观中 · 只能看不能动": "Visita · solo puedes mirar",
+      "点家具选中，拖动移动；转圈圈旋转": "Toca un mueble para seleccionarlo, arrástralo y gíralo con las flechas",
+      "角度吸附 15°": "Ajuste 15°",
+      "放大": "Acercar",
+      "缩小": "Alejar",
+      "分": "pts",
+      "{n} 分": "{n} pts",
+      "{n} 分 购买": "{n} pts · Comprar",
+      "二楼还没解锁": "La planta 2 aún está bloqueada",
+      "解锁 {n} 分": "Desbloquear · {n} pts",
+      "解锁后多 96 格可以布置（花分后积分不能低于当前头衔线）": "Desbloquea 96 casillas más para decorar (tus puntos no pueden quedar por debajo de tu título actual).",
+      "TA 还没解锁二楼": "Aún no ha desbloqueado la planta 2",
+      "背包空空的，去家具店逛逛吧": "La mochila está vacía — mira la tienda de muebles",
+      "🎒 背包（{n}）": "🎒 Mochila ({n})",
+      "另一层已摆 {n} 件": "{n} colocados en la otra planta",
+      "颜色在购买时选定，买后不能改色；同款不同色同价。": "Elige el color al comprar; después no se puede cambiar. El mismo mueble cuesta igual en cualquier color.",
+      "挂墙": "Pared",
+      "挂窗": "Ventana",
+      "叠放": "Apilar",
+      "1×1 / 吊顶": "1×1 / techo",
+      "{w}×{h} 格": "{w}×{h} casillas",
+      " · 靠墙": " · junto a la pared",
+      "全部": "Todo",
+      "卧室": "Dormitorio",
+      "客厅": "Salón",
+      "餐厅": "Comedor",
+      "装饰": "Decoración",
+      "全部家具": "Todos los muebles",
+      "全部颜色": "Todos los colores",
+      "价格从低到高": "Precio: menor a mayor",
+      "价格从高到低": "Precio: mayor a menor",
+      "加载中…": "Cargando…",
+      "正在打开小屋…": "Abriendo la casita…",
+      "小屋": "Casita",
+      "小屋暂时打不开": "La casita no se puede abrir ahora",
+      "手续费 5%（直接销毁，不给任何人）；不能买自己的挂单；售价须在官方价 50%–200% 之间。": "Comisión del 5% (se elimina, no va a nadie). No puedes comprar tu propio anuncio. El precio debe estar entre el 50% y el 200% del precio oficial.",
+      "暂时没有符合条件的挂单": "No hay anuncios que coincidan",
+      "官方价 {n}": "Precio oficial {n}",
+      "可定价 {a}–{b}": "Puedes fijar {a}–{b}",
+      "🏷️ 我的挂单（{n}）": "🏷️ Mis anuncios ({n})",
+      "📦 我要卖（背包里的家具）": "📦 Vender (muebles en la mochila)",
+      "背包里没有可以卖的家具（摆着的要先收回背包）": "No hay muebles en la mochila para vender (primero recógelos)",
+      "上架": "Publicar",
+      "买下": "Comprar",
+      "撤单": "Retirar anuncio",
+      "放在地上": "Poner en el suelo",
+      "放在{name}上": "Poner sobre {name}",
+      "床垫软垫要放在床上，先摆一张床吧": "El colchón va sobre una cama: coloca una cama primero",
+      "有家具放不下（红色的），挪一下再保存": "Hay muebles que no caben (en rojo). Muévelos antes de guardar.",
+      "布局已保存 ✨": "Diseño guardado ✨",
+      "二楼已经解锁过了": "La planta 2 ya está desbloqueada",
+      "二楼解锁啦 🎉": "¡Planta 2 desbloqueada! 🎉",
+      "已放进背包 🎒": "Guardado en la mochila 🎒",
+      "买到啦，已放进背包 🎒": "Comprado y guardado en la mochila 🎒",
+      "已撤单，家具回到背包": "Anuncio retirado: el mueble volvió a la mochila",
+      "先填一个价格": "Escribe un precio primero",
+      "已上架": "Anuncio publicado",
+      "请先登录": "Inicia sesión primero",
+      "花 {n} 分解锁二楼？": "¿Gastar {n} pts para desbloquear la planta 2?",
+      "花 {n} 分买「{name}」？颜色买后不能改。": "¿Gastar {n} pts en “{name}”? El color no se puede cambiar después.",
+      "花 {n} 分买下这件家具？": "¿Gastar {n} pts en este mueble?",
+      "连续打卡奖励：送你 {items}，已放进小屋背包 🎁": "Recompensa de racha: {items} — en la mochila de la casita 🎁",
+      "网络未连接，请稍后再试": "Sin conexión, inténtalo más tarde",
+      "操作失败": "La operación falló",
+      "积分不够": "Puntos insuficientes",
+      "未登录": "No has iniciado sesión",
+      "请先把家具收回背包再挂单": "Guarda el mueble en la mochila antes de anunciarlo",
+      "不能买自己的挂单": "No puedes comprar tu propio anuncio",
+      "这单已经卖掉或撤下了": "Este anuncio ya se vendió o se retiró",
+      "两块地毯重叠了": "Hay dos alfombras superpuestas",
+      "和别的家具重叠了": "Se superpone a otro mueble",
+      "超出房间范围": "Fuera de la habitación",
+      "门口被挡住了，建议留出 1 格通道": "La puerta está bloqueada: deja un pasillo de 1 casilla",
+      "格空地走不到，建议留出 1 格通道（只是提示）": "Hay casillas sin acceso: conviene dejar un pasillo de 1 casilla (solo un aviso)",
+      "压到楼梯了": "Cubre las escaleras",
+      "挂位已被占用": "Ese hueco de pared ya está ocupado",
+      "有家具放不下（红色的家具需要挪一下）": "Hay muebles que no caben (mueve los rojos)",
+      "双人床": "Cama doble",
+      "衣柜": "Armario",
+      "梳妆台": "Tocador",
+      "床头柜": "Mesita de noche",
+      "床垫软垫": "Colchoneta",
+      "双人沙发": "Sofá de dos plazas",
+      "书架": "Estantería",
+      "茶几": "Mesa de centro",
+      "落地灯": "Lámpara de pie",
+      "抱枕": "Cojín",
+      "小台灯": "Lámpara pequeña",
+      "暖阳地毯": "Alfombra soleada",
+      "餐桌": "Mesa de comedor",
+      "小圆桌": "Mesa redonda",
+      "靠背椅": "Silla",
+      "储物矮柜": "Aparador bajo",
+      "亚麻窗帘": "Cortinas de lino",
+      "碎花窗帘": "Cortinas florales",
+      "纱帘": "Visillos",
+      "落地镜": "Espejo de pie",
+      "挂钟": "Reloj de pared",
+      "花架": "Soporte para plantas",
+      "挂画": "Cuadro",
+      "绿植盆栽": "Planta de maceta",
+      "原木": "Madera",
+      "奶白": "Crema",
+      "雾蓝": "Azul niebla",
+      "莓粉": "Rosa baya",
+      "浅色": "Claro",
+      "深色": "Oscuro",
+      "暖阳黄": "Amarillo sol",
+      "薄荷绿": "Menta",
+      "深胡桃": "Nogal",
+      "蜜黄": "Miel",
+      "粉花": "Floral rosa",
+      "蓝花": "Floral azul",
+      "原木框": "Marco de madera",
+      "奶白框": "Marco crema",
+      "风景": "Paisaje",
+      "花卉": "Floral",
+      "萌宠": "Mascotas",
+      "陶土盆": "Maceta de barro",
+      "奶白盆": "Maceta crema"
+    },
+    "vi": {
+      "进入小屋": "Vào nhà",
+      "参观小屋": "Tham quan",
+      "进入我的小屋": "Vào nhà nhỏ của tôi",
+      "看看 TA 的小屋": "Xem nhà nhỏ của bạn ấy",
+      "我的小屋": "Nhà nhỏ của tôi",
+      "{name} 的小屋": "Nhà nhỏ của {name}",
+      "🏠 小屋": "🏠 Nhà nhỏ",
+      "🛋️ 家具店": "🛋️ Cửa hàng nội thất",
+      "🔁 交易市场": "🔁 Chợ trao đổi",
+      "一楼": "Tầng 1",
+      "二楼": "Tầng 2",
+      "布置房间": "Bày trí phòng",
+      "✏️ 布置房间": "✏️ Bày trí phòng",
+      "保存布局": "Lưu bố trí",
+      "取消": "Hủy",
+      "关闭": "Đóng",
+      "收回背包": "Cất vào túi",
+      "参观中 · 只能看不能动": "Đang thăm · chỉ xem không sửa",
+      "点家具选中，拖动移动；转圈圈旋转": "Chạm để chọn, kéo để di chuyển, dùng mũi tên để xoay",
+      "角度吸附 15°": "Khớp 15°",
+      "放大": "Phóng to",
+      "缩小": "Thu nhỏ",
+      "分": "điểm",
+      "{n} 分": "{n} điểm",
+      "{n} 分 购买": "{n} điểm · Mua",
+      "二楼还没解锁": "Tầng 2 chưa mở khóa",
+      "解锁 {n} 分": "Mở khóa · {n} điểm",
+      "解锁后多 96 格可以布置（花分后积分不能低于当前头衔线）": "Mở thêm 96 ô để bày trí (điểm không được thấp hơn mốc danh hiệu hiện tại).",
+      "TA 还没解锁二楼": "Bạn ấy chưa mở tầng 2",
+      "背包空空的，去家具店逛逛吧": "Túi trống — ghé cửa hàng nội thất nhé",
+      "🎒 背包（{n}）": "🎒 Túi ({n})",
+      "另一层已摆 {n} 件": "Đã đặt {n} món ở tầng kia",
+      "颜色在购买时选定，买后不能改色；同款不同色同价。": "Chọn màu lúc mua, không đổi được sau này. Cùng món, mọi màu đều cùng giá.",
+      "挂墙": "Treo tường",
+      "挂窗": "Treo cửa sổ",
+      "叠放": "Chồng lên",
+      "1×1 / 吊顶": "1×1 / trần",
+      "{w}×{h} 格": "{w}×{h} ô",
+      " · 靠墙": " · sát tường",
+      "全部": "Tất cả",
+      "卧室": "Phòng ngủ",
+      "客厅": "Phòng khách",
+      "餐厅": "Phòng ăn",
+      "装饰": "Trang trí",
+      "全部家具": "Tất cả nội thất",
+      "全部颜色": "Mọi màu",
+      "价格从低到高": "Giá: thấp đến cao",
+      "价格从高到低": "Giá: cao đến thấp",
+      "加载中…": "Đang tải…",
+      "正在打开小屋…": "Đang mở nhà nhỏ…",
+      "小屋": "Nhà nhỏ",
+      "小屋暂时打不开": "Tạm thời không mở được nhà nhỏ",
+      "手续费 5%（直接销毁，不给任何人）；不能买自己的挂单；售价须在官方价 50%–200% 之间。": "Phí 5% (bị hủy, không ai nhận). Không thể mua tin của chính mình. Giá phải trong khoảng 50%–200% giá chính thức.",
+      "暂时没有符合条件的挂单": "Không có tin đăng phù hợp",
+      "官方价 {n}": "Giá chính thức {n}",
+      "可定价 {a}–{b}": "Có thể ra giá {a}–{b}",
+      "🏷️ 我的挂单（{n}）": "🏷️ Tin của tôi ({n})",
+      "📦 我要卖（背包里的家具）": "📦 Tôi muốn bán (nội thất trong túi)",
+      "背包里没有可以卖的家具（摆着的要先收回背包）": "Không có món nào trong túi để bán (đồ đang bày phải cất vào túi trước)",
+      "上架": "Đăng bán",
+      "买下": "Mua",
+      "撤单": "Gỡ tin",
+      "放在地上": "Đặt xuống đất",
+      "放在{name}上": "Đặt lên {name}",
+      "床垫软垫要放在床上，先摆一张床吧": "Tấm nệm phải đặt trên giường — hãy bày một chiếc giường trước",
+      "有家具放不下（红色的），挪一下再保存": "Có món không vừa (màu đỏ). Hãy dịch rồi mới lưu.",
+      "布局已保存 ✨": "Đã lưu bố trí ✨",
+      "二楼已经解锁过了": "Tầng 2 đã được mở",
+      "二楼解锁啦 🎉": "Đã mở tầng 2 🎉",
+      "已放进背包 🎒": "Đã cho vào túi 🎒",
+      "买到啦，已放进背包 🎒": "Đã mua và cho vào túi 🎒",
+      "已撤单，家具回到背包": "Đã gỡ tin, món đồ đã về túi",
+      "先填一个价格": "Hãy nhập giá trước",
+      "已上架": "Đã đăng bán",
+      "请先登录": "Hãy đăng nhập trước",
+      "花 {n} 分解锁二楼？": "Dùng {n} điểm để mở tầng 2?",
+      "花 {n} 分买「{name}」？颜色买后不能改。": "Dùng {n} điểm mua “{name}”? Màu không đổi được sau khi mua.",
+      "花 {n} 分买下这件家具？": "Dùng {n} điểm mua món này?",
+      "连续打卡奖励：送你 {items}，已放进小屋背包 🎁": "Thưởng chuỗi ngày: {items} — đã cho vào túi nhà nhỏ 🎁",
+      "网络未连接，请稍后再试": "Không có mạng, hãy thử lại sau",
+      "操作失败": "Thao tác thất bại",
+      "积分不够": "Không đủ điểm",
+      "未登录": "Chưa đăng nhập",
+      "请先把家具收回背包再挂单": "Hãy cất món vào túi trước khi đăng bán",
+      "不能买自己的挂单": "Không thể mua tin của chính mình",
+      "这单已经卖掉或撤下了": "Tin này đã bán hoặc bị gỡ",
+      "两块地毯重叠了": "Hai tấm thảm chồng lên nhau",
+      "和别的家具重叠了": "Bị chồng lên món khác",
+      "超出房间范围": "Ra ngoài phòng",
+      "门口被挡住了，建议留出 1 格通道": "Cửa bị chặn — hãy để lại lối 1 ô",
+      "格空地走不到，建议留出 1 格通道（只是提示）": "Có ô không đi tới được — nên để lối 1 ô (chỉ là gợi ý)",
+      "压到楼梯了": "Đè lên cầu thang",
+      "挂位已被占用": "Vị trí treo đã có đồ",
+      "有家具放不下（红色的家具需要挪一下）": "Có món không vừa (hãy dịch những món màu đỏ)",
+      "双人床": "Giường đôi",
+      "衣柜": "Tủ quần áo",
+      "梳妆台": "Bàn trang điểm",
+      "床头柜": "Táp đầu giường",
+      "床垫软垫": "Tấm nệm",
+      "双人沙发": "Sofa đôi",
+      "书架": "Kệ sách",
+      "茶几": "Bàn trà",
+      "落地灯": "Đèn cây",
+      "抱枕": "Gối tựa",
+      "小台灯": "Đèn bàn nhỏ",
+      "暖阳地毯": "Thảm nắng ấm",
+      "餐桌": "Bàn ăn",
+      "小圆桌": "Bàn tròn",
+      "靠背椅": "Ghế tựa",
+      "储物矮柜": "Tủ thấp",
+      "亚麻窗帘": "Rèm linen",
+      "碎花窗帘": "Rèm hoa",
+      "纱帘": "Rèm voan",
+      "落地镜": "Gương đứng",
+      "挂钟": "Đồng hồ treo tường",
+      "花架": "Kệ cây",
+      "挂画": "Tranh treo",
+      "绿植盆栽": "Cây cảnh",
+      "原木": "Gỗ tự nhiên",
+      "奶白": "Kem",
+      "雾蓝": "Xanh sương",
+      "莓粉": "Hồng berry",
+      "浅色": "Sáng",
+      "深色": "Tối",
+      "暖阳黄": "Vàng nắng",
+      "薄荷绿": "Xanh mint",
+      "深胡桃": "Gỗ óc chó",
+      "蜜黄": "Vàng mật",
+      "粉花": "Hoa hồng",
+      "蓝花": "Hoa xanh",
+      "原木框": "Khung gỗ",
+      "奶白框": "Khung kem",
+      "风景": "Phong cảnh",
+      "花卉": "Hoa",
+      "萌宠": "Thú cưng",
+      "陶土盆": "Chậu đất nung",
+      "奶白盆": "Chậu kem"
+    },
+    "ja": {
+      "进入小屋": "小屋へ",
+      "参观小屋": "見学",
+      "进入我的小屋": "自分の小屋に入る",
+      "看看 TA 的小屋": "相手の小屋を見る",
+      "我的小屋": "マイハウス",
+      "{name} 的小屋": "{name} の小屋",
+      "🏠 小屋": "🏠 小屋",
+      "🛋️ 家具店": "🛋️ 家具店",
+      "🔁 交易市场": "🔁 マーケット",
+      "一楼": "1階",
+      "二楼": "2階",
+      "布置房间": "部屋を模様替え",
+      "✏️ 布置房间": "✏️ 部屋を模様替え",
+      "保存布局": "レイアウトを保存",
+      "取消": "キャンセル",
+      "关闭": "閉じる",
+      "收回背包": "バッグに戻す",
+      "参观中 · 只能看不能动": "見学中 · 見るだけ",
+      "点家具选中，拖动移动；转圈圈旋转": "家具をタップして選び、ドラッグで移動、矢印で回転",
+      "角度吸附 15°": "15° スナップ",
+      "放大": "拡大",
+      "缩小": "縮小",
+      "分": "ポイント",
+      "{n} 分": "{n}ポイント",
+      "{n} 分 购买": "{n}ポイント · 購入",
+      "二楼还没解锁": "2階はまだロック中",
+      "解锁 {n} 分": "ロック解除 · {n}ポイント",
+      "解锁后多 96 格可以布置（花分后积分不能低于当前头衔线）": "96マス広く模様替えできます（ポイントは現在の称号ラインを下回れません）。",
+      "TA 还没解锁二楼": "相手はまだ2階を解放していません",
+      "背包空空的，去家具店逛逛吧": "バッグは空です。家具店をのぞいてみよう",
+      "🎒 背包（{n}）": "🎒 バッグ（{n}）",
+      "另一层已摆 {n} 件": "別の階に {n} 点あります",
+      "颜色在购买时选定，买后不能改色；同款不同色同价。": "色は購入時に選び、後から変更できません。同じ家具なら色が違っても同じ値段です。",
+      "挂墙": "壁掛け",
+      "挂窗": "窓掛け",
+      "叠放": "重ね置き",
+      "1×1 / 吊顶": "1×1 / 天井",
+      "{w}×{h} 格": "{w}×{h} マス",
+      " · 靠墙": " · 壁際",
+      "全部": "すべて",
+      "卧室": "寝室",
+      "客厅": "リビング",
+      "餐厅": "ダイニング",
+      "装饰": "装飾",
+      "全部家具": "すべての家具",
+      "全部颜色": "すべての色",
+      "价格从低到高": "価格が安い順",
+      "价格从高到低": "価格が高い順",
+      "加载中…": "読み込み中…",
+      "正在打开小屋…": "小屋を開いています…",
+      "小屋": "小屋",
+      "小屋暂时打不开": "小屋を開けません",
+      "手续费 5%（直接销毁，不给任何人）；不能买自己的挂单；售价须在官方价 50%–200% 之间。": "手数料 5%（誰にも入らず消滅）。自分の出品は買えません。価格は公式価格の 50%–200% です。",
+      "暂时没有符合条件的挂单": "条件に合う出品はありません",
+      "官方价 {n}": "公式価格 {n}",
+      "可定价 {a}–{b}": "価格は {a}–{b}",
+      "🏷️ 我的挂单（{n}）": "🏷️ 自分の出品（{n}）",
+      "📦 我要卖（背包里的家具）": "📦 出品する（バッグの家具）",
+      "背包里没有可以卖的家具（摆着的要先收回背包）": "売れる家具がバッグにありません（置いてあるものは先にバッグへ）",
+      "上架": "出品",
+      "买下": "購入",
+      "撤单": "出品を取り消す",
+      "放在地上": "床に置く",
+      "放在{name}上": "{name}の上に置く",
+      "床垫软垫要放在床上，先摆一张床吧": "マットレスパッドはベッドの上へ。先にベッドを置いてね",
+      "有家具放不下（红色的），挪一下再保存": "収まらない家具があります（赤）。動かしてから保存してね",
+      "布局已保存 ✨": "レイアウトを保存しました ✨",
+      "二楼已经解锁过了": "2階はすでに解放済みです",
+      "二楼解锁啦 🎉": "2階が開放されました 🎉",
+      "已放进背包 🎒": "バッグに入れました 🎒",
+      "买到啦，已放进背包 🎒": "購入してバッグに入れました 🎒",
+      "已撤单，家具回到背包": "出品を取り消し、家具はバッグに戻りました",
+      "先填一个价格": "先に価格を入力してね",
+      "已上架": "出品しました",
+      "请先登录": "先にログインしてください",
+      "花 {n} 分解锁二楼？": "{n}ポイントで2階を解放しますか？",
+      "花 {n} 分买「{name}」？颜色买后不能改。": "{n}ポイントで「{name}」を買いますか？色は購入後に変更できません。",
+      "花 {n} 分买下这件家具？": "{n}ポイントでこの家具を買いますか？",
+      "连续打卡奖励：送你 {items}，已放进小屋背包 🎁": "連続学習ボーナス：{items} を小屋のバッグに入れました 🎁",
+      "网络未连接，请稍后再试": "接続できません。あとで試してね",
+      "操作失败": "操作に失敗しました",
+      "积分不够": "ポイントが足りません",
+      "未登录": "ログインしていません",
+      "请先把家具收回背包再挂单": "出品する前にバッグへ戻してね",
+      "不能买自己的挂单": "自分の出品は買えません",
+      "这单已经卖掉或撤下了": "この出品はすでに売却または取り下げされました",
+      "两块地毯重叠了": "ラグが重なっています",
+      "和别的家具重叠了": "他の家具と重なっています",
+      "超出房间范围": "部屋の外にはみ出しています",
+      "门口被挡住了，建议留出 1 格通道": "出入り口が塞がっています。1マスの通路を残してね",
+      "格空地走不到，建议留出 1 格通道（只是提示）": "入れないマスがあります。1マスの通路を残すとよいです（ヒント）",
+      "压到楼梯了": "階段にかかっています",
+      "挂位已被占用": "その壁の位置は既に使われています",
+      "有家具放不下（红色的家具需要挪一下）": "収まらない家具があります（赤い家具を動かしてね）",
+      "双人床": "ダブルベッド",
+      "衣柜": "ワードローブ",
+      "梳妆台": "ドレッサー",
+      "床头柜": "ナイトテーブル",
+      "床垫软垫": "マットレスパッド",
+      "双人沙发": "ソファ",
+      "书架": "本棚",
+      "茶几": "コーヒーテーブル",
+      "落地灯": "フロアランプ",
+      "抱枕": "クッション",
+      "小台灯": "小さなランプ",
+      "暖阳地毯": "サンシャインラグ",
+      "餐桌": "ダイニングテーブル",
+      "小圆桌": "ラウンドテーブル",
+      "靠背椅": "チェア",
+      "储物矮柜": "ローボード",
+      "亚麻窗帘": "リネンカーテン",
+      "碎花窗帘": "花柄カーテン",
+      "纱帘": "シアーカーテン",
+      "落地镜": "姿見",
+      "挂钟": "壁掛け時計",
+      "花架": "フラワースタンド",
+      "挂画": "かけ絵",
+      "绿植盆栽": "観葉植物",
+      "原木": "原木",
+      "奶白": "クリーム",
+      "雾蓝": "ミストブルー",
+      "莓粉": "ベリーピンク",
+      "浅色": "ライト",
+      "深色": "ダーク",
+      "暖阳黄": "サンイエロー",
+      "薄荷绿": "ミント",
+      "深胡桃": "ウォールナット",
+      "蜜黄": "ハニー",
+      "粉花": "ピンク花柄",
+      "蓝花": "ブルー花柄",
+      "原木框": "木枠",
+      "奶白框": "クリーム枠",
+      "风景": "風景",
+      "花卉": "花卉",
+      "萌宠": "ペット",
+      "陶土盆": "テラコッタ鉢",
+      "奶白盆": "クリーム鉢"
+    },
+    "ko": {
+      "进入小屋": "들어가기",
+      "参观小屋": "구경하기",
+      "进入我的小屋": "내 오두막 들어가기",
+      "看看 TA 的小屋": "상대의 오두막 보기",
+      "我的小屋": "내 오두막",
+      "{name} 的小屋": "{name}의 오두막",
+      "🏠 小屋": "🏠 오두막",
+      "🛋️ 家具店": "🛋️ 가구점",
+      "🔁 交易市场": "🔁 거래 시장",
+      "一楼": "1층",
+      "二楼": "2층",
+      "布置房间": "방 배치하기",
+      "✏️ 布置房间": "✏️ 방 배치하기",
+      "保存布局": "배치 저장",
+      "取消": "취소",
+      "关闭": "닫기",
+      "收回背包": "가방에 넣기",
+      "参观中 · 只能看不能动": "구경 중 · 보기만 가능",
+      "点家具选中，拖动移动；转圈圈旋转": "가구를 눌러 선택하고 드래그로 옮기고 화살표로 회전하세요",
+      "角度吸附 15°": "15° 스냅",
+      "放大": "확대",
+      "缩小": "축소",
+      "分": "점",
+      "{n} 分": "{n}점",
+      "{n} 分 购买": "{n}점 · 구매",
+      "二楼还没解锁": "2층이 아직 잠겨 있어요",
+      "解锁 {n} 分": "잠금 해제 · {n}점",
+      "解锁后多 96 格可以布置（花分后积分不能低于当前头衔线）": "배치할 칸이 96칸 더 늘어납니다(점수는 현재 칭호 기준 아래로 내려갈 수 없어요).",
+      "TA 还没解锁二楼": "상대는 아직 2층을 열지 않았어요",
+      "背包空空的，去家具店逛逛吧": "가방이 비어 있어요. 가구점에 가 보세요",
+      "🎒 背包（{n}）": "🎒 가방 ({n})",
+      "另一层已摆 {n} 件": "다른 층에 {n}개 배치됨",
+      "颜色在购买时选定，买后不能改色；同款不同色同价。": "색은 구매 시 고르며 나중에 바꿀 수 없어요. 같은 가구는 색이 달라도 가격이 같아요.",
+      "挂墙": "벽걸이",
+      "挂窗": "창문",
+      "叠放": "겹쳐 두기",
+      "1×1 / 吊顶": "1×1 / 천장",
+      "{w}×{h} 格": "{w}×{h}칸",
+      " · 靠墙": " · 벽 쪽",
+      "全部": "전체",
+      "卧室": "침실",
+      "客厅": "거실",
+      "餐厅": "식당",
+      "装饰": "장식",
+      "全部家具": "모든 가구",
+      "全部颜色": "모든 색",
+      "价格从低到高": "가격 낮은 순",
+      "价格从高到低": "가격 높은 순",
+      "加载中…": "불러오는 중…",
+      "正在打开小屋…": "오두막을 여는 중…",
+      "小屋": "오두막",
+      "小屋暂时打不开": "지금은 오두막을 열 수 없어요",
+      "手续费 5%（直接销毁，不给任何人）；不能买自己的挂单；售价须在官方价 50%–200% 之间。": "수수료 5%(누구에게도 가지 않고 소멸). 자기 매물은 살 수 없어요. 가격은 공식가의 50%–200%여야 해요.",
+      "暂时没有符合条件的挂单": "조건에 맞는 매물이 없어요",
+      "官方价 {n}": "공식가 {n}",
+      "可定价 {a}–{b}": "가격 범위 {a}–{b}",
+      "🏷️ 我的挂单（{n}）": "🏷️ 내 매물 ({n})",
+      "📦 我要卖（背包里的家具）": "📦 판매하기 (가방 속 가구)",
+      "背包里没有可以卖的家具（摆着的要先收回背包）": "가방에 팔 가구가 없어요(놓여 있는 것은 먼저 가방에 넣으세요)",
+      "上架": "등록",
+      "买下": "구매",
+      "撤单": "매물 취소",
+      "放在地上": "바닥에 두기",
+      "放在{name}上": "{name} 위에 두기",
+      "床垫软垫要放在床上，先摆一张床吧": "매트리스 패드는 침대 위에 올려요. 먼저 침대를 배치하세요",
+      "有家具放不下（红色的），挪一下再保存": "들어가지 않는 가구가 있어요(빨간색). 옮긴 다음 저장하세요",
+      "布局已保存 ✨": "배치가 저장되었어요 ✨",
+      "二楼已经解锁过了": "2층은 이미 열려 있어요",
+      "二楼解锁啦 🎉": "2층이 열렸어요 🎉",
+      "已放进背包 🎒": "가방에 넣었어요 🎒",
+      "买到啦，已放进背包 🎒": "구매해서 가방에 넣었어요 🎒",
+      "已撤单，家具回到背包": "매물을 취소했고 가구가 가방으로 돌아왔어요",
+      "先填一个价格": "먼저 가격을 입력하세요",
+      "已上架": "등록했어요",
+      "请先登录": "먼저 로그인해 주세요",
+      "花 {n} 分解锁二楼？": "{n}점을 써서 2층을 열까요?",
+      "花 {n} 分买「{name}」？颜色买后不能改。": "{n}점으로 “{name}”을(를) 살까요? 색은 산 뒤 바꿀 수 없어요.",
+      "花 {n} 分买下这件家具？": "{n}점으로 이 가구를 살까요?",
+      "连续打卡奖励：送你 {items}，已放进小屋背包 🎁": "연속 출석 보상: {items} — 오두막 가방에 넣었어요 🎁",
+      "网络未连接，请稍后再试": "연결되지 않았어요. 나중에 다시 시도해 주세요",
+      "操作失败": "작업에 실패했어요",
+      "积分不够": "점수가 부족해요",
+      "未登录": "로그인되지 않았어요",
+      "请先把家具收回背包再挂单": "등록 전에 가방에 넣으세요",
+      "不能买自己的挂单": "자기 매물은 살 수 없어요",
+      "这单已经卖掉或撤下了": "이 매물은 이미 팔렸거나 내려갔어요",
+      "两块地毯重叠了": "러그 두 장이 겹쳐 있어요",
+      "和别的家具重叠了": "다른 가구와 겹쳐 있어요",
+      "超出房间范围": "방 범위를 벗어났어요",
+      "门口被挡住了，建议留出 1 格通道": "출입구가 막혔어요. 1칸 통로를 남겨 주세요",
+      "格空地走不到，建议留出 1 格通道（只是提示）": "닿지 않는 칸이 있어요. 1칸 통로를 남기는 것이 좋아요(참고)",
+      "压到楼梯了": "계단을 가리고 있어요",
+      "挂位已被占用": "그 벽 자리는 이미 사용 중이에요",
+      "有家具放不下（红色的家具需要挪一下）": "들어가지 않는 가구가 있어요(빨간 가구를 옮기세요)",
+      "双人床": "더블 침대",
+      "衣柜": "옷장",
+      "梳妆台": "화장대",
+      "床头柜": "협탁",
+      "床垫软垫": "매트리스 패드",
+      "双人沙发": "소파",
+      "书架": "책장",
+      "茶几": "커피 테이블",
+      "落地灯": "플로어 램프",
+      "抱枕": "쿠션",
+      "小台灯": "작은 램프",
+      "暖阳地毯": "햇살 러그",
+      "餐桌": "식탁",
+      "小圆桌": "원형 테이블",
+      "靠背椅": "의자",
+      "储物矮柜": "낮은 수납장",
+      "亚麻窗帘": "린넨 커튼",
+      "碎花窗帘": "꽃무늬 커튼",
+      "纱帘": "속커튼",
+      "落地镜": "전신 거울",
+      "挂钟": "벽시계",
+      "花架": "화분 선반",
+      "挂画": "그림",
+      "绿植盆栽": "화분",
+      "原木": "원목",
+      "奶白": "크림",
+      "雾蓝": "미스트 블루",
+      "莓粉": "베리 핑크",
+      "浅色": "연한색",
+      "深色": "진한색",
+      "暖阳黄": "햇살 노랑",
+      "薄荷绿": "민트",
+      "深胡桃": "월넛",
+      "蜜黄": "허니",
+      "粉花": "분홍 꽃무늬",
+      "蓝花": "파란 꽃무늬",
+      "原木框": "원목 프레임",
+      "奶白框": "크림 프레임",
+      "风景": "풍경",
+      "花卉": "꽃",
+      "萌宠": "반려동물",
+      "陶土盆": "테라코타 화분",
+      "奶白盆": "크림 화분"
+    },
+    "th": {
+      "进入小屋": "เข้าบ้าน",
+      "参观小屋": "เยี่ยมชม",
+      "进入我的小屋": "เข้าบ้านเล็กของฉัน",
+      "看看 TA 的小屋": "ดูบ้านเล็กของเขา",
+      "我的小屋": "บ้านของฉัน",
+      "{name} 的小屋": "บ้านของ {name}",
+      "🏠 小屋": "🏠 บ้าน",
+      "🛋️ 家具店": "🛋️ ร้านเฟอร์นิเจอร์",
+      "🔁 交易市场": "🔁 ตลาดซื้อขาย",
+      "一楼": "ชั้น 1",
+      "二楼": "ชั้น 2",
+      "布置房间": "จัดห้อง",
+      "✏️ 布置房间": "✏️ จัดห้อง",
+      "保存布局": "บันทึกการจัดวาง",
+      "取消": "ยกเลิก",
+      "关闭": "ปิด",
+      "收回背包": "ใส่กระเป๋า",
+      "参观中 · 只能看不能动": "กำลังเยี่ยมชม · ดูได้อย่างเดียว",
+      "点家具选中，拖动移动；转圈圈旋转": "แตะเฟอร์นิเจอร์เพื่อเลือก ลากเพื่อย้าย ใช้ลูกศรเพื่อหมุน",
+      "角度吸附 15°": "สแนป 15°",
+      "放大": "ขยาย",
+      "缩小": "ย่อ",
+      "分": "คะแนน",
+      "{n} 分": "{n} คะแนน",
+      "{n} 分 购买": "{n} คะแนน · ซื้อ",
+      "二楼还没解锁": "ชั้น 2 ยังไม่ปลดล็อก",
+      "解锁 {n} 分": "ปลดล็อก · {n} คะแนน",
+      "解锁后多 96 格可以布置（花分后积分不能低于当前头衔线）": "ปลดล็อกอีก 96 ช่องสำหรับจัดวาง (คะแนนต้องไม่ต่ำกว่าเส้นตำแหน่งปัจจุบัน)",
+      "TA 还没解锁二楼": "อีกฝ่ายยังไม่ปลดล็อกชั้น 2",
+      "背包空空的，去家具店逛逛吧": "กระเป๋าว่าง ไปดูที่ร้านเฟอร์นิเจอร์ได้เลย",
+      "🎒 背包（{n}）": "🎒 กระเป๋า ({n})",
+      "另一层已摆 {n} 件": "วางไว้ {n} ชิ้นที่อีกชั้น",
+      "颜色在购买时选定，买后不能改色；同款不同色同价。": "เลือกสีตอนซื้อ เปลี่ยนภายหลังไม่ได้ ของชิ้นเดียวกันทุกสีราคาเท่ากัน",
+      "挂墙": "แขวนผนัง",
+      "挂窗": "แขวนหน้าต่าง",
+      "叠放": "วางซ้อน",
+      "1×1 / 吊顶": "1×1 / เพดาน",
+      "{w}×{h} 格": "{w}×{h} ช่อง",
+      " · 靠墙": " · ชิดผนัง",
+      "全部": "ทั้งหมด",
+      "卧室": "ห้องนอน",
+      "客厅": "ห้องนั่งเล่น",
+      "餐厅": "ห้องอาหาร",
+      "装饰": "ของตกแต่ง",
+      "全部家具": "เฟอร์นิเจอร์ทั้งหมด",
+      "全部颜色": "ทุกสี",
+      "价格从低到高": "ราคาต่ำไปสูง",
+      "价格从高到低": "ราคาสูงไปต่ำ",
+      "加载中…": "กำลังโหลด…",
+      "正在打开小屋…": "กำลังเปิดบ้าน…",
+      "小屋": "บ้าน",
+      "小屋暂时打不开": "ตอนนี้เปิดบ้านไม่ได้",
+      "手续费 5%（直接销毁，不给任何人）；不能买自己的挂单；售价须在官方价 50%–200% 之间。": "ค่าธรรมเนียม 5% (หายไป ไม่ได้ให้ใคร) ซื้อประกาศของตัวเองไม่ได้ ราคาต้องอยู่ที่ 50%–200% ของราคาทางการ",
+      "暂时没有符合条件的挂单": "ยังไม่มีประกาศที่ตรงเงื่อนไข",
+      "官方价 {n}": "ราคาทางการ {n}",
+      "可定价 {a}–{b}": "ตั้งราคาได้ {a}–{b}",
+      "🏷️ 我的挂单（{n}）": "🏷️ ประกาศของฉัน ({n})",
+      "📦 我要卖（背包里的家具）": "📦 ฉันจะขาย (ของในกระเป๋า)",
+      "背包里没有可以卖的家具（摆着的要先收回背包）": "ในกระเป๋าไม่มีเฟอร์นิเจอร์ให้ขาย (ของที่วางอยู่ต้องเก็บเข้ากระเป๋าก่อน)",
+      "上架": "ลงขาย",
+      "买下": "ซื้อ",
+      "撤单": "ถอนประกาศ",
+      "放在地上": "วางบนพื้น",
+      "放在{name}上": "วางบน {name}",
+      "床垫软垫要放在床上，先摆一张床吧": "แผ่นรองที่นอนต้องวางบนเตียง วางเตียงก่อนนะ",
+      "有家具放不下（红色的），挪一下再保存": "มีของวางไม่ลง (สีแดง) ย้ายก่อนแล้วค่อยบันทึก",
+      "布局已保存 ✨": "บันทึกการจัดวางแล้ว ✨",
+      "二楼已经解锁过了": "ปลดล็อกชั้น 2 ไว้แล้ว",
+      "二楼解锁啦 🎉": "ปลดล็อกชั้น 2 แล้ว 🎉",
+      "已放进背包 🎒": "ใส่กระเป๋าแล้ว 🎒",
+      "买到啦，已放进背包 🎒": "ซื้อแล้ว ใส่กระเป๋าแล้ว 🎒",
+      "已撤单，家具回到背包": "ถอนประกาศแล้ว ของกลับเข้ากระเป๋า",
+      "先填一个价格": "กรอกราคาก่อน",
+      "已上架": "ลงขายแล้ว",
+      "请先登录": "กรุณาเข้าสู่ระบบก่อน",
+      "花 {n} 分解锁二楼？": "ใช้ {n} คะแนนเพื่อปลดล็อกชั้น 2?",
+      "花 {n} 分买「{name}」？颜色买后不能改。": "ใช้ {n} คะแนนซื้อ «{name}»? สีเปลี่ยนหลังซื้อไม่ได้",
+      "花 {n} 分买下这件家具？": "ใช้ {n} คะแนนซื้อชิ้นนี้?",
+      "连续打卡奖励：送你 {items}，已放进小屋背包 🎁": "รางวัลเช็กอินต่อเนื่อง: {items} ใส่กระเป๋าบ้านแล้ว 🎁",
+      "网络未连接，请稍后再试": "ไม่ได้เชื่อมต่อเครือข่าย ลองใหม่ภายหลัง",
+      "操作失败": "ดำเนินการไม่สำเร็จ",
+      "积分不够": "คะแนนไม่พอ",
+      "未登录": "ยังไม่ได้เข้าสู่ระบบ",
+      "请先把家具收回背包再挂单": "เก็บเข้ากระเป๋าก่อนลงขาย",
+      "不能买自己的挂单": "ซื้อประกาศของตัวเองไม่ได้",
+      "这单已经卖掉或撤下了": "ประกาศนี้ขายหรือถอนไปแล้ว",
+      "两块地毯重叠了": "พรมสองผืนทับกัน",
+      "和别的家具重叠了": "ทับเฟอร์นิเจอร์ชิ้นอื่น",
+      "超出房间范围": "เกินขอบห้อง",
+      "门口被挡住了，建议留出 1 格通道": "ทางเข้าถูกบัง แนะนำให้เว้นทางเดิน 1 ช่อง",
+      "格空地走不到，建议留出 1 格通道（只是提示）": "มีช่องที่เดินถึงไม่ได้ แนะนำให้เว้นทางเดิน 1 ช่อง (แค่คำแนะนำ)",
+      "压到楼梯了": "ทับบันได",
+      "挂位已被占用": "ตำแหน่งแขวนถูกใช้แล้ว",
+      "有家具放不下（红色的家具需要挪一下）": "มีของวางไม่ลง (ย้ายชิ้นสีแดง)",
+      "双人床": "เตียงคู่",
+      "衣柜": "ตู้เสื้อผ้า",
+      "梳妆台": "โต๊ะเครื่องแป้ง",
+      "床头柜": "โต๊ะข้างเตียง",
+      "床垫软垫": "แผ่นรองที่นอน",
+      "双人沙发": "โซฟาคู่",
+      "书架": "ชั้นหนังสือ",
+      "茶几": "โต๊ะกาแฟ",
+      "落地灯": "โคมตั้งพื้น",
+      "抱枕": "หมอนอิง",
+      "小台灯": "โคมไฟเล็ก",
+      "暖阳地毯": "พรมแสงอุ่น",
+      "餐桌": "โต๊ะอาหาร",
+      "小圆桌": "โต๊ะกลม",
+      "靠背椅": "เก้าอี้",
+      "储物矮柜": "ตู้เตี้ย",
+      "亚麻窗帘": "ม่านลินิน",
+      "碎花窗帘": "ม่านลายดอก",
+      "纱帘": "ม่านโปร่ง",
+      "落地镜": "กระจกตั้งพื้น",
+      "挂钟": "นาฬิกาแขวน",
+      "花架": "ชั้นกระถาง",
+      "挂画": "ภาพแขวน",
+      "绿植盆栽": "ต้นไม้กระถาง",
+      "原木": "ไม้ธรรมชาติ",
+      "奶白": "ครีม",
+      "雾蓝": "ฟ้าหมอก",
+      "莓粉": "ชมพูเบอร์รี่",
+      "浅色": "สีอ่อน",
+      "深色": "สีเข้ม",
+      "暖阳黄": "เหลืองอุ่น",
+      "薄荷绿": "มิ้นต์",
+      "深胡桃": "วอลนัท",
+      "蜜黄": "น้ำผึ้ง",
+      "粉花": "ลายดอกชมพู",
+      "蓝花": "ลายดอกฟ้า",
+      "原木框": "กรอบไม้",
+      "奶白框": "กรอบครีม",
+      "风景": "ทิวทัศน์",
+      "花卉": "ดอกไม้",
+      "萌宠": "สัตว์เลี้ยง",
+      "陶土盆": "กระถางดินเผา",
+      "奶白盆": "กระถางครีม"
+    }
   };
+
   function fillHouseI18n() {
     try {
       var D = window.__TL_I18N_DATA = window.__TL_I18N_DATA || {};
@@ -25153,7 +26171,31 @@ window.TL86_MANIFEST={"bed__wood":[389,357],"bed__cream":[384,361],"bed__mistblu
     } catch (_) {}
   }
   fillHouseI18n();
-  function H(k) { try { if (window.t) return window.t(k); } catch (_) {} return (HOUSE_I18N.zh && HOUSE_I18N.zh[k]) || k; }
+
+  /* r89b: house layout strings */
+  var HOUSE_I18N_R89B = {"我的家具": {"zh": "我的家具", "en": "My furniture", "es": "Mis muebles", "vi": "Nội thất của tôi", "ja": "マイ家具", "ko": "내 가구", "th": "เฟอร์니เจอร์ของฉัน"}, "+ 去家具店": {"zh": "+ 去家具店", "en": "+ Shop", "es": "+ Tienda", "vi": "+ Cửa hàng", "ja": "+ 家具店", "ko": "+ 가구점", "th": "+ ร้านค้า"}, "去家具店买第一件家具": {"zh": "去家具店买第一件家具", "en": "Buy your first piece in the shop", "es": "Compra tu primer mueble en la tienda", "vi": "Mua món đầu tiên ở cửa hàng", "ja": "家具店で最初の家具を買おう", "ko": "가구점에서 첫 가구를 사 보세요", "th": "ไปซื้อชิ้นแรกที่ร้านเฟอร์นิเจอร์"}, "点「布置房间」，把家具摆进来": {"zh": "点「布置房间」，把家具摆进来", "en": "Tap “Arrange room” to place furniture", "es": "Toca «Decorar la habitación» para colocar muebles", "vi": "Chạm “Bày trí phòng” để đặt nội thất", "ja": "「部屋を模様替え」をタップして家具を置こう", "ko": "「방 배치하기」를 눌러 가구를 배치하세요", "th": "แตะ «จัดห้อง» เพื่อวางเฟอร์นิเจอร์"}, "🔨 布置房间": {"zh": "🔨 布置房间", "en": "🔨 Arrange room", "es": "🔨 Decorar la habitación", "vi": "🔨 Bày trí phòng", "ja": "🔨 部屋を模様替え", "ko": "🔨 방 배치하기", "th": "🔨 จัดห้อง"}};
+  (function () {
+    Object.keys(HOUSE_I18N_R89B).forEach(function (k) {
+      var rec = HOUSE_I18N_R89B[k] || {};
+      Object.keys(rec).forEach(function (l) {
+        HOUSE_I18N[l] = HOUSE_I18N[l] || {};
+        if (HOUSE_I18N[l][k] == null) HOUSE_I18N[l][k] = rec[l];
+      });
+    });
+    fillHouseI18n();
+  })();
+  function lang() { try { if (window.getLang) return window.getLang() || 'zh'; } catch (_) {} return 'zh'; }
+  function H(k) {
+    if (k == null || k === '') return '';
+    try { if (window.t) { var tr = window.t(k); if (tr != null && String(tr) !== '') return tr; } } catch (_) {}
+    var l = lang();
+    var pack = HOUSE_I18N[l] || HOUSE_I18N.en || HOUSE_I18N.zh || {};
+    if (pack[k] != null) return pack[k];
+    if (HOUSE_I18N.en && HOUSE_I18N.en[k] != null) return HOUSE_I18N.en[k];
+    return k;
+  }
+  function HN(it) { return H((it && (it.name_zh || it.name)) || ''); }
+  function HC(c) { return H((typeof c === 'string' ? c : (c && (c.colour_zh || c.colour))) || ''); }
   var DOOR_ICO = '<svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M4 2.4h7.2c.7 0 1.2.5 1.2 1.2V14H3.2V3.6c0-.7.5-1.2 1.2-1.2z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M6.4 14V3.2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="10.1" cy="8.3" r=".85" fill="currentColor"/></svg>';
   function toast(m, t) { try { if (typeof window.showToast === 'function') window.showToast(m, t || 'info'); } catch (_) {} }
   function me() { try { return (window.appState && window.appState.currentUser) || null; } catch (_) { return null; } }
@@ -25169,7 +26211,7 @@ window.TL86_MANIFEST={"bed__wood":[389,357],"bed__cream":[384,361],"bed__mistblu
     if (p == null) return; var u = me(); if (!u) return;
     u.points = p; S.points = p;
     try { if (typeof window.syncCurrentUserToUI === 'function') window.syncCurrentUserToUI(); } catch (_) {}
-    var el = $('.tl86-pts'); if (el) el.textContent = p + ' 分';
+    var el = $('.tl86-pts'); if (el) el.textContent = H('{n} 分').replace('{n}', String(p));
   }
   function spr(key, colour) { return BASE + key + '__' + colour + '.webp'; }
 
@@ -25247,13 +26289,13 @@ window.TL86_MANIFEST={"bed__wood":[389,357],"bed__cream":[384,361],"bed__mistblu
     var used = {}, rug = {}, slots = {}, bad = {}, cellOf = {};
     draft.forEach(function (d) {
       var it = S.catMap[d.key] || {}; if (it.kind === 'stack' && d.on) return;
-      if (d.slot) { if (slots[d.slot]) bad[d.id] = '挂位已被占用'; slots[d.slot] = d.id; return; }
+      if (d.slot) { if (slots[d.slot]) bad[d.id] = H('挂位已被占用'); slots[d.slot] = d.id; return; }
       var w = it.kind === 'stack' ? 1 : it.w, h = it.kind === 'stack' ? 1 : it.h;
       var cs = cells(cols, rows, w, h, d.x, d.y, d.rot); cellOf[d.id] = cs || [];
-      if (!cs || !cs.length) { bad[d.id] = '超出房间范围'; return; }
-      if (cs.some(function (c) { return stairs.indexOf(c) >= 0; })) { bad[d.id] = '压到楼梯了'; return; }
+      if (!cs || !cs.length) { bad[d.id] = H('超出房间范围'); return; }
+      if (cs.some(function (c) { return stairs.indexOf(c) >= 0; })) { bad[d.id] = H('压到楼梯了'); return; }
       var layer = it.kind === 'rug' ? rug : used;
-      cs.forEach(function (c) { if (layer[c] && layer[c] !== d.id) { bad[d.id] = it.kind === 'rug' ? '两块地毯重叠了' : '和别的家具重叠了'; bad[layer[c]] = bad[layer[c]] || '和别的家具重叠了'; } layer[c] = d.id; });
+      cs.forEach(function (c) { if (layer[c] && layer[c] !== d.id) { bad[d.id] = it.kind === 'rug' ? H('两块地毯重叠了') : H('和别的家具重叠了'); bad[layer[c]] = bad[layer[c]] || H('和别的家具重叠了'); } layer[c] = d.id; });
     });
     var walk = null;
     if (cfg.walkway_hint !== false) walk = walkHint(used, stairs, cols, rows);
@@ -25261,7 +26303,7 @@ window.TL86_MANIFEST={"bed__wood":[389,357],"bed__cream":[384,361],"bed__mistblu
   }
   function walkHint(used, stairs, cols, rows) { // soft hint: every free cell reachable from the door
     var free = function (c) { return !used[c] && stairs.indexOf(c) < 0; };
-    var start = DOOR_CELLS.filter(free); if (!start.length) return '门口被挡住了，建议留出 1 格通道';
+    var start = DOOR_CELLS.filter(free); if (!start.length) return H('门口被挡住了，建议留出 1 格通道');
     var seen = {}, q = start.slice(); start.forEach(function (c) { seen[c] = 1; });
     while (q.length) { var c = q.shift(), r = Math.floor(c / cols), k = c % cols;
       [[r - 1, k], [r + 1, k], [r, k - 1], [r, k + 1]].forEach(function (p) { if (p[0] < 0 || p[0] >= rows || p[1] < 0 || p[1] >= cols) return; var n = p[0] * cols + p[1]; if (!seen[n] && free(n)) { seen[n] = 1; q.push(n); } }); }
@@ -25345,99 +26387,126 @@ window.TL86_MANIFEST={"bed__wood":[389,357],"bed__cream":[384,361],"bed__mistblu
       '<svg class="tl86-svg" viewBox="0 0 ' + ROOM_W + ' ' + ROOM_H + '">' + svg + '</svg>' + sprites + handle + '</div>';
     var lockCard = '';
     if (locked) {
-      lockCard = '<div class="tl86-lock"><div class="ic">🔒</div><p>二楼还没解锁</p>' + (S.self ? '<button type="button" class="tl86-btn or" data-tl86="unlock2">解锁 ' + ((S.cfg && S.cfg.floor2_price) || 300) + ' 分</button><small>解锁后多 96 格可以布置（花分后积分不能低于当前头衔线）</small>' : '<small>TA 还没解锁二楼</small>') + '</div>';
+      lockCard = '<div class="tl86-lock"><div class="ic">🔒</div><p>' + esc(H('二楼还没解锁')) + '</p>' + (S.self ? '<button type="button" class="tl86-btn or" data-tl86="unlock2">' + esc(H('解锁 {n} 分').replace('{n}', String((S.cfg && S.cfg.floor2_price) || 300))) + '</button><small>' + esc(H('解锁后多 96 格可以布置（花分后积分不能低于当前头衔线）')) + '</small>' : '<small>' + esc(H('TA 还没解锁二楼')) + '</small>') + '</div>';
     }
-    return '<div class="tl86-stage-wrap"><div class="tl86-stage' + (locked ? ' locked' : '') + (S.edit ? ' editing' : '') + '" data-tl86-stage="1">' + world + lockCard + '</div></div>' +
+    var emptyHint = '';
+    if (!locked && S.self && !S.edit && !(S.draft && S.draft.length)) {
+      emptyHint = '<div class="tl86-empty-hint">' + esc(H('点「布置房间」，把家具摆进来')) + '</div>';
+    }
+    return '<div class="tl86-stage-wrap"><div class="tl86-stage' + (locked ? ' locked' : '') + (S.edit ? ' editing' : '') + '" data-tl86-stage="1">' + world + lockCard + emptyHint + '</div></div>' +
       (S.edit && v.walk ? '<div class="tl86-hint">💡 ' + esc(v.walk) + '</div>' : '') +
-      (S.edit && Object.keys(v.bad).length ? '<div class="tl86-hint bad">⚠️ ' + esc(v.bad[Object.keys(v.bad)[0]]) + '（红色的家具需要挪一下）</div>' : '');
+      (S.edit && Object.keys(v.bad).length ? '<div class="tl86-hint bad">⚠️ ' + esc(H(v.bad[Object.keys(v.bad)[0]])) + ' ' + esc(H('（红色的家具需要挪一下）')) + '</div>' : '');
   }
+  /* Crop the 1280×720 room art's empty side margins on mobile so the isometric
+     room fills the card. Desktop keeps a letterboxed 16:9 view (no crop). */
+  function isCompactHouse() { try { return window.matchMedia && window.matchMedia('(max-width:759px)').matches; } catch (_) { return false; } }
+  function stageCrop() { return isCompactHouse() ? { x: 210, y: 4, w: 960, h: 716 } : { x: 0, y: 0, w: ROOM_W, h: ROOM_H }; }
   function fitWorld() {
     var st = $('.tl86-stage'); if (!st) return; var w = $('.tl86-world', st); if (!w) return;
-    var k = st.clientWidth / ROOM_W;
-    w.style.transform = 'translate(' + S.panX + 'px,' + S.panY + 'px) scale(' + (k * S.zoom) + ')';
-    w.style.setProperty('--tl86-inv', String(Math.min(1.7, 1 / (k * S.zoom))));
+    var c = stageCrop();
+    var k = st.clientWidth / c.w;
+    var z = k * S.zoom;
+    var tx = (-c.x * z) + S.panX, ty = (-c.y * z) + S.panY;
+    w.style.transform = 'translate(' + tx + 'px,' + ty + 'px) scale(' + z + ')';
+    w.style.setProperty('--tl86-inv', String(Math.min(1.7, 1 / z)));
   }
 
   /* ---------------- rendering: panels ---------------- */
   function head() {
-    var title = S.self ? '我的小屋' : (esc(S.ownerName || 'TA') + ' 的小屋');
+    var title = S.self ? esc(H('我的小屋')) : esc(H('{name} 的小屋').replace('{name}', S.ownerName || 'TA'));
     var tabs = S.self ? [['house', '🏠 小屋'], ['shop', '🛋️ 家具店'], ['market', '🔁 交易市场']] : [['house', '🏠 小屋']];
-    return '<div class="tl86-head"><b>' + title + '</b>' + (S.self && S.points != null ? '<span class="tl86-pts">' + S.points + ' 分</span>' : '<span class="tl86-ro">参观中 · 只能看不能动</span>') +
-      '<button type="button" class="tl86-x" data-tl86="close" aria-label="关闭">✕</button></div>' +
-      '<div class="tl86-tabs">' + tabs.map(function (t) { return '<button type="button" data-tl86-tab="' + t[0] + '"' + (S.tab === t[0] ? ' class="on"' : '') + '>' + t[1] + '</button>'; }).join('') + '</div>';
+    return '<div class="tl86-head"><b>' + title + '</b>' + (S.self && S.points != null ? '<span class="tl86-pts">' + esc(H('{n} 分').replace('{n}', String(S.points))) + '</span>' : '<span class="tl86-ro">' + esc(H('参观中 · 只能看不能动')) + '</span>') +
+      '<button type="button" class="tl86-x" data-tl86="close" aria-label="' + esc(H('关闭')) + '">✕</button></div>' +
+      '<div class="tl86-tabs">' + tabs.map(function (t) { return '<button type="button" data-tl86-tab="' + t[0] + '"' + (S.tab === t[0] ? ' class="on"' : '') + '>' + esc(H(t[1])) + '</button>'; }).join('') + '</div>';
   }
   function houseHTML() {
     var f2 = S.house && S.house.floors && S.house.floors['2'];
-    var floors = '<div class="tl86-floors"><button type="button" data-tl86-floor="1"' + (S.floor === 1 ? ' class="on"' : '') + '>一楼</button><button type="button" data-tl86-floor="2"' + (S.floor === 2 ? ' class="on"' : '') + '>二楼' + (f2 ? '' : ' 🔒') + '</button>' +
-      '<span class="sp"></span><button type="button" class="z" data-tl86="zin" aria-label="放大">＋</button><button type="button" class="z" data-tl86="zout" aria-label="缩小">－</button></div>';
+    var floors = '<div class="tl86-floors"><button type="button" data-tl86-floor="1"' + (S.floor === 1 ? ' class="on"' : '') + '>' + esc(H('一楼')) + '</button><button type="button" data-tl86-floor="2"' + (S.floor === 2 ? ' class="on"' : '') + '>' + esc(H('二楼')) + (f2 ? '' : ' 🔒') + '</button>' +
+      '<span class="sp"></span><button type="button" class="z" data-tl86="zin" aria-label="' + esc(H('放大')) + '">＋</button><button type="button" class="z" data-tl86="zout" aria-label="' + esc(H('缩小')) + '">－</button></div>';
     var tools = '';
     var locked = S.floor === 2 && !f2;
-    if (S.self && !locked) {
-      if (!S.edit) tools = '<div class="tl86-tools"><button type="button" class="tl86-btn or" data-tl86="edit">✏️ 布置房间</button></div>';
-      else {
-        var sd = S.draft.filter(function (d) { return d.id === S.sel; })[0], sit = sd ? (S.catMap[sd.key] || {}) : null;
-        tools = '<div class="tl86-tools">' +
-          (sd ? '<span class="nm">' + esc(sit.name_zh) + '</span>' +
-            (!sd.slot && !sd.on ? '<button type="button" data-tl86="rotm">↺</button><span class="deg">' + Math.round(sd.rot || 0) + '°</span><button type="button" data-tl86="rotp">↻</button>' +
-              '<label class="snap"><input type="checkbox" data-tl86="snap"' + (S.snapRot ? ' checked' : '') + '> 角度吸附 15°</label>' : '') +
-            (sit.kind === 'stack' ? hostPicker(sd) : '') +
-            '<button type="button" data-tl86="stow">收回背包</button>' : '<span class="nm muted">点家具选中，拖动移动；转圈圈旋转</span>') +
-          '<span class="sp"></span><button type="button" data-tl86="cancel">取消</button><button type="button" class="tl86-btn or" data-tl86="save">保存布局</button></div>' + bagHTML();
-      }
+    return floors + stageHTML() + (S.self && !locked ? ownedStrip() : '');
+  }
+  function ownedStrip() {
+    var placedIds = {};
+    (S.draft || []).forEach(function (d) { placedIds[d.id] = 1; });
+    var inv = ((S.house && S.house.inventory) || []).filter(function (i) { return i.state === 'inventory' && !placedIds[i.id]; });
+    var cards = inv.map(function (i) {
+      return '<button type="button" class="it" data-tl86-add="' + esc(i.id) + '" title="' + esc(H(i.name_zh)) + '"><img alt="" src="' + esc(spr(i.item_key, i.colour)) + '"></button>';
+    }).join('');
+    var shop = '<button type="button" class="shop" data-tl86-tab="shop">' + esc(inv.length ? H('+ 去家具店') : H('去家具店买第一件家具')) + '</button>';
+    return '<div class="tl86-owned"><div class="lab">' + esc(H('我的家具')) + '</div><div class="row">' + cards + shop + '</div></div>';
+  }
+  function houseFoot() {
+    var locked = S.floor === 2 && !(S.house && S.house.floors && S.house.floors['2']);
+    if (!S.self || locked) return '';
+    if (!S.edit) {
+      return '<div class="tl86-foot"><button type="button" class="tl86-arrange" data-tl86="edit">' + esc(H('🔨 布置房间')) + '</button></div>';
     }
-    return floors + stageHTML() + (tools ? '<div class="tl86-foot">' + tools + '</div>' : '');
+    var sd = S.draft.filter(function (d) { return d.id === S.sel; })[0], sit = sd ? (S.catMap[sd.key] || {}) : null;
+    var tools = '<div class="tl86-tools">' +
+      (sd ? '<span class="nm">' + esc(HN(sit)) + '</span>' +
+        (!sd.slot && !sd.on ? '<button type="button" data-tl86="rotm">↺</button><span class="deg">' + Math.round(sd.rot || 0) + '°</span><button type="button" data-tl86="rotp">↻</button>' +
+          '<label class="snap"><input type="checkbox" data-tl86="snap"' + (S.snapRot ? ' checked' : '') + '> ' + esc(H('角度吸附 15°')) + '</label>' : '') +
+        (sit.kind === 'stack' ? hostPicker(sd) : '') +
+        '<button type="button" data-tl86="stow">' + esc(H('收回背包')) + '</button>' : '<span class="nm muted">' + esc(H('点家具选中，拖动移动；转圈圈旋转')) + '</span>') +
+      '<span class="sp"></span><button type="button" data-tl86="cancel">' + esc(H('取消')) + '</button><button type="button" class="tl86-btn or" data-tl86="save">' + esc(H('保存布局')) + '</button></div>';
+    return '<div class="tl86-foot">' + tools + '</div>';
   }
   function hostPicker(sd) {
     var it = S.catMap[sd.key] || {}, hosts = S.draft.filter(function (h) { return (it.stack_hosts || []).indexOf(h.key) >= 0; });
-    var opts = hosts.map(function (h) { var hi = S.catMap[h.key] || {}; return '<option value="' + esc(h.id) + '"' + (sd.on === h.id ? ' selected' : '') + '>放在' + esc(hi.name_zh) + '上</option>'; }).join('');
-    return '<select data-tl86="host">' + (sd.key === 'cushion' ? '<option value="">放在地上</option>' : '') + opts + '</select>';
+    var opts = hosts.map(function (h) { var hi = S.catMap[h.key] || {}; return '<option value="' + esc(h.id) + '"' + (sd.on === h.id ? ' selected' : '') + '>' + esc(H('放在{name}上').replace('{name}', HN(hi))) + '</option>'; }).join('');
+    return '<select data-tl86="host">' + (sd.key === 'cushion' ? '<option value="">' + esc(H('放在地上')) + '</option>' : '') + opts + '</select>';
   }
   function bagHTML() {
     var placedIds = {}; S.draft.forEach(function (d) { placedIds[d.id] = 1; });
     var inv = ((S.house && S.house.inventory) || []).filter(function (i) { return i.state === 'inventory' && !placedIds[i.id]; });
     var onOther = ((S.house && S.house.placements) || []).filter(function (p) { return +p.floor !== S.floor; }).length;
-    return '<div class="tl86-bag"><div class="t">🎒 背包（' + inv.length + '）' + (onOther ? '<small>另一层已摆 ' + onOther + ' 件</small>' : '') + '</div><div class="row">' +
-      (inv.length ? inv.map(function (i) { return '<button type="button" class="it" data-tl86-add="' + esc(i.id) + '"><img alt="" src="' + esc(spr(i.item_key, i.colour)) + '"><span>' + esc(i.name_zh) + '<small>' + esc(i.colour_zh) + '</small></span></button>'; }).join('') :
-        '<span class="muted">背包空空的，去家具店逛逛吧</span>') + '</div></div>';
+    return '<div class="tl86-bag"><div class="t">' + esc(H('🎒 背包（{n}）').replace('{n}', String(inv.length))) + (onOther ? '<small>' + esc(H('另一层已摆 {n} 件').replace('{n}', String(onOther))) + '</small>' : '') + '</div><div class="row">' +
+      (inv.length ? inv.map(function (i) { return '<button type="button" class="it" data-tl86-add="' + esc(i.id) + '"><img alt="" src="' + esc(spr(i.item_key, i.colour)) + '"><span>' + esc(H(i.name_zh)) + '<small>' + esc(H(i.colour_zh)) + '</small></span></button>'; }).join('') :
+        '<span class="muted">' + esc(H('背包空空的，去家具店逛逛吧')) + '</span>') + '</div></div>';
   }
   function shopHTML() {
     var items = (S.cat || []).filter(function (it) { return S.shopCat === 'all' || it.category === S.shopCat; });
-    return '<div class="tl86-chips">' + CAT.map(function (c) { return '<button type="button" data-tl86-cat="' + c[0] + '"' + (S.shopCat === c[0] ? ' class="on"' : '') + '>' + c[1] + '</button>'; }).join('') + '</div>' +
-      '<p class="tl86-note">颜色在购买时选定，买后不能改色；同款不同色同价。</p><div class="tl86-grid">' + items.map(function (it) {
+    return '<div class="tl86-chips">' + CAT.map(function (c) { return '<button type="button" data-tl86-cat="' + c[0] + '"' + (S.shopCat === c[0] ? ' class="on"' : '') + '>' + esc(H(c[1])) + '</button>'; }).join('') + '</div>' +
+      '<p class="tl86-note">' + esc(H('颜色在购买时选定，买后不能改色；同款不同色同价。')) + '</p><div class="tl86-grid">' + items.map(function (it) {
         var col = S.shopColour[it.key] || (it.colours[0] && it.colours[0].colour);
         var cz = (it.colours.filter(function (c) { return c.colour === col; })[0] || {}).colour_zh || '';
-        return '<div class="tl86-card"><div class="pic"><img alt="" loading="lazy" src="' + esc(spr(it.key, col)) + '"></div><b>' + esc(it.name_zh) + '</b>' +
-          '<small>' + (it.kind === 'wall' ? '挂墙' : it.kind === 'window' ? '挂窗' : it.kind === 'stack' ? '叠放' : it.kind === 'lamp' ? '1×1 / 吊顶' : (it.w + '×' + it.h + ' 格')) + (it.wall_side ? ' · 靠墙' : '') + '</small>' +
-          '<div class="sw">' + it.colours.map(function (c) { return '<button type="button" title="' + esc(c.colour_zh) + '" data-tl86-colour="' + esc(it.key) + '|' + esc(c.colour) + '"' + (c.colour === col ? ' class="on"' : '') + ' style="background:' + (SWATCH[c.colour] || '#ddd') + '"></button>'; }).join('') + '<em>' + esc(cz) + '</em></div>' +
-          '<button type="button" class="tl86-btn or" data-tl86-buy="' + esc(it.key) + '|' + esc(col) + '">' + it.price + ' 分 购买</button></div>';
+        var kindLab = it.kind === 'wall' ? H('挂墙') : it.kind === 'window' ? H('挂窗') : it.kind === 'stack' ? H('叠放') : it.kind === 'lamp' ? H('1×1 / 吊顶') : H('{w}×{h} 格').replace('{w}', String(it.w)).replace('{h}', String(it.h));
+        return '<div class="tl86-card"><div class="pic"><img alt="" loading="lazy" src="' + esc(spr(it.key, col)) + '"></div><b>' + esc(HN(it)) + '</b>' +
+          '<small>' + esc(kindLab) + (it.wall_side ? esc(H(' · 靠墙')) : '') + '</small>' +
+          '<div class="sw">' + it.colours.map(function (c) { return '<button type="button" title="' + esc(HC(c)) + '" data-tl86-colour="' + esc(it.key) + '|' + esc(c.colour) + '"' + (c.colour === col ? ' class="on"' : '') + ' style="background:' + (SWATCH[c.colour] || '#ddd') + '"></button>'; }).join('') + '<em>' + esc(H(cz)) + '</em></div>' +
+          '<button type="button" class="tl86-btn or" data-tl86-buy="' + esc(it.key) + '|' + esc(col) + '">' + esc(H('{n} 分 购买').replace('{n}', String(it.price))) + '</button></div>';
       }).join('') + '</div>';
   }
   function marketHTML() {
     var it = S.catMap[S.mkItem];
-    var head = '<div class="tl86-mf"><select data-tl86="mkitem"><option value="">全部家具</option>' + (S.cat || []).map(function (x) { return '<option value="' + esc(x.key) + '"' + (x.key === S.mkItem ? ' selected' : '') + '>' + esc(x.name_zh) + '</option>'; }).join('') + '</select>' +
-      '<select data-tl86="mkcolour"' + (it ? '' : ' disabled') + '><option value="">全部颜色</option>' + (it ? it.colours.map(function (c) { return '<option value="' + esc(c.colour) + '"' + (c.colour === S.mkColour ? ' selected' : '') + '>' + esc(c.colour_zh) + '</option>'; }).join('') : '') + '</select>' +
-      '<select data-tl86="mksort"><option value="price_asc"' + (S.mkSort === 'price_asc' ? ' selected' : '') + '>价格从低到高</option><option value="price_desc"' + (S.mkSort === 'price_desc' ? ' selected' : '') + '>价格从高到低</option></select></div>' +
-      '<p class="tl86-note">手续费 5%（直接销毁，不给任何人）；不能买自己的挂单；售价须在官方价 50%–200% 之间。</p>';
-    return head + '<div class="tl86-mk" data-tl86-mk="1"><div class="muted">加载中…</div></div>';
+    var head = '<div class="tl86-mf"><select data-tl86="mkitem"><option value="">' + esc(H('全部家具')) + '</option>' + (S.cat || []).map(function (x) { return '<option value="' + esc(x.key) + '"' + (x.key === S.mkItem ? ' selected' : '') + '>' + esc(HN(x)) + '</option>'; }).join('') + '</select>' +
+      '<select data-tl86="mkcolour"' + (it ? '' : ' disabled') + '><option value="">' + esc(H('全部颜色')) + '</option>' + (it ? it.colours.map(function (c) { return '<option value="' + esc(c.colour) + '"' + (c.colour === S.mkColour ? ' selected' : '') + '>' + esc(HC(c)) + '</option>'; }).join('') : '') + '</select>' +
+      '<select data-tl86="mksort"><option value="price_asc"' + (S.mkSort === 'price_asc' ? ' selected' : '') + '>' + esc(H('价格从低到高')) + '</option><option value="price_desc"' + (S.mkSort === 'price_desc' ? ' selected' : '') + '>' + esc(H('价格从高到低')) + '</option></select></div>' +
+      '<p class="tl86-note">' + esc(H('手续费 5%（直接销毁，不给任何人）；不能买自己的挂单；售价须在官方价 50%–200% 之间。')) + '</p>';
+    return head + '<div class="tl86-mk" data-tl86-mk="1"><div class="muted">' + esc(H('加载中…')) + '</div></div>';
   }
   function marketList(d) {
     var rows = (d.listings || []).map(function (l) {
-      return '<div class="tl86-li"><img alt="" src="' + esc(spr(l.item_key, l.colour)) + '"><div class="tx"><b>' + esc(l.name_zh) + ' · ' + esc(l.colour_zh) + '</b><small>官方价 ' + l.official + ' · 卖家 ' + esc(l.seller_name || '同学') + '</small></div>' +
-        '<span class="pr">' + l.price + ' 分</span>' + (l.mine ? '<button type="button" data-tl86-cancel="' + esc(l.id) + '">撤单</button>' : '<button type="button" class="tl86-btn or" data-tl86-take="' + esc(l.id) + '|' + l.price + '">买下</button>') + '</div>';
-    }).join('') || '<div class="muted">暂时没有符合条件的挂单</div>';
+      return '<div class="tl86-li"><img alt="" src="' + esc(spr(l.item_key, l.colour)) + '"><div class="tx"><b>' + esc(H(l.name_zh)) + ' · ' + esc(H(l.colour_zh)) + '</b><small>' + esc(H('官方价 {n}').replace('{n}', String(l.official))) + ' · ' + esc(l.seller_name || H('同学')) + '</small></div>' +
+        '<span class="pr">' + esc(H('{n} 分').replace('{n}', String(l.price))) + '</span>' + (l.mine ? '<button type="button" data-tl86-cancel="' + esc(l.id) + '">' + esc(H('撤单')) + '</button>' : '<button type="button" class="tl86-btn or" data-tl86-take="' + esc(l.id) + '|' + l.price + '">' + esc(H('买下')) + '</button>') + '</div>';
+    }).join('') || '<div class="muted">' + esc(H('暂时没有符合条件的挂单')) + '</div>';
     var inv = ((S.house && S.house.inventory) || []).filter(function (i) { return i.state === 'inventory'; });
-    var sell = '<div class="tl86-sec">📦 我要卖（背包里的家具）</div>' + (inv.length ? inv.map(function (i) {
+    var sell = '<div class="tl86-sec">' + esc(H('📦 我要卖（背包里的家具）')) + '</div>' + (inv.length ? inv.map(function (i) {
       var lo = Math.ceil(i.price * ((S.cfg && S.cfg.band_min_pct) || 50) / 100), hi = Math.floor(i.price * ((S.cfg && S.cfg.band_max_pct) || 200) / 100);
-      return '<div class="tl86-li"><img alt="" src="' + esc(spr(i.item_key, i.colour)) + '"><div class="tx"><b>' + esc(i.name_zh) + ' · ' + esc(i.colour_zh) + '</b><small>可定价 ' + lo + '–' + hi + ' 分</small></div>' +
-        '<input type="number" inputmode="numeric" min="' + lo + '" max="' + hi + '" value="' + i.price + '" data-tl86-price="' + esc(i.id) + '"><button type="button" class="tl86-btn" data-tl86-list="' + esc(i.id) + '">上架</button></div>';
-    }).join('') : '<div class="muted">背包里没有可以卖的家具（摆着的要先收回背包）</div>');
-    var mine = (d.mine || []).length ? '<div class="tl86-sec">🏷️ 我的挂单（' + d.mine.length + '）</div>' + d.mine.map(function (l) { var x = S.catMap[l.item_key] || {}; return '<div class="tl86-li"><img alt="" src="' + esc(spr(l.item_key, l.colour)) + '"><div class="tx"><b>' + esc(x.name_zh || l.item_key) + '</b></div><span class="pr">' + l.price + ' 分</span><button type="button" data-tl86-cancel="' + esc(l.id) + '">撤单</button></div>'; }).join('') : '';
+      return '<div class="tl86-li"><img alt="" src="' + esc(spr(i.item_key, i.colour)) + '"><div class="tx"><b>' + esc(H(i.name_zh)) + ' · ' + esc(H(i.colour_zh)) + '</b><small>' + esc(H('可定价 {a}–{b}').replace('{a}', String(lo)).replace('{b}', String(hi))) + '</small></div>' +
+        '<input type="number" inputmode="numeric" min="' + lo + '" max="' + hi + '" value="' + i.price + '" data-tl86-price="' + esc(i.id) + '"><button type="button" class="tl86-btn" data-tl86-list="' + esc(i.id) + '">' + esc(H('上架')) + '</button></div>';
+    }).join('') : '<div class="muted">' + esc(H('背包里没有可以卖的家具（摆着的要先收回背包）')) + '</div>');
+    var mine = (d.mine || []).length ? '<div class="tl86-sec">' + esc(H('🏷️ 我的挂单（{n}）').replace('{n}', String(d.mine.length))) + '</div>' + d.mine.map(function (l) { var x = S.catMap[l.item_key] || {}; return '<div class="tl86-li"><img alt="" src="' + esc(spr(l.item_key, l.colour)) + '"><div class="tx"><b>' + esc(x.name_zh ? HN(x) : l.item_key) + '</b></div><span class="pr">' + esc(H('{n} 分').replace('{n}', String(l.price))) + '</span><button type="button" data-tl86-cancel="' + esc(l.id) + '">' + esc(H('撤单')) + '</button></div>'; }).join('') : '';
     return rows + mine + sell;
   }
   function render() {
     var ov = $('.tl86-ov'); if (!ov) return;
     var body = S.tab === 'shop' ? shopHTML() : S.tab === 'market' ? marketHTML() : houseHTML();
-    $('.tl86-panel', ov).innerHTML = head() + '<div class="tl86-body">' + body + '</div>';
+    var foot = (S.tab === 'house') ? houseFoot() : '';
+    var scroll = (S.tab === 'shop' || S.tab === 'market') ? ' tl86-scroll' : '';
+    $('.tl86-panel', ov).innerHTML = head() + '<div class="tl86-body' + scroll + '">' + body + '</div>' + foot;
     fitWorld();
     if (S.tab === 'market') refreshMarket();
   }
@@ -25466,11 +26535,12 @@ window.TL86_MANIFEST={"bed__wood":[389,357],"bed__cream":[384,361],"bed__mistblu
     return [6, 4];
   }
   function addFromBag(id) {
+    if (S.self && !S.edit) S.edit = true;
     var inv = ((S.house && S.house.inventory) || []).filter(function (i) { return i.id === id; })[0]; if (!inv) return;
     var it = S.catMap[inv.item_key] || {}, d = { id: id, key: inv.item_key, colour: inv.colour, x: null, y: null, rot: 0, slot: null, on: null };
     if (it.kind === 'window') d.slot = 'W';
     else if (it.kind === 'wall') { var used = S.draft.map(function (x) { return x.slot; }); d.slot = ['R1', 'R2', 'L1', 'L2', 'L3', 'R3', 'D'].filter(function (s) { return used.indexOf(s) < 0; })[0] || 'R1'; }
-    else if (it.kind === 'stack') { var host = S.draft.filter(function (h) { return (it.stack_hosts || []).indexOf(h.key) >= 0; })[0]; if (host) d.on = host.id; else if (inv.item_key === 'cushion') { var p = freeSpot(it); d.x = p[0]; d.y = p[1]; } else { toast('床垫软垫要放在床上，先摆一张床吧', 'warning'); return; } }
+    else if (it.kind === 'stack') { var host = S.draft.filter(function (h) { return (it.stack_hosts || []).indexOf(h.key) >= 0; })[0]; if (host) d.on = host.id; else if (inv.item_key === 'cushion') { var p = freeSpot(it); d.x = p[0]; d.y = p[1]; } else { toast(H('床垫软垫要放在床上，先摆一张床吧'), 'warning'); return; } }
     else { var q = freeSpot(it); d.x = q[0]; d.y = q[1]; }
     S.draft.push(d); S.sel = id; render();
   }
@@ -25494,12 +26564,12 @@ window.TL86_MANIFEST={"bed__wood":[389,357],"bed__cream":[384,361],"bed__mistblu
     if (best) { d.x = best[0]; d.y = best[1]; } else { d.x = x0; d.y = y0; }
   }
   function save() {
-    var v = validate(S.draft); if (Object.keys(v.bad).length) { toast('有家具放不下（红色的），挪一下再保存', 'warning'); return; }
+    var v = validate(S.draft); if (Object.keys(v.bad).length) { toast(H('有家具放不下（红色的），挪一下再保存'), 'warning'); return; }
     var items = S.draft.map(function (d) { var o = { id: d.id }; if (d.slot) o.slot = d.slot; else if (d.on) o.on = d.on; else { o.x = +(+d.x).toFixed(3); o.y = +(+d.y).toFixed(3); o.rot = d.rot || 0; } return o; });
     var btn = $('[data-tl86="save"]'); if (btn) btn.disabled = true;
     rpc('tl86_save_layout', { p_floor: S.floor, p_items: items }).then(function () {
-      toast('布局已保存 ✨', 'success'); S.edit = false; S.sel = null; return loadHouse();
-    }).then(render, function (e) { toast(e.message, 'error'); if (btn) btn.disabled = false; });
+      toast(H('布局已保存 ✨'), 'success'); S.edit = false; S.sel = null; return loadHouse();
+    }).then(render, function (e) { toast(H(e.message || '操作失败'), 'error'); if (btn) btn.disabled = false; });
   }
 
   /* ---------------- pointer: drag / rotate / pinch / pan ---------------- */
@@ -25562,34 +26632,34 @@ window.TL86_MANIFEST={"bed__wood":[389,357],"bed__cream":[384,361],"bed__mistblu
     if (a === 'stow') { var sid = S.sel; S.draft = S.draft.filter(function (d) { return d.id !== sid; }); S.draft.forEach(function (d) { if (d.on === sid) d.on = null; }); S.draft = S.draft.filter(function (d) { var it = S.catMap[d.key] || {}; return !(it.kind === 'stack' && !d.on && d.x == null); }); S.sel = null; return render(); }
     if (a === 'rotp' || a === 'rotm') { var sd = selD(); if (sd) { setRot(sd, (sd.rot || 0) + (a === 'rotp' ? 15 : -15)); rerenderStage(); } return; }
     if (a === 'unlock2') {
-      if (!confirm('花 ' + ((S.cfg && S.cfg.floor2_price) || 300) + ' 分解锁二楼？')) return;
+      if (!confirm(H('花 {n} 分解锁二楼？').replace('{n}', String((S.cfg && S.cfg.floor2_price) || 300)))) return;
       t.disabled = true;
-      return rpc('tl86_unlock_floor2').then(function (d) { setPoints(d.points); toast(d.already ? '二楼已经解锁过了' : '二楼解锁啦 🎉', 'success'); return loadHouse(); }).then(render, function (e) { toast(e.message, 'error'); t.disabled = false; });
+      return rpc('tl86_unlock_floor2').then(function (d) { setPoints(d.points); toast(H(d.already ? '二楼已经解锁过了' : '二楼解锁啦 🎉'), 'success'); return loadHouse(); }).then(render, function (e) { toast(H(e.message || '操作失败'), 'error'); t.disabled = false; });
     }
     if (t.hasAttribute('data-tl86-add')) return addFromBag(t.getAttribute('data-tl86-add'));
     if (t.hasAttribute('data-tl86-cat')) { S.shopCat = t.getAttribute('data-tl86-cat'); return render(); }
     if (t.hasAttribute('data-tl86-colour')) { var kc = t.getAttribute('data-tl86-colour').split('|'); S.shopColour[kc[0]] = kc[1]; return render(); }
     if (t.hasAttribute('data-tl86-buy')) {
       var kb = t.getAttribute('data-tl86-buy').split('|'), it = S.catMap[kb[0]] || {}, cz = (it.colours.filter(function (c) { return c.colour === kb[1]; })[0] || {}).colour_zh;
-      if (!confirm('花 ' + it.price + ' 分买「' + it.name_zh + ' · ' + cz + '」？颜色买后不能改。')) return;
+      if (!confirm(H('花 {n} 分买「{name}」？颜色买后不能改。').replace('{n}', String(it.price)).replace('{name}', HN(it) + ' · ' + H(cz)))) return;
       t.disabled = true;
-      return rpc('tl86_buy_furniture', { p_item_key: kb[0], p_colour: kb[1] }).then(function (d) { setPoints(d.points); toast('已放进背包 🎒', 'success'); return loadHouse(); }).then(function () { t.disabled = false; }, function (e) { toast(e.message, 'error'); t.disabled = false; });
+      return rpc('tl86_buy_furniture', { p_item_key: kb[0], p_colour: kb[1] }).then(function (d) { setPoints(d.points); toast(H('已放进背包 🎒'), 'success'); return loadHouse(); }).then(function () { t.disabled = false; }, function (e) { toast(H(e.message || '操作失败'), 'error'); t.disabled = false; });
     }
     if (t.hasAttribute('data-tl86-take')) {
       var lp = t.getAttribute('data-tl86-take').split('|');
-      if (!confirm('花 ' + lp[1] + ' 分买下这件家具？')) return;
+      if (!confirm(H('花 {n} 分买下这件家具？').replace('{n}', String(lp[1])))) return;
       t.disabled = true;
-      return rpc('tl86_buy_listing', { p_listing: lp[0] }).then(function (d) { setPoints(d.points); toast('买到啦，已放进背包 🎒', 'success'); return loadHouse(); }).then(refreshMarket, function (e) { toast(e.message, 'error'); t.disabled = false; });
+      return rpc('tl86_buy_listing', { p_listing: lp[0] }).then(function (d) { setPoints(d.points); toast(H('买到啦，已放进背包 🎒'), 'success'); return loadHouse(); }).then(refreshMarket, function (e) { toast(H(e.message || '操作失败'), 'error'); t.disabled = false; });
     }
     if (t.hasAttribute('data-tl86-cancel')) {
       t.disabled = true;
-      return rpc('tl86_cancel_listing', { p_listing: t.getAttribute('data-tl86-cancel') }).then(function () { toast('已撤单，家具回到背包', 'success'); return loadHouse(); }).then(refreshMarket, function (e) { toast(e.message, 'error'); t.disabled = false; });
+      return rpc('tl86_cancel_listing', { p_listing: t.getAttribute('data-tl86-cancel') }).then(function () { toast(H('已撤单，家具回到背包'), 'success'); return loadHouse(); }).then(refreshMarket, function (e) { toast(H(e.message || '操作失败'), 'error'); t.disabled = false; });
     }
     if (t.hasAttribute('data-tl86-list')) {
       var iid = t.getAttribute('data-tl86-list'), inp = $('[data-tl86-price="' + iid + '"]'), price = parseInt(inp && inp.value, 10);
-      if (!(price > 0)) { toast('先填一个价格', 'warning'); return; }
+      if (!(price > 0)) { toast(H('先填一个价格'), 'warning'); return; }
       t.disabled = true;
-      return rpc('tl86_list_instance', { p_instance: iid, p_price: price }).then(function () { toast('已上架', 'success'); return loadHouse(); }).then(refreshMarket, function (e) { toast(e.message, 'error'); t.disabled = false; });
+      return rpc('tl86_list_instance', { p_instance: iid, p_price: price }).then(function () { toast(H('已上架'), 'success'); return loadHouse(); }).then(refreshMarket, function (e) { toast(H(e.message || '操作失败'), 'error'); t.disabled = false; });
     }
   }
   function onChange(ev) {
@@ -25606,11 +26676,11 @@ window.TL86_MANIFEST={"bed__wood":[389,357],"bed__cream":[384,361],"bed__mistblu
   var bound = false;
   function open(opts) {
     opts = opts || {};
-    var u = me(); if (!u || !u.id) { toast('请先登录', 'info'); return; }
+    var u = me(); if (!u || !u.id) { toast(H('请先登录'), 'info'); return; }
     S.owner = opts.owner || u.id; S.ownerName = opts.name || ''; S.self = S.owner === u.id; S.tab = opts.tab || 'house';
     S.floor = 1; S.edit = false; S.sel = null; S.zoom = 1; S.panX = S.panY = 0; S.points = S.self ? (u.points != null ? +u.points : null) : null;
     var ov = $('.tl86-ov'); if (!ov) { ov = document.createElement('div'); ov.className = 'tl86-ov'; ov.innerHTML = '<div class="tl86-panel" role="dialog" aria-modal="true"></div>'; document.body.appendChild(ov); }
-    $('.tl86-panel', ov).innerHTML = '<div class="tl86-head"><b>小屋</b><button type="button" class="tl86-x" data-tl86="close">✕</button></div><div class="tl86-body"><div class="muted">正在打开小屋…</div></div>';
+    $('.tl86-panel', ov).innerHTML = '<div class="tl86-head"><b>' + esc(H('小屋')) + '</b><button type="button" class="tl86-x" data-tl86="close" aria-label="' + esc(H('关闭')) + '">✕</button></div><div class="tl86-body"><div class="muted">' + esc(H('正在打开小屋…')) + '</div></div>';
     document.documentElement.classList.add('tl86-lock-scroll');
     if (!bound) {
       bound = true;
@@ -25619,7 +26689,7 @@ window.TL86_MANIFEST={"bed__wood":[389,357],"bed__cream":[384,361],"bed__mistblu
       document.addEventListener('pointerup', onUp); document.addEventListener('pointercancel', onUp);
       document.addEventListener('wheel', onWheel, { passive: false }); window.addEventListener('resize', fitWorld);
     }
-    var p = loadCatalog().then(loadHouse).then(render, function (e) { var b = $('.tl86-body'); if (b) b.innerHTML = '<div class="muted">' + esc(e.message || '小屋暂时打不开') + '</div>'; });
+    var p = loadCatalog().then(loadHouse).then(render, function (e) { var b = $('.tl86-body'); if (b) b.innerHTML = '<div class="muted">' + esc(H(e.message || '小屋暂时打不开')) + '</div>'; });
     if (S.self) claimFree();
     return p;
   }
@@ -25631,7 +26701,7 @@ window.TL86_MANIFEST={"bed__wood":[389,357],"bed__cream":[384,361],"bed__mistblu
     if (claiming || !sbc() || !me()) return; claiming = true;
     rpc('tl86_claim_streak_furniture').then(function (d) {
       claiming = false; var g = (d && d.granted) || [];
-      if (g.length) { toast('连续打卡奖励：送你 ' + g.map(function (x) { return '「' + x.name_zh + ' · ' + x.colour_zh + '」'; }).join('、') + '，已放进小屋背包 🎁', 'success'); if ($('.tl86-ov') && S.self) loadHouse().then(render); }
+      if (g.length) { var items = g.map(function (x) { return '「' + H(x.name_zh) + ' · ' + H(x.colour_zh) + '」'; }).join('、'); toast(H('连续打卡奖励：送你 {items}，已放进小屋背包 🎁').replace('{items}', items), 'success'); if ($('.tl86-ov') && S.self) loadHouse().then(render); }
     }, function () { claiming = false; });
   }
   function hookCheckin() { // after a successful daily check-in, try claiming (server decides; awards no points)
@@ -25684,9 +26754,3014 @@ window.TL86_MANIFEST={"bed__wood":[389,357],"bed__cream":[384,361],"bed__mistblu
   window.TL86 = { version: '86.4', open: open, close: close, claimFree: claimFree, _cells: cells, _Pg: Pg, _render: function () { render(); }, _invPg: invPg, _state: S };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();
-
 </script>
 <!-- tl86:end -->
+
+<!-- r89:start -->
+<script id="r89Fix">
+/* release89: 7-lang i18n fill, topic-wall SYS (en/other stored copy), gift-then-egg,
+   honest first-pet copy, skill-toast localize + close sheet, Question officer consistency. */
+(function () {
+  'use strict';
+  var PACK = {
+  "学习": {
+    "es": "Aprender",
+    "vi": "Học",
+    "ja": "学習",
+    "ko": "학습",
+    "th": "เรียน"
+  },
+  "我的": {
+    "es": "Yo",
+    "vi": "Tôi",
+    "ja": "マイページ",
+    "ko": "나",
+    "th": "ฉัน"
+  },
+  "语言": {
+    "es": "Idioma",
+    "vi": "Ngôn ngữ",
+    "ja": "言語",
+    "ko": "언어",
+    "th": "ภาษา"
+  },
+  "番茄钟": {
+    "es": "Pomodoro",
+    "vi": "Pomodoro",
+    "ja": "ポモドーロ",
+    "ko": "포모도로",
+    "th": "โพโมโดโร"
+  },
+  "隐私政策": {
+    "es": "Política de privacidad",
+    "vi": "Chính sách quyền riêng tư",
+    "ja": "プライバシーポリシー",
+    "ko": "개인정보 처리방침",
+    "th": "นโยบายความเป็นส่วนตัว"
+  },
+  "永久免费的职场英语练习": {
+    "es": "Práctica de inglés profesional, siempre gratis",
+    "vi": "Luyện tiếng Anh công sở, mãi miễn phí",
+    "ja": "ビジネス英語練習、ずっと無料",
+    "ko": "직장 영어 연습, 영구 무료",
+    "th": "ฝึกอังกฤษเพื่อการทำงาน ฟรีตลอดไป"
+  },
+  "每天 5 分钟，": {
+    "es": "5 minutos al día, ",
+    "vi": "Mỗi ngày 5 phút, ",
+    "ja": "毎日5分、",
+    "ko": "매일 5분, ",
+    "th": "วันละ 5 นาที "
+  },
+  "轻松练好职场英语": {
+    "es": "inglés profesional sin esfuerzo",
+    "vi": "luyện tiếng Anh công sở thật nhẹ nhàng",
+    "ja": "無理なくビジネス英語",
+    "ko": "부담 없이 직장 영어를",
+    "th": "ฝึกอังกฤษเพื่อการทำงานได้สบาย ๆ"
+  },
+  "听、说、读、写、听写全覆盖": {
+    "es": "Escuchar, hablar, leer, escribir y dictado",
+    "vi": "Nghe, nói, đọc, viết và chính tả",
+    "ja": "聞く・話す・読む・書く・ディクテーション全部カバー",
+    "ko": "듣기, 말하기, 읽기, 쓰기, 받아쓰기 모두 포함",
+    "th": "ฟัง พูด อ่าน เขียน และเขียนตามคำบอกครบ"
+  },
+  "零基础也能上手": {
+    "es": "También si partes de cero",
+    "vi": "Kể cả khi mới bắt đầu",
+    "ja": "ゼロからでも始められる",
+    "ko": "왕초보도 시작할 수 있어요",
+    "th": "เริ่มจากศูนย์ก็ได้"
+  },
+  "永久免费": {
+    "es": "Siempre gratis",
+    "vi": "Mãi miễn phí",
+    "ja": "ずっと無料",
+    "ko": "영구 무료",
+    "th": "ฟรีตลอดไป"
+  },
+  "先免费试做 1 题": {
+    "es": "Prueba 1 pregunta gratis",
+    "vi": "Thử 1 câu miễn phí",
+    "ja": "1問を無料で試す",
+    "ko": "1문제 무료로 풀어 보기",
+    "th": "ทดลองทำ 1 ข้อฟรี"
+  },
+  "30 秒注册账号": {
+    "es": "Crea una cuenta en 30 s",
+    "vi": "Đăng ký trong 30 giây",
+    "ja": "30秒で登録",
+    "ko": "30초 만에 가입",
+    "th": "สมัครใน 30 วินาที"
+  },
+  "每天 5 分钟，我陪你练！": {
+    "es": "¡5 minutos al día, practico contigo!",
+    "vi": "Mỗi ngày 5 phút, mình luyện cùng bạn!",
+    "ja": "毎日5分、一緒に練習しよう！",
+    "ko": "매일 5분, 같이 연습해요!",
+    "th": "วันละ 5 นาที ฉันฝึกด้วยกัน!"
+  },
+  "职场阅读 · Lv.1": {
+    "es": "Lectura profesional · Nv.1",
+    "vi": "Đọc công sở · Lv.1",
+    "ja": "ビジネス読解 · Lv.1",
+    "ko": "직장 읽기 · Lv.1",
+    "th": "การอ่านเพื่อการทำงาน · Lv.1"
+  },
+  "试做预览": {
+    "es": "Vista previa",
+    "vi": "Xem trước",
+    "ja": "プレビュー",
+    "ko": "미리보기",
+    "th": "ตัวอย่างทดลอง"
+  },
+  "3,000+ 精校题库": {
+    "es": "Más de 3.000 preguntas revisadas",
+    "vi": "Hơn 3.000 câu đã biên soạn",
+    "ja": "3,000問以上の精選問題",
+    "ko": "3,000개 이상의 검수된 문제",
+    "th": "คลังข้อสอบตรวจทานแล้ว 3,000+ ข้อ"
+  },
+  "宠物陪伴打卡": {
+    "es": "Check-in con tu mascota",
+    "vi": "Điểm danh cùng thú cưng",
+    "ja": "ペットと一緒にチェックイン",
+    "ko": "펫과 함께 출석",
+    "th": "เช็กอินกับสัตว์เลี้ยง"
+  },
+  "好友组队互相督促": {
+    "es": "Equipos de amigos que se animan",
+    "vi": "Bạn bè lập đội, nhắc nhau luyện",
+    "ja": "友だちとチームで励まし合う",
+    "ko": "친구와 팀을 이뤄 서로 독려",
+    "th": "ชวนเพื่อนตั้งทีมกระตุ้นกัน"
+  },
+  "当前称号": {
+    "es": "Título actual",
+    "vi": "Danh hiệu hiện tại",
+    "ja": "現在の称号",
+    "ko": "현재 칭호",
+    "th": "ตำแหน่งปัจจุบัน"
+  },
+  "下一称号": {
+    "es": "Siguiente",
+    "vi": "Danh hiệu tiếp",
+    "ja": "次の称号",
+    "ko": "다음 칭호",
+    "th": "ตำแหน่งถัดไป"
+  },
+  "再获得 {n} 分，即可解锁「{name}」": {
+    "es": "Faltan {n} puntos para desbloquear “{name}”",
+    "vi": "Còn {n} điểm nữa để mở “{name}”",
+    "ja": "あと {n} 点で「{name}」を解除",
+    "ko": "{n}점 더 모으면 “{name}” 잠금 해제",
+    "th": "อีก {n} คะแนนจะปลดล็อก «{name}»"
+  },
+  "已是最高称号": {
+    "es": "Ya tienes el título más alto",
+    "vi": "Đã ở danh hiệu cao nhất",
+    "ja": "最高称号です",
+    "ko": "이미 최고 칭호예요",
+    "th": "เป็นตำแหน่งสูงสุดแล้ว"
+  },
+  "学习与进度": {
+    "es": "Aprendizaje y progreso",
+    "vi": "Học tập và tiến độ",
+    "ja": "学習と進度",
+    "ko": "학습과 진행",
+    "th": "การเรียนและความคืบหน้า"
+  },
+  "使用说明": {
+    "es": "Cómo funciona",
+    "vi": "Cách sử dụng",
+    "ja": "使い方",
+    "ko": "사용 방법",
+    "th": "วิธีใช้งาน"
+  },
+  "设置": {
+    "es": "Ajustes",
+    "vi": "Cài đặt",
+    "ja": "設定",
+    "ko": "설정",
+    "th": "การตั้งค่า"
+  },
+  "刷新到最新版本": {
+    "es": "Actualizar a la última versión",
+    "vi": "Làm mới lên bản mới nhất",
+    "ja": "最新版に更新",
+    "ko": "최신 버전으로 새로고침",
+    "th": "รีเฟรชเป็นเวอร์ชันล่าสุด"
+  },
+  "退出登录": {
+    "es": "Cerrar sesión",
+    "vi": "Đăng xuất",
+    "ja": "ログアウト",
+    "ko": "로그아웃",
+    "th": "ออกจากระบบ"
+  },
+  "界面语言": {
+    "es": "Idioma de la interfaz",
+    "vi": "Ngôn ngữ giao diện",
+    "ja": "表示言語",
+    "ko": "인터페이스 언어",
+    "th": "ภาษาอินเทอร์เฟซ"
+  },
+  "登录 / 注册": {
+    "es": "Iniciar sesión / Registrarse",
+    "vi": "Đăng nhập / Đăng ký",
+    "ja": "ログイン / 登録",
+    "ko": "로그인 / 가입",
+    "th": "เข้าสู่ระบบ / สมัคร"
+  },
+  "📕 错题本": {
+    "es": "📕 Repaso",
+    "vi": "📕 Sổ lỗi",
+    "ja": "📕 復習ノート",
+    "ko": "📕 오답 노트",
+    "th": "📕 คลังข้อผิด"
+  },
+  "今日目标": {
+    "es": "Objetivo de hoy",
+    "vi": "Mục tiêu hôm nay",
+    "ja": "今日の目標",
+    "ko": "오늘의 목표",
+    "th": "เป้าหมายวันนี้"
+  },
+  "今日目标已完成 🎉": {
+    "es": "Objetivo cumplido 🎉",
+    "vi": "Đã hoàn thành mục tiêu 🎉",
+    "ja": "今日の目標クリア 🎉",
+    "ko": "오늘 목표 달성 🎉",
+    "th": "ทำเป้าหมายวันนี้สำเร็จ 🎉"
+  },
+  "今日一词": {
+    "es": "Palabra del día",
+    "vi": "Từ của ngày",
+    "ja": "今日の単語",
+    "ko": "오늘의 단어",
+    "th": "คำประจำวัน"
+  },
+  "换一题": {
+    "es": "Otra pregunta",
+    "vi": "Đổi câu",
+    "ja": "別の問題",
+    "ko": "다른 문제",
+    "th": "เปลี่ยนข้อ"
+  },
+  "继续综合轮换练习": {
+    "es": "Seguir el rotativo mixto",
+    "vi": "Tiếp tục luyện xen kẽ",
+    "ja": "総合ローテーションを続ける",
+    "ko": "종합 로테이션 계속하기",
+    "th": "ฝึกสลับแบบผสมต่อ"
+  },
+  "答对就能喂我吃零食啦～": {
+    "es": "Si aciertas, me das un snack",
+    "vi": "Trả lời đúng là được cho mình ăn vặt đó~",
+    "ja": "正解したらおやつをくれるよ～",
+    "ko": "맞히면 간식을 줄 수 있어요~",
+    "th": "ตอบถูกแล้วให้อาหารว่างได้นะ~"
+  },
+  "就能完成今日目标": {
+    "es": "para completar el objetivo de hoy",
+    "vi": "là xong mục tiêu hôm nay",
+    "ja": "で今日の目標達成",
+    "ko": "이면 오늘 목표 달성",
+    "th": "ก็จะครบเป้าหมายวันนี้"
+  },
+  "再练 {n} 题": {
+    "es": "Faltan {n}",
+    "vi": "Còn {n} câu",
+    "ja": "あと {n} 問",
+    "ko": "앞으로 {n}문제",
+    "th": "อีก {n} ข้อ"
+  },
+  "今日题数": {
+    "es": "hoy",
+    "vi": "hôm nay",
+    "ja": "今日",
+    "ko": "오늘",
+    "th": "วันนี้"
+  },
+  "题": {
+    "es": "preg.",
+    "vi": "câu",
+    "ja": "問",
+    "ko": "문제",
+    "th": "ข้อ"
+  },
+  "一句一句写，稳稳的～": {
+    "es": "Frase a frase, sin prisa~",
+    "vi": "Viết từng câu, thật chắc~",
+    "ja": "一文ずつ、落ち着いてね～",
+    "ko": "한 문장씩 차근차근~",
+    "th": "ค่อย ๆ เขียนทีละประโยค~"
+  },
+  "加油，听清关键词！": {
+    "es": "¡Captá las palabras clave!",
+    "vi": "Lắng nghe từ khóa nhé!",
+    "ja": "キーワードをしっかり聞いて！",
+    "ko": "핵심 단어를 잘 들어요!",
+    "th": "ฟังคำสำคัญให้ชัด!"
+  },
+  "大声说出来，你超棒！": {
+    "es": "¡Dilo en voz alta!",
+    "vi": "Hãy nói to lên!",
+    "ja": "声に出して言ってみて！",
+    "ko": "크게 말해 보세요!",
+    "th": "พูดออกมาดัง ๆ สู้ ๆ!"
+  },
+  "慢慢读，找关键信息～": {
+    "es": "Lee con calma y busca lo importante~",
+    "vi": "Đọc chậm, tìm ý chính~",
+    "ja": "ゆっくり読んで要点を探してね～",
+    "ko": "천천히 읽으며 핵심을 찾아요~",
+    "th": "อ่านช้า ๆ แล้วหาข้อมูลสำคัญ~"
+  },
+  "每个字母都听仔细～": {
+    "es": "Escucha cada letra con atención~",
+    "vi": "Nghe kỹ từng chữ~",
+    "ja": "一音ずつ丁寧に聞いてね～",
+    "ko": "모든 소리를 집중해서 들어요~",
+    "th": "ฟังทีละตัวให้ออก~"
+  },
+  "答对一题就进步一点！": {
+    "es": "¡Cada acierto es un paso más!",
+    "vi": "Đúng một câu là tiến thêm một bước!",
+    "ja": "1問正解するごとに一歩前進！",
+    "ko": "한 문제 맞힐 때마다 한 걸음 더!",
+    "th": "ตอบถูกทีละข้อก็คืบหน้า!"
+  },
+  "继续加油，多练多进步": {
+    "es": "Sigue así: cuanto más practicas, más avanzas",
+    "vi": "Cứ luyện, càng giỏi",
+    "ja": "続けて、練習するほど伸びるよ",
+    "ko": "계속해요. 연습할수록 늘어요",
+    "th": "สู้ต่อ ยิ่งฝึกยิ่งเก่ง"
+  },
+  "即将开始（试运行）": {
+    "es": "Listo para empezar (vista previa)",
+    "vi": "Sắp bắt đầu (xem trước)",
+    "ja": "まもなく開始（試験運用）",
+    "ko": "곧 시작 (미리보기)",
+    "th": "พร้อมเริ่ม (ทดลอง)"
+  },
+  "职场写作": {
+    "es": "Escritura profesional",
+    "vi": "Viết công sở",
+    "ja": "ビジネス作文",
+    "ko": "직장 쓰기",
+    "th": "การเขียนเพื่อการทำงาน"
+  },
+  "职场口语": {
+    "es": "Expresión oral profesional",
+    "vi": "Nói công sở",
+    "ja": "ビジネススピーキング",
+    "ko": "직장 말하기",
+    "th": "การพูดเพื่อการทำงาน"
+  },
+  "职场听写": {
+    "es": "Dictado profesional",
+    "vi": "Chính tả công sở",
+    "ja": "ビジネスディクテーション",
+    "ko": "직장 받아쓰기",
+    "th": "การเขียนตามคำบอกเพื่อการทำงาน"
+  },
+  "职场听力": {
+    "es": "Comprensión oral profesional",
+    "vi": "Nghe công sở",
+    "ja": "ビジネスリスニング",
+    "ko": "직장 듣기",
+    "th": "การฟังเพื่อการทำงาน"
+  },
+  "职场阅读": {
+    "es": "Lectura profesional",
+    "vi": "Đọc công sở",
+    "ja": "ビジネス読解",
+    "ko": "직장 읽기",
+    "th": "การอ่านเพื่อการทำงาน"
+  },
+  "我的搭档": {
+    "es": "Mis compañeros",
+    "vi": "Bạn học của tôi",
+    "ja": "マイパートナー",
+    "ko": "내 짝",
+    "th": "คู่เรียนของฉัน"
+  },
+  "管理学习搭档 ›": {
+    "es": "Gestionar compañeros ›",
+    "vi": "Quản lý bạn học ›",
+    "ja": "学習パートナーを管理 ›",
+    "ko": "학습 짝 관리 ›",
+    "th": "จัดการคู่เรียน ›"
+  },
+  "管理搭档": {
+    "es": "Gestionar compañeros",
+    "vi": "Quản lý bạn học",
+    "ja": "パートナーを管理",
+    "ko": "짝 관리",
+    "th": "จัดการคู่เรียน"
+  },
+  "团队动态": {
+    "es": "Actividad del equipo",
+    "vi": "Hoạt động nhóm",
+    "ja": "チームの動き",
+    "ko": "팀 소식",
+    "th": "ความเคลื่อนไหวของทีม"
+  },
+  "趣味互动": {
+    "es": "Interacciones",
+    "vi": "Tương tác vui",
+    "ja": "楽しい交流",
+    "ko": "재미있는 교류",
+    "th": "กิจกรรมสนุก ๆ"
+  },
+  "搭档互动": {
+    "es": "Con compañeros",
+    "vi": "Tương tác bạn học",
+    "ja": "パートナー交流",
+    "ko": "짝 교류",
+    "th": "ปฏิสัมพันธ์คู่เรียน"
+  },
+  "小组聊天": {
+    "es": "Chat de grupo",
+    "vi": "Chat nhóm",
+    "ja": "グループチャット",
+    "ko": "그룹 채팅",
+    "th": "แชทกลุ่ม"
+  },
+  "广场": {
+    "es": "Plaza",
+    "vi": "Quảng trường",
+    "ja": "広場",
+    "ko": "광장",
+    "th": "ลานชุมชน"
+  },
+  "广场/大组": {
+    "es": "Plaza / grupo grande",
+    "vi": "Quảng trường / nhóm lớn",
+    "ja": "広場 / 大グループ",
+    "ko": "광장 / 큰 그룹",
+    "th": "ลานชุมชน / กลุ่มใหญ่"
+  },
+  "话题墙": {
+    "es": "Muro de temas",
+    "vi": "Tường chủ đề",
+    "ja": "トピックウォール",
+    "ko": "토픽 담벼락",
+    "th": "กำแพงหัวข้อ"
+  },
+  "发一条话题…": {
+    "es": "Escribe una publicación…",
+    "vi": "Viết một bài nhanh…",
+    "ja": "ひとこと投稿…",
+    "ko": "짧은 글을 남겨 보세요…",
+    "th": "เขียนโพสต์สั้น ๆ…"
+  },
+  "分享今日打卡": {
+    "es": "Compartir el check-in de hoy",
+    "vi": "Chia sẻ điểm danh hôm nay",
+    "ja": "今日の記録を共有",
+    "ko": "오늘의 출석 공유",
+    "th": "แชร์เช็กอินวันนี้"
+  },
+  "发起约战": {
+    "es": "Empezar un combate",
+    "vi": "Bắt đầu trận đấu",
+    "ja": "対戦を始める",
+    "ko": "대결 시작",
+    "th": "เริ่มการต่อสู้"
+  },
+  "⚔️ 约战": {
+    "es": "⚔️ Combate",
+    "vi": "⚔️ Khiêu chiến",
+    "ja": "⚔️ 対戦",
+    "ko": "⚔️ 대결",
+    "th": "⚔️ ท้าสู้"
+  },
+  "互相鼓励": {
+    "es": "Animar",
+    "vi": "Cổ vũ",
+    "ja": "励まし合う",
+    "ko": "응원하기",
+    "th": "ให้กำลังใจ"
+  },
+  "展开设置 ▾": {
+    "es": "Mostrar ajustes ▾",
+    "vi": "Mở cài đặt ▾",
+    "ja": "設定を開く ▾",
+    "ko": "설정 펼치기 ▾",
+    "th": "เปิดการตั้งค่า ▾"
+  },
+  "收起设置 ▴": {
+    "es": "Ocultar ajustes ▴",
+    "vi": "Thu cài đặt ▴",
+    "ja": "設定を閉じる ▴",
+    "ko": "설정 접기 ▴",
+    "th": "ปิดการตั้งค่า ▴"
+  },
+  "展开小屋 ▾": {
+    "es": "Mostrar casita ▾",
+    "vi": "Mở nhà nhỏ ▾",
+    "ja": "ハウスを開く ▾",
+    "ko": "오두막 펼치기 ▾",
+    "th": "เปิดบ้าน ▾"
+  },
+  "收起 ▴": {
+    "es": "Ocultar ▴",
+    "vi": "Thu gọn ▴",
+    "ja": "閉じる ▴",
+    "ko": "접기 ▴",
+    "th": "ย่อ ▴"
+  },
+  "小组设置": {
+    "es": "Ajustes del grupo",
+    "vi": "Cài đặt nhóm",
+    "ja": "グループ設定",
+    "ko": "그룹 설정",
+    "th": "ตั้งค่ากลุ่ม"
+  },
+  "个人排行榜": {
+    "es": "Clasificación personal",
+    "vi": "Bảng xếp hạng cá nhân",
+    "ja": "個人ランキング",
+    "ko": "개인 리더보드",
+    "th": "กระดานอันดับส่วนตัว"
+  },
+  "还没有排行数据": {
+    "es": "Aún no hay clasificación",
+    "vi": "Chưa có dữ liệu xếp hạng",
+    "ja": "ランキングデータがまだありません",
+    "ko": "순위 데이터가 아직 없어요",
+    "th": "ยังไม่มีข้อมูลจัดอันดับ"
+  },
+  "还没有搭档，邀请好友一起练": {
+    "es": "Aún no tienes compañeros. Invita a un amigo.",
+    "vi": "Chưa có bạn học, mời bạn bè luyện cùng",
+    "ja": "まだパートナーがいません。友だちを招待しよう",
+    "ko": "아직 짝이 없어요. 친구를 초대해 보세요",
+    "th": "ยังไม่มีคู่เรียน ชวนเพื่อนมาฝึกด้วยกัน"
+  },
+  "欢迎来到 TeamLingua 广场：在这里分享打卡、互相鼓励，也可以直接约战。": {
+    "es": "Bienvenido a la Plaza de TeamLingua: comparte tu check-in, anima a otros o lanza un combate.",
+    "vi": "Chào mừng đến Quảng trường TeamLingua: chia sẻ điểm danh, cổ vũ nhau, hoặc khiêu chiến luôn.",
+    "ja": "TeamLingua 広場へようこそ。記録をシェアしたり、励ましたり、直接対戦もできます。",
+    "ko": "TeamLingua 광장에 오신 것을 환영해요. 출석을 공유하고, 서로 응원하고, 바로 대결할 수도 있어요.",
+    "th": "ยินดีต้อนรับสู่ลาน TeamLingua: แชร์เช็กอิน ให้กำลังใจกัน หรือท้าสู้ได้เลย"
+  },
+  "总榜从绑定那天起一直累计；周榜每周一（新西兰时间）重新开始。每一组搭档都会单独上榜。": {
+    "es": "La general se acumula desde el día en que os vinculáis; la semanal se reinicia cada lunes (hora de NZ). Cada pareja aparece por separado.",
+    "vi": "Bảng tổng tích lũy từ ngày gắn kết; bảng tuần reset mỗi thứ Hai (giờ NZ). Mỗi cặp bạn học lên bảng riêng.",
+    "ja": "総合は結びついた日から累計。週次は毎週月曜（NZ時間）にリセット。ペアごとに別ランキングです。",
+    "ko": "총합은 연결된 날부터 누적되고, 주간은 매주 월요일(뉴질랜드 시간)에 다시 시작돼요. 짝마다 따로 집계됩니다.",
+    "th": "กระดานรวมสะสมตั้งแต่วันที่จับคู่ กระดานสัปดาห์เริ่มใหม่ทุกวันจันทร์ (เวลา NZ) แต่ละคู่ขึ้นกระดานแยกกัน"
+  },
+  "按积分、今日时长、做题数或连续学习排行": {
+    "es": "Ordena por puntos, minutos de hoy, preguntas hechas o racha",
+    "vi": "Xếp theo điểm, thời gian hôm nay, số câu hoặc chuỗi ngày",
+    "ja": "ポイント、今日の学習時間、解いた問題数、連続学習で並べ替え",
+    "ko": "점수, 오늘 학습 시간, 푼 문제 수, 연속 학습으로 정렬",
+    "th": "จัดอันดับตามคะแนน เวลาวันนี้ จำนวนข้อ หรือเรียนต่อเนื่อง"
+  },
+  "今日已学习": {
+    "es": "Estudió hoy",
+    "vi": "Đã học hôm nay",
+    "ja": "今日は学習済み",
+    "ko": "오늘 학습함",
+    "th": "เรียนวันนี้แล้ว"
+  },
+  "今日未学习": {
+    "es": "Aún no ha estudiado",
+    "vi": "Chưa học hôm nay",
+    "ja": "今日は未学習",
+    "ko": "오늘 아직 안 함",
+    "th": "ยังไม่เรียนวันนี้"
+  },
+  "今日已完成 20 分钟目标": {
+    "es": "Ya cumplió el objetivo de 20 minutos de hoy",
+    "vi": "Đã hoàn thành mục tiêu 20 phút hôm nay",
+    "ja": "今日の20分目標を達成",
+    "ko": "오늘 20분 목표 달성",
+    "th": "ทำเป้าหมาย 20 นาทีวันนี้แล้ว"
+  },
+  "今日尚未完成 20 分钟目标": {
+    "es": "Aún no ha cumplido el objetivo de 20 minutos de hoy",
+    "vi": "Chưa hoàn thành mục tiêu 20 phút hôm nay",
+    "ja": "今日の20分目標はまだ",
+    "ko": "오늘 20분 목표 미달성",
+    "th": "ยังทำเป้าหมาย 20 นาทีวันนี้ไม่สำเร็จ"
+  },
+  "今天打卡 {n} 题 · 连续 {s} 天": {
+    "es": "Practicó {n} hoy · racha de {s} días",
+    "vi": "Hôm nay {n} câu · chuỗi {s} ngày",
+    "ja": "今日 {n} 問 · {s} 日連続",
+    "ko": "오늘 {n}문제 · {s}일 연속",
+    "th": "วันนี้ {n} ข้อ · ต่อเนื่อง {s} วัน"
+  },
+  "已打卡": {
+    "es": "Hecho",
+    "vi": "Đã điểm danh",
+    "ja": "記録済み",
+    "ko": "출석함",
+    "th": "เช็กอินแล้ว"
+  },
+  "未打卡": {
+    "es": "Pendiente",
+    "vi": "Chưa điểm danh",
+    "ja": "未記録",
+    "ko": "미출석",
+    "th": "ยังไม่เช็กอิน"
+  },
+  "搭档今日打卡": {
+    "es": "Check-in de compañeros hoy",
+    "vi": "Điểm danh bạn học hôm nay",
+    "ja": "パートナーの今日の記録",
+    "ko": "짝의 오늘 출석",
+    "th": "เช็กอินคู่เรียนวันนี้"
+  },
+  "正在连接云端...": {
+    "es": "Conectando con la nube...",
+    "vi": "Đang kết nối đám mây...",
+    "ja": "クラウドに接続中...",
+    "ko": "클라우드에 연결 중...",
+    "th": "กำลังเชื่อมต่อคลาวด์..."
+  },
+  "去学习页": {
+    "es": "Ir a Aprender",
+    "vi": "Đến trang Học",
+    "ja": "学習ページへ",
+    "ko": "학습 페이지로",
+    "th": "ไปหน้าเรียน"
+  },
+  "去排行榜选人": {
+    "es": "Elige a alguien en la clasificación",
+    "vi": "Chọn người trên bảng xếp hạng",
+    "ja": "ランキングから選ぶ",
+    "ko": "리더보드에서 고르기",
+    "th": "เลือกคนจากกระดานอันดับ"
+  },
+  "对「{name}」使用技能": {
+    "es": "Usar una habilidad con {name}",
+    "vi": "Dùng kỹ năng với {name}",
+    "ja": "「{name}」にスキルを使う",
+    "ko": "{name}에게 스킬 사용",
+    "th": "ใช้สกิลกับ {name}"
+  },
+  "点下方排行榜里的同学来使用「{name}」": {
+    "es": "Toca a un compañero de la clasificación para usar “{name}”",
+    "vi": "Chạm một bạn trên bảng để dùng “{name}”",
+    "ja": "下のランキングの人をタップして「{name}」を使おう",
+    "ko": "아래 순위표의 친구를 눌러 “{name}”을(를) 사용하세요",
+    "th": "แตะผู้เรียนบนกระดานด้านล่างเพื่อใช้ «{name}»"
+  },
+  "点图标使用；对人技能点下方榜单里的同学。": {
+    "es": "Toca un icono para usarlo; si la habilidad va dirigida a alguien, toca a un compañero en la clasificación.",
+    "vi": "Chạm biểu tượng để dùng; kỹ năng hướng tới người thì chạm bạn trên bảng xếp hạng.",
+    "ja": "アイコンをタップして使います。人に使うスキルは下のランキングから相手を選んでね。",
+    "ko": "아이콘을 눌러 사용하세요. 대상이 있는 스킬은 아래 순위표에서 친구를 고르세요.",
+    "th": "แตะไอคอนเพื่อใช้ ถ้าเป็นสกิลเจาะจงคน ให้แตะผู้เรียนบนกระดานด้านล่าง"
+  },
+  "点榜单里的同学，可对他使用助威 / 点名督促": {
+    "es": "Toca a un compañero de la clasificación para animarlo o llamarlo",
+    "vi": "Chạm bạn trên bảng để cổ vũ hoặc nhắc nhở",
+    "ja": "ランキングの人をタップして応援や点名ができるよ",
+    "ko": "순위표의 친구를 누르면 응원하거나 출석 독려를 할 수 있어요",
+    "th": "แตะผู้เรียนบนกระดานเพื่อเชียร์หรือเรียกเตือน"
+  },
+  "双倍时刻、出题官、组队挑战、悬赏令、国王令不针对个人，请点上方技能条使用。": {
+    "es": "Tiempo doble, Oficial de preguntas, desafío en equipo, recompensa y decreto real no van dirigidos a una persona: úsalos en la barra de habilidades de arriba.",
+    "vi": "Thời gian nhân đôi, Quan ra đề, thử thách đồng đội, treo thưởng và lệnh vua không nhắm một người — dùng ở thanh kỹ năng phía trên.",
+    "ja": "倍増タイム、出題官、チームチャレンジ、懸賞金、国王令は個人向けではありません。上のスキルバーから使ってね。",
+    "ko": "더블 타임, 출제관, 팀 챌린지, 현상금, 왕명은 한 사람을 대상으로 하지 않아요. 위 스킬 바에서 사용하세요.",
+    "th": "เวลาคูณสอง เจ้าหน้าที่ออกข้อ ท้าทายเป็นทีม รางวัล และพระราชโองการ ไม่ได้เจาะจงบุคคล — ใช้จากแถบสกิลด้านบน"
+  },
+  "今天已用过，明天再来": {
+    "es": "Ya se usó hoy — vuelve mañana",
+    "vi": "Hôm nay đã dùng — mai hãy quay lại",
+    "ja": "今日はもう使ったよ。明日また来てね",
+    "ko": "오늘은 이미 썼어요. 내일 다시 오세요",
+    "th": "ใช้วันนี้ไปแล้ว กลับมาใหม่พรุ่งนี้นะ"
+  },
+  "下次可用：{when}（新西兰时间）": {
+    "es": "Disponible de nuevo: {when} (hora de NZ)",
+    "vi": "Dùng lại được: {when} (giờ NZ)",
+    "ja": "再利用可能：{when}（NZ時間）",
+    "ko": "다시 사용 가능: {when} (뉴질랜드 시간)",
+    "th": "ใช้ได้อีกครั้ง: {when} (เวลา NZ)"
+  },
+  "可用": {
+    "es": "Lista",
+    "vi": "Sẵn sàng",
+    "ja": "使用可能",
+    "ko": "사용 가능",
+    "th": "พร้อมใช้"
+  },
+  "自动": {
+    "es": "Automática",
+    "vi": "Tự động",
+    "ja": "自動",
+    "ko": "자동",
+    "th": "อัตโนมัติ"
+  },
+  "暂时不能对该同学使用技能": {
+    "es": "Ahora no puedes usar una habilidad con este compañero",
+    "vi": "Tạm thời không dùng kỹ năng với bạn này được",
+    "ja": "この人には今スキルを使えません",
+    "ko": "지금은 이 친구에게 스킬을 쓸 수 없어요",
+    "th": "ตอนนี้ใช้สกิลกับผู้เรียนคนนี้ไม่ได้"
+  },
+  "已向 {name} 发出约战邀请！": {
+    "es": "¡Has invitado a {name} a un combate!",
+    "vi": "Đã gửi lời thách đấu tới {name}!",
+    "ja": "{name} に対戦を申し込みました！",
+    "ko": "{name}에게 대결을 신청했어요!",
+    "th": "ส่งคำท้าสู้ให้ {name} แล้ว!"
+  },
+  "请先选一位对手": {
+    "es": "Elige un rival primero",
+    "vi": "Hãy chọn một đối thủ trước",
+    "ja": "先に相手を選んでね",
+    "ko": "먼저 상대를 고르세요",
+    "th": "เลือกคู่ต่อสู้ก่อน"
+  },
+  "选一位搭档，用宠物来一场轻松对练。不需要加入小组。": {
+    "es": "Elige un compañero y practiquen con sus mascotas. No hace falta unirse a un grupo.",
+    "vi": "Chọn một bạn học, luyện nhẹ với thú cưng. Không cần vào nhóm.",
+    "ja": "パートナーを選んで、ペットで気軽に練習。グループに入らなくても大丈夫。",
+    "ko": "짝을 골라 펫으로 가볍게 연습하세요. 그룹에 들 필요는 없어요.",
+    "th": "เลือกคู่เรียน แล้วฝึกสบาย ๆ ด้วยสัตว์เลี้ยง ไม่ต้องเข้ากลุ่ม"
+  },
+  "宠物约战": {
+    "es": "Combate de mascotas",
+    "vi": "Thú cưng tỷ thí",
+    "ja": "ペット対戦",
+    "ko": "펫 대결",
+    "th": "สัตว์เลี้ยงต่อสู้"
+  },
+  "对战模式": {
+    "es": "Modo combate",
+    "vi": "Chế độ đối kháng",
+    "ja": "対戦モード",
+    "ko": "대결 모드",
+    "th": "โหมดต่อสู้"
+  },
+  "轻松对练": {
+    "es": "Práctica ligera",
+    "vi": "Luyện nhẹ",
+    "ja": "気軽な練習",
+    "ko": "가벼운 연습",
+    "th": "ฝึกสบาย ๆ"
+  },
+  "积分赛": {
+    "es": "Competición por puntos",
+    "vi": "Đấu tích điểm",
+    "ja": "ポイント戦",
+    "ko": "포인트전",
+    "th": "แข่งสะสมคะแนน"
+  },
+  "选择对手": {
+    "es": "Elige rival",
+    "vi": "Chọn đối thủ",
+    "ja": "相手を選ぶ",
+    "ko": "상대 선택",
+    "th": "เลือกคู่ต่อสู้"
+  },
+  "还差 {n} 分解锁": {
+    "es": "Faltan {n} puntos para desbloquear",
+    "vi": "Còn {n} điểm nữa để mở khóa",
+    "ja": "あと {n} 点で解除",
+    "ko": "{n}점 더 모으면 잠금 해제",
+    "th": "อีก {n} คะแนนจะปลดล็อก"
+  },
+  "需要头衔：{title}": {
+    "es": "Requiere el título: {title}",
+    "vi": "Cần danh hiệu: {title}",
+    "ja": "必要な称号：{title}",
+    "ko": "필요 칭호: {title}",
+    "th": "ต้องมีตำแหน่ง: {title}"
+  },
+  "这是自动技能，无需手动开启。": {
+    "es": "Es una habilidad automática: no hay que activarla.",
+    "vi": "Đây là kỹ năng tự động, không cần bật tay.",
+    "ja": "自動スキルなので、手動でオンにする必要はありません。",
+    "ko": "자동 스킬이라 직접 켤 필요가 없어요.",
+    "th": "สกิลอัตโนมัติ ไม่ต้องเปิดเอง"
+  },
+  "悬赏令要绑定当前题目：请先到「学习」页打开一道题，再回来发布。": {
+    "es": "La recompensa se vincula a la pregunta actual: abre una en Aprender y vuelve para publicarla.",
+    "vi": "Lệnh treo thưởng gắn với câu hiện tại: hãy mở một câu ở trang Học, rồi quay lại đăng.",
+    "ja": "懸賞金は今の問題にひも付けます。先に「学習」で問題を開いてから戻って発行してね。",
+    "ko": "현상금은 현재 문제에 연결돼요. 먼저 「학습」에서 문제를 연 다음 돌아와서 발행하세요.",
+    "th": "บำเหน็จผูกกับข้อปัจจุบัน: เปิดข้อในหน้าเรียนก่อน แล้วค่อยกลับมาประกาศ"
+  },
+  "请先填写题干和 2-4 个选项": {
+    "es": "Escribe la pregunta y 2-4 opciones",
+    "vi": "Hãy nhập đề và 2-4 lựa chọn",
+    "ja": "問題文と選択肢を 2–4 個書いてね",
+    "ko": "문제와 보기 2–4개를 먼저 적어 주세요",
+    "th": "กรอกโจทย์และตัวเลือก 2–4 ข้อก่อน"
+  },
+  "选项（每行一个，2-4 个）": {
+    "es": "Opciones (una por línea, 2-4)",
+    "vi": "Lựa chọn (mỗi dòng một, 2-4)",
+    "ja": "選択肢（1行に1つ、2–4個）",
+    "ko": "보기 (한 줄에 하나, 2–4개)",
+    "th": "ตัวเลือก (บรรทัดละ 1 ข้อ, 2–4 ข้อ)"
+  },
+  "第 {n} 项": {
+    "es": "Opción {n}",
+    "vi": "Mục {n}",
+    "ja": "第 {n} 項",
+    "ko": "{n}번",
+    "th": "ข้อที่ {n}"
+  },
+  "题目类型": {
+    "es": "Tipo de pregunta",
+    "vi": "Loại câu hỏi",
+    "ja": "問題タイプ",
+    "ko": "문제 유형",
+    "th": "ประเภทข้อ"
+  },
+  "请先输入你说的英文句子": {
+    "es": "Escribe primero la frase que dijiste en inglés",
+    "vi": "Hãy nhập câu tiếng Anh bạn vừa nói",
+    "ja": "先に話した英語の文を入力してね",
+    "ko": "방금 말한 영어 문장을 먼저 입력하세요",
+    "th": "พิมพ์ประโยคภาษาอังกฤษที่คุณพูดก่อน"
+  },
+  "把你刚才说的英文写在这里（选填，用于打分）": {
+    "es": "Escribe aquí el inglés que acabas de decir (opcional, para puntuar)",
+    "vi": "Viết câu tiếng Anh bạn vừa nói (tuỳ chọn, để chấm điểm)",
+    "ja": "今言った英語をここに書いてね（任意・採点用）",
+    "ko": "방금 말한 영어를 여기에 적어 주세요 (선택, 채점용)",
+    "th": "พิมพ์ภาษาอังกฤษที่คุณเพิ่งพูด (ไม่บังคับ ใช้ให้คะแนน)"
+  },
+  "点击「开始录音」跟读并回听，또는在下方手动输入句子来打分。": {
+    "es": "Toca «Empezar a grabar» para repetir y escucharte, o escribe la frase abajo para puntuar.",
+    "vi": "Chạm «Bắt đầu ghi» để đọc theo và nghe lại, hoặc nhập câu bên dưới để chấm điểm.",
+    "ja": "「録音を開始」をタップしてまねして聞き返すか、下に文を入力して採点できます。",
+    "ko": "「녹음 시작」을 눌러 따라 읽고 들어 보거나, 아래에 문장을 직접 입력해 채점하세요.",
+    "th": "แตะ «เริ่มอัดเสียง» เพื่ออ่านตามแล้วฟังย้อน หรือพิมพ์ประโยคด้านล่างเพื่อให้คะแนน"
+  },
+  "baby": {
+    "es": "Bebé",
+    "vi": "Nhỏ",
+    "ja": "赤ちゃん",
+    "ko": "아기",
+    "th": "วัยเด็ก"
+  },
+  "young": {
+    "es": "Joven",
+    "vi": "Thiếu niên",
+    "ja": "幼年",
+    "ko": "성장기",
+    "th": "วัยกำลังโต"
+  },
+  "adult": {
+    "es": "Adulto",
+    "vi": "Trưởng thành",
+    "ja": "成体",
+    "ko": "성체",
+    "th": "วัยโต"
+  },
+  "dictation": {
+    "es": "Dictado",
+    "vi": "Chính tả",
+    "ja": "ディクテーション",
+    "ko": "받아쓰기",
+    "th": "เขียนตามคำบอก"
+  },
+  "listening": {
+    "es": "Comprensión oral",
+    "vi": "Nghe",
+    "ja": "リスニング",
+    "ko": "듣기",
+    "th": "การฟัง"
+  },
+  "reading": {
+    "es": "Lectura",
+    "vi": "Đọc",
+    "ja": "読解",
+    "ko": "읽기",
+    "th": "การอ่าน"
+  },
+  "speaking": {
+    "es": "Expresión oral",
+    "vi": "Nói",
+    "ja": "スピーキング",
+    "ko": "말하기",
+    "th": "การพูด"
+  },
+  "writing": {
+    "es": "Escritura",
+    "vi": "Viết",
+    "ja": "ライティング",
+    "ko": "쓰기",
+    "th": "การเขียน"
+  },
+  "iPhone 添加到主屏幕（桌面模式）时，系统限制了实时语音转文字。你可以继续录音并回听自测，或在下方手动输入你说的句子；也可以用 Safari 浏览器打开本站，即可启用实时语音识别。": {
+    "es": "En iPhone, el modo pantalla de inicio (independiente) bloquea la transcripción en vivo. Puedes grabar y escuchar, escribir abajo lo que dijiste, o abrir el sitio en Safari para activar el reconocimiento en vivo.",
+    "vi": "Trên iPhone, chế độ màn hình chính (độc lập) chặn nhận lời nói trực tiếp. Bạn vẫn có thể ghi rồi nghe lại, gõ câu đã nói ở dưới, hoặc mở trang trong Safari để bật nhận dạng trực tiếp.",
+    "ja": "iPhone のホーム画面（スタンドアロン）では、リアルタイム音声認識が制限されます。録音して聞き返す、下に英文を入力する、または Safari で開くとリアルタイム認識が使えます。",
+    "ko": "아이폰 홈 화면(독립) 모드에서는 실시간 음성 인식이 제한됩니다. 녹음 후 다시 듣거나 아래에 말한 문장을 입력하거나, Safari로 열면 실시간 인식을 쓸 수 있어요.",
+    "th": "บน iPhone โหมดหน้าจอหลัก (แยกต่างหาก) ระบบจะจำกัดการแปลงเสียงเป็นข้อความแบบสด คุณยังอัดแล้วฟังย้อน หรือพิมพ์ประโยคด้านล่างได้ หรือเปิดเว็บใน Safari เพื่อใช้การรู้จำเสียงแบบสด"
+  },
+  "✍️ Analytical Writing": {
+    "es": "✍️ Analytical Writing",
+    "vi": "✍️ Analytical Writing",
+    "ja": "✍️ Analytical Writing",
+    "ko": "✍️ Analytical Writing",
+    "th": "✍️ Analytical Writing"
+  },
+  "✍️ Business Writing": {
+    "es": "✍️ Business Writing",
+    "vi": "✍️ Business Writing",
+    "ja": "✍️ Business Writing",
+    "ko": "✍️ Business Writing",
+    "th": "✍️ Business Writing"
+  },
+  "✍️ Civic Writing": {
+    "es": "✍️ Civic Writing",
+    "vi": "✍️ Civic Writing",
+    "ja": "✍️ Civic Writing",
+    "ko": "✍️ Civic Writing",
+    "th": "✍️ Civic Writing"
+  },
+  "✍️ Daily Writing": {
+    "es": "✍️ Daily Writing",
+    "vi": "✍️ Daily Writing",
+    "ja": "✍️ Daily Writing",
+    "ko": "✍️ Daily Writing",
+    "th": "✍️ Daily Writing"
+  },
+  "✍️ Health Writing": {
+    "es": "✍️ Health Writing",
+    "vi": "✍️ Health Writing",
+    "ja": "✍️ Health Writing",
+    "ko": "✍️ Health Writing",
+    "th": "✍️ Health Writing"
+  },
+  "✍️ NZ Life Writing": {
+    "es": "✍️ NZ Life Writing",
+    "vi": "✍️ NZ Life Writing",
+    "ja": "✍️ NZ Life Writing",
+    "ko": "✍️ NZ Life Writing",
+    "th": "✍️ NZ Life Writing"
+  },
+  "✍️ Practical Writing": {
+    "es": "✍️ Practical Writing",
+    "vi": "✍️ Practical Writing",
+    "ja": "✍️ Practical Writing",
+    "ko": "✍️ Practical Writing",
+    "th": "✍️ Practical Writing"
+  },
+  "✍️ Science Writing": {
+    "es": "✍️ Science Writing",
+    "vi": "✍️ Science Writing",
+    "ja": "✍️ Science Writing",
+    "ko": "✍️ Science Writing",
+    "th": "✍️ Science Writing"
+  },
+  "✍️ Shopping Writing": {
+    "es": "✍️ Shopping Writing",
+    "vi": "✍️ Shopping Writing",
+    "ja": "✍️ Shopping Writing",
+    "ko": "✍️ Shopping Writing",
+    "th": "✍️ Shopping Writing"
+  },
+  "✍️ Tech Writing": {
+    "es": "✍️ Tech Writing",
+    "vi": "✍️ Tech Writing",
+    "ja": "✍️ Tech Writing",
+    "ko": "✍️ Tech Writing",
+    "th": "✍️ Tech Writing"
+  },
+  "✍️ Travel Writing": {
+    "es": "✍️ Travel Writing",
+    "vi": "✍️ Travel Writing",
+    "ja": "✍️ Travel Writing",
+    "ko": "✍️ Travel Writing",
+    "th": "✍️ Travel Writing"
+  },
+  "✍️ Workplace Writing": {
+    "es": "✍️ Workplace Writing",
+    "vi": "✍️ Workplace Writing",
+    "ja": "✍️ Workplace Writing",
+    "ko": "✍️ Workplace Writing",
+    "th": "✍️ Workplace Writing"
+  },
+  "🎧 Analytical Listening": {
+    "es": "🎧 Analytical Listening",
+    "vi": "🎧 Analytical Listening",
+    "ja": "🎧 Analytical Listening",
+    "ko": "🎧 Analytical Listening",
+    "th": "🎧 Analytical Listening"
+  },
+  "🎧 Business Listening": {
+    "es": "🎧 Business Listening",
+    "vi": "🎧 Business Listening",
+    "ja": "🎧 Business Listening",
+    "ko": "🎧 Business Listening",
+    "th": "🎧 Business Listening"
+  },
+  "🎧 Civic Listening": {
+    "es": "🎧 Civic Listening",
+    "vi": "🎧 Civic Listening",
+    "ja": "🎧 Civic Listening",
+    "ko": "🎧 Civic Listening",
+    "th": "🎧 Civic Listening"
+  },
+  "🎧 Daily Listening": {
+    "es": "🎧 Daily Listening",
+    "vi": "🎧 Daily Listening",
+    "ja": "🎧 Daily Listening",
+    "ko": "🎧 Daily Listening",
+    "th": "🎧 Daily Listening"
+  },
+  "🎧 Health Listening": {
+    "es": "🎧 Health Listening",
+    "vi": "🎧 Health Listening",
+    "ja": "🎧 Health Listening",
+    "ko": "🎧 Health Listening",
+    "th": "🎧 Health Listening"
+  },
+  "🎧 NZ Life Listening": {
+    "es": "🎧 NZ Life Listening",
+    "vi": "🎧 NZ Life Listening",
+    "ja": "🎧 NZ Life Listening",
+    "ko": "🎧 NZ Life Listening",
+    "th": "🎧 NZ Life Listening"
+  },
+  "🎧 Practical Listening": {
+    "es": "🎧 Practical Listening",
+    "vi": "🎧 Practical Listening",
+    "ja": "🎧 Practical Listening",
+    "ko": "🎧 Practical Listening",
+    "th": "🎧 Practical Listening"
+  },
+  "🎧 Science Listening": {
+    "es": "🎧 Science Listening",
+    "vi": "🎧 Science Listening",
+    "ja": "🎧 Science Listening",
+    "ko": "🎧 Science Listening",
+    "th": "🎧 Science Listening"
+  },
+  "🎧 Shopping Listening": {
+    "es": "🎧 Shopping Listening",
+    "vi": "🎧 Shopping Listening",
+    "ja": "🎧 Shopping Listening",
+    "ko": "🎧 Shopping Listening",
+    "th": "🎧 Shopping Listening"
+  },
+  "🎧 Tech Listening": {
+    "es": "🎧 Tech Listening",
+    "vi": "🎧 Tech Listening",
+    "ja": "🎧 Tech Listening",
+    "ko": "🎧 Tech Listening",
+    "th": "🎧 Tech Listening"
+  },
+  "🎧 Travel Listening": {
+    "es": "🎧 Travel Listening",
+    "vi": "🎧 Travel Listening",
+    "ja": "🎧 Travel Listening",
+    "ko": "🎧 Travel Listening",
+    "th": "🎧 Travel Listening"
+  },
+  "🎧 Workplace Listening": {
+    "es": "🎧 Workplace Listening",
+    "vi": "🎧 Workplace Listening",
+    "ja": "🎧 Workplace Listening",
+    "ko": "🎧 Workplace Listening",
+    "th": "🎧 Workplace Listening"
+  },
+  "📖 Analytical Reading": {
+    "es": "📖 Analytical Reading",
+    "vi": "📖 Analytical Reading",
+    "ja": "📖 Analytical Reading",
+    "ko": "📖 Analytical Reading",
+    "th": "📖 Analytical Reading"
+  },
+  "📖 Business Reading": {
+    "es": "📖 Business Reading",
+    "vi": "📖 Business Reading",
+    "ja": "📖 Business Reading",
+    "ko": "📖 Business Reading",
+    "th": "📖 Business Reading"
+  },
+  "📖 Civic Reading": {
+    "es": "📖 Civic Reading",
+    "vi": "📖 Civic Reading",
+    "ja": "📖 Civic Reading",
+    "ko": "📖 Civic Reading",
+    "th": "📖 Civic Reading"
+  },
+  "📖 Daily Reading": {
+    "es": "📖 Daily Reading",
+    "vi": "📖 Daily Reading",
+    "ja": "📖 Daily Reading",
+    "ko": "📖 Daily Reading",
+    "th": "📖 Daily Reading"
+  },
+  "📖 Health Reading": {
+    "es": "📖 Health Reading",
+    "vi": "📖 Health Reading",
+    "ja": "📖 Health Reading",
+    "ko": "📖 Health Reading",
+    "th": "📖 Health Reading"
+  },
+  "📖 NZ Life Reading": {
+    "es": "📖 NZ Life Reading",
+    "vi": "📖 NZ Life Reading",
+    "ja": "📖 NZ Life Reading",
+    "ko": "📖 NZ Life Reading",
+    "th": "📖 NZ Life Reading"
+  },
+  "📖 Practical Reading": {
+    "es": "📖 Practical Reading",
+    "vi": "📖 Practical Reading",
+    "ja": "📖 Practical Reading",
+    "ko": "📖 Practical Reading",
+    "th": "📖 Practical Reading"
+  },
+  "📖 Science Reading": {
+    "es": "📖 Science Reading",
+    "vi": "📖 Science Reading",
+    "ja": "📖 Science Reading",
+    "ko": "📖 Science Reading",
+    "th": "📖 Science Reading"
+  },
+  "📖 Shopping Reading": {
+    "es": "📖 Shopping Reading",
+    "vi": "📖 Shopping Reading",
+    "ja": "📖 Shopping Reading",
+    "ko": "📖 Shopping Reading",
+    "th": "📖 Shopping Reading"
+  },
+  "📖 Tech Reading": {
+    "es": "📖 Tech Reading",
+    "vi": "📖 Tech Reading",
+    "ja": "📖 Tech Reading",
+    "ko": "📖 Tech Reading",
+    "th": "📖 Tech Reading"
+  },
+  "📖 Travel Reading": {
+    "es": "📖 Travel Reading",
+    "vi": "📖 Travel Reading",
+    "ja": "📖 Travel Reading",
+    "ko": "📖 Travel Reading",
+    "th": "📖 Travel Reading"
+  },
+  "📖 Workplace Reading": {
+    "es": "📖 Workplace Reading",
+    "vi": "📖 Workplace Reading",
+    "ja": "📖 Workplace Reading",
+    "ko": "📖 Workplace Reading",
+    "th": "📖 Workplace Reading"
+  },
+  "🗣️ Analytical Speaking": {
+    "es": "🗣️ Analytical Speaking",
+    "vi": "🗣️ Analytical Speaking",
+    "ja": "🗣️ Analytical Speaking",
+    "ko": "🗣️ Analytical Speaking",
+    "th": "🗣️ Analytical Speaking"
+  },
+  "🗣️ Business Speaking": {
+    "es": "🗣️ Business Speaking",
+    "vi": "🗣️ Business Speaking",
+    "ja": "🗣️ Business Speaking",
+    "ko": "🗣️ Business Speaking",
+    "th": "🗣️ Business Speaking"
+  },
+  "🗣️ Civic Speaking": {
+    "es": "🗣️ Civic Speaking",
+    "vi": "🗣️ Civic Speaking",
+    "ja": "🗣️ Civic Speaking",
+    "ko": "🗣️ Civic Speaking",
+    "th": "🗣️ Civic Speaking"
+  },
+  "🗣️ Daily Speaking": {
+    "es": "🗣️ Daily Speaking",
+    "vi": "🗣️ Daily Speaking",
+    "ja": "🗣️ Daily Speaking",
+    "ko": "🗣️ Daily Speaking",
+    "th": "🗣️ Daily Speaking"
+  },
+  "🗣️ Health Speaking": {
+    "es": "🗣️ Health Speaking",
+    "vi": "🗣️ Health Speaking",
+    "ja": "🗣️ Health Speaking",
+    "ko": "🗣️ Health Speaking",
+    "th": "🗣️ Health Speaking"
+  },
+  "🗣️ NZ Life Speaking": {
+    "es": "🗣️ NZ Life Speaking",
+    "vi": "🗣️ NZ Life Speaking",
+    "ja": "🗣️ NZ Life Speaking",
+    "ko": "🗣️ NZ Life Speaking",
+    "th": "🗣️ NZ Life Speaking"
+  },
+  "🗣️ Practical Speaking": {
+    "es": "🗣️ Practical Speaking",
+    "vi": "🗣️ Practical Speaking",
+    "ja": "🗣️ Practical Speaking",
+    "ko": "🗣️ Practical Speaking",
+    "th": "🗣️ Practical Speaking"
+  },
+  "🗣️ Science Speaking": {
+    "es": "🗣️ Science Speaking",
+    "vi": "🗣️ Science Speaking",
+    "ja": "🗣️ Science Speaking",
+    "ko": "🗣️ Science Speaking",
+    "th": "🗣️ Science Speaking"
+  },
+  "🗣️ Shopping Speaking": {
+    "es": "🗣️ Shopping Speaking",
+    "vi": "🗣️ Shopping Speaking",
+    "ja": "🗣️ Shopping Speaking",
+    "ko": "🗣️ Shopping Speaking",
+    "th": "🗣️ Shopping Speaking"
+  },
+  "🗣️ Tech Speaking": {
+    "es": "🗣️ Tech Speaking",
+    "vi": "🗣️ Tech Speaking",
+    "ja": "🗣️ Tech Speaking",
+    "ko": "🗣️ Tech Speaking",
+    "th": "🗣️ Tech Speaking"
+  },
+  "🗣️ Travel Speaking": {
+    "es": "🗣️ Travel Speaking",
+    "vi": "🗣️ Travel Speaking",
+    "ja": "🗣️ Travel Speaking",
+    "ko": "🗣️ Travel Speaking",
+    "th": "🗣️ Travel Speaking"
+  },
+  "🗣️ Workplace Speaking": {
+    "es": "🗣️ Workplace Speaking",
+    "vi": "🗣️ Workplace Speaking",
+    "ja": "🗣️ Workplace Speaking",
+    "ko": "🗣️ Workplace Speaking",
+    "th": "🗣️ Workplace Speaking"
+  },
+  "下午好": {
+    "es": "Buenas tardes",
+    "vi": "Chào buổi chiều",
+    "ja": "こんにちは",
+    "ko": "안녕하세요",
+    "th": "สวัสดีตอนบ่าย"
+  },
+  "中午好": {
+    "es": "Buenas tardes",
+    "vi": "Chào buổi trưa",
+    "ja": "こんにちは",
+    "ko": "안녕하세요",
+    "th": "สวัสดีตอนเที่ยง"
+  },
+  "你": {
+    "es": "tú",
+    "vi": "bạn",
+    "ja": "あなた",
+    "ko": "당신",
+    "th": "คุณ"
+  },
+  "公告": {
+    "es": "Aviso",
+    "vi": "Thông báo",
+    "ja": "お知らせ",
+    "ko": "공지",
+    "th": "ประกาศ"
+  },
+  "再攒 {n} 积分即可免费领养": {
+    "es": "Faltan {n} puntos para adoptar gratis",
+    "vi": "Còn {n} điểm nữa là nhận nuôi miễn phí",
+    "ja": "あと {n} ポイントで無料で迎えられます",
+    "ko": "무료 입양까지 {n}점 남았어요",
+    "th": "อีก {n} คะแนนจะรับเลี้ยงฟรี"
+  },
+  "可以免费领养啦！": {
+    "es": "¡Listo para adoptar gratis!",
+    "vi": "Có thể nhận nuôi miễn phí rồi!",
+    "ja": "無料で迎えられるよ！",
+    "ko": "무료로 입양할 수 있어요!",
+    "th": "รับเลี้ยงฟรีได้แล้ว!"
+  },
+  "回礼": {
+    "es": "Devolver el detalle",
+    "vi": "Hồi lễ",
+    "ja": "お返し",
+    "ko": "답례",
+    "th": "ตอบแทน"
+  },
+  "回访": {
+    "es": "Devolver la visita",
+    "vi": "Thăm lại",
+    "ja": "お返しに訪ねる",
+    "ko": "답방",
+    "th": "ไปเยี่ยมกลับ"
+  },
+  "小屋 · 商店 · 游戏 · 串门": {
+    "es": "Casita · tienda · juegos · visitas",
+    "vi": "Nhà nhỏ · cửa hàng · trò chơi · thăm nhà",
+    "ja": "ハウス · ショップ · ゲーム · 訪問",
+    "ko": "오두막 · 상점 · 게임 · 방문",
+    "th": "บ้าน · ร้าน · เกม · แวะบ้าน"
+  },
+  "小组与完整排行榜 ▾": {
+    "es": "Grupo y clasificación completa ▾",
+    "vi": "Nhóm và bảng xếp hạng đầy đủ ▾",
+    "ja": "グループと全ランキング ▾",
+    "ko": "그룹과 전체 리더보드 ▾",
+    "th": "กลุ่มและกระดานอันดับเต็ม ▾"
+  },
+  "已用手动输入的句子打分。": {
+    "es": "Se puntuó con la frase que escribiste.",
+    "vi": "Đã chấm bằng câu bạn nhập tay.",
+    "ja": "入力した文で採点しました。",
+    "ko": "직접 입력한 문장으로 채점했어요.",
+    "th": "ให้คะแนนจากประโยคที่พิมพ์แล้ว"
+  },
+  "待开启": {
+    "es": "Por abrir",
+    "vi": "Chưa mở",
+    "ja": "未開放",
+    "ko": "대기 중",
+    "th": "ยังไม่เปิด"
+  },
+  "成长中": {
+    "es": "Creciendo",
+    "vi": "Đang lớn",
+    "ja": "成長中",
+    "ko": "성장 중",
+    "th": "กำลังเติบโต"
+  },
+  "成长进度": {
+    "es": "Progreso de crecimiento",
+    "vi": "Tiến độ lớn lên",
+    "ja": "成長の進み",
+    "ko": "성장 진행도",
+    "th": "ความคืบหน้าการเติบโต"
+  },
+  "拜访了你的宠物": {
+    "es": "visitó a tu mascota",
+    "vi": "đã thăm thú cưng của bạn",
+    "ja": "があなたのペットを訪ねました",
+    "ko": "이(가) 당신의 펫을 방문했어요",
+    "th": "มาเยี่ยมสัตว์เลี้ยงของคุณ"
+  },
+  "更多宠物功能": {
+    "es": "Más funciones de mascotas",
+    "vi": "Thêm tính năng thú cưng",
+    "ja": "ほかのペット機能",
+    "ko": "더 많은 펫 기능",
+    "th": "ฟีเจอร์สัตว์เลี้ยงเพิ่มเติม"
+  },
+  "最近互动": {
+    "es": "Interacciones recientes",
+    "vi": "Tương tác gần đây",
+    "ja": "最近の交流",
+    "ko": "최근 교류",
+    "th": "ปฏิสัมพันธ์ล่าสุด"
+  },
+  "最近来访": {
+    "es": "Visitas recientes",
+    "vi": "Khách gần đây",
+    "ja": "最近の訪問",
+    "ko": "최근 방문",
+    "th": "ผู้มาเยี่ยมล่าสุด"
+  },
+  "每天练习后自动开启": {
+    "es": "Se abre solo después de practicar cada día",
+    "vi": "Tự mở sau khi luyện mỗi ngày",
+    "ja": "毎日の練習後に自動で開きます",
+    "ko": "매일 연습 후 자동으로 열려요",
+    "th": "เปิดเองหลังฝึกทุกวัน"
+  },
+  "每日惊喜盒": {
+    "es": "Caja sorpresa diaria",
+    "vi": "Hộp bất ngờ mỗi ngày",
+    "ja": "毎日のサプライズボックス",
+    "ko": "매일 서프라이즈 상자",
+    "th": "กล่องเซอร์ไพรส์รายวัน"
+  },
+  "点击「开始录音」跟读并回听，或在下方手动输入句子来打分。": {
+    "es": "Toca «Empezar a grabar» para repetir y escucharte, o escribe la frase abajo para puntuar.",
+    "vi": "Chạm «Bắt đầu ghi» để đọc theo và nghe lại, hoặc nhập câu bên dưới để chấm điểm.",
+    "ja": "「録音を開始」をタップしてまねして聞き返すか、下に文を入力して採点できます。",
+    "ko": "「녹음 시작」을 눌러 따라 읽고 들어 보거나, 아래에 문장을 직접 입력해 채점하세요.",
+    "th": "แตะ «เริ่มอัดเสียง» เพื่ออ่านตามแล้วฟังย้อน หรือพิมพ์ประโยคด้านล่างเพื่อให้คะแนน"
+  },
+  "点开查看你的宠物和领养入口": {
+    "es": "Ábrelo para ver tus mascotas y adoptar",
+    "vi": "Mở để xem thú cưng và lối nhận nuôi",
+    "ja": "タップしてペットと里親エントリを見る",
+    "ko": "눌러서 펫과 입양 입구를 보세요",
+    "th": "แตะเพื่อดูสัตว์เลี้ยงและทางรับเลี้ยง"
+  },
+  "用这段文字打分": {
+    "es": "Puntuar con este texto",
+    "vi": "Chấm điểm bằng đoạn này",
+    "ja": "この文章で採点する",
+    "ko": "이 텍스트로 채점",
+    "th": "ให้คะแนนด้วยข้อความนี้"
+  },
+  "登录后领养你的第一只宠物": {
+    "es": "Inicia sesión para adoptar tu primera mascota",
+    "vi": "Đăng nhập để nhận thú cưng đầu tiên",
+    "ja": "ログインして最初のペットを迎えよう",
+    "ko": "로그인하고 첫 펫을 입양하세요",
+    "th": "เข้าสู่ระบบเพื่อรับเลี้ยงสัตว์เลี้ยงตัวแรก"
+  },
+  "看看 6 种宠物长大后的样子": {
+    "es": "Mira cómo crecen las 6 mascotas",
+    "vi": "Xem 6 thú cưng lớn lên thế nào",
+    "ja": "6種のペットの成長後の姿を見る",
+    "ko": "펫 6종이 자란 모습을 보세요",
+    "th": "ดูทั้ง 6 ชนิดตอนโต"
+  },
+  "🍪 送零食": {
+    "es": "🍪 Dar un snack",
+    "vi": "🍪 Cho đồ ăn vặt",
+    "ja": "🍪 おやつをあげる",
+    "ko": "🍪 간식 주기",
+    "th": "🍪 ให้ขนม"
+  },
+  "🐾 看宠物": {
+    "es": "🐾 Ver mascota",
+    "vi": "🐾 Xem thú cưng",
+    "ja": "🐾 ペットを見る",
+    "ko": "🐾 펫 보기",
+    "th": "🐾 ดูสัตว์เลี้ยง"
+  },
+  "👋 戳一戳": {
+    "es": "👋 Tocar",
+    "vi": "👋 Chạm một cái",
+    "ja": "👋 つつく",
+    "ko": "👋 톡 치기",
+    "th": "👋 แตะเบา ๆ"
+  },
+  "你已累计完成 {n} 题，可以免费领养第一只宠物啦！": {
+    "es": "Has respondido {n} preguntas en total: ¡adopta tu primera mascota gratis!",
+    "vi": "Bạn đã làm tổng cộng {n} câu — hãy nhận miễn phí thú cưng đầu tiên!",
+    "ja": "これまでに {n} 問解きました。最初のペットを無料で迎えられます！",
+    "ko": "지금까지 총 {n}문제를 풀었어요. 첫 펫을 무료로 입양하세요!",
+    "th": "คุณทำไปแล้วทั้งหมด {n} ข้อ — รับเลี้ยงสัตว์เลี้ยงตัวแรกฟรีได้แล้ว!"
+  },
+  "你已完成今日打卡，可以免费领养第一只宠物啦！": {
+    "es": "Has hecho el check-in de hoy: ¡adopta tu primera mascota gratis!",
+    "vi": "Bạn đã điểm danh hôm nay — hãy nhận miễn phí thú cưng đầu tiên!",
+    "ja": "今日のチェックインが完了しました。最初のペットを無料で迎えられます！",
+    "ko": "오늘 출석을 완료했어요. 첫 펫을 무료로 입양하세요!",
+    "th": "คุณเช็กอินวันนี้แล้ว — รับเลี้ยงสัตว์เลี้ยงตัวแรกฟรีได้แล้ว!"
+  },
+  "你的积分已达到 30，可以免费领养第一只宠物啦！": {
+    "es": "Has llegado a 30 puntos: ¡adopta tu primera mascota gratis!",
+    "vi": "Bạn đã có 30 điểm — hãy nhận miễn phí thú cưng đầu tiên!",
+    "ja": "ポイントが 30 に達しました。最初のペットを無料で迎えられます！",
+    "ko": "점수가 30점에 닿았어요. 첫 펫을 무료로 입양하세요!",
+    "th": "คะแนนของคุณถึง 30 แล้ว — รับเลี้ยงสัตว์เลี้ยงตัวแรกฟรีได้แล้ว!"
+  },
+  "发送": {
+    "es": "Enviar",
+    "vi": "Gửi",
+    "ja": "送信",
+    "ko": "보내기",
+    "th": "ส่ง"
+  },
+  "请先登录后再点赞": {
+    "es": "Inicia sesión para dar me gusta",
+    "vi": "Hãy đăng nhập rồi mới thích",
+    "ja": "いいねするにはログインしてね",
+    "ko": "좋아요는 로그인 후 사용할 수 있어요",
+    "th": "เข้าสู่ระบบก่อนจึงกดถูกใจได้"
+  },
+  "标记已练习": {
+    "es": "Marcar como practicado",
+    "vi": "Đánh dấu đã luyện",
+    "ja": "練習済みにする",
+    "ko": "연습 완료로 표시",
+    "th": "ทำเครื่องหมายว่าฝึกแล้ว"
+  },
+  "点赞": {
+    "es": "Me gusta",
+    "vi": "Thích",
+    "ja": "いいね",
+    "ko": "좋아요",
+    "th": "ถูกใจ"
+  },
+  "回复": {
+    "es": "Responder",
+    "vi": "Trả lời",
+    "ja": "返信",
+    "ko": "답글",
+    "th": "ตอบกลับ"
+  },
+  "已点赞 👍": {
+    "es": "Te gusta 👍",
+    "vi": "Đã thích 👍",
+    "ja": "いいねしました 👍",
+    "ko": "좋아요 했어요 👍",
+    "th": "ถูกใจแล้ว 👍"
+  },
+  "点赞已记录 👍": {
+    "es": "Me gusta anotado 👍",
+    "vi": "Đã ghi nhận lượt thích 👍",
+    "ja": "いいねを記録しました 👍",
+    "ko": "좋아요가 기록됐어요 👍",
+    "th": "บันทึกถูกใจแล้ว 👍"
+  },
+  "回复一下 TA 吧～": {
+    "es": "Responde un mensaje~",
+    "vi": "Hãy trả lời một câu nhé~",
+    "ja": "返信してみよう～",
+    "ko": "답글을 남겨 보세요~",
+    "th": "ลองตอบกลับหน่อยสิ~"
+  },
+  "立即重练": {
+    "es": "Practicar ahora",
+    "vi": "Luyện lại ngay",
+    "ja": "今すぐ再練習",
+    "ko": "지금 다시 연습",
+    "th": "ฝึกอีกครั้งทันที"
+  },
+  "选一句话鼓励大家": {
+    "es": "Elige una frase para animar a todos",
+    "vi": "Chọn một câu để cổ vũ mọi người",
+    "ja": "みんなを励ます一言を選ぼう",
+    "ko": "모두를 응원할 한마디를 고르세요",
+    "th": "เลือกประโยคให้กำลังใจทุกคน"
+  },
+  "预览：": {
+    "es": "Vista previa: ",
+    "vi": "Xem trước: ",
+    "ja": "プレビュー：",
+    "ko": "미리보기: ",
+    "th": "ตัวอย่าง: "
+  },
+  "今天谁还没开始练？一起打卡吧！💪": {
+    "es": "¿Quién no ha practicado aún hoy? ¡Hagamos el check-in juntos! 💪",
+    "vi": "Hôm nay ai chưa luyện? Cùng điểm danh nào! 💪",
+    "ja": "今日まだ始めてない人はいる？一緒にチェックインしよう！💪",
+    "ko": "오늘 아직 안 시작한 사람? 같이 출석해요! 💪",
+    "th": "วันนี้ใครยังไม่เริ่มฝึก? มาเช็กอินด้วยกัน! 💪"
+  },
+  "我已经练完啦，轮到你了！😄": {
+    "es": "¡Yo ya terminé, te toca! 😄",
+    "vi": "Mình luyện xong rồi, đến lượt bạn! 😄",
+    "ja": "今日の分は終わったよ。次はあなた！😄",
+    "ko": "나는 오늘 끝냈어요. 이제 당신 차례! 😄",
+    "th": "ฉันฝึกเสร็จแล้ว ถึงตาคุณแล้ว! 😄"
+  },
+  "加油，每天 5 分钟就够了！🔥": {
+    "es": "¡Ánimo! Con 5 minutos al día basta 🔥",
+    "vi": "Cố lên, mỗi ngày 5 phút là đủ! 🔥",
+    "ja": "大丈夫、毎日5分で十分！🔥",
+    "ko": "화이팅! 매일 5분이면 충분해요! 🔥",
+    "th": "สู้ ๆ วันละ 5 นาทีก็พอ! 🔥"
+  },
+  "一起把今天的目标完成吧！🎯": {
+    "es": "¡Cumplamos juntos el objetivo de hoy! 🎯",
+    "vi": "Cùng hoàn thành mục tiêu hôm nay nào! 🎯",
+    "ja": "今日の目標、一緒に達成しよう！🎯",
+    "ko": "오늘 목표를 같이 달성해요! 🎯",
+    "th": "มาทำให้เป้าหมายวันนี้สำเร็จด้วยกัน! 🎯"
+  },
+  "已发送鼓励 ✅": {
+    "es": "Ánimo enviado ✅",
+    "vi": "Đã gửi lời cổ vũ ✅",
+    "ja": "励ましを送りました ✅",
+    "ko": "응원을 보냈어요 ✅",
+    "th": "ส่งกำลังใจแล้ว ✅"
+  },
+  "邀请好友成为学习搭档，或去广场看看大家在练什么。": {
+    "es": "Invita a un amigo a ser tu compañero, o visita la plaza para ver qué practican los demás.",
+    "vi": "Mời bạn trở thành bạn học, hoặc ra quảng trường xem mọi người đang luyện gì.",
+    "ja": "友だちを学習パートナーに招待するか、広場でみんなの練習を見てみよう。",
+    "ko": "친구를 학습 짝으로 초대하거나, 광장에서 다른 사람의 연습을 둘러보세요.",
+    "th": "ชวนเพื่อนมาเป็นคู่เรียน หรือไปดูที่ลานชุมชนว่าทุกคนฝึกอะไร"
+  },
+  "去广场看看": {
+    "es": "Visitar la plaza",
+    "vi": "Ra quảng trường xem",
+    "ja": "広場を見る",
+    "ko": "광장 둘러보기",
+    "th": "ไปดูที่ลานชุมชน"
+  },
+  "领养位": {
+    "es": "Espacio de mascota",
+    "vi": "Ô nhận nuôi",
+    "ja": "ペット枠",
+    "ko": "입양 자리",
+    "th": "ช่องรับเลี้ยง"
+  },
+  "领养新宠物": {
+    "es": "Adoptar una mascota nueva",
+    "vi": "Nhận thú cưng mới",
+    "ja": "新しいペットを迎える",
+    "ko": "새 펫 입양",
+    "th": "รับเลี้ยงตัวใหม่"
+  },
+  "今日已开启": {
+    "es": "Abierta hoy",
+    "vi": "Hôm nay đã mở",
+    "ja": "今日は開封済み",
+    "ko": "오늘 열었어요",
+    "th": "เปิดวันนี้แล้ว"
+  },
+  "新手第一步": {
+    "es": "Primer paso",
+    "vi": "Bước đầu cho người mới",
+    "ja": "最初の一歩",
+    "ko": "첫걸음",
+    "th": "ก้าวแรก"
+  },
+  "攒够 {n} 分，免费领养第一只宠物": {
+    "es": "Llega a {n} puntos para adoptar tu primera mascota gratis",
+    "vi": "Đủ {n} điểm để nhận miễn phí thú cưng đầu tiên",
+    "ja": "{n} ポイント貯めて最初のペットを無料で迎えよう",
+    "ko": "{n}점을 모으면 첫 펫을 무료로 입양할 수 있어요",
+    "th": "ครบ {n} คะแนน รับเลี้ยงสัตว์เลี้ยงตัวแรกฟรี"
+  },
+  "每题 +1": {
+    "es": "+1 por respuesta",
+    "vi": "+1 mỗi câu",
+    "ja": "1問につき +1",
+    "ko": "문제당 +1",
+    "th": "ข้อละ +1"
+  },
+  "答对任意一题立刻到账": {
+    "es": "Cualquier acierto cuenta al momento",
+    "vi": "Đúng bất kỳ câu nào là cộng ngay",
+    "ja": "どれか1問正解すればすぐに加算",
+    "ko": "아무 문제나 맞히면 바로 반영돼요",
+    "th": "ตอบถูกข้อใดก็เข้าทันที"
+  },
+  "每日 +10": {
+    "es": "+10 al día",
+    "vi": "+10 mỗi ngày",
+    "ja": "毎日 +10",
+    "ko": "매일 +10",
+    "th": "รายวัน +10"
+  },
+  "每天学满 20 分钟额外奖励": {
+    "es": "Bonus por 20 minutos de estudio al día",
+    "vi": "Thưởng thêm khi học đủ 20 phút mỗi ngày",
+    "ja": "毎日20分学ぶと追加ボーナス",
+    "ko": "매일 20분 학습 시 추가 보상",
+    "th": "โบนัสเมื่อเรียนครบ 20 นาทีต่อวัน"
+  },
+  "搭档第一次学习后各得 50 分": {
+    "es": "Ambos ganan 50 cuando tu compañero estudia por primera vez",
+    "vi": "Cả hai được 50 khi bạn học học lần đầu",
+    "ja": "パートナーが初めて学習すると二人とも 50 点",
+    "ko": "짝이 처음 학습하면 둘 다 50점을 받아요",
+    "th": "เมื่อคู่เรียนเรียนครั้งแรก ทั้งคู่ได้คนละ 50 คะแนน"
+  },
+  "查看完整规则（头衔、技能、连签奖励）": {
+    "es": "Ver las reglas completas (títulos, habilidades, rachas)",
+    "vi": "Xem đủ quy tắc (danh hiệu, kỹ năng, chuỗi ngày)",
+    "ja": "ルール全体を見る（称号、スキル、連続学習ボーナス）",
+    "ko": "전체 규칙 보기 (칭호, 스킬, 연속 출석 보상)",
+    "th": "ดูกฎทั้งหมด (ตำแหน่ง สกิล รางวัลเรียนต่อเนื่อง)"
+  },
+  "积分就能免费领养（{points} / {max}）。": {
+    "es": "puntos para adoptar gratis ({points} / {max}).",
+    "vi": "điểm để nhận nuôi miễn phí ({points} / {max}).",
+    "ja": "ポイントで無料で迎えられます（{points} / {max}）。",
+    "ko": "점이면 무료 입양할 수 있어요 ({points} / {max}).",
+    "th": "คะแนนจะรับเลี้ยงฟรีได้ ({points} / {max})"
+  },
+  "规则：今天答对 1 题，连续学习就 +1 🔥；进度环只统计答对的题数。": {
+    "es": "Regla: un acierto hoy suma +1 🔥 a tu racha; el anillo solo cuenta las respuestas correctas.",
+    "vi": "Quy tắc: đúng 1 câu hôm nay thì chuỗi +1 🔥; vòng tiến độ chỉ đếm câu đúng.",
+    "ja": "ルール：今日1問正解すると連続学習が +1 🔥。リングは正解数だけを数えます。",
+    "ko": "규칙: 오늘 1문제를 맞히면 연속 학습이 +1 🔥. 진행 고리는 정답만 셉니다.",
+    "th": "กฎ: ตอบถูก 1 ข้อวันนี้ สายต่อเนื่องจะ +1 🔥 วงแหวนนับเฉพาะข้อที่ถูก"
+  },
+  "规则：偷积分与头衔无关，需先完成今日 20 分钟目标；每天最多偷 2 次、每次最多 3 分。被看门狗抓住（30%）偷不到分，还会被扣 2 分。": {
+    "es": "Regla: robar puntos no depende de tu título. Primero cumple el objetivo de 20 minutos de hoy; hasta 2 intentos al día, máximo 3 puntos cada uno. Si te pilla el perro guardián (30%) no robas nada y pierdes 2 puntos.",
+    "vi": "Quy tắc: lấy điểm không liên quan danh hiệu. Hãy hoàn thành mục tiêu 20 phút hôm nay trước; tối đa 2 lần/ngày, mỗi lần tối đa 3 điểm. Bị chó canh bắt (30%) thì không lấy được điểm và bị trừ 2.",
+    "ja": "ルール：ポイントを取ることは称号と無関係。先に今日の20分目標を達成。1日最大2回、各最大3点。番犬に捕まる（30%）と取れず、さらに2点引かれます。",
+    "ko": "규칙: 점수 훔치기는 칭호와 무관해요. 먼저 오늘 20분 목표를 달성하세요. 하루 최대 2회, 회당 최대 3점. 감시견에게 잡히면(30%) 점수를 못 가져가고 2점이 깎여요.",
+    "th": "กฎ: การขโมยคะแนนไม่เกี่ยวกับตำแหน่ง ต้องทำเป้าหมาย 20 นาทีวันนี้ให้สำเร็จก่อน วันละไม่เกิน 2 ครั้ง ครั้งละไม่เกิน 3 คะแนน ถ้าถูกสุนัขเฝ้าจับได้ (30%) จะไม่ได้คะแนนและถูกหัก 2"
+  },
+  "积分满 30 就能免费领养第一只宠物；积分越高，头衔越高，还能解锁头衔技能。连续打卡还有额外奖励。": {
+    "es": "Con 30 puntos adoptas tu primera mascota gratis; más puntos suben tu título y desbloquean habilidades, y las rachas dan extras.",
+    "vi": "Đủ 30 điểm là nhận miễn phí thú cưng đầu tiên; điểm càng cao danh hiệu càng cao, mở khóa kỹ năng, chuỗi ngày còn thưởng thêm.",
+    "ja": "30ポイントで最初のペットを無料で迎えられます。ポイントが多いほど称号が上がり、スキルも解放。連続記録で追加ボーナスもあります。",
+    "ko": "30점이면 첫 펫을 무료로 입양할 수 있어요. 점수가 높을수록 칭호가 오르고 스킬이 열리며, 연속 출석 보상도 있어요.",
+    "th": "ครบ 30 คะแนนรับเลี้ยงสัตว์เลี้ยงตัวแรกฟรี คะแนนยิ่งสูงตำแหน่งยิ่งขึ้น ยังปลดล็อกสกิลตำแหน่ง และการเช็กอินต่อเนื่องมีโบนัสเพิ่ม"
+  },
+  "麦克风暂时用不了？可以先点喇叭听示范、大声跟读，再点「标记已练习」完成本题（无录音不计分）。": {
+    "es": "¿No funciona el micrófono? Toca el altavoz para oír el ejemplo, repítelo en voz alta y pulsa «Marcar como practicado» (sin grabación no hay puntos).",
+    "vi": "Mic chưa dùng được? Chạm loa để nghe mẫu, đọc to, rồi chạm «Đánh dấu đã luyện» (không ghi âm thì không có điểm).",
+    "ja": "マイクが使えない時は、スピーカーでお手本を聞いて声に出し、「練習済みにする」をタップ（録音なしはポイントなし）。",
+    "ko": "마이크가 안 되면 스피커로 예시를 듣고 크게 따라 읽은 뒤 「연습 완료로 표시」를 누르세요(녹음이 없으면 점수가 없어요).",
+    "th": "ไมค์ใช้ไม่ได้? แตะลำโพงฟังตัวอย่าง อ่านออกเสียง แล้วแตะ «ทำเครื่องหมายว่าฝึกแล้ว» (ไม่มีเสียงอัดจะไม่ได้คะแนน)"
+  },
+  "Chrome / Edge / 三星浏览器：": {
+    "es": "Chrome / Edge / Samsung Internet:",
+    "vi": "Chrome / Edge / Samsung Internet:",
+    "ja": "Chrome / Edge / Samsung Internet:",
+    "ko": "Chrome / Edge / Samsung Internet:",
+    "th": "Chrome / Edge / Samsung Internet:"
+  },
+  "iPhone（需 iOS 16.4+）": {
+    "es": "iPhone (iOS 16.4+)",
+    "vi": "iPhone (iOS 16.4+)",
+    "ja": "iPhone（iOS 16.4+）",
+    "ko": "iPhone (iOS 16.4+)",
+    "th": "iPhone (iOS 16.4+)"
+  },
+  "进入小屋": {
+    "en": "Enter",
+    "es": "Entrar",
+    "vi": "Vào nhà",
+    "ja": "小屋へ",
+    "ko": "들어가기",
+    "th": "เข้าบ้าน"
+  },
+  "参观小屋": {
+    "en": "Visit",
+    "es": "Visitar",
+    "vi": "Tham quan",
+    "ja": "見学",
+    "ko": "구경하기",
+    "th": "เยี่ยมชม"
+  },
+  "进入我的小屋": {
+    "en": "Enter my house",
+    "es": "Entrar a mi casita",
+    "vi": "Vào nhà nhỏ của tôi",
+    "ja": "自分の小屋に入る",
+    "ko": "내 오두막 들어가기",
+    "th": "เข้าบ้านเล็กของฉัน"
+  },
+  "看看 TA 的小屋": {
+    "en": "See their house",
+    "es": "Ver su casita",
+    "vi": "Xem nhà nhỏ của bạn ấy",
+    "ja": "相手の小屋を見る",
+    "ko": "상대의 오두막 보기",
+    "th": "ดูบ้านเล็กของเขา"
+  },
+  "我的小屋": {
+    "en": "My house",
+    "es": "Mi casita",
+    "vi": "Nhà nhỏ của tôi",
+    "ja": "マイハウス",
+    "ko": "내 오두막",
+    "th": "บ้านของฉัน"
+  },
+  "{name} 的小屋": {
+    "en": "{name}'s house",
+    "es": "Casita de {name}",
+    "vi": "Nhà nhỏ của {name}",
+    "ja": "{name} の小屋",
+    "ko": "{name}의 오두막",
+    "th": "บ้านของ {name}"
+  },
+  "🏠 小屋": {
+    "en": "🏠 House",
+    "es": "🏠 Casita",
+    "vi": "🏠 Nhà nhỏ",
+    "ja": "🏠 小屋",
+    "ko": "🏠 오두막",
+    "th": "🏠 บ้าน"
+  },
+  "🛋️ 家具店": {
+    "en": "🛋️ Furniture shop",
+    "es": "🛋️ Tienda de muebles",
+    "vi": "🛋️ Cửa hàng nội thất",
+    "ja": "🛋️ 家具店",
+    "ko": "🛋️ 가구점",
+    "th": "🛋️ ร้านเฟอร์นิเจอร์"
+  },
+  "🔁 交易市场": {
+    "en": "🔁 Marketplace",
+    "es": "🔁 Mercado",
+    "vi": "🔁 Chợ trao đổi",
+    "ja": "🔁 マーケット",
+    "ko": "🔁 거래 시장",
+    "th": "🔁 ตลาดซื้อขาย"
+  },
+  "一楼": {
+    "en": "1F",
+    "es": "Planta 1",
+    "vi": "Tầng 1",
+    "ja": "1階",
+    "ko": "1층",
+    "th": "ชั้น 1"
+  },
+  "二楼": {
+    "en": "2F",
+    "es": "Planta 2",
+    "vi": "Tầng 2",
+    "ja": "2階",
+    "ko": "2층",
+    "th": "ชั้น 2"
+  },
+  "布置房间": {
+    "en": "Arrange room",
+    "es": "Decorar la habitación",
+    "vi": "Bày trí phòng",
+    "ja": "部屋を模様替え",
+    "ko": "방 배치하기",
+    "th": "จัดห้อง"
+  },
+  "✏️ 布置房间": {
+    "en": "✏️ Arrange room",
+    "es": "✏️ Decorar la habitación",
+    "vi": "✏️ Bày trí phòng",
+    "ja": "✏️ 部屋を模様替え",
+    "ko": "✏️ 방 배치하기",
+    "th": "✏️ จัดห้อง"
+  },
+  "保存布局": {
+    "en": "Save layout",
+    "es": "Guardar diseño",
+    "vi": "Lưu bố trí",
+    "ja": "レイアウトを保存",
+    "ko": "배치 저장",
+    "th": "บันทึกการจัดวาง"
+  },
+  "取消": {
+    "en": "Cancel",
+    "es": "Cancelar",
+    "vi": "Hủy",
+    "ja": "キャンセル",
+    "ko": "취소",
+    "th": "ยกเลิก"
+  },
+  "关闭": {
+    "en": "Close",
+    "es": "Cerrar",
+    "vi": "Đóng",
+    "ja": "閉じる",
+    "ko": "닫기",
+    "th": "ปิด"
+  },
+  "收回背包": {
+    "en": "Put in bag",
+    "es": "Guardar en la mochila",
+    "vi": "Cất vào túi",
+    "ja": "バッグに戻す",
+    "ko": "가방에 넣기",
+    "th": "ใส่กระเป๋า"
+  },
+  "参观中 · 只能看不能动": {
+    "en": "Visiting · look only",
+    "es": "Visita · solo puedes mirar",
+    "vi": "Đang thăm · chỉ xem không sửa",
+    "ja": "見学中 · 見るだけ",
+    "ko": "구경 중 · 보기만 가능",
+    "th": "กำลังเยี่ยมชม · ดูได้อย่างเดียว"
+  },
+  "点家具选中，拖动移动；转圈圈旋转": {
+    "en": "Tap a piece to select, drag to move, use the arrows to rotate",
+    "es": "Toca un mueble para seleccionarlo, arrástralo y gíralo con las flechas",
+    "vi": "Chạm để chọn, kéo để di chuyển, dùng mũi tên để xoay",
+    "ja": "家具をタップして選び、ドラッグで移動、矢印で回転",
+    "ko": "가구를 눌러 선택하고 드래그로 옮기고 화살표로 회전하세요",
+    "th": "แตะเฟอร์นิเจอร์เพื่อเลือก ลากเพื่อย้าย ใช้ลูกศรเพื่อหมุน"
+  },
+  "角度吸附 15°": {
+    "en": "Snap 15°",
+    "es": "Ajuste 15°",
+    "vi": "Khớp 15°",
+    "ja": "15° スナップ",
+    "ko": "15° 스냅",
+    "th": "สแนป 15°"
+  },
+  "放大": {
+    "en": "Zoom in",
+    "es": "Acercar",
+    "vi": "Phóng to",
+    "ja": "拡大",
+    "ko": "확대",
+    "th": "ขยาย"
+  },
+  "缩小": {
+    "en": "Zoom out",
+    "es": "Alejar",
+    "vi": "Thu nhỏ",
+    "ja": "縮小",
+    "ko": "축소",
+    "th": "ย่อ"
+  },
+  "分": {
+    "en": "pts",
+    "es": "pts",
+    "vi": "điểm",
+    "ja": "ポイント",
+    "ko": "점",
+    "th": "คะแนน"
+  },
+  "{n} 分": {
+    "en": "{n} pts",
+    "es": "{n} pts",
+    "vi": "{n} điểm",
+    "ja": "{n}ポイント",
+    "ko": "{n}점",
+    "th": "{n} คะแนน"
+  },
+  "{n} 分 购买": {
+    "en": "{n} pts · Buy",
+    "es": "{n} pts · Comprar",
+    "vi": "{n} điểm · Mua",
+    "ja": "{n}ポイント · 購入",
+    "ko": "{n}점 · 구매",
+    "th": "{n} คะแนน · ซื้อ"
+  },
+  "二楼还没解锁": {
+    "en": "2F is still locked",
+    "es": "La planta 2 aún está bloqueada",
+    "vi": "Tầng 2 chưa mở khóa",
+    "ja": "2階はまだロック中",
+    "ko": "2층이 아직 잠겨 있어요",
+    "th": "ชั้น 2 ยังไม่ปลดล็อก"
+  },
+  "解锁 {n} 分": {
+    "en": "Unlock · {n} pts",
+    "es": "Desbloquear · {n} pts",
+    "vi": "Mở khóa · {n} điểm",
+    "ja": "ロック解除 · {n}ポイント",
+    "ko": "잠금 해제 · {n}점",
+    "th": "ปลดล็อก · {n} คะแนน"
+  },
+  "解锁后多 96 格可以布置（花分后积分不能低于当前头衔线）": {
+    "en": "Unlocks 96 more cells to decorate (your points cannot fall below your current title line).",
+    "es": "Desbloquea 96 casillas más para decorar (tus puntos no pueden quedar por debajo de tu título actual).",
+    "vi": "Mở thêm 96 ô để bày trí (điểm không được thấp hơn mốc danh hiệu hiện tại).",
+    "ja": "96マス広く模様替えできます（ポイントは現在の称号ラインを下回れません）。",
+    "ko": "배치할 칸이 96칸 더 늘어납니다(점수는 현재 칭호 기준 아래로 내려갈 수 없어요).",
+    "th": "ปลดล็อกอีก 96 ช่องสำหรับจัดวาง (คะแนนต้องไม่ต่ำกว่าเส้นตำแหน่งปัจจุบัน)"
+  },
+  "TA 还没解锁二楼": {
+    "en": "They haven't unlocked 2F yet",
+    "es": "Aún no ha desbloqueado la planta 2",
+    "vi": "Bạn ấy chưa mở tầng 2",
+    "ja": "相手はまだ2階を解放していません",
+    "ko": "상대는 아직 2층을 열지 않았어요",
+    "th": "อีกฝ่ายยังไม่ปลดล็อกชั้น 2"
+  },
+  "背包空空的，去家具店逛逛吧": {
+    "en": "Your bag is empty — browse the furniture shop",
+    "es": "La mochila está vacía — mira la tienda de muebles",
+    "vi": "Túi trống — ghé cửa hàng nội thất nhé",
+    "ja": "バッグは空です。家具店をのぞいてみよう",
+    "ko": "가방이 비어 있어요. 가구점에 가 보세요",
+    "th": "กระเป๋าว่าง ไปดูที่ร้านเฟอร์นิเจอร์ได้เลย"
+  },
+  "🎒 背包（{n}）": {
+    "en": "🎒 Bag ({n})",
+    "es": "🎒 Mochila ({n})",
+    "vi": "🎒 Túi ({n})",
+    "ja": "🎒 バッグ（{n}）",
+    "ko": "🎒 가방 ({n})",
+    "th": "🎒 กระเป๋า ({n})"
+  },
+  "另一层已摆 {n} 件": {
+    "en": "{n} placed on the other floor",
+    "es": "{n} colocados en la otra planta",
+    "vi": "Đã đặt {n} món ở tầng kia",
+    "ja": "別の階に {n} 点あります",
+    "ko": "다른 층에 {n}개 배치됨",
+    "th": "วางไว้ {n} ชิ้นที่อีกชั้น"
+  },
+  "颜色在购买时选定，买后不能改色；同款不同色同价。": {
+    "en": "Pick a colour when you buy; it cannot be changed later. Same item, same price in every colour.",
+    "es": "Elige el color al comprar; después no se puede cambiar. El mismo mueble cuesta igual en cualquier color.",
+    "vi": "Chọn màu lúc mua, không đổi được sau này. Cùng món, mọi màu đều cùng giá.",
+    "ja": "色は購入時に選び、後から変更できません。同じ家具なら色が違っても同じ値段です。",
+    "ko": "색은 구매 시 고르며 나중에 바꿀 수 없어요. 같은 가구는 색이 달라도 가격이 같아요.",
+    "th": "เลือกสีตอนซื้อ เปลี่ยนภายหลังไม่ได้ ของชิ้นเดียวกันทุกสีราคาเท่ากัน"
+  },
+  "挂墙": {
+    "en": "Wall",
+    "es": "Pared",
+    "vi": "Treo tường",
+    "ja": "壁掛け",
+    "ko": "벽걸이",
+    "th": "แขวนผนัง"
+  },
+  "挂窗": {
+    "en": "Window",
+    "es": "Ventana",
+    "vi": "Treo cửa sổ",
+    "ja": "窓掛け",
+    "ko": "창문",
+    "th": "แขวนหน้าต่าง"
+  },
+  "叠放": {
+    "en": "Stack",
+    "es": "Apilar",
+    "vi": "Chồng lên",
+    "ja": "重ね置き",
+    "ko": "겹쳐 두기",
+    "th": "วางซ้อน"
+  },
+  "1×1 / 吊顶": {
+    "en": "1×1 / ceiling",
+    "es": "1×1 / techo",
+    "vi": "1×1 / trần",
+    "ja": "1×1 / 天井",
+    "ko": "1×1 / 천장",
+    "th": "1×1 / เพดาน"
+  },
+  "{w}×{h} 格": {
+    "en": "{w}×{h} cells",
+    "es": "{w}×{h} casillas",
+    "vi": "{w}×{h} ô",
+    "ja": "{w}×{h} マス",
+    "ko": "{w}×{h}칸",
+    "th": "{w}×{h} ช่อง"
+  },
+  " · 靠墙": {
+    "en": " · against wall",
+    "es": " · junto a la pared",
+    "vi": " · sát tường",
+    "ja": " · 壁際",
+    "ko": " · 벽 쪽",
+    "th": " · ชิดผนัง"
+  },
+  "全部": {
+    "en": "All",
+    "es": "Todo",
+    "vi": "Tất cả",
+    "ja": "すべて",
+    "ko": "전체",
+    "th": "ทั้งหมด"
+  },
+  "卧室": {
+    "en": "Bedroom",
+    "es": "Dormitorio",
+    "vi": "Phòng ngủ",
+    "ja": "寝室",
+    "ko": "침실",
+    "th": "ห้องนอน"
+  },
+  "客厅": {
+    "en": "Living room",
+    "es": "Salón",
+    "vi": "Phòng khách",
+    "ja": "リビング",
+    "ko": "거실",
+    "th": "ห้องนั่งเล่น"
+  },
+  "餐厅": {
+    "en": "Dining",
+    "es": "Comedor",
+    "vi": "Phòng ăn",
+    "ja": "ダイニング",
+    "ko": "식당",
+    "th": "ห้องอาหาร"
+  },
+  "装饰": {
+    "en": "Decor",
+    "es": "Decoración",
+    "vi": "Trang trí",
+    "ja": "装飾",
+    "ko": "장식",
+    "th": "ของตกแต่ง"
+  },
+  "全部家具": {
+    "en": "All furniture",
+    "es": "Todos los muebles",
+    "vi": "Tất cả nội thất",
+    "ja": "すべての家具",
+    "ko": "모든 가구",
+    "th": "เฟอร์นิเจอร์ทั้งหมด"
+  },
+  "全部颜色": {
+    "en": "All colours",
+    "es": "Todos los colores",
+    "vi": "Mọi màu",
+    "ja": "すべての色",
+    "ko": "모든 색",
+    "th": "ทุกสี"
+  },
+  "价格从低到高": {
+    "en": "Price: low to high",
+    "es": "Precio: menor a mayor",
+    "vi": "Giá: thấp đến cao",
+    "ja": "価格が安い順",
+    "ko": "가격 낮은 순",
+    "th": "ราคาต่ำไปสูง"
+  },
+  "价格从高到低": {
+    "en": "Price: high to low",
+    "es": "Precio: mayor a menor",
+    "vi": "Giá: cao đến thấp",
+    "ja": "価格が高い順",
+    "ko": "가격 높은 순",
+    "th": "ราคาสูงไปต่ำ"
+  },
+  "加载中…": {
+    "en": "Loading…",
+    "es": "Cargando…",
+    "vi": "Đang tải…",
+    "ja": "読み込み中…",
+    "ko": "불러오는 중…",
+    "th": "กำลังโหลด…"
+  },
+  "正在打开小屋…": {
+    "en": "Opening the house…",
+    "es": "Abriendo la casita…",
+    "vi": "Đang mở nhà nhỏ…",
+    "ja": "小屋を開いています…",
+    "ko": "오두막을 여는 중…",
+    "th": "กำลังเปิดบ้าน…"
+  },
+  "小屋": {
+    "en": "House",
+    "es": "Casita",
+    "vi": "Nhà nhỏ",
+    "ja": "小屋",
+    "ko": "오두막",
+    "th": "บ้าน"
+  },
+  "小屋暂时打不开": {
+    "en": "The house cannot be opened right now",
+    "es": "La casita no se puede abrir ahora",
+    "vi": "Tạm thời không mở được nhà nhỏ",
+    "ja": "小屋を開けません",
+    "ko": "지금은 오두막을 열 수 없어요",
+    "th": "ตอนนี้เปิดบ้านไม่ได้"
+  },
+  "手续费 5%（直接销毁，不给任何人）；不能买自己的挂单；售价须在官方价 50%–200% 之间。": {
+    "en": "5% fee (removed, paid to no one). You cannot buy your own listing. Price must be 50%–200% of the official price.",
+    "es": "Comisión del 5% (se elimina, no va a nadie). No puedes comprar tu propio anuncio. El precio debe estar entre el 50% y el 200% del precio oficial.",
+    "vi": "Phí 5% (bị hủy, không ai nhận). Không thể mua tin của chính mình. Giá phải trong khoảng 50%–200% giá chính thức.",
+    "ja": "手数料 5%（誰にも入らず消滅）。自分の出品は買えません。価格は公式価格の 50%–200% です。",
+    "ko": "수수료 5%(누구에게도 가지 않고 소멸). 자기 매물은 살 수 없어요. 가격은 공식가의 50%–200%여야 해요.",
+    "th": "ค่าธรรมเนียม 5% (หายไป ไม่ได้ให้ใคร) ซื้อประกาศของตัวเองไม่ได้ ราคาต้องอยู่ที่ 50%–200% ของราคาทางการ"
+  },
+  "暂时没有符合条件的挂单": {
+    "en": "No matching listings",
+    "es": "No hay anuncios que coincidan",
+    "vi": "Không có tin đăng phù hợp",
+    "ja": "条件に合う出品はありません",
+    "ko": "조건에 맞는 매물이 없어요",
+    "th": "ยังไม่มีประกาศที่ตรงเงื่อนไข"
+  },
+  "官方价 {n}": {
+    "en": "Official price {n}",
+    "es": "Precio oficial {n}",
+    "vi": "Giá chính thức {n}",
+    "ja": "公式価格 {n}",
+    "ko": "공식가 {n}",
+    "th": "ราคาทางการ {n}"
+  },
+  "可定价 {a}–{b}": {
+    "en": "You can list {a}–{b}",
+    "es": "Puedes fijar {a}–{b}",
+    "vi": "Có thể ra giá {a}–{b}",
+    "ja": "価格は {a}–{b}",
+    "ko": "가격 범위 {a}–{b}",
+    "th": "ตั้งราคาได้ {a}–{b}"
+  },
+  "🏷️ 我的挂单（{n}）": {
+    "en": "🏷️ My listings ({n})",
+    "es": "🏷️ Mis anuncios ({n})",
+    "vi": "🏷️ Tin của tôi ({n})",
+    "ja": "🏷️ 自分の出品（{n}）",
+    "ko": "🏷️ 내 매물 ({n})",
+    "th": "🏷️ ประกาศของฉัน ({n})"
+  },
+  "📦 我要卖（背包里的家具）": {
+    "en": "📦 Sell (items in your bag)",
+    "es": "📦 Vender (muebles en la mochila)",
+    "vi": "📦 Tôi muốn bán (nội thất trong túi)",
+    "ja": "📦 出品する（バッグの家具）",
+    "ko": "📦 판매하기 (가방 속 가구)",
+    "th": "📦 ฉันจะขาย (ของในกระเป๋า)"
+  },
+  "背包里没有可以卖的家具（摆着的要先收回背包）": {
+    "en": "Nothing in your bag to sell (stow placed items first)",
+    "es": "No hay muebles en la mochila para vender (primero recógelos)",
+    "vi": "Không có món nào trong túi để bán (đồ đang bày phải cất vào túi trước)",
+    "ja": "売れる家具がバッグにありません（置いてあるものは先にバッグへ）",
+    "ko": "가방에 팔 가구가 없어요(놓여 있는 것은 먼저 가방에 넣으세요)",
+    "th": "ในกระเป๋าไม่มีเฟอร์นิเจอร์ให้ขาย (ของที่วางอยู่ต้องเก็บเข้ากระเป๋าก่อน)"
+  },
+  "上架": {
+    "en": "List",
+    "es": "Publicar",
+    "vi": "Đăng bán",
+    "ja": "出品",
+    "ko": "등록",
+    "th": "ลงขาย"
+  },
+  "买下": {
+    "en": "Buy",
+    "es": "Comprar",
+    "vi": "Mua",
+    "ja": "購入",
+    "ko": "구매",
+    "th": "ซื้อ"
+  },
+  "撤单": {
+    "en": "Cancel listing",
+    "es": "Retirar anuncio",
+    "vi": "Gỡ tin",
+    "ja": "出品を取り消す",
+    "ko": "매물 취소",
+    "th": "ถอนประกาศ"
+  },
+  "放在地上": {
+    "en": "Place on the floor",
+    "es": "Poner en el suelo",
+    "vi": "Đặt xuống đất",
+    "ja": "床に置く",
+    "ko": "바닥에 두기",
+    "th": "วางบนพื้น"
+  },
+  "放在{name}上": {
+    "en": "Place on {name}",
+    "es": "Poner sobre {name}",
+    "vi": "Đặt lên {name}",
+    "ja": "{name}の上に置く",
+    "ko": "{name} 위에 두기",
+    "th": "วางบน {name}"
+  },
+  "床垫软垫要放在床上，先摆一张床吧": {
+    "en": "The mattress pad goes on a bed — place a bed first",
+    "es": "El colchón va sobre una cama: coloca una cama primero",
+    "vi": "Tấm nệm phải đặt trên giường — hãy bày một chiếc giường trước",
+    "ja": "マットレスパッドはベッドの上へ。先にベッドを置いてね",
+    "ko": "매트리스 패드는 침대 위에 올려요. 먼저 침대를 배치하세요",
+    "th": "แผ่นรองที่นอนต้องวางบนเตียง วางเตียงก่อนนะ"
+  },
+  "有家具放不下（红色的），挪一下再保存": {
+    "en": "Some pieces do not fit (shown in red). Move them before saving.",
+    "es": "Hay muebles que no caben (en rojo). Muévelos antes de guardar.",
+    "vi": "Có món không vừa (màu đỏ). Hãy dịch rồi mới lưu.",
+    "ja": "収まらない家具があります（赤）。動かしてから保存してね",
+    "ko": "들어가지 않는 가구가 있어요(빨간색). 옮긴 다음 저장하세요",
+    "th": "มีของวางไม่ลง (สีแดง) ย้ายก่อนแล้วค่อยบันทึก"
+  },
+  "布局已保存 ✨": {
+    "en": "Layout saved ✨",
+    "es": "Diseño guardado ✨",
+    "vi": "Đã lưu bố trí ✨",
+    "ja": "レイアウトを保存しました ✨",
+    "ko": "배치가 저장되었어요 ✨",
+    "th": "บันทึกการจัดวางแล้ว ✨"
+  },
+  "二楼已经解锁过了": {
+    "en": "2F is already unlocked",
+    "es": "La planta 2 ya está desbloqueada",
+    "vi": "Tầng 2 đã được mở",
+    "ja": "2階はすでに解放済みです",
+    "ko": "2층은 이미 열려 있어요",
+    "th": "ปลดล็อกชั้น 2 ไว้แล้ว"
+  },
+  "二楼解锁啦 🎉": {
+    "en": "2F unlocked 🎉",
+    "es": "¡Planta 2 desbloqueada! 🎉",
+    "vi": "Đã mở tầng 2 🎉",
+    "ja": "2階が開放されました 🎉",
+    "ko": "2층이 열렸어요 🎉",
+    "th": "ปลดล็อกชั้น 2 แล้ว 🎉"
+  },
+  "已放进背包 🎒": {
+    "en": "Added to your bag 🎒",
+    "es": "Guardado en la mochila 🎒",
+    "vi": "Đã cho vào túi 🎒",
+    "ja": "バッグに入れました 🎒",
+    "ko": "가방에 넣었어요 🎒",
+    "th": "ใส่กระเป๋าแล้ว 🎒"
+  },
+  "买到啦，已放进背包 🎒": {
+    "en": "Purchased and added to your bag 🎒",
+    "es": "Comprado y guardado en la mochila 🎒",
+    "vi": "Đã mua và cho vào túi 🎒",
+    "ja": "購入してバッグに入れました 🎒",
+    "ko": "구매해서 가방에 넣었어요 🎒",
+    "th": "ซื้อแล้ว ใส่กระเป๋าแล้ว 🎒"
+  },
+  "已撤单，家具回到背包": {
+    "en": "Listing cancelled — item returned to your bag",
+    "es": "Anuncio retirado: el mueble volvió a la mochila",
+    "vi": "Đã gỡ tin, món đồ đã về túi",
+    "ja": "出品を取り消し、家具はバッグに戻りました",
+    "ko": "매물을 취소했고 가구가 가방으로 돌아왔어요",
+    "th": "ถอนประกาศแล้ว ของกลับเข้ากระเป๋า"
+  },
+  "先填一个价格": {
+    "en": "Enter a price first",
+    "es": "Escribe un precio primero",
+    "vi": "Hãy nhập giá trước",
+    "ja": "先に価格を入力してね",
+    "ko": "먼저 가격을 입력하세요",
+    "th": "กรอกราคาก่อน"
+  },
+  "已上架": {
+    "en": "Listed for sale",
+    "es": "Anuncio publicado",
+    "vi": "Đã đăng bán",
+    "ja": "出品しました",
+    "ko": "등록했어요",
+    "th": "ลงขายแล้ว"
+  },
+  "请先登录": {
+    "en": "Please sign in first",
+    "es": "Inicia sesión primero",
+    "vi": "Hãy đăng nhập trước",
+    "ja": "先にログインしてください",
+    "ko": "먼저 로그인해 주세요",
+    "th": "กรุณาเข้าสู่ระบบก่อน"
+  },
+  "花 {n} 分解锁二楼？": {
+    "en": "Spend {n} pts to unlock 2F?",
+    "es": "¿Gastar {n} pts para desbloquear la planta 2?",
+    "vi": "Dùng {n} điểm để mở tầng 2?",
+    "ja": "{n}ポイントで2階を解放しますか？",
+    "ko": "{n}점을 써서 2층을 열까요?",
+    "th": "ใช้ {n} คะแนนเพื่อปลดล็อกชั้น 2?"
+  },
+  "花 {n} 分买「{name}」？颜色买后不能改。": {
+    "en": "Spend {n} pts to buy “{name}”? Colour cannot be changed after purchase.",
+    "es": "¿Gastar {n} pts en “{name}”? El color no se puede cambiar después.",
+    "vi": "Dùng {n} điểm mua “{name}”? Màu không đổi được sau khi mua.",
+    "ja": "{n}ポイントで「{name}」を買いますか？色は購入後に変更できません。",
+    "ko": "{n}점으로 “{name}”을(를) 살까요? 색은 산 뒤 바꿀 수 없어요.",
+    "th": "ใช้ {n} คะแนนซื้อ «{name}»? สีเปลี่ยนหลังซื้อไม่ได้"
+  },
+  "花 {n} 分买下这件家具？": {
+    "en": "Spend {n} pts to buy this piece?",
+    "es": "¿Gastar {n} pts en este mueble?",
+    "vi": "Dùng {n} điểm mua món này?",
+    "ja": "{n}ポイントでこの家具を買いますか？",
+    "ko": "{n}점으로 이 가구를 살까요?",
+    "th": "ใช้ {n} คะแนนซื้อชิ้นนี้?"
+  },
+  "连续打卡奖励：送你 {items}，已放进小屋背包 🎁": {
+    "en": "Streak reward: {items} — added to your house bag 🎁",
+    "es": "Recompensa de racha: {items} — en la mochila de la casita 🎁",
+    "vi": "Thưởng chuỗi ngày: {items} — đã cho vào túi nhà nhỏ 🎁",
+    "ja": "連続学習ボーナス：{items} を小屋のバッグに入れました 🎁",
+    "ko": "연속 출석 보상: {items} — 오두막 가방에 넣었어요 🎁",
+    "th": "รางวัลเช็กอินต่อเนื่อง: {items} ใส่กระเป๋าบ้านแล้ว 🎁"
+  },
+  "网络未连接，请稍后再试": {
+    "en": "No connection, please try again later",
+    "es": "Sin conexión, inténtalo más tarde",
+    "vi": "Không có mạng, hãy thử lại sau",
+    "ja": "接続できません。あとで試してね",
+    "ko": "연결되지 않았어요. 나중에 다시 시도해 주세요",
+    "th": "ไม่ได้เชื่อมต่อเครือข่าย ลองใหม่ภายหลัง"
+  },
+  "操作失败": {
+    "en": "That didn’t work",
+    "es": "La operación falló",
+    "vi": "Thao tác thất bại",
+    "ja": "操作に失敗しました",
+    "ko": "작업에 실패했어요",
+    "th": "ดำเนินการไม่สำเร็จ"
+  },
+  "积分不够": {
+    "en": "Not enough points",
+    "es": "Puntos insuficientes",
+    "vi": "Không đủ điểm",
+    "ja": "ポイントが足りません",
+    "ko": "점수가 부족해요",
+    "th": "คะแนนไม่พอ"
+  },
+  "未登录": {
+    "en": "Not signed in",
+    "es": "No has iniciado sesión",
+    "vi": "Chưa đăng nhập",
+    "ja": "ログインしていません",
+    "ko": "로그인되지 않았어요",
+    "th": "ยังไม่ได้เข้าสู่ระบบ"
+  },
+  "请先把家具收回背包再挂单": {
+    "en": "Stow the item in your bag before listing it",
+    "es": "Guarda el mueble en la mochila antes de anunciarlo",
+    "vi": "Hãy cất món vào túi trước khi đăng bán",
+    "ja": "出品する前にバッグへ戻してね",
+    "ko": "등록 전에 가방에 넣으세요",
+    "th": "เก็บเข้ากระเป๋าก่อนลงขาย"
+  },
+  "不能买自己的挂单": {
+    "en": "You cannot buy your own listing",
+    "es": "No puedes comprar tu propio anuncio",
+    "vi": "Không thể mua tin của chính mình",
+    "ja": "自分の出品は買えません",
+    "ko": "자기 매물은 살 수 없어요",
+    "th": "ซื้อประกาศของตัวเองไม่ได้"
+  },
+  "这单已经卖掉或撤下了": {
+    "en": "This listing was already sold or removed",
+    "es": "Este anuncio ya se vendió o se retiró",
+    "vi": "Tin này đã bán hoặc bị gỡ",
+    "ja": "この出品はすでに売却または取り下げされました",
+    "ko": "이 매물은 이미 팔렸거나 내려갔어요",
+    "th": "ประกาศนี้ขายหรือถอนไปแล้ว"
+  },
+  "两块地毯重叠了": {
+    "en": "Two rugs overlap",
+    "es": "Hay dos alfombras superpuestas",
+    "vi": "Hai tấm thảm chồng lên nhau",
+    "ja": "ラグが重なっています",
+    "ko": "러그 두 장이 겹쳐 있어요",
+    "th": "พรมสองผืนทับกัน"
+  },
+  "和别的家具重叠了": {
+    "en": "It overlaps another piece",
+    "es": "Se superpone a otro mueble",
+    "vi": "Bị chồng lên món khác",
+    "ja": "他の家具と重なっています",
+    "ko": "다른 가구와 겹쳐 있어요",
+    "th": "ทับเฟอร์นิเจอร์ชิ้นอื่น"
+  },
+  "超出房间范围": {
+    "en": "Outside the room",
+    "es": "Fuera de la habitación",
+    "vi": "Ra ngoài phòng",
+    "ja": "部屋の外にはみ出しています",
+    "ko": "방 범위를 벗어났어요",
+    "th": "เกินขอบห้อง"
+  },
+  "门口被挡住了，建议留出 1 格通道": {
+    "en": "The doorway is blocked — leave a 1-cell path",
+    "es": "La puerta está bloqueada: deja un pasillo de 1 casilla",
+    "vi": "Cửa bị chặn — hãy để lại lối 1 ô",
+    "ja": "出入り口が塞がっています。1マスの通路を残してね",
+    "ko": "출입구가 막혔어요. 1칸 통로를 남겨 주세요",
+    "th": "ทางเข้าถูกบัง แนะนำให้เว้นทางเดิน 1 ช่อง"
+  },
+  "格空地走不到，建议留出 1 格通道（只是提示）": {
+    "en": "Some floor cells are unreachable — leaving a 1-cell path is recommended (just a tip)",
+    "es": "Hay casillas sin acceso: conviene dejar un pasillo de 1 casilla (solo un aviso)",
+    "vi": "Có ô không đi tới được — nên để lối 1 ô (chỉ là gợi ý)",
+    "ja": "入れないマスがあります。1マスの通路を残すとよいです（ヒント）",
+    "ko": "닿지 않는 칸이 있어요. 1칸 통로를 남기는 것이 좋아요(참고)",
+    "th": "มีช่องที่เดินถึงไม่ได้ แนะนำให้เว้นทางเดิน 1 ช่อง (แค่คำแนะนำ)"
+  },
+  "压到楼梯了": {
+    "en": "It covers the stairs",
+    "es": "Cubre las escaleras",
+    "vi": "Đè lên cầu thang",
+    "ja": "階段にかかっています",
+    "ko": "계단을 가리고 있어요",
+    "th": "ทับบันได"
+  },
+  "挂位已被占用": {
+    "en": "That wall slot is taken",
+    "es": "Ese hueco de pared ya está ocupado",
+    "vi": "Vị trí treo đã có đồ",
+    "ja": "その壁の位置は既に使われています",
+    "ko": "그 벽 자리는 이미 사용 중이에요",
+    "th": "ตำแหน่งแขวนถูกใช้แล้ว"
+  },
+  "有家具放不下（红色的家具需要挪一下）": {
+    "en": "Some pieces do not fit (move the red ones)",
+    "es": "Hay muebles que no caben (mueve los rojos)",
+    "vi": "Có món không vừa (hãy dịch những món màu đỏ)",
+    "ja": "収まらない家具があります（赤い家具を動かしてね）",
+    "ko": "들어가지 않는 가구가 있어요(빨간 가구를 옮기세요)",
+    "th": "มีของวางไม่ลง (ย้ายชิ้นสีแดง)"
+  },
+  "双人床": {
+    "en": "Double bed",
+    "es": "Cama doble",
+    "vi": "Giường đôi",
+    "ja": "ダブルベッド",
+    "ko": "더블 침대",
+    "th": "เตียงคู่"
+  },
+  "衣柜": {
+    "en": "Wardrobe",
+    "es": "Armario",
+    "vi": "Tủ quần áo",
+    "ja": "ワードローブ",
+    "ko": "옷장",
+    "th": "ตู้เสื้อผ้า"
+  },
+  "梳妆台": {
+    "en": "Vanity",
+    "es": "Tocador",
+    "vi": "Bàn trang điểm",
+    "ja": "ドレッサー",
+    "ko": "화장대",
+    "th": "โต๊ะเครื่องแป้ง"
+  },
+  "床头柜": {
+    "en": "Nightstand",
+    "es": "Mesita de noche",
+    "vi": "Táp đầu giường",
+    "ja": "ナイトテーブル",
+    "ko": "협탁",
+    "th": "โต๊ะข้างเตียง"
+  },
+  "床垫软垫": {
+    "en": "Mattress pad",
+    "es": "Colchoneta",
+    "vi": "Tấm nệm",
+    "ja": "マットレスパッド",
+    "ko": "매트리스 패드",
+    "th": "แผ่นรองที่นอน"
+  },
+  "双人沙发": {
+    "en": "Sofa",
+    "es": "Sofá de dos plazas",
+    "vi": "Sofa đôi",
+    "ja": "ソファ",
+    "ko": "소파",
+    "th": "โซฟาคู่"
+  },
+  "书架": {
+    "en": "Bookshelf",
+    "es": "Estantería",
+    "vi": "Kệ sách",
+    "ja": "本棚",
+    "ko": "책장",
+    "th": "ชั้นหนังสือ"
+  },
+  "茶几": {
+    "en": "Coffee table",
+    "es": "Mesa de centro",
+    "vi": "Bàn trà",
+    "ja": "コーヒーテーブル",
+    "ko": "커피 테이블",
+    "th": "โต๊ะกาแฟ"
+  },
+  "落地灯": {
+    "en": "Floor lamp",
+    "es": "Lámpara de pie",
+    "vi": "Đèn cây",
+    "ja": "フロアランプ",
+    "ko": "플로어 램프",
+    "th": "โคมตั้งพื้น"
+  },
+  "抱枕": {
+    "en": "Cushion",
+    "es": "Cojín",
+    "vi": "Gối tựa",
+    "ja": "クッション",
+    "ko": "쿠션",
+    "th": "หมอนอิง"
+  },
+  "小台灯": {
+    "en": "Small lamp",
+    "es": "Lámpara pequeña",
+    "vi": "Đèn bàn nhỏ",
+    "ja": "小さなランプ",
+    "ko": "작은 램프",
+    "th": "โคมไฟเล็ก"
+  },
+  "暖阳地毯": {
+    "en": "Sunshine rug",
+    "es": "Alfombra soleada",
+    "vi": "Thảm nắng ấm",
+    "ja": "サンシャインラグ",
+    "ko": "햇살 러그",
+    "th": "พรมแสงอุ่น"
+  },
+  "餐桌": {
+    "en": "Dining table",
+    "es": "Mesa de comedor",
+    "vi": "Bàn ăn",
+    "ja": "ダイニングテーブル",
+    "ko": "식탁",
+    "th": "โต๊ะอาหาร"
+  },
+  "小圆桌": {
+    "en": "Round table",
+    "es": "Mesa redonda",
+    "vi": "Bàn tròn",
+    "ja": "ラウンドテーブル",
+    "ko": "원형 테이블",
+    "th": "โต๊ะกลม"
+  },
+  "靠背椅": {
+    "en": "Chair",
+    "es": "Silla",
+    "vi": "Ghế tựa",
+    "ja": "チェア",
+    "ko": "의자",
+    "th": "เก้าอี้"
+  },
+  "储物矮柜": {
+    "en": "Low cabinet",
+    "es": "Aparador bajo",
+    "vi": "Tủ thấp",
+    "ja": "ローボード",
+    "ko": "낮은 수납장",
+    "th": "ตู้เตี้ย"
+  },
+  "亚麻窗帘": {
+    "en": "Linen curtains",
+    "es": "Cortinas de lino",
+    "vi": "Rèm linen",
+    "ja": "リネンカーテン",
+    "ko": "린넨 커튼",
+    "th": "ม่านลินิน"
+  },
+  "碎花窗帘": {
+    "en": "Floral curtains",
+    "es": "Cortinas florales",
+    "vi": "Rèm hoa",
+    "ja": "花柄カーテン",
+    "ko": "꽃무늬 커튼",
+    "th": "ม่านลายดอก"
+  },
+  "纱帘": {
+    "en": "Sheer curtains",
+    "es": "Visillos",
+    "vi": "Rèm voan",
+    "ja": "シアーカーテン",
+    "ko": "속커튼",
+    "th": "ม่านโปร่ง"
+  },
+  "落地镜": {
+    "en": "Floor mirror",
+    "es": "Espejo de pie",
+    "vi": "Gương đứng",
+    "ja": "姿見",
+    "ko": "전신 거울",
+    "th": "กระจกตั้งพื้น"
+  },
+  "挂钟": {
+    "en": "Wall clock",
+    "es": "Reloj de pared",
+    "vi": "Đồng hồ treo tường",
+    "ja": "壁掛け時計",
+    "ko": "벽시계",
+    "th": "นาฬิกาแขวน"
+  },
+  "花架": {
+    "en": "Plant stand",
+    "es": "Soporte para plantas",
+    "vi": "Kệ cây",
+    "ja": "フラワースタンド",
+    "ko": "화분 선반",
+    "th": "ชั้นกระถาง"
+  },
+  "挂画": {
+    "en": "Painting",
+    "es": "Cuadro",
+    "vi": "Tranh treo",
+    "ja": "かけ絵",
+    "ko": "그림",
+    "th": "ภาพแขวน"
+  },
+  "绿植盆栽": {
+    "en": "Potted plant",
+    "es": "Planta de maceta",
+    "vi": "Cây cảnh",
+    "ja": "観葉植物",
+    "ko": "화분",
+    "th": "ต้นไม้กระถาง"
+  },
+  "原木": {
+    "en": "Wood",
+    "es": "Madera",
+    "vi": "Gỗ tự nhiên",
+    "ja": "原木",
+    "ko": "원목",
+    "th": "ไม้ธรรมชาติ"
+  },
+  "奶白": {
+    "en": "Cream",
+    "es": "Crema",
+    "vi": "Kem",
+    "ja": "クリーム",
+    "ko": "크림",
+    "th": "ครีม"
+  },
+  "雾蓝": {
+    "en": "Mist blue",
+    "es": "Azul niebla",
+    "vi": "Xanh sương",
+    "ja": "ミストブルー",
+    "ko": "미스트 블루",
+    "th": "ฟ้าหมอก"
+  },
+  "莓粉": {
+    "en": "Berry pink",
+    "es": "Rosa baya",
+    "vi": "Hồng berry",
+    "ja": "ベリーピンク",
+    "ko": "베리 핑크",
+    "th": "ชมพูเบอร์รี่"
+  },
+  "浅色": {
+    "en": "Light",
+    "es": "Claro",
+    "vi": "Sáng",
+    "ja": "ライト",
+    "ko": "연한색",
+    "th": "สีอ่อน"
+  },
+  "深色": {
+    "en": "Dark",
+    "es": "Oscuro",
+    "vi": "Tối",
+    "ja": "ダーク",
+    "ko": "진한색",
+    "th": "สีเข้ม"
+  },
+  "暖阳黄": {
+    "en": "Sunny yellow",
+    "es": "Amarillo sol",
+    "vi": "Vàng nắng",
+    "ja": "サンイエロー",
+    "ko": "햇살 노랑",
+    "th": "เหลืองอุ่น"
+  },
+  "薄荷绿": {
+    "en": "Mint",
+    "es": "Menta",
+    "vi": "Xanh mint",
+    "ja": "ミント",
+    "ko": "민트",
+    "th": "มิ้นต์"
+  },
+  "深胡桃": {
+    "en": "Walnut",
+    "es": "Nogal",
+    "vi": "Gỗ óc chó",
+    "ja": "ウォールナット",
+    "ko": "월넛",
+    "th": "วอลนัท"
+  },
+  "蜜黄": {
+    "en": "Honey",
+    "es": "Miel",
+    "vi": "Vàng mật",
+    "ja": "ハニー",
+    "ko": "허니",
+    "th": "น้ำผึ้ง"
+  },
+  "粉花": {
+    "en": "Pink floral",
+    "es": "Floral rosa",
+    "vi": "Hoa hồng",
+    "ja": "ピンク花柄",
+    "ko": "분홍 꽃무늬",
+    "th": "ลายดอกชมพู"
+  },
+  "蓝花": {
+    "en": "Blue floral",
+    "es": "Floral azul",
+    "vi": "Hoa xanh",
+    "ja": "ブルー花柄",
+    "ko": "파란 꽃무늬",
+    "th": "ลายดอกฟ้า"
+  },
+  "原木框": {
+    "en": "Wood frame",
+    "es": "Marco de madera",
+    "vi": "Khung gỗ",
+    "ja": "木枠",
+    "ko": "원목 프레임",
+    "th": "กรอบไม้"
+  },
+  "奶白框": {
+    "en": "Cream frame",
+    "es": "Marco crema",
+    "vi": "Khung kem",
+    "ja": "クリーム枠",
+    "ko": "크림 프레임",
+    "th": "กรอบครีม"
+  },
+  "风景": {
+    "en": "Landscape",
+    "es": "Paisaje",
+    "vi": "Phong cảnh",
+    "ja": "風景",
+    "ko": "풍경",
+    "th": "ทิวทัศน์"
+  },
+  "花卉": {
+    "en": "Floral",
+    "es": "Floral",
+    "vi": "Hoa",
+    "ja": "花卉",
+    "ko": "꽃",
+    "th": "ดอกไม้"
+  },
+  "萌宠": {
+    "en": "Pets",
+    "es": "Mascotas",
+    "vi": "Thú cưng",
+    "ja": "ペット",
+    "ko": "반려동물",
+    "th": "สัตว์เลี้ยง"
+  },
+  "陶土盆": {
+    "en": "Terracotta pot",
+    "es": "Maceta de barro",
+    "vi": "Chậu đất nung",
+    "ja": "テラコッタ鉢",
+    "ko": "테라코타 화분",
+    "th": "กระถางดินเผา"
+  },
+  "奶白盆": {
+    "en": "Cream pot",
+    "es": "Maceta crema",
+    "vi": "Chậu kem",
+    "ja": "クリーム鉢",
+    "ko": "크림 화분",
+    "th": "กระถางครีม"
+  }
+};
+  var LANGS = ['zh', 'en', 'es', 'vi', 'ja', 'ko', 'th'];
+  function addPack() {
+    try {
+      var D = window.__TL_I18N_DATA = window.__TL_I18N_DATA || {};
+      LANGS.forEach(function (l) { D[l] = D[l] || {}; });
+      Object.keys(PACK).forEach(function (k) {
+        var rec = PACK[k] || {};
+        if (D.zh[k] == null) D.zh[k] = k;
+        LANGS.forEach(function (l) {
+          if (l === 'zh') return;
+          var v = rec[l];
+          if (v == null) return;
+          if (D[l][k] == null || (l !== 'en' && D.en[k] && D[l][k] === D.en[k])) D[l][k] = v;
+        });
+      });
+      /* Skill name consistency in English */
+      LANGS.forEach(function (l) {
+        if (!D[l]) return;
+        Object.keys(D[l]).forEach(function (k) {
+          if (typeof D[l][k] === 'string' && D[l][k].indexOf('Question setter') >= 0)
+            D[l][k] = D[l][k].replace(/Question setter/g, 'Question officer');
+        });
+      });
+    } catch (_) {}
+  }
+  addPack();
+
+  /* ---------- topic-wall / skill feed: localize stored Chinese or English (and other UI langs) ---------- */
+  function curLang() { try { return (window.getLang && window.getLang()) || 'zh'; } catch (_) { return 'zh'; } }
+  function dict(k, l) {
+    try {
+      var D = window.__TL_I18N_DATA || {};
+      var d = D[l] || {};
+      if (d[k] != null) return d[k];
+      if (D.en && D.en[k] != null) return D.en[k];
+    } catch (_) {}
+    return k;
+  }
+  function revWord(s, l) {
+    s = String(s == null ? '' : s);
+    var D = window.__TL_I18N_DATA || {};
+    var langs = LANGS;
+    var i, k, L, d, key, keys;
+    if (dict(s, l) !== s) return dict(s, l);
+    var aliases = { Baby: '幼崽', Growing: '幼年', Young: '幼年', Adult: '成年', baby: '幼崽', young: '幼年', adult: '成年', Kitten: '小猫', Corgi: '柯基', Rabbit: '兔子', Panda: '熊猫', Kiwi: '几维鸟', Fox: '小狐狸', Pet: '宠物', Pets: '宠物', Gatito: '小猫', Conejo: '兔子', Zorro: '小狐狸' };
+    if (aliases[s]) return dict(aliases[s], l);
+    for (i = 0; i < langs.length; i++) {
+      d = D[langs[i]] || {};
+      keys = Object.keys(d);
+      for (k = 0; k < keys.length; k++) {
+        key = keys[k];
+        if (d[key] === s) return dict(key, l);
+      }
+    }
+    return s;
+  }
+  function fmt(tpl, o) {
+    return String(tpl || '').replace(/\{(\w+)\}/g, function (_, n) { return o[n] != null ? o[n] : ''; });
+  }
+  var SYS89 = [
+    { re: /^为「(.+?)」助威：对方 \+2 积分，自己 \+1 积分！📣?$/, v: ['name'],
+      t: { zh: '为「{name}」助威：对方 +2 积分，自己 +1 积分！📣', en: 'Cheered for {name}: they get +2, I get +1! 📣', es: 'Ánimo para {name}: +2 para su cuenta y +1 para mí 📣', vi: 'Cổ vũ {name}: bạn ấy +2 điểm, mình +1 điểm! 📣', ja: '「{name}」を応援：相手 +2点、自分 +1点！📣', ko: '「{name}」님 응원: 상대 +2점, 나 +1점! 📣', th: 'เชียร์ «{name}»: อีกฝ่าย +2 คะแนน ตัวเอง +1 คะแนน! 📣' } },
+    { re: /^Cheered for (.+?): they get \+2, I get \+1! ?📣?$/, v: ['name'],
+      t: { zh: '为「{name}」助威：对方 +2 积分，自己 +1 积分！📣', en: 'Cheered for {name}: they get +2, I get +1! 📣', es: 'Ánimo para {name}: +2 para su cuenta y +1 para mí 📣', vi: 'Cổ vũ {name}: bạn ấy +2 điểm, mình +1 điểm! 📣', ja: '「{name}」を応援：相手 +2点、自分 +1点！📣', ko: '「{name}」님 응원: 상대 +2점, 나 +1점! 📣', th: 'เชียร์ «{name}»: อีกฝ่าย +2 คะแนน ตัวเอง +1 คะแนน! 📣' } },
+    { re: /^Ánimo para (.+?): \+2 para su cuenta y \+1 para mí ?📣?$/, v: ['name'],
+      t: { zh: '为「{name}」助威：对方 +2 积分，自己 +1 积分！📣', en: 'Cheered for {name}: they get +2, I get +1! 📣', es: 'Ánimo para {name}: +2 para su cuenta y +1 para mí 📣', vi: 'Cổ vũ {name}: bạn ấy +2 điểm, mình +1 điểm! 📣', ja: '「{name}」を応援：相手 +2点、自分 +1点！📣', ko: '「{name}」님 응원: 상대 +2점, 나 +1점! 📣', th: 'เชียร์ «{name}»: อีกฝ่าย +2 คะแนน ตัวเอง +1 คะแนน! 📣' } },
+    { re: /^Cổ vũ (.+?): bạn ấy \+2 điểm, mình \+1 điểm! ?📣?$/, v: ['name'],
+      t: { zh: '为「{name}」助威：对方 +2 积分，自己 +1 积分！📣', en: 'Cheered for {name}: they get +2, I get +1! 📣', es: 'Ánimo para {name}: +2 para su cuenta y +1 para mí 📣', vi: 'Cổ vũ {name}: bạn ấy +2 điểm, mình +1 điểm! 📣', ja: '「{name}」を応援：相手 +2点、自分 +1点！📣', ko: '「{name}」님 응원: 상대 +2점, 나 +1점! 📣', th: 'เชียร์ «{name}»: อีกฝ่าย +2 คะแนน ตัวเอง +1 คะแนน! 📣' } },
+    { re: /^「(.+?)」を応援：相手 \+2点、自分 \+1点！📣?$/, v: ['name'],
+      t: { zh: '为「{name}」助威：对方 +2 积分，自己 +1 积分！📣', en: 'Cheered for {name}: they get +2, I get +1! 📣', es: 'Ánimo para {name}: +2 para su cuenta y +1 para mí 📣', vi: 'Cổ vũ {name}: bạn ấy +2 điểm, mình +1 điểm! 📣', ja: '「{name}」を応援：相手 +2点、自分 +1点！📣', ko: '「{name}」님 응원: 상대 +2점, 나 +1점! 📣', th: 'เชียร์ «{name}»: อีกฝ่าย +2 คะแนน ตัวเอง +1 คะแนน! 📣' } },
+    { re: /^「(.+?)」님 응원: 상대 \+2점, 나 \+1점! ?📣?$/, v: ['name'],
+      t: { zh: '为「{name}」助威：对方 +2 积分，自己 +1 积分！📣', en: 'Cheered for {name}: they get +2, I get +1! 📣', es: 'Ánimo para {name}: +2 para su cuenta y +1 para mí 📣', vi: 'Cổ vũ {name}: bạn ấy +2 điểm, mình +1 điểm! 📣', ja: '「{name}」を応援：相手 +2点、自分 +1点！📣', ko: '「{name}」님 응원: 상대 +2점, 나 +1점! 📣', th: 'เชียร์ «{name}»: อีกฝ่าย +2 คะแนน ตัวเอง +1 คะแนน! 📣' } },
+    { re: /^เชียร์ «(.+?)»: อีกฝ่าย \+2 คะแนน ตัวเอง \+1 คะแนน! ?📣?$/, v: ['name'],
+      t: { zh: '为「{name}」助威：对方 +2 积分，自己 +1 积分！📣', en: 'Cheered for {name}: they get +2, I get +1! 📣', es: 'Ánimo para {name}: +2 para su cuenta y +1 para mí 📣', vi: 'Cổ vũ {name}: bạn ấy +2 điểm, mình +1 điểm! 📣', ja: '「{name}」を応援：相手 +2点、自分 +1点！📣', ko: '「{name}」님 응원: 상대 +2점, 나 +1점! 📣', th: 'เชียร์ «{name}»: อีกฝ่าย +2 คะแนน ตัวเอง +1 คะแนน! 📣' } },
+    { re: /^拍了拍 @(.+?)：今天的 20 分钟英语打卡进度如何？快一起冲刺吧！👋🔥$/, v: ['target'],
+      t: { zh: '拍了拍 @{target}：今天的 20 分钟英语打卡进度如何？快一起冲刺吧！👋🔥', en: "Nudged @{target}: how's today's 20-minute English check-in going? Let's sprint together! 👋🔥", es: 'Toqué a @{target}: ¿cómo va el check-in de inglés de 20 minutos de hoy? ¡Vamos a por ello! 👋🔥', vi: 'Chạm @{target}: hôm nay 20 phút tiếng Anh thế nào? Cùng tăng tốc nào! 👋🔥', ja: 'タップ @{target}：今日の20分英語チェックインはどう？一緒に駆け抜けよう！👋🔥', ko: '@{target}님을 톡: 오늘 20분 영어 출석은 어때요? 같이 달려요! 👋🔥', th: 'สะกิด @{target}: เช็กอินอังกฤษ 20 นาทีวันนี้เป็นอย่างไร? มาลุยด้วยกัน! 👋🔥' } },
+    { re: /^Nudged @(.+?): how's today's 20-minute English check-in going\? Let's sprint together! 👋🔥$/, v: ['target'],
+      t: { zh: '拍了拍 @{target}：今天的 20 分钟英语打卡进度如何？快一起冲刺吧！👋🔥', en: "Nudged @{target}: how's today's 20-minute English check-in going? Let's sprint together! 👋🔥", es: 'Toqué a @{target}: ¿cómo va el check-in de inglés de 20 minutos de hoy? ¡Vamos a por ello! 👋🔥', vi: 'Chạm @{target}: hôm nay 20 phút tiếng Anh thế nào? Cùng tăng tốc nào! 👋🔥', ja: 'タップ @{target}：今日の20分英語チェックインはどう？一緒に駆け抜けよう！👋🔥', ko: '@{target}님을 톡: 오늘 20분 영어 출석은 어때요? 같이 달려요! 👋🔥', th: 'สะกิด @{target}: เช็กอินอังกฤษ 20 นาทีวันนี้เป็นอย่างไร? มาลุยด้วยกัน! 👋🔥' } },
+    { re: /^(.+?)\s*[“"「『«](.+?)[”"」』»]\s*grew up and reached the (Baby|Growing|Young|Adult|baby|young|adult) stage! ?🌟?$/, v: ['kind', 'name', 'stage'], tr: ['kind', 'stage'],
+      t: { zh: '{kind}「{name}」长大了，进入{stage}阶段！🌟', en: '{kind} “{name}” grew up and reached the {stage} stage! 🌟', es: '¡{kind} «{name}» ha crecido y ha llegado a la etapa {stage}! 🌟', ja: '{kind}「{name}」が成長して{stage}の段階になりました！🌟', ko: '{kind} 「{name}」이(가) 자라서 {stage} 단계가 되었어요! 🌟', vi: '{kind} “{name}” đã lớn lên và bước sang giai đoạn {stage}! 🌟', th: '{kind}「{name}」เติบโตขึ้นและเข้าสู่ช่วง{stage}แล้ว! 🌟' } },
+    { re: /^(.+?)「(.+?)」长大了，进入(幼崽|幼年|成年)阶段！🌟?$/, v: ['kind', 'name', 'stage'], tr: ['kind', 'stage'],
+      t: { zh: '{kind}「{name}」长大了，进入{stage}阶段！🌟', en: '{kind} “{name}” grew up and reached the {stage} stage! 🌟', es: '¡{kind} «{name}» ha crecido y ha llegado a la etapa {stage}! 🌟', ja: '{kind}「{name}」が成長して{stage}の段階になりました！🌟', ko: '{kind} 「{name}」이(가) 자라서 {stage} 단계가 되었어요! 🌟', vi: '{kind} “{name}” đã lớn lên và bước sang giai đoạn {stage}! 🌟', th: '{kind}「{name}」เติบโตขึ้นและเข้าสู่ช่วง{stage}แล้ว! 🌟' } },
+    { re: /^¡(.+?)\s*«(.+?)» ha crecido y ha llegado a la etapa (.+?)! ?🌟?$/, v: ['kind', 'name', 'stage'], tr: ['kind', 'stage'],
+      t: { zh: '{kind}「{name}」长大了，进入{stage}阶段！🌟', en: '{kind} “{name}” grew up and reached the {stage} stage! 🌟', es: '¡{kind} «{name}» ha crecido y ha llegado a la etapa {stage}! 🌟', ja: '{kind}「{name}」が成長して{stage}の段階になりました！🌟', ko: '{kind} 「{name}」이(가) 자라서 {stage} 단계가 되었어요! 🌟', vi: '{kind} “{name}” đã lớn lên và bước sang giai đoạn {stage}! 🌟', th: '{kind}「{name}」เติบโตขึ้นและเข้าสู่ช่วง{stage}แล้ว! 🌟' } },
+    { re: /^(.+?)「(.+?)」が成長して(.+?)の段階になりました！🌟?$/, v: ['kind', 'name', 'stage'], tr: ['kind', 'stage'],
+      t: { zh: '{kind}「{name}」长大了，进入{stage}阶段！🌟', en: '{kind} “{name}” grew up and reached the {stage} stage! 🌟', es: '¡{kind} «{name}» ha crecido y ha llegado a la etapa {stage}! 🌟', ja: '{kind}「{name}」が成長して{stage}の段階になりました！🌟', ko: '{kind} 「{name}」이(가) 자라서 {stage} 단계가 되었어요! 🌟', vi: '{kind} “{name}” đã lớn lên và bước sang giai đoạn {stage}! 🌟', th: '{kind}「{name}」เติบโตขึ้นและเข้าสู่ช่วง{stage}แล้ว! 🌟' } }
+  ];
+  function loc89(text) {
+    var l = curLang(), t0 = String(text == null ? '' : text).trim(), i, s, m, o, out;
+    for (i = 0; i < SYS89.length; i++) {
+      s = SYS89[i]; m = s.re.exec(t0);
+      if (!m) continue;
+      o = {};
+      (s.v || []).forEach(function (n, j) { o[n] = m[j + 1]; });
+      (s.tr || []).forEach(function (n) { o[n] = revWord(o[n], l); });
+      out = fmt(s.t[l] || s.t.en, o);
+      return out;
+    }
+    return null;
+  }
+  window.tl89SysLocalize = loc89;
+  function wrapStored() {
+    var base = window.tlLocalizeStored;
+    var w = function (text) {
+      if (!text || typeof text !== 'string') return text;
+      var out = base ? base.apply(this, arguments) : text;
+      if (out && out !== text) return out;
+      var s = loc89(text);
+      return s != null ? s : out;
+    };
+    w.__r89 = true;
+    window.tlLocalizeStored = w;
+  }
+  wrapStored();
+
+  /* skill toast: localize server feed_text; always close r85 sheet after a successful use */
+  function localizeFeed(raw) {
+    var s = String(raw == null ? '' : raw);
+    if (!s) return s;
+    try { if (window.tlLocalizeStored) { var a = window.tlLocalizeStored(s); if (a) s = a; } } catch (_) {}
+    try { if (window.t) { var b = window.t(s); if (b) s = b; } } catch (_) {}
+    return s;
+  }
+  function wrapUseSkill() {
+    var fn = window.useTitleSkill;
+    if (typeof fn !== 'function' || fn.__r89) return;
+    var g = async function () {
+      var data = await fn.apply(this, arguments);
+      try { if (window.r85CloseSheet) window.r85CloseSheet(); } catch (_) {}
+      return (data == null) ? data : data;
+    };
+    /* We cannot easily intercept the inner showToast, so also hook showToast once around feed-like strings. */
+    Object.keys(fn).forEach(function (k) { try { g[k] = fn[k]; } catch (_) {} });
+    g.__r89 = true;
+    window.useTitleSkill = g;
+  }
+  var _toast = window.showToast;
+  if (typeof _toast === 'function' && !_toast.__r89feed) {
+    window.showToast = function (msg, ty) {
+      try {
+        if (typeof msg === 'string' && /助威|Cheered for|Ánimo para|Cổ vũ|を応援|응원|เชียร์|Nudged |拍了拍 |grew up and reached|长大了，进入/.test(msg))
+          msg = localizeFeed(msg);
+      } catch (_) {}
+      return _toast.apply(this, arguments);
+    };
+    window.showToast.__r89feed = true;
+  }
+  function bootWraps() {
+    wrapStored();
+    wrapUseSkill();
+    var h = window.hidePetSurpriseModal;
+    if (typeof h === 'function' && !h.__r89) {
+      window.hidePetSurpriseModal = function () {
+        var r = h.apply(this, arguments);
+        try { if (window.tl79MaybeEggPrompt) window.tl79MaybeEggPrompt(); } catch (_) {}
+        return r;
+      };
+      window.hidePetSurpriseModal.__r89 = true;
+    }
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bootWraps);
+  else bootWraps();
+  setTimeout(bootWraps, 0);
+  setTimeout(bootWraps, 800);
+})();
+</script>
+<!-- r89:end -->
+
+<!-- r89b:start -->
+<script id="r89bExtraI18n">
+(function () {
+  var EXTRA = {"你已累计完成 {n} 题，可以免费领养第一只宠物啦！": {"en": "You've answered {n} questions in total — claim your first pet for free!"}, "你已完成今日打卡，可以免费领养第一只宠物啦！": {"en": "You've finished today's check-in — claim your first pet for free!"}, "你的积分已达到 30，可以免费领养第一只宠物啦！": {"en": "You've reached 30 points — claim your first pet for free!"}, "我的家具": {"en": "My furniture", "es": "Mis muebles", "vi": "Nội thất của tôi", "ja": "マイ家具", "ko": "내 가구", "th": "เฟอร์니เจอร์ของฉัน"}, "+ 去家具店": {"en": "+ Shop", "es": "+ Tienda", "vi": "+ Cửa hàng", "ja": "+ 家具店", "ko": "+ 가구점", "th": "+ ร้านค้า"}, "去家具店买第一件家具": {"en": "Buy your first piece in the shop", "es": "Compra tu primer mueble en la tienda", "vi": "Mua món đầu tiên ở cửa hàng", "ja": "家具店で最初の家具を買おう", "ko": "가구점에서 첫 가구를 사 보세요", "th": "ไปซื้อชิ้นแรกที่ร้านเฟอร์นิเจอร์"}, "点「布置房间」，把家具摆进来": {"en": "Tap “Arrange room” to place furniture", "es": "Toca «Decorar la habitación» para colocar muebles", "vi": "Chạm “Bày trí phòng” để đặt nội thất", "ja": "「部屋を模様替え」をタップして家具を置こう", "ko": "「방 배치하기」를 눌러 가구를 배치하세요", "th": "แตะ «จัดห้อง» เพื่อวางเฟอร์นิเจอร์"}, "🔨 布置房间": {"en": "🔨 Arrange room", "es": "🔨 Decorar la habitación", "vi": "🔨 Bày trí phòng", "ja": "🔨 部屋を模様替え", "ko": "🔨 방 배치하기", "th": "🔨 จัดห้อง"}};
+  try {
+    var D = window.__TL_I18N_DATA = window.__TL_I18N_DATA || {};
+    var langs = ['zh','en','es','vi','ja','ko','th'];
+    langs.forEach(function (l) { D[l] = D[l] || {}; });
+    Object.keys(EXTRA).forEach(function (k) {
+      var rec = EXTRA[k] || {};
+      if (D.zh[k] == null) D.zh[k] = k;
+      langs.forEach(function (l) {
+        if (l === 'zh') return;
+        var v = rec[l];
+        if (v == null) return;
+        if (D[l][k] == null || (l !== 'en' && D.en[k] && D[l][k] === D.en[k])) D[l][k] = v;
+        if (l === 'en' && D.en[k] == null) D.en[k] = v;
+      });
+    });
+  } catch (_) {}
+})();
+</script>
+<!-- r89b:end -->
+
+
 
 <script id="r88I18n">
 (function () {
