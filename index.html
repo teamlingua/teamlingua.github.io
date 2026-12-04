@@ -4911,7 +4911,7 @@ body.tl69 #checkinCard,body.tl69 #checkinBody{display:none !important}
         const TL_MAIN_ROOM_NAME = 'Team Main';
         const TL_MAX_GROUP_NAME = 30;
         const TL_MAX_GROUPS_PER_USER = 5;
-        window.__TL_RELEASE = 83; /* release83-corgi-pet-art-acc (base: release82-guest-trial) */ // release82-guest-trial (base: release81-bugfix) */ // release81-practice-bank (base: release80-hotfix (base: release79-experience // release76-partner-overhaul (base: release75-ar-poses-copet (base: release74-3d-clay-visuals (base: release73-pet-yard (base: release72-9-bugfixes (base: release71-social-redesign + yutong-fixes (base: release70-mobile-layout-fixes (base: release69-lively-ui-1to1)
+        window.__TL_RELEASE = 84; /* release84-egg-prompt-once (base: release83-corgi-pet-art-acc) */ // release83-corgi-pet-art-acc (base: release82-guest-trial) */ // release82-guest-trial (base: release81-bugfix) */ // release81-practice-bank (base: release80-hotfix (base: release79-experience // release76-partner-overhaul (base: release75-ar-poses-copet (base: release74-3d-clay-visuals (base: release73-pet-yard (base: release72-9-bugfixes (base: release71-social-redesign + yutong-fixes (base: release70-mobile-layout-fixes (base: release69-lively-ui-1to1)
         async function forceReloadLatest() {
             if (window.__tlForceReloading) return;
             window.__tlForceReloading = true;
@@ -22082,11 +22082,64 @@ body.tl69-tab-partner #tl77PlazaLbHost #colLeaderboard,
     var host = $('tl69PetView') || document.querySelector('#petPanel, #tl73Yard, [data-tl73-yard]');
     if (host) host.insertAdjacentHTML('beforeend', html);
   }
+  function petReady() {
+    var s = A().petStatus;
+    /* syncPetPoints() may create {points:N} before get_my_pet; that is NOT loaded */
+    return !!(s && (s.ok === true || s.pet_count != null || s.pet !== undefined || Array.isArray(s.pets)));
+  }
+  function eggKey() {
+    var u = me() || {};
+    return 'tl79_egg_prompt_' + (u.id || '');
+  }
+  function eggSeen() {
+    var k = eggKey();
+    if (!k || k === 'tl79_egg_prompt_') return false;
+    try { if (localStorage.getItem(k) === '1') return true; } catch (_) {}
+    try { if (sessionStorage.getItem(k) === '1') return true; } catch (_) {}
+    return false;
+  }
+  function markEggSeen() {
+    var k = eggKey();
+    if (!k || k === 'tl79_egg_prompt_') return;
+    try { localStorage.setItem(k, '1'); } catch (_) {}
+    try { sessionStorage.setItem(k, '1'); } catch (_) {}
+  }
+  function closeEggPrompt() {
+    var egg = $('tl79EggPrompt'); if (egg) egg.classList.remove('on');
+  }
   function maybeEggPrompt() {
-    if (hasPet() || !me() || !firstPetUnlocked()) return;
-    var key = 'tl79_egg_prompt_' + (me().id || 'guest');
-    try { if (sessionStorage.getItem(key) === '1') return; sessionStorage.setItem(key, '1'); } catch (_) {}
+    if (!me() || !me().id) return;
+    if (hasPet()) { closeEggPrompt(); markEggSeen(); return; }
+    if (!petReady()) return;
+    if (!firstPetUnlocked()) return;
+    if (eggSeen()) return;
+    markEggSeen();
     openEggPrompt();
+  }
+  window.tl79MaybeEggPrompt = maybeEggPrompt;
+  window.tl79PetReady = petReady;
+  function wrapPetReady() {
+    var r = window.renderPetPanel;
+    if (typeof r === 'function' && !r.__r84egg) {
+      var g = function () {
+        var out = r.apply(this, arguments);
+        try { maybeEggPrompt(); } catch (_) {}
+        return out;
+      };
+      Object.keys(r).forEach(function (k) { try { g[k] = r[k]; } catch (_) {} });
+      g.__r84egg = true; window.renderPetPanel = g;
+    }
+    var f = window.refreshPetPanel;
+    if (typeof f === 'function' && !f.__r84egg) {
+      var h = function () {
+        var p = f.apply(this, arguments);
+        if (p && typeof p.then === 'function') return p.then(function (v) { try { maybeEggPrompt(); } catch (_) {} return v; });
+        try { maybeEggPrompt(); } catch (_) {}
+        return p;
+      };
+      Object.keys(f).forEach(function (k) { try { h[k] = f[k]; } catch (_) {} });
+      h.__r84egg = true; window.refreshPetPanel = h;
+    }
   }
   function openEggPrompt() {
     var d = ensureIce('tl79EggPrompt');
@@ -22589,6 +22642,7 @@ body.tl69-tab-partner #tl77PlazaLbHost #colLeaderboard,
     wrapSpeaking();
     wrapMicErrors();
     bindClicks();
+    wrapPetReady();
     try { window.tl79AfterRender(window.tl69GetTab && window.tl69GetTab()); } catch (_) { window.tl79AfterRender('learn'); }
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
@@ -24229,4 +24283,217 @@ html.tl82-trial body.tl69-landing #tl82Trial{display:block}
   window.addEventListener('load', function () { boot(); setTimeout(boot, 1200); });
 })();
 </script>
+<script id="r84EggJs">
+/* release84: first-pet egg prompt waits for petStatus and persists per user */
+(function () {
+  function boot() {
+    try { if (typeof window.tl79MaybeEggPrompt !== 'function') return; } catch (_) { return; }
+    var r = window.renderPetPanel;
+    if (typeof r === 'function' && !r.__r84egg) {
+      var g = function () {
+        var out = r.apply(this, arguments);
+        try { window.tl79MaybeEggPrompt(); } catch (_) {}
+        return out;
+      };
+      Object.keys(r).forEach(function (k) { try { g[k] = r[k]; } catch (_) {} });
+      g.__r84egg = true; window.renderPetPanel = g;
+    }
+    var f = window.refreshPetPanel;
+    if (typeof f === 'function' && !f.__r84egg) {
+      var h = function () {
+        var p = f.apply(this, arguments);
+        if (p && typeof p.then === 'function') return p.then(function (v) { try { window.tl79MaybeEggPrompt(); } catch (_) {} return v; });
+        try { window.tl79MaybeEggPrompt(); } catch (_) {}
+        return p;
+      };
+      Object.keys(f).forEach(function (k) { try { h[k] = f[k]; } catch (_) {} });
+      h.__r84egg = true; window.refreshPetPanel = h;
+    }
+    try { window.tl79MaybeEggPrompt(); } catch (_) {}
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+  window.addEventListener('load', function () { boot(); setTimeout(boot, 400); setTimeout(boot, 1200); });
+})();
+</script>
+<!--tl84-badges-->
+<style id="tl84-badges-css">
+/* tl84 unread badges */
+.tl84-b{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;min-width:16px;height:16px;padding:0 4px;border-radius:999px;background:#EF4444;color:#fff;font:800 10px/1 var(--tlf,system-ui,sans-serif);letter-spacing:0;box-shadow:0 0 0 2px #FFFBF2;pointer-events:none;font-variant-numeric:tabular-nums}
+#tl69Tabs button{position:relative}
+#tl69Tabs .tl84-b{position:absolute;top:1px;left:calc(50% + 7px);z-index:2}
+#tl69Side .nav button{position:relative}
+#tl69Side .nav .tl84-b{margin-left:auto;box-shadow:none}
+.tl71-hub button{position:relative}
+.tl71-hub .tl84-b{position:absolute;top:-5px;right:8px;z-index:2;box-shadow:0 0 0 2px #F6EEDD}
+@media (prefers-reduced-motion:no-preference){.tl84-b{animation:tl84pop .28s ease-out}}
+@keyframes tl84pop{0%{transform:scale(.4)}70%{transform:scale(1.18)}100%{transform:scale(1)}}
+</style>
+<script id="tl84-badges-js">
+/* tl84 unread badges: client-side "last seen" per user+section, light polling, RLS-limited queries. No schema change. */
+(function () {
+  'use strict';
+  if (window.__tl84Badges) return;
+  var LANGS = ['zh', 'en', 'es', 'vi', 'ja', 'ko', 'th'];
+  var LABEL_KEY = '有 {n} 条新提醒';
+  var LABEL = { zh: '有 {n} 条新提醒', en: '{n} new notifications', es: '{n} avisos nuevos', vi: '{n} thông báo mới', ja: '新着 {n} 件', ko: '새 알림 {n}개', th: 'การแจ้งเตือนใหม่ {n} รายการ' };
+  try { var D = window.__TL_I18N_DATA || (window.__TL_I18N_DATA = {}); LANGS.forEach(function (lg) { D[lg] = D[lg] || {}; if (D[lg][LABEL_KEY] == null) D[lg][LABEL_KEY] = LABEL[lg]; }); } catch (_) {}
+
+  var POLL_MS = 60000, MIN_GAP_MS = 12000, FIRST_LOOKBACK_MS = 24 * 3600 * 1000, MAX_LOOKBACK_MS = 3 * 24 * 3600 * 1000, CAP = 99, LIMIT = 100;
+  var SECS = ['pet', 'interact', 'group'];
+  var state = { pet: { n: 0, latest: null }, interact: { n: 0, latest: null }, group: { n: 0, latest: null } };
+  var curUid = null, busy = false, lastRun = 0, lastTotals = '';
+
+  function A() { return window.appState || {}; }
+  function T(k, v) { try { return window.t ? window.t(k, v) : k; } catch (_) { return k; } }
+  function me() { return A().currentUser || null; }
+  function uidNow() { var u = me(); return (u && u.id && window.sb) ? String(u.id) : null; }
+  function lsKey(sec) { return 'tl84_seen:' + curUid + ':' + sec; }
+  function lsGet(k) { try { return localStorage.getItem(k); } catch (_) { return null; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (_) {} }
+  function since(sec) {
+    var now = Date.now(), v = Date.parse(lsGet(lsKey(sec)) || '');
+    if (isNaN(v)) v = now - FIRST_LOOKBACK_MS;
+    return new Date(Math.max(v, now - MAX_LOOKBACK_MS)).toISOString();
+  }
+  function ms(x) { var v = Date.parse(x); return isNaN(v) ? 0 : v; }
+  function maxIso(a, b) { return ms(a) >= ms(b) ? a : b; }
+  function tab() { try { return (window.tl69GetTab && window.tl69GetTab()) || null; } catch (_) { return null; } }
+  function activeHub() { var b = document.querySelector('.tl71-hub button.on[data-tl71-hub]'); return b ? b.getAttribute('data-tl71-hub') : null; }
+  function swallow(p) { return Promise.resolve(p).then(function (r) { return (r && !r.error) ? r : null; }, function () { return null; }); }
+
+  /* ---------- fetchers: each resolves {n, latest} ---------- */
+  function fromRows(rows, key) { rows = rows || []; return { n: rows.length, latest: rows.length ? rows[0][key] : null }; }
+  function merge(a, b) { return { n: a.n + b.n, latest: a.latest && b.latest ? maxIso(a.latest, b.latest) : (a.latest || b.latest) }; }
+  var ZERO = { n: 0, latest: null };
+
+  function fetchPet(s, uid) {
+    var visits = swallow(window.sb.rpc('list_my_pet_visitors', { p_limit: 50 })).then(function (r) {
+      var d = r && r.data, rows = (d && d.ok && Array.isArray(d.visitors)) ? d.visitors : [];
+      rows = rows.filter(function (v) { return v && v.created_at && v.visitor_id !== uid && ms(v.created_at) > ms(s); })
+        .sort(function (a, b) { return ms(b.created_at) - ms(a.created_at); });
+      return fromRows(rows, 'created_at');
+    });
+    var yard = swallow(window.sb.from('pet_yard_visits').select('started_at').eq('host_id', uid).neq('visitor_id', uid).gt('started_at', s).order('started_at', { ascending: false }).limit(LIMIT)).then(function (r) { return fromRows(r && r.data, 'started_at'); });
+    return Promise.all([visits, yard]).then(function (x) { return merge(x[0], x[1]); });
+  }
+  function fetchInteract(s, uid) {
+    return swallow(window.sb.from('partner_notices').select('created_at').eq('user_id', uid).gt('created_at', s).order('created_at', { ascending: false }).limit(LIMIT))
+      .then(function (r) { return fromRows(r && r.data, 'created_at'); });
+  }
+  function mentionNames() {
+    var u = me() || {}, out = [], seen = {};
+    [u.name, u.username, u.displayName, u.display_name].forEach(function (n) {
+      n = String(n || '').trim();
+      if (!n) return;
+      var k = n.toLowerCase();
+      if (seen[k]) return;
+      seen[k] = 1; out.push(n);
+    });
+    return out;
+  }
+  function mentionSafe(n) { return n && !/[,()*%\\"]/.test(n); }
+  /* Replies prefill "@"+name+" "; nudges are "拍了拍 @{name}：" / "Nudged @{name}:". No target column. */
+  function mentionedIn(content, names) {
+    var text = String(content || '');
+    for (var i = 0; i < names.length; i++) {
+      var re = new RegExp('@' + names[i].replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?![A-Za-z0-9_])', 'i');
+      if (re.test(text)) return true;
+    }
+    return false;
+  }
+  function fetchGroup(s, uid) {
+    var rid = A().currentRoomId, names = mentionNames();
+    if (!rid) return Promise.resolve(ZERO);
+    var msgs;
+    if (!names.length) {
+      msgs = Promise.resolve(ZERO);
+    } else {
+      var q = window.sb.from('comments').select('created_at, content, type')
+        .eq('room_id', rid).neq('author_id', uid).in('type', ['chat', 'nudge']).gt('created_at', s)
+        .order('created_at', { ascending: false }).limit(LIMIT);
+      var terms = names.filter(mentionSafe).map(function (n) { return 'content.ilike.%@' + n + '%'; });
+      if (terms.length) q = q.or(terms.join(','));
+      msgs = swallow(q).then(function (r) {
+        var rows = ((r && r.data) || []).filter(function (row) { return mentionedIn(row.content, names); });
+        return fromRows(rows, 'created_at');
+      });
+    }
+    var likes = swallow(window.sb.from('comment_likes').select('created_at, comments!inner(author_id)').eq('comments.author_id', uid).neq('user_id', uid).gt('created_at', s).order('created_at', { ascending: false }).limit(LIMIT))
+      .then(function (r) { return fromRows(r && r.data, 'created_at'); });
+    return Promise.all([msgs, likes]).then(function (x) { return merge(x[0], x[1]); });
+  }
+  var FETCH = { pet: fetchPet, interact: fetchInteract, group: fetchGroup };
+
+  /* ---------- seen handling ---------- */
+  function visibleSections() {
+    if (document.visibilityState === 'hidden') return [];
+    var t = tab(), out = [];
+    if (t === 'pet') out.push('pet');
+    if (t === 'partner') { var h = activeHub(); if (h === 'interact' || h === 'group') out.push(h); }
+    return out;
+  }
+  function markSeen(sec) {
+    var st = state[sec]; if (!curUid || !st.n) return;
+    if (st.latest) lsSet(lsKey(sec), new Date(ms(st.latest) + 1).toISOString());
+    st.n = 0;
+  }
+  function autoMark() { visibleSections().forEach(markSeen); }
+
+  /* ---------- painting ---------- */
+  function label(n) { return T(LABEL_KEY, { n: n > CAP ? CAP + '+' : n }); }
+  function setBadge(host, n) {
+    if (!host) return;
+    var cur = null, kids = host.children;
+    for (var i = 0; i < kids.length; i++) if (kids[i].classList && kids[i].classList.contains('tl84-b')) { cur = kids[i]; break; }
+    if (n <= 0) { if (cur) cur.remove(); return; }
+    var txt = n > CAP ? CAP + '+' : String(n), lab = label(n);
+    if (!cur) { cur = document.createElement('span'); cur.className = 'tl84-b'; cur.setAttribute('role', 'img'); host.appendChild(cur); }
+    if (cur.textContent !== txt) cur.textContent = txt;
+    if (cur.getAttribute('aria-label') !== lab) cur.setAttribute('aria-label', lab);
+  }
+  function paint() {
+    if (!curUid) { clearAll(); return; }
+    var nPet = state.pet.n, nInt = state.interact.n, nGrp = state.group.n;
+    document.querySelectorAll('#tl69Tabs [data-tl69-tab="pet"], #tl69Side [data-tl69-tab="pet"]').forEach(function (b) { setBadge(b, nPet); });
+    document.querySelectorAll('#tl69Tabs [data-tl69-tab="partner"], #tl69Side [data-tl69-tab="partner"]').forEach(function (b) { setBadge(b, nInt + nGrp); });
+    document.querySelectorAll('.tl71-hub button[data-tl71-hub="interact"]').forEach(function (b) { setBadge(b, nInt); });
+    document.querySelectorAll('.tl71-hub button[data-tl71-hub="group"]').forEach(function (b) { setBadge(b, nGrp); });
+  }
+  function clearAll() { document.querySelectorAll('.tl84-b').forEach(function (e) { e.remove(); }); }
+
+  /* ---------- refresh loop ---------- */
+  function refresh(force) {
+    var uid = uidNow();
+    if (uid !== curUid) { curUid = uid; SECS.forEach(function (k) { state[k] = { n: 0, latest: null }; }); lastRun = 0; paint(); }
+    if (!curUid) return Promise.resolve();
+    if (busy || document.visibilityState === 'hidden') return Promise.resolve();
+    var now = Date.now(); if (!force && now - lastRun < MIN_GAP_MS) return Promise.resolve();
+    busy = true; lastRun = now;
+    var forUid = curUid;
+    return Promise.all(SECS.map(function (k) { return FETCH[k](since(k), forUid).catch(function () { return state[k]; }); })).then(function (res) {
+      busy = false;
+      if (forUid !== curUid) return;
+      SECS.forEach(function (k, i) { state[k] = res[i] || ZERO; });
+      if (state.pet.n && tab() === 'pet') try { window.refreshPetPanel && window.refreshPetPanel(); } catch (_) {}
+      autoMark(); paint();
+    }, function () { busy = false; });
+  }
+
+  /* ---------- wiring ---------- */
+  var pt = 0;
+  function schedulePaint() { if (pt) return; pt = setTimeout(function () { pt = 0; try { if (uidNow() !== curUid) { refresh(true); return; } autoMark(); paint(); } catch (_) {} }, 120); }
+  function init() {
+    try { new MutationObserver(schedulePaint).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['class'] }); } catch (_) {}
+    document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') refresh(false); });
+    window.addEventListener('focus', function () { refresh(false); });
+    setInterval(function () { refresh(false); }, POLL_MS);
+    var tries = 0, iv = setInterval(function () { tries++; refresh(false); if ((curUid && document.querySelector('#tl69Tabs')) || tries > 40) clearInterval(iv); }, 1500);
+    setTimeout(function () { refresh(true); }, 800);
+  }
+  window.__tl84Badges = { refresh: function () { return refresh(true); }, state: state, since: since };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();
+</script>
+<!--/tl84-badges-->
 </body></html>
