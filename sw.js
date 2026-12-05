@@ -20,7 +20,11 @@ self.addEventListener('fetch', (event) => {
   let url;
   try { url = new URL(req.url); } catch (e) { return; }
   if (url.protocol !== 'http:' && url.protocol !== 'https:') return;
-  event.respondWith(fetch(req));
+  /* bf91 (#9): leave cross-origin requests (Supabase REST/RPC, CDNs) to the browser.
+     Wrapping them in respondWith(fetch(req)) turned every abort / network blip into
+     net::ERR_FAILED (e.g. question_bank) and added a hop for nothing. */
+  if (url.origin !== self.location.origin) return;
+  event.respondWith(fetch(req).catch(() => Response.error()));
 });
 
 self.addEventListener('push', (event) => {

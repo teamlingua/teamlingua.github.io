@@ -4924,7 +4924,7 @@ body.tl69 #checkinCard,body.tl69 #checkinBody{display:none !important}
         const TL_MAIN_ROOM_NAME = 'Team Main';
         const TL_MAX_GROUP_NAME = 30;
         const TL_MAX_GROUPS_PER_USER = 5;
-        window.__TL_RELEASE = 91.1; /* r91.1 pages (xiaoyou category cards + visitor fold, based on golive 8086aa8b) */ /* release87-furniture (base: release86-anti-farming md5 ec135c384ae70f07de365ba919169a85) */ /* release86-anti-farming (base: release85-plaza-skills) */ /* release85-plaza-skills (base: release84-egg-prompt-once) */ /* release84-egg-prompt-once (base: release83-corgi-pet-art-acc) */ // release83-corgi-pet-art-acc (base: release82-guest-trial) */ // release82-guest-trial (base: release81-bugfix) */ // release81-practice-bank (base: release80-hotfix (base: release79-experience // release76-partner-overhaul (base: release75-ar-poses-copet (base: release74-3d-clay-visuals (base: release73-pet-yard (base: release72-9-bugfixes (base: release71-social-redesign + yutong-fixes (base: release70-mobile-layout-fixes (base: release69-lively-ui-1to1)
+        window.__TL_RELEASE = 91.2; /* r91.2: cabin r2 (bf91-r2) + Pets tab in nav + speak +1 / spacing + writing chip */ /* r91.1 pages (xiaoyou category cards + visitor fold, based on golive 8086aa8b) */ /* release87-furniture (base: release86-anti-farming md5 ec135c384ae70f07de365ba919169a85) */ /* release86-anti-farming (base: release85-plaza-skills) */ /* release85-plaza-skills (base: release84-egg-prompt-once) */ /* release84-egg-prompt-once (base: release83-corgi-pet-art-acc) */ // release83-corgi-pet-art-acc (base: release82-guest-trial) */ // release82-guest-trial (base: release81-bugfix) */ // release81-practice-bank (base: release80-hotfix (base: release79-experience // release76-partner-overhaul (base: release75-ar-poses-copet (base: release74-3d-clay-visuals (base: release73-pet-yard (base: release72-9-bugfixes (base: release71-social-redesign + yutong-fixes (base: release70-mobile-layout-fixes (base: release69-lively-ui-1to1)
         async function forceReloadLatest() {
             if (window.__tlForceReloading) return;
             window.__tlForceReloading = true;
@@ -13153,7 +13153,7 @@ body.tl69 #checkinCard,body.tl69 #checkinBody{display:none !important}
             appState.questionAnswered = true;
             appState.lastUserAnswer = t("手动标记已练习（未录音）");
             const reason = appState.speechFallbackReason || speechEnvProblem() || t("未能录音");
-            await finalizeExerciseResult(false, t("已手动标记为练习完成（原因：") + reason.replace(/[。.]$/, '') + t("）。没有录音就无法评分，所以本题不加分；能用麦克风时跟读，匹配度达到 55% 即可 +1 分。 ") + (questionExplanation(q)), { skipScoring: true });
+            await finalizeExerciseResult(false, t("已手动标记为练习完成（原因：") + reason.replace(/[。.]$/, '') + (function (s) { return /\s$/.test(s) ? s : s + ' '; })(t("）。没有录音就无法评分，所以本题不加分；能用麦克风时跟读，匹配度达到 55% 即可 +1 分。 ")) + (questionExplanation(q)), { skipScoring: true });
         };
 
         function applySpeechTranscript(transcript, isFinal) {
@@ -17384,7 +17384,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     var dt = $('questionDiffTag'), lv = dt && dt.getAttribute('data-r67-level'), sub = dt && dt.getAttribute('data-r67-subtier');
     var lvTxt = lv ? 'Lv.' + lv + (sub && sub !== '0' ? '-' + sub : '') : (txt('questionDiffTag').split('·')[0] || '').trim();
     var s = (cat ? cat + ' · ' : '') + lvTxt;
-    ['tl69QChip', 'tl69FChip'].forEach(function (id) { var c = $(id); if (c) c.lastChild.textContent = s; });
+    ['tl69QChip', 'tl69FChip'].forEach(function (id) { var c = $(id); if (c && c.lastChild && c.lastChild.textContent !== s) c.lastChild.textContent = s; }); /* r91.2: write only on change */
     var q = A().currentQuestion || {}, map = { listening: '加油，听清关键词！', reading: '慢慢读，找关键信息～', speaking: '大声说出来，你超棒！', writing: '一句一句写，稳稳的～', dictation: '每个字母都听仔细～' };
     if ($('tl69KiwiT')) $('tl69KiwiT').textContent = T(map[q.skill] || '答对一题就进步一点！');
     if ($('tl69Prog')) $('tl69Prog').style.width = Math.max(8, Math.min(100, solved() / GOAL_Q * 100)) + '%';
@@ -17400,7 +17400,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     try { if (window.tl79AfterRender) window.tl79AfterRender(tab); } catch (e) { console.warn('[r79] enhance', e); }
   }
   var rq = 0; function schedule() { if (rq) return; rq = setTimeout(function () { rq = 0; renderAll(); }, 120); }
-  window.tl69Schedule = schedule;
+  window.tl69Schedule = schedule; window.tl69SyncChip = function () { try { syncChip(); } catch (e) {} }; /* r91.2 */
 
   /* ---------------- navigation ---------------- */
   function setFocus(on) {
@@ -22699,7 +22699,7 @@ body.tl69-tab-partner #tl77PlazaLbHost #colLeaderboard,
     if (typeof window.markSpeakingManually === 'function' && !window.markSpeakingManually.__r79) {
       var m = window.markSpeakingManually;
       window.markSpeakingManually = async function () {
-        try { bumpTodayPractice(); } catch (_) {}
+        /* r91.2: no extra bump here - finalizeExerciseResult (hooked by hookAnswerProgress) already counts the practice once */
         return m.apply(this, arguments);
       };
       window.markSpeakingManually.__r79 = true;
@@ -22711,7 +22711,7 @@ body.tl69-tab-partner #tl77PlazaLbHost #colLeaderboard,
     A().tl79NoMicReady = true;
     if (typeof window.markSpeakingManually === 'function') return window.markSpeakingManually();
     A().questionAnswered = true;
-    try { bumpTodayPractice(); } catch (_) {}
+    /* r91.2: finalizeExerciseResult (hooked) counts the practice once; no extra bump */
     if (typeof window.finalizeExerciseResult === 'function') {
       await window.finalizeExerciseResult(false, T('没有麦克风也可以先听示范、大声跟读，再勾选自评后点「标记已练习」。不计分，但会计入今日练习进度。'), { skipScoring: true });
     }
@@ -25459,6 +25459,13 @@ html.tl86-lock-scroll,html.tl86-lock-scroll body{overflow:hidden}
   .tl86-ov{padding:4px 10px}.tl86-panel{height:calc(100dvh - 8px);max-height:calc(100dvh - 8px)}
   .tl86-body{overflow:auto}.tl86-stage-wrap{flex:0 0 auto;height:max(220px,calc(100dvh - 150px))}
 }
+/* bf91-r2 */
+.tl86-svgtop{z-index:2}
+.tl86-hint.tl86-pickrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;background:#F6F1EA;color:#6B4A5A;padding:5px 8px}
+.tl86-hint.tl86-pickrow.hasred{background:#FFEDEA}
+.tl86-pickrow select{border:0;background:#fff;border-radius:9px;padding:5px 8px;font-weight:800;font-size:12.5px;color:#7A4A5C;box-shadow:0 1px 3px rgba(0,0,0,.08);min-height:32px;max-width:100%}
+.tl86-pickrow small{font-size:11.5px;font-weight:700;flex:1 1 180px}
+.tl86-tools .snap.note{font-size:12px;font-weight:700;color:#9A7A86}
 
 </style>
 <script id="tl86-js">
@@ -25535,7 +25542,6 @@ window.TL86_MANIFEST={"bed__wood":[389,357],"bed__cream":[384,361],"bed__mistblu
       "挂墙": "挂墙",
       "挂窗": "挂窗",
       "叠放": "叠放",
-      "1×1 / 吊顶": "1×1 / 吊顶",
       "{w}×{h} 格": "{w}×{h} 格",
       " · 靠墙": " · 靠墙",
       "全部": "全部",
@@ -25675,7 +25681,6 @@ window.TL86_MANIFEST={"bed__wood":[389,357],"bed__cream":[384,361],"bed__mistblu
       "挂墙": "Wall",
       "挂窗": "Window",
       "叠放": "Stack",
-      "1×1 / 吊顶": "1×1 / ceiling",
       "{w}×{h} 格": "{w}×{h} cells",
       " · 靠墙": " · against wall",
       "全部": "All",
@@ -25815,7 +25820,6 @@ window.TL86_MANIFEST={"bed__wood":[389,357],"bed__cream":[384,361],"bed__mistblu
       "挂墙": "Pared",
       "挂窗": "Ventana",
       "叠放": "Apilar",
-      "1×1 / 吊顶": "1×1 / techo",
       "{w}×{h} 格": "{w}×{h} casillas",
       " · 靠墙": " · junto a la pared",
       "全部": "Todo",
@@ -25955,7 +25959,6 @@ window.TL86_MANIFEST={"bed__wood":[389,357],"bed__cream":[384,361],"bed__mistblu
       "挂墙": "Treo tường",
       "挂窗": "Treo cửa sổ",
       "叠放": "Chồng lên",
-      "1×1 / 吊顶": "1×1 / trần",
       "{w}×{h} 格": "{w}×{h} ô",
       " · 靠墙": " · sát tường",
       "全部": "Tất cả",
@@ -26095,7 +26098,6 @@ window.TL86_MANIFEST={"bed__wood":[389,357],"bed__cream":[384,361],"bed__mistblu
       "挂墙": "壁掛け",
       "挂窗": "窓掛け",
       "叠放": "重ね置き",
-      "1×1 / 吊顶": "1×1 / 天井",
       "{w}×{h} 格": "{w}×{h} マス",
       " · 靠墙": " · 壁際",
       "全部": "すべて",
@@ -26235,7 +26237,6 @@ window.TL86_MANIFEST={"bed__wood":[389,357],"bed__cream":[384,361],"bed__mistblu
       "挂墙": "벽걸이",
       "挂窗": "창문",
       "叠放": "겹쳐 두기",
-      "1×1 / 吊顶": "1×1 / 천장",
       "{w}×{h} 格": "{w}×{h}칸",
       " · 靠墙": " · 벽 쪽",
       "全部": "전체",
@@ -26375,7 +26376,6 @@ window.TL86_MANIFEST={"bed__wood":[389,357],"bed__cream":[384,361],"bed__mistblu
       "挂墙": "แขวนผนัง",
       "挂窗": "แขวนหน้าต่าง",
       "叠放": "วางซ้อน",
-      "1×1 / 吊顶": "1×1 / เพดาน",
       "{w}×{h} 格": "{w}×{h} ช่อง",
       " · 靠墙": " · ชิดผนัง",
       "全部": "ทั้งหมด",
@@ -26518,6 +26518,7 @@ window.TL86_MANIFEST={"bed__wood":[389,357],"bed__cream":[384,361],"bed__mistblu
   function HC(c) { return H((typeof c === 'string' ? c : (c && (c.colour_zh || c.colour))) || ''); }
   /* bf91: 7-language overrides for cottage copy + server error texts (generated from bugfix/bf91_i18n.py) */
   var BF_I18N = {"（红色的家具需要挪一下）":{"zh":"（红色的家具需要挪一下）","en":"(move the red pieces)","es":"(mueve los muebles en rojo)","vi":"(hãy di chuyển các món màu đỏ)","ja":"（赤い家具を動かしてね）","ko":"(빨간 가구를 옮겨 주세요)","th":"(ย้ายชิ้นที่เป็นสีแดง)"},"有 {n} 格空地走不到，建议留出 1 格通道（只是提示）":{"zh":"有 {n} 格空地走不到，建议留出 1 格通道（只是提示）","en":"{n} empty cells can't be reached — leave a 1-cell path (just a tip)","es":"{n} casillas libres no tienen acceso: deja un pasillo de 1 casilla (solo un consejo)","vi":"{n} ô trống không đi tới được — nên chừa lối đi 1 ô (chỉ là gợi ý)","ja":"{n}マスの空きに行けません。1マスの通路を空けよう（ヒントだけ）","ko":"빈칸 {n}개에 갈 수 없어요 — 1칸 통로를 남겨 두세요 (안내일 뿐이에요)","th":"มีช่องว่าง {n} ช่องที่เดินไปไม่ถึง — ควรเว้นทางเดิน 1 ช่อง (แค่คำแนะนำ)"},"手续费 5%（直接销毁，不给任何人）；不能买自己的挂单；售价须在官方价 50%–200% 之间。":{"zh":"卖出后卖家实收：售价减 5% 手续费（向上取整，至少 1 分）。手续费直接销毁，不给任何人（包括平台）。不能买自己的挂单；售价须在官方价的 50%–200% 之间。","en":"Sellers get the price minus a 5% fee (rounded up, min. 1 pt). The fee is burned — it is not paid to anyone, not even TeamLingua. You can't buy your own listing. Price must be 50%–200% of the shop price.","es":"El vendedor recibe el precio menos una comisión del 5 % (redondeada hacia arriba, mínimo 1 pt). La comisión se elimina: no se le paga a nadie, ni siquiera a TeamLingua. No puedes comprar tu propio anuncio. El precio debe estar entre el 50 % y el 200 % del precio de tienda.","vi":"Người bán nhận giá bán trừ 5% phí (làm tròn lên, tối thiểu 1 điểm). Phí này bị hủy — không trả cho ai, kể cả TeamLingua. Không thể mua tin đăng của chính mình. Giá phải trong khoảng 50%–200% giá cửa hàng.","ja":"売り手が受け取るのは価格から手数料5%（切り上げ、最低1ポイント）を引いた分です。手数料は消滅し、誰にも（TeamLinguaにも）支払われません。自分の出品は買えません。価格はショップ価格の50%〜200%で設定してください。","ko":"판매자는 가격에서 수수료 5%(올림, 최소 1점)를 뺀 금액을 받아요. 수수료는 소멸되며 누구에게도(TeamLingua 포함) 지급되지 않아요. 내 판매글은 살 수 없어요. 가격은 상점가의 50%~200% 사이여야 해요.","th":"ผู้ขายได้รับราคาขายหักค่าธรรมเนียม 5% (ปัดขึ้น อย่างน้อย 1 คะแนน) ค่าธรรมเนียมจะถูกเผาทิ้ง ไม่จ่ายให้ใครเลย รวมถึง TeamLingua ซื้อประกาศของตัวเองไม่ได้ ราคาต้องอยู่ระหว่าง 50%–200% ของราคาร้าน"},"解锁 {n} 分":{"zh":"花 {n} 分解锁","en":"Unlock for {n} pts","es":"Desbloquear por {n} pts","vi":"Mở khóa với {n} điểm","ja":"{n}ポイントで解放","ko":"{n}점으로 잠금 해제","th":"ปลดล็อกด้วย {n} คะแนน"},"二楼解锁说明":{"zh":"一次性花 {n} 分：这些分会从你的积分里扣掉（是价格，不是门槛）。解锁后二楼多 96 格可以布置，永久有效。","en":"One-time cost: {n} pts are deducted from your balance (it's a price, not a minimum). Unlocks 96 more cells on 2F, for good.","es":"Pago único: se descuentan {n} pts de tu saldo (es un precio, no un mínimo). Desbloquea 96 casillas más en la planta 2, para siempre.","vi":"Trả một lần: {n} điểm sẽ bị trừ khỏi số dư (đây là giá, không phải mức tối thiểu). Mở thêm 96 ô ở tầng 2, vĩnh viễn.","ja":"1回だけ{n}ポイントを支払います（残高から引かれます。条件ではなく価格です）。2階に96マス追加され、ずっと使えます。","ko":"한 번만 {n}점이 차감돼요(최소 보유 조건이 아니라 가격이에요). 2층에 96칸이 영구적으로 추가돼요.","th":"จ่ายครั้งเดียว {n} คะแนน หักจากยอดของคุณ (เป็นราคา ไม่ใช่เกณฑ์ขั้นต่ำ) ปลดล็อกเพิ่ม 96 ช่องที่ชั้น 2 ถาวร"},"花 {n} 分解锁二楼？":{"zh":"花 {n} 分解锁二楼？这 {n} 分会从你的积分里扣掉。","en":"Unlock 2F for {n} pts? {n} pts will be deducted from your balance.","es":"¿Desbloquear la planta 2 por {n} pts? Se descontarán {n} pts de tu saldo.","vi":"Mở khóa tầng 2 với {n} điểm? {n} điểm sẽ bị trừ khỏi số dư.","ja":"{n}ポイントで2階を解放しますか？残高から{n}ポイント引かれます。","ko":"{n}점으로 2층을 잠금 해제할까요? 잔액에서 {n}점이 차감돼요.","th":"ปลดล็อกชั้น 2 ด้วย {n} คะแนนไหม? จะหัก {n} คะแนนจากยอดของคุณ"},"积分不够，还差 {n} 分":{"zh":"积分不够，还差 {n} 分","en":"Not enough points — you need {n} more","es":"Puntos insuficientes: te faltan {n}","vi":"Không đủ điểm — còn thiếu {n}","ja":"ポイントが足りません（あと{n}）","ko":"점수가 부족해요 ({n}점 더 필요해요)","th":"คะแนนไม่พอ — ขาดอีก {n}"},"还差 {n} 分":{"zh":"还差 {n} 分","en":"{n} pts short","es":"Faltan {n} pts","vi":"Thiếu {n} điểm","ja":"あと{n}ポイント","ko":"{n}점 부족","th":"ขาดอีก {n} คะแนน"},"积分不够":{"zh":"积分不够","en":"Not enough points","es":"Puntos insuficientes","vi":"Không đủ điểm","ja":"ポイントが足りません","ko":"점수가 부족해요","th":"คะแนนไม่พอ"},"这次购买会让头衔掉段，已取消":{"zh":"这次购买会让头衔掉段，已取消","en":"Purchase cancelled: it would drop your title.","es":"Compra cancelada: bajarías de título.","vi":"Đã hủy: giao dịch này sẽ làm tụt danh hiệu.","ja":"購入を取り消しました：称号が下がってしまいます。","ko":"구매가 취소됐어요: 칭호가 내려가게 돼요.","th":"ยกเลิกการซื้อแล้ว: จะทำให้ตำแหน่งลดลง"},"价格须在 {a}–{b} 之间":{"zh":"价格须在 {a}–{b} 之间","en":"Price must be between {a} and {b}","es":"El precio debe estar entre {a} y {b}","vi":"Giá phải từ {a} đến {b}","ja":"価格は{a}〜{b}の範囲で","ko":"가격은 {a}~{b} 사이여야 해요","th":"ราคาต้องอยู่ระหว่าง {a}–{b}"},"金额不对":{"zh":"金额不对","en":"Invalid amount","es":"Importe no válido","vi":"Số tiền không hợp lệ","ja":"金額が正しくありません","ko":"금액이 올바르지 않아요","th":"จำนวนไม่ถูกต้อง"},"该账号积分受限，暂时不能购买":{"zh":"该账号积分受限，暂时不能购买","en":"Points are restricted on this account, so purchases are paused for now.","es":"Los puntos de esta cuenta están restringidos; las compras están en pausa.","vi":"Điểm của tài khoản này đang bị hạn chế, tạm thời không thể mua.","ja":"このアカウントはポイントが制限中のため、今は購入できません。","ko":"이 계정은 점수가 제한되어 지금은 구매할 수 없어요.","th":"บัญชีนี้ถูกจำกัดคะแนน จึงซื้อไม่ได้ชั่วคราว"},"未找到资料":{"zh":"未找到资料","en":"Profile not found","es":"Perfil no encontrado","vi":"Không tìm thấy hồ sơ","ja":"プロフィールが見つかりません","ko":"프로필을 찾을 수 없어요","th":"ไม่พบโปรไฟล์"},"扣分失败，请稍后再试":{"zh":"扣分失败，请稍后再试","en":"Could not deduct points — please try again later","es":"No se pudieron descontar los puntos; inténtalo más tarde","vi":"Không trừ được điểm — vui lòng thử lại sau","ja":"ポイントを引けませんでした。あとでもう一度お試しください","ko":"점수를 차감하지 못했어요. 잠시 후 다시 시도해 주세요","th":"หักคะแนนไม่สำเร็จ ลองใหม่ภายหลัง"},"没有这个小屋":{"zh":"没有这个小屋","en":"This house doesn't exist","es":"Esta casita no existe","vi":"Không có ngôi nhà này","ja":"この家は存在しません","ko":"이 집은 없어요","th":"ไม่มีบ้านหลังนี้"},"没有这件家具或这个颜色":{"zh":"没有这件家具或这个颜色","en":"That item or colour doesn't exist","es":"Ese mueble o color no existe","vi":"Không có món này hoặc màu này","ja":"その家具または色はありません","ko":"그 가구나 색상은 없어요","th":"ไม่มีเฟอร์นิเจอร์หรือสีนี้"},"楼层不对":{"zh":"楼层不对","en":"Invalid floor","es":"Planta no válida","vi":"Tầng không hợp lệ","ja":"階が正しくありません","ko":"층이 올바르지 않아요","th":"ชั้นไม่ถูกต้อง"},"布局数据不对":{"zh":"布局数据不对","en":"Invalid layout data","es":"Datos de distribución no válidos","vi":"Dữ liệu bố cục không hợp lệ","ja":"レイアウトデータが正しくありません","ko":"배치 데이터가 올바르지 않아요","th":"ข้อมูลการจัดวางไม่ถูกต้อง"},"同一件家具放了两次":{"zh":"同一件家具放了两次","en":"The same piece was placed twice","es":"El mismo mueble está colocado dos veces","vi":"Một món được đặt hai lần","ja":"同じ家具が2回置かれています","ko":"같은 가구가 두 번 배치됐어요","th":"วางชิ้นเดียวกันซ้ำสองครั้ง"},"这件家具不是你的":{"zh":"这件家具不是你的","en":"This piece isn't yours","es":"Este mueble no es tuyo","vi":"Món này không phải của bạn","ja":"この家具はあなたのものではありません","ko":"내 가구가 아니에요","th":"ชิ้นนี้ไม่ใช่ของคุณ"},"正在挂单或已摆在别的楼层，请先收回背包":{"zh":"正在挂单或已摆在别的楼层，请先收回背包","en":"is listed or placed on the other floor — put it back in the bag first","es":"está anunciado o colocado en la otra planta: guárdalo primero en la mochila","vi":"đang được rao bán hoặc đặt ở tầng khác — hãy cất vào túi trước","ja":"は出品中か別の階に置かれています。先にバッグに戻してね","ko":"판매 중이거나 다른 층에 있어요. 먼저 가방에 넣어 주세요","th":"กำลังประกาศขายหรือวางอยู่อีกชั้น — เก็บเข้ากระเป๋าก่อน"},"窗帘只能挂在窗位":{"zh":"窗帘只能挂在窗位","en":"Curtains can only hang on the window","es":"Las cortinas solo van en la ventana","vi":"Rèm chỉ treo được ở cửa sổ","ja":"カーテンは窓にしか掛けられません","ko":"커튼은 창문에만 달 수 있어요","th":"ผ้าม่านแขวนได้เฉพาะที่หน้าต่าง"},"只能挂在墙面挂位（窗位除外）":{"zh":"只能挂在墙面挂位（窗位除外）","en":"can only hang on a wall spot (not the window)","es":"solo se puede colgar en un hueco de pared (no en la ventana)","vi":"chỉ treo được ở vị trí trên tường (trừ cửa sổ)","ja":"は壁の掛け位置にしか掛けられません（窓以外）","ko":"벽 걸이 자리에만 걸 수 있어요 (창문 제외)","th":"แขวนได้เฉพาะจุดบนผนัง (ยกเว้นหน้าต่าง)"},"不能放在挂位":{"zh":"不能放在挂位","en":"can't go on a wall spot","es":"no se puede colgar en la pared","vi":"không đặt được ở vị trí treo tường","ja":"は壁に掛けられません","ko":"벽 걸이 자리에 둘 수 없어요","th":"วางที่จุดแขวนผนังไม่ได้"},"要放在床上":{"zh":"要放在床上","en":"must go on a bed","es":"debe ir sobre una cama","vi":"phải đặt trên giường","ja":"はベッドの上に置いてね","ko":"침대 위에 놓아야 해요","th":"ต้องวางบนเตียง"},"放不下":{"zh":"放不下","en":"doesn't fit here","es":"no cabe aquí","vi":"không vừa chỗ này","ja":"はここに置けません","ko":"여기에 놓을 수 없어요","th":"วางตรงนี้ไม่ได้"},"不能叠在这里":{"zh":"不能叠在这里","en":"can't be stacked here","es":"no se puede apilar aquí","vi":"không xếp chồng ở đây được","ja":"はここに重ねられません","ko":"여기에 올려놓을 수 없어요","th":"วางซ้อนตรงนี้ไม่ได้"},"这张床已经有床垫了":{"zh":"这张床已经有床垫了","en":"This bed already has a mattress pad","es":"Esta cama ya tiene colchoneta","vi":"Giường này đã có nệm","ja":"このベッドにはもうマットレスがあります","ko":"이 침대에는 이미 매트리스 패드가 있어요","th":"เตียงนี้มีที่นอนรองแล้ว"},"已经在挂单中":{"zh":"已经在挂单中","en":"Already listed","es":"Ya está anunciado","vi":"Đã được rao bán","ja":"すでに出品中です","ko":"이미 판매 중이에요","th":"ประกาศขายอยู่แล้ว"},"这不是你的挂单":{"zh":"这不是你的挂单","en":"This isn't your listing","es":"Este anuncio no es tuyo","vi":"Đây không phải tin đăng của bạn","ja":"これはあなたの出品ではありません","ko":"내 판매글이 아니에요","th":"นี่ไม่ใช่ประกาศของคุณ"},"挂单已结束":{"zh":"挂单已结束","en":"This listing has ended","es":"Este anuncio ha terminado","vi":"Tin đăng đã kết thúc","ja":"この出品は終了しました","ko":"판매가 끝났어요","th":"ประกาศนี้สิ้นสุดแล้ว"},"同一设备上的账号之间不能交易":{"zh":"同一设备上的账号之间不能交易","en":"Accounts on the same device can't trade with each other","es":"Las cuentas del mismo dispositivo no pueden comerciar entre sí","vi":"Các tài khoản trên cùng thiết bị không thể giao dịch với nhau","ja":"同じ端末のアカウント同士は取引できません","ko":"같은 기기의 계정끼리는 거래할 수 없어요","th":"บัญชีบนอุปกรณ์เดียวกันซื้อขายกันไม่ได้"},"这件家具状态不对，请刷新":{"zh":"这件家具状态不对，请刷新","en":"This piece is out of date — please refresh","es":"Este mueble está desactualizado: actualiza la página","vi":"Trạng thái món này đã thay đổi — vui lòng tải lại","ja":"この家具の状態が古いです。再読み込みしてください","ko":"가구 상태가 바뀌었어요. 새로고침해 주세요","th":"สถานะชิ้นนี้ไม่ตรง กรุณารีเฟรช"},"卖家到账失败，请稍后再试":{"zh":"卖家到账失败，请稍后再试","en":"Could not pay the seller — please try again later","es":"No se pudo pagar al vendedor; inténtalo más tarde","vi":"Không chuyển được cho người bán — vui lòng thử lại sau","ja":"売り手への支払いに失敗しました。あとでもう一度お試しください","ko":"판매자에게 지급하지 못했어요. 잠시 후 다시 시도해 주세요","th":"โอนให้ผู้ขายไม่สำเร็จ ลองใหม่ภายหลัง"},"未找到卖家资料":{"zh":"未找到卖家资料","en":"Seller not found","es":"Vendedor no encontrado","vi":"Không tìm thấy người bán","ja":"売り手が見つかりません","ko":"판매자를 찾을 수 없어요","th":"ไม่พบผู้ขาย"},"这个挂位已停用，请换一个":{"zh":"这个挂位已停用，请换一个","en":"This wall spot is retired — please pick another one","es":"Este hueco de pared ya no se usa: elige otro","vi":"Vị trí treo này đã ngừng dùng — hãy chọn chỗ khác","ja":"この掛け位置は使えなくなりました。別の位置を選んでね","ko":"이 걸이 자리는 더 이상 쓸 수 없어요. 다른 자리를 골라 주세요","th":"จุดแขวนนี้เลิกใช้แล้ว กรุณาเลือกจุดอื่น"},"高家具挡住窗户了（只是提示）":{"zh":"高家具挡住窗户了（只是提示）","en":"A tall piece is blocking the window (just a tip)","es":"Un mueble alto tapa la ventana (solo un consejo)","vi":"Đồ cao đang che cửa sổ (chỉ là gợi ý)","ja":"背の高い家具が窓をふさいでいます（ヒントだけ）","ko":"키 큰 가구가 창문을 가려요 (안내일 뿐이에요)","th":"เฟอร์นิเจอร์สูงบังหน้าต่างอยู่ (แค่คำแนะนำ)"},"TA 的小屋":{"zh":"TA 的小屋","en":"Their house","es":"Su casita","vi":"Nhà của bạn ấy","ja":"あの子の家","ko":"친구의 집","th":"บ้านของเพื่อน"},"家具都摆出来啦":{"zh":"家具都摆出来啦","en":"Everything is placed","es":"Todo está colocado","vi":"Đã bày hết rồi","ja":"全部置いたよ","ko":"모두 배치했어요","th":"วางครบแล้ว"}," · 靠墙":{"zh":" · 靠近墙会自动贴墙","en":" · snaps to walls","es":" · se pega a la pared","vi":" · tự áp sát tường","ja":" · 壁にぴったり","ko":" · 벽에 자동 밀착","th":" · ชิดผนังอัตโนมัติ"}};
+  (function () { var X = {"立式家具每次转 90°":{"zh":"立式家具每次转 90°","en":"Upright pieces turn 90° per tap","es":"Los muebles verticales giran 90° por toque","vi":"Đồ đứng xoay 90° mỗi lần bấm","ja":"立つ家具は1回で90°回ります","ko":"세워 두는 가구는 한 번에 90°씩 돌아가요","th":"เฟอร์นิเจอร์แนวตั้งหมุนทีละ 90°"},"选择家具…":{"zh":"选择家具…","en":"Select a piece…","es":"Elegir un mueble…","vi":"Chọn món đồ…","ja":"家具を選ぶ…","ko":"가구 선택…","th":"เลือกเฟอร์นิเจอร์…"},"重叠了？再点一下已选中的家具可切换到下面那件，也可以用下拉菜单选。":{"zh":"重叠了？再点一下已选中的家具可切换到下面那件，也可以用下拉菜单选。","en":"Overlapping? Tap the selected piece again to switch to the one underneath, or pick it from the list.","es":"¿Se solapan? Toca otra vez el mueble seleccionado para pasar al de debajo, o elígelo en la lista.","vi":"Bị chồng nhau? Bấm lại món đang chọn để chuyển sang món bên dưới, hoặc chọn trong danh sách.","ja":"重なっている？選択中の家具をもう一度タップすると下の家具に切り替わります。リストからも選べます。","ko":"겹쳤나요? 선택한 가구를 다시 누르면 아래 가구로 바뀌어요. 목록에서 골라도 돼요.","th":"ซ้อนกันอยู่? แตะเฟอร์นิเจอร์ที่เลือกซ้ำเพื่อสลับไปชิ้นข้างล่าง หรือเลือกจากรายการ"},"小台灯现在是落地台灯，已帮你放到地上；保存布局后生效。":{"zh":"小台灯现在是落地台灯，已帮你放到地上；保存布局后生效。","en":"The small lamp is now a floor table lamp — we placed it on the floor for you. Save the layout to keep it.","es":"La lámpara pequeña ahora es de mesa en el suelo: la hemos colocado por ti. Guarda la distribución para conservarla.","vi":"Đèn bàn nhỏ giờ đặt dưới sàn — đã đặt giúp bạn. Hãy lưu bố cục để giữ lại.","ja":"小さなランプは床置きのテーブルランプになりました。床に置いておいたので、レイアウトを保存すると反映されます。","ko":"작은 램프는 이제 바닥에 두는 테이블 램프예요. 바닥에 놓아 두었으니 배치를 저장하면 적용돼요.","th":"โคมไฟเล็กตอนนี้เป็นโคมไฟตั้งพื้น เราวางบนพื้นให้แล้ว บันทึกผังเพื่อใช้ต่อ"},"旧挂位已停用，「{name}」已自动换到新挂位；保存布局后生效。":{"zh":"旧挂位已停用，「{name}」已自动换到新挂位；保存布局后生效。","en":"That old wall spot was retired — “{name}” was moved to a new spot automatically. Save the layout to keep it.","es":"Ese hueco de pared ya no existe: «{name}» se movió a otro automáticamente. Guarda la distribución para conservarlo.","vi":"Vị trí treo cũ đã ngừng dùng — “{name}” đã tự chuyển sang vị trí mới. Hãy lưu bố cục để giữ lại.","ja":"古い壁の位置は廃止されたため、「{name}」を新しい位置に自動で移しました。レイアウトを保存すると反映されます。","ko":"예전 벽 자리는 사라져서 「{name}」을(를) 새 자리로 옮겼어요. 배치를 저장하면 적용돼요.","th":"ตำแหน่งแขวนเดิมเลิกใช้แล้ว ย้าย “{name}” ไปตำแหน่งใหม่ให้อัตโนมัติ บันทึกผังเพื่อใช้ต่อ"},"旧挂位已停用，且没有空的挂位：「{name}」已收回背包；保存布局后生效。":{"zh":"旧挂位已停用，且没有空的挂位：「{name}」已收回背包；保存布局后生效。","en":"That old wall spot was retired and no spot is free — “{name}” went back to your bag. Save the layout to keep it.","es":"Ese hueco de pared ya no existe y no hay otro libre: «{name}» volvió a tu mochila. Guarda la distribución para conservarlo.","vi":"Vị trí treo cũ đã ngừng dùng và không còn chỗ trống — “{name}” đã về túi. Hãy lưu bố cục để giữ lại.","ja":"古い壁の位置は廃止され、空きもないため「{name}」をバッグに戻しました。レイアウトを保存すると反映されます。","ko":"예전 벽 자리는 사라졌고 빈 자리도 없어서 「{name}」을(를) 가방으로 되돌렸어요. 배치를 저장하면 적용돼요.","th":"ตำแหน่งแขวนเดิมเลิกใช้แล้วและไม่มีที่ว่าง จึงเก็บ “{name}” กลับกระเป๋า บันทึกผังเพื่อใช้ต่อ"},"灯罩挡住了墙上的「{name}」（只是提示）":{"zh":"灯罩挡住了墙上的「{name}」（只是提示）","en":"The lamp shade covers “{name}” on the wall (just a tip)","es":"La pantalla tapa «{name}» en la pared (solo un aviso)","vi":"Chụp đèn che mất “{name}” trên tường (chỉ là gợi ý)","ja":"ランプのシェードが壁の「{name}」を隠しています（ヒントだけ）","ko":"램프 갓이 벽의 「{name}」을(를) 가려요 (안내일 뿐이에요)","th":"โคมไฟบังของบนผนัง “{name}” (แค่คำแนะนำ)"},"房间里没有空位了，先挪一挪或收回一件再放。":{"zh":"房间里没有空位了，先挪一挪或收回一件再放。","en":"No free spot left in the room — move something or stow a piece first.","es":"No queda sitio libre: mueve algo o guarda un mueble primero.","vi":"Phòng hết chỗ trống — hãy dời hoặc cất bớt một món trước.","ja":"空きスペースがありません。先に家具を動かすか、バッグに戻してください。","ko":"빈 자리가 없어요. 가구를 옮기거나 가방에 넣고 다시 놓아 주세요.","th":"ไม่มีที่ว่างในห้องแล้ว ย้ายหรือเก็บของชิ้นหนึ่งก่อน"}}; for (var k in X) BF_I18N[k] = X[k]; })(); /* bf91-r2 */
   /* bf91: map any server/network error to text in the current UI language (server raises Chinese messages) */
   function errText(e) {
     var m = String((e && e.message) || e || '').trim(), l = lang();
@@ -26656,21 +26657,94 @@ window.TL86_MANIFEST={"bed__wood":[389,357],"bed__cream":[384,361],"bed__mistblu
   function loadHouse() {
     return rpc('tl86_get_house', { p_owner: S.owner }).then(function (h) {
       S.house = h; S.self = !!h.is_owner; if (h.points != null) setPoints(h.points);
-      S.draft = draftFrom(h, S.floor); bfCeilToFloor(); return h;
+      S.draft = draftFrom(h, S.floor); return h; /* bf91-r2: draftFrom migrates legacy data itself */
     });
   }
   function draftFrom(h, floor) {
-    return (h.placements || []).filter(function (p) { return +p.floor === floor; }).map(function (p) {
+    var list = (h.placements || []).filter(function (p) { return +p.floor === floor; }).map(function (p) {
       return { id: p.id, key: p.item_key, colour: p.colour, x: p.x, y: p.y, rot: p.rot_deg || 0, slot: p.slot || null, on: p.on || null };
     });
+    S.bfBagNote = null; return bfMigrate(list, h, floor); /* bf91-r2 */
   }
 
-  function bfCeilToFloor() { /* bf91 (D): the small lamp sprite is a table lamp; a 'CEIL' slot drew it flat on the back wall. Show it on the floor (saved on next layout save). */
-    S.draft.forEach(function (d) {
+  /* bf91-r2: ONE position model for edit mode and view mode. Every draft is built by draftFrom(), which migrates legacy rows here:
+     (1) the small lamp is a 1x1 FLOOR table lamp everywhere; an old 'CEIL' row is moved to the free floor cell nearest its old screen x
+         (never row 0 / in front of the window / stairs / door / on another piece);
+     (2) pieces on a retired wall slot are moved to the nearest free active wall slot, or back to the bag when none is free.
+     Nothing else is ever moved. The migration is idempotent and runs again from stageHTML() as a safety net. */
+  function bfCeilToFloor() { /* superseded by bfMigrate (kept so older merge anchors still resolve) */ }
+  var bfNoted = {}, bfFull = false;
+  function bfOccupancy(list) {
+    var v = validate(list), occ = {}, rg = {};
+    list.forEach(function (d) { var it = S.catMap[d.key] || {}; if (it.kind === 'stack' && d.on) return; (v.cellOf[d.id] || []).forEach(function (c) { (it.kind === 'rug' ? rg : occ)[c] = 1; }); });
+    return { occ: occ, rug: rg };
+  }
+  /* best free floor position for an item (rot 0). opt: tx,ty target (grid units) | sx,sy target (screen px) ; interior = skip row 0 / col 0 */
+  function bfSpot(it, list, opt) {
+    var cfg = S.cfg || {}, cols = cfg.cols || 12, rows = cfg.rows || 8, w = it.kind === 'stack' ? 1 : it.w, h = it.kind === 'stack' ? 1 : it.h;
+    if (!(w > 0) || !(h > 0)) return null;
+    var o = bfOccupancy(list), layer = it.kind === 'rug' ? o.rug : o.occ, block = blockedCells(), best = null, bd = 1e18;
+    for (var y = h / 2; y <= rows - h / 2 + 1e-6; y += 0.5) for (var x = w / 2; x <= cols - w / 2 + 1e-6; x += 0.5) {
+      var cs = cells(cols, rows, w, h, x, y, 0); if (!cs || !cs.length) continue;
+      var ok = true;
+      for (var i = 0; i < cs.length && ok; i++) {
+        var c = cs[i], r = Math.floor(c / cols), cc = c % cols;
+        if (layer[c] || block.indexOf(c) >= 0) ok = false;
+        else if (opt.window !== false && (WINDOW_CELLS.indexOf(c) >= 0 || DOOR_CELLS.indexOf(c) >= 0)) ok = false;
+        else if (opt.interior && (r === 0 || cc === 0)) ok = false;
+        else if (opt.interior && r === 1 && WINDOW_CELLS.indexOf(cc) >= 0) ok = false; /* not directly under the window either */
+      }
+      if (!ok) continue;
+      var sc;
+      if (opt.sx != null) { var p = Pg(x, y); sc = Math.abs(p[0] - opt.sx) + 0.25 * Math.abs(p[1] - opt.sy); }
+      else sc = (x - opt.tx) * (x - opt.tx) + (y - opt.ty) * (y - opt.ty);
+      if (((x - w / 2) % 1) || ((y - h / 2) % 1)) sc += opt.sx != null ? 6 : 0.3; /* prefer cell-aligned spots */
+      if (opt.colour) { /* prefer spots whose picture does not cover (or hide behind) another piece's picture */
+        var tb = spriteBox({ key: it.key, colour: opt.colour, x: x, y: y, rot: 0 }, it), pen = 0;
+        if (tb) list.forEach(function (o) { var oi = S.catMap[o.key] || {}; if (oi.kind === 'rug' || o.x == null && !o.slot && !o.on) return; var ob = spriteBox(o, oi); if (!ob) return;
+          var ix = Math.min(tb.x + tb.w, ob.x + ob.w) - Math.max(tb.x, ob.x), iy = Math.min(tb.y + tb.h, ob.y + ob.h) - Math.max(tb.y, ob.y); if (ix > 0 && iy > 0) pen += ix * iy; });
+        sc += pen * (opt.sx != null ? 0.03 : 0.0008); }
+      if (sc < bd) { bd = sc; best = [Math.round(x * 100) / 100, Math.round(y * 100) / 100]; }
+    }
+    return best;
+  }
+  function bfLampSpot(it, list, colour) {
+    var p0 = Pf(CEIL_UV[0], CEIL_UV[1]), a = { sx: p0[0], sy: p0[1], interior: true, colour: colour };
+    var s = bfSpot(it, list, a); if (s) return s;
+    a.interior = false; s = bfSpot(it, list, a); if (s) return s;
+    a.window = false; return bfSpot(it, list, a);
+  }
+  function bfNote(d, text) {
+    d._mig = text;
+    if (!bfNoted[d.id]) { bfNoted[d.id] = 1; setTimeout(function () { toast(text, 'warning'); }, 0); }
+  }
+  function bfLegacy(list) { return list.some(function (d) { return d.slot && (d.slot === 'CEIL' || !slotOK(d.slot)); }); }
+  function bfMigrate(list, h, floor) {
+    if (!bfLegacy(list)) return list;
+    var keepDraft = S.draft, placedNow = function () { return list.filter(function (x) { return x.slot || x.on || x.x != null; }); }, out = list.slice();
+    list.forEach(function (d) { /* (1) ceiling lamp -> floor */
       if (d.slot !== 'CEIL') return; var it = S.catMap[d.key] || {}; if (it.kind !== 'lamp') return;
-      var rest = S.draft; S.draft = rest.filter(function (x) { return x !== d; }); var p = freeSpot(it); S.draft = rest;
-      d.slot = null; d.x = p[0]; d.y = p[1]; d.rot = 0;
+      var oldS = d.slot; d.slot = null; d.rot = 0; d.x = d.y = null;
+      var p = bfLampSpot(it, placedNow(), d.colour);
+      if (p) { d.x = p[0]; d.y = p[1]; bfNote(d, H('小台灯现在是落地台灯，已帮你放到地上；保存布局后生效。')); }
+      else { d.slot = oldS; }
     });
+    list.forEach(function (d) { /* (2) retired wall slots */
+      if (!d.slot || d.slot === 'CEIL' || slotOK(d.slot)) return;
+      var it = S.catMap[d.key] || {}, name = HN(it), old = SLOTS[d.slot] ? slotBox(d.slot) : null, oc = old ? [(old.x0 + old.x1) / 2, (old.y0 + old.y1) / 2] : null;
+      var used = {}; list.forEach(function (o) { if (o !== d && o.slot) used[o.slot] = 1; });
+      var cand = Object.keys(SLOTS).filter(function (id) { return slotOK(id) && !used[id] && (it.kind === 'window' ? id === 'W' : id !== 'W'); }), best = null, bd = 1e18;
+      if (it.kind === 'wall' || it.kind === 'window') cand.forEach(function (id) { var b = slotBox(id), c = [(b.x0 + b.x1) / 2, (b.y0 + b.y1) / 2], dd = oc ? Math.pow(c[0] - oc[0], 2) + Math.pow(c[1] - oc[1], 2) : cand.indexOf(id); if (dd < bd) { bd = dd; best = id; } });
+      if (best) { d.slot = best; bfNote(d, H('旧挂位已停用，「{name}」已自动换到新挂位；保存布局后生效。').replace('{name}', name)); return; }
+      /* no free active slot: back to the bag (the server stows anything not in the saved layout) */
+      out = out.filter(function (x) { return x !== d; });
+      var inv = h && h.inventory; if (Array.isArray(inv) && !inv.some(function (i) { return i.id === d.id; })) {
+        var src = ((h.placements) || []).filter(function (p) { return p.id === d.id; })[0] || {};
+        inv.push({ id: d.id, item_key: d.key, colour: d.colour, state: 'inventory', name_zh: src.name_zh || it.name_zh, colour_zh: src.colour_zh || '', price: src.price || it.price, kind: it.kind, w: it.w, h: it.h, wall_side: it.wall_side });
+      }
+      var gone = { id: d.id, _mig: 1 }; bfNote(gone, H('旧挂位已停用，且没有空的挂位：「{name}」已收回背包；保存布局后生效。').replace('{name}', name)); S.bfBagNote = gone._mig;
+    });
+    S.draft = keepDraft; return out;
   }
   /* ---------------- client-side validation (preview only; server re-checks) ---------------- */
   function validate(draft) {
@@ -26747,6 +26821,7 @@ window.TL86_MANIFEST={"bed__wood":[389,357],"bed__cream":[384,361],"bed__mistblu
   }
   function svgPoly(pts, cls) { return '<polygon class="' + cls + '" points="' + pts.map(function (p) { return p[0].toFixed(1) + ',' + p[1].toFixed(1); }).join(' ') + '"/>'; }
   function stageHTML() {
+    if (bfLegacy(S.draft)) S.draft = bfMigrate(S.draft, S.house, S.floor); /* bf91-r2 */
     var locked = S.floor === 2 && !(S.house && S.house.floors && S.house.floors['2']);
     var room = BASE + 'rooms/room_' + S.floor + 'f.webp';
     var v = validate(S.draft), svg = '';
@@ -26776,6 +26851,11 @@ window.TL86_MANIFEST={"bed__wood":[389,357],"bed__cream":[384,361],"bed__mistblu
       return '<img class="tl86-sp' + (o.d.id === S.sel ? ' sel' : '') + (v.bad[o.d.id] ? ' bad' : '') + '" data-tl86-id="' + esc(o.d.id) + '" alt="' + esc(o.it.name_zh || '') + '" draggable="false" src="' + esc(spr(o.d.key, o.d.colour)) +
         '" style="left:' + b.x.toFixed(1) + 'px;top:' + b.y.toFixed(1) + 'px;width:' + b.w.toFixed(1) + 'px;height:' + b.h.toFixed(1) + 'px;' + (b.m ? 'transform:matrix(' + b.m.map(function (n) { return n.toFixed(4); }).join(',') + ',0,0);' : b.flip ? 'transform:scaleX(-1);' : '') + '">';
     }).join('');
+    var badTop = ''; /* bf91-r2: red footprints drawn ABOVE the sprites so a piece hidden behind another one still visibly turns red */
+    if (S.edit && !locked) {
+      S.draft.forEach(function (d) { var it = S.catMap[d.key] || {}; if (!v.bad[d.id] || d.slot || d.on || d.x == null) return; var w1 = it.kind === 'stack' ? 1 : it.w, h1 = it.kind === 'stack' ? 1 : it.h; badTop += svgPoly(corners(w1, h1, d.x, d.y, d.rot || 0).map(function (p) { return Pg(p[0], p[1]); }), 'fp bad'); });
+      if (badTop) badTop = '<svg class="tl86-svg tl86-svgtop" viewBox="0 0 ' + ROOM_W + ' ' + ROOM_H + '">' + badTop + '</svg>';
+    }
     var handle = '';
     if (S.edit && S.sel) {
       var hd = S.draft.filter(function (d) { return d.id === S.sel; })[0];
@@ -26785,7 +26865,7 @@ window.TL86_MANIFEST={"bed__wood":[389,357],"bed__cream":[384,361],"bed__mistblu
       }
     }
     var world = '<div class="tl86-world" style="width:' + ROOM_W + 'px;height:' + ROOM_H + 'px"><img class="tl86-room" alt="" draggable="false" src="' + esc(room) + '">' +
-      '<svg class="tl86-svg" viewBox="0 0 ' + ROOM_W + ' ' + ROOM_H + '">' + svg + '</svg>' + sprites + handle + '</div>';
+      '<svg class="tl86-svg" viewBox="0 0 ' + ROOM_W + ' ' + ROOM_H + '">' + svg + '</svg>' + sprites + badTop + handle + '</div>';
     var lockCard = '';
     if (locked) {
       lockCard = '<div class="tl86-lock"><div class="ic">🔒</div><p>' + esc(H('二楼还没解锁')) + '</p>' + (S.self ? '<button type="button" class="tl86-btn or" data-tl86="unlock2"' + (tl91Poor((S.cfg && S.cfg.floor2_price) || 300) ? ' disabled aria-disabled="true" title="' + esc(H('积分不够')) + '"' : '') + '>' /* r91-title */ + esc(H('解锁 {n} 分').replace('{n}', String((S.cfg && S.cfg.floor2_price) || 300))) + '</button><small>' + esc(H('解锁后多 96 格可以布置（头衔不会因花分而下降）')) /* r91-title */ + '</small>' : '<small>' + esc(H('TA 还没解锁二楼')) + '</small>') + '</div>';
@@ -26797,7 +26877,7 @@ window.TL86_MANIFEST={"bed__wood":[389,357],"bed__cream":[384,361],"bed__mistblu
     return '<div class="tl86-stage-wrap"><div class="tl86-stage' + (locked ? ' locked' : '') + (S.edit ? ' editing' : '') + '" data-tl86-stage="1">' + world + lockCard + emptyHint + '</div></div>' +
       (S.edit && v.walk ? '<div class="tl86-hint">💡 ' + esc(v.walk) + '</div>' : '') +
       (S.edit && v.win ? '<div class="tl86-hint">🪟 ' + esc(v.win) + '</div>' : '') + /* bf91 (L) */
-      (S.edit && Object.keys(v.bad).length ? '<div class="tl86-hint bad">⚠️ ' + esc(H(v.bad[Object.keys(v.bad)[0]])) + ' ' + esc(H('（红色的家具需要挪一下）')) + '</div>' : '');
+      (S.edit && Object.keys(v.bad).length ? '<div class="tl86-hint bad">⚠️ ' + esc(H(v.bad[Object.keys(v.bad)[0]])) + ' ' + esc(H('（红色的家具需要挪一下）')) + '</div>' : '') + bfExtraHints(v); /* bf91-r2 */
   }
   /* bf91 (#1): the owner's pet stands in the cottage (view mode only, not clickable, depth-sorted with furniture) */
   function bfPet() {
@@ -26877,7 +26957,7 @@ window.TL86_MANIFEST={"bed__wood":[389,357],"bed__cream":[384,361],"bed__mistblu
     var tools = '<div class="tl86-tools">' +
       (sd ? '<span class="nm">' + esc(HN(sit)) + '</span>' +
         (!sd.slot && !sd.on ? '<button type="button" data-tl86="rotm">↺</button><span class="deg">' + Math.round(sd.rot || 0) + '°</span><button type="button" data-tl86="rotp">↻</button>' +
-          '<label class="snap"><input type="checkbox" data-tl86="snap"' + (S.snapRot ? ' checked' : '') + '> ' + esc(H('角度吸附 15°')) + '</label>' : '') +
+          (bfIsRug(sd) ? '<label class="snap"><input type="checkbox" data-tl86="snap"' + (S.snapRot ? ' checked' : '') + '> ' + esc(H('角度吸附 15°')) + '</label>' : '<span class="snap note">' + esc(H('立式家具每次转 90°')) + '</span>') : '') + /* bf91-r2 (E) */
         (sit.kind === 'stack' ? hostPicker(sd) : '') +
         '<button type="button" data-tl86="stow">' + esc(H('收回背包')) + '</button>' : '<span class="nm muted">' + esc(H('点家具选中，拖动移动；转圈圈旋转')) + '</span>') +
       '<span class="sp"></span><button type="button" data-tl86="cancel">' + esc(H('取消')) + '</button><button type="button" class="tl86-btn or" data-tl86="save">' + esc(H('保存布局')) + '</button></div>';
@@ -26904,7 +26984,7 @@ window.TL86_MANIFEST={"bed__wood":[389,357],"bed__cream":[384,361],"bed__mistblu
         var cz = (it.colours.filter(function (c) { return c.colour === col; })[0] || {}).colour_zh || '';
         var kindLab = it.kind === 'wall' ? H('挂墙') : it.kind === 'window' ? H('挂窗') : it.kind === 'stack' ? H('叠放') : it.kind === 'lamp' ? H('{w}×{h} 格').replace('{w}', '1').replace('{h}', '1') : /* bf91 (D) */ H('{w}×{h} 格').replace('{w}', String(it.w)).replace('{h}', String(it.h));
         return '<div class="tl86-card"><div class="pic"><img alt="" loading="lazy" src="' + esc(spr(it.key, col)) + '"></div><b>' + esc(HN(it)) + '</b>' +
-          '<small>' + esc(kindLab) + (it.wall_side ? esc(H(' · 靠墙')) : '') + '</small>' +
+          '<small>' + esc(kindLab) + '</small>' + /* bf91-r2 (#16): no 'against wall' promise (server never enforced it) */
           '<div class="sw">' + it.colours.map(function (c) { return '<button type="button" title="' + esc(HC(c)) + '" data-tl86-colour="' + esc(it.key) + '|' + esc(c.colour) + '"' + (c.colour === col ? ' class="on"' : '') + ' style="background:' + (SWATCH[c.colour] || '#ddd') + '"></button>'; }).join('') + '<em>' + esc(H(cz)) + '</em></div>' +
           '<button type="button" class="tl86-btn or" data-tl86-buy="' + esc(it.key) + '|' + esc(col) + '"' + (tl91Poor(it.price) ? ' disabled aria-disabled="true" title="' + esc(H('积分不够')) + '"' : '') + '>' /* r91-title */ + esc(H('{n} 分 购买').replace('{n}', String(it.price))) + '</button></div>';
       }).join('') + '</div>';
@@ -26956,25 +27036,56 @@ window.TL86_MANIFEST={"bed__wood":[389,357],"bed__cream":[384,361],"bed__mistblu
   }
 
   /* ---------------- editor actions ---------------- */
-  function freeSpot(it) {
-    var w = it.kind === 'stack' ? 1 : it.w, h = it.kind === 'stack' ? 1 : it.h;
-    for (var r = 0; r < 8; r++) for (var c = 0; c < 12; c++) {
-      var trial = S.draft.concat([{ id: '__t', key: it.key, colour: '', x: c + w / 2, y: r + h / 2, rot: 0 }]);
-      if (!validate(trial).bad.__t) return [c + w / 2, r + h / 2];
-    }
-    return [6, 4];
+  function freeSpot(it) { /* bf91-r2 (B): nearest free valid cell to the room centre; skips stairs, door, window front and every occupied cell */
+    var col = it.colours && it.colours[0] && it.colours[0].colour, p = bfSpot(it, S.draft, { tx: 6, ty: 4.5, colour: col }) || bfSpot(it, S.draft, { tx: 6, ty: 4.5, window: false });
+    bfFull = !p; return p || [6, 4];
   }
   function addFromBag(id) {
     if (S.self && !S.edit) S.edit = true;
+    bfFull = false; /* bf91-r2 */
     var inv = ((S.house && S.house.inventory) || []).filter(function (i) { return i.id === id; })[0]; if (!inv) return;
     var it = S.catMap[inv.item_key] || {}, d = { id: id, key: inv.item_key, colour: inv.colour, x: null, y: null, rot: 0, slot: null, on: null };
     if (it.kind === 'window') d.slot = 'W';
-    else if (it.kind === 'wall') { var used = S.draft.map(function (x) { return x.slot; }); d.slot = ['R1', 'R2', 'L1', 'L2', 'L3', 'R3', 'D'].filter(function (s) { return used.indexOf(s) < 0 && slotOK(s); })[0] || 'R1'; } /* bf91 */
+    else if (it.kind === 'wall') { /* bf91 + bf91-r2: first free slot that is not hidden behind a lamp shade; placing a wall piece never moves anything else */
+      var used = S.draft.map(function (x) { return x.slot; }), free = ['R1', 'R2', 'L1', 'L2', 'L3', 'R3', 'D'].filter(function (s) { return used.indexOf(s) < 0 && slotOK(s); });
+      var clear = free.filter(function (s) { return !bfShadeHits({ id: '__t', key: inv.item_key, colour: inv.colour, slot: s }); });
+      d.slot = clear[0] || free[0] || 'R1'; }
     else if (it.kind === 'stack') { var host = S.draft.filter(function (h) { return (it.stack_hosts || []).indexOf(h.key) >= 0; })[0]; if (host) d.on = host.id; else if (inv.item_key === 'cushion') { var p = freeSpot(it); d.x = p[0]; d.y = p[1]; } else { toast(H('床垫软垫要放在床上，先摆一张床吧'), 'warning'); return; } }
     else { var q = freeSpot(it); d.x = q[0]; d.y = q[1]; }
     S.draft.push(d); S.sel = id; render();
+    if (bfFull) toast(H('房间里没有空位了，先挪一挪或收回一件再放。'), 'warning'); /* bf91-r2 */
   }
   function selD() { return S.draft.filter(function (d) { return d.id === S.sel; })[0]; }
+  /* bf91-r2: name of the wall piece whose picture is covered by a placed floor lamp's shade (top 60% of the lamp sprite), else null */
+  function bfShadeHits(wd) {
+    var wit = S.catMap[wd.key] || {}, wb = spriteBox(wd, wit); if (!wb) return null;
+    for (var i = 0; i < S.draft.length; i++) {
+      var l = S.draft[i], lit = S.catMap[l.key] || {}; if (lit.kind !== 'lamp' || l.slot || l.on || l.x == null) continue;
+      var lb = spriteBox(l, lit); if (!lb) continue;
+      var ix = Math.min(lb.x + lb.w, wb.x + wb.w) - Math.max(lb.x, wb.x), iy = Math.min(lb.y + lb.h * 0.6, wb.y + wb.h) - Math.max(lb.y, wb.y);
+      if (ix > 6 && iy > 6 && ix * iy > 120) return HN(wit);
+    }
+    return null;
+  }
+  function bfShadeWarn() {
+    for (var i = 0; i < S.draft.length; i++) { var d = S.draft[i], it = S.catMap[d.key] || {}; if (!d.slot || it.kind !== 'wall') continue; var n = bfShadeHits(d); if (n) return H('灯罩挡住了墙上的「{name}」（只是提示）').replace('{name}', n); }
+    return null;
+  }
+  /* bf91-r2: extra hint rows under the stage (migration note, lamp-shade tip, "select a piece" list for overlapped pieces) */
+  function bfExtraHints(v) {
+    if (!S.edit) return '';
+    var out = '', mig = S.draft.filter(function (d) { return d._mig; })[0];
+    if (mig) out += '<div class="tl86-hint">ℹ️ ' + esc(typeof mig._mig === 'string' ? mig._mig : '') + '</div>';
+    else if (S.bfBagNote) out += '<div class="tl86-hint">ℹ️ ' + esc(S.bfBagNote) + '</div>';
+    var sw = bfShadeWarn(); if (sw) out += '<div class="tl86-hint">💡 ' + esc(sw) + '</div>';
+    var n = S.draft.length;
+    if (n > 1) {
+      out += '<div class="tl86-hint tl86-pickrow' + (Object.keys(v.bad).length ? ' hasred' : '') + '"><select data-tl86="pickitem" aria-label="' + esc(H('选择家具…')) + '"><option value="">' + esc('🔎 ' + H('选择家具…')) + '</option>' +
+        S.draft.map(function (d) { var it = S.catMap[d.key] || {}; return '<option value="' + esc(d.id) + '"' + (d.id === S.sel ? ' selected' : '') + '>' + esc((v.bad[d.id] ? '⚠️ ' : '') + HN(it) + (it.kind === 'rug' ? '' : '')) + '</option>'; }).join('') + '</select>' +
+        (Object.keys(v.bad).length ? '<small>' + esc(H('重叠了？再点一下已选中的家具可切换到下面那件，也可以用下拉菜单选。')) + '</small>' : '') + '</div>';
+    }
+    return out;
+  }
   /* bf91 (E/J/#10): rotate around the footprint centre. Upright furniture uses 90° steps (single-view sprites can only show 0/90 via mirroring);
      rugs keep 15°/free angles and are drawn rotated in the floor plane. The pre-rotation centre is kept as an anchor so rotating never walks
      the piece across the room; it is only clamped back inside the walls, never hopped to another spot. */
@@ -27021,7 +27132,7 @@ window.TL86_MANIFEST={"bed__wood":[389,357],"bed__cream":[384,361],"bed__mistblu
   }
 
   /* ---------------- pointer: drag / rotate / pinch / pan ---------------- */
-  var P = { pts: {}, mode: null, start: null };
+  var P = { pts: {}, mode: null, start: null, cyc: null };
   function worldPt(ev) {
     var w = $('.tl86-world'); if (!w) return [0, 0]; var r = w.getBoundingClientRect();
     return [(ev.clientX - r.left) / r.width * ROOM_W, (ev.clientY - r.top) / r.height * ROOM_H];
@@ -27034,9 +27145,11 @@ window.TL86_MANIFEST={"bed__wood":[389,357],"bed__cream":[384,361],"bed__mistblu
     var slotEl = ev.target.closest('[data-tl86-slot]');
     if (S.edit && slotEl && selD()) { selD().slot = slotEl.getAttribute('data-tl86-slot'); rerenderStage(); P.mode = null; return; }
     if (S.edit && ev.target.getAttribute('data-tl86-rot')) { var rd = selD(); if (rd) { var rc = Pg(rd.x, rd.y), rp = worldPt(ev); P.start = { a0: Math.atan2(rp[0] - rc[0], -(rp[1] - rc[1])) * 180 / Math.PI, r0: +rd.rot || 0 }; } P.mode = 'rot'; try { st.setPointerCapture(ev.pointerId); } catch (_) {} ev.preventDefault(); return; } /* bf91: relative ring rotation */
+    P.cyc = null; bfIds = [];
     var sp = S.edit ? (bfPick(ev) || ev.target.closest('.tl86-sp')) : ev.target.closest('.tl86-sp'); /* bf91 (B/N) */
     if (S.edit && sp) {
       var id = sp.getAttribute('data-tl86-id'), d = S.draft.filter(function (x) { return x.id === id; })[0];
+      if (bfIds.length > 1) P.cyc = { ids: bfIds.slice(), was: S.sel === id, x: ev.clientX, y: ev.clientY }; /* bf91-r2: click the selected piece again to cycle */
       if (S.sel !== id || !$('[data-tl86="stow"]')) { S.sel = id; render(); }
       if (d && !d.slot && !d.on) { var g = invPg.apply(null, worldPt(ev)); P.mode = 'drag'; P.start = { dx: d.x - g[0], dy: d.y - g[1] }; try { st.setPointerCapture(ev.pointerId); } catch (_) {} }
       else if (d && d.slot && d.slot !== 'CEIL') { P.mode = 'slot'; try { st.setPointerCapture(ev.pointerId); } catch (_) {} } /* bf91 (G): drag wall pieces between slots */
@@ -27060,7 +27173,8 @@ window.TL86_MANIFEST={"bed__wood":[389,357],"bed__cream":[384,361],"bed__mistblu
       Object.keys(SLOTS).filter(slotOK).forEach(function (id) {
         if (it2.kind === 'window' ? id !== 'W' : id === 'W') return;
         if (S.draft.some(function (o) { return o !== sd && o.slot === id; })) return;
-        var b = slotBox(id), cx = (b.x0 + b.x1) / 2, cy = (b.y0 + b.y1) / 2, dd = (wp[0] - cx) * (wp[0] - cx) + (wp[1] - cy) * (wp[1] - cy); if (dd < bdS) { bdS = dd; bestS = id; }
+        var b = slotBox(id), cx = (b.x0 + b.x1) / 2, cy = (b.y0 + b.y1) / 2, dd = bfPolyDist(wp, b.quad || [[b.x0, b.y0], [b.x1, b.y0], [b.x1, b.y1], [b.x0, b.y1]]) * 1e4 + Math.hypot(wp[0] - cx, wp[1] - cy); /* bf91-r2: slot under the pointer first (0 inside), then nearest edge, centre only breaks ties */
+        if (dd < bdS) { bdS = dd; bestS = id; }
       });
       if (bestS && bestS !== sd.slot) { sd.slot = bestS; rerenderStage(); }
       ev.preventDefault(); return;
@@ -27069,6 +27183,12 @@ window.TL86_MANIFEST={"bed__wood":[389,357],"bed__cream":[384,361],"bed__mistblu
   }
   function onUp(ev) {
     delete P.pts[ev.pointerId];
+    if (P.cyc) { var cy = P.cyc; P.cyc = null; if (S.edit && cy.was && Math.hypot(ev.clientX - cy.x, ev.clientY - cy.y) < 6) { var ci = cy.ids.indexOf(S.sel); if (ci >= 0) { S.sel = cy.ids[(ci + 1) % cy.ids.length]; render(); } } } /* bf91-r2 */
+    if (P.mode === 'slot') { var ssd = selD(); if (ssd && ssd.slot) { /* bf91-r2: dropping ON an occupied slot swaps the two wall pieces */
+      var sw = worldPt(ev), sit = S.catMap[ssd.key] || {}, hitId = null;
+      Object.keys(SLOTS).filter(slotOK).forEach(function (id) { if (sit.kind === 'window' ? id !== 'W' : id === 'W') return; var sb = slotBox(id); if (bfPolyDist(sw, sb.quad) === 0) hitId = id; });
+      var oth = hitId && hitId !== ssd.slot && S.draft.filter(function (o) { return o !== ssd && o.slot === hitId; })[0];
+      if (oth && ((S.catMap[oth.key] || {}).kind === 'window') === (sit.kind === 'window')) { oth.slot = ssd.slot; ssd.slot = hitId; rerenderStage(); } } }
     if (P.mode === 'pan' && P.start && !P.start.moved && S.edit && !(ev.target.closest && ev.target.closest('.tl86-sp'))) { if (S.sel) { S.sel = null; render(); } }
     if (!Object.keys(P.pts).length) P.mode = null;
   }
@@ -27085,15 +27205,30 @@ window.TL86_MANIFEST={"bed__wood":[389,357],"bed__cream":[384,361],"bed__mistblu
       return a > 24;
     } catch (_) { return true; }
   }
-  function bfPick(ev) {
+  var bfIds = [];
+  function bfPolyDist(p, q) { /* bf91-r2: 0 when p is inside polygon q, else distance to its nearest edge */
+    var inside = false, i, j, md = 1e18;
+    for (i = 0, j = q.length - 1; i < q.length; j = i++) {
+      var xi = q[i][0], yi = q[i][1], xj = q[j][0], yj = q[j][1];
+      if (((yi > p[1]) !== (yj > p[1])) && (p[0] < (xj - xi) * (p[1] - yi) / (yj - yi) + xi)) inside = !inside;
+      var dx = xj - xi, dy = yj - yi, t = Math.max(0, Math.min(1, ((p[0] - xi) * dx + (p[1] - yi) * dy) / (dx * dx + dy * dy || 1))), ex = xi + t * dx - p[0], ey = yi + t * dy - p[1];
+      md = Math.min(md, Math.hypot(ex, ey));
+    }
+    return inside ? 0 : md;
+  }
+  function bfPick(ev) { /* bf91-r2 (#15): all pieces with a visible pixel under the pointer; overlapped (red) pieces first, smaller first, so the hidden one wins; the selected piece keeps the press so it can be dragged */
+    bfIds = [];
     if (!document.elementsFromPoint) return null;
     var els = document.elementsFromPoint(ev.clientX, ev.clientY).filter(function (e) { return e.classList && e.classList.contains('tl86-sp') && e.closest('.tl86-ov'); });
     if (!els.length) return null;
+    var area = function (e) { var r = e.getBoundingClientRect(); return r.width * r.height; };
     var hits = els.filter(function (e) { return bfOpaque(e, ev.clientX, ev.clientY); });
-    var selEl = hits.filter(function (e) { return e.getAttribute('data-tl86-id') === S.sel; })[0];
-    if (selEl) return selEl;
-    if (hits.length) return hits[0];
-    return els.slice().sort(function (a, b) { var ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect(); return ra.width * ra.height - rb.width * rb.height; })[0];
+    if (!hits.length) hits = [els.slice().sort(function (a, b) { return area(a) - area(b); })[0]];
+    var bad = validate(S.draft).bad;
+    var red = hits.filter(function (e) { return bad[e.getAttribute('data-tl86-id')]; }).sort(function (a, b) { return area(a) - area(b); });
+    var order = red.concat(hits.filter(function (e) { return !bad[e.getAttribute('data-tl86-id')]; }));
+    bfIds = order.map(function (e) { return e.getAttribute('data-tl86-id'); });
+    return order.filter(function (e) { return e.getAttribute('data-tl86-id') === S.sel; })[0] || order[0];
   }
   function clampPan() { var st = $('.tl86-stage'); if (!st) return; var W = st.clientWidth, H = st.clientHeight, mx = W * (S.zoom - 1), my = H * (S.zoom - 1); S.panX = Math.min(0, Math.max(-mx, S.panX)); S.panY = Math.min(0, Math.max(-my, S.panY)); }
   function setZoom(z) { var st = $('.tl86-stage'); var old = S.zoom; S.zoom = Math.max(1, Math.min(3, z)); if (st) { var W = st.clientWidth / 2, H = st.clientHeight / 2; S.panX = W - (W - S.panX) * S.zoom / old; S.panY = H - (H - S.panY) * S.zoom / old; } clampPan(); fitWorld(); }
@@ -27153,6 +27288,7 @@ window.TL86_MANIFEST={"bed__wood":[389,357],"bed__cream":[384,361],"bed__mistblu
   function onChange(ev) {
     var t = ev.target; if (!t.closest || !t.closest('.tl86-ov')) return; var a = t.getAttribute('data-tl86');
     if (a === 'snap') { S.snapRot = !!t.checked; return; }
+    if (a === 'pickitem') { S.sel = t.value || null; return render(); } /* bf91-r2 */
     if (a === 'host') { var sd = selD(); if (!sd) return; sd.on = t.value || null; if (!sd.on) { var p = freeSpot(S.catMap[sd.key] || {}); sd.x = p[0]; sd.y = p[1]; } else { sd.x = sd.y = null; } return rerenderStage(); }
     if (a === 'mkitem') { S.mkItem = t.value; S.mkColour = ''; return render(); }
     if (a === 'mkcolour') { S.mkColour = t.value; return refreshMarket(); }
@@ -27251,6 +27387,7 @@ window.TL86_MANIFEST={"bed__wood":[389,357],"bed__cream":[384,361],"bed__mistblu
     } catch (_) {}
   }
   window.TL86_BF91 = true; /* bf91-cottage-fix */
+  window.TL86_BF91R2 = true; /* bf91-r2 */
   window.TL86 = { version: '86.4', _errText: function (m) { return errText(m); }, open: open, close: close, claimFree: claimFree, _cells: cells, _Pg: Pg, _render: function () { render(); }, _invPg: invPg, _state: S };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();
@@ -30404,10 +30541,8 @@ window.TL86_MANIFEST={"bed__wood":[389,357],"bed__cream":[384,361],"bed__mistblu
 /* ===== TeamLingua pages tweak (home redesign) - injected by apply_pages.py ===== */
 /* 1) remove pet entry from home (display only; pet module code untouched) */
 body.tl69 #tl69CatRow,
-body.tl69 #tl69RPet,
-body.tl69 #tl69Tabs [data-tl69-tab="pet"],
-body.tl69 #tl69Side [data-tl69-tab="pet"]{display:none !important}
-@media (max-width:768px){ body.tl69 #tl69Tabs{grid-template-columns:repeat(3,1fr) !important} }
+body.tl69 #tl69RPet{display:none !important}
+/* r91.2 (Aaron confirmed): Pets tab restored in sidebar + bottom bar (4 columns again); only the homepage pet card stays hidden */
 /* 2) hide the "N questions due / start review" reminder strip (kept in DOM; JS still toggles it) */
 body.tl69 #reviewReminderBanner,
 body.tl69 #reviewReminderBanner:not(.hidden){display:none !important}
@@ -30700,6 +30835,28 @@ body.tl69 #reviewReminderBanner:not(.hidden){display:none !important}
   window.__tlpExprIndex = function () { return getIndex(); };
   window.__tlpChooseIndex = chooseIndex;
   window.__tlpExprResetSession = function () { picked = null; };
+})();
+</script>
+<script id="tl92-js">
+/* r91.2: refresh the practice chip ("Writing · Lv.x") in the same tick a new question is rendered (it used to wait for the 120ms render
+   debounce and could show the previous skill, e.g. "Dictation", on a writing prompt). Writes only when the question object changed. */
+(function () {
+  function install() {
+    var o = window.renderCurrentQuestion;
+    if (typeof o !== 'function' || o.__r92) return false;
+    var last = null;
+    window.renderCurrentQuestion = function () {
+      var r = o.apply(this, arguments);
+      try {
+        var q = window.appState && window.appState.currentQuestion;
+        if (q !== last && window.tl69SyncChip) { last = q; window.tl69SyncChip(); }
+      } catch (_) {}
+      return r;
+    };
+    window.renderCurrentQuestion.__r92 = true;
+    return true;
+  }
+  if (!install()) { var n = 0, iv = setInterval(function () { if (install() || ++n > 40) clearInterval(iv); }, 250); }
 })();
 </script>
 </body></html>
