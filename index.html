@@ -4924,7 +4924,7 @@ body.tl69 #checkinCard,body.tl69 #checkinBody{display:none !important}
         const TL_MAIN_ROOM_NAME = 'Team Main';
         const TL_MAX_GROUP_NAME = 30;
         const TL_MAX_GROUPS_PER_USER = 5;
-        window.__TL_RELEASE = 91.2; /* r91.2: cabin r2 (bf91-r2) + Pets tab in nav + speak +1 / spacing + writing chip */ /* r91.1 pages (xiaoyou category cards + visitor fold, based on golive 8086aa8b) */ /* release87-furniture (base: release86-anti-farming md5 ec135c384ae70f07de365ba919169a85) */ /* release86-anti-farming (base: release85-plaza-skills) */ /* release85-plaza-skills (base: release84-egg-prompt-once) */ /* release84-egg-prompt-once (base: release83-corgi-pet-art-acc) */ // release83-corgi-pet-art-acc (base: release82-guest-trial) */ // release82-guest-trial (base: release81-bugfix) */ // release81-practice-bank (base: release80-hotfix (base: release79-experience // release76-partner-overhaul (base: release75-ar-poses-copet (base: release74-3d-clay-visuals (base: release73-pet-yard (base: release72-9-bugfixes (base: release71-social-redesign + yutong-fixes (base: release70-mobile-layout-fixes (base: release69-lively-ui-1to1)
+        window.__TL_RELEASE = 91.3; /* r91.3: review banner + reading chip first paint + cabin r3 + snack wall + expr check */ /* r91.2: cabin r2 (bf91-r2) + Pets tab in nav + speak +1 / spacing + writing chip */ /* r91.1 pages (xiaoyou category cards + visitor fold, based on golive 8086aa8b) */ /* release87-furniture (base: release86-anti-farming md5 ec135c384ae70f07de365ba919169a85) */ /* release86-anti-farming (base: release85-plaza-skills) */ /* release85-plaza-skills (base: release84-egg-prompt-once) */ /* release84-egg-prompt-once (base: release83-corgi-pet-art-acc) */ // release83-corgi-pet-art-acc (base: release82-guest-trial) */ // release82-guest-trial (base: release81-bugfix) */ // release81-practice-bank (base: release80-hotfix (base: release79-experience // release76-partner-overhaul (base: release75-ar-poses-copet (base: release74-3d-clay-visuals (base: release73-pet-yard (base: release72-9-bugfixes (base: release71-social-redesign + yutong-fixes (base: release70-mobile-layout-fixes (base: release69-lively-ui-1to1)
         async function forceReloadLatest() {
             if (window.__tlForceReloading) return;
             window.__tlForceReloading = true;
@@ -9661,7 +9661,8 @@ body.tl69 #checkinCard,body.tl69 #checkinBody{display:none !important}
         }
         window.closePetVisitModal = closePetVisitModal;
 
-        window.openPetVisit = function (userId) {
+        window.openPetVisit = function (userId, opts) {
+            opts = opts || {};
             const uid = String(userId || '');
             const pet = (appState.roomPets || {})[uid];
             const modal = document.getElementById('petVisitModal');
@@ -9691,7 +9692,7 @@ body.tl69 #checkinCard,body.tl69 #checkinBody{display:none !important}
                     + '<label class="block mt-2 text-[11px] font-semibold text-slate-700" for="petVisitFree">' + t("短留言（英文，选填）") + '</label>'
                     + '<input id="petVisitFree" type="text" maxlength="80" autocomplete="off" class="mt-1 w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs text-slate-800" placeholder="Nice work today!">'
                     + '<label class="mt-2 flex items-start gap-2 text-[11px] text-slate-700">'
-                    + '<input type="checkbox" id="petVisitGift" class="mt-0.5"' + (giftBlocked ? ' disabled' : '') + '>'
+                    + '<input type="checkbox" id="petVisitGift" class="mt-0.5"' + (giftBlocked ? ' disabled' : '') + ((opts.preselectSnack || opts.gift === 'snack') && !giftBlocked ? ' checked' : '') + '>'
                     + '<span>' + escapeHTML(giftNote) + '</span></label>'
                     + '<p class="text-[11px] text-slate-500 mt-1">' + t("双方各得 +1 积分。每位队友每天可拜访一次，每天最多 8 次。") + '</p>'
                     + '<div class="mt-3 flex gap-2">'
@@ -9759,6 +9760,14 @@ body.tl69 #checkinCard,body.tl69 #checkinBody{display:none !important}
                 if (data && data.visitor_points != null && appState.currentUser) {
                     appState.currentUser.points = data.visitor_points;
                     if (typeof syncCurrentUserToUI === 'function') syncCurrentUserToUI();
+                }
+                if (data && tinfo && tinfo.userId) {
+                    var host = (appState.roomPets || {})[tinfo.userId];
+                    if (host) {
+                        if (data.host_fullness != null) host.fullness = data.host_fullness;
+                        else if (data.host_pet && data.host_pet.fullness != null) host.fullness = data.host_pet.fullness;
+                        else if (gift === 'snack' && host.fullness != null) host.fullness = Math.min(100, (+host.fullness || 0) + 15);
+                    }
                 }
                 closePetVisitModal();
                 showToast(gift ? t("拜访成功！已送出小零食，你和主人均获得 +1 积分") : t("拜访成功！你和主人均获得 +1 积分"), 'success');
@@ -17309,8 +17318,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     cur = asc[0] || null; next = null;
     var sc = (window.tlTitleScore ? window.tlTitleScore(me()) : 0) || pts; /* r91-title */
     for (var j = 0; j < asc.length; j++) { if (sc >= asc[j].minPoints) cur = asc[j]; else { next = asc[j]; break; } }
-    var pct = next ? Math.max(0, Math.min(100, Math.round(100 * (pts - cur.minPoints) / Math.max(1, next.minPoints - cur.minPoints)))) : 100; /* r91-title */
-    return { cur: cur, next: next, pct: pct, need: next ? Math.max(0, next.minPoints - pts) : 0 }; /* r91-title */
+    var pct = next ? Math.max(0, Math.min(100, Math.round(100 * (sc - cur.minPoints) / Math.max(1, next.minPoints - cur.minPoints)))) : 100; /* r91-title r93-title: progress uses lifetime/peak score, not spendable balance */
+    return { cur: cur, next: next, pct: pct, need: next ? Math.max(0, next.minPoints - sc) : 0 }; /* r91-title r93-title */
   }
   function actIcon(kind) {
     var c = kind === 'feed' ? '#F07A52' : (kind === 'dress' ? '#E86A8A' : '#5BB98A');
@@ -17380,7 +17389,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   }
   function syncChip() {
     var cq = A().currentQuestion || {}, SK = { listening: '职场听力', speaking: '职场口语', reading: '职场阅读', writing: '职场写作', dictation: '职场听写' };
-    var cat = (cq.track === 'zero' || /^qb_z_/.test(String(cq.id || ''))) ? T('零基础') : (SK[cq.skill] ? T(SK[cq.skill]) : txt('questionCategoryTag').replace(/^[^A-Za-z\u4e00-\u9fff]+/, ''));
+    var sk = String(cq.skill || '').toLowerCase(); var rawCat = (cq.track === 'zero' || /^qb_z_/.test(String(cq.id || ''))) ? '零基础' : (SK[sk] || txt('questionCategoryTag').replace(/^[^A-Za-z\u4e00-\u9fff]+/, '') || '职场阅读'); var cat = T(rawCat); /* r91.3: always translate, including the first paint / fallback */
     var dt = $('questionDiffTag'), lv = dt && dt.getAttribute('data-r67-level'), sub = dt && dt.getAttribute('data-r67-subtier');
     var lvTxt = lv ? 'Lv.' + lv + (sub && sub !== '0' ? '-' + sub : '') : (txt('questionDiffTag').split('·')[0] || '').trim();
     var s = (cat ? cat + ' · ' : '') + lvTxt;
@@ -17854,7 +17863,7 @@ body.tl69-tab-pet .tl71-house.open #petHouse{display:block !important}
   function wrapOpenPetVisit() {
     if (typeof window.openPetVisit !== 'function' || window.openPetVisit.__r71) return;
     var orig = window.openPetVisit;
-    window.openPetVisit = function (userId) {
+    window.openPetVisit = function (userId, opts) {
       var r = resolveUser(userId);
       var uid = r && r.id;
       if (r && !r.pet && !(A().roomPets || {})[uid]) {
@@ -17866,7 +17875,7 @@ body.tl69-tab-pet .tl71-house.open #petHouse{display:block !important}
         };
         A().roomPets = pets;
       }
-      return orig.call(this, uid);
+      return orig.call(this, uid, opts);
     };
     window.openPetVisit.__r71 = true;
   }
@@ -17941,26 +17950,27 @@ body.tl69-tab-pet .tl71-house.open #petHouse{display:block !important}
     var cur = L[0] || null, next = null;
     var sc = (window.tlTitleScore ? window.tlTitleScore(me()) : 0) || pts; /* r91-title */
     for (var i = 0; i < L.length; i++) { if (sc >= L[i].minPoints) cur = L[i]; else { next = L[i]; break; } }
-    var pct = next ? Math.max(0, Math.min(100, Math.round(100 * (pts - cur.minPoints) / Math.max(1, next.minPoints - cur.minPoints)))) : 100; /* r91-title */
-    return { cur: cur, next: next, pct: pct, need: next ? Math.max(0, next.minPoints - pts) : 0 }; /* r91-title */
+    var pct = next ? Math.max(0, Math.min(100, Math.round(100 * (sc - cur.minPoints) / Math.max(1, next.minPoints - cur.minPoints)))) : 100; /* r91-title r93-title: progress uses lifetime/peak score, not spendable balance */
+    return { cur: cur, next: next, pct: pct, need: next ? Math.max(0, next.minPoints - sc) : 0 }; /* r91-title r93-title */
   }
   function enhanceMe() {
     var v = $('tl69MeView'); if (!v) return;
-    /* move 当前称号 here if missing */
-    if (!$('tl71TitleCard')) {
-      var ti = titleInfo();
-      if (ti.cur) {
-        var card = document.createElement('div');
+    /* r93-title: always refresh the title card so buying/earning updates progress (peak/lifetime score). */
+    var ti = titleInfo();
+    if (ti.cur) {
+      var card = $('tl71TitleCard');
+      if (!card) {
+        card = document.createElement('div');
         card.id = 'tl71TitleCard';
         card.className = 'tl71-titlecard';
-        card.innerHTML = '<div class="top"><span class="a">' + esc(T('当前称号')) + ' · ' + esc((ti.cur.icon || '') + ' ' + T(ti.cur.name)) + '</span><span class="b">'
-          + esc(ti.next ? T('下一称号') + ' ' + ti.pct + '%' : '') + '</span></div>'
-          + '<div class="tl69-bar g"><i style="width:' + ti.pct + '%"></i></div>'
-          + '<div class="m">' + esc(ti.next ? T('再获得 {n} 分，即可解锁「{name}」', { n: ti.need, name: T(ti.next.name) }) : T('已是最高称号')) + '</div>';
         var grp = v.querySelector('.tl69-group');
         if (grp && grp.nextSibling) v.insertBefore(card, grp.nextSibling);
         else v.appendChild(card);
       }
+      card.innerHTML = '<div class="top"><span class="a">' + esc(T('当前称号')) + ' · ' + esc((ti.cur.icon || '') + ' ' + T(ti.cur.name)) + '</span><span class="b">'
+        + esc(ti.next ? T('下一称号') + ' ' + ti.pct + '%' : '') + '</span></div>'
+        + '<div class="tl69-bar g"><i style="width:' + ti.pct + '%"></i></div>'
+        + '<div class="m">' + esc(ti.next ? T('再获得 {n} 分，即可解锁「{name}」', { n: ti.need, name: T(ti.next.name) }) : T('已是最高称号')) + '</div>';
     }
     /* collapse language pills + hide the static 界面语言 row */
     var pills = v.querySelector('.tl69-langs, .me-langs');
@@ -18155,8 +18165,9 @@ body.tl69-tab-pet .tl71-house.open #petHouse{display:block !important}
   function doPoke(ref) { call('nudgeMember', ref); }
   function doVisit(ref, gift) {
     wrapOpenPetVisit();
-    call('openPetVisit', ref);
-    if (gift) setTimeout(function () { var c = $('petVisitGift'); if (c && !c.disabled) c.checked = true; }, 50);
+    if (typeof window.openPetVisit === 'function') window.openPetVisit(ref, { preselectSnack: !!gift });
+    else call('openPetVisit', ref);
+    if (gift) setTimeout(function () { var c = $('petVisitGift'); if (c && !c.disabled) c.checked = true; }, 0);
   }
   function post(text) {
     if (typeof window.quickSendComment === 'function') window.quickSendComment(text);
@@ -18678,7 +18689,7 @@ body.tl69 #tl72PetSheet{z-index:90 !important}
       var chip = $(id); if (!chip || !chip.lastChild) return;
       var s = chip.lastChild.textContent || '';
       var fixed = s.replace(/难度\s*(Lv\.)/, '$1').replace(/Difficulty\s*(Lv\.)/i, '$1');
-      if (lang() === 'zh') fixed = fixed.replace(/\bReading\b/, '阅读').replace(/\bListening\b/, '听力').replace(/\bSpeaking\b/, '口语').replace(/\bWriting\b/, '写作').replace(/\bDictation\b/, '听写');
+      if (lang() === 'zh') fixed = fixed.replace(/\bReading\b/, '阅读').replace(/\bListening\b/, '听力').replace(/\bSpeaking\b/, '口语').replace(/\bWriting\b/, '写作').replace(/\bDictation\b/, '听写'); else { var CH = {'阅读':'Reading','听力':'Listening','口语':'Speaking','写作':'Writing','听写':'Dictation','职场阅读':'职场阅读','职场听力':'职场听力','职场口语':'职场口语','职场写作':'职场写作','职场听写':'职场听写'}; Object.keys(CH).forEach(function (k) { if (fixed.indexOf(k) >= 0) fixed = fixed.split(k).join(T(CH[k] === k ? k : k)); }); ['职场阅读','职场听力','职场口语','职场写作','职场听写','阅读','听力','口语','写作','听写'].forEach(function (k) { if (fixed.indexOf(k) >= 0) fixed = fixed.split(k).join(T(k)); }); }
       if (fixed !== s) chip.lastChild.textContent = fixed;
     });
     var cp = $('tlWxCopyBtn'); if (cp && cp.textContent !== T('复制')) cp.textContent = T('复制'); /* r91 */
@@ -23808,6 +23819,7 @@ body.tl69-tab-partner #tl77PlazaLbHost #colLeaderboard,
           var res = await window.sb.rpc('get_yard_visitors', { p_limit: 10 });
           var d = res && res.data;
           if (d && d.ok && Array.isArray(d.visitors)) {
+            if (window.__TL91_VISITOR_MOCK) { cache.data = window.__TL91_VISITOR_MOCK; cache.at = Date.now(); return cache.data; } /* r93-snack */
             d.visitors = d.visitors.map(function (v) {
               var id = String(v.user_id || '');
               if (localAdded[id]) { v.is_partner = true; v.can_add_partner = false; }
@@ -23818,10 +23830,15 @@ body.tl69-tab-partner #tl77PlazaLbHost #colLeaderboard,
           }
         } catch (_) {}
       }
+      if (window.__TL91_VISITOR_MOCK) { cache.data = window.__TL91_VISITOR_MOCK; cache.at = Date.now(); return cache.data; } /* r93-snack: a late RPC must not overwrite a newer mock/live load */
       cache.data = fallback; cache.at = Date.now();
       return fallback;
     })();
-    try { return await cache.inflight; } finally { cache.inflight = null; }
+    try {
+      var out = await cache.inflight;
+      if (window.__TL91_VISITOR_MOCK) { cache.data = window.__TL91_VISITOR_MOCK; cache.at = Date.now(); return cache.data; }
+      return out;
+    } finally { cache.inflight = null; }
   }
 
   function rowHtml(v, friendCount, friendMax) {
@@ -23843,6 +23860,7 @@ body.tl69-tab-partner #tl77PlazaLbHost #colLeaderboard,
     } else {
       acts = '<span class="badge" style="background:#F5F0E6;color:#78716C;border-color:#E8D9BE">' + esc(T('好友 {n}/{max}', { n: friendCount, max: friendMax || 3 })) + '</span>';
     }
+    acts += '<button type="button" class="snack" data-tl80="send-snack" data-uid="' + esc(id) + '" data-name="' + esc(v.nickname || '') + '">' + esc(T('🍪 送零食')) + '</button>';
     acts += '<button type="button" class="back" data-tl80="visit-back" data-uid="' + esc(id) + '" data-name="' + esc(v.nickname || '') + '">' + esc(T('也去参观')) + '</button>';
     return '<div class="tl80-vrow" data-uid="' + esc(id) + '" data-visit-type="' + esc(typ) + '"><div class="av">' + avatarHtml(v) + '</div><div class="tx"><b>' +
       esc(nm) + tag + (pet ? ' <span style="font-weight:650;color:#A16207;font-size:11px">' + esc(pet) + '</span>' : '') +
@@ -23901,6 +23919,7 @@ body.tl69-tab-partner #tl77PlazaLbHost #colLeaderboard,
     return true;
   }
 
+  var wallMountSeq = 0; /* r93-snack: only the latest mountWall may paint (in-flight list must not wipe a newer wall) */
   async function mountWall(force) {
     var yard = $('tl73Yard');
     var host = $('tl69PetView');
@@ -23922,7 +23941,10 @@ body.tl69-tab-partner #tl77PlazaLbHost #colLeaderboard,
     } else if (box.parentNode !== host && host) {
       host.appendChild(box);
     }
+    var seq = ++wallMountSeq;
     var data = await loadVisitors(force);
+    if (seq !== wallMountSeq) return;
+    if (window.__TL91_VISITOR_MOCK) data = window.__TL91_VISITOR_MOCK;
     if ($('tl80VisitorWall') === box) paint(box, data);
   }
 
@@ -24014,9 +24036,16 @@ body.tl69-tab-partner #tl77PlazaLbHost #colLeaderboard,
       if (act === 'add-partner') {
         e.preventDefault(); e.stopPropagation();
         addPartner(t.getAttribute('data-uid'), t.getAttribute('data-name'), t);
-      } else if (act === 'visit-back') {
+      } else if (act === 'send-snack') {
         e.preventDefault(); e.stopPropagation();
-        visitBack(t.getAttribute('data-uid'), t.getAttribute('data-name'));
+        (function (uid, name) {
+          try {
+            var A = window.appState || {};
+            A.roomPets = A.roomPets || {};
+            if (uid && !A.roomPets[uid]) A.roomPets[uid] = { name: name || 'Pet', species: 'cat', stage: 'young', display_name: name || uid, user_id: uid, fullness: 50 };
+            if (typeof window.openPetVisit === 'function') window.openPetVisit(uid, { preselectSnack: true });
+          } catch (err) { try { (window.showToast || function () {})(String(err && err.message || err), 'warning'); } catch (_) {} }
+        })(t.getAttribute('data-uid'), t.getAttribute('data-name'));
       } else if (act === 'go-tour') {
         e.preventDefault(); e.stopPropagation();
         goTour();
@@ -26757,13 +26786,27 @@ window.TL86_MANIFEST={"bed__wood":[389,357],"bed__cream":[384,361],"bed__mistblu
       var cs = cells(cols, rows, w, h, d.x, d.y, d.rot); cellOf[d.id] = cs || [];
       if (!cs || !cs.length) { bad[d.id] = H('超出房间范围'); return; }
       if (cs.some(function (c) { return stairs.indexOf(c) >= 0; })) { bad[d.id] = H('压到楼梯了'); return; }
-      if (TALL[d.key] && !winWarn && cs.some(function (c) { return WINDOW_CELLS.indexOf(c) >= 0; })) winWarn = H('高家具挡住窗户了（只是提示）'); /* bf91 (L) */
+      if (TALL[d.key] && !winWarn && cs.filter(function (c) { return c === 6 || c === 7 || c === 8; }).length >= 2) winWarn = H('高家具挡住窗户了（只是提示）'); /* bf91-r3: only when the piece covers the window centre, not a side-wall default */
       var layer = it.kind === 'rug' ? rug : used;
       cs.forEach(function (c) { if (layer[c] && layer[c] !== d.id) { bad[d.id] = it.kind === 'rug' ? H('两块地毯重叠了') : H('和别的家具重叠了'); bad[layer[c]] = bad[layer[c]] || H('和别的家具重叠了'); } layer[c] = d.id; });
+    });
+    draft.forEach(function (d, i) { /* bf91-r3: visual containment / full cover also counts as overlap, unless stacked on a host */
+      var it = S.catMap[d.key] || {}; if (d.slot || d.on || it.kind === 'rug') return;
+      var a = spriteBox(d, it); if (!a) return;
+      for (var j = 0; j < draft.length; j++) if (j !== i) {
+        var e = draft[j], jt = S.catMap[e.key] || {}; if (e.slot || e.on || jt.kind === 'rug') continue;
+        if (e.id && bad[d.id] && bad[e.id]) continue;
+        var b = spriteBox(e, jt); if (!b) continue;
+        if (bfBoxOverlap(a, b)) { bad[d.id] = H('和别的家具重叠了'); bad[e.id] = bad[e.id] || H('和别的家具重叠了'); }
+      }
     });
     var walk = null;
     if (cfg.walkway_hint !== false) walk = walkHint(used, stairs, cols, rows);
     return { bad: bad, cellOf: cellOf, walk: walk, win: winWarn };
+  }
+  function bfBoxOverlap(a, b) { /* bf91-r3: only full containment of one sprite by the other (partial overlap is already handled by cells) */
+    function inside(p, q) { return p.x >= q.x - 2 && p.y >= q.y - 2 && p.x + p.w <= q.x + q.w + 2 && p.y + p.h <= q.y + q.h + 2; }
+    return inside(a, b) || inside(b, a);
   }
   function walkHint(used, stairs, cols, rows) { // soft hint: every free cell reachable from the door
     var free = function (c) { return !used[c] && stairs.indexOf(c) < 0; };
@@ -26786,12 +26829,52 @@ window.TL86_MANIFEST={"bed__wood":[389,357],"bed__cream":[384,361],"bed__mistblu
     }).sort(function (a, b) { return (it0(a) - it0(b)) || (a.k - b.k); });
     function it0(o) { return o.it.kind === 'rug' ? 0 : (o.it.kind === 'wall' || o.it.kind === 'window') ? -1 : 1; }
   }
+  /* r93-curtain: content parallelogram of each curtain sprite (unit image space, TL/TR/BR/BL)
+     and the wall the asset was drawn for. Light/pinkfloral were drawn for the left wall; dark/bluefloral for the right. */
+  var BF93_CURTAIN_QUAD = {
+    'linen_curtain__light': { side: 'L', q: [[0, 0.2191], [1, -0.0048], [1, 0.7279], [0, 0.9784]] },
+    'linen_curtain__dark': { side: 'R', q: [[0, -0.0039], [1, 0.2128], [1, 0.9830], [0, 0.7391]] },
+    'sheer_curtain__light': { side: 'L', q: [[0, 0.2586], [1, -0.0069], [1, 0.7370], [0, 1.0277]] },
+    'sheer_curtain__dark': { side: 'R', q: [[0, -0.0068], [1, 0.2608], [1, 1.0249], [0, 0.7403]] },
+    'floral_curtain__bluefloral': { side: 'R', q: [[0, -0.0044], [1, 0.2129], [1, 0.9848], [0, 0.7426]] },
+    'floral_curtain__pinkfloral': { side: 'L', q: [[0, 0.2195], [1, -0.0043], [1, 0.7262], [0, 0.9753]] }
+  };
+  function bf93CurtainInfo(key, colour) {
+    var info = BF93_CURTAIN_QUAD[key + '__' + colour];
+    if (info) return info;
+    var pref = key + '__', id;
+    for (id in BF93_CURTAIN_QUAD) if (id.indexOf(pref) === 0) {
+      var o = BF93_CURTAIN_QUAD[id], q = o.q;
+      return { side: o.side === 'L' ? 'R' : 'L', q: [[1 - q[1][0], q[1][1]], [1 - q[0][0], q[0][1]], [1 - q[3][0], q[3][1]], [1 - q[2][0], q[2][1]]] };
+    }
+    return { side: 'R', q: [[0, 0], [1, 0], [1, 1], [0, 1]] };
+  }
+  function bf93Affine(sA, sB, sD, dA, dB, dD) {
+    var e11 = sB[0] - sA[0], e12 = sD[0] - sA[0], e21 = sB[1] - sA[1], e22 = sD[1] - sA[1], det = e11 * e22 - e12 * e21;
+    if (!det) return [1, 0, 0, 1, 0, 0];
+    var i11 = e22 / det, i12 = -e12 / det, i21 = -e21 / det, i22 = e11 / det;
+    var f11 = dB[0] - dA[0], f12 = dD[0] - dA[0], f21 = dB[1] - dA[1], f22 = dD[1] - dA[1];
+    var a11 = f11 * i11 + f12 * i21, a12 = f11 * i12 + f12 * i22, a21 = f21 * i11 + f22 * i21, a22 = f21 * i12 + f22 * i22;
+    return [a11, a21, a12, a22, dA[0] - (a11 * sA[0] + a12 * sA[1]), dA[1] - (a21 * sA[0] + a22 * sA[1])];
+  }
+  function bf93WindowSprite(d, it, b) {
+    var quad = b.quad || [[b.x0, b.y0], [b.x1, b.y0], [b.x1, b.y1], [b.x0, b.y1]];
+    var info = bf93CurtainInfo(d.key, d.colour), q = info.q, uA, uB, uD;
+    if (info.side === b.side) { uA = q[0]; uB = q[1]; uD = q[3]; }
+    else { uA = q[1]; uB = q[0]; uD = q[2]; } /* reflect so the rod follows this wall */
+    var x = b.x0, y = b.y0, w = b.x1 - b.x0, h = b.y1 - b.y0;
+    var sA = [uA[0] * w, uA[1] * h], sB = [uB[0] * w, uB[1] * h], sD = [uD[0] * w, uD[1] * h];
+    var dA = [quad[0][0] - x, quad[0][1] - y], dB = [quad[1][0] - x, quad[1][1] - y], dD = [quad[3][0] - x, quad[3][1] - y];
+    return { x: x, y: y, w: w, h: h, flip: false, m: bf93Affine(sA, sB, sD, dA, dB, dD), origin0: true, quad: quad, side: b.side };
+  }
   function spriteBox(d, it) {
     var img = (window.TL86_MANIFEST && window.TL86_MANIFEST[d.key + '__' + d.colour]) || [400, 320], ar = img[1] / img[0];
     if (d.slot) {
-      var b = slotBox(d.slot), w = (b.x1 - b.x0) * (it.kind === 'window' ? 1.05 : 0.8), hgt = w * ar;
-      var maxH = (b.y1 - b.y0) * (it.kind === 'window' ? 1.35 : 1.1); if (hgt > maxH) { hgt = maxH; w = hgt / ar; }
-      var cx = (b.x0 + b.x1) / 2, cy = (b.y0 + b.y1) / 2 + (it.kind === 'window' ? (b.y1 - b.y0) * 0.12 : 0);
+      var b = slotBox(d.slot);
+      if (it.kind === 'window') return bf93WindowSprite(d, it, b); /* r93-curtain: snap to the window frame */
+      var w = (b.x1 - b.x0) * 0.8, hgt = w * ar;
+      var maxH = (b.y1 - b.y0) * 1.1; if (hgt > maxH) { hgt = maxH; w = hgt / ar; }
+      var cx = (b.x0 + b.x1) / 2, cy = (b.y0 + b.y1) / 2;
       return { x: cx - w / 2, y: cy - hgt / 2, w: w, h: hgt, flip: b.side === 'L' };
     }
     if (d.on) {
@@ -26848,8 +26931,8 @@ window.TL86_MANIFEST={"bed__wood":[389,357],"bed__cream":[384,361],"bed__mistblu
     var sprites = bfWithPet(sortedDraft(), v, locked).map(function (o) {
       if (o.pet) return o.html; /* bf91 (#1) */
       var b = spriteBox(o.d, o.it); if (!b) return '';
-      return '<img class="tl86-sp' + (o.d.id === S.sel ? ' sel' : '') + (v.bad[o.d.id] ? ' bad' : '') + '" data-tl86-id="' + esc(o.d.id) + '" alt="' + esc(o.it.name_zh || '') + '" draggable="false" src="' + esc(spr(o.d.key, o.d.colour)) +
-        '" style="left:' + b.x.toFixed(1) + 'px;top:' + b.y.toFixed(1) + 'px;width:' + b.w.toFixed(1) + 'px;height:' + b.h.toFixed(1) + 'px;' + (b.m ? 'transform:matrix(' + b.m.map(function (n) { return n.toFixed(4); }).join(',') + ',0,0);' : b.flip ? 'transform:scaleX(-1);' : '') + '">';
+      return '<img class="tl86-sp' + (o.d.id === S.sel ? ' sel' : '') + (v.bad[o.d.id] ? ' bad' : '') + '" data-tl86-id="' + esc(o.d.id) + '" alt="' + esc(HN(o.it)) + '" draggable="false" src="' + esc(spr(o.d.key, o.d.colour)) +
+        '" style="left:' + b.x.toFixed(1) + 'px;top:' + b.y.toFixed(1) + 'px;width:' + b.w.toFixed(1) + 'px;height:' + b.h.toFixed(1) + 'px;' + (b.m ? (b.origin0 ? 'transform-origin:0 0;' : '') + 'transform:matrix(' + (b.m.length === 6 ? b.m : b.m.concat([0, 0])).map(function (n) { return n.toFixed(4); }).join(',') + ');' : b.flip ? 'transform:scaleX(-1);' : '') + '">';
     }).join('');
     var badTop = ''; /* bf91-r2: red footprints drawn ABOVE the sprites so a piece hidden behind another one still visibly turns red */
     if (S.edit && !locked) {
@@ -26910,14 +26993,34 @@ window.TL86_MANIFEST={"bed__wood":[389,357],"bed__cream":[384,361],"bed__mistblu
      room fills the card. Desktop keeps a letterboxed 16:9 view (no crop). */
   function isCompactHouse() { try { return window.matchMedia && window.matchMedia('(max-width:759px)').matches; } catch (_) { return false; } }
   function stageCrop() { return isCompactHouse() ? { x: 210, y: 4, w: 960, h: 716 } : { x: 0, y: 0, w: ROOM_W, h: ROOM_H }; }
-  function fitWorld() {
+  function fitWorld(force) {
     var st = $('.tl86-stage'); if (!st) return; var w = $('.tl86-world', st); if (!w) return;
     var c = stageCrop();
     var k = st.clientWidth / c.w;
     var z = k * S.zoom;
     var tx = (-c.x * z) + S.panX, ty = (-c.y * z) + S.panY;
-    w.style.transform = 'translate(' + tx + 'px,' + ty + 'px) scale(' + z + ')';
+    var key = st.clientWidth + 'x' + st.clientHeight + ':' + z.toFixed(5) + ':' + tx.toFixed(2) + ':' + ty.toFixed(2);
+    var tr = 'translate(' + tx + 'px,' + ty + 'px) scale(' + z + ')';
+    /* bf91-r3: skip when the camera is unchanged; r93: but rerenderStage replaces .tl86-world and drops the transform, so always re-apply if the node is missing it (otherwise mobile 390 goes 1:1 and furniture jumps off-screen mid-drag) */
+    if (!force && S._fitKey === key && w.style.transform === tr) return;
+    S._fitKey = key;
+    w.style.transform = tr;
     w.style.setProperty('--tl86-inv', String(Math.min(1.7, 1 / z)));
+  }
+  function lockStageBox() { /* bf91-r3: keep the stage size stable while editing so the foot bar / hints cannot reflow the view */
+    var box = $('.tl86-stage-wrap'); if (!box) return;
+    if (S.edit) {
+      if (!S._stageH) S._stageH = box.clientHeight;
+      if (S._stageH) box.style.height = S._stageH + 'px';
+    } else { S._stageH = 0; box.style.height = ''; S._fitKey = ''; }
+  }
+  function refreshFoot() {
+    var ov = $('.tl86-ov'); if (!ov) return;
+    var foot = (S.tab === 'house') ? houseFoot() : '';
+    var cur = $('.tl86-foot', ov);
+    if (foot) {
+      if (cur) cur.outerHTML = foot; else $('.tl86-panel', ov).insertAdjacentHTML('beforeend', foot);
+    } else if (cur) cur.remove();
   }
 
   /* ---------------- rendering: panels ---------------- */
@@ -26941,7 +27044,7 @@ window.TL86_MANIFEST={"bed__wood":[389,357],"bed__cream":[384,361],"bed__mistblu
     (S.draft || []).forEach(function (d) { placedIds[d.id] = 1; });
     var inv = ((S.house && S.house.inventory) || []).filter(function (i) { return i.state === 'inventory' && !placedIds[i.id]; });
     var cards = inv.map(function (i) {
-      return '<button type="button" class="it" data-tl86-add="' + esc(i.id) + '" title="' + esc(H(i.name_zh)) + '"><img alt="" src="' + esc(spr(i.item_key, i.colour)) + '"></button>';
+      return '<button type="button" class="it" data-tl86-add="' + esc(i.id) + '" title="' + esc(HN(S.catMap[i.item_key] || { name_zh: i.name_zh })) + '"><img alt="" src="' + esc(spr(i.item_key, i.colour)) + '"></button>';
     }).join('');
     var ownsAny = inv.length || ((S.house && S.house.placements) || []).length || ((S.house && S.house.inventory) || []).length || (S.draft || []).length; /* bf91 (#6): placed pieces count as owned */
     var shop = '<button type="button" class="shop" data-tl86-tab="shop">' + esc(ownsAny ? H('+ 去家具店') : H('去家具店买第一件家具')) + '</button>';
@@ -26957,7 +27060,7 @@ window.TL86_MANIFEST={"bed__wood":[389,357],"bed__cream":[384,361],"bed__mistblu
     var tools = '<div class="tl86-tools">' +
       (sd ? '<span class="nm">' + esc(HN(sit)) + '</span>' +
         (!sd.slot && !sd.on ? '<button type="button" data-tl86="rotm">↺</button><span class="deg">' + Math.round(sd.rot || 0) + '°</span><button type="button" data-tl86="rotp">↻</button>' +
-          (bfIsRug(sd) ? '<label class="snap"><input type="checkbox" data-tl86="snap"' + (S.snapRot ? ' checked' : '') + '> ' + esc(H('角度吸附 15°')) + '</label>' : '<span class="snap note">' + esc(H('立式家具每次转 90°')) + '</span>') : '') + /* bf91-r2 (E) */
+          (bfIsRug(sd) ? '<label class="snap" title="' + esc(H('不勾选时每次转 90°，勾选后每次转 15°')) + '"><input type="checkbox" data-tl86="snap"' + (S.snapRot ? ' checked' : '') + '> ' + esc(H('吸附 15°（关闭则为 90°）')) + '</label>' : '<span class="snap note">' + esc(H('立式家具每次转 90°')) + '</span>') : '') + /* bf91-r2 (E) */
         (sit.kind === 'stack' ? hostPicker(sd) : '') +
         '<button type="button" data-tl86="stow">' + esc(H('收回背包')) + '</button>' : '<span class="nm muted">' + esc(H('点家具选中，拖动移动；转圈圈旋转')) + '</span>') +
       '<span class="sp"></span><button type="button" data-tl86="cancel">' + esc(H('取消')) + '</button><button type="button" class="tl86-btn or" data-tl86="save">' + esc(H('保存布局')) + '</button></div>';
@@ -26973,7 +27076,7 @@ window.TL86_MANIFEST={"bed__wood":[389,357],"bed__cream":[384,361],"bed__mistblu
     var inv = ((S.house && S.house.inventory) || []).filter(function (i) { return i.state === 'inventory' && !placedIds[i.id]; });
     var onOther = ((S.house && S.house.placements) || []).filter(function (p) { return +p.floor !== S.floor; }).length;
     return '<div class="tl86-bag"><div class="t">' + esc(H('🎒 背包（{n}）').replace('{n}', String(inv.length))) + (onOther ? '<small>' + esc(H('另一层已摆 {n} 件').replace('{n}', String(onOther))) + '</small>' : '') + '</div><div class="row">' +
-      (inv.length ? inv.map(function (i) { return '<button type="button" class="it" data-tl86-add="' + esc(i.id) + '"><img alt="" src="' + esc(spr(i.item_key, i.colour)) + '"><span>' + esc(H(i.name_zh)) + '<small>' + esc(H(i.colour_zh)) + '</small></span></button>'; }).join('') :
+      (inv.length ? inv.map(function (i) { return '<button type="button" class="it" data-tl86-add="' + esc(i.id) + '"><img alt="" src="' + esc(spr(i.item_key, i.colour)) + '"><span>' + esc(HN(S.catMap[i.item_key] || { name_zh: i.name_zh })) + '<small>' + esc(H(i.colour_zh)) + '</small></span></button>'; }).join('') :
         '<span class="muted">' + esc(H('背包空空的，去家具店逛逛吧')) + '</span>') + '</div></div>';
   }
   function shopHTML() {
@@ -27017,7 +27120,8 @@ window.TL86_MANIFEST={"bed__wood":[389,357],"bed__cream":[384,361],"bed__mistblu
     var foot = (S.tab === 'house') ? houseFoot() : '';
     var scroll = (S.tab === 'shop' || S.tab === 'market') ? ' tl86-scroll' : '';
     $('.tl86-panel', ov).innerHTML = head() + '<div class="tl86-body' + scroll + '">' + body + '</div>' + foot;
-    fitWorld();
+    lockStageBox();
+    fitWorld(true);
     if (S.tab === 'market') refreshMarket();
   }
   function rerenderStage() { // cheaper re-render while dragging
@@ -27027,7 +27131,8 @@ window.TL86_MANIFEST={"bed__wood":[389,357],"bed__cream":[384,361],"bed__mistblu
     $$('.tl86-hint').forEach(function (h) { h.remove(); });
     var after = st; $$('.tl86-hint', tmp).forEach(function (h) { after.insertAdjacentElement('afterend', h); after = h; });
     var deg = $('.tl86-tools .deg'); var sd = S.draft.filter(function (d) { return d.id === S.sel; })[0]; if (deg && sd) deg.textContent = Math.round(sd.rot || 0) + '°';
-    fitWorld();
+    lockStageBox();
+    fitWorld(); /* no-op when size/zoom/pan are unchanged */
   }
   function refreshMarket() {
     rpc('tl86_market', { p_item_key: S.mkItem || null, p_colour: S.mkColour || null, p_sort: S.mkSort, p_limit: 40, p_offset: 0 }).then(function (d) {
@@ -27090,12 +27195,12 @@ window.TL86_MANIFEST={"bed__wood":[389,357],"bed__cream":[384,361],"bed__mistblu
      rugs keep 15°/free angles and are drawn rotated in the floor plane. The pre-rotation centre is kept as an anchor so rotating never walks
      the piece across the room; it is only clamped back inside the walls, never hopped to another spot. */
   function bfIsRug(d) { return (S.catMap[d.key] || {}).kind === 'rug'; }
-  function bfStep(d, dir) { var r = +d.rot || 0; return bfIsRug(d) ? Math.round(r / 15) * 15 + 15 * dir : Math.round(r / 90) * 90 + 90 * dir; }
+  function bfStep(d, dir) { var r = +d.rot || 0; if (!bfIsRug(d)) return Math.round(r / 90) * 90 + 90 * dir; var st = S.snapRot ? 15 : 90; return Math.round(r / st) * st + st * dir; } /* bf91-r3: unticked 90°, ticked 15° */
   function setRot(d, deg) {
     deg = ((deg % 360) + 360) % 360;
-    if (!bfIsRug(d)) deg = Math.round(deg / 90) * 90 % 360; else if (S.snapRot) deg = Math.round(deg / 15) * 15 % 360;
-    if (d._ax == null || d._ax0 !== d.x || d._ay0 !== d.y) { d._ax = d.x; d._ay = d.y; }
-    d.x = d._ax; d.y = d._ay; d.rot = Math.round(deg * 10) / 10; keepInside(d, true); d._ax0 = d.x; d._ay0 = d.y;
+    if (!bfIsRug(d) || !S.snapRot) deg = Math.round(deg / 90) * 90 % 360; else deg = Math.round(deg / 15) * 15 % 360; /* bf91-r3 */
+    if (d._ax == null) { d._ax = d.x; d._ay = d.y; }
+    d.x = d._ax; d.y = d._ay; d.rot = Math.round(deg * 10) / 10; keepInside(d, true); /* bf91-r3: keep the unclamped pivot so 360° returns to the start */
   }
   function bfClamp(d) { /* bf91 (C): keep the footprint inside the room while dragging; wall_side pieces snap flush to a back wall when close */
     var it = S.catMap[d.key] || {}; if (d.slot || d.on || d.x == null) return;
@@ -27104,6 +27209,7 @@ window.TL86_MANIFEST={"bed__wood":[389,357],"bed__cream":[384,361],"bed__mistblu
     if (ex * 2 <= cols) d.x = Math.min(cols - ex, Math.max(ex, d.x)); if (ey * 2 <= rows) d.y = Math.min(rows - ey, Math.max(ey, d.y));
     if (it.wall_side) { if (d.y - ey < 0.75) d.y = ey; if (d.x - ex < 0.75) d.x = ex; }
     d.x = Math.round(d.x * 100) / 100; d.y = Math.round(d.y * 100) / 100;
+    d._ax = d.x; d._ay = d.y; /* bf91-r3: drag sets a new rotation pivot */
   }
   function keepInside(d, noHop) { // rotating next to a wall would poke the footprint outside the room: nudge it back in
     var it = S.catMap[d.key] || {}; if (d.slot || d.on || d.x == null || d.y == null) return;
@@ -27150,7 +27256,7 @@ window.TL86_MANIFEST={"bed__wood":[389,357],"bed__cream":[384,361],"bed__mistblu
     if (S.edit && sp) {
       var id = sp.getAttribute('data-tl86-id'), d = S.draft.filter(function (x) { return x.id === id; })[0];
       if (bfIds.length > 1) P.cyc = { ids: bfIds.slice(), was: S.sel === id, x: ev.clientX, y: ev.clientY }; /* bf91-r2: click the selected piece again to cycle */
-      if (S.sel !== id || !$('[data-tl86="stow"]')) { S.sel = id; render(); }
+      if (S.sel !== id || !$('[data-tl86="stow"]')) { S.sel = id; if ($('[data-tl86="stow"]')) { refreshFoot(); rerenderStage(); } else render(); } /* bf91-r3: selecting in edit does not rebuild the whole panel */
       if (d && !d.slot && !d.on) { var g = invPg.apply(null, worldPt(ev)); P.mode = 'drag'; P.start = { dx: d.x - g[0], dy: d.y - g[1] }; try { st.setPointerCapture(ev.pointerId); } catch (_) {} }
       else if (d && d.slot && d.slot !== 'CEIL') { P.mode = 'slot'; try { st.setPointerCapture(ev.pointerId); } catch (_) {} } /* bf91 (G): drag wall pieces between slots */
       ev.preventDefault(); return;
@@ -27388,7 +27494,7 @@ window.TL86_MANIFEST={"bed__wood":[389,357],"bed__cream":[384,361],"bed__mistblu
   }
   window.TL86_BF91 = true; /* bf91-cottage-fix */
   window.TL86_BF91R2 = true; /* bf91-r2 */
-  window.TL86 = { version: '86.4', _errText: function (m) { return errText(m); }, open: open, close: close, claimFree: claimFree, _cells: cells, _Pg: Pg, _render: function () { render(); }, _invPg: invPg, _state: S };
+  window.TL86 = { version: '86.4', _errText: function (m) { return errText(m); }, open: open, close: close, claimFree: claimFree, _cells: cells, _Pg: Pg, _render: function () { render(); }, _invPg: invPg, _state: S, _slotBox: slotBox, _spriteBox: spriteBox, _slots: SLOTS, _wallDir: WALL_DIR }; /* r93-curtain */
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();
 </script>
@@ -30543,9 +30649,6 @@ window.TL86_MANIFEST={"bed__wood":[389,357],"bed__cream":[384,361],"bed__mistblu
 body.tl69 #tl69CatRow,
 body.tl69 #tl69RPet{display:none !important}
 /* r91.2 (Aaron confirmed): Pets tab restored in sidebar + bottom bar (4 columns again); only the homepage pet card stays hidden */
-/* 2) hide the "N questions due / start review" reminder strip (kept in DOM; JS still toggles it) */
-body.tl69 #reviewReminderBanner,
-body.tl69 #reviewReminderBanner:not(.hidden){display:none !important}
 /* 3) today's idiom block */
 .tlp-expr{position:relative;margin:0 0 14px;padding:12px 14px 12px 18px;border-radius:18px;border:1.5px solid #DCEBFA;overflow:hidden;
   background:linear-gradient(135deg,#EEF7FF 0%,#F6F3FF 55%,#FFF9EC 100%);box-shadow:0 1px 2px rgba(92,60,20,.05),0 6px 14px rgba(70,90,160,.08);font-family:var(--tlf)}
@@ -30563,7 +30666,7 @@ body.tl69 #reviewReminderBanner:not(.hidden){display:none !important}
   #tl69Rail .tlp-expr-en{font-size:17px}
   #tl69Rail .tlp-expr-zh{font-size:12.5px}
 }
-@media (max-width:768px){ #tl69Rail .tlp-expr{display:none} }
+@media (max-width:768px){ #tl69Home .tlp-expr{display:block} #tl69Rail .tlp-expr{display:none} }
 /* 4) category cards — unified site green + neutrals (matches r69 pills/cards) */
 /* colors from :root in r69LivelyCss: --green #16A34A, --green-deep #15803D, --green-soft #E6F9EE,
    --ink-2 #5C4A36, --line #EFE6D5; lip shadow #F0E6D2 like .tl69-card / .tl69-pill */
@@ -30857,6 +30960,32 @@ body.tl69 #reviewReminderBanner:not(.hidden){display:none !important}
     return true;
   }
   if (!install()) { var n = 0, iv = setInterval(function () { if (install() || ++n > 40) clearInterval(iv); }, 250); }
+  function kick() { try { if (window.tl69SyncChip) window.tl69SyncChip(); } catch (e) {} }
+  kick(); setTimeout(kick, 0); setTimeout(kick, 80); setTimeout(kick, 200);
+  if (typeof window.setLang === 'function' && !window.setLang.__r93chip) {
+    var sl = window.setLang;
+    window.setLang = function () { var r = sl.apply(this, arguments); try { kick(); setTimeout(kick, 60); } catch (_) {} return r; };
+    window.setLang.__r93chip = true;
+  }
+})();
+</script>
+
+<script id="tl93-i18n">
+(function () {
+  var PACK = {
+    '吸附 15°（关闭则为 90°）': { en: 'Snap 15° (off = 90°)', es: 'Ajuste 15° (sin marcar = 90°)', vi: 'Dính 15° (tắt = 90°)', ja: '15° スナップ（オフは 90°）', ko: '15° 스냅 (끄면 90°)', th: 'สแนป 15° (ไม่ติ๊ก = 90°)' },
+    '不勾选时每次转 90°，勾选后每次转 15°': { en: 'Unticked: 90° per step. Ticked: 15° per step.', es: 'Sin marcar: 90° por paso. Marcado: 15° por paso.', vi: 'Không tick: mỗi lần 90°. Tick: mỗi lần 15°.', ja: 'オフは 1 回 90°、オンは 1 回 15°。', ko: '체크 안 함: 한 번에 90°. 체크: 한 번에 15°.', th: 'ไม่ติ๊ก: ครั้งละ 90°. ติ๊ก: ครั้งละ 15°.' },
+    '🍪 送零食': { en: '🍪 Send a snack', es: '🍪 Enviar un tentempié', vi: '🍪 Tặng đồ ăn vặt', ja: '🍪 おやつを送る', ko: '🍪 간식 보내기', th: '🍪 ส่งของว่าง' }
+  };
+  try {
+    var D = window.__TL_I18N_DATA = window.__TL_I18N_DATA || {};
+    Object.keys(PACK).forEach(function (k) {
+      D.zh = D.zh || {}; if (D.zh[k] == null) D.zh[k] = k;
+      ['en','es','vi','ja','ko','th'].forEach(function (l) {
+        D[l] = D[l] || {}; if (D[l][k] == null) D[l][k] = PACK[k][l];
+      });
+    });
+  } catch (_) {}
 })();
 </script>
 </body></html>
