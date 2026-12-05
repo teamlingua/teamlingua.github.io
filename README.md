@@ -1,9 +1,9 @@
 # TeamLingua
 
-免费的团队职场英语练习网页。**[👉 30 秒试 3 道职场英语题（免注册）](https://teamlingua.github.io/?src=github)**
+免费的团队职场英语练习网页。**[👉 30 秒试 3 道职场英语题（免注册）](https://teamlingua.app/?src=github)**
 
 TeamLingua is a free web app for practising workplace English, alone or with a small team.
-**[Try the 30-second workplace English quiz — no sign-up](https://teamlingua.github.io/?src=github)**
+**[Try the 30-second workplace English quiz — no sign-up](https://teamlingua.app/?src=github)**
 
 ## 这是什么
 
@@ -27,7 +27,7 @@ This is a practice tool — not exam prep, and not a paid course.
 
 ## 使用
 
-1. 打开 https://teamlingua.github.io/?src=github
+1. 打开 https://teamlingua.app/?src=github
 2. 先做 3 道试玩题（不用注册）
 3. 觉得合适再免费注册：保存进度、保持连续打卡、领第一只宠物蛋
 
@@ -35,7 +35,7 @@ This is a practice tool — not exam prep, and not a paid course.
 
 - 题目内容是英语；部分解析目前只有英文
 - 这是个人业余项目，免费使用，没有付费墙
-- 网站托管在 GitHub Pages
+- 网站托管在 GitHub Pages（域名 teamlingua.app）
 
 ## 反馈
 
@@ -43,7 +43,7 @@ This is a practice tool — not exam prep, and not a paid course.
 
 ## 仓库说明
 
-本仓库是 GitHub Pages 站点本身。在线地址：https://teamlingua.github.io/
+本仓库是 GitHub Pages 站点本身。在线地址：https://teamlingua.app/
 
 ## License
 
