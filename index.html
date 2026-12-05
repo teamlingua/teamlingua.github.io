@@ -2,6 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta name="google-site-verification" content="Cij2MbgEFt8TDvm3343McjejLdotp9fPjZu1j8ti0Xw" />
+<meta name="google-site-verification" content="s6_xxOcISbmrZflbNUZzEK1Z-u44yKj2piaL6tuTSaI" />
     <meta charset="UTF-8">
     <script>
     (function(){
@@ -4923,7 +4924,7 @@ body.tl69 #checkinCard,body.tl69 #checkinBody{display:none !important}
         const TL_MAIN_ROOM_NAME = 'Team Main';
         const TL_MAX_GROUP_NAME = 30;
         const TL_MAX_GROUPS_PER_USER = 5;
-        window.__TL_RELEASE = 91; /* release87-furniture (base: release86-anti-farming md5 ec135c384ae70f07de365ba919169a85) */ /* release86-anti-farming (base: release85-plaza-skills) */ /* release85-plaza-skills (base: release84-egg-prompt-once) */ /* release84-egg-prompt-once (base: release83-corgi-pet-art-acc) */ // release83-corgi-pet-art-acc (base: release82-guest-trial) */ // release82-guest-trial (base: release81-bugfix) */ // release81-practice-bank (base: release80-hotfix (base: release79-experience // release76-partner-overhaul (base: release75-ar-poses-copet (base: release74-3d-clay-visuals (base: release73-pet-yard (base: release72-9-bugfixes (base: release71-social-redesign + yutong-fixes (base: release70-mobile-layout-fixes (base: release69-lively-ui-1to1)
+        window.__TL_RELEASE = 91.1; /* r91.1 pages (xiaoyou category cards + visitor fold, based on golive 8086aa8b) */ /* release87-furniture (base: release86-anti-farming md5 ec135c384ae70f07de365ba919169a85) */ /* release86-anti-farming (base: release85-plaza-skills) */ /* release85-plaza-skills (base: release84-egg-prompt-once) */ /* release84-egg-prompt-once (base: release83-corgi-pet-art-acc) */ // release83-corgi-pet-art-acc (base: release82-guest-trial) */ // release82-guest-trial (base: release81-bugfix) */ // release81-practice-bank (base: release80-hotfix (base: release79-experience // release76-partner-overhaul (base: release75-ar-poses-copet (base: release74-3d-clay-visuals (base: release73-pet-yard (base: release72-9-bugfixes (base: release71-social-redesign + yutong-fixes (base: release70-mobile-layout-fixes (base: release69-lively-ui-1to1)
         async function forceReloadLatest() {
             if (window.__tlForceReloading) return;
             window.__tlForceReloading = true;
@@ -9444,7 +9445,7 @@ body.tl69 #checkinCard,body.tl69 #checkinBody{display:none !important}
             const rows = Array.isArray(list) ? list : [];
             let body;
             if (!rows.length) {
-                body = '<p class="text-[11px] text-slate-500">' + t("还没有同学来拜访") + '</p>';
+                body = '<p class="text-[11px] text-slate-500">' + t("还没有人来院子参观") + '</p>';
             } else {
                 body = rows.map(function (v) {
                     const name = escapeHTML((v && v.visitor_name) || t("同学") || '同学');
@@ -9456,7 +9457,7 @@ body.tl69 #checkinCard,body.tl69 #checkinBody{display:none !important}
                 }).join('');
             }
             return '<div id="petVisitorBox" class="mt-3 p-3 rounded-2xl border border-slate-200 bg-white min-w-0">'
-                + '<div class="text-xs font-bold text-slate-800 mb-1">' + t("最近访客") + '</div>'
+                + '<div class="text-xs font-bold text-slate-800 mb-1">' + t("来院子参观的人") + '</div>'
                 + body + '</div>';
         }
 
@@ -17688,7 +17689,11 @@ body.tl69-tab-pet .tl71-house.open #petHouse{display:block !important}
     '管理搭档': 'Manage', '搭档互动': 'Buddies', '小组聊天': 'Group chat', '广场/大组': 'Plaza',
     '👋 戳一戳': '👋 Poke', '🍪 送零食': '🍪 Snack', '🐾 看宠物': '🐾 Visit pet', '⚔️ 约战': '⚔️ Battle',
     '回访': 'Visit back', '回礼': 'Gift back', '最近互动': 'Recent activity',
-    '最近来访': 'Recent visitors',
+    '最近来访': 'Yard visitors',
+    '来院子参观的人': 'Yard visitors',
+    '来院子参观了': 'visited your yard',
+    '也去参观': 'Visit their yard',
+    '还没有人来院子参观': 'No one has visited your yard yet.',
     '送来一份小零食': 'sent you a snack', '拜访了你的宠物': 'visited your pet',
     '还没有搭档，邀请好友一起练': 'No buddies yet — invite a friend',
     '今日已打卡': 'Checked in today', '今日未打卡': 'Not yet today',
@@ -17918,14 +17923,14 @@ body.tl69-tab-pet .tl71-house.open #petHouse{display:block !important}
     var vis = document.createElement('div');
     vis.id = 'tl71PetVis';
     vis.className = 'tl71-feed';
-    vis.innerHTML = '<h3>' + esc(T('最近来访')) + '</h3>' + (rows.length ? rows.map(function (r) {
+    vis.innerHTML = '<h3>' + esc(T('来院子参观的人')) + '</h3>' + (rows.length ? rows.map(function (r) {
       var name = r.visitor_name || r.name || T('同学');
       var id = r.visitor_id || r.user_id || name;
       var gift = r.gift === 'snack';
-      return '<div class="tl71-frow">' + av(name) + '<div class="tx">' + esc(name) + ' ' + esc(T(gift ? '送来一份小零食' : '拜访了你的宠物'))
+      return '<div class="tl71-frow">' + av(name) + '<div class="tx">' + esc(name) + ' ' + esc(T(gift ? '送来一份小零食' : '来院子参观了'))
         + (r.message ? '<small>“' + esc(r.message) + '”</small>' : '') + '</div>'
-        + '<button type="button" class="tl69-poke" data-tl71-visit="' + esc(id) + '">' + esc(T(gift ? '回礼' : '回访')) + '</button></div>';
-    }).join('') : '<div class="tl69-empty" style="padding:8px 2px">' + esc(T('还没有同学来拜访')) + '</div>');
+        + '<button type="button" class="tl69-poke" data-tl71-visit="' + esc(id) + '">' + esc(T(gift ? '回礼' : '也去参观')) + '</button></div>';
+    }).join('') : '<div class="tl69-empty" style="padding:8px 2px">' + esc(T('还没有人来院子参观')) + '</div>');
     v.appendChild(vis);
     enhanceVisitors();
   }
@@ -23025,7 +23030,22 @@ body.tl69-tab-partner #tl77PlazaLbHost #colLeaderboard,
   .tl80-vrow .acts{min-width:76px}
 }
 
-/* hide legacy r71 最近来访 feed once the yard visitor wall is mounted */
+/* type tag on the yard-visitors wall */
+.tl80-vrow .tx b{display:flex;align-items:center;flex-wrap:wrap;gap:4px 6px;white-space:normal}
+.tl80-vrow .tx .tag{display:inline-flex;align-items:center;gap:2px;padding:1px 7px;border-radius:999px;background:#FFF4EC;border:1px solid #F3E0B5;color:#C2410C;font-size:10px;font-weight:750;line-height:1.4;white-space:nowrap;flex:none}
+.tl80-vrow .tx small{white-space:normal}
+
+/* fold: default 5 rows, extra rows (up to MAX_VISIBLE=10) animate open */
+.tl80-vextra{display:grid;grid-template-rows:0fr;transition:grid-template-rows .28s ease}
+.tl80-vwall.is-open .tl80-vextra{grid-template-rows:1fr}
+.tl80-vextra-inner{overflow:hidden;min-height:0}
+#tl80VisitorWall .tl80-vextra .tl80-vrow{border-top:1px solid #F3E0B5;padding-top:8px}
+.tl80-more{display:block;width:100%;margin-top:8px;padding:8px 10px;border:1.5px solid var(--line,#EFE6D5);background:#fff;color:var(--green-deep,#15803D);
+  border-radius:14px;font-weight:800;font-size:12px;cursor:pointer;font-family:var(--tlf,inherit);box-shadow:0 2px 0 #F0E6D2}
+.tl80-more:hover{background:var(--green-soft,#E6F9EE)}
+@media (prefers-reduced-motion: reduce){.tl80-vextra{transition:none}}
+
+/* hide legacy r71 visitor feed once the yard visitor wall is mounted */
 #tl69PetView:has(#tl80VisitorWall) #tl71PetVis,
 #tl69PetView:has(#tl80VisitorWall) #petVisitorBox{display:none !important}
 
@@ -23613,6 +23633,63 @@ body.tl69-tab-partner #tl77PlazaLbHost #colLeaderboard,
     });
   }
 
+
+  function addYardVisitI18n() {
+    var pack = {
+      '来院子参观了': { en: 'visited your yard', ja: 'がお庭を見学しました', ko: '이(가) 마당을 구경하고 갔어요', es: 'visitó tu patio', vi: 'đã đến thăm sân nhà', th: 'แวะมาชมสวนแล้ว' },
+      '来院子参观的人': { en: 'Yard visitors', ja: 'お庭を見学した人', ko: '마당을 구경하러 온 사람', es: 'Quiénes visitaron tu patio', vi: 'Người đến thăm sân nhà', th: 'คนที่แวะมาชมสวน' },
+      '还没有人来院子参观，先去广场逛逛别人的院子吧~': {
+        en: 'No one has visited your yard yet — tour yards in the Plaza first~',
+        ja: 'まだ誰もお庭を見に来ていません。広場でほかのお庭を見てみよう～',
+        ko: '아직 마당을 구경하러 온 사람이 없어요. 광장에서 다른 마당을 둘러보세요~',
+        es: 'Aún no ha venido nadie a tu patio. Date una vuelta por las casas de la Plaza~',
+        vi: 'Chưa có ai đến thăm sân nhà, ra quảng trường dạo sân trước nhé~',
+        th: 'ยังไม่มีใครมาชมสวน ลองไปท่องลานที่พลาซ่าก่อนนะ~'
+      },
+      '还没有人来院子参观': { en: 'No one has visited your yard yet.', ja: 'まだ誰もお庭を見に来ていません。', ko: '아직 마당을 구경하러 온 사람이 없어요.', es: 'Aún no ha venido nadie a tu patio.', vi: 'Chưa có ai đến thăm sân nhà.', th: 'ยังไม่มีใครมาชมสวน' },
+      '去逛院子': { en: 'Tour yards', ja: 'お庭めぐり', ko: '마당 구경', es: 'Ver casas', vi: 'Đi dạo sân', th: 'ท่องลานบ้าน' },
+      '也去参观': { en: 'Visit their yard', ja: 'お庭を見に行く', ko: '마당 보러 가기', es: 'Ver su patio', vi: 'Ghé thăm sân họ', th: 'ไปชมสวนเขา' },
+      '已派出宠物去参观对方的院子啦～': { en: 'Your pet is on the way to visit their yard~', ja: 'ペットがお庭を見に出かけました～', ko: '펫이 상대의 마당을 보러 출발했어요~', es: 'Tu mascota va a visitar su patio~', vi: 'Thú cưng đã lên đường thăm sân nhà họ rồi~', th: 'สัตว์เลี้ยงออกไปชมสวนของอีกฝ่ายแล้ว~' },
+      '参观失败，请稍后再试。': { en: 'Could not visit the yard. Please try again later.', ja: '見学に行けませんでした。また後で試してください。', ko: '마당을 보러 가지 못했어요. 잠시 후 다시 시도해 주세요.', es: 'No se pudo visitar el patio. Inténtalo más tarde.', vi: 'Chưa thăm sân được, hãy thử lại sau.', th: 'ไปชมสวนไม่สำเร็จ ลองอีกครั้งภายหลัง' },
+      '参观': { en: 'Visit', ja: '見学', ko: '구경', es: 'Visita', vi: 'Thăm', th: 'ชม' },
+      '蹭饭中': { en: 'Snacking', ja: 'ごはん中', ko: '밥 먹는 중', es: 'Merendando', vi: 'Đang ăn', th: 'กำลังทาน' },
+      '蹭饭': { en: 'Snack', ja: 'ごはん', ko: '밥 얻어먹기', es: 'Merienda', vi: 'Ghẹ ăn', th: 'แวะทาน' },
+      '排队': { en: 'Queue', ja: '待ち中', ko: '대기', es: 'Cola', vi: 'Xếp hàng', th: 'ต่อคิว' },
+      '零食': { en: 'Treat', ja: 'おやつ', ko: '간식', es: 'Tentempié', vi: 'Đồ ăn vặt', th: 'ของว่าง' },
+      '看宠物': { en: 'Pet', ja: 'ペット', ko: '펫', es: 'Mascota', vi: 'Thú cưng', th: 'สัตว์เลี้ยง' },
+      '小屋': { en: 'Cottage', ja: 'ハウス', ko: '오두막', es: 'Casita', vi: 'Nhà nhỏ', th: 'บ้าน' },
+      '喂食': { en: 'Feed', ja: 'ごはん', ko: '밥 주기', es: 'Alimentar', vi: 'Cho ăn', th: 'ให้อาหาร' },
+      '借东西': { en: 'Borrow', ja: '借り物', ko: '빌리기', es: 'Préstamo', vi: 'Mượn đồ', th: 'ยืมของ' },
+      '打招呼': { en: 'Wave', ja: 'あいさつ', ko: '인사', es: 'Saludo', vi: 'Chào', th: 'ทักทาย' },
+      '礼物': { en: 'Gift', ja: '贈り物', ko: '선물', es: 'Regalo', vi: 'Quà', th: 'ของขวัญ' },
+      '玩耍': { en: 'Play', ja: '遊び', ko: '놀이', es: 'Juego', vi: 'Chơi', th: 'เล่น' },
+      '{name} 来院子参观了': { en: '{name} visited your yard', ja: '{name} さんがお庭を見学しました', ko: '{name} 님이 마당을 구경하고 갔어요', es: '{name} visitó tu patio', vi: '{name} đã đến thăm sân nhà', th: '{name} แวะมาชมสวนแล้ว' },
+      '{name} 正在院子里蹭饭 🍚': { en: '{name} is snacking in your yard 🍚', ja: '{name} さんがいま庭でごはん中 🍚', ko: '{name} 님이 마당에서 밥 먹는 중이에요 🍚', es: '{name} está merendando en tu patio 🍚', vi: '{name} đang ăn trong sân nhà bạn 🍚', th: '{name} กำลังทานข้าวในลานคุณ 🍚' },
+      '{name} 来蹭了顿饭 🍚': { en: '{name} dropped by for a meal 🍚', ja: '{name} さんがご飯をもらいに来ました 🍚', ko: '{name} 님이 밥 한 끼 얻어먹으러 왔어요 🍚', es: '{name} pasó a merendar 🍚', vi: '{name} ghé lại ăn một bữa 🍚', th: '{name} แวะมาทานข้าว 🍚' },
+      '{name} 在院门外排着队 🐾': { en: '{name} is waiting outside the gate 🐾', ja: '{name} さんが門の外で待っています 🐾', ko: '{name} 님이 대문 밖에서 줄을 서고 있어요 🐾', es: '{name} está esperando fuera de la puerta 🐾', vi: '{name} đang xếp hàng ngoài cổng 🐾', th: '{name} กำลังต่อคิวอยู่หน้าประตู 🐾' },
+      '{name} 送来一份小零食 🍪': { en: '{name} brought a little snack 🍪', ja: '{name} さんがおやつを持ってきてくれました 🍪', ko: '{name} 님이 간식을 가져다 줬어요 🍪', es: '{name} trajo un tentempié 🍪', vi: '{name} mang một món ăn vặt tới 🍪', th: '{name} เอของว่างมาฝาก 🍪' },
+      '{name} 来看了看你的宠物 🐾': { en: '{name} stopped by to see your pet 🐾', ja: '{name} さんがペットに会いに来ました 🐾', ko: '{name} 님이 펫을 보러 왔어요 🐾', es: '{name} pasó a ver a tu mascota 🐾', vi: '{name} ghé xem thú cưng của bạn 🐾', th: '{name} แวะมาหาสัตว์เลี้ยงของคุณ 🐾' },
+      '{name} 进小屋转了一圈 🏠': { en: '{name} looked around your cottage 🏠', ja: '{name} さんがハウスをひと回りしました 🏠', ko: '{name} 님이 오두막을 둘러보고 갔어요 🏠', es: '{name} recorrió tu casita 🏠', vi: '{name} vào nhà nhỏ đi một vòng 🏠', th: '{name} เข้าไปดูบ้านหลังเล็ก 🏠' },
+      '{name} 来给宠物喂了食 🥗': { en: '{name} came to feed your pet 🥗', ja: '{name} さんがペットにご飯をあげに来ました 🥗', ko: '{name} 님이 펫에게 밥을 주러 왔어요 🥗', es: '{name} vino a alimentar a tu mascota 🥗', vi: '{name} đến cho thú cưng ăn 🥗', th: '{name} มาให้อาหารสัตว์เลี้ยง 🥗' },
+      '{name} 来借了点东西 📦': { en: '{name} popped in to borrow something 📦', ja: '{name} さんが何か借りに来ました 📦', ko: '{name} 님이 물건을 빌리러 왔어요 📦', es: '{name} pasó a pedir algo prestado 📦', vi: '{name} đến mượn ít đồ 📦', th: '{name} มาขอยืมของ 📦' },
+      '{name} 路过院子，挥了挥手 👋': { en: '{name} passed by the yard and waved 👋', ja: '{name} さんがお庭を通りかかって手を振りました 👋', ko: '{name} 님이 마당을 지나며 손을 흔들었어요 👋', es: '{name} pasó por el patio y saludó con la mano 👋', vi: '{name} đi ngang sân và vẫy tay 👋', th: '{name} เดินผ่านสวนแล้วโบกมือ 👋' },
+      '{name} 送来一份礼物 🎁': { en: '{name} brought a gift 🎁', ja: '{name} さんが贈り物を持ってきました 🎁', ko: '{name} 님이 선물을 가져다 줬어요 🎁', es: '{name} trajo un regalo 🎁', vi: '{name} mang một món quà tới 🎁', th: '{name} นำของขวัญมาฝาก 🎁' },
+      '{name} 来找宠物玩了一会儿 🧸': { en: '{name} came over to play with your pet 🧸', ja: '{name} さんがペットと遊びに来ました 🧸', ko: '{name} 님이 펫이랑 놀러 왔어요 🧸', es: '{name} vino a jugar con tu mascota 🧸', vi: '{name} đến chơi với thú cưng 🧸', th: '{name} มาเล่นกับสัตว์เลี้ยง 🧸' },
+      '展开更多（还有 {n} 位）': { en: 'Show more ({n} more)', ja: 'さらに表示（あと {n} 人）', ko: '더 보기 ({n}명 더)', es: 'Mostrar más ({n} más)', vi: 'Xem thêm (còn {n} người)', th: 'แสดงเพิ่ม (อีก {n} คน)' },
+      '收起': { en: 'Show less', ja: '閉じる', ko: '접기', es: 'Mostrar menos', vi: 'Thu gọn', th: 'ย่อ' }
+    };
+    var D = window.__TL_I18N_DATA || (window.__TL_I18N_DATA = {});
+    if (!D.zh) D.zh = {};
+    Object.keys(pack).forEach(function (k) {
+      D.zh[k] = k;
+      var rec = pack[k];
+      Object.keys(rec).forEach(function (L) {
+        if (!D[L]) D[L] = {};
+        D[L][k] = rec[L];
+      });
+    });
+  }
+
   var cache = { at: 0, data: null, inflight: null };
   var localAdded = {};
 
@@ -23627,10 +23704,42 @@ body.tl69-tab-partner #tl77PlazaLbHost #colLeaderboard,
     if (days === 1) return T('昨天');
     return T('{n} 天前', { n: days });
   }
-  function kindText(v) {
-    var map = { eating: '正在院子里蹭饭', queued: '在院外排队蹭饭', snack: '送来一份小零食', hello: '来拜访了宠物', visit: '来拜访了宠物', visited: '来蹭了一顿饭' };
-    return T(map[v.kind] || '来蹭了一顿饭');
+  /* type → icon + short tag + sentence. Only assign a specific type when
+     visit_type is set, or when kind/gift can be mapped reliably. Otherwise tour. */
+  var VISIT_TYPES = {
+    tour:   { icon: '👀', tagKey: '参观',     lineKey: '{name} 来院子参观了' },
+    eat:    { icon: '🍚', tagKey: '蹭饭中',   lineKey: '{name} 正在院子里蹭饭 🍚' },
+    ate:    { icon: '🍚', tagKey: '蹭饭',     lineKey: '{name} 来蹭了顿饭 🍚' },
+    queue:  { icon: '🐾', tagKey: '排队',     lineKey: '{name} 在院门外排着队 🐾' },
+    snack:  { icon: '🍪', tagKey: '零食',     lineKey: '{name} 送来一份小零食 🍪' },
+    greet:  { icon: '🐾', tagKey: '看宠物',   lineKey: '{name} 来看了看你的宠物 🐾' },
+    house:  { icon: '🏠', tagKey: '小屋',     lineKey: '{name} 进小屋转了一圈 🏠' },
+    feed:   { icon: '🥗', tagKey: '喂食',     lineKey: '{name} 来给宠物喂了食 🥗' },
+    borrow: { icon: '📦', tagKey: '借东西',   lineKey: '{name} 来借了点东西 📦' },
+    wave:   { icon: '👋', tagKey: '打招呼',   lineKey: '{name} 路过院子，挥了挥手 👋' },
+    gift:   { icon: '🎁', tagKey: '礼物',     lineKey: '{name} 送来一份礼物 🎁' },
+    play:   { icon: '🧸', tagKey: '玩耍',     lineKey: '{name} 来找宠物玩了一会儿 🧸' }
+  };
+  function resolveVisitType(v) {
+    v = v || {};
+    var raw = v.visit_type || v.visitType;
+    if (raw && VISIT_TYPES[raw]) return raw;
+    var kind = v.kind, gift = v.gift;
+    if (kind === 'snack' || gift === 'snack') return 'snack';
+    if (kind === 'eating') return 'eat';
+    if (kind === 'queued') return 'queue';
+    if (kind === 'visited') return 'ate';
+    if (kind === 'hello' || kind === 'visit') return 'greet';
+    return 'tour';
   }
+  function kindText(v) {
+    var typ = resolveVisitType(v);
+    var spec = VISIT_TYPES[typ] || VISIT_TYPES.tour;
+    var name = (v && (v.nickname || v.visitor_name || v.name)) || T('同学');
+    return T(spec.lineKey, { name: name });
+  }
+  window.TL_VISIT_TYPES = VISIT_TYPES;
+  window.tl80ResolveVisitType = resolveVisitType;
   function petLabel(v) {
     var name = v.pet_name || '';
     var sp = v.pet_species || '';
@@ -23667,6 +23776,7 @@ body.tl69-tab-partner #tl77PlazaLbHost #colLeaderboard,
         pet_species: v.pet_species || v.species,
         visited_at: v.visited_at || v.created_at,
         kind: v.kind || (v.gift === 'snack' ? 'snack' : 'visited'),
+        visit_type: v.visit_type || v.visitType || undefined,
         note: v.note || v.message || '',
         is_partner: !!(v.is_partner || localAdded[String(v.user_id || v.visitor_id || '')]),
         can_add_partner: v.can_add_partner !== false && !v.is_partner
@@ -23675,6 +23785,11 @@ body.tl69-tab-partner #tl77PlazaLbHost #colLeaderboard,
   }
 
   async function loadVisitors(force) {
+    if (window.__TL91_VISITOR_MOCK) {
+      cache.data = window.__TL91_VISITOR_MOCK;
+      cache.at = Date.now();
+      return cache.data;
+    }
     if (!force && cache.data && Date.now() - cache.at < 20000) return cache.data;
     if (cache.inflight) return cache.inflight;
     cache.inflight = (async function () {
@@ -23714,7 +23829,11 @@ body.tl69-tab-partner #tl77PlazaLbHost #colLeaderboard,
     var isP = !!(v.is_partner || localAdded[id]);
     var can = !isP && v.can_add_partner !== false && friendCount < (friendMax || 3);
     var note = v.note ? (' “' + esc(String(v.note).slice(0, 40)) + '”') : '';
-    var sub = esc(kindText(v)) + ' · ' + esc(relTime(v.visited_at)) + note;
+    var typ = resolveVisitType(v);
+    var spec = VISIT_TYPES[typ] || VISIT_TYPES.tour;
+    var nm = v.nickname || T('同学');
+    var sub = esc(T(spec.lineKey, { name: nm })) + ' · ' + esc(relTime(v.visited_at)) + note;
+    var tag = '<span class="tag">' + spec.icon + ' ' + esc(T(spec.tagKey)) + '</span>';
     var pet = petLabel(v);
     var acts;
     if (isP) {
@@ -23724,9 +23843,9 @@ body.tl69-tab-partner #tl77PlazaLbHost #colLeaderboard,
     } else {
       acts = '<span class="badge" style="background:#F5F0E6;color:#78716C;border-color:#E8D9BE">' + esc(T('好友 {n}/{max}', { n: friendCount, max: friendMax || 3 })) + '</span>';
     }
-    acts += '<button type="button" class="back" data-tl80="visit-back" data-uid="' + esc(id) + '" data-name="' + esc(v.nickname || '') + '">' + esc(T('回串')) + '</button>';
-    return '<div class="tl80-vrow" data-uid="' + esc(id) + '"><div class="av">' + avatarHtml(v) + '</div><div class="tx"><b>' +
-      esc(v.nickname || T('同学')) + (pet ? ' <span style="font-weight:650;color:#A16207;font-size:11px">' + esc(pet) + '</span>' : '') +
+    acts += '<button type="button" class="back" data-tl80="visit-back" data-uid="' + esc(id) + '" data-name="' + esc(v.nickname || '') + '">' + esc(T('也去参观')) + '</button>';
+    return '<div class="tl80-vrow" data-uid="' + esc(id) + '" data-visit-type="' + esc(typ) + '"><div class="av">' + avatarHtml(v) + '</div><div class="tx"><b>' +
+      esc(nm) + tag + (pet ? ' <span style="font-weight:650;color:#A16207;font-size:11px">' + esc(pet) + '</span>' : '') +
       '</b><small>' + sub + '</small></div><div class="acts">' + acts + '</div></div>';
   }
 
@@ -23739,14 +23858,34 @@ body.tl69-tab-partner #tl77PlazaLbHost #colLeaderboard,
       return id + ':' + (v.is_partner || localAdded[id] ? 1 : 0) + ':' + (v.kind || '') + ':' + (v.visited_at || '');
     }).join('|');
     if (box.getAttribute('data-sig') === sig) return;
-    var hd = '<div class="hd"><h3>🍚 ' + esc(T('今日访客墙')) + ' · ' + esc(T('最近来蹭饭')) + '</h3><small>' +
+    var hd = '<div class="hd"><h3>🏡 ' + esc(T('来院子参观的人')) + '</h3><small>' +
       esc(T('好友 {n}/{max}', { n: n, max: max })) + '</small></div>';
     var body;
+    var VISIBLE_DEFAULT = 5;
+    var MAX_VISIBLE = 10;
     if (!list.length) {
-      body = '<div class="empty"><p>' + esc(T('还没有小伙伴来蹭饭，先去广场逛院子串个门吧~')) +
-        '</p><button type="button" class="go-tour" data-tl80="go-tour">' + esc(T('去逛院')) + '</button></div>';
+      body = '<div class="empty"><p>' + esc(T('还没有人来院子参观，先去广场逛逛别人的院子吧~')) +
+        '</p><button type="button" class="go-tour" data-tl80="go-tour">' + esc(T('去逛院子')) + '</button></div>';
+      box.classList.remove('is-open');
     } else {
-      body = list.map(function (v) { return rowHtml(v, n, max); }).join('');
+      var sorted = list.slice().sort(function (a, b) {
+        var ta = Date.parse(a && a.visited_at ? a.visited_at : '') || 0;
+        var tb = Date.parse(b && b.visited_at ? b.visited_at : '') || 0;
+        return tb - ta;
+      }).slice(0, MAX_VISIBLE);
+      var head = sorted.slice(0, VISIBLE_DEFAULT);
+      var extra = sorted.slice(VISIBLE_DEFAULT);
+      body = '<div class="tl80-vlist">' + head.map(function (v) { return rowHtml(v, n, max); }).join('');
+      if (extra.length) body += '<div class="tl80-vextra"><div class="tl80-vextra-inner">' + extra.map(function (v) { return rowHtml(v, n, max); }).join('') + '</div></div>';
+      body += '</div>';
+      if (extra.length) {
+        var open = box.getAttribute('data-tl80-open') === '1';
+        box.classList.toggle('is-open', open);
+        var lab = open ? T('收起') : T('展开更多（还有 {n} 位）', { n: extra.length });
+        body += '<button type="button" class="tl80-more" data-tl80="toggle-more">' + esc(lab) + '</button>';
+      } else {
+        box.classList.remove('is-open');
+      }
     }
     box.innerHTML = hd + body;
     box.setAttribute('data-sig', sig);
@@ -23844,14 +23983,14 @@ body.tl69-tab-partner #tl77PlazaLbHost #colLeaderboard,
       if (window.sb && typeof window.sb.rpc === 'function') {
         var res = await window.sb.rpc('tl73_send_pet_visit', { p_host_id: uid });
         var d = res && res.data;
-        if (d && d.ok) { toast(T('已派出宠物去回串啦～'), 'success'); return; }
+        if (d && d.ok) { toast(T('已派出宠物去参观对方的院子啦～'), 'success'); return; }
         if (d && d.reason) { toast(String(d.reason), 'warning'); return; }
       }
     } catch (e) {
-      toast((e && e.message) || T('回串失败，请稍后再试。'), 'warning');
+      toast((e && e.message) || T('参观失败，请稍后再试。'), 'warning');
       return;
     }
-    toast(T('已派出宠物去回串啦～'), 'success');
+    toast(T('已派出宠物去参观对方的院子啦～'), 'success');
   }
 
   function goTour() {
@@ -23881,6 +24020,28 @@ body.tl69-tab-partner #tl77PlazaLbHost #colLeaderboard,
       } else if (act === 'go-tour') {
         e.preventDefault(); e.stopPropagation();
         goTour();
+      } else if (act === 'toggle-more') {
+        e.preventDefault(); e.stopPropagation();
+        var box = (t.closest && t.closest('#tl80VisitorWall')) || $('tl80VisitorWall');
+        if (!box) return;
+        var open = box.getAttribute('data-tl80-open') === '1';
+        var reduce = false;
+        try { reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (_) {}
+        if (open) {
+          box.setAttribute('data-tl80-open', '0');
+          box.classList.remove('is-open');
+          var nExtra = box.querySelectorAll('.tl80-vextra-inner .tl80-vrow').length;
+          t.textContent = T('展开更多（还有 {n} 位）', { n: nExtra });
+          var br = t.getBoundingClientRect();
+          var wr = box.getBoundingClientRect();
+          if (br.bottom < 0 || br.top > (window.innerHeight || 0) || wr.top < 8) {
+            try { box.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' }); } catch (_) {}
+          }
+        } else {
+          box.setAttribute('data-tl80-open', '1');
+          box.classList.add('is-open');
+          t.textContent = T('收起');
+        }
       }
     });
     document.addEventListener('tl:partner-updated', function () { cache.at = 0; mountWall(true); });
@@ -23911,6 +24072,7 @@ body.tl69-tab-partner #tl77PlazaLbHost #colLeaderboard,
 
   function init() {
     addI18n();
+    addYardVisitI18n();
     bind();
     wrapYard();
     wrapTab();
@@ -28461,11 +28623,39 @@ window.TL86_MANIFEST={"bed__wood":[389,357],"bed__cream":[384,361],"bed__mistblu
     "th": "ปฏิสัมพันธ์ล่าสุด"
   },
   "最近来访": {
-    "es": "Visitas recientes",
-    "vi": "Khách gần đây",
-    "ja": "最近の訪問",
-    "ko": "최근 방문",
-    "th": "ผู้มาเยี่ยมล่าสุด"
+    "es": "Quiénes visitaron tu patio",
+    "vi": "Người đến thăm sân nhà",
+    "ja": "お庭を見学した人",
+    "ko": "마당을 구경하러 온 사람",
+    "th": "คนที่แวะมาชมสวน"
+  },
+  "来院子参观的人": {
+    "es": "Quiénes visitaron tu patio",
+    "vi": "Người đến thăm sân nhà",
+    "ja": "お庭を見学した人",
+    "ko": "마당을 구경하러 온 사람",
+    "th": "คนที่แวะมาชมสวน"
+  },
+  "来院子参观了": {
+    "es": "visitó tu patio",
+    "vi": "đã đến thăm sân nhà",
+    "ja": "がお庭を見学しました",
+    "ko": "이(가) 마당을 구경하고 갔어요",
+    "th": "แวะมาชมสวนแล้ว"
+  },
+  "也去参观": {
+    "es": "Ver su patio",
+    "vi": "Ghé thăm sân họ",
+    "ja": "お庭を見に行く",
+    "ko": "마당 보러 가기",
+    "th": "ไปชมสวนเขา"
+  },
+  "还没有人来院子参观": {
+    "es": "Aún no ha venido nadie a tu patio.",
+    "vi": "Chưa có ai đến thăm sân nhà.",
+    "ja": "まだ誰もお庭を見に来ていません。",
+    "ko": "아직 마당을 구경하러 온 사람이 없어요.",
+    "th": "ยังไม่มีใครมาชมสวน"
   },
   "每天练习后自动开启": {
     "es": "Se abre solo después de practicar cada día",
@@ -30208,6 +30398,308 @@ window.TL86_MANIFEST={"bed__wood":[389,357],"bed__cream":[384,361],"bed__mistblu
   s.id = "r88Office2fCss";
   s.textContent = ':root{--tl74-office-2f:url("' + u + '")}';
   document.head.appendChild(s);
+})();
+</script>
+<style id="tlpPagesCss">
+/* ===== TeamLingua pages tweak (home redesign) - injected by apply_pages.py ===== */
+/* 1) remove pet entry from home (display only; pet module code untouched) */
+body.tl69 #tl69CatRow,
+body.tl69 #tl69RPet,
+body.tl69 #tl69Tabs [data-tl69-tab="pet"],
+body.tl69 #tl69Side [data-tl69-tab="pet"]{display:none !important}
+@media (max-width:768px){ body.tl69 #tl69Tabs{grid-template-columns:repeat(3,1fr) !important} }
+/* 2) hide the "N questions due / start review" reminder strip (kept in DOM; JS still toggles it) */
+body.tl69 #reviewReminderBanner,
+body.tl69 #reviewReminderBanner:not(.hidden){display:none !important}
+/* 3) today's idiom block */
+.tlp-expr{position:relative;margin:0 0 14px;padding:12px 14px 12px 18px;border-radius:18px;border:1.5px solid #DCEBFA;overflow:hidden;
+  background:linear-gradient(135deg,#EEF7FF 0%,#F6F3FF 55%,#FFF9EC 100%);box-shadow:0 1px 2px rgba(92,60,20,.05),0 6px 14px rgba(70,90,160,.08);font-family:var(--tlf)}
+.tlp-expr::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:linear-gradient(180deg,#38BDF8,#818CF8)}
+.tlp-expr-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.tlp-expr-tag{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:999px;background:#E0F2FE;color:#0369A1;font-size:11.5px;font-weight:800;letter-spacing:.01em;line-height:1.3}
+.tlp-expr-spk{flex:none;width:30px;height:30px;border-radius:50%;border:1.5px solid #CFE3F7;background:#fff;color:#0369A1;display:grid;place-items:center;cursor:pointer;padding:0;box-shadow:0 2px 0 #DCEBFA}
+.tlp-expr-spk:active{transform:translateY(1px);box-shadow:none}
+.tlp-expr-en{font-size:19px;font-weight:800;line-height:1.3;color:var(--ink);letter-spacing:-.01em}
+.tlp-expr-zh{margin-top:3px;font-size:13.5px;font-weight:750;color:#3B5BA9;line-height:1.4}
+.tlp-expr-ex{margin-top:6px;padding-top:6px;border-top:1px dashed #D3DDF0;font-size:12px;font-style:italic;color:var(--muted);line-height:1.45}
+@media (min-width:769px){
+  #tl69Home .tlp-expr{display:none}
+  #tl69Rail .tlp-expr{margin:0;padding:11px 12px 11px 16px;flex:none}
+  #tl69Rail .tlp-expr-en{font-size:17px}
+  #tl69Rail .tlp-expr-zh{font-size:12.5px}
+}
+@media (max-width:768px){ #tl69Rail .tlp-expr{display:none} }
+/* 4) category cards — unified site green + neutrals (matches r69 pills/cards) */
+/* colors from :root in r69LivelyCss: --green #16A34A, --green-deep #15803D, --green-soft #E6F9EE,
+   --ink-2 #5C4A36, --line #EFE6D5; lip shadow #F0E6D2 like .tl69-card / .tl69-pill */
+#tl69Modes{display:grid !important;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:14px}
+#tl69Modes .tl69-pill{position:relative;flex-direction:column;height:auto;min-height:86px;padding:11px 4px 9px;gap:6px;
+  border:1.5px solid var(--line,#EFE6D5);border-radius:18px;color:var(--ink-2,#5C4A36);background:#fff;
+  box-shadow:0 3px 0 #F0E6D2,0 4px 10px rgba(92,60,20,.05);
+  white-space:nowrap;font-size:11px;font-weight:800;letter-spacing:.01em;min-width:0;overflow:visible;
+  transition:transform .14s ease,box-shadow .14s ease,background .14s ease,color .14s ease,border-color .14s ease}
+#tl69Modes .tl69-pill::before{content:none;display:none}
+#tl69Modes .tl69-pill:active{transform:scale(.97)}
+#tl69Modes .tlp-ico-wrap{width:36px;height:36px;border-radius:50%;background:var(--green-soft,#E6F9EE);color:var(--green,#16A34A);
+  display:grid;place-items:center;flex:none;position:relative;z-index:1}
+#tl69Modes .tlp-ico{width:20px;height:20px;filter:none}
+#tl69Modes .tlp-ct{position:relative;z-index:1;max-width:100%;line-height:1.15;text-align:center;font-weight:800;
+  color:var(--ink-2,#5C4A36);white-space:nowrap;overflow:hidden;text-overflow:clip}
+#tl69Modes .tlp-check{display:none;position:absolute;top:5px;right:5px;z-index:2;width:18px;height:18px;border-radius:50%;
+  background:var(--green-deep,#15803D);box-shadow:0 0 0 2px #fff,0 1px 2px rgba(0,0,0,.18);
+  align-items:center;justify-content:center;color:#fff;font-size:12px;font-weight:900;line-height:1}
+#tl69Modes .tl69-pill.on .tlp-check{display:flex}
+#tl69Modes .tl69-pill.on{color:#fff;background:var(--green,#16A34A);border-color:var(--green-deep,#15803D);
+  box-shadow:0 3px 0 var(--green-deep,#15803D)}
+#tl69Modes .tl69-pill.on .tlp-ico-wrap{background:rgba(255,255,255,.22);color:#fff}
+#tl69Modes .tl69-pill.on .tlp-ct{color:#fff}
+@media (min-width:1101px){
+  #tl69Modes{grid-template-columns:repeat(8,minmax(0,1fr));gap:8px}
+  #tl69Modes .tl69-pill{min-height:88px;padding:11px 2px 8px;border-radius:18px}
+  #tl69Modes .tlp-ico-wrap{width:34px;height:34px}
+  #tl69Modes .tlp-ico{width:18px;height:18px}
+  #tl69Modes .tlp-ct{font-size:10.5px;letter-spacing:0}
+}
+</style>
+<script id="tlpPagesJs">
+/* TeamLingua pages tweak: idiom of the day + category cards. Injected by apply_pages.py. UI only. */
+(function () {
+  'use strict';
+  /* [english, 中文意思, plain-English meaning, example] — 100 items; first 40 kept in original order */
+  var LIST = [
+    ["It's a piece of cake.", "小菜一碟；很简单", "It's very easy.", "The new report template is a piece of cake."],
+    ["I'm on it.", "我马上去办", "I'll start working on it right now.", "\"Can you send the file?\" \"I'm on it.\""],
+    ["Let's play it by ear.", "随机应变，到时再说", "Let's decide as things happen, without a fixed plan.", "We don't know the schedule yet, so let's play it by ear."],
+    ["Let's touch base tomorrow.", "明天再联系一下", "Let's talk briefly again tomorrow.", "Let's touch base tomorrow after the client call."],
+    ["I'll keep you posted.", "有进展我会告诉你", "I'll tell you about any updates.", "I'll keep you posted on the delivery date."],
+    ["It's on me.", "这顿我请", "I'll pay for it.", "Lunch is on me today."],
+    ["Break a leg!", "祝你好运！（演讲、演出前）", "Good luck!", "Break a leg at your presentation!"],
+    ["Hang in there.", "坚持住，别放弃", "Don't give up; keep going.", "Hang in there. The deadline is almost here."],
+    ["You nailed it!", "你做得太棒了！", "You did it perfectly.", "You nailed it in the interview!"],
+    ["Better late than never.", "迟到总比不到好", "Doing something late is better than not doing it.", "He finally sent the report. Better late than never."],
+    ["Back to square one.", "回到原点，一切重来", "We have to start again from the beginning.", "The client rejected the plan, so we're back to square one."],
+    ["The ball is in your court.", "该你做决定了", "It's your turn to decide or act.", "I've sent my offer. Now the ball is in your court."],
+    ["Let's call it a day.", "今天就到此为止吧", "Let's stop working for today.", "We've done enough. Let's call it a day."],
+    ["I'm swamped.", "我忙得不可开交", "I have too much work to do.", "Sorry, I'm swamped this week."],
+    ["Bear with me.", "请稍等；请耐心听我说", "Please be patient for a moment.", "Bear with me while I find the file."],
+    ["That makes sense.", "有道理", "I understand and agree with the reason.", "You need more time? That makes sense."],
+    ["I'm all ears.", "我洗耳恭听", "I'm ready to listen carefully.", "Tell me your idea. I'm all ears."],
+    ["It slipped my mind.", "我一时忘了", "I forgot about it.", "Sorry, the meeting slipped my mind."],
+    ["Take your time.", "慢慢来，不着急", "There is no need to hurry.", "Take your time. We're not in a rush."],
+    ["Give me a heads-up.", "提前跟我说一声", "Tell me in advance.", "Give me a heads-up before you send the invoice."],
+    ["We're on the same page.", "我们想法一致", "We understand and agree about the same thing.", "After the call, we were all on the same page."],
+    ["Let's get the ball rolling.", "我们开始行动吧", "Let's start the process.", "Let's get the ball rolling with the first draft."],
+    ["I'll look into it.", "我去查一查", "I'll investigate and find out.", "I'll look into it and email you this afternoon."],
+    ["I couldn't agree more.", "我完全同意", "I completely agree.", "\"We need a clearer plan.\" \"I couldn't agree more.\""],
+    ["Let me sleep on it.", "让我考虑一晚上", "Let me think about it before I decide.", "It's a big decision. Let me sleep on it."],
+    ["It's not my cup of tea.", "这不是我的菜", "I don't really like it.", "Horror movies are not my cup of tea."],
+    ["Keep up the good work.", "继续保持，做得好", "Continue doing well.", "Your reports are clear. Keep up the good work."],
+    ["I'm running late.", "我要迟到了", "I will arrive later than planned.", "I'm running late. Please start without me."],
+    ["Count me in.", "算我一个", "Include me; I'll take part.", "You're going hiking on Saturday? Count me in."],
+    ["Fingers crossed.", "祈祷顺利；但愿如此", "I hope it goes well.", "The results come out today. Fingers crossed."],
+    ["Speak of the devil.", "说曹操，曹操到", "The person we were talking about just appeared.", "Speak of the devil! We were just talking about you."],
+    ["Time flies.", "时间过得真快", "Time passes very quickly.", "Time flies. It's already December."],
+    ["No worries.", "没关系；别担心", "It's okay; don't worry about it.", "\"Sorry I'm late.\" \"No worries.\""],
+    ["Let's wrap up.", "我们收个尾吧", "Let's finish and conclude.", "We're out of time, so let's wrap up."],
+    ["I'm getting the hang of it.", "我渐渐掌握窍门了", "I'm slowly learning how to do it well.", "The software is tricky, but I'm getting the hang of it."],
+    ["It's up to you.", "由你决定", "You decide.", "Pizza or noodles? It's up to you."],
+    ["Could you give me a hand?", "能帮我一下吗？", "Could you help me?", "Could you give me a hand with these boxes?"],
+    ["Let's agree to disagree.", "求同存异；各持己见", "We accept that we have different opinions.", "We won't change each other's mind, so let's agree to disagree."],
+    ["I'll circle back to you.", "我稍后再跟进回复你", "I'll return to this topic and contact you later.", "I need the numbers first, then I'll circle back to you."],
+    ["Let's loop Sarah in.", "把 Sarah 也拉进来", "Let's include Sarah in the conversation.", "This affects design, so let's loop Sarah in."],
+    ["Cut to the chase.", "开门见山说重点", "Get to the main point right away.", "Let's cut to the chase: do we have the budget?"],
+    ["I'll pencil it in.", "我先暂定记上", "I'll add it to my schedule for now, but it may change.", "I'll pencil it in for Thursday afternoon."],
+    ["Let's take a rain check.", "这次先改期吧", "Let's do it another time instead.", "I can't make dinner tonight. Let's take a rain check."],
+    ["That's a long shot.", "希望不太大", "It's possible, but not likely.", "Getting the client to agree today is a long shot."],
+    ["Don't take it personally.", "别往心里去", "This is not meant as an attack on you.", "The feedback is about the draft, so don't take it personally."],
+    ["I'll pass.", "这次我就不参加了", "I will not take part this time.", "Thanks for the invite, but I'll pass."],
+    ["That's over my head.", "这有点超出我的理解了", "It's too difficult for me to understand.", "The legal terms are over my head."],
+    ["I'll keep that in mind.", "我会记住的", "I will remember that for later.", "Thanks for the tip. I'll keep that in mind."],
+    ["I'm just thinking out loud.", "我只是边想边说", "I'm sharing unfinished ideas, not a final plan.", "I'm just thinking out loud, but maybe we could swap the order."],
+    ["Let's run it by the team.", "我们先跟团队过一下", "Let's show it to the team and get their views.", "Before we send it out, let's run it by the team."],
+    ["That's not set in stone.", "这还没定死", "It can still be changed.", "The date is not set in stone, so we can still adjust it."],
+    ["Can you bring me up to speed?", "能帮我同步一下最新情况吗", "Can you tell me what I missed?", "I was out yesterday. Can you bring me up to speed?"],
+    ["We've got our work cut out for us.", "这事不好干，得好好努力", "This will be a hard job.", "With only two days left, we've got our work cut out for us."],
+    ["Let's keep it short and sweet.", "长话短说，简单明了", "Let's make it brief and clear.", "Let's keep it short and sweet: three slides only."],
+    ["I spoke too soon.", "我话说早了", "I said something before I really knew the result.", "I thought we were done, but I spoke too soon."],
+    ["That's beside the point.", "那不是重点", "That is not relevant to the main issue.", "His age is beside the point. Can he do the job?"],
+    ["Let's stay on track.", "我们别跑题", "Let's keep to the plan or the topic.", "That's interesting, but let's stay on track."],
+    ["I'll see what I can do.", "我尽量想想办法", "I'll try to help, but I can't promise.", "I can't promise anything, but I'll see what I can do."],
+    ["That's a fair point.", "这点说得对", "That's a reasonable argument.", "That's a fair point. We should check the cost too."],
+    ["Let's put a pin in it.", "这事先搁一搁", "Let's pause this and come back later.", "We're out of time. Let's put a pin in it."],
+    ["I'm in the same boat.", "我和你处境一样", "I'm in the same situation as you.", "You're tired after the move? I'm in the same boat."],
+    ["Don't hold your breath.", "别抱太大期望", "Don't expect it to happen soon, or at all.", "They said they'd refund us, but don't hold your breath."],
+    ["I'll give it a shot.", "我试试看", "I'll try it.", "I've never used this tool, but I'll give it a shot."],
+    ["Let's keep an eye on it.", "我们盯着点", "Let's watch it carefully.", "Sales are up a little. Let's keep an eye on it."],
+    ["That's easier said than done.", "说起来容易做起来难", "It sounds simple, but it's hard to do.", "\"Just wake up earlier.\" That's easier said than done."],
+    ["I'll take your word for it.", "我相信你说的", "I will believe you without more proof.", "I haven't seen the file, but I'll take your word for it."],
+    ["Let's get down to business.", "我们言归正传吧", "Let's start the real work or discussion.", "Thanks for coming. Let's get down to business."],
+    ["That's out of the question.", "那绝对不行", "That is completely not possible or not allowed.", "Working on Sunday is out of the question for me."],
+    ["Let's not reinvent the wheel.", "别重复造轮子", "Let's use what already works, not start over.", "There's a good template. Let's not reinvent the wheel."],
+    ["I'm all set.", "我准备好了", "I'm ready; I don't need anything else.", "I have my ticket and bags. I'm all set."],
+    ["That's music to my ears.", "这正是我想听的", "That's very good news to me.", "\"The client said yes.\" That's music to my ears."],
+    ["I'll shoot you an email.", "我给你发封邮件", "I'll send you an email.", "I'll shoot you an email with the notes after lunch."],
+    ["Let's leave it at that.", "就先到这里吧", "Let's stop here and not add more.", "We don't agree, so let's leave it at that."],
+    ["That's not the end of the world.", "又不是世界末日", "It's a problem, but it's not that serious.", "We missed the train, but that's not the end of the world."],
+    ["I'm out of the loop.", "我没跟上进展", "I haven't been kept informed.", "I was on leave, so I'm out of the loop."],
+    ["Let's meet halfway.", "我们各让一步吧", "Let's each give up something to agree.", "You want Friday, I want Monday. Let's meet halfway and do Wednesday."],
+    ["That's a tough call.", "这很难决定", "That's a difficult decision.", "Hire more people or cut costs? That's a tough call."],
+    ["Let's put our heads together.", "我们一起想想办法", "Let's think about it as a group.", "This bug is tricky. Let's put our heads together."],
+    ["That's food for thought.", "这值得好好想想", "That's something worth thinking about.", "Her idea about pricing is food for thought."],
+    ["I'm tied up right now.", "我这会儿手头走不开", "I'm busy at this moment.", "Can we talk later? I'm tied up right now."],
+    ["That's a win-win.", "这是双赢", "Both sides benefit.", "A later deadline helps us and the client. That's a win-win."],
+    ["I'll hold off for now.", "我先暂缓一下", "I will wait and not do it yet.", "I'll hold off for now until we hear from legal."],
+    ["Let's clear the air.", "我们把话说开吧", "Let's talk honestly to end the tension.", "There's been some confusion. Let's clear the air."],
+    ["That's not my forte.", "那不是我的强项", "That's not something I'm good at.", "Public speaking is not my forte."],
+    ["Let's pick up where we left off.", "我们接着上次继续", "Let's continue from where we stopped.", "Good morning. Let's pick up where we left off yesterday."],
+    ["That's a stretch.", "这有点勉强，不太现实", "That's hard to believe, or a bit too much to expect.", "Finishing this in one hour is a stretch."],
+    ["Let's keep this between us.", "这事就我们之间知道", "Please don't tell this to others.", "I haven't told the team yet, so let's keep this between us."],
+    ["That's my two cents.", "这是我的一点看法", "That's just my opinion.", "I'd drop the last slide, but that's just my two cents."],
+    ["I'll walk you through it.", "我一步步跟你讲", "I'll explain it step by step.", "The form looks long, but I'll walk you through it."],
+    ["That's a no-brainer.", "这根本不用想", "That's an obvious decision.", "Taking the paid training is a no-brainer."],
+    ["Let's stay in touch.", "我们保持联系", "Let's continue to communicate.", "I enjoyed meeting you. Let's stay in touch."],
+    ["That's water under the bridge.", "过去的事就让它过去吧", "That problem is in the past now.", "We argued last month, but that's water under the bridge."],
+    ["I'm short on time.", "我时间不太够", "I don't have much time.", "I'm short on time. Can we talk as we walk?"],
+    ["That's the tip of the iceberg.", "这只是冰山一角", "This is only a small part of a bigger problem.", "These three complaints are just the tip of the iceberg."],
+    ["Let's face it.", "咱们承认现实吧", "Let's accept the truth, even if it's hard.", "Let's face it: the old system is too slow."],
+    ["I'm not following.", "我没听懂", "I don't understand what you mean.", "I'm not following. Could you say that again?"],
+    ["That's a red flag.", "这是个危险信号", "That's a warning sign that something is wrong.", "He never replies to emails. That's a red flag for me."],
+    ["I'll jot it down.", "我记一下", "I'll write a short note so I don't forget.", "Good point. I'll jot it down."],
+    ["That's a tall order.", "这要求可不低", "That's a very difficult request.", "Twenty pages by tomorrow? That's a tall order."],
+    ["What's the catch?", "这里有什么陷阱吗", "What's the hidden problem or condition?", "The plan looks perfect. What's the catch?"]
+  ];
+  var SEEN_KEY = 'tlp_expr_seen';
+  /* UI strings: zh is the source key, other languages added to the site's own i18n table */
+  var I18N = {
+    '今日一句地道表达': { en: "Today's idiomatic phrase", es: 'Expresión natural de hoy', vi: 'Câu nói tự nhiên hôm nay', ja: '今日のナチュラル英語', ko: '오늘의 자연스러운 표현', th: 'สำนวนเป็นธรรมชาติวันนี้' },
+    '听发音': { en: 'Listen', es: 'Escuchar', vi: 'Nghe phát âm', ja: '発音を聞く', ko: '발음 듣기', th: 'ฟังเสียง' }
+  };
+  /* short card labels (must fit one line on a 390px 4-column grid) */
+  var SHORT = {
+    all:       { zh: '综合轮换', en: 'Mixed', es: 'Mixto', vi: 'Tổng hợp', ja: '総合', ko: '종합', th: 'รวม' },
+    zero:      { zh: '零基础', en: 'Basics', es: 'Base', vi: 'Cơ bản', ja: '基礎', ko: '기초', th: 'พื้นฐาน' },
+    listening: { zh: '听力', en: 'Listen', es: 'Oír', vi: 'Nghe', ja: '聞く', ko: '듣기', th: 'ฟัง' },
+    speaking:  { zh: '口语', en: 'Speak', es: 'Hablar', vi: 'Nói', ja: '話す', ko: '말하기', th: 'พูด' },
+    reading:   { zh: '阅读', en: 'Read', es: 'Leer', vi: 'Đọc', ja: '読む', ko: '읽기', th: 'อ่าน' },
+    writing:   { zh: '写作', en: 'Write', es: 'Escribir', vi: 'Viết', ja: '書く', ko: '쓰기', th: 'เขียน' },
+    dictation: { zh: '听写', en: 'Dictate', es: 'Dictado', vi: 'Chép', ja: '書き取り', ko: '받아쓰기', th: 'เขียนตาม' },
+    wrong:     { zh: '错题本', en: 'Review', es: 'Repaso', vi: 'Ôn tập', ja: '復習', ko: '오답', th: 'ทบทวน' }
+  };
+  var ICO = {
+    all: '<svg class="tlp-ico" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12a7 7 0 0 1 11.3-5.5L19 8.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M19 4.8v4h-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M19 12a7 7 0 0 1-11.3 5.5L5 15.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 19.2v-4h4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    zero: '<svg class="tlp-ico" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 20V9.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 14.2c.2-3.2 2.4-6.2 6.2-7.2-1.2 3.8-3.2 6-6.2 7.2z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 13.2c-.2-2.8-2.3-5.5-5.8-6.5 1.1 3.4 2.9 5.4 5.8 6.5z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 20h8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    listening: '<svg class="tlp-ico" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4.8 14.2a7.2 7.2 0 0 1 14.4 0" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M4.8 14.2v3a2 2 0 0 0 2 2H8v-6.2H6.8a2 2 0 0 0-2 2.2z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M19.2 14.2v3a2 2 0 0 1-2 2H16v-6.2h1.2a2 2 0 0 1 2 2.2z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    speaking: '<svg class="tlp-ico" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3.8a2.7 2.7 0 0 1 2.7 2.7v5.2a2.7 2.7 0 1 1-5.4 0V6.5A2.7 2.7 0 0 1 12 3.8z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M7.6 12.6a4.4 4.4 0 0 0 8.8 0" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 17v3.2M9.2 20.2h5.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    reading: '<svg class="tlp-ico" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4.6 6.4A2 2 0 0 1 6.7 4.6H12v14.2H6.7A2 2 0 0 0 4.6 20.6V6.4z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M19.4 6.4A2 2 0 0 0 17.3 4.6H12v14.2h5.3a2 2 0 0 1 2.1 1.8V6.4z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    writing: '<svg class="tlp-ico" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M14.2 4.8 19 9.6l-9.6 9.6H4.8v-4.6L14.2 4.8z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M12.6 6.5l4.8 4.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    dictation: '<svg class="tlp-ico" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 4.8h7.2L19 9.6v9.4A1.8 1.8 0 0 1 17.2 20.8H7A1.8 1.8 0 0 1 5.2 19V6.6A1.8 1.8 0 0 1 7 4.8z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M14.2 4.8V9h4.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M8.4 13h6.2M8.4 16.2h4.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    wrong: '<svg class="tlp-ico" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 5.2h9.2A1.8 1.8 0 0 1 17 7v12.2L12 16.4 6 19.2V5.2z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M17 7h2.4v12.4L17 17.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+  };
+  function $(s, r) { return (r || document).querySelector(s); }
+  function lang() { try { return (window.getLang && window.getLang()) || 'zh'; } catch (_) { return 'zh'; } }
+  function T(k) { try { return window.t ? window.t(k) : k; } catch (_) { return k; } }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function addI18n() {
+    var D = window.__TL_I18N_DATA; if (!D) return;
+    Object.keys(I18N).forEach(function (k) {
+      ['zh', 'en', 'es', 'vi', 'ja', 'ko', 'th'].forEach(function (l) {
+        D[l] = D[l] || {};
+        if (D[l][k] == null) D[l][k] = (l === 'zh') ? k : I18N[k][l];
+      });
+    });
+  }
+  function readSeen() {
+    try {
+      var raw = localStorage.getItem(SEEN_KEY);
+      var a = raw ? JSON.parse(raw) : [];
+      if (!Array.isArray(a)) a = [];
+      return a.map(function (n) { return +n; }).filter(function (n) { return n === n && n >= 0 && n < LIST.length && (n | 0) === n; });
+    } catch (e) { return null; }
+  }
+  function writeSeen(a) {
+    try { localStorage.setItem(SEEN_KEY, JSON.stringify(a)); return true; } catch (e) { return false; }
+  }
+  /* Pick from unseen indices; after all 100 are used, clear and avoid repeating the last one. */
+  function chooseIndex() {
+    var n = LIST.length, seen = readSeen();
+    if (seen === null) return Math.floor(Math.random() * n);
+    var last = -1;
+    if (seen.length >= n) { last = seen[seen.length - 1]; seen = []; }
+    var pool = [];
+    for (var k = 0; k < n; k++) if (seen.indexOf(k) < 0 && k !== last) pool.push(k);
+    if (!pool.length) for (var j = 0; j < n; j++) pool.push(j);
+    var i = pool[Math.floor(Math.random() * pool.length)];
+    seen.push(i);
+    writeSeen(seen);
+    return i;
+  }
+  var picked = null;
+  function getIndex() {
+    if (picked == null) picked = chooseIndex();
+    return picked;
+  }
+  function todayItem() { return LIST[getIndex()]; }
+  var SPK = '<svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M2.5 5.5v3a1 1 0 0 0 1 1h1.2L7 11.7V2.3L4.7 4.5H3.5a1 1 0 0 0-1 1zM9 5.2a2.4 2.4 0 0 1 0 3.6M10.6 3.8a4.4 4.4 0 0 1 0 6.4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  function exprHtml(it) {
+    var zh = lang() === 'zh';
+    var canSpeak = typeof window.speakEnglishText === 'function';
+    return '<div class="tlp-expr-top"><span class="tlp-expr-tag">💬 <span>' + esc(T('今日一句地道表达')) + '</span></span>' +
+      (canSpeak ? '<button type="button" class="tlp-expr-spk" aria-label="' + esc(T('听发音')) + '" title="' + esc(T('听发音')) + '">' + SPK + '</button>' : '') + '</div>' +
+      '<div class="tlp-expr-en">' + esc(it[0]) + '</div>' +
+      '<div class="tlp-expr-zh">' + esc(zh ? it[1] : it[2]) + '</div>' +
+      '<div class="tlp-expr-ex">' + esc(it[3]) + '</div>';
+  }
+  function renderExpr() {
+    var it = todayItem();
+    document.querySelectorAll('.tlp-expr').forEach(function (b) { b.innerHTML = exprHtml(it); });
+  }
+  function makeBlock() { var d = document.createElement('div'); d.className = 'tlp-expr'; return d; }
+  function inject() {
+    var home = $('#tl69Home'), goal = $('#tl69Goal'), rail = $('#tl69Rail'), rgoal = $('#tl69RGoal');
+    if (!home || !goal || !rail || !rgoal || !$('#tl69Modes')) return false;
+    if (!$('#tl69Home .tlp-expr')) home.insertBefore(makeBlock(), goal);
+    if (!$('#tl69Rail .tlp-expr')) rail.insertBefore(makeBlock(), rgoal);
+    return true;
+  }
+  function shortLabel(mode) {
+    var row = SHORT[mode]; if (!row) return mode;
+    var L = lang();
+    return row[L] || row.en || row.zh;
+  }
+  function cards() {
+    document.querySelectorAll('#tl69Modes [data-tl69-mode]').forEach(function (b) {
+      var mode = b.getAttribute('data-tl69-mode');
+      if (!b.getAttribute('data-tlp-card')) {
+        b.setAttribute('data-tlp-card', '1');
+        b.removeAttribute('data-i18n');
+        b.innerHTML = '<span class="tlp-ico-wrap" aria-hidden="true">' + (ICO[mode] || '') + '</span><span class="tlp-ct"></span><span class="tlp-check" aria-hidden="true">✓</span>';
+      }
+      var ct = b.querySelector('.tlp-ct');
+      var lab = shortLabel(mode);
+      if (ct && ct.textContent !== lab) ct.textContent = lab;
+      b.setAttribute('aria-label', lab);
+    });
+  }
+  function refresh() { try { addI18n(); if (inject()) { renderExpr(); } cards(); } catch (e) { console.warn('[pages]', e && e.message); } }
+  document.addEventListener('click', function (e) {
+    var b = e.target && e.target.closest && e.target.closest('.tlp-expr-spk'); if (!b) return;
+    e.preventDefault(); e.stopPropagation();
+    try { window.speakEnglishText(todayItem()[0].replace(/[.!?]+$/, ''), 0.95); } catch (_) {}
+  }, true);
+  var tries = 0, iv = setInterval(function () { tries++; refresh(); if ((tries > 3 && $('#tl69Home .tlp-expr') && $('#tl69Modes [data-tlp-card]')) || tries > 150) clearInterval(iv); }, 100);
+  function hookLang() {
+    if (typeof window.setLang !== 'function' || window.setLang.__tlp) return;
+    var o = window.setLang;
+    var w = function () { var r = o.apply(this, arguments); try { refresh(); setTimeout(refresh, 60); } catch (_) {} return r; };
+    w.__tlp = true; window.setLang = w;
+  }
+  hookLang(); setTimeout(hookLang, 1500);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) refresh(); });
+  window.__tlpExprList = LIST;
+  window.__tlpExprSeenKey = SEEN_KEY;
+  window.__tlpExprIndex = function () { return getIndex(); };
+  window.__tlpChooseIndex = chooseIndex;
+  window.__tlpExprResetSession = function () { picked = null; };
 })();
 </script>
 </body></html>
