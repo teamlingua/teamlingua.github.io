@@ -4924,7 +4924,7 @@ body.tl69 #checkinCard,body.tl69 #checkinBody{display:none !important}
         const TL_MAIN_ROOM_NAME = 'Team Main';
         const TL_MAX_GROUP_NAME = 30;
         const TL_MAX_GROUPS_PER_USER = 5;
-        window.__TL_RELEASE = 91.4; /* r91.4: cabin pet drag/hide/size + yard once + toast + makeup + visit log + no partner feed; r91.3: review banner + reading chip first paint + cabin r3 + snack wall + expr check */ /* r91.2: cabin r2 (bf91-r2) + Pets tab in nav + speak +1 / spacing + writing chip */ /* r91.1 pages (xiaoyou category cards + visitor fold, based on golive 8086aa8b) */ /* release87-furniture (base: release86-anti-farming md5 ec135c384ae70f07de365ba919169a85) */ /* release86-anti-farming (base: release85-plaza-skills) */ /* release85-plaza-skills (base: release84-egg-prompt-once) */ /* release84-egg-prompt-once (base: release83-corgi-pet-art-acc) */ // release83-corgi-pet-art-acc (base: release82-guest-trial) */ // release82-guest-trial (base: release81-bugfix) */ // release81-practice-bank (base: release80-hotfix (base: release79-experience // release76-partner-overhaul (base: release75-ar-poses-copet (base: release74-3d-clay-visuals (base: release73-pet-yard (base: release72-9-bugfixes (base: release71-social-redesign + yutong-fixes (base: release70-mobile-layout-fixes (base: release69-lively-ui-1to1)
+        window.__TL_RELEASE = 91.5; /* r91.5: unified visitor log (who did what: visit pet / snack+message / yard meal+owner response / house visit) + 回访 on every entry, tl86_get_house logs house visits, r95 SQL; r91.4: cabin pet drag/hide/size + yard once + toast + makeup + visit log + no partner feed; r91.3: review banner + reading chip first paint + cabin r3 + snack wall + expr check */ /* r91.2: cabin r2 (bf91-r2) + Pets tab in nav + speak +1 / spacing + writing chip */ /* r91.1 pages (xiaoyou category cards + visitor fold, based on golive 8086aa8b) */ /* release87-furniture (base: release86-anti-farming md5 ec135c384ae70f07de365ba919169a85) */ /* release86-anti-farming (base: release85-plaza-skills) */ /* release85-plaza-skills (base: release84-egg-prompt-once) */ /* release84-egg-prompt-once (base: release83-corgi-pet-art-acc) */ // release83-corgi-pet-art-acc (base: release82-guest-trial) */ // release82-guest-trial (base: release81-bugfix) */ // release81-practice-bank (base: release80-hotfix (base: release79-experience // release76-partner-overhaul (base: release75-ar-poses-copet (base: release74-3d-clay-visuals (base: release73-pet-yard (base: release72-9-bugfixes (base: release71-social-redesign + yutong-fixes (base: release70-mobile-layout-fixes (base: release69-lively-ui-1to1)
         async function forceReloadLatest() {
             if (window.__tlForceReloading) return;
             window.__tlForceReloading = true;
@@ -10404,7 +10404,7 @@ body.tl69 #checkinCard,body.tl69 #checkinBody{display:none !important}
                     syncCurrentUserToUI();
                 }
                 try {
-                    const vis = await sb.rpc('list_my_pet_visitors', { p_limit: 20 });
+                    const vis = await sb.rpc('list_my_pet_visitors', { p_limit: 40 });
                     if (!vis.error && vis.data && vis.data.ok) appState.petVisitors = vis.data.visitors || [];
                 } catch (eVis) {}
                 renderPetPanel(data);
@@ -17742,6 +17742,27 @@ body.tl69-tab-pet .tl71-house.open #petHouse{display:block !important}
     D.en = D.en || {};
     Object.keys(EN).forEach(function (k) { if (D.en[k] == null) D.en[k] = EN[k]; });
   } catch (_) {}
+  /* r95 visit log: who did what (蹭饭 / 参观小屋 / 看宠物 / 送零食) */
+  try {
+    var VL = {
+      '访客记录': { en: 'Visit log', ja: '来訪の記録', ko: '방문 기록', es: 'Registro de visitas', vi: 'Nhật ký khách ghé', th: 'บันทึกผู้มาเยี่ยม' },
+      '{name} 来蹭饭了': { en: '{name} came for a meal', ja: '{name} さんがごはんをもらいに来ました', ko: '{name} 님이 밥 얻어먹으러 왔어요', es: '{name} vino a comer', vi: '{name} đến ăn nhờ', th: '{name} แวะมากินข้าว' },
+      '{name} 正在蹭饭': { en: '{name} is having a meal now', ja: '{name} さんがいまごはん中です', ko: '{name} 님이 지금 밥 먹는 중이에요', es: '{name} está comiendo ahora', vi: '{name} đang ăn nhờ', th: '{name} กำลังกินข้าวอยู่' },
+      '{name} 在院外排队蹭饭': { en: '{name} is queuing outside for a meal', ja: '{name} さんが門の外で順番待ちです', ko: '{name} 님이 밖에서 줄 서는 중이에요', es: '{name} hace cola fuera para comer', vi: '{name} đang xếp hàng ngoài sân', th: '{name} กำลังต่อคิวอยู่นอกลาน' },
+      '{name} 参观了你的小屋': { en: '{name} visited your cottage', ja: '{name} さんがあなたのハウスを見に来ました', ko: '{name} 님이 내 오두막을 구경했어요', es: '{name} visitó tu casita', vi: '{name} đã tham quan nhà nhỏ của bạn', th: '{name} เข้ามาชมบ้านหลังเล็กของคุณ' },
+      '{name} 来看了你的宠物': { en: '{name} came to see your pet', ja: '{name} さんがあなたのペットに会いに来ました', ko: '{name} 님이 내 펫을 보러 왔어요', es: '{name} vino a ver a tu mascota', vi: '{name} đến thăm thú cưng của bạn', th: '{name} มาดูสัตว์เลี้ยงของคุณ' },
+      '{name} 送来了零食': { en: '{name} brought a snack', ja: '{name} さんがおやつを届けてくれました', ko: '{name} 님이 간식을 보내왔어요', es: '{name} trajo un tentempié', vi: '{name} gửi tới một món ăn vặt', th: '{name} ส่งขนมมาให้' },
+      '（你欢迎了 TA）': { en: ' (you welcomed them)', ja: '（あなたは歓迎しました）', ko: ' (환영해 주었어요)', es: ' (les diste la bienvenida)', vi: ' (bạn đã chào đón)', th: ' (คุณต้อนรับแล้ว)' },
+      '（你摸了摸 TA 的宠物）': { en: ' (you patted their pet)', ja: '（相手のペットをなでました）', ko: ' (상대 펫을 쓰다듬었어요)', es: ' (acariciaste a su mascota)', vi: ' (bạn đã xoa thú cưng của họ)', th: ' (คุณลูบสัตว์เลี้ยงของเขา)' },
+      '（你请 TA 回家了）': { en: ' (you sent them home)', ja: '（あなたは帰ってもらいました）', ko: ' (집으로 돌려보냈어요)', es: ' (les pediste que volvieran a casa)', vi: ' (bạn đã mời về nhà)', th: ' (คุณขอให้กลับบ้านแล้ว)' }
+    };
+    var DV = window.__TL_I18N_DATA = window.__TL_I18N_DATA || {};
+    DV.zh = DV.zh || {};
+    Object.keys(VL).forEach(function (k) {
+      DV.zh[k] = k;
+      Object.keys(VL[k]).forEach(function (L) { DV[L] = DV[L] || {}; if (DV[L][k] == null) DV[L][k] = VL[k][L]; });
+    });
+  } catch (_) {}
   function T(k, v) { try { return window.t ? window.t(k, v) : k; } catch (_) { return k; } }
   function $(id) { return document.getElementById(id); }
   function A() { return window.appState || {}; }
@@ -17958,7 +17979,7 @@ body.tl69-tab-pet .tl71-house.open #petHouse{display:block !important}
       var days = Math.floor(sec / 86400);
       return days === 1 ? T('昨天') : T('{n} 天前').replace('{n}', String(days));
     }
-    function visitLine(r) {
+    function visitLineLegacy(r) {
       var name = r.visitor_name || r.name || r.nickname || T('同学');
       var typ = r.visit_type || r.visitType || r.action || r.kind || (r.gift === 'snack' ? 'snack' : '');
       var vs = r.visual_state || '';
@@ -17979,15 +18000,56 @@ body.tl69-tab-pet .tl71-house.open #petHouse{display:block !important}
       } catch (_) {}
       return name + ' ' + T(key);
     }
-    function visitRow(r) {
+    /* r95: unified log. Works with the old RPC too (no visit_type -> snack / greet from gift). */
+    var LOG_TYPES = { greet: ['🐾', '{name} 来看了你的宠物'], snack: ['🍪', '{name} 送来了零食'], ate: ['🍚', '{name} 来蹭饭了'], eat: ['🍚', '{name} 正在蹭饭'], queue: ['🐾', '{name} 在院外排队蹭饭'], house: ['🏠', '{name} 参观了你的小屋'] };
+    function logType(r) {
+      var t = r.visit_type || r.visitType || '';
+      if (t === 'tour') t = 'greet';
+      if (!t || !LOG_TYPES[t]) t = (r.gift === 'snack' || r.kind === 'snack') ? 'snack' : (t ? t : 'greet');
+      return t;
+    }
+    function logAction(r) {
+      var a = r.owner_action || '', vs = r.visual_state || '';
+      if (!a) a = (vs === 'welcomed') ? 'welcomed' : (vs === 'patted') ? 'patted' : (vs === 'fleeing' || vs === 'shooed') ? 'shooed' : '';
+      return a;
+    }
+    function logDay(r) { return String(r.day || String(r.created_at || r.visited_at || '').slice(0, 10) || ''); }
+    function groupRows(list) { /* same person + same type + same day -> one row ×N (list is newest first) */
+      var out = [], idx = {};
+      list.forEach(function (r) {
+        var k = String(r.visitor_id || r.user_id || r.visitor_name || '') + '|' + logType(r) + '|' + logDay(r);
+        var g = idx[k];
+        if (!g) { g = idx[k] = { r: r, n: 0, msg: '' }; out.push(g); }
+        g.n += Math.max(1, +r.visit_count || 1);
+        if (!g.msg && (r.message || r.note)) g.msg = r.message || r.note;
+      });
+      return out;
+    }
+    function logText(g) {
+      var r = g.r, name = r.visitor_name || r.name || r.nickname || T('同学'), typ = logType(r), spec = LOG_TYPES[typ];
+      if (!spec) return { icon: '', text: visitLineLegacy(r) };
+      var line = T(spec[1], { name: name });
+      if (typ === 'ate' || typ === 'eat' || typ === 'queue') {
+        var a = logAction(r);
+        if (a === 'welcomed') line += T('（你欢迎了 TA）');
+        else if (a === 'patted') line += T('（你摸了摸 TA 的宠物）');
+        else if (a === 'shooed') line += T('（你请 TA 回家了）');
+      }
+      if (g.n > 1) line += ' ×' + g.n;
+      if (g.msg && (typ === 'snack' || typ === 'greet')) line += '：“' + g.msg + '”';
+      return { icon: spec[0], text: line };
+    }
+    function visitRow(g) {
+      var r = g.r;
       var name = r.visitor_name || r.name || r.nickname || T('同学');
       var id = r.visitor_id || r.user_id || '';
-      var msg = (r.message || r.note) ? ('<small>“' + esc(r.message || r.note) + '”</small>') : '';
-      var btn = id ? ('<button type="button" class="tl69-poke" data-tl71-visit="' + esc(id) + '">' + esc(T('回访')) + '</button>') : '';
-      return '<div class="tl71-frow">' + av(name) + '<div class="tx">' + esc(visitLine(r))
+      var lt = logText(g);
+      var btn = '<button type="button" class="tl69-poke" data-tl71-visit="' + esc(id || name) + '">' + esc(T('回访')) + '</button>';
+      return '<div class="tl71-frow" data-tl95-type="' + esc(logType(r)) + '">' + av(name) + '<div class="tx">' + (lt.icon ? '<span aria-hidden="true">' + lt.icon + '</span> ' : '') + esc(lt.text)
         + ' <span class="tl71-ago" style="color:#9A7A86;font-weight:500;margin-left:4px;white-space:nowrap">' + esc(visitAgo(r)) + '</span>'
-        + msg + '</div>' + btn + '</div>';
+        + '</div>' + btn + '</div>';
     }
+    rows = groupRows(rows);
     var vis = document.createElement('div');
     vis.id = 'tl71PetVis';
     vis.className = 'tl71-feed';
@@ -17996,7 +18058,7 @@ body.tl69-tab-pet .tl71-house.open #petHouse{display:block !important}
     if (rows.length > 5) {
       moreBtn = '<button type="button" class="tl69-link" data-tl94-vis="more" style="margin-top:8px">' + esc(T('展开更多来访')) + '</button>';
     }
-    vis.innerHTML = '<h3>' + esc(T('来院子参观的人')) + '</h3>' + (rows.length
+    vis.innerHTML = '<h3>' + esc(T('访客记录')) + '</h3>' + (rows.length
       ? ('<div data-tl94-vis-list="short">' + rows.slice(0, 5).map(visitRow).join('') + '</div>'
         + (rows.length > 5 ? '<div data-tl94-vis-list="full" hidden>' + rows.slice(0, 10).map(visitRow).join('') + '</div>' : '')
         + moreBtn)
@@ -23158,8 +23220,8 @@ body.tl69-tab-partner #tl77PlazaLbHost #colLeaderboard,
 @media (prefers-reduced-motion: reduce){.tl80-vextra{transition:none}}
 
 /* hide legacy r71 visitor feed once the yard visitor wall is mounted */
-#tl69PetView:has(#tl80VisitorWall) #tl71PetVis,
-#tl69PetView:has(#tl80VisitorWall) #petVisitorBox{display:none !important}
+#tl69PetView:has(#tl80VisitorWall:not([style*="display: none"])) #tl71PetVis,
+#tl69PetView:has(#tl80VisitorWall:not([style*="display: none"])) #petVisitorBox{display:none !important} /* r95: only while the wall is actually visible (it hides itself once the server yard is loaded) */
 
 </style>
 <script id="r80Script">
@@ -23787,6 +23849,7 @@ body.tl69-tab-partner #tl77PlazaLbHost #colLeaderboard,
       '{name} 路过院子，挥了挥手 👋': { en: '{name} passed by the yard and waved 👋', ja: '{name} さんがお庭を通りかかって手を振りました 👋', ko: '{name} 님이 마당을 지나며 손을 흔들었어요 👋', es: '{name} pasó por el patio y saludó con la mano 👋', vi: '{name} đi ngang sân và vẫy tay 👋', th: '{name} เดินผ่านสวนแล้วโบกมือ 👋' },
       '{name} 送来一份礼物 🎁': { en: '{name} brought a gift 🎁', ja: '{name} さんが贈り物を持ってきました 🎁', ko: '{name} 님이 선물을 가져다 줬어요 🎁', es: '{name} trajo un regalo 🎁', vi: '{name} mang một món quà tới 🎁', th: '{name} นำของขวัญมาฝาก 🎁' },
       '{name} 来找宠物玩了一会儿 🧸': { en: '{name} came over to play with your pet 🧸', ja: '{name} さんがペットと遊びに来ました 🧸', ko: '{name} 님이 펫이랑 놀러 왔어요 🧸', es: '{name} vino a jugar con tu mascota 🧸', vi: '{name} đến chơi với thú cưng 🧸', th: '{name} มาเล่นกับสัตว์เลี้ยง 🧸' },
+      '展开更多（还有 {n} 条）': { en: 'Show more ({n} more)', ja: 'さらに表示（あと {n} 件）', ko: '더 보기 ({n}건 더)', es: 'Mostrar más ({n} más)', vi: 'Xem thêm (còn {n} mục)', th: 'แสดงเพิ่ม (อีก {n} รายการ)' },
       '展开更多（还有 {n} 位）': { en: 'Show more ({n} more)', ja: 'さらに表示（あと {n} 人）', ko: '더 보기 ({n}명 더)', es: 'Mostrar más ({n} más)', vi: 'Xem thêm (còn {n} người)', th: 'แสดงเพิ่ม (อีก {n} คน)' },
       '收起': { en: 'Show less', ja: '閉じる', ko: '접기', es: 'Mostrar menos', vi: 'Thu gọn', th: 'ย่อ' }
     };
@@ -23896,6 +23959,45 @@ body.tl69-tab-partner #tl77PlazaLbHost #colLeaderboard,
     });
   }
 
+  /* r95: events -> wall rows; same person + same type + same day collapse into one row with a count (list is newest first) */
+  function groupEvents(list) {
+    var out = [], idx = {};
+    (list || []).forEach(function (r) {
+      if (!r) return;
+      var typ = r.visit_type || (r.gift === 'snack' ? 'snack' : 'greet');
+      var day = String(r.day || String(r.created_at || '').slice(0, 10));
+      var uid = String(r.visitor_id || r.user_id || r.visitor_name || '');
+      var k = uid + '|' + typ + '|' + day;
+      var g = idx[k];
+      if (!g) {
+        g = idx[k] = {
+          user_id: r.visitor_id || r.user_id, nickname: r.visitor_name || r.nickname || T('同学'), pet_name: r.visitor_pet_name || '', pet_species: r.visitor_pet_species || '',
+          visited_at: r.created_at || r.visited_at, visit_type: typ, owner_action: r.owner_action || '', visual_state: r.visual_state || '', note: '', n: 0, event: true,
+          is_partner: !!r.is_partner, can_add_partner: r.can_add_partner !== false && !r.is_partner
+        };
+        out.push(g);
+      }
+      g.n += Math.max(1, +r.visit_count || 1);
+      if (!g.note && (r.message || r.note)) g.note = String(r.message || r.note);
+    });
+    return out;
+  }
+  function eventLine(v) {
+    var nm = v.nickname || T('同学'), typ = v.visit_type;
+    var key = { greet: '{name} 来看了你的宠物', snack: '{name} 送来了零食', ate: '{name} 来蹭饭了', eat: '{name} 正在蹭饭', queue: '{name} 在院外排队蹭饭', house: '{name} 参观了你的小屋' }[typ];
+    if (!key) return T((VISIT_TYPES[resolveVisitType(v)] || VISIT_TYPES.tour).lineKey, { name: nm });
+    var line = T(key, { name: nm });
+    if (typ === 'ate' || typ === 'eat' || typ === 'queue') {
+      var a = v.owner_action || '';
+      if (a === 'welcomed') line += T('（你欢迎了 TA）');
+      else if (a === 'patted') line += T('（你摸了摸 TA 的宠物）');
+      else if (a === 'shooed') line += T('（你请 TA 回家了）');
+    }
+    if (v.n > 1) line += ' ×' + v.n;
+    if (v.note && (typ === 'snack' || typ === 'greet')) line += '：“' + String(v.note).slice(0, 60) + '”';
+    return line;
+  }
+
   async function loadVisitors(force) {
     if (window.__TL91_VISITOR_MOCK) {
       cache.data = window.__TL91_VISITOR_MOCK;
@@ -23917,6 +24019,17 @@ body.tl69-tab-partner #tl77PlazaLbHost #colLeaderboard,
       } catch (_) {}
       if (window.sb && typeof window.sb.rpc === 'function' && me() && me().id) {
         try {
+          /* r95: unified visit log (who did what). Needs the r95 list_my_pet_visitors (it returns friend_count); otherwise fall back to the per-person wall below. */
+          try {
+            var evr = await window.sb.rpc('list_my_pet_visitors', { p_limit: 40 });
+            var ed = evr && evr.data;
+            if (ed && ed.ok && Array.isArray(ed.visitors) && ed.friend_count != null && (ed.visitors.length === 0 || ed.visitors.some(function (x) { return x && x.visit_type; }))) {
+              if (window.__TL91_VISITOR_MOCK) { cache.data = window.__TL91_VISITOR_MOCK; cache.at = Date.now(); return cache.data; }
+              var evd = { ok: true, mode: 'events', friend_count: ed.friend_count, friend_max: ed.friend_max || 3, visitors: groupEvents(ed.visitors) };
+              cache.data = evd; cache.at = Date.now();
+              return evd;
+            }
+          } catch (_) {}
           var res = await window.sb.rpc('get_yard_visitors', { p_limit: 10 });
           var d = res && res.data;
           if (d && d.ok && Array.isArray(d.visitors)) {
@@ -23946,11 +24059,11 @@ body.tl69-tab-partner #tl77PlazaLbHost #colLeaderboard,
     var id = String(v.user_id || '');
     var isP = !!(v.is_partner || localAdded[id]);
     var can = !isP && v.can_add_partner !== false && friendCount < (friendMax || 3);
-    var note = v.note ? (' “' + esc(String(v.note).slice(0, 40)) + '”') : '';
+    var note = (v.note && !v.event) ? (' “' + esc(String(v.note).slice(0, 40)) + '”') : '';
     var typ = resolveVisitType(v);
     var spec = VISIT_TYPES[typ] || VISIT_TYPES.tour;
     var nm = v.nickname || T('同学');
-    var sub = esc(T(spec.lineKey, { name: nm })) + ' · ' + esc(relTime(v.visited_at)) + note;
+    var sub = (v.event ? esc(eventLine(v)) : esc(T(spec.lineKey, { name: nm }))) + ' · ' + esc(relTime(v.visited_at)) + note;
     var tag = '<span class="tag">' + spec.icon + ' ' + esc(T(spec.tagKey)) + '</span>';
     var pet = petLabel(v);
     var acts;
@@ -23962,7 +24075,7 @@ body.tl69-tab-partner #tl77PlazaLbHost #colLeaderboard,
       acts = '<span class="badge" style="background:#F5F0E6;color:#78716C;border-color:#E8D9BE">' + esc(T('好友 {n}/{max}', { n: friendCount, max: friendMax || 3 })) + '</span>';
     }
     acts += '<button type="button" class="snack" data-tl80="send-snack" data-uid="' + esc(id) + '" data-name="' + esc(v.nickname || '') + '">' + esc(T('🍪 送零食')) + '</button>';
-    acts += '<button type="button" class="back" data-tl80="visit-back" data-uid="' + esc(id) + '" data-name="' + esc(v.nickname || '') + '">' + esc(T('也去参观')) + '</button>';
+    acts += '<button type="button" class="back" data-tl80="visit-back" data-uid="' + esc(id) + '" data-name="' + esc(v.nickname || '') + '">' + esc(T(v.event ? '回访' : '也去参观')) + '</button>';
     return '<div class="tl80-vrow" data-uid="' + esc(id) + '" data-visit-type="' + esc(typ) + '"><div class="av">' + avatarHtml(v) + '</div><div class="tx"><b>' +
       esc(nm) + tag + (pet ? ' <span style="font-weight:650;color:#A16207;font-size:11px">' + esc(pet) + '</span>' : '') +
       '</b><small>' + sub + '</small></div><div class="acts">' + acts + '</div></div>';
@@ -23974,14 +24087,17 @@ body.tl69-tab-partner #tl77PlazaLbHost #colLeaderboard,
     var max = (data && data.friend_max) || 3;
     var sig = n + '/' + max + '#' + list.map(function (v) {
       var id = String(v.user_id || '');
-      return id + ':' + (v.is_partner || localAdded[id] ? 1 : 0) + ':' + (v.kind || '') + ':' + (v.visited_at || '');
+      return id + ':' + (v.is_partner || localAdded[id] ? 1 : 0) + ':' + (v.kind || '') + ':' + (v.visited_at || '') + ':' + (v.visit_type || '') + (v.n || '') + (v.owner_action || '');
     }).join('|');
+    var evMode = !!(data && data.mode === 'events');
+    sig = (evMode ? 'ev#' : '') + sig;
     if (box.getAttribute('data-sig') === sig) return;
-    var hd = '<div class="hd"><h3>🏡 ' + esc(T('来院子参观的人')) + '</h3><small>' +
+    box.setAttribute('data-mode', evMode ? 'events' : 'people');
+    var hd = '<div class="hd"><h3>🏡 ' + esc(T(evMode ? '访客记录' : '来院子参观的人')) + '</h3><small>' +
       esc(T('好友 {n}/{max}', { n: n, max: max })) + '</small></div>';
     var body;
     var VISIBLE_DEFAULT = 5;
-    var MAX_VISIBLE = 10;
+    var MAX_VISIBLE = evMode ? 20 : 10;
     if (!list.length) {
       body = '<div class="empty"><p>' + esc(T('还没有人来院子参观，先去广场逛逛别人的院子吧~')) +
         '</p><button type="button" class="go-tour" data-tl80="go-tour">' + esc(T('去逛院子')) + '</button></div>';
@@ -24000,7 +24116,7 @@ body.tl69-tab-partner #tl77PlazaLbHost #colLeaderboard,
       if (extra.length) {
         var open = box.getAttribute('data-tl80-open') === '1';
         box.classList.toggle('is-open', open);
-        var lab = open ? T('收起') : T('展开更多（还有 {n} 位）', { n: extra.length });
+        var lab = open ? T('收起') : T(evMode ? '展开更多（还有 {n} 条）' : '展开更多（还有 {n} 位）', { n: extra.length });
         body += '<button type="button" class="tl80-more" data-tl80="toggle-more">' + esc(lab) + '</button>';
       } else {
         box.classList.remove('is-open');
@@ -24147,6 +24263,9 @@ body.tl69-tab-partner #tl77PlazaLbHost #colLeaderboard,
             if (typeof window.openPetVisit === 'function') window.openPetVisit(uid, { preselectSnack: true });
           } catch (err) { try { (window.showToast || function () {})(String(err && err.message || err), 'warning'); } catch (_) {} }
         })(t.getAttribute('data-uid'), t.getAttribute('data-name'));
+      } else if (act === 'visit-back') { /* r95: the wall's 回访 / 也去参观 button had no handler; visitBack() already existed */
+        e.preventDefault(); e.stopPropagation();
+        visitBack(t.getAttribute('data-uid'), t.getAttribute('data-name'));
       } else if (act === 'go-tour') {
         e.preventDefault(); e.stopPropagation();
         goTour();
@@ -24161,7 +24280,7 @@ body.tl69-tab-partner #tl77PlazaLbHost #colLeaderboard,
           box.setAttribute('data-tl80-open', '0');
           box.classList.remove('is-open');
           var nExtra = box.querySelectorAll('.tl80-vextra-inner .tl80-vrow').length;
-          t.textContent = T('展开更多（还有 {n} 位）', { n: nExtra });
+          t.textContent = T(box.getAttribute('data-mode') === 'events' ? '展开更多（还有 {n} 条）' : '展开更多（还有 {n} 位）', { n: nExtra });
           var br = t.getBoundingClientRect();
           var wr = box.getBoundingClientRect();
           if (br.bottom < 0 || br.top > (window.innerHeight || 0) || wr.top < 8) {
