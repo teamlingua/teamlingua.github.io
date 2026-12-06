@@ -4960,7 +4960,7 @@ html, body{
         const TL_MAIN_ROOM_NAME = 'Team Main';
         const TL_MAX_GROUP_NAME = 30;
         const TL_MAX_GROUPS_PER_USER = 5;
-        window.__TL_RELEASE = 91.9; /* r91.9: home 地道表达 / 一句话 speaker uses the Azure Ava neural voice (same as dictation), with speechSynthesis as fallback; r91.8: 回访 (visit back) in the visit log and on the visitor wall now opens the visitor's yard to look around instead of sending your pet to 蹭饭 directly (the yard keeps its 派宠物来蹭饭 button, rules unchanged); r91.7: furniture art v3 (all 65 pictures redrawn on the exact 2:1 grid, front-right floor edge fixed, art-only: no DB change); r91.6: visit-back modal uses display name (never a raw uid), no fake pet when the visitor has none, list 回访 matches the wall, first-question toast skip + don't cover the visit log; r91.5: unified visitor log (who did what: visit pet / snack+message / yard meal+owner response / house visit) + 回访 on every entry, tl86_get_house logs house visits, r95 SQL; r91.4: cabin pet drag/hide/size + yard once + toast + makeup + visit log + no partner feed; r91.3: review banner + reading chip first paint + cabin r3 + snack wall + expr check */ /* r91.2: cabin r2 (bf91-r2) + Pets tab in nav + speak +1 / spacing + writing chip */ /* r91.1 pages (xiaoyou category cards + visitor fold, based on golive 8086aa8b) */ /* release87-furniture (base: release86-anti-farming md5 ec135c384ae70f07de365ba919169a85) */ /* release86-anti-farming (base: release85-plaza-skills) */ /* release85-plaza-skills (base: release84-egg-prompt-once) */ /* release84-egg-prompt-once (base: release83-corgi-pet-art-acc) */ // release83-corgi-pet-art-acc (base: release82-guest-trial) */ // release82-guest-trial (base: release81-bugfix) */ // release81-practice-bank (base: release80-hotfix (base: release79-experience // release76-partner-overhaul (base: release75-ar-poses-copet (base: release74-3d-clay-visuals (base: release73-pet-yard (base: release72-9-bugfixes (base: release71-social-redesign + yutong-fixes (base: release70-mobile-layout-fixes (base: release69-lively-ui-1to1)
+        window.__TL_RELEASE = 92.0; /* r92.0: writing answers earn points only if they are original (not copied from the prompt or sample), not gibberish or repeated, and on topic; r91.9: home 地道表达 / 一句话 speaker uses the Azure Ava neural voice (same as dictation), with speechSynthesis as fallback; r91.8: 回访 (visit back) in the visit log and on the visitor wall now opens the visitor's yard to look around instead of sending your pet to 蹭饭 directly (the yard keeps its 派宠物来蹭饭 button, rules unchanged); r91.7: furniture art v3 (all 65 pictures redrawn on the exact 2:1 grid, front-right floor edge fixed, art-only: no DB change); r91.6: visit-back modal uses display name (never a raw uid), no fake pet when the visitor has none, list 回访 matches the wall, first-question toast skip + don't cover the visit log; r91.5: unified visitor log (who did what: visit pet / snack+message / yard meal+owner response / house visit) + 回访 on every entry, tl86_get_house logs house visits, r95 SQL; r91.4: cabin pet drag/hide/size + yard once + toast + makeup + visit log + no partner feed; r91.3: review banner + reading chip first paint + cabin r3 + snack wall + expr check */ /* r91.2: cabin r2 (bf91-r2) + Pets tab in nav + speak +1 / spacing + writing chip */ /* r91.1 pages (xiaoyou category cards + visitor fold, based on golive 8086aa8b) */ /* release87-furniture (base: release86-anti-farming md5 ec135c384ae70f07de365ba919169a85) */ /* release86-anti-farming (base: release85-plaza-skills) */ /* release85-plaza-skills (base: release84-egg-prompt-once) */ /* release84-egg-prompt-once (base: release83-corgi-pet-art-acc) */ // release83-corgi-pet-art-acc (base: release82-guest-trial) */ // release82-guest-trial (base: release81-bugfix) */ // release81-practice-bank (base: release80-hotfix (base: release79-experience // release76-partner-overhaul (base: release75-ar-poses-copet (base: release74-3d-clay-visuals (base: release73-pet-yard (base: release72-9-bugfixes (base: release71-social-redesign + yutong-fixes (base: release70-mobile-layout-fixes (base: release69-lively-ui-1to1)
         async function forceReloadLatest() {
             if (window.__tlForceReloading) return;
             window.__tlForceReloading = true;
@@ -13593,6 +13593,7 @@ html, body{
                         <textarea id="writingAnswerInput" rows="4"
                             placeholder="${zeroQ ? t("在这里用英文写…") : 'Write your English response here...'}"
                             class="w-full p-3.5 rounded-2xl border border-slate-300 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition"></textarea>
+                        <div id="writingQualityHint" class="hidden"></div>
                         <div class="flex items-center justify-between gap-2">
                             <span class="text-xs text-slate-500">${zeroQ ? `${t("至少写")} <strong>${q.minWords || 1}</strong> ${t("个英文单词")}` : `${t("目标字数：至少")} <strong>${q.minWords || 8}</strong> ${t("个英文词")}`}</span>
                             <button type="button" onclick="submitWritingAnswer()"
@@ -13955,8 +13956,278 @@ html, body{
             }
         };
 
+        /* r92.0: writing quality — original words must meet the target; no paste/repetition/gibberish; stay on topic. Free, local checks. */
+        var TL92_EN_WORDS = "a abandoned abbreviations able aboard about above abroad abrupt absence absences absent absenteeism absorb academic accelerate accelerates accents accept acceptable accepted accepts access accessibility accessible accessing accident accidental accidentally accidents accommodate accompanied according accordingly account accountability accountant accounts accredited accrued accuracy accurate accurately achieve achieved achievements acknowledge acknowledging acquisition across act acting action actionable actions active activity acts actual actually adapt adapting add added addendum adding addition additional address addresses addressing adds adhesive adjust adjusting adjustment adjustments administering administrative administrators admit adopt adopting ads adult adults advance advanced advantages advert advertised advertising advice advisable advise advised advises advising advisor advocate advocating aerosol affect affected affecting affects affordable afraid after afternoon afternoons afters afterward afterwards again against aged ageing agencies agency agenda agent agents ago agree agreed agreement agreements agrees agricultural ahead ai aid air airbnb aircraft airline airport aisle alarm alarms alcohol alert alerts alex alienate alive all allergens allergic allergies allergy allocate allocation allow allowance allowed allowing allows almost alone along alongside aloud alpine already alright also alteration alterations alternative alternatives although altogether always am american among amount amy an ana analyse analysis analysts analytical analytics anchor and android angry ankle anna annas announce announcement announcements announces announcing annoyed annoying annual anonymous another answer answered answering anti antibiotic antibiotics anticipated antiseptic anxiety anxious any anyone anything anyway ap apologetic apologies apologise apologising apologize apology app appeal appear appeared appears appendix apple apples appliance appliances applicant applicants application applications applied applies apply applying appointment appointments appreciate appreciated appreciates appreciation approach approaching appropriate approval approvals approve approved approves approving approximately apps april apron aquatic architecture archived are area areas arent argue argues arguing argument arm armchair arms aroha around arrange arranged arrangement arrangements arranges arrival arrivals arrive arrived arrives arriving article articles articulate articulation artificial as aside ask asked asking asks asleep assemble assembly assessment assigned assigning assignment assist assistance assistant assistants associated assumed assumes assuming asthma async asynchronous at ate atmosphere attach attached attaching attachment attachments attack attempt attend attendance attendant attending attention attentive attract attracted attractive attracts au auckland audience audio audit auditing auditors audits august aunt australia australian authentic authentication authenticator authorise authorised authoritative authority authors auto automate automated automatic automatically automating automation automotive autumn availability available average avocados avoid avoided avoiding avoids awareness away awful baby babys babysitter back backed background backing backpacks backup backups backyard bacteria bad badge badminton bag baggage bags bake baker bakery baking balance balanced balancing balcony balls banana bananas bandages bank banking banks banned banner banning bar barbecue barely barista baristas barriers based basement basic bass batch bathroom bathrooms batteries battery bay bays be beach bean beans bear because become becomes bed bedroom bedrooms beds bedtime bee beef been beeping beeps bees before beforehand began begin beginner beginning begins behaviour behind being believe believes below belt belts ben bench bend beneficial benefit benefits beside besides best better between beyond bicycle bicycles bid bidder big biggest bike bikes bilingual bill billed billing bills bin bins biosecurity bird birthday bit black blackboard blame blaming blanket blankets bleeding blender blind block blocked blockers blocking blood blow blowing blown blue blueberry blurry board boarding boardroom boards boat body boil boiled boiling bold bond bonnet bonus book bookable booked booking bookings booklet books bookshelf bookshop boost booster boosts boot booth booths boots border borrow borrowed boss botanic botanical both bother bottle bottled bottles bottom bought bouncy boundary bowl bowls box boxes boxing brain brainstorm brake brakes branch branches brand branded breaches bread break breakfast breaking breakout breaks breath breathable breathing bridge bridges bridging brief briefing briefly brimmed bring bringing brings brisk british britomart broadband broadly brochure broke broken brother brought browser browsers brunch brush bubbles bucket buddy budget budgeted buffer buffers bug buggy build building builds built bulk bulletin bumps bumpy bunch burden burdens buried burnout burns bursts bus buses business businesses busy but butcher button buy buyer buyers buying by bye bylaw cabinet cable cables cactus caf cafe cafes cafeteria cake calendar calendars call called caller callers calling calls calm calmer calmly calorie came camera camp campaign campervan camping campsite can cancel cancellation cancelled cancelling cancels candidate candidates cannot canopies cans cant canteen cap capacity capped caps captioning captions capture car carbon card cardboard cards care career careers careful carefully caregiver caregivers caregiving carers caring carpet carpets carriage carried carries carry carrying cars cart cartridge carts case cases cash cashier cast castle casual cat catalogues catch catches catching caterer cause caused causes causing caution cautious cautiously ceiling celebrate celebrating celebration cell cellphone celsius census cent central centre cents ceramic cereal certain certainly certificate certify cervical chain chains chair chairs challenge challenges challenging chance change changed changes changing channel channels chapter chapters characters charge charged charger charges charging charity charts chase chat chatbot chattels cheap cheaper cheapest check checked checking checklist checklists checkout checkouts checkpoints checks checkup cheerful cheese chemicals chemist chen chest chi chicken chickens child childhood children childrens childs chilled chiller chilly china chip chipped chips choice choices choose chooses choosing chop chopping chops chores chose chosen chris christchurch christmas cinema circulate circulation cities citizens city civic civil claim claiming claims claire clarification clarifies clarify clarifying clarity clash clashes clashing class classes classified classmate classmates classroom clause clay clean cleaned cleaner cleaners cleaning cleanly clear cleared clearer clearly clears clerk click clicked clicking client clients climates climbed clinic clinical clinician clinicians clinics clip clipboards cloakroom clock clocks close closed closely closer closes closing closures clothes clothing cloud club cluster co coach coaching coast coastal coat coats code coded codes cof coffee coffees coherent coin coins cold collaborate collaboration collaborative colleague colleagues collect collected collecting collection collector colour colours combined combining combo come comes comfort comfortable comfortably coming comma commas commences comment commentary comments commercial commissions commit commitment committee common commonly comms communicate communicated communication communications community commute commuter commuters commuting compactly companies companions company companys comparable compare compared comparing comparison compassionate compelling compensate compensation competence competition competitive competitor competitors compile complain complaining complaint complaints complete completed completely completing completion complex compliance compliant complies complimentary composed composite compost comprehension compromise compulsory computer computers concentrate concentrated concept concern concerned concerns concert concise concisely concluded conclusion concrete condition conditional conditioning conference conferencing confidence confident confidential confidently confirm confirmation confirmed confirming confirms conflict confrontation confusion congested congestion congratulate congratulations connect connected connecting connection connections cons consensus consent consequence conservatory conserve consider considerable considerate considered considering consistency consistent consistently consolidate constructive constructively consultants consultation consultations consulted consumer consumers contact contacting contactless contacts container containers containing contamination content contents context contexts continue continued continues continuous contract contractions contractor contractors contracts contrast contrasting contrasts contribute contributed contributes contributing contribution contributions control controlled controls convenience convenient conversation conversational conversations conversion conviction cook cooked cooking cool cooled cooperative coordinating coordination coordinator copied copies copy cordless core corner corporate correct corrected correcting correction correctly corrects corridor corridors corrupted cost costly costs costumes cosy cotton couch cough could council councillors councils count counted counter counting country couple courier couriers course courses court courteous courts cousin cover coverage covered covering covers coworker coworking cracked crate crates cream create created creates creating credentials credit crew crews crisp criteria critical critics critique cross crosses crossing crossings crowded crown cruise cultural culture cup cupboard cups curb curious current currently curry curtains cuse custom customer customers customs cut cutting cv cybersecurity cycle cycleway cycling cyclists cylinder cylinders daily dairy damage damaged damaging damp damper dan dana daniel dark darker dashboard data database databases date dates daughter daunting dawn day daylight daylighting days daytime de deadline deadlines dear dearer debit december decide decided deciding decision decisions deck declaration declarations declare decline declined declines declining decorative dedicated deeper deeply default defects defence defensive definitely degree degrees delay delayed delaying delays delegate delegating delete deleted deleting deletion deliberate delicious deliver deliverables delivered deliveries delivering delivery demand demanding demo demonstrate demonstrates demonstrating dense density dental dented dentist dents depart departing department departments departs departure depend dependent depending depends deposit depot depots deputy describe describing description descriptive design designated designed designer desk desks desktop despite dessert destination detail details detect deter deteriorated determines develop developed developers development develops device devices devonport diagnosed diagnostic dialogue diced did didnt dieback died diesel dietary dietitians differ difference differences different differently difficult digit digital dignified diligence dimensions diminishes dining dinner dinners diplomatic diplomatically direct directed direction directional directions directly director directs dirty disagree disagreeing disagreement disagreements disappear disappointed disappointment discarded discomfort discount discounted discounting discounts discourage discouraged discrepancies discrepancy discuss discussing discussion disease disengagement dish dishes dishwasher dishwashers dishwashing disinfectant dispatched dispenser display disposable disposal dispute disputing disruption disruptions distance distances distinct distractions distribution distributors district diverse diversifying diversity dizziness dizzy do doc dock docket docking doctor doctors document documentation documented documents does doesnt dog dogs doing dollar dollars dolphins domain domestic dominion donate donated donations done donors dont door doorbell doors doorways dosage dose double doubt doubts down download downplay downside downstairs downtime downtown dr draft drafts drainage drains dramatically draught draughty drawbacks drawer drawing dried drill drills drink drinking drinks dripping drive driven driver drivers drives driveway driveways driving drop dropouts dropped dropping drops drowsy dry dryer dryers dual due dug dump dumplings dune dunedin duplicate durability durable duration during dusty duty dvd dvds each earlier earliest early earn earned earns earrings earthquake ease eased eases easier easily easy easyvote eat eating eats ecological economic economist economists economy ecosystems edge edible edit edited editing editor editorial edits educational effect effective effects efficiency efficient efficiently egg eggs eight eighteen eighth eighty either elderly election electoral electorate electric electricity electronics eleven eligibility eligible eliminate eliminates else elsewhere email emailed emailing emails embargoed emergencies emergency emissions emma empathetic empathy emphasis emphasise emphasising emphasize employee employees employer employers employment empowers empty enable enabling encourage encouragement encourages encouraging encrypted encryption end ending endings ends enduring energised energy engaged engagement engine engineer engineering engineers english enhance enjoy enjoyed enjoying enormously enough enquiries enquiry enrol enrolled enrolment enrolments enrols ensure ensures ensuring enter entered entering enterprise enters enthusiasm enthusiastic entire entitled entitles entrance entry enunciate environment environmental environments equal equally equipment equipping equitable erase erosion error errors escalate escalation escorting especially essay essential establish estate estimate estimated estimates ethics evacuate evacuating evaluating evaluation evans evaporation eve even evening evenings event events eventually ever every everyday everyone everyones everything evidence ex exact exactly exam examinations examine examining example examples exams exceed exceeded exceeds except exception exceptions exchange exchanged excited excluded excludes excluding exclusively excursions excuse executive exempt exemption exercise exercises exercising exhaust exhaustion exhibition exhibitions existing exists exit exiting expand expanding expands expect expectancy expectations expected expecting expects expense expenses expensive experience experienced experiment experiments experts expire expired expires expiry explain explained explaining explains explanation explanations explicit exploited export exporters exposing exposure express expressing expression extend extended extending extension extensions external externally extinguisher extinguishers extra extract extras extremely eye eyes eyesight fabric face facebook facilitate facilitation facilitator facilities facility facing fact factor factors facts factual fail failed failure fair fairer fairly faith fall fallback fallen falling falls familiarity families family fan fans fantastic far fare fares farewell farmers fast fasten fastened faster fastest father fatigue fault faults faulty favour favourite fear feasible feature features february fed fee feed feedback feeding feel feeling feels fees fell fellow felt fence fenced ferries ferry fever few fewer fi fibre field fifteen fifteenth fifth fifty figure figures fiji file files filing fill filled filling fills film filter filtering filters final finalise finalised finance financial find finding findings fine fines finish finished finishes finishing fire firewood firm firmly first fish fishing fit fitness fits fitted fitting five fix fixed fixes fixing flag flagged flagging flags flammable flashing flat flatmate flatmates flats flatting flavor flavour flax fleets flexibility flexible flight flights flood floodwater floodwaters floor flour flow flowering flowers flowing flu fluency fluid fluids fly flyer flying focus focused focusing fog folder folders folding folds follow followed following fonts food foods foot football footpath footpaths footwear for force forced forces forecast forest forget forgot forklifts forks form formal formally format formed forms forth fortnight fortune forty forward fosters found foundational fountain four fourteen fourteenth fourth foyer frame frames framing franchise free freed freeze freezer freezes freezing freight frequency frequent frequently fresh freshening freshwater friction friday fridays fridge friend friendly friends from front frost fruit frustrated frustrating frustration fuel fuels full fully fume fumes fun functional functioning functions fund funded funding fundraiser funds funeral furnishing furniture further future gain gains gala game games gap garage garden gardeners gardening gardens garment gas gate gates gateway gather gathering gauge gave gear general generally generative generosity gentle gently genuine get gets getting gift gifts give given gives giving glacier gladly glass glasses glaze gloves gluten go goal goals goes going goldfish gone good goodbye goods goodwill got governance government gp grab gradual gradually graduated graduates grammatical grams grandma grandmas grandstand grant granted grass grate grateful gravel great greater greatly green greenwashing greet greeting grew grey grilled grip groceries grocery gross ground groundcover groundcovers grounded grounding group groups grow growing grown grows growth gst guarantee guaranteed guarantees guard guess guesses guessing guest guestnet guests guidance guide guided guidelines guides guitar gusts gutters gym habit habitats had hadnt hailstorm hair haircut hairdresser half halfway hall hallway ham hamilton hand handed handle handled handling handouts handover hands handy hang happen happened happening happens happier happily happy harbour hard hardware harm has hashed hasnt hat hatchback hate have havent having hay hazard hazards he head headache headaches headcount heading headlights heads headset health healthcare healthier healthy hear heard hearing hears heat heater heating heavier heavily heavy hectic hectors hedge height held hello helmet help helpdesk helped helpful helping helpline helps hem henderson hendersons her here hers herself hesitant hesitate hey hi hidden hide hierarchy high higher highlight highlighted highlighting highly highway hike hiking hills hilly him hire hired hirers hires hiring his hissing historic histories history hobby hold holding holds holes holiday holidays holistic home homeowners homepage homes homework honest honesty honour hood hook hooks hop hope hoped hopeful hopes hoping hose hoses hospital hospitality hospitals host hostel hosting hosts hot hotel hour hours house household households housemate housing how however hows hr hubs human hundred hundreds hurt hurts husband hut hybrid hygiene hygienist hypothesis i ice id idea ideally ideas identifiable identification identify identifying identity idioms if ignored ignoring ill illness im image immediate immediately immersion impact impairs impartial important importers impossible impressed impressions improve improved improvement improves improving in inbox inboxes incident incidents include included includes including inclusion inclusive income incomes incoming inconvenience inconvenient incorporating incorrect increase increased increases increasing increasingly incur incurs indeed independent independently indispensable individual individuals indoor indoors induction industry inevitably infection infections infectious inflation influence influenza inform information informed informing infrastructure infrequent ingredient ingredients inhaler initial initially injuries injury inland inner inorganic input inquiry ins insects inside insight inspect inspecting inspection inspections install installation installing installs instalments instant instead instructed instruction instructions instructor instructs insufficient insulating insulation insurance insurer insuring intake integrating integration intelligence intense interaction intercepted intercity interest interested interface interfere interfering intern internal international internet interns interpreted interpreter interpreters interrupt interrupted interruption intersection intervals intervention interview interviewers interviews into intonation intranet intro introduce introduces introducing introduction introductory invasive invest investigate investigation investing investment investor invitation invite invited inviting invoice invoices invoicing involved involves ip is island islands isnt isolated issue issued issues it italian itching itchy item itemised items itinerary itll its itself ive jacket jackets jacob jam jamal jamming january japan jargon jars jason jeans jewellery jo job jobs jog jogs join joined joining journal journey journeys judge judgement juice july jump jumper jumpers june junior just justice justify kai kaimai kate kauri keen keep keeping keeps ken kept kerb kettle key keys keyword keywords kia kids kilogram kilograms kilos kind kindergarten kinds king kit kitchen kitchens kiwi kiwis km knee knees knew knock know knowledge known knows label labelled labour laced lack ladder ladders lake lamb lamps landed landfill landing landlord landlords landmark lands landslide lane lanes language lap laptop laptops large largely larger last lasted lasting lasts late later latest latte launch launched launching laundry law lawn lawnmower layby layer layout lead leader leaders leadership leads leaflet leak leaking lean learn learned learner learners learning lease leash least leave leaves leaving lecture lectures lee left leftover legal legally legals leisure leisurely lemons lenders lending length lenses lent leo leos less lessons let lets letter letterbox letters letting level levels levies liabilities liability liable librarian libraries library licence licensed lid lids lie lieu life lifeguard lifeguards lifestyles lift lifted lifting light lightbulb lighting lights lightweight like liked likely lily limit limitation limited line lined lines link linked linking links liquid lisa list listed listen listener listening listeria listing lists lit literacy little live living llo load loaded loading loaf loan loans loaves lobby local locally located locating location locations lock lockbox locked locker locking locks lodge lodged log logbook logged loggers logging login logins logistics logo logos long longer look looked looking lookout looks loose lose losing loss lost lot lots loud lounge love lovely low lower lowering lowers lowest loyalty luggage lukewarm lunch lunchbox lunches lunchtime luxury lying machine machinery machines made mail mailbox main mainly mains maintain maintaining maintains maintenance major make makes making mall manage managed management manager managers managing mandate mandatory mango manual manufacturer manufacturers many map marae march marco margin margins maria marine mark marked market marketing markets marks mask masks master mat matariki match matched matching material materials maternity matter matters mattress mature maungawhau maximum may maybe mayonnaise me meal meals mean meaning means meant meantime measure measured measurements measures measuring meat meats mechanic mechanical media mediate mediation medical medication medications medicine medicines medium meet meeting meetings meets mei melbourne member members membership memo memorisation memory mens mental mention mentioned mentioning mentions mentor mentoring mentors menu mere merger merit message messages messaging messy metal meter method metres metservice mia micro microchipped microphone microphones microscopic microwave mid midday midnight might migrant migrants migrate migrating migration mild milestones milk millie mind mine minimise minimum minor minute minutes mira misleading miss missed misses missing mistake mistakes misunderstanding misunderstandings misunderstood mitigate mitigation mix mobile mobility mode model models moderate modest module moisture moment monday mondays money monitor monitoring month monthly months mood moon mopping mor morale more morning mornings most mostly motel mother motivate motivates motor motorway mould mountain move moved moves movie moving mow mowing mr mrs ms much mud muddy muffin mufti mugs multi multicultural multilingual municipal murky museum music must mute mutual my myself na nadia name named names napkin napkins narrate narrowed nasal national nationally native natural naturally navigating navy nb near nearby nearest nearly neatly necessary necessitate need needed needs negative negotiate negotiating negotiation neighbour neighbourhood neighbouring neighbourly neighbours nest nesting net network networking networks neutral never nevertheless new newcomer newcomers newly newmarket newsletter next nice night nights nine ninety no nobody noise noisy non none noodles noon normal normally norms north nose not notably note notebook notebooks noted notes notice noticeably noticeboard noticed notifications notified notifying noting novel novels november now nozzle nuanced number numbers nurse nurses nuts nz oak obligations observing occasion occur oclock october of off offer offered offering offers office officer offices official officials offline offset offsite often oh oil ok okay old older oldest on onboarding once one ones ongoing onions online only ons onto oo op open opened opening openly opens operate operates operating operation operational operations operator opinion opponents opportunities opportunity opposing opt optical option optional options optometrist or ora orange orchard orchards order ordered ordering orders organisation organisational organisations organise organised organiser organises organising orientation oriented original orthopaedic other others otherwise our ours out outage outages outcome outcomes outdated outdoor outdoors outlets outline outlining outlook outpatient outperforms output outside outsourcing outstanding outweigh outweighing oven over overall overbilling overcrowding overdue overflow overflowing overgrown overlook overlooked overnight overran overruns overseas oversight overstretched overtime overwhelming overwrite overwrites owe owing own owner owners ownership pace paced pacing pack package packaged packaging packed packet packets packing pad page paged pages paid pain paint painted painting paintwork pair pairing palette pallet palmerston panel panels pantry papakura paper paperbacks paperwork parade paragraph parcel parcels parent parental parents park parked parking parks part partial participants participate participating participation particular particularly parties partner partnership parts party pass passage passenger passengers passes passive passphrase passport password past pasta paste patch patel path patience patient patients patrol patrons pattern pause pauses pausing paving pay paying payment payments payroll pays pdf pe peace peak peaks peanut pedestrian pedestrians peel peelings peer pen penalty pencilled pending penicillin people per percent perfect perfectly perform performance perhaps period periods perishable permanent permanently permeable permission permissions permit permitted persist persistent person personal personalise personalised persons perspective persuade persuading persuasive pests pet petrol pets ph pharmacist pharmacists pharmacy phase phased phases phasing phone phones phoning photo photocopy photoelectric photographs photos phrase phrases phrasing physical physio physiotherapist physiotherapy pick picked picking pickup picnic picture pictures pie piece pieces pier pies piha piled pilot pin pinch pine pipe pipeline pitch pizza place placed placement places placing plain plan planetarium planned planners planning plans plant planted planters planting plants plastic plastics plate plates platform play playbook playground playing plays ple please pledges plenty plot plug plugged plumber plumbers plumbing plums plus plymouth pm pockets point points pole police policy polite politely pollen pollinators polling pollution pool pooling poor poorly pop popular population porch port portable portal position positive positively possibilities possible possibly post postage posted poster postgraduate postpone postponed postponing posture pot potential pothole pots potted pottery potting poultry powder power powered powerpoint practical practice practices practise practising practitioner praise praising pre precaution precise predatory predictability predictable predominantly prefer preferably preference preferred prefers pregnant preheat premium prepaid prepare preparing prepositions prescription prescriptions presence present presentation presentations presenter presenting preservation preserves press pressure prevent prevented preventing preventive prevents previous price priced prices pricing pride primary principle print printed printer printers printing prints prior priorities prioritise prioritising priority privacy private priya prize proactive probably problem problems procedure proceeding process processing procurement produce product production productive productivity products professional professionally profit profits programme programmes programs progress progression prohibited project projections projector projects prolonged promise promised promises promotes promoting promotion promotional promotions prompt prompted promptly pronounce proof proofread proper properly properties property propertys proposal propose proposed proposing pros prospective protect protected protecting protection protects proud proven provide provided provider providers provides providing pruning psychological public publish published publishing pulled pump pumps punctual punctuality puncture punctured punnet puppy purchase purchased purchases purchasing purpose purposes push pushed pushing pushy put puts putting pyjamas qualifies qualify quality quantities quantity quarter quarterly quarters queen queenstown queries question questioning questions queue queues quick quicker quickly quiet quieter quietly quite quote quoted quotes rachel rack racks rail railway rain raincoat rainfall raining rains rainwater rainy raise raised raising ran ranch range ranges rapid rash rate rates rather ratios raw ray reach reached reaches reaction read reader readers reading readings ready real realise realistic really rear rearrange reason reasonable reasonably reasoned reasons reassure reassuring rebate rebook rebooked rebooking rebooks rebuild recalled receipt receipts receive received receiving recent recently reception receptionist recognise recommend recommendation recommendations recommended recommending recommends reconnected reconsider record recorded recording records recover recovered recovery recruitment recurring recyclable recycled recycling red redeliver redelivery redesign redesigned redirecting reduce reduced reduces reducing reduction redundancy refer reference references referral referred refill refilled reflect reflection reflective reflects refrigerated refuelling refund refunded refunds refusal refusing regarding regards region regional regions register registered registration registrations registry regret regular regularly regulations regulators regulatory rehearsal reimbursed reimbursement rejected related relationship relative relatively relax relaxed relaxing release released releasing relevant reliability reliable reluctant rely relying remain remained remaining remains remedy remember remembered remind reminded reminder reminding reminds remote remotely removable remove removed removes renegotiate renew renewal renewals renewed renewing renovation rent rental renter reo reopen reopened reopening reopens repainted repair repaired repairing repairs repeat repeated repeats repetition repetitive replace replaceable replaced replacement replaces replacing replenishment replied replies reply replying report reported reporting reports reprioritise reputation request requested requesting requests require required requirement requirements requires rescheduled resealed research researchers researching reserve reserved reserving reset residence resident residential residents resilience resist resistance resolution resolve resolving resource resources respect respectful respectfully respiratory respond respondents responding response responsibilities responsibility responsible rest restart restarted restarting restarts restate restaurant rested resting restock restocked restocking restocks restoration restore restored restores restoring restricted restriction restrictions restroom restrooms restructuring result results resurface resurfaced resurfacing retail retailer retailers retain retained retention retire retirement retrained retreat retrospective return returned returning returns reusable reuse reveal reveals revenue reverted review reviewed reviewers reviewing reviews revise revised revising revisit revives reward rewards rhythm rice rich ride riders ridicule right rights ring rings rinse ripe rise risen rises rising risk riskier risks risky river road roads roadside roadworks roasted rock role roleplays roles roll rollback rolling rollout roof rooftop room rooms rose roster rosters rot rotate rotating rotation rotorua rough roughly round route router routes routine row rowing rubbish rugby rule rules rumours run runners running runny runoff runs runway rural rush rushed rushes rushing sadly safe safeguard safeguards safely safer safety said sailing sailings salad salads salary sale sales salesperson salt sam same samoa sample sams sand sandals sandbags sandwich sara sarah satisfaction satisfied saturday saturdays sauce sauna sausage save saved saves saving savings saw sawdust say saying says scale scam scams scan scanning scenic sceptics schedule scheduled schedules scheduling scheme school schools scones scoop scope score scored scores scrape scraps scratch screen screening screens screenshot script scripts scrub sea seabirds seafood seal sealing seamlessly search seas season seasonal seat seated seating seats seawalls second secondary secondment seconds section sections secure secured securely security see seed seedlings seeds seeing seeking seems seen sees select self sell seller selling sells send sending senior seniors sense sensible sensitive sensitivity sent sentence sentences separate separated separately september serious serve served server service services session sessions set sets setting settings settle settles settling setup seven seventh seventy several severe severity shade shadowed shadowing shall shallow shapes shaping share shared sharing sharp she shed sheet sheets shelf shellfish shelter shelves shes shift shifting shifts ship shipment shipments shipped shipping ships shirt shirts shoe shoes shop shopper shoppers shopping shops shore short shortages shorten shortened shorter shortfall shortlisted shortly shortness should shoulder shoulders shouldnt show showed shower showers showing shown shows shut shutting shuttle sick side sided sides sightseeing sign signage signal signed significantly signing signs silent silver similar simple simplify simply simulator simultaneous since sincere sincerely singapore single sink sip sister sit site sites sits sitter sitting situation situations six sixteen sixty size sizes sizzle skate skew skill skilled skills skip skipped skipping sky sleep sleeping sleeps sleepy sleeved slept slide slider slides slight slightly slip slipped slippery slips slot slots slow slowly small smaller smart smartphone smile smoke smooth smoothly snack snacks snap sneezing snow so soap social socks sofa sofia soft soften softeners softens software soil sold soles solid solo solution solutions solvent solves some someone someones something sometime sometimes son soon sooner soonest sophie sore sorry sound sounding sounds soup source sourcing sourdough south southbound southerly spa space spaced spaces spade spades spare speak speaker speakers speaking special specialist specialists specialty species specific specifies speed spelling spend spending spends spent spin spinach spit split splitting spoken sponges spores sports spot spotless spots sprain spray spraying spread spreading spreadsheet spreadsheets spring sprinklers sprint square squeeze st stable stack staff staffed staffing staffroom stage staged stages stagger staggered stains stairs stairwell stakeholders stall stallholder stallholders stalls stamp stamps stand standard standardised standardising standards standing star start started starter starters starting starts state statement statements states stating station stationery stations status statutory stay stayed staying stays steadily steady steak steam steel steep steering step stepping steps sterile stew stick sticker sticky stiff stiffness still stock stockout stockroom stocks stocktake stolen stomach stop stopped stopping stops storage store stored stores stories storm storms stormwater story stove stovetop straight straightforward strain strait strange stranger strategic strategy strawberries stream streaming streamline streams street streetlight strength strengthen strengthening strengthens strengths stress stressed stresses stressful stressing stretch strict strictly strips stroller strong stronger strongly structural structure structured stuck student students studies studio study sturdy style styles styling subcontracted submission submissions submit submitted submitters submitting subscribers subscription subsidised subsidising subtitles subtle suburb suburban suburbs success successes successful successfully succession such sudden suffer sugar sugary suggest suggested suggesting suggestion suggestions suggests suit suitability suitable suitcase suited suits summaries summarise summary summer summons sun sunday sundays sunny sunscreen sunset supermarket supervise supervision supervisor supervisors supplied supplier suppliers supplies supply support supported supporters supporting supportive supports supposed suppress surcharges sure surf surface surfaces surfboard surge surgery surges surplus surprise surprised surprises survey surveys suspected suspicious sustain sustainability sustainable sustains swap swaps sweet swell swelling swells swim swimmers swimming swipe switch switched switching swollen sydney syllables symptom symptoms syncing synthesis syrup system systems table tables tablet tablets tactful tag tags tailor tailored takapuna take takeaway taken takes taking talk tall tank tanks tap taps target targeted targets task tasks taste taught tax taxi taxis taylor te tea teacher team teammate teammates teams teamwork technical technician technique technological technology teeth telehealth television tell teller telling tells temperature temperatures template templates temporarily temporary tempting ten tenancy tenant tenants tend tender tenders tends tennis tension tenth ter term terminal termination terminology terms terrible test tested testing tests tetanus text textbook textbooks th thai than thank thanking thanks that thats the theatre theft their theirs them themselves then there therefore theres thermal these they theyre theyve thick thing things think thinking third thirtieth thirty this thorough thoroughly those though thought thoughtful thousand threatening three threshold throat through throughout thrown thursday thursdays ticket tickets tidy tidying tie tight tighten tightly till timber time timeframe timeframes timeline timelines timer times timesheet timesheets timetable timetables timing tinned tins tip tips tired tiredness tires tissues to toasted toaster today todays toddler together toilet toilets told tom tomato tomatoes tomorrow tomorrows tone toner tongariro tonight tonights too took tool tools tooth toothpaste top topic torch torches total totals tour tourism tours toward towards towed towel towels town towns track tracking tracks trade tradesperson trading traffic trailer trails train trained trainee training trains tramping trampolines transaction transfer transferred transferring transforms transit transition transitioning translation transmission transparency transparent transport transported traps travel traveller travellers travelling tray trays treat treating treatment tree trees tremendously tremor trend trial trialling tried tries trigger triggered triggers trim trimmer trimmers trimming trip tripped trips trolley tropical trouble troubleshooting trousers truck trucks true truly trust try trying tube tuesday tuesdays tumble tunnel turn turnaround turned turning turnover turns tutor tv twelfth twelve twentieth twenty twice two ty type typed types typical typically typo tyre tyres uk ultimately umbrella umbrellas unable unaffected unanswered unattended unauthorised unavailable uncertainty unchanged unclaimed unclear uncomfortable unconditional uncontrollable uncovering under underneath understand understood underused unencrypted uneven unexpected unfair unfamiliar unfilled unfixed unfortunately unhappy unhurried uniform uninterrupted unique unit units university unlabelled unless unlike unload unloading unlocked unmet unnecessary unnoticed unobstructed unofficial unpaid unpatrolled unplanned unplug unpowered unprecedented unrealistic unrecognised unreliable unresolved unsafe unsaved unsealed unsecured unsold unstructured unsure until unused unusual unusually unwashed unwell unwind unworn unwritten up upcoming update updated updates updating upfront upgrade upgraded upgrades upgrading upload uploaded upon ups upset upskill upstairs uptime upward urban urge urged urgency urgent urgently us usage usb use used useful user users uses usher using usual usually utility vacancy vaccination vaccinations vaccine vacuum valid validation valuable valuables value values valve van variant varied vase vegetable vegetables vegetarian vegetarians vehicle vehicles vendor vendors ventilation venue verification verified verifies verify version versus very vest vests veterinary via victoria video view viewing viewpoints views virtual visa visibility visible vision visit visited visiting visitor visitors visits visual vital vitamins vocabulary vocal voice volume volumes volunteer volunteering volunteers vote voters votes voting voucher vpn vulnerability vulnerable wa wages waiheke wait waitangi waiter waiting waitlist waits waiver wakes waking walk walked walkers walking walks walkthrough walkway walkways wall want wanted wants ward wardens wardrobe warehouse warm warmer warmly warmth warn warned warning warns warrant warranties warranty was wash washed washing wasnt waste watch water watered waterfront watering waterproof way wayfinding ways we weak weakening weaker wear wearing weather weathers web website websites wed wedding wednesday wednesdays weeds week weekday weekdays weekend weekends weekly weeknights weeks weigh weighing weight welcome welcoming well wellbeing wellington went were werent west wet wetlands weve whales what whats wheel wheelie when whenever where whereas whether which whichever while whiri white who whole wholemeal whose why wi wide widely wider width wifi will willing win wind window windows windowsills winds windscreen windy wing winner winter wipe wiped wipes wireless wish wishes with withdraw withdrawal withdrawing withdrawn withhold within without witness wondered wonderful wont wood wooden wool woollen woollens word words work worked workers workflow workforce working workload workout workplace workplaces works workshop workshops workspace world worn worried worries worry worse worsen worth would wouldnt wrap write writer writers writes writing written wrong wrote yard yeah year years yellow yes yesterday yesterdays yet yields yoga yoghurt you youll young your youre yours yourself youve zealand zealanders zone zones".split(" ");
+        var TL92_EN_SET = null;
+        var TL92_EN_BUCKETS = null;
+        function tl92EnSet() {
+            if (TL92_EN_SET) return TL92_EN_SET;
+            TL92_EN_SET = {};
+            for (var i = 0; i < TL92_EN_WORDS.length; i++) TL92_EN_SET[TL92_EN_WORDS[i]] = 1;
+            return TL92_EN_SET;
+        }
+        function tl92Buckets() {
+            if (TL92_EN_BUCKETS) return TL92_EN_BUCKETS;
+            var b = {}, set = tl92EnSet();
+            Object.keys(set).forEach(function (w) {
+                var k = w.slice(0, 3);
+                (b[k] || (b[k] = [])).push(w);
+            });
+            TL92_EN_BUCKETS = b;
+            return b;
+        }
+        var TL92_STOP = { a:1, an:1, the:1, to:1, of:1, and:1, or:1, in:1, on:1, for:1, at:1, is:1, are:1, was:1, were:1, be:1, been:1, am:1, i:1, you:1, it:1, its:1, my:1, me:1, we:1, they:1, them:1, their:1, this:1, that:1, these:1, those:1, as:1, by:1, with:1, from:1, about:1, into:1, over:1, after:1, before:1, than:1, then:1, so:1, but:1, if:1, not:1, no:1, yes:1, do:1, did:1, does:1, have:1, has:1, had:1, will:1, would:1, can:1, could:1, should:1, may:1, might:1, please:1, just:1, also:1, very:1, too:1, more:1, most:1, some:1, any:1, your:1, our:1, his:1, her:1, him:1 };
+        var TL92_INSTR = { write:1, writing:1, written:1, wrote:1, message:1, messages:1, email:1, emails:1, letter:1, letters:1, ask:1, asking:1, asked:1, short:1, paragraph:1, sentence:1, sentences:1, following:1, using:1, use:1, used:1, below:1, above:1, following:1, describe:1, explaining:1, explain:1, mention:1, include:1, including:1, give:1, giving:1, make:1, making:1, say:1, saying:1, tell:1, telling:1, one:1, two:1, three:1 };
+        var TL92_SYN = {
+            price:['cost','costs','cheaper','cheap','discount','priced','prices'],
+            match:['matches','matching','same','equal'],
+            shop:['store','stores','supermarket','retailer'],
+            website:['site','online','webpage','link'],
+            order:['parcel','delivery','package','orders'],
+            late:['delay','delayed','overdue'],
+            cancel:['cancellation','cancelled','canceled','stop'],
+            subscription:['membership','plan'],
+            food:['meal','dishes','menu','restaurant'],
+            thank:['thanks','thankful','appreciate'],
+            ride:['lift','drive'],
+            rice:['rice'],
+            help:['support','assisted','assistance'],
+            late:['delay','delayed','later'],
+            sorry:['apologise','apologize','apology'],
+            meet:['meeting','met'],
+            coffee:['coffee','cafe'],
+            flight:['plane','airline','airport'],
+            picnic:['picnic'],
+            park:['park','garden'],
+            bus:['bus','coach'],
+            children:['kids','child','family'],
+            delay:['delayed','postpone','postponed'],
+            budget:['cost','costs','funding','spend'],
+            survey:['feedback','questionnaire'],
+            recommend:['recommendation','suggest','suggestion'],
+            deadline:['due','overdue'],
+            impact:['effect','affect','affected'],
+            colleague:['coworker','teammate','colleague']
+        };
+        function tl92Tokens(s) {
+            return String(s || '').toLowerCase().replace(/[^a-z0-9'’]+/g, ' ').split(/\s+/).map(function (w) {
+                return w.replace(/^[’']+|[’']+$/g, '').replace(/’/g, "'");
+            }).filter(Boolean);
+        }
+        function tl92Sentences(s) {
+            return String(s || '').split(/[.!?]+/).map(function (x) { return x.trim().toLowerCase().replace(/\s+/g, ' '); }).filter(function (x) { return tl92Tokens(x).length >= 5; });
+        }
+        function tl92Stem(w) {
+            var x = String(w || '');
+            if (x.length <= 3) return x;
+            if (x.slice(-3) === 'ing' && x.length > 5) return x.slice(0, -3);
+            if (x.slice(-2) === 'ed' && x.length > 4) return x.slice(0, -2);
+            if (x.slice(-2) === 'es' && x.length > 4) return x.slice(0, -2);
+            if (x.slice(-1) === 's' && x.length > 3 && x.slice(-2) !== 'ss') return x.slice(0, -1);
+            return x;
+        }
+        function tl92Ngrams(toks, n) {
+            var set = {}, i, key;
+            for (i = 0; i <= toks.length - n; i++) {
+                key = toks.slice(i, i + n).join(' ');
+                set[key] = 1;
+            }
+            return set;
+        }
+        function tl92CopiedMask(ansToks, sources, minN) {
+            minN = minN || 5;
+            var mask = ansToks.map(function () { return false; });
+            var srcSets = [];
+            (sources || []).forEach(function (src) {
+                var t = tl92Tokens(src);
+                if (t.length < minN) return;
+                var n, g = {};
+                for (n = minN; n <= t.length && n <= 12; n++) {
+                    var part = tl92Ngrams(t, n);
+                    Object.keys(part).forEach(function (k) { g[k] = n; });
+                }
+                srcSets.push(g);
+            });
+            var i, n, key;
+            for (i = 0; i < ansToks.length; i++) {
+                var maxN = 0;
+                for (n = Math.min(12, ansToks.length - i); n >= minN; n--) {
+                    key = ansToks.slice(i, i + n).join(' ');
+                    for (var s = 0; s < srcSets.length; s++) {
+                        if (srcSets[s][key]) { maxN = n; break; }
+                    }
+                    if (maxN) break;
+                }
+                if (maxN) for (n = 0; n < maxN; n++) mask[i + n] = true;
+            }
+            return mask;
+        }
+        function tl92Edit1(a, b) {
+            if (Math.abs(a.length - b.length) > 1) return false;
+            var i = 0, j = 0, d = 0;
+            while (i < a.length && j < b.length) {
+                if (a[i] === b[j]) { i++; j++; continue; }
+                if (++d > 1) return false;
+                if (a.length > b.length) i++;
+                else if (b.length > a.length) j++;
+                else { i++; j++; }
+            }
+            return d + (a.length - i) + (b.length - j) <= 1;
+        }
+        function tl92IsReal(w) {
+            var set = tl92EnSet();
+            var x = String(w || '').replace(/'/g, '');
+            if (!x) return false;
+            if (set[x] || set[tl92Stem(x)]) return true;
+            if (/^\d+$/.test(x)) return true;
+            if (x.length < 4) return false;
+            var buck = tl92Buckets()[x.slice(0, 3)] || [];
+            for (var i = 0; i < buck.length; i++) {
+                var d = buck[i];
+                if (Math.abs(d.length - x.length) <= 1 && tl92Edit1(x, d)) return true;
+            }
+            return false;
+        }
+        function tl92TopicWords(q) {
+            var out = {}, add = function (w) {
+                w = String(w || '').toLowerCase().replace(/'/g, '');
+                if (!w || TL92_STOP[w] || TL92_INSTR[w] || w.length < 3) return;
+                out[w] = 1;
+                out[tl92Stem(w)] = 1;
+                var syn = TL92_SYN[w] || TL92_SYN[tl92Stem(w)];
+                if (syn) syn.forEach(function (s) { out[s] = 1; out[tl92Stem(s)] = 1; });
+            };
+            (q.keywords || []).forEach(add);
+            tl92Tokens(q.prompt || q.question || '').forEach(add);
+            tl92Tokens(q.sampleAnswer || '').forEach(add);
+            return out;
+        }
+        function tl92I18nSeed() {
+            var extra = {
+                '请用自己的话写，不要直接复制题目或参考答案。': 'Please write it in your own words — don’t copy the prompt or the sample answer.',
+                '再多写几个自己的词，达到题目要求的字数。': 'Please write a few more words of your own to reach the word target.',
+                '请不要重复同一句话或同一组词。': 'Please don’t repeat the same sentence or the same words over and over.',
+                '请用清楚的英文来写，不要乱填字母。': 'Please write in clear English — random letters don’t count.',
+                '内容要和题目相关，请围绕题目来写。': 'Please keep your answer on topic and related to the question.',
+                '语法错误有点多，请修改后再提交。': 'There are quite a few grammar issues. Please revise and try again.',
+                '这次没有计分，你可以改一改再提交。': 'No points this time — you can edit and submit again.'
+            };
+            try {
+                if (window.TL_I18N && window.TL_I18N.en) {
+                    Object.keys(extra).forEach(function (k) { if (window.TL_I18N.en[k] == null) window.TL_I18N.en[k] = extra[k]; });
+                }
+            } catch (e) {}
+            return extra;
+        }
+        function evaluateWritingAnswer(q, text, gram) {
+            tl92I18nSeed();
+            var raw = String(text || '').trim();
+            var toks = tl92Tokens(raw);
+            var minWords = (q && (q.minWords || q.min_words)) || 8;
+            var result = { ok: false, reason: '', reasonKey: '', genuine: false, originalCount: 0, wordCount: toks.length, copiedCount: 0 };
+            if (toks.length < minWords) {
+                result.reasonKey = 'short';
+                result.reason = '再多写几个自己的词，达到题目要求的字数。';
+                return result;
+            }
+            var promptSrc = [q && (q.prompt || q.question) || ''];
+            var sampleSrc = [q && q.sampleAnswer || ''];
+            var promptMask = tl92CopiedMask(toks, promptSrc, 5);
+            var sampleMask = tl92CopiedMask(toks, sampleSrc, 5);
+            var afterPrompt = [];
+            var sampleCovered = 0;
+            var copiedBoth = 0;
+            for (var i = 0; i < toks.length; i++) {
+                if (!promptMask[i]) afterPrompt.push(toks[i]);
+                if (sampleMask[i]) sampleCovered++;
+                if (promptMask[i] || sampleMask[i]) copiedBoth++;
+            }
+            var original = afterPrompt;
+            result.originalCount = afterPrompt.length;
+            result.copiedCount = copiedBoth;
+            var promptCopied = toks.length - afterPrompt.length;
+            var promptRatio = promptCopied / Math.max(1, toks.length);
+            var sampleRatio = sampleCovered / Math.max(1, toks.length);
+            if (promptRatio >= 0.70 || sampleRatio >= 0.70) {
+                result.reasonKey = 'copied';
+                result.reason = '请用自己的话写，不要直接复制题目或参考答案。';
+                result.genuine = false;
+                return result;
+            }
+            var sents = tl92Sentences(raw);
+            var seenSent = {};
+            var repeatSent = sents.some(function (s) { if (seenSent[s]) return true; seenSent[s] = 1; return false; });
+            var uniq = {};
+            original.forEach(function (w) { uniq[w] = 1; });
+            var uniqRatio = Object.keys(uniq).length / Math.max(1, original.length);
+            if (repeatSent || (original.length >= 8 && uniqRatio < 0.34)) {
+                result.reasonKey = 'repeat';
+                result.reason = '请不要重复同一句话或同一组词。';
+                return result;
+            }
+            var real = 0;
+            original.forEach(function (w) { if (tl92IsReal(w)) real++; });
+            if (original.length >= 5 && real / original.length < 0.45) {
+                result.reasonKey = 'gibberish';
+                result.reason = '请用清楚的英文来写，不要乱填字母。';
+                return result;
+            }
+            var topic = tl92TopicWords(q || {});
+            var hits = 0;
+            original.forEach(function (w) {
+                var x = w.replace(/'/g, '');
+                if (topic[x] || topic[tl92Stem(x)]) hits++;
+            });
+            if (Object.keys(topic).length && hits < 1) {
+                result.reasonKey = 'topic';
+                result.reason = '内容要和题目相关，请围绕题目来写。';
+                result.genuine = true;
+                return result;
+            }
+            if (gram && !gram.error && !gram.skipped && Array.isArray(gram.matches)) {
+                var m = gram.matches.length;
+                var dens = m / Math.max(1, toks.length);
+                if (toks.length >= 8 && ((m >= 6 && dens >= 0.45) || (m >= 8 && dens >= 0.4))) {
+                    result.reasonKey = 'grammar';
+                    result.reason = '语法错误有点多，请修改后再提交。';
+                    result.genuine = true;
+                    return result;
+                }
+            }
+            result.ok = true;
+            result.genuine = true;
+            result.reasonKey = 'ok';
+            return result;
+        }
+        window.evaluateWritingAnswer = evaluateWritingAnswer;
+
+        function showWritingQualityHint(reason, genuine, sample) {
+            var box = document.getElementById('writingQualityHint');
+            if (!box) {
+                var input = document.getElementById('writingAnswerInput');
+                if (input && input.parentNode) {
+                    box = document.createElement('div');
+                    box.id = 'writingQualityHint';
+                    input.parentNode.appendChild(box);
+                }
+            }
+            if (!box) { showToast(t(reason) + ' ' + t('这次没有计分，你可以改一改再提交。'), 'warning'); return; }
+            var en = (window.TL_I18N && window.TL_I18N.en && window.TL_I18N.en[reason]) || '';
+            var body = '<p class="font-bold mb-1">' + escapeHTML(t(reason)) + '</p>';
+            if (en && t(reason) !== en) body += '<p class="text-slate-600 mb-1">' + escapeHTML(en) + '</p>';
+            body += '<p class="text-slate-500">' + escapeHTML(t('这次没有计分，你可以改一改再提交。')) + '</p>';
+            if (genuine && sample) {
+                body += '<p class="mt-2 text-slate-600"><span class="font-semibold">' + escapeHTML(t('参考答案：')) + '</span> ' + escapeHTML(sample) + '</p>';
+            }
+            box.className = 'text-xs rounded-xl border border-amber-200 bg-amber-50 text-amber-900 p-3';
+            box.innerHTML = body;
+            box.classList.remove('hidden');
+        }
+        window.showWritingQualityHint = showWritingQualityHint;
+
         window.submitWritingAnswer = async function() {
             if (appState.questionAnswered) return;
+            if (window.__tl92WritingBusy) return;
             const input = document.getElementById('writingAnswerInput');
             const q = appState.currentQuestion;
             if (!input || !q) return;
@@ -13969,18 +14240,29 @@ html, body{
                 return;
             }
 
-            const lower = text.toLowerCase();
-            const matchedKeywords = (q.keywords || []).filter(kw => lower.includes(kw.toLowerCase()));
-            const isGood = words.length >= minWords && (matchedKeywords.length >= 1 || !(q.keywords || []).length);
-            appState.tl85Answer = { text: text.slice(0, 4000) };
+            window.__tl92WritingBusy = true;
+            let gram = { matches: [], skipped: true };
+            try { gram = await checkEnglishGrammar(text); } catch (e) { gram = { error: true, matches: [] }; }
+            appState.latestGrammar = gram;
+            const quality = evaluateWritingAnswer(q, text, gram);
+            window.__tl92LastQuality = quality;
+            if (!quality.ok) {
+                window.__tl92WritingBusy = false;
+                showToast(t(quality.reason), 'warning');
+                showWritingQualityHint(quality.reason, !!quality.genuine, quality.genuine ? (q.sampleAnswer || '') : '');
+                renderGrammarFeedback('grammarFeedbackBox', text, gram, { title: t("写作语法与拼写建议") });
+                return;
+            }
+            var hint = document.getElementById('writingQualityHint');
+            if (hint) { hint.classList.add('hidden'); hint.innerHTML = ''; }
 
+            appState.tl85Answer = { text: text.slice(0, 4000) };
             appState.questionAnswered = true;
             appState.lastUserAnswer = text;
             input.disabled = true;
             const sampleInfo = q.sampleAnswer ? (isZeroQuestion(q) ? t(" 参考答案：") + q.sampleAnswer : ' Sample response: "' + q.sampleAnswer + '"') : '';
-            const gram = await checkEnglishGrammar(text);
-            appState.latestGrammar = gram;
-            await finalizeExerciseResult(isGood, (questionExplanation(q)) + sampleInfo);
+            window.__tl92WritingBusy = false;
+            await finalizeExerciseResult(true, (questionExplanation(q)) + sampleInfo);
             renderGrammarFeedback('grammarFeedbackBox', text, gram, { title: t("写作语法与拼写建议") });
         };
 
