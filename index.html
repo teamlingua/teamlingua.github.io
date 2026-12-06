@@ -4960,7 +4960,7 @@ html, body{
         const TL_MAIN_ROOM_NAME = 'Team Main';
         const TL_MAX_GROUP_NAME = 30;
         const TL_MAX_GROUPS_PER_USER = 5;
-        window.__TL_RELEASE = 91.7; /* r91.7: furniture art v3 (all 65 pictures redrawn on the exact 2:1 grid, front-right floor edge fixed, art-only: no DB change); r91.6: visit-back modal uses display name (never a raw uid), no fake pet when the visitor has none, list 回访 matches the wall, first-question toast skip + don't cover the visit log; r91.5: unified visitor log (who did what: visit pet / snack+message / yard meal+owner response / house visit) + 回访 on every entry, tl86_get_house logs house visits, r95 SQL; r91.4: cabin pet drag/hide/size + yard once + toast + makeup + visit log + no partner feed; r91.3: review banner + reading chip first paint + cabin r3 + snack wall + expr check */ /* r91.2: cabin r2 (bf91-r2) + Pets tab in nav + speak +1 / spacing + writing chip */ /* r91.1 pages (xiaoyou category cards + visitor fold, based on golive 8086aa8b) */ /* release87-furniture (base: release86-anti-farming md5 ec135c384ae70f07de365ba919169a85) */ /* release86-anti-farming (base: release85-plaza-skills) */ /* release85-plaza-skills (base: release84-egg-prompt-once) */ /* release84-egg-prompt-once (base: release83-corgi-pet-art-acc) */ // release83-corgi-pet-art-acc (base: release82-guest-trial) */ // release82-guest-trial (base: release81-bugfix) */ // release81-practice-bank (base: release80-hotfix (base: release79-experience // release76-partner-overhaul (base: release75-ar-poses-copet (base: release74-3d-clay-visuals (base: release73-pet-yard (base: release72-9-bugfixes (base: release71-social-redesign + yutong-fixes (base: release70-mobile-layout-fixes (base: release69-lively-ui-1to1)
+        window.__TL_RELEASE = 91.8; /* r91.8: 回访 (visit back) in the visit log and on the visitor wall now opens the visitor's yard to look around instead of sending your pet to 蹭饭 directly (the yard keeps its 派宠物来蹭饭 button, rules unchanged); r91.7: furniture art v3 (all 65 pictures redrawn on the exact 2:1 grid, front-right floor edge fixed, art-only: no DB change); r91.6: visit-back modal uses display name (never a raw uid), no fake pet when the visitor has none, list 回访 matches the wall, first-question toast skip + don't cover the visit log; r91.5: unified visitor log (who did what: visit pet / snack+message / yard meal+owner response / house visit) + 回访 on every entry, tl86_get_house logs house visits, r95 SQL; r91.4: cabin pet drag/hide/size + yard once + toast + makeup + visit log + no partner feed; r91.3: review banner + reading chip first paint + cabin r3 + snack wall + expr check */ /* r91.2: cabin r2 (bf91-r2) + Pets tab in nav + speak +1 / spacing + writing chip */ /* r91.1 pages (xiaoyou category cards + visitor fold, based on golive 8086aa8b) */ /* release87-furniture (base: release86-anti-farming md5 ec135c384ae70f07de365ba919169a85) */ /* release86-anti-farming (base: release85-plaza-skills) */ /* release85-plaza-skills (base: release84-egg-prompt-once) */ /* release84-egg-prompt-once (base: release83-corgi-pet-art-acc) */ // release83-corgi-pet-art-acc (base: release82-guest-trial) */ // release82-guest-trial (base: release81-bugfix) */ // release81-practice-bank (base: release80-hotfix (base: release79-experience // release76-partner-overhaul (base: release75-ar-poses-copet (base: release74-3d-clay-visuals (base: release73-pet-yard (base: release72-9-bugfixes (base: release71-social-redesign + yutong-fixes (base: release70-mobile-layout-fixes (base: release69-lively-ui-1to1)
         async function forceReloadLatest() {
             if (window.__tlForceReloading) return;
             window.__tlForceReloading = true;
@@ -18444,7 +18444,7 @@ body.tl69-tab-pet .tl71-house.open #petHouse{display:block !important}
     var uid = (r && r.id) || ref;
     var nm = name || (r && r.name) || nameFromVisitor(uid) || '';
     wrapOpenPetVisit();
-    /* r91.6: only the visit-log 回访 button matches the wall (send your pet). 看宠物 / 送零食 still open the visit modal. */
+    /* r91.8: 回访 (log + wall) opens the visitor's yard via tl80VisitBack; 看宠物 / 送零食 still open the visit modal. */
     if (!gift && asVisitBack && typeof window.tl80VisitBack === 'function') { window.tl80VisitBack(uid, nm); return; }
     if (typeof window.openPetVisit === 'function') window.openPetVisit(uid, { preselectSnack: !!gift, name: nm });
     else call('openPetVisit', uid);
@@ -20300,7 +20300,7 @@ body.tl73-ar-open{overflow:hidden}
   }
 
   /* ---------------- view someone else's personal yard (看院子 / 逛院) ---------------- */
-  function openYardOf(ref, name) {
+  function openYardOf(ref, name, opts) {
     /* r76: always resolve to the partner's real user UUID; never call tl73_get_yard / ensure_yard with a relation id */
     var p = findPartner(ref);
     var comp = COMPANIONS.find(function (c) { return c.id === ref; });
@@ -20319,7 +20319,7 @@ body.tl73-ar-open{overflow:hidden}
       openSheet(html);
     };
     if (!comp && !validHost) { toast(Z('没找到这位同学的小院', "Couldn't find this yard"), 'warning'); return; }
-    if (!pet && p && p.hasPersonalPet) openSheet(head + '<div class="sub">' + esc(Z('正在打开小院…', 'Opening the yard…')) + '</div>');
+    if (!pet && ((p && p.hasPersonalPet) || (opts && opts.fromVisitBack && validHost))) openSheet(head + '<div class="sub">' + esc(Z('正在打开小院…', 'Opening the yard…')) + '</div>');
     else draw(fallback);
     if (comp) return;
     var fail = function () {
@@ -24358,26 +24358,26 @@ body.tl69-tab-partner #tl77PlazaLbHost #colLeaderboard,
     toast(map[reason] || T('添加搭档失败，请稍后再试。'), 'warning');
   }
 
+  /* r91.8: 回访 no longer sends your pet to 蹭饭 straight away. It opens the visitor's yard (the existing TLPetYard.openYard
+     "xxx 的个人小院" view) so you can look around; the yard's own 派宠物来蹭饭 button keeps all the 蹭饭 rules and limits. */
   async function visitBack(uid, name) {
     if (!uid) return;
+    var UUIDRE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+    var nm = String(name == null ? '' : name).trim();
+    if (!nm || nm === String(uid) || UUIDRE.test(nm)) nm = T('搭档'); /* display name only, never a raw uid */
     try {
-      if (window.TLPetYard && typeof window.TLPetYard.sendVisit === 'function') {
-        await window.TLPetYard.sendVisit(uid, name);
+      if (window.TLPetYard && typeof window.TLPetYard.openYard === 'function') {
+        window.TLPetYard.openYard(uid, nm, { fromVisitBack: true });
         return;
       }
     } catch (_) {}
-    try {
-      if (window.sb && typeof window.sb.rpc === 'function') {
-        var res = await window.sb.rpc('tl73_send_pet_visit', { p_host_id: uid });
-        var d = res && res.data;
-        if (d && d.ok) { toast(T('已派出宠物去参观对方的院子啦～'), 'success'); return; }
-        if (d && d.reason) { toast(String(d.reason), 'warning'); return; }
-      }
+    try { /* yard module missing: fall back to the visit modal (look only, nothing is sent) */
+      if (typeof window.openPetVisit === 'function') { window.openPetVisit(uid, { name: nm }); return; }
     } catch (e) {
       toast((e && e.message) || T('参观失败，请稍后再试。'), 'warning');
       return;
     }
-    toast(T('已派出宠物去参观对方的院子啦～'), 'success');
+    toast(T('参观失败，请稍后再试。'), 'warning');
   }
   window.tl80VisitBack = visitBack;
 
