@@ -3450,6 +3450,7 @@ body.tl69 button.bg-indigo-600:not([id^="speedBtn_"]),body.tl69 button.bg-violet
  body.theme-b.tl69 #gameMain{padding:16px 16px calc(84px + env(safe-area-inset-bottom)) !important}
  #tl69Tabs{display:grid;grid-template-columns:repeat(4,1fr);position:fixed;left:0;right:0;bottom:0;z-index:40;height:calc(62px + env(safe-area-inset-bottom));padding:4px 8px calc(10px + env(safe-area-inset-bottom));background:rgba(255,251,242,.96);border-top:1.5px solid var(--line);backdrop-filter:blur(10px)}
  body.tl69 #firstQBanner{bottom:calc(62px + env(safe-area-inset-bottom)) !important}
+body.tl69-tab-pet #firstQBanner{display:none !important}
  /* home: hide practice until focus */
  html body.theme-b.tl69-tab-learn:not(.tl69-focus) #quizCard,html body.theme-b.tl69-tab-learn:not(.tl69-focus) #wrongBookPanel,html body.theme-b.tl69-tab-learn:not(.tl69-focus) #zeroStagePanel{display:none !important}
  html body.theme-b.tl69-focus #tl69Home,html body.theme-b.tl69-focus #tl69Tabs{display:none !important}
@@ -4924,7 +4925,7 @@ body.tl69 #checkinCard,body.tl69 #checkinBody{display:none !important}
         const TL_MAIN_ROOM_NAME = 'Team Main';
         const TL_MAX_GROUP_NAME = 30;
         const TL_MAX_GROUPS_PER_USER = 5;
-        window.__TL_RELEASE = 91.5; /* r91.5: unified visitor log (who did what: visit pet / snack+message / yard meal+owner response / house visit) + 回访 on every entry, tl86_get_house logs house visits, r95 SQL; r91.4: cabin pet drag/hide/size + yard once + toast + makeup + visit log + no partner feed; r91.3: review banner + reading chip first paint + cabin r3 + snack wall + expr check */ /* r91.2: cabin r2 (bf91-r2) + Pets tab in nav + speak +1 / spacing + writing chip */ /* r91.1 pages (xiaoyou category cards + visitor fold, based on golive 8086aa8b) */ /* release87-furniture (base: release86-anti-farming md5 ec135c384ae70f07de365ba919169a85) */ /* release86-anti-farming (base: release85-plaza-skills) */ /* release85-plaza-skills (base: release84-egg-prompt-once) */ /* release84-egg-prompt-once (base: release83-corgi-pet-art-acc) */ // release83-corgi-pet-art-acc (base: release82-guest-trial) */ // release82-guest-trial (base: release81-bugfix) */ // release81-practice-bank (base: release80-hotfix (base: release79-experience // release76-partner-overhaul (base: release75-ar-poses-copet (base: release74-3d-clay-visuals (base: release73-pet-yard (base: release72-9-bugfixes (base: release71-social-redesign + yutong-fixes (base: release70-mobile-layout-fixes (base: release69-lively-ui-1to1)
+        window.__TL_RELEASE = 91.6; /* r91.6: visit-back modal uses display name (never a raw uid), no fake pet when the visitor has none, list 回访 matches the wall, first-question toast skip + don't cover the visit log; r91.5: unified visitor log (who did what: visit pet / snack+message / yard meal+owner response / house visit) + 回访 on every entry, tl86_get_house logs house visits, r95 SQL; r91.4: cabin pet drag/hide/size + yard once + toast + makeup + visit log + no partner feed; r91.3: review banner + reading chip first paint + cabin r3 + snack wall + expr check */ /* r91.2: cabin r2 (bf91-r2) + Pets tab in nav + speak +1 / spacing + writing chip */ /* r91.1 pages (xiaoyou category cards + visitor fold, based on golive 8086aa8b) */ /* release87-furniture (base: release86-anti-farming md5 ec135c384ae70f07de365ba919169a85) */ /* release86-anti-farming (base: release85-plaza-skills) */ /* release85-plaza-skills (base: release84-egg-prompt-once) */ /* release84-egg-prompt-once (base: release83-corgi-pet-art-acc) */ // release83-corgi-pet-art-acc (base: release82-guest-trial) */ // release82-guest-trial (base: release81-bugfix) */ // release81-practice-bank (base: release80-hotfix (base: release79-experience // release76-partner-overhaul (base: release75-ar-poses-copet (base: release74-3d-clay-visuals (base: release73-pet-yard (base: release72-9-bugfixes (base: release71-social-redesign + yutong-fixes (base: release70-mobile-layout-fixes (base: release69-lively-ui-1to1)
         async function forceReloadLatest() {
             if (window.__tlForceReloading) return;
             window.__tlForceReloading = true;
@@ -9672,9 +9673,22 @@ body.tl69 #checkinCard,body.tl69 #checkinBody{display:none !important}
             if (!modal || !body) return;
             if (!pet) { showToast(t("对方还没有领养宠物"), 'info'); return; }
             const mine = appState.currentUser && appState.currentUser.id === uid;
+            const looksUid = function (v) { return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(v || '').trim()); };
+            const personName = (function () {
+                var n = (opts && (opts.name || opts.personName)) || pet.display_name || pet.owner_name || pet.user_name || pet.owner || '';
+                n = String(n || '').trim();
+                if (!n || looksUid(n) || n === uid) {
+                    var list = (appState.petVisitors || []);
+                    var m = list.find(function (x) { return x && String(x.visitor_id || x.user_id || x.id || '') === uid; });
+                    if (m) n = String(m.visitor_name || m.name || m.nickname || m.display_name || '').trim();
+                }
+                if (!n || looksUid(n) || n === uid) return t("搭档");
+                return n;
+            })();
+            const petTitle = (pet.name && !looksUid(pet.name) && String(pet.name) !== uid) ? String(pet.name) : personName;
             const stageLabel = t((typeof PET_STAGE_LABEL !== 'undefined' && PET_STAGE_LABEL[pet.stage]) || '') || (pet.stage || '');
             const avatar = (typeof petAvatarHtml === 'function')
-                ? petAvatarHtml(pet, { sizeClass: 'w-28 h-28 rounded-2xl bg-orange-50', wrapClass: 'mx-auto', fontClass: 'text-3xl', alt: pet.name || '' })
+                ? petAvatarHtml(pet, { sizeClass: 'w-28 h-28 rounded-2xl bg-orange-50', wrapClass: 'mx-auto', fontClass: 'text-3xl', alt: petTitle })
                 : '';
             const presets = PET_VISIT_PRESETS.map(function (p) {
                 return '<button type="button" class="pet-visit-preset px-2.5 py-1.5 rounded-xl border border-slate-200 bg-white text-[11px] text-slate-800 font-medium text-left" data-preset="' + p.id + '" onclick="window.pickVisitPreset(\'' + p.id + '\')">' + escapeHTML(p.text) + '</button>';
@@ -9688,7 +9702,7 @@ body.tl69 #checkinCard,body.tl69 #checkinBody{display:none !important}
                     ? t("积分不够，买不了这份食物")
                     : (info.drops ? t("会掉段 · 还需 {need} 分", { need: info.needMore }) : t("送一份小零食（5 积分，饱食度 +15）"));
                 form = '<div class="mt-3 text-left min-w-0">'
-                    + '<div class="text-xs font-bold text-slate-800 mb-1">' + escapeHTML(t("给 {name} 留言", { name: pet.name || t("宠物") })) + '</div>'
+                    + '<div class="text-xs font-bold text-slate-800 mb-1">' + escapeHTML(t("给 {name} 留言", { name: personName })) + '</div>'
                     + '<p class="text-[11px] text-slate-600 mb-1.5 leading-relaxed">' + t("选一句英文，也可以再写一句（不超过 80 个字符）") + '</p>'
                     + '<div id="petVisitPresets" class="grid grid-cols-1 gap-1.5">' + presets + '</div>'
                     + '<label class="block mt-2 text-[11px] font-semibold text-slate-700" for="petVisitFree">' + t("短留言（英文，选填）") + '</label>'
@@ -9706,8 +9720,8 @@ body.tl69 #checkinCard,body.tl69 #checkinBody{display:none !important}
             }
             body.innerHTML = '<div class="text-center min-w-0">'
                 + avatar
-                + '<div class="mt-2 text-sm font-bold text-slate-900">' + escapeHTML(pet.name || t("宠物")) + '</div>'
-                + '<div class="text-[11px] text-slate-600">' + escapeHTML((pet.display_name || '') + ' · ' + (typeof petSpeciesLabel === 'function' ? petSpeciesLabel(pet.species) : '') + ' · ' + stageLabel) + ' · ' + t("成长") + ' ' + (pet.growth || 0) + '</div>'
+                + '<div class="mt-2 text-sm font-bold text-slate-900" data-tl96-title="1">' + escapeHTML(petTitle) + '</div>'
+                + '<div class="text-[11px] text-slate-600" data-tl96-sub="1">' + escapeHTML(personName + ' · ' + (typeof petSpeciesLabel === 'function' ? petSpeciesLabel(pet.species) : '') + ' · ' + stageLabel) + ' · ' + t("成长") + ' ' + (pet.growth || 0) + '</div>'
                 + form + '</div>';
             appState.petVisitTarget = { userId: uid, pet: pet, preset: null };
             modal.classList.remove('hidden');
@@ -11254,12 +11268,52 @@ body.tl69 #checkinCard,body.tl69 #checkinBody{display:none !important}
                 return (res && typeof res.count === 'number') ? res.count : 0;
             } catch (_) { return 1; }
         }
+        function hideFirstQBanner() {
+            const b = document.getElementById('firstQBanner');
+            if (b) { b.classList.add('hidden'); b.setAttribute('aria-hidden', 'true'); b.style.setProperty('display', 'none', 'important'); }
+        }
+        function firstQPetTabOpen() {
+            try {
+                if (window.tl69GetTab && window.tl69GetTab() === 'pet') return true;
+                if (document.body.classList.contains('tl69-tab-pet')) return true;
+            } catch (_) {}
+            return false;
+        }
+        function revealFirstQBanner() {
+            if (firstQFlag() || !appState.firstQMode || firstQPetTabOpen()) { hideFirstQBanner(); return false; }
+            const b = document.getElementById('firstQBanner');
+            if (!b) return false;
+            b.classList.remove('hidden');
+            b.removeAttribute('aria-hidden');
+            b.style.removeProperty('display');
+            return true;
+        }
+        function syncFirstQBannerForTab() {
+            if (firstQFlag() || !appState.firstQMode || firstQPetTabOpen()) hideFirstQBanner();
+            else revealFirstQBanner();
+        }
+        (function hookFirstQTab() {
+            function wrap() {
+                if (typeof window.tl69SetTab !== 'function' || window.tl69SetTab.__r96fq) return !!window.tl69SetTab;
+                var o = window.tl69SetTab;
+                window.tl69SetTab = function () {
+                    var r = o.apply(this, arguments);
+                    try { syncFirstQBannerForTab(); } catch (_) {}
+                    return r;
+                };
+                window.tl69SetTab.__r96fq = true;
+                return true;
+            }
+            if (!wrap()) { document.addEventListener('DOMContentLoaded', wrap); setTimeout(wrap, 0); setTimeout(wrap, 400); setTimeout(wrap, 1200); }
+        })();
         window.startFirstQuestionIfNeeded = async function(opts) {
             const u = appState.currentUser;
             if (!u || !u.id || appState.firstQMode || appState.reviewMode) return false;
             if (firstQFlag()) return false;
             const uid = u.id;
             const n = await countMyAnswers();
+            /* r91.6: Skip (or another tab) may have finished during the await — do not re-show */
+            if (firstQFlag()) return false;
             if (!appState.currentUser || appState.currentUser.id !== uid) return false;
             if (n > 0) { setFirstQFlag('had_answers'); return false; }
             const om = document.getElementById('onboardingModal');
@@ -11274,8 +11328,7 @@ body.tl69 #checkinCard,body.tl69 #checkinBody{display:none !important}
                 window.setPracticeTab('zero', { noLoad: true });
             }
             window.loadNextAdaptiveQuestion();
-            const b = document.getElementById('firstQBanner');
-            if (b) b.classList.remove('hidden');
+            revealFirstQBanner();
             const card = document.getElementById('quizCard') || document.getElementById('colPractice');
             if (card) { try { card.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (_) {} }
             return true;
@@ -11283,8 +11336,7 @@ body.tl69 #checkinCard,body.tl69 #checkinBody{display:none !important}
         window.skipFirstQuestion = function() {
             appState.firstQMode = false;
             setFirstQFlag('skipped');
-            const b = document.getElementById('firstQBanner');
-            if (b) b.classList.add('hidden');
+            hideFirstQBanner();
         };
         function handleFirstQuestionDone(isCorrect, earned) {
             appState.firstQMode = false;
@@ -17749,6 +17801,7 @@ body.tl69-tab-pet .tl71-house.open #petHouse{display:block !important}
       '{name} 来蹭饭了': { en: '{name} came for a meal', ja: '{name} さんがごはんをもらいに来ました', ko: '{name} 님이 밥 얻어먹으러 왔어요', es: '{name} vino a comer', vi: '{name} đến ăn nhờ', th: '{name} แวะมากินข้าว' },
       '{name} 正在蹭饭': { en: '{name} is having a meal now', ja: '{name} さんがいまごはん中です', ko: '{name} 님이 지금 밥 먹는 중이에요', es: '{name} está comiendo ahora', vi: '{name} đang ăn nhờ', th: '{name} กำลังกินข้าวอยู่' },
       '{name} 在院外排队蹭饭': { en: '{name} is queuing outside for a meal', ja: '{name} さんが門の外で順番待ちです', ko: '{name} 님이 밖에서 줄 서는 중이에요', es: '{name} hace cola fuera para comer', vi: '{name} đang xếp hàng ngoài sân', th: '{name} กำลังต่อคิวอยู่นอกลาน' },
+      '搭档': { en: 'Teammate', ja: '仲間', ko: '파트너', es: 'Compañero', vi: 'Đồng đội', th: 'เพื่อนร่วมทีม' },
       '{name} 参观了你的小屋': { en: '{name} visited your cottage', ja: '{name} さんがあなたのハウスを見に来ました', ko: '{name} 님이 내 오두막을 구경했어요', es: '{name} visitó tu casita', vi: '{name} đã tham quan nhà nhỏ của bạn', th: '{name} เข้ามาชมบ้านหลังเล็กของคุณ' },
       '{name} 来看了你的宠物': { en: '{name} came to see your pet', ja: '{name} さんがあなたのペットに会いに来ました', ko: '{name} 님이 내 펫을 보러 왔어요', es: '{name} vino a ver a tu mascota', vi: '{name} đến thăm thú cưng của bạn', th: '{name} มาดูสัตว์เลี้ยงของคุณ' },
       '{name} 送来了零食': { en: '{name} brought a snack', ja: '{name} さんがおやつを届けてくれました', ko: '{name} 님이 간식을 보내왔어요', es: '{name} trajo un tentempié', vi: '{name} gửi tới một món ăn vặt', th: '{name} ส่งขนมมาให้' },
@@ -17866,12 +17919,34 @@ body.tl69-tab-pet .tl71-house.open #petHouse{display:block !important}
   }
 
   /* ---------- pet visit resolution (VIC23 etc.) ---------- */
+  function looksLikeUid(v) {
+    return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(v || '').trim());
+  }
+  function nameFromVisitor(uid) {
+    var id = String(uid || '');
+    var list = (A().petVisitors || []).concat(members());
+    var m = list.find(function (x) {
+      return x && (String(x.visitor_id || x.user_id || x.id || '') === id);
+    });
+    if (!m) return '';
+    return String(m.visitor_name || m.name || m.nickname || m.display_name || '').trim();
+  }
+  function safePersonName(name, uid) {
+    var n = String(name || '').trim();
+    if (!n || looksLikeUid(n) || (uid && n === String(uid))) return T('搭档');
+    return n;
+  }
   function resolveUser(ref) {
     var raw = String(ref || '').trim();
     if (!raw) return null;
     var low = raw.toLowerCase();
     var pets = A().roomPets || {};
-    if (pets[raw]) return { id: raw, pet: pets[raw] };
+    function pack(id, pet, name) {
+      var n = name || nameFromVisitor(id) || (pet && (pet.display_name || pet.owner_name || pet.user_name)) || '';
+      if (looksLikeUid(n) || n === id) n = '';
+      return { id: id, name: n, pet: pet || (pets[id] || null) };
+    }
+    if (pets[raw]) return pack(raw, pets[raw]);
     var k = Object.keys(pets).find(function (id) {
       var p = pets[id] || {};
       return id.toLowerCase() === low
@@ -17879,7 +17954,7 @@ body.tl69-tab-pet .tl71-house.open #petHouse{display:block !important}
         || String(p.owner_name || '').toLowerCase() === low
         || String(p.user_name || '').toLowerCase() === low;
     });
-    if (k) return { id: k, pet: pets[k] };
+    if (k) return pack(k, pets[k]);
     var list = members().concat(A().petVisitors || []);
     var m = list.find(function (x) {
       return x && (
@@ -17890,26 +17965,35 @@ body.tl69-tab-pet .tl71-house.open #petHouse{display:block !important}
     });
     if (m) {
       var mid = m.id || m.visitor_id || m.user_id || raw;
-      return { id: mid, name: m.name || m.visitor_name, pet: pets[mid] || null };
+      return pack(mid, pets[mid] || null, m.name || m.visitor_name || m.nickname || m.display_name);
     }
-    return { id: raw, name: raw, pet: null };
+    return pack(raw, null, '');
   }
   function wrapOpenPetVisit() {
     if (typeof window.openPetVisit !== 'function' || window.openPetVisit.__r71) return;
     var orig = window.openPetVisit;
     window.openPetVisit = function (userId, opts) {
+      opts = opts || {};
       var r = resolveUser(userId);
-      var uid = r && r.id;
-      if (r && !r.pet && !(A().roomPets || {})[uid]) {
-        var pets = A().roomPets || {};
-        /* still try original — it toasts if missing; we synthesize a minimal pet so gift-back works */
-        pets[uid] = pets[uid] || {
-          name: (r.name || 'Pet'), species: 'cat', stage: 'young',
-          display_name: r.name || uid, user_id: uid
-        };
-        A().roomPets = pets;
+      var uid = (r && r.id) || userId;
+      var name = opts.name || (r && r.name) || nameFromVisitor(uid) || '';
+      opts = Object.assign({}, opts, { name: name });
+      /* r91.6: never invent a fake pet (that was showing the raw uid + a default kitten) */
+      var go = function () { return orig.call(this, uid, opts); }.bind(this);
+      if ((!name || looksLikeUid(name)) && uid && window.sb && typeof window.sb.from === 'function' && (A().roomPets || {})[uid]) {
+        try {
+          var req = window.sb.from('profiles').select('display_name,username').eq('id', uid).maybeSingle();
+          if (req && typeof req.then === 'function') {
+            return req.then(function (res) {
+              var d = res && res.data;
+              var n = d && (d.display_name || d.username);
+              if (n && !looksLikeUid(n)) opts.name = String(n).trim();
+              return go();
+            }).catch(function () { return go(); });
+          }
+        } catch (_) {}
       }
-      return orig.call(this, uid, opts);
+      return go();
     };
     window.openPetVisit.__r71 = true;
   }
@@ -17920,12 +18004,14 @@ body.tl69-tab-pet .tl71-house.open #petHouse{display:block !important}
     rows.forEach(function (v, i) {
       var row = box.querySelectorAll('.py-1\\.5, .border-b')[i] || box.children[1 + i];
       if (!row || row.querySelector('[data-tl71-visit]')) return;
-      var id = v.visitor_id || v.user_id || v.visitor_name;
+      var id = v.visitor_id || v.user_id || '';
+      var vname = v.visitor_name || v.name || v.nickname || '';
       var lab = (v.gift === 'snack') ? T('回礼') : T('回访');
       var btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'tl69-poke';
       btn.setAttribute('data-tl71-visit', String(id || ''));
+      if (vname) btn.setAttribute('data-name', String(vname));
       btn.textContent = lab;
       btn.style.marginTop = '6px';
       row.appendChild(btn);
@@ -18044,7 +18130,7 @@ body.tl69-tab-pet .tl71-house.open #petHouse{display:block !important}
       var name = r.visitor_name || r.name || r.nickname || T('同学');
       var id = r.visitor_id || r.user_id || '';
       var lt = logText(g);
-      var btn = '<button type="button" class="tl69-poke" data-tl71-visit="' + esc(id || name) + '">' + esc(T('回访')) + '</button>';
+      var btn = '<button type="button" class="tl69-poke" data-tl71-visit="' + esc(id || '') + '" data-name="' + esc(name) + '">' + esc(T('回访')) + '</button>';
       return '<div class="tl71-frow" data-tl95-type="' + esc(logType(r)) + '">' + av(name) + '<div class="tx">' + (lt.icon ? '<span aria-hidden="true">' + lt.icon + '</span> ' : '') + esc(lt.text)
         + ' <span class="tl71-ago" style="color:#9A7A86;font-weight:500;margin-left:4px;white-space:nowrap">' + esc(visitAgo(r)) + '</span>'
         + '</div>' + btn + '</div>';
@@ -18296,10 +18382,15 @@ body.tl69-tab-pet .tl71-house.open #petHouse{display:block !important}
   };
 
   function doPoke(ref) { call('nudgeMember', ref); }
-  function doVisit(ref, gift) {
+  function doVisit(ref, gift, name, asVisitBack) {
+    var r = resolveUser(ref);
+    var uid = (r && r.id) || ref;
+    var nm = name || (r && r.name) || nameFromVisitor(uid) || '';
     wrapOpenPetVisit();
-    if (typeof window.openPetVisit === 'function') window.openPetVisit(ref, { preselectSnack: !!gift });
-    else call('openPetVisit', ref);
+    /* r91.6: only the visit-log 回访 button matches the wall (send your pet). 看宠物 / 送零食 still open the visit modal. */
+    if (!gift && asVisitBack && typeof window.tl80VisitBack === 'function') { window.tl80VisitBack(uid, nm); return; }
+    if (typeof window.openPetVisit === 'function') window.openPetVisit(uid, { preselectSnack: !!gift, name: nm });
+    else call('openPetVisit', uid);
     if (gift) setTimeout(function () { var c = $('petVisitGift'); if (c && !c.disabled) c.checked = true; }, 0);
   }
   function post(text) {
@@ -18343,7 +18434,7 @@ body.tl69-tab-pet .tl71-house.open #petHouse{display:block !important}
         if (lab) lab.textContent = h.classList.contains('open') ? T('收起 ▴') : T('展开小屋 ▾');
         return;
       }
-      if ((x = t.closest('[data-tl71-visit]'))) { e.preventDefault(); doVisit(x.getAttribute('data-tl71-visit')); return; }
+      if ((x = t.closest('[data-tl71-visit]'))) { e.preventDefault(); doVisit(x.getAttribute('data-tl71-visit'), false, x.getAttribute('data-name') || '', true); return; }
       if ((x = t.closest('[data-tl71]'))) {
         var act = x.getAttribute('data-tl71');
         var ref = x.getAttribute('data-ref') || '';
@@ -24231,6 +24322,7 @@ body.tl69-tab-partner #tl77PlazaLbHost #colLeaderboard,
     }
     toast(T('已派出宠物去参观对方的院子啦～'), 'success');
   }
+  window.tl80VisitBack = visitBack;
 
   function goTour() {
     try {
@@ -24257,10 +24349,7 @@ body.tl69-tab-partner #tl77PlazaLbHost #colLeaderboard,
         e.preventDefault(); e.stopPropagation();
         (function (uid, name) {
           try {
-            var A = window.appState || {};
-            A.roomPets = A.roomPets || {};
-            if (uid && !A.roomPets[uid]) A.roomPets[uid] = { name: name || 'Pet', species: 'cat', stage: 'young', display_name: name || uid, user_id: uid, fullness: 50 };
-            if (typeof window.openPetVisit === 'function') window.openPetVisit(uid, { preselectSnack: true });
+            if (typeof window.openPetVisit === 'function') window.openPetVisit(uid, { preselectSnack: true, name: name || '' });
           } catch (err) { try { (window.showToast || function () {})(String(err && err.message || err), 'warning'); } catch (_) {} }
         })(t.getAttribute('data-uid'), t.getAttribute('data-name'));
       } else if (act === 'visit-back') { /* r95: the wall's 回访 / 也去参观 button had no handler; visitBack() already existed */

@@ -1,4 +1,4 @@
-/* TeamLingua service worker r42 (release 91.5): network-first / pass-through + web push.
+/* TeamLingua service worker r43 (release 91.6): network-first / pass-through + web push.
    Exists so the app is installable and can show practice reminders.
    Does not cache HTML/JS/CSS, so new releases are never served from an old cache. */
 self.addEventListener('install', (event) => {
