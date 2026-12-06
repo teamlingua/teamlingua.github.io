@@ -64,9 +64,13 @@
     <!-- Tailwind: compiled CSS is inlined below (no Play CDN). Chinese text uses the system font stack. -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
-    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&amp;family=Nunito:wght@600;700;800&amp;display=swap" rel="stylesheet">
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin="">
     <link rel="preconnect" href="https://abcwiryhsqenehhrvojs.supabase.co" crossorigin="">
+    <!-- loadspeed: start supabase.js + latin heading fonts during HTML download (not after the parser reaches them). Font URLs are the current Google Fonts latin woff2 for Fredoka v17 / Nunito v32; re-check if the stylesheet URL is bumped. -->
+    <link rel="preload" as="script" crossorigin href="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.1/dist/umd/supabase.js">
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="https://fonts.gstatic.com/s/fredoka/v17/X7n64b87HvSqjb_WIi2yDCRwoQ_k7367_DWu89XgHPyh.woff2">
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="https://fonts.gstatic.com/s/nunito/v32/XRXV3I6Li01BKofINeaBTMnFcQ.woff2">
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&amp;family=Nunito:wght@600;700;800&amp;display=swap" rel="stylesheet">
     <script>
     /* Inline Lucide subset (icons pinned from lucide@1.76.0) — replaces the 100KB+ unpkg lucide@latest bundle */
     (function () {
@@ -3709,12 +3713,43 @@ body.tl69 #checkinCard,body.tl69 #checkinBody{display:none !important}
 #tl69PetView.bf91-petwait .tl69-pethead>*,#tl69PetView.bf91-petwait .tl69-xp,#tl69PetView.bf91-petwait .tl79-preview,#tl69PetView.bf91-petwait .tl72-egg{visibility:hidden}
 @media (prefers-reduced-motion:reduce){.bf91-spin,.bf91-skel{animation:none}}
 </style>
+<style id="r916MobileFit">
+/* r91.6 mobile-fit: #toastContainer used width:100% + right:20px, so the box was
+   14–20px wider than the viewport on phones < 404px. On iOS Safari that leftover
+   width can expand the layout viewport and clip the whole page on the right.
+   Use left/right insets instead, and keep overflow-x:clip as a backstop. */
+#toastContainer{
+  left:16px;
+  right:16px;
+  width:auto;
+  max-width:24rem;
+  padding-left:0;
+  padding-right:0;
+  box-sizing:border-box;
+}
+@media (min-width:640px){
+  #toastContainer{
+    left:auto;
+    right:20px;
+    width:auto;
+    max-width:24rem;
+  }
+}
+html, body{
+  overflow-x:clip;
+  max-width:100%;
+}
+#gameMain, #tl69Home{
+  max-width:100%;
+  min-width:0;
+}
+</style>
 </head>
 <body class="theme-b min-h-screen flex flex-col antialiased selection:bg-indigo-100 selection:text-indigo-700">
     
 
     <!-- 全局轻量提示框 (替代 alert) -->
-    <div id="toastContainer" class="fixed top-5 right-5 z-[100] flex flex-col gap-2 pointer-events-none max-w-sm w-full px-4 sm:px-0"></div>
+    <div id="toastContainer" class="fixed top-5 left-4 right-4 sm:left-auto sm:right-5 z-[100] flex flex-col gap-2 pointer-events-none sm:max-w-sm"></div>
 
     <!-- r16-invite: daily goal reached toast with invite CTA (shown only when +10 bonus is awarded) -->
     <div id="goalReachedToast" class="hidden">
@@ -3861,24 +3896,24 @@ body.tl69 #checkinCard,body.tl69 #checkinBody{display:none !important}
                 <p class="tl-featured-on__label">Featured on</p>
                 <div class="tl-featured-on__row">
                     <a href="https://launchigniter.com" target="_blank" rel="noopener" title="LaunchIgniter">
-                        <img src="https://launchigniter.com/api/badge/teamlingua?theme=light" alt="Featured on LaunchIgniter" width="212" height="55">
+                        <img src="https://launchigniter.com/api/badge/teamlingua?theme=light" alt="Featured on LaunchIgniter" width="212" height="55" loading="lazy" decoding="async" fetchpriority="low">
                     </a>
                     <a href="https://turbo0.com/item/teamlingua" target="_blank" rel="noopener noreferrer" title="Turbo0">
-                        <img src="https://img.turbo0.com/badge-listed-light.svg" alt="Listed on Turbo0" width="200" height="66">
+                        <img src="https://img.turbo0.com/badge-listed-light.svg" alt="Listed on Turbo0" width="200" height="66" loading="lazy" decoding="async" fetchpriority="low">
                     </a>
                     <a href="https://fazier.com" target="_blank" rel="noopener" title="Fazier">
-                        <img src="https://fazier.com/api/v1/public/badges/launch_badges.svg?badge_type=featured&amp;theme=light" alt="Featured on Fazier" width="182" height="43" loading="lazy" decoding="async">
+                        <img src="https://fazier.com/api/v1/public/badges/launch_badges.svg?badge_type=featured&amp;theme=light" alt="Featured on Fazier" width="182" height="43" loading="lazy" decoding="async" fetchpriority="low">
                     </a>
                     <a href="https://twelve.tools" target="_blank" rel="noopener" title="Twelve Tools">
-                        <img src="https://twelve.tools/badge0-light.svg" alt="Featured on Twelve Tools" width="200" height="54">
+                        <img src="https://twelve.tools/badge0-light.svg" alt="Featured on Twelve Tools" width="200" height="54" loading="lazy" decoding="async" fetchpriority="low">
                     </a>
                     <a href="https://startuptrusted.com" target="_blank" rel="noopener" title="StartupTrusted">
-                        <img src="https://startuptrusted.com/api/badge?type=featured&amp;style=light" alt="Featured on StartupTrusted" width="240" height="54">
+                        <img src="https://startuptrusted.com/api/badge?type=featured&amp;style=light" alt="Featured on StartupTrusted" width="240" height="54" loading="lazy" decoding="async" fetchpriority="low">
                     </a>
                     <a href="https://findly.tools" target="_blank" rel="noopener noreferrer" title="Findly.tools">
-                        <img src="https://findly.tools/badges/findly-tools-badge-light.svg" alt="FEATURED ON Findly.tools" width="139" height="44">
+                        <img src="https://findly.tools/badges/findly-tools-badge-light.svg" alt="FEATURED ON Findly.tools" width="139" height="44" loading="lazy" decoding="async" fetchpriority="low">
                     </a>
-                    <a href="https://dailypings.com/p/teamlingua" target="_blank" rel="noopener" title="Featured on DailyPings"><img src="https://dailypings.com/badge.svg" alt="Featured on DailyPings" width="179" height="32" /></a>
+                    <a href="https://dailypings.com/p/teamlingua" target="_blank" rel="noopener" title="Featured on DailyPings"><img src="https://dailypings.com/badge.svg" alt="Featured on DailyPings" width="179" height="32" loading="lazy" decoding="async" fetchpriority="low" /></a>
                 </div>
                 <p class="tl-featured-on__copy">&copy; 2026 TeamLingua · <a href="privacy.html">Privacy Policy · 隐私政策</a></p>
             </div>
@@ -4925,7 +4960,7 @@ body.tl69 #checkinCard,body.tl69 #checkinBody{display:none !important}
         const TL_MAIN_ROOM_NAME = 'Team Main';
         const TL_MAX_GROUP_NAME = 30;
         const TL_MAX_GROUPS_PER_USER = 5;
-        window.__TL_RELEASE = 91.6; /* r91.6: visit-back modal uses display name (never a raw uid), no fake pet when the visitor has none, list 回访 matches the wall, first-question toast skip + don't cover the visit log; r91.5: unified visitor log (who did what: visit pet / snack+message / yard meal+owner response / house visit) + 回访 on every entry, tl86_get_house logs house visits, r95 SQL; r91.4: cabin pet drag/hide/size + yard once + toast + makeup + visit log + no partner feed; r91.3: review banner + reading chip first paint + cabin r3 + snack wall + expr check */ /* r91.2: cabin r2 (bf91-r2) + Pets tab in nav + speak +1 / spacing + writing chip */ /* r91.1 pages (xiaoyou category cards + visitor fold, based on golive 8086aa8b) */ /* release87-furniture (base: release86-anti-farming md5 ec135c384ae70f07de365ba919169a85) */ /* release86-anti-farming (base: release85-plaza-skills) */ /* release85-plaza-skills (base: release84-egg-prompt-once) */ /* release84-egg-prompt-once (base: release83-corgi-pet-art-acc) */ // release83-corgi-pet-art-acc (base: release82-guest-trial) */ // release82-guest-trial (base: release81-bugfix) */ // release81-practice-bank (base: release80-hotfix (base: release79-experience // release76-partner-overhaul (base: release75-ar-poses-copet (base: release74-3d-clay-visuals (base: release73-pet-yard (base: release72-9-bugfixes (base: release71-social-redesign + yutong-fixes (base: release70-mobile-layout-fixes (base: release69-lively-ui-1to1)
+        window.__TL_RELEASE = 91.7; /* r91.7: furniture art v3 (all 65 pictures redrawn on the exact 2:1 grid, front-right floor edge fixed, art-only: no DB change); r91.6: visit-back modal uses display name (never a raw uid), no fake pet when the visitor has none, list 回访 matches the wall, first-question toast skip + don't cover the visit log; r91.5: unified visitor log (who did what: visit pet / snack+message / yard meal+owner response / house visit) + 回访 on every entry, tl86_get_house logs house visits, r95 SQL; r91.4: cabin pet drag/hide/size + yard once + toast + makeup + visit log + no partner feed; r91.3: review banner + reading chip first paint + cabin r3 + snack wall + expr check */ /* r91.2: cabin r2 (bf91-r2) + Pets tab in nav + speak +1 / spacing + writing chip */ /* r91.1 pages (xiaoyou category cards + visitor fold, based on golive 8086aa8b) */ /* release87-furniture (base: release86-anti-farming md5 ec135c384ae70f07de365ba919169a85) */ /* release86-anti-farming (base: release85-plaza-skills) */ /* release85-plaza-skills (base: release84-egg-prompt-once) */ /* release84-egg-prompt-once (base: release83-corgi-pet-art-acc) */ // release83-corgi-pet-art-acc (base: release82-guest-trial) */ // release82-guest-trial (base: release81-bugfix) */ // release81-practice-bank (base: release80-hotfix (base: release79-experience // release76-partner-overhaul (base: release75-ar-poses-copet (base: release74-3d-clay-visuals (base: release73-pet-yard (base: release72-9-bugfixes (base: release71-social-redesign + yutong-fixes (base: release70-mobile-layout-fixes (base: release69-lively-ui-1to1)
         async function forceReloadLatest() {
             if (window.__tlForceReloading) return;
             window.__tlForceReloading = true;
@@ -13576,34 +13611,56 @@ body.tl69 #checkinCard,body.tl69 #checkinBody{display:none !important}
             if (typeof playPracticeSpriteByText === 'function' && playPracticeSpriteByText(text, rate)) {
                 return;
             }
-            if (!('speechSynthesis' in window)) {
+            if (!('speechSynthesis' in window) || typeof window.speechSynthesis.speak !== 'function') {
                 showToast(t("当前浏览器不支持原生语音合成朗读"), 'warning');
                 return;
             }
             try {
-                window.speechSynthesis.cancel();
-                const utter = new SpeechSynthesisUtterance(text);
+                const synth = window.speechSynthesis;
+                const utter = new SpeechSynthesisUtterance(String(text));
                 utter.lang = 'en-US';
                 utter.rate = rate;
                 utter.pitch = 1.0;
-
-                const voices = window.speechSynthesis.getVoices();
-                if (voices && voices.length > 0) {
+                const pickVoice = function () {
+                    const voices = synth.getVoices() || [];
                     const langOf = (v) => String(v.lang || '').toLowerCase();
-                    const enVoice = voices.find(v => langOf(v).startsWith('en-us'))
+                    return voices.find(v => langOf(v).startsWith('en-us'))
                         || voices.find(v => langOf(v).startsWith('en-gb'))
-                        || voices.find(v => langOf(v).startsWith('en'));
-                    if (enVoice) utter.voice = enVoice;
-                }
-
-                window.speechSynthesis.speak(utter);
-                if (window.speechSynthesis.paused) {
-                    window.speechSynthesis.resume();
+                        || voices.find(v => langOf(v).startsWith('en'))
+                        || null;
+                };
+                const enVoice = pickVoice();
+                if (enVoice) utter.voice = enVoice;
+                /* iOS Safari often ignores speak() in the same turn as cancel(), and may
+                   report paused after speak(). Hold the user-gesture with a silent
+                   utterance, then start the real one on the next tick. */
+                const iOS = /iPad|iPhone|iPod/i.test(navigator.userAgent || '')
+                    || (navigator.platform === 'MacIntel' && (navigator.maxTouchPoints || 0) > 1);
+                const start = function () {
+                    const v = pickVoice();
+                    if (v) utter.voice = v;
+                    try { if (synth.paused) synth.resume(); } catch (_) {}
+                    synth.speak(utter);
+                    try { if (synth.paused) synth.resume(); } catch (_) {}
+                };
+                try { synth.cancel(); } catch (_) {}
+                if (iOS) {
+                    try {
+                        const unlock = new SpeechSynthesisUtterance(' ');
+                        unlock.volume = 0;
+                        unlock.rate = 1;
+                        unlock.lang = 'en-US';
+                        synth.speak(unlock);
+                    } catch (_) {}
+                    setTimeout(start, 50);
+                } else {
+                    start();
                 }
             } catch (e) {
                 showToast(t("语音播放启动失败，请重试"), 'warning');
             }
         }
+        window.speakEnglishText = speakEnglishText;
 
         function updateSpeedButtonsUI(rate) {
             currentAudioRate = rate;
@@ -25809,7 +25866,7 @@ html.tl86-lock-scroll,html.tl86-lock-scroll body{overflow:hidden}
 
 </style>
 <script id="tl86-js">
-window.TL86_MANIFEST={"bed__wood":[389,357],"bed__cream":[384,361],"bed__mistblue":[382,365],"wardrobe__wood":[289,490],"wardrobe__cream":[288,493],"wardrobe__mistblue":[290,494],"vanity__wood":[310,442],"vanity__cream":[305,444],"vanity__berry":[303,443],"nightstand__wood":[312,338],"nightstand__cream":[310,340],"nightstand__mistblue":[308,341],"mattress_pad__light":[512,333],"mattress_pad__dark":[512,337],"sofa__sunny":[397,302],"sofa__mint":[394,304],"sofa__mistblue":[394,305],"bookshelf__wood":[338,312],"bookshelf__cream":[334,315],"bookshelf__walnut":[332,318],"coffee_table__wood":[365,231],"coffee_table__cream":[361,234],"coffee_table__walnut":[363,237],"floor_lamp__cream":[154,438],"floor_lamp__honey":[155,438],"floor_lamp__mint":[153,437],"cushion__berry":[372,283],"cushion__honey":[371,283],"cushion__mistblue":[374,286],"small_lamp__cream":[221,354],"small_lamp__honey":[222,354],"small_lamp__berry":[222,356],"rug__sunny":[416,274],"rug__berry":[412,279],"rug__mint":[401,276],"dining_table__wood":[362,260],"dining_table__cream":[352,262],"dining_table__walnut":[358,266],"round_table__wood":[293,270],"round_table__cream":[286,269],"round_table__mistblue":[287,271],"chair__wood":[291,410],"chair__mint":[283,413],"chair__berry":[285,417],"cabinet__wood":[369,311],"cabinet__cream":[359,313],"cabinet__mistblue":[360,316],"linen_curtain__light":[324,480],"linen_curtain__dark":[319,480],"floral_curtain__pinkfloral":[324,480],"floral_curtain__bluefloral":[318,479],"sheer_curtain__light":[295,512],"sheer_curtain__dark":[303,512],"floor_mirror__woodframe":[207,512],"floor_mirror__creamframe":[206,512],"clock__wood":[287,336],"clock__cream":[283,337],"clock__berry":[285,339],"plant_stand__wood":[298,492],"plant_stand__cream":[289,488],"painting__landscape":[287,330],"painting__floral":[284,329],"painting__pets":[285,330],"plant__terracotta":[288,512],"plant__creampot":[287,512]};
+window.TL86_MANIFEST={"bed__wood":[371,341],"bed__cream":[371,331],"bed__mistblue":[371,337],"wardrobe__wood":[223,463],"wardrobe__cream":[223,451],"wardrobe__mistblue":[223,461],"vanity__wood":[223,342],"vanity__cream":[223,334],"vanity__berry":[223,340],"nightstand__wood":[149,186],"nightstand__cream":[149,174],"nightstand__mistblue":[149,184],"mattress_pad__light":[278,150],"mattress_pad__dark":[278,150],"sofa__sunny":[297,259],"sofa__mint":[297,262],"sofa__mistblue":[297,264],"bookshelf__wood":[223,285],"bookshelf__cream":[223,275],"bookshelf__walnut":[223,288],"coffee_table__wood":[223,176],"coffee_table__cream":[223,165],"coffee_table__walnut":[223,179],"floor_lamp__cream":[149,380],"floor_lamp__honey":[149,380],"floor_lamp__mint":[149,380],"cushion__berry":[96,101],"cushion__honey":[96,101],"cushion__mistblue":[96,101],"small_lamp__cream":[149,179],"small_lamp__honey":[149,184],"small_lamp__berry":[149,187],"rug__sunny":[371,195],"rug__berry":[371,195],"rug__mint":[371,195],"dining_table__wood":[297,256],"dining_table__cream":[297,244],"dining_table__walnut":[297,259],"round_table__wood":[223,199],"round_table__cream":[223,191],"round_table__mistblue":[223,196],"chair__wood":[149,219],"chair__mint":[149,214],"chair__berry":[149,216],"cabinet__wood":[223,246],"cabinet__cream":[223,233],"cabinet__mistblue":[223,244],"linen_curtain__light":[252,336],"linen_curtain__dark":[255,340],"floral_curtain__pinkfloral":[252,336],"floral_curtain__bluefloral":[252,335],"sheer_curtain__light":[252,336],"sheer_curtain__dark":[255,340],"floor_mirror__woodframe":[149,362],"floor_mirror__creamframe":[149,362],"clock__wood":[145,208],"clock__cream":[138,186],"clock__berry":[144,207],"plant_stand__wood":[149,248],"plant_stand__cream":[149,238],"painting__landscape":[144,212],"painting__floral":[144,212],"painting__pets":[144,212],"plant__terracotta":[149,276],"plant__creampot":[149,273]};window.TL86_MANIFEST_V2={"bed__wood":[389,357],"bed__cream":[384,361],"bed__mistblue":[382,365],"wardrobe__wood":[289,490],"wardrobe__cream":[288,493],"wardrobe__mistblue":[290,494],"vanity__wood":[310,442],"vanity__cream":[305,444],"vanity__berry":[303,443],"nightstand__wood":[312,338],"nightstand__cream":[310,340],"nightstand__mistblue":[308,341],"mattress_pad__light":[512,333],"mattress_pad__dark":[512,337],"sofa__sunny":[397,302],"sofa__mint":[394,304],"sofa__mistblue":[394,305],"bookshelf__wood":[338,312],"bookshelf__cream":[334,315],"bookshelf__walnut":[332,318],"coffee_table__wood":[365,231],"coffee_table__cream":[361,234],"coffee_table__walnut":[363,237],"floor_lamp__cream":[154,438],"floor_lamp__honey":[155,438],"floor_lamp__mint":[153,437],"cushion__berry":[372,283],"cushion__honey":[371,283],"cushion__mistblue":[374,286],"small_lamp__cream":[221,354],"small_lamp__honey":[222,354],"small_lamp__berry":[222,356],"rug__sunny":[416,274],"rug__berry":[412,279],"rug__mint":[401,276],"dining_table__wood":[362,260],"dining_table__cream":[352,262],"dining_table__walnut":[358,266],"round_table__wood":[293,270],"round_table__cream":[286,269],"round_table__mistblue":[287,271],"chair__wood":[291,410],"chair__mint":[283,413],"chair__berry":[285,417],"cabinet__wood":[369,311],"cabinet__cream":[359,313],"cabinet__mistblue":[360,316],"linen_curtain__light":[324,480],"linen_curtain__dark":[319,480],"floral_curtain__pinkfloral":[324,480],"floral_curtain__bluefloral":[318,479],"sheer_curtain__light":[295,512],"sheer_curtain__dark":[303,512],"floor_mirror__woodframe":[207,512],"floor_mirror__creamframe":[206,512],"clock__wood":[287,336],"clock__cream":[283,337],"clock__berry":[285,339],"plant_stand__wood":[298,492],"plant_stand__cream":[289,488],"painting__landscape":[287,330],"painting__floral":[284,329],"painting__pets":[285,330],"plant__terracotta":[288,512],"plant__creampot":[287,512]}; /* art-v3: live (pre-v3) sizes, rule geometry only */
 /* TeamLingua R86 · 小屋家具系统 (tl86) — self-contained module.
  * Needs: window.sb (supabase-js client), window.appState.currentUser, optional window.showToast / syncCurrentUserToUI.
  * Server: public.tl86_* RPCs (all validation & points are server-side; this file only previews).            */
@@ -25823,7 +25880,12 @@ window.TL86_MANIFEST={"bed__wood":[389,357],"bed__cream":[384,361],"bed__mistblu
   function gC() { return (S && S.cfg && S.cfg.cols) || 16; } function gR() { return (S && S.cfg && S.cfg.rows) || 10; }
   function rcIds(list) { var c = gC(); return list.map(function (p) { return p[0] * c + p[1]; }); }
   function isWin(id) { return id === 'W' || id === 'W2'; }
-  var TLR_QUADS = {"bed__wood":[[0.6532,0.3718],[1.1001,0.6152],[0.4298,0.9804],[-0.017,0.7369]],"bed__cream":[[0.6536,0.3865],[1.1005,0.6241],[0.4302,0.9806],[-0.0166,0.743]],"bed__mistblue":[[0.6538,0.3963],[1.1006,0.6301],[0.4304,0.9808],[-0.0165,0.747]],"wardrobe__wood":[[0.4335,0.7447],[0.9783,0.9054],[0.7059,0.9857],[0.1611,0.8251]],"wardrobe__cream":[[0.4267,0.7471],[0.9715,0.9062],[0.6991,0.9858],[0.1543,0.8267]],"wardrobe__mistblue":[[0.4251,0.7468],[0.968,0.9062],[0.6966,0.9858],[0.1537,0.8265]],"vanity__wood":[[0.39,0.6407],[0.9035,0.8208],[0.6003,0.9271],[0.0868,0.7471]],"vanity__cream":[[0.3903,0.6432],[0.905,0.8199],[0.6,0.9247],[0.0853,0.7479]],"vanity__berry":[[0.3904,0.6437],[0.9053,0.8198],[0.5999,0.9242],[0.085,0.7481]],"nightstand__wood":[[0.5401,0.5983],[0.9528,0.7888],[0.5401,0.9793],[0.1273,0.7888]],"nightstand__cream":[[0.5387,0.525],[1.0371,0.7522],[0.5387,0.9794],[0.0403,0.7522]],"nightstand__mistblue":[[0.5325,0.5163],[1.0453,0.7479],[0.5325,0.9795],[0.0197,0.7479]],"sofa__sunny":[[0.529,0.2462],[1.0847,0.6115],[0.529,0.9768],[-0.0268,0.6115]],"sofa__mint":[[0.5292,0.2374],[1.0998,0.6072],[0.5292,0.977],[-0.0414,0.6072]],"sofa__mistblue":[[0.5279,0.238],[1.1,0.6075],[0.5279,0.977],[-0.0442,0.6075]],"bookshelf__wood":[[0.4277,0.5347],[0.9727,0.8299],[0.7002,0.9776],[0.1551,0.6823]],"bookshelf__cream":[[0.4281,0.5443],[0.9731,0.8333],[0.7006,0.9778],[0.1556,0.6888]],"bookshelf__walnut":[[0.4283,0.5512],[0.9733,0.8357],[0.7008,0.978],[0.1558,0.6935]],"coffee_table__wood":[[0.4014,0.374],[0.9362,0.7965],[0.6589,1.0156],[0.1241,0.5931]],"coffee_table__cream":[[0.4015,0.3802],[0.938,0.794],[0.6588,1.0094],[0.1223,0.5956]],"coffee_table__walnut":[[0.4016,0.3821],[0.9385,0.7933],[0.6587,1.0075],[0.1218,0.5963]],"floor_lamp__cream":[[0.4448,0.9104],[0.719,0.9586],[0.4448,1.0068],[0.1706,0.9586]],"floor_lamp__honey":[[0.4484,0.9104],[0.7208,0.9586],[0.4484,1.0068],[0.1759,0.9586]],"floor_lamp__mint":[[0.4477,0.9121],[0.7184,0.9595],[0.4477,1.0069],[0.1771,0.9595]],"small_lamp__cream":[[0.4977,0.7254],[0.9059,0.8528],[0.4977,0.9802],[0.0896,0.8528]],"small_lamp__honey":[[0.4977,0.7243],[0.9059,0.8522],[0.4977,0.9802],[0.0896,0.8522]],"small_lamp__berry":[[0.5068,0.7258],[0.9149,0.8531],[0.5068,0.9803],[0.0986,0.8531]],"rug__sunny":[[0.3558,0.4253],[0.7898,0.7548],[0.5005,0.9745],[0.0664,0.645]],"rug__berry":[[0.3561,0.44],[0.7908,0.7609],[0.501,0.9749],[0.0663,0.654]],"rug__mint":[[0.3571,0.4458],[0.7939,0.7631],[0.5027,0.9746],[0.066,0.6573]],"dining_table__wood":[[0.4243,0.42],[0.9381,0.7777],[0.653,0.9762],[0.1392,0.6185]],"dining_table__cream":[[0.425,0.4277],[0.9412,0.7745],[0.6524,0.9684],[0.1362,0.6217]],"dining_table__walnut":[[0.4249,0.4273],[0.941,0.7746],[0.6524,0.9688],[0.1363,0.6215]],"round_table__wood":[[0.4021,0.7361],[0.7401,0.9194],[0.5711,1.0111],[0.2332,0.8278]],"round_table__cream":[[0.4003,0.7368],[0.7443,0.9197],[0.5723,1.0112],[0.2283,0.8283]],"round_table__mistblue":[[0.3931,0.737],[0.7381,0.9197],[0.5656,1.0111],[0.2206,0.8284]],"chair__wood":[[0.4048,0.6937],[0.9216,0.8771],[0.5918,0.9941],[0.0749,0.8107]],"chair__mint":[[0.4057,0.6978],[0.9247,0.8756],[0.5909,0.99],[0.0719,0.8122]],"chair__berry":[[0.4058,0.6981],[0.9249,0.8755],[0.5908,0.9897],[0.0716,0.8123]],"cabinet__wood":[[0.4292,0.5003],[0.9655,0.8184],[0.6974,0.9775],[0.1611,0.6593]],"cabinet__cream":[[0.4291,0.5179],[0.9636,0.8244],[0.6964,0.9776],[0.1619,0.6711]],"cabinet__mistblue":[[0.4274,0.5198],[0.9634,0.8252],[0.6954,0.9778],[0.1593,0.6725]],"floor_mirror__woodframe":[[0.4589,0.8093],[0.8968,0.8978],[0.4589,0.9863],[0.0211,0.8978]],"floor_mirror__creamframe":[[0.4782,0.8042],[0.9309,0.8952],[0.4782,0.9863],[0.0254,0.8952]],"plant_stand__wood":[[0.5151,0.7186],[0.9562,0.8522],[0.5151,0.9858],[0.074,0.8522]],"plant_stand__cream":[[0.5,0.7141],[0.9585,0.8499],[0.5,0.9857],[0.0415,0.8499]],"plant__terracotta":[[0.4896,0.7717],[0.8711,0.879],[0.4896,0.9863],[0.1081,0.879]],"plant__creampot":[[0.4913,0.7717],[0.8741,0.879],[0.4913,0.9863],[0.1084,0.879]]}; /* sprite base quads (back,right,front,left; unit image coords), 2:1 */
+  var TLR_QUADS_V2 = {"bed__wood":[[0.6532,0.3718],[1.1001,0.6152],[0.4298,0.9804],[-0.017,0.7369]],"bed__cream":[[0.6536,0.3865],[1.1005,0.6241],[0.4302,0.9806],[-0.0166,0.743]],"bed__mistblue":[[0.6538,0.3963],[1.1006,0.6301],[0.4304,0.9808],[-0.0165,0.747]],"wardrobe__wood":[[0.4335,0.7447],[0.9783,0.9054],[0.7059,0.9857],[0.1611,0.8251]],"wardrobe__cream":[[0.4267,0.7471],[0.9715,0.9062],[0.6991,0.9858],[0.1543,0.8267]],"wardrobe__mistblue":[[0.4251,0.7468],[0.968,0.9062],[0.6966,0.9858],[0.1537,0.8265]],"vanity__wood":[[0.39,0.6407],[0.9035,0.8208],[0.6003,0.9271],[0.0868,0.7471]],"vanity__cream":[[0.3903,0.6432],[0.905,0.8199],[0.6,0.9247],[0.0853,0.7479]],"vanity__berry":[[0.3904,0.6437],[0.9053,0.8198],[0.5999,0.9242],[0.085,0.7481]],"nightstand__wood":[[0.5401,0.5983],[0.9528,0.7888],[0.5401,0.9793],[0.1273,0.7888]],"nightstand__cream":[[0.5387,0.525],[1.0371,0.7522],[0.5387,0.9794],[0.0403,0.7522]],"nightstand__mistblue":[[0.5325,0.5163],[1.0453,0.7479],[0.5325,0.9795],[0.0197,0.7479]],"sofa__sunny":[[0.529,0.2462],[1.0847,0.6115],[0.529,0.9768],[-0.0268,0.6115]],"sofa__mint":[[0.5292,0.2374],[1.0998,0.6072],[0.5292,0.977],[-0.0414,0.6072]],"sofa__mistblue":[[0.5279,0.238],[1.1,0.6075],[0.5279,0.977],[-0.0442,0.6075]],"bookshelf__wood":[[0.4277,0.5347],[0.9727,0.8299],[0.7002,0.9776],[0.1551,0.6823]],"bookshelf__cream":[[0.4281,0.5443],[0.9731,0.8333],[0.7006,0.9778],[0.1556,0.6888]],"bookshelf__walnut":[[0.4283,0.5512],[0.9733,0.8357],[0.7008,0.978],[0.1558,0.6935]],"coffee_table__wood":[[0.4014,0.374],[0.9362,0.7965],[0.6589,1.0156],[0.1241,0.5931]],"coffee_table__cream":[[0.4015,0.3802],[0.938,0.794],[0.6588,1.0094],[0.1223,0.5956]],"coffee_table__walnut":[[0.4016,0.3821],[0.9385,0.7933],[0.6587,1.0075],[0.1218,0.5963]],"floor_lamp__cream":[[0.4448,0.9104],[0.719,0.9586],[0.4448,1.0068],[0.1706,0.9586]],"floor_lamp__honey":[[0.4484,0.9104],[0.7208,0.9586],[0.4484,1.0068],[0.1759,0.9586]],"floor_lamp__mint":[[0.4477,0.9121],[0.7184,0.9595],[0.4477,1.0069],[0.1771,0.9595]],"small_lamp__cream":[[0.4977,0.7254],[0.9059,0.8528],[0.4977,0.9802],[0.0896,0.8528]],"small_lamp__honey":[[0.4977,0.7243],[0.9059,0.8522],[0.4977,0.9802],[0.0896,0.8522]],"small_lamp__berry":[[0.5068,0.7258],[0.9149,0.8531],[0.5068,0.9803],[0.0986,0.8531]],"rug__sunny":[[0.3558,0.4253],[0.7898,0.7548],[0.5005,0.9745],[0.0664,0.645]],"rug__berry":[[0.3561,0.44],[0.7908,0.7609],[0.501,0.9749],[0.0663,0.654]],"rug__mint":[[0.3571,0.4458],[0.7939,0.7631],[0.5027,0.9746],[0.066,0.6573]],"dining_table__wood":[[0.4243,0.42],[0.9381,0.7777],[0.653,0.9762],[0.1392,0.6185]],"dining_table__cream":[[0.425,0.4277],[0.9412,0.7745],[0.6524,0.9684],[0.1362,0.6217]],"dining_table__walnut":[[0.4249,0.4273],[0.941,0.7746],[0.6524,0.9688],[0.1363,0.6215]],"round_table__wood":[[0.4021,0.7361],[0.7401,0.9194],[0.5711,1.0111],[0.2332,0.8278]],"round_table__cream":[[0.4003,0.7368],[0.7443,0.9197],[0.5723,1.0112],[0.2283,0.8283]],"round_table__mistblue":[[0.3931,0.737],[0.7381,0.9197],[0.5656,1.0111],[0.2206,0.8284]],"chair__wood":[[0.4048,0.6937],[0.9216,0.8771],[0.5918,0.9941],[0.0749,0.8107]],"chair__mint":[[0.4057,0.6978],[0.9247,0.8756],[0.5909,0.99],[0.0719,0.8122]],"chair__berry":[[0.4058,0.6981],[0.9249,0.8755],[0.5908,0.9897],[0.0716,0.8123]],"cabinet__wood":[[0.4292,0.5003],[0.9655,0.8184],[0.6974,0.9775],[0.1611,0.6593]],"cabinet__cream":[[0.4291,0.5179],[0.9636,0.8244],[0.6964,0.9776],[0.1619,0.6711]],"cabinet__mistblue":[[0.4274,0.5198],[0.9634,0.8252],[0.6954,0.9778],[0.1593,0.6725]],"floor_mirror__woodframe":[[0.4589,0.8093],[0.8968,0.8978],[0.4589,0.9863],[0.0211,0.8978]],"floor_mirror__creamframe":[[0.4782,0.8042],[0.9309,0.8952],[0.4782,0.9863],[0.0254,0.8952]],"plant_stand__wood":[[0.5151,0.7186],[0.9562,0.8522],[0.5151,0.9858],[0.074,0.8522]],"plant_stand__cream":[[0.5,0.7141],[0.9585,0.8499],[0.5,0.9857],[0.0415,0.8499]],"plant__terracotta":[[0.4896,0.7717],[0.8711,0.879],[0.4896,0.9863],[0.1081,0.879]],"plant__creampot":[[0.4913,0.7717],[0.8741,0.879],[0.4913,0.9863],[0.1084,0.879]]}; /* art-v3: live (pre-v3) quads, rule geometry only */
+  var TL_GEO_V2 = 0; /* art-v3 */
+  function tlManifest() { return TL_GEO_V2 ? window.TL86_MANIFEST_V2 : window.TL86_MANIFEST; } /* art-v3 */
+  function logicBox(d, it) { TL_GEO_V2 = 1; try { return spriteBox(d, it); } finally { TL_GEO_V2 = 0; } } /* art-v3: rules see the live picture boxes */
+  var TLR_STACK = {"mattress_pad__light":[0.0377,0.4916,0.7493],"mattress_pad__dark":[0.0377,0.4916,0.7493]}; /* art-v3 */
+  var TLR_QUADS = {"bed__wood":[[0.6023,0.409],[1.0115,0.6316],[0.3977,0.9654],[-0.0115,0.7429]],"bed__cream":[[0.6023,0.4183],[1.0115,0.6476],[0.3977,0.9916],[-0.0115,0.7623]],"bed__mistblue":[[0.6023,0.4109],[1.0115,0.6361],[0.3977,0.9739],[-0.0115,0.7487]],"wardrobe__wood":[[0.3298,0.722],[1.0105,0.886],[0.6702,0.9679],[-0.0105,0.804]],"wardrobe__cream":[[0.3298,0.7412],[1.0105,0.9095],[0.6702,0.9937],[-0.0105,0.8254]],"wardrobe__mistblue":[[0.3298,0.7252],[1.0105,0.8898],[0.6702,0.9721],[-0.0105,0.8075]],"vanity__wood":[[0.3298,0.6378],[1.0105,0.8597],[0.6702,0.9707],[-0.0105,0.7488]],"vanity__cream":[[0.3298,0.6531],[1.0105,0.8803],[0.6702,0.994],[-0.0105,0.7667]],"vanity__berry":[[0.3298,0.6416],[1.0105,0.8648],[0.6702,0.9764],[-0.0105,0.7532]],"nightstand__wood":[[0.5,0.5123],[1.0094,0.7163],[0.5,0.9204],[-0.0094,0.7163]],"nightstand__cream":[[0.5,0.5476],[1.0094,0.7657],[0.5,0.9838],[-0.0094,0.7657]],"nightstand__mistblue":[[0.5,0.5179],[1.0094,0.7241],[0.5,0.9304],[-0.0094,0.7241]],"sofa__sunny":[[0.5,0.3983],[1.0111,0.6914],[0.5,0.9844],[-0.0111,0.6914]],"sofa__mint":[[0.5,0.3938],[1.0111,0.6835],[0.5,0.9732],[-0.0111,0.6835]],"sofa__mistblue":[[0.5,0.3908],[1.0111,0.6783],[0.5,0.9658],[-0.0111,0.6783]],"bookshelf__wood":[[0.3298,0.5479],[1.0105,0.8142],[0.6702,0.9474],[-0.0105,0.681]],"bookshelf__cream":[[0.3298,0.5678],[1.0105,0.8438],[0.6702,0.9818],[-0.0105,0.7058]],"bookshelf__walnut":[[0.3298,0.5422],[1.0105,0.8057],[0.6702,0.9375],[-0.0105,0.674]],"coffee_table__wood":[[0.3298,0.2789],[1.0105,0.7101],[0.6702,0.9258],[-0.0105,0.4945]],"coffee_table__cream":[[0.3298,0.2975],[1.0105,0.7575],[0.6702,0.9875],[-0.0105,0.5275]],"coffee_table__walnut":[[0.3298,0.2742],[1.0105,0.6982],[0.6702,0.9102],[-0.0105,0.4862]],"floor_lamp__cream":[[0.5,0.7944],[1.0094,0.8943],[0.5,0.9941],[-0.0094,0.8943]],"floor_lamp__honey":[[0.5,0.7944],[1.0094,0.8943],[0.5,0.9941],[-0.0094,0.8943]],"floor_lamp__mint":[[0.5,0.7944],[1.0094,0.8943],[0.5,0.9941],[-0.0094,0.8943]],"small_lamp__cream":[[0.5,0.5635],[1.0094,0.7756],[0.5,0.9876],[-0.0094,0.7756]],"small_lamp__honey":[[0.5,0.5482],[1.0094,0.7545],[0.5,0.9607],[-0.0094,0.7545]],"small_lamp__berry":[[0.5,0.5394],[1.0094,0.7424],[0.5,0.9453],[-0.0094,0.7424]],"rug__sunny":[[0.3977,0.0122],[1.0115,0.5961],[0.6023,0.9853],[-0.0115,0.4015]],"rug__berry":[[0.3977,0.0122],[1.0115,0.5961],[0.6023,0.9853],[-0.0115,0.4015]],"rug__mint":[[0.3977,0.0122],[1.0115,0.5961],[0.6023,0.9853],[-0.0115,0.4015]],"dining_table__wood":[[0.5,0.3518],[1.0111,0.6483],[0.5,0.9448],[-0.0111,0.6483]],"dining_table__cream":[[0.5,0.3691],[1.0111,0.6802],[0.5,0.9913],[-0.0111,0.6802]],"dining_table__walnut":[[0.5,0.3478],[1.0111,0.6408],[0.5,0.9339],[-0.0111,0.6408]],"round_table__wood":[[0.3298,0.3727],[1.0105,0.7541],[0.6702,0.9448],[-0.0105,0.5634]],"round_table__cream":[[0.3298,0.3883],[1.0105,0.7857],[0.6702,0.9844],[-0.0105,0.587]],"round_table__mistblue":[[0.3298,0.3784],[1.0105,0.7656],[0.6702,0.9593],[-0.0105,0.572]],"chair__wood":[[0.5,0.6035],[1.0094,0.7768],[0.5,0.9501],[-0.0094,0.7768]],"chair__mint":[[0.5,0.6176],[1.0094,0.795],[0.5,0.9723],[-0.0094,0.795]],"chair__berry":[[0.5,0.6119],[1.0094,0.7876],[0.5,0.9633],[-0.0094,0.7876]],"cabinet__wood":[[0.3298,0.4798],[1.0105,0.7884],[0.6702,0.9426],[-0.0105,0.6341]],"cabinet__cream":[[0.3298,0.5023],[1.0105,0.8281],[0.6702,0.9909],[-0.0105,0.6652]],"cabinet__mistblue":[[0.3298,0.4838],[1.0105,0.7948],[0.6702,0.9504],[-0.0105,0.6393]],"floor_mirror__woodframe":[[0.5,0.7843],[1.0094,0.8891],[0.5,0.9939],[-0.0094,0.8891]],"floor_mirror__creamframe":[[0.5,0.7843],[1.0094,0.8891],[0.5,0.9939],[-0.0094,0.8891]],"plant_stand__wood":[[0.5,0.642],[1.0094,0.795],[0.5,0.948],[-0.0094,0.795]],"plant_stand__cream":[[0.5,0.669],[1.0094,0.8284],[0.5,0.9879],[-0.0094,0.8284]],"plant__terracotta":[[0.5,0.6705],[1.0094,0.808],[0.5,0.9455],[-0.0094,0.808]],"plant__creampot":[[0.5,0.6779],[1.0094,0.8169],[0.5,0.9559],[-0.0094,0.8169]]}; /* sprite base quads (back,right,front,left; unit image coords), 2:1 */
   // wall slots in wall-parameter space (u along right/mint wall 0-12, v along left/peach wall 0-8), heights in px
   /* bf91: wall slots as [side, centreX, centreY, width-along-wall, height, onlyFloor] in room px, measured on room_1f/2f art.
      Old slots L1/L2 sat on the staircase, L3/D overlapped the door, W/R2 were off the window. Slot ids are unchanged (server whitelist). */
@@ -26983,7 +27045,7 @@ window.TL86_MANIFEST={"bed__wood":[389,357],"bed__cream":[384,361],"bed__mistblu
   function bfStart(t) { bfBusy = true; tl91Flight = t || null; /* r91-title (post-merge) */ if (t) t.disabled = true; }
   function bfDone(t) { tl91Flight = null; /* r91-title (post-merge) */ if (t) t.disabled = false; setTimeout(function () { bfBusy = false; }, 500); bfRefreshGates(); }
   /* bf91-gate end */
-  function spr(key, colour) { return BASE + key + '__' + colour + '.webp'; }
+  function spr(key, colour) { return BASE + key + '__' + colour + '.webp?v=3'; } /* art-v3 */
 
   /* ---------------- geometry (same algorithm as private.tl86_cells) ---------------- */
   function lerp(a, b, t) { return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]; }
@@ -27094,8 +27156,8 @@ window.TL86_MANIFEST={"bed__wood":[389,357],"bed__cream":[384,361],"bed__mistblu
       else sc = (x - opt.tx) * (x - opt.tx) + (y - opt.ty) * (y - opt.ty);
       if (((x - w / 2) % 1) || ((y - h / 2) % 1)) sc += opt.sx != null ? 6 : 0.3; /* prefer cell-aligned spots */
       if (opt.colour) { /* prefer spots whose picture does not cover (or hide behind) another piece's picture */
-        var tb = spriteBox({ key: it.key, colour: opt.colour, x: x, y: y, rot: 0 }, it), pen = 0;
-        if (tb) list.forEach(function (o) { var oi = S.catMap[o.key] || {}; if (oi.kind === 'rug' || o.x == null && !o.slot && !o.on) return; var ob = spriteBox(o, oi); if (!ob) return;
+        var tb = logicBox({ key: it.key, colour: opt.colour, x: x, y: y, rot: 0 }, it), pen = 0; /* art-v3 */
+        if (tb) list.forEach(function (o) { var oi = S.catMap[o.key] || {}; if (oi.kind === 'rug' || o.x == null && !o.slot && !o.on) return; var ob = logicBox(o, oi); if (!ob) return;
           var ix = Math.min(tb.x + tb.w, ob.x + ob.w) - Math.max(tb.x, ob.x), iy = Math.min(tb.y + tb.h, ob.y + ob.h) - Math.max(tb.y, ob.y); if (ix > 0 && iy > 0) pen += ix * iy; });
         sc += pen * (opt.sx != null ? 0.03 : 0.0008); }
       if (sc < bd) { bd = sc; best = [Math.round(x * 100) / 100, Math.round(y * 100) / 100]; }
@@ -27201,11 +27263,11 @@ window.TL86_MANIFEST={"bed__wood":[389,357],"bed__cream":[384,361],"bed__mistblu
     });
     draft.forEach(function (d, i) { /* bf91-r3: visual containment / full cover also counts as overlap, unless stacked on a host */
       var it = S.catMap[d.key] || {}; if (d.slot || d.on || it.kind === 'rug') return;
-      var a = spriteBox(d, it); if (!a) return;
+      var a = logicBox(d, it); if (!a) return; /* art-v3 */
       for (var j = 0; j < draft.length; j++) if (j !== i) {
         var e = draft[j], jt = S.catMap[e.key] || {}; if (e.slot || e.on || jt.kind === 'rug') continue;
         if (e.id && bad[d.id] && bad[e.id]) continue;
-        var b = spriteBox(e, jt); if (!b) continue;
+        var b = logicBox(e, jt); if (!b) continue;
         if (bfBoxOverlap(a, b)) { bad[d.id] = H('和别的家具重叠了'); bad[e.id] = bad[e.id] || H('和别的家具重叠了'); }
       }
     });
@@ -27240,13 +27302,13 @@ window.TL86_MANIFEST={"bed__wood":[389,357],"bed__cream":[384,361],"bed__mistblu
   }
   /* r93-curtain: content parallelogram of each curtain sprite (unit image space, TL/TR/BR/BL)
      and the wall the asset was drawn for. Light/pinkfloral were drawn for the left wall; dark/bluefloral for the right. */
-  var BF93_CURTAIN_QUAD = {
-    'linen_curtain__light': { side: 'L', q: [[0, 0.2191], [1, -0.0048], [1, 0.7279], [0, 0.9784]] },
-    'linen_curtain__dark': { side: 'R', q: [[0, -0.0039], [1, 0.2128], [1, 0.9830], [0, 0.7391]] },
-    'sheer_curtain__light': { side: 'L', q: [[0, 0.2586], [1, -0.0069], [1, 0.7370], [0, 1.0277]] },
-    'sheer_curtain__dark': { side: 'R', q: [[0, -0.0068], [1, 0.2608], [1, 1.0249], [0, 0.7403]] },
-    'floral_curtain__bluefloral': { side: 'R', q: [[0, -0.0044], [1, 0.2129], [1, 0.9848], [0, 0.7426]] },
-    'floral_curtain__pinkfloral': { side: 'L', q: [[0, 0.2195], [1, -0.0043], [1, 0.7262], [0, 0.9753]] }
+  var BF93_CURTAIN_QUAD = { /* art-v3: all curtains drawn for the right wall (wall-plane rectangle TL,TR,BR,BL) */
+    'floral_curtain__bluefloral': { side: 'R', q: [[0.1071, 0.0162], [0.9806, 0.3447], [0.9806, 0.9559], [0.1071, 0.6273]] },
+    'floral_curtain__pinkfloral': { side: 'R', q: [[0.1071, 0.0161], [0.9806, 0.3437], [0.9806, 0.953], [0.1071, 0.6255]] },
+    'linen_curtain__dark': { side: 'R', q: [[0.1137, 0.0218], [0.9769, 0.3455], [0.9769, 0.9477], [0.1137, 0.624]] },
+    'linen_curtain__light': { side: 'R', q: [[0.1071, 0.0161], [0.9806, 0.3437], [0.9806, 0.953], [0.1071, 0.6255]] },
+    'sheer_curtain__dark': { side: 'R', q: [[0.1137, 0.0218], [0.9769, 0.3455], [0.9769, 0.9477], [0.1137, 0.624]] },
+    'sheer_curtain__light': { side: 'R', q: [[0.1071, 0.0161], [0.9806, 0.3437], [0.9806, 0.953], [0.1071, 0.6255]] }
   };
   function bf93CurtainInfo(key, colour) {
     var info = BF93_CURTAIN_QUAD[key + '__' + colour];
@@ -27282,7 +27344,7 @@ window.TL86_MANIFEST={"bed__wood":[389,357],"bed__cream":[384,361],"bed__mistblu
   function tlrRot(r) { return ((Math.round((+r || 0) / 90) * 90) % 360 + 360) % 360; }
   function tlrSprite(d, it) {
     if (it.kind === 'stack' || d.x == null || d.y == null) return null;
-    var k = d.key + '__' + d.colour, q = TLR_QUADS[k], img = window.TL86_MANIFEST && window.TL86_MANIFEST[k];
+    var k = d.key + '__' + d.colour, q = (TL_GEO_V2 ? TLR_QUADS_V2 : TLR_QUADS)[k], img = tlManifest() && tlManifest()[k]; /* art-v3 */
     if (!q || !img || !(it.w > 0) || !(it.h > 0)) return null;
     var iw = img[0], ih = img[1], rot = tlrRot(d.rot), flip = rot === 90 || rot === 270, fw = flip ? it.h : it.w, fh = flip ? it.w : it.h;
     var c = [Pg(d.x - fw / 2, d.y - fh / 2), Pg(d.x + fw / 2, d.y - fh / 2), Pg(d.x + fw / 2, d.y + fh / 2), Pg(d.x - fw / 2, d.y + fh / 2)];
@@ -27311,7 +27373,7 @@ window.TL86_MANIFEST={"bed__wood":[389,357],"bed__cream":[384,361],"bed__mistblu
     return { x: x0, y: cy - s * qy, w: s * iw, h: s * ih, flip: flip, tlr: 1 };
   }
   function spriteBox(d, it) {
-    var img = (window.TL86_MANIFEST && window.TL86_MANIFEST[d.key + '__' + d.colour]) || [400, 320], ar = img[1] / img[0];
+    var img = (tlManifest() && tlManifest()[d.key + '__' + d.colour]) || [400, 320], ar = img[1] / img[0]; /* art-v3 */
     if (d.slot) {
       var b = slotBox(d.slot);
       if (it.kind === 'window') return bf93WindowSprite(d, it, b); /* r93-curtain: snap to the window frame */
@@ -27323,6 +27385,8 @@ window.TL86_MANIFEST={"bed__wood":[389,357],"bed__cream":[384,361],"bed__mistblu
     if (d.on) {
       var host = S.draft.filter(function (h) { return h.id === d.on; })[0]; if (!host) return null;
       var hb = spriteBox(host, S.catMap[host.key] || {}); if (!hb) return null;
+      var tst = !TL_GEO_V2 && TLR_STACK[d.key + '__' + d.colour]; /* art-v3: pad drawn in the bed's frame: [fx, fy(centre), fw] of the bed box, mirrored with it */
+      if (tst) { var tw = hb.w * tst[2], th = tw * ar, tfx = hb.flip ? 1 - tst[0] - tst[2] : tst[0]; return { x: hb.x + hb.w * tfx, y: hb.y + hb.h * tst[1] - th / 2, w: tw, h: th, flip: hb.flip }; }
       var sw = hb.w * (d.key === 'mattress_pad' ? 0.62 : 0.34), sh = sw * ar;
       return { x: hb.x + hb.w * (d.key === 'mattress_pad' ? 0.2 : 0.33), y: hb.y + hb.h * (d.key === 'mattress_pad' ? 0.42 : 0.32) - sh / 2, w: sw, h: sh, flip: hb.flip };
     }
@@ -27350,7 +27414,7 @@ window.TL86_MANIFEST={"bed__wood":[389,357],"bed__cream":[384,361],"bed__mistblu
   function stageHTML() {
     if (bfLegacy(S.draft)) S.draft = bfMigrate(S.draft, S.house, S.floor); /* bf91-r2 */
     var locked = S.floor === 2 && !(S.house && S.house.floors && S.house.floors['2']);
-    var room = BASE + 'rooms/room_' + S.floor + 'f_v2.webp'; /* tlroom: new art, new file name (no stale cache) */
+    var room = BASE + 'rooms/room_' + S.floor + 'f_v3.webp'; /* art-v3: front-right floor edge exact 2:1 */ /* tlroom: new art, new file name (no stale cache) */
     var v = validate(S.draft), svg = '';
     if (S.edit && !locked) {
       var GCn = gC(), GRn = gR(); for (var c = 0; c <= GCn; c++) svg += '<line class="g" x1="' + Pg(c, 0)[0] + '" y1="' + Pg(c, 0)[1] + '" x2="' + Pg(c, GRn)[0] + '" y2="' + Pg(c, GRn)[1] + '"/>';
@@ -27695,10 +27759,10 @@ window.TL86_MANIFEST={"bed__wood":[389,357],"bed__cream":[384,361],"bed__mistblu
   function selD() { return S.draft.filter(function (d) { return d.id === S.sel; })[0]; }
   /* bf91-r2: name of the wall piece whose picture is covered by a placed floor lamp's shade (top 60% of the lamp sprite), else null */
   function bfShadeHits(wd) {
-    var wit = S.catMap[wd.key] || {}, wb = spriteBox(wd, wit); if (!wb) return null;
+    var wit = S.catMap[wd.key] || {}, wb = logicBox(wd, wit); if (!wb) return null; /* art-v3 */
     for (var i = 0; i < S.draft.length; i++) {
       var l = S.draft[i], lit = S.catMap[l.key] || {}; if (lit.kind !== 'lamp' || l.slot || l.on || l.x == null) continue;
-      var lb = spriteBox(l, lit); if (!lb) continue;
+      var lb = logicBox(l, lit); if (!lb) continue;
       var ix = Math.min(lb.x + lb.w, wb.x + wb.w) - Math.max(lb.x, wb.x), iy = Math.min(lb.y + lb.h * 0.6, wb.y + wb.h) - Math.max(lb.y, wb.y);
       if (ix > 6 && iy > 6 && ix * iy > 120) return HN(wit);
     }
@@ -31221,6 +31285,7 @@ body.tl69 #tl69RPet{display:none !important}
 .tlp-expr-tag{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:999px;background:#E0F2FE;color:#0369A1;font-size:11.5px;font-weight:800;letter-spacing:.01em;line-height:1.3}
 .tlp-expr-spk{flex:none;width:30px;height:30px;border-radius:50%;border:1.5px solid #CFE3F7;background:#fff;color:#0369A1;display:grid;place-items:center;cursor:pointer;padding:0;box-shadow:0 2px 0 #DCEBFA}
 .tlp-expr-spk:active{transform:translateY(1px);box-shadow:none}
+.tlp-expr-spk svg,.tlp-expr-spk path{pointer-events:none}
 .tlp-expr-en{font-size:19px;font-weight:800;line-height:1.3;color:var(--ink);letter-spacing:-.01em}
 .tlp-expr-zh{margin-top:3px;font-size:13.5px;font-weight:750;color:#3B5BA9;line-height:1.4}
 .tlp-expr-ex{margin-top:6px;padding-top:6px;border-top:1px dashed #D3DDF0;font-size:12px;font-style:italic;color:var(--muted);line-height:1.45}

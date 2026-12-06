@@ -1,6 +1,8 @@
-/* TeamLingua service worker r43 (release 91.6): network-first / pass-through + web push.
+/* TeamLingua service worker r44 (release 91.7):
+   pass-through (no respondWith) + web push.
    Exists so the app is installable and can show practice reminders.
-   Does not cache HTML/JS/CSS, so new releases are never served from an old cache. */
+   Does not cache HTML/JS/CSS, so new releases are never served from an old cache.
+   (r44: stop intercepting same-origin fetches so the HTTP cache is used.) */
 self.addEventListener('install', (event) => {
   self.skipWaiting();
 });
@@ -24,7 +26,13 @@ self.addEventListener('fetch', (event) => {
      Wrapping them in respondWith(fetch(req)) turned every abort / network blip into
      net::ERR_FAILED (e.g. question_bank) and added a hop for nothing. */
   if (url.origin !== self.location.origin) return;
-  event.respondWith(fetch(req).catch(() => Response.error()));
+  /* loadspeed: do not respondWith() same-origin GETs either (including navigations).
+     This SW is only for web push / installability and deliberately does not cache
+     HTML/JS/CSS. Calling respondWith(fetch(req)) still intercepts the request and,
+     on WebKit/Safari, can bypass the HTTP cache — so every visit re-downloads the
+     ~1.8 MB gzip HTML. Returning without respondWith lets the browser use cache
+     and back-forward cache as usual. */
+  return;
 });
 
 self.addEventListener('push', (event) => {
