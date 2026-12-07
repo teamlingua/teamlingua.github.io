@@ -4960,7 +4960,7 @@ html, body{
         const TL_MAIN_ROOM_NAME = 'Team Main';
         const TL_MAX_GROUP_NAME = 30;
         const TL_MAX_GROUPS_PER_USER = 5;
-        window.__TL_RELEASE = 92.1; /* r92.0: writing answers earn points only if they are original (not copied from the prompt or sample), not gibberish or repeated, and on topic; r91.9: home 地道表达 / 一句话 speaker uses the Azure Ava neural voice (same as dictation), with speechSynthesis as fallback; r91.8: 回访 (visit back) in the visit log and on the visitor wall now opens the visitor's yard to look around instead of sending your pet to 蹭饭 directly (the yard keeps its 派宠物来蹭饭 button, rules unchanged); r91.7: furniture art v3 (all 65 pictures redrawn on the exact 2:1 grid, front-right floor edge fixed, art-only: no DB change); r91.6: visit-back modal uses display name (never a raw uid), no fake pet when the visitor has none, list 回访 matches the wall, first-question toast skip + don't cover the visit log; r91.5: unified visitor log (who did what: visit pet / snack+message / yard meal+owner response / house visit) + 回访 on every entry, tl86_get_house logs house visits, r95 SQL; r91.4: cabin pet drag/hide/size + yard once + toast + makeup + visit log + no partner feed; r91.3: review banner + reading chip first paint + cabin r3 + snack wall + expr check */ /* r91.2: cabin r2 (bf91-r2) + Pets tab in nav + speak +1 / spacing + writing chip */ /* r91.1 pages (xiaoyou category cards + visitor fold, based on golive 8086aa8b) */ /* release87-furniture (base: release86-anti-farming md5 ec135c384ae70f07de365ba919169a85) */ /* release86-anti-farming (base: release85-plaza-skills) */ /* release85-plaza-skills (base: release84-egg-prompt-once) */ /* release84-egg-prompt-once (base: release83-corgi-pet-art-acc) */ // release83-corgi-pet-art-acc (base: release82-guest-trial) */ // release82-guest-trial (base: release81-bugfix) */ // release81-practice-bank (base: release80-hotfix (base: release79-experience // release76-partner-overhaul (base: release75-ar-poses-copet (base: release74-3d-clay-visuals (base: release73-pet-yard (base: release72-9-bugfixes (base: release71-social-redesign + yutong-fixes (base: release70-mobile-layout-fixes (base: release69-lively-ui-1to1)
+        window.__TL_RELEASE = 92.2; /* r92.2: send-heart once per NZ day per user (server-enforced); r92.1 load slim + ringer hint; r92.0: writing answers earn points only if they are original (not copied from the prompt or sample), not gibberish or repeated, and on topic; r91.9: home 地道表达 / 一句话 speaker uses the Azure Ava neural voice (same as dictation), with speechSynthesis as fallback; r91.8: 回访 (visit back) in the visit log and on the visitor wall now opens the visitor's yard to look around instead of sending your pet to 蹭饭 directly (the yard keeps its 派宠物来蹭饭 button, rules unchanged); r91.7: furniture art v3 (all 65 pictures redrawn on the exact 2:1 grid, front-right floor edge fixed, art-only: no DB change); r91.6: visit-back modal uses display name (never a raw uid), no fake pet when the visitor has none, list 回访 matches the wall, first-question toast skip + don't cover the visit log; r91.5: unified visitor log (who did what: visit pet / snack+message / yard meal+owner response / house visit) + 回访 on every entry, tl86_get_house logs house visits, r95 SQL; r91.4: cabin pet drag/hide/size + yard once + toast + makeup + visit log + no partner feed; r91.3: review banner + reading chip first paint + cabin r3 + snack wall + expr check */ /* r91.2: cabin r2 (bf91-r2) + Pets tab in nav + speak +1 / spacing + writing chip */ /* r91.1 pages (xiaoyou category cards + visitor fold, based on golive 8086aa8b) */ /* release87-furniture (base: release86-anti-farming md5 ec135c384ae70f07de365ba919169a85) */ /* release86-anti-farming (base: release85-plaza-skills) */ /* release85-plaza-skills (base: release84-egg-prompt-once) */ /* release84-egg-prompt-once (base: release83-corgi-pet-art-acc) */ // release83-corgi-pet-art-acc (base: release82-guest-trial) */ // release82-guest-trial (base: release81-bugfix) */ // release81-practice-bank (base: release80-hotfix (base: release79-experience // release76-partner-overhaul (base: release75-ar-poses-copet (base: release74-3d-clay-visuals (base: release73-pet-yard (base: release72-9-bugfixes (base: release71-social-redesign + yutong-fixes (base: release70-mobile-layout-fixes (base: release69-lively-ui-1to1)
         async function forceReloadLatest() {
             if (window.__tlForceReloading) return;
             window.__tlForceReloading = true;
@@ -9214,8 +9214,8 @@ html, body{
         }
         /* R83: hat and bow share the head slot. Worn list used for DRAWING and for the shop state: if both are saved, the hat wins and the bow is hidden (saved data untouched). */
         function petWornIds(arr) {
-            const w = petNormalizeIdList(arr);
-            return w.indexOf('hat') >= 0 ? w.filter(id => id !== 'bow') : w;
+            /* r92.2: paid dress-up shop removed; do not draw bow/hat/scarf/glasses */
+            return [];
         }
         function petAccessoryEmoji(id) {
             const row = PET_ACCESSORIES.find(a => a.id === id);
@@ -10214,37 +10214,8 @@ html, body{
                 + '</div>';
         }
         function renderPetShopAccessories(pet, points) {
-            const owned = petNormalizeIdList(pet && pet.accessories);
-            const worn = petWornIds(pet && pet.equipped);
-            const buttons = PET_ACCESSORIES.map(item => {
-                const has = owned.indexOf(item.id) >= 0;
-                const on = worn.indexOf(item.id) >= 0;
-                let action;
-                if (!has) {
-                    const floorInfo = purchaseTitleFloorInfo(points, item.cost, appState.currentUser);
-                    if (!floorInfo.unaffordable && floorInfo.drops) {
-                        action = `<button type="button" disabled data-acc-blocked="${item.id}" class="mt-1 px-2 py-1 rounded-lg bg-amber-50 border border-amber-200 text-amber-800 text-[11px] font-semibold cursor-not-allowed">${t("会掉段 · 还需 {need} 分", { need: floorInfo.needMore })}</button>`;
-                    } else {
-                        action = `<button type="button" data-acc-buy="${item.id}" onclick="window.buyPetAccessory('${item.id}')" class="mt-1 px-2 py-1 rounded-lg bg-white border border-slate-200 hover:border-orange-300 text-[11px] font-semibold cursor-pointer">${t("购买")} · ${item.cost} ${t("积分")}</button>`;
-                    }
-                } else if (on) {
-                    action = `<button type="button" data-acc-toggle="${item.id}" onclick="window.equipPetAccessory('${item.id}', false)" class="mt-1 px-2 py-1 rounded-lg bg-orange-50 border border-orange-200 text-[11px] font-semibold cursor-pointer">${t("取下")}</button>`;
-                } else {
-                    action = `<button type="button" data-acc-toggle="${item.id}" onclick="window.equipPetAccessory('${item.id}', true)" class="mt-1 px-2 py-1 rounded-lg bg-white border border-slate-200 hover:border-orange-300 text-[11px] font-semibold cursor-pointer">${t("佩戴")}</button>`;
-                }
-                const state = has ? (on ? t("已佩戴") : t("已拥有")) : (item.cost + ' ' + t("积分"));
-                return `<div class="px-3 py-2 rounded-xl bg-white border border-slate-200 min-w-0">
-                    <div class="text-xs font-bold text-slate-800">${t(item.key)}</div>
-                    <div class="text-[11px] text-slate-500 mt-0.5">${state}</div>
-                    ${action}
-                </div>`;
-            }).join('');
-            return `
-                <div id="petAccShop" class="mt-3 p-3 rounded-2xl border border-slate-200 bg-slate-50 min-w-0">
-                    <div class="text-xs font-bold text-slate-800 mb-2">${t("配件商店")}</div>
-                    <div class="grid grid-cols-2 gap-2">${buttons}</div>
-                    <div id="petAccHint" class="text-[11px] text-slate-500 mt-2">${renderTitleFloorHint(points, PET_ACCESSORIES.filter(it => owned.indexOf(it.id) < 0).map(it => it.cost))}</div>
-                </div>`;
+            /* r92.2: paid dress-up shop removed */
+            return '';
         }
 
         function renderPetHouse(status) {
@@ -10572,69 +10543,17 @@ html, body{
         };
 
         window.buyPetAccessory = async function(item) {
-            if (!sb || !appState.currentUser || !appState.currentRoomId) return null;
-            const acc = PET_ACCESSORIES.find(function (x) { return x.id === item; });
-            const ptsNow = appState.currentUser.points || 0;
-            if (acc) {
-                if (ptsNow < acc.cost) {
-                    const msg = t("积分不够，买不了这个配件");
-                    showPetActionResult(false, msg);
-                    showToast(msg, 'warning');
-                    return { ok: false, error: msg };
-                }
-                const floorInfo = purchaseTitleFloorInfo(ptsNow, acc.cost, appState.currentUser);
-                if (floorInfo.drops) {
-                    const msg = formatTitleDropMessage(floorInfo);
-                    showPetActionResult(false, msg);
-                    showToast(msg, 'error');
-                    return { ok: false, error: msg };
-                }
-            }
-            try {
-                const { data, error } = await sb.rpc('buy_pet_accessory', { p_item: item, p_room_id: appState.currentRoomId });
-                if (error) throw error;
-                applyPetPointsFromRpc(data);
-                showPetActionResult(true, t("配件已买下"));
-                showToast(t("配件已买下"), 'success');
-                await refreshPetPanel();
-                return data;
-            } catch (e) {
-                const msg = (e && e.message) ? e.message : t("购买失败");
-                showPetActionResult(false, msg);
-                showToast(msg, 'error');
-                return { ok: false, error: msg };
-            }
+            const msg = (typeof t === 'function') ? t("装扮商店已下架") : "装扮商店已下架";
+            try { if (typeof showPetActionResult === 'function') showPetActionResult(false, msg); } catch (e) {}
+            try { if (typeof showToast === 'function') showToast(msg, 'info'); } catch (e) {}
+            return { ok: false, error: msg };
         };
 
         window.equipPetAccessory = async function(item, wear) {
-            if (!sb || !appState.currentUser || !appState.currentRoomId) return null;
-            try {
-                /* R83: wearing the hat takes the bow off (and vice versa); sequential RPCs, same server function, no schema change */
-                let swapData = null, alreadyOn = false;
-                if (wear && (item === 'hat' || item === 'bow')) {
-                    const other = item === 'hat' ? 'bow' : 'hat';
-                    const cur = petNormalizeIdList(appState.petStatus && appState.petStatus.pet && appState.petStatus.pet.equipped);
-                    alreadyOn = cur.indexOf(item) >= 0;
-                    if (cur.indexOf(other) >= 0) {
-                        const r0 = await sb.rpc('equip_pet_accessory', { p_item: other, p_wear: false, p_room_id: appState.currentRoomId });
-                        if (r0 && r0.error) throw r0.error;
-                        swapData = r0 && r0.data;
-                    } else { alreadyOn = false; }
-                }
-                let data, error;
-                if (alreadyOn && swapData) { data = swapData; error = null; }
-                else { ({ data, error } = await sb.rpc('equip_pet_accessory', { p_item: item, p_wear: !!wear, p_room_id: appState.currentRoomId })); }
-                if (error) throw error;
-                if (data && data.points != null) applyPetPointsFromRpc(data);
-                showPetActionResult(true, wear ? t("已戴上这个配件") : t("已取下这个配件"));
-                await refreshPetPanel();
-                return data;
-            } catch (e) {
-                const msg = (e && e.message) ? e.message : t("操作失败");
-                showPetActionResult(false, msg);
-                showToast(msg, 'error');
-                return { ok: false, error: msg };
-            }
+            const msg = (typeof t === 'function') ? t("装扮商店已下架") : "装扮商店已下架";
+            try { if (typeof showPetActionResult === 'function') showPetActionResult(false, msg); } catch (e) {}
+            try { if (typeof showToast === 'function') showToast(msg, 'info'); } catch (e) {}
+            return { ok: false, error: msg };
         };
 
 
@@ -10686,6 +10605,25 @@ html, body{
         window.updatePetNavButton = updatePetNavButton;
         window.PET_SPECIES = PET_SPECIES;
         window.PET_ACCESSORIES = PET_ACCESSORIES;
+        (function () {
+            var pack = {
+                zh: '装扮商店已下架', en: 'The dress-up shop has closed', ja: 'おしゃれショップは終了しました',
+                es: 'La tienda de accesorios cerró', vi: 'Cửa hàng trang phục đã đóng',
+                ko: '꾸미기 상점이 닫혔어요', th: 'ร้านแต่งตัวปิดแล้ว'
+            };
+            var D = window.__TL_I18N_DATA;
+            if (!D) return;
+            Object.keys(pack).forEach(function (lang) {
+                if (D[lang] && typeof D[lang] === 'object') D[lang]['装扮商店已下架'] = pack[lang];
+            });
+            if (D.zh && typeof D.zh === 'object') {
+                Object.keys(pack).forEach(function (lang) {
+                    if (lang !== 'zh' && D[lang] && typeof D[lang] === 'object' && D.zh['装扮商店已下架']) {
+                        /* already set */
+                    }
+                });
+            }
+        })();
         window.PET_RARE_STREAK_DAYS = PET_RARE_STREAK_DAYS;
 
         
@@ -17636,8 +17574,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   var HEADGEAR_ADULT = { cat: 1, kiwi: 1, panda: 1 };
   window.tlCrownHtml = function (p) {
     try {
-      var worn = (typeof petNormalizeIdList === 'function') ? petNormalizeIdList(p.equipped) : (p.equipped || []);
-      if (worn.indexOf('hat') >= 0) return '';
+      var worn = []; /* r92.2: paid hats no longer hide the couple crown */
+      if (false && worn.indexOf('hat') >= 0) return '';
       if (p.stage === 'adult' && HEADGEAR_ADULT[p.species]) return '';
       var L = window.tlPetAccLayout && window.tlPetAccLayout('hat', p.species, p.stage || 'baby');
       if (!L) return '<span class="tlp-crown" aria-hidden="true">👑</span>';
@@ -17930,7 +17868,6 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       '<div class="tl69-pethead"><div class="nm">' + esc(p ? p.name : (u ? T('我的宠物') : 'Kiwi & 小橘')) + (sp ? '<small>' + esc(sp) + '</small>' : '') + '</div><span class="tl69-lvpill">' + esc(p ? T(stg[0]) + ' · Lv.' + stg[1] : (u ? petLockText() : T('登录后领养你的第一只宠物'))) + '</span></div>' +
       '<div class="tl69-xp"><div class="lbl"><span>' + esc(T('成长进度')) + '</span><b>' + (p ? growth + ' / ' + (nextAt || growth) : Math.min(_need, points()) + ' / ' + _need) + '</b></div><div class="tl69-bar"><i style="width:' + pct + '%"></i></div></div>' + (window.tl76PetBars ? window.tl76PetBars(p) : '') +
       '<div class="tl69-acts"><button type="button" class="tl69-act" data-tl69-act="feed"><span class="ci g">' + actIcon('feed') + '</span><span class="l">' + esc(T('喂食')) + '</span><span class="s">' + esc(T('去投喂')) + '</span></button>' +
-      '<button type="button" class="tl69-act" data-tl69-act="dress"><span class="ci o">' + actIcon('dress') + '</span><span class="l">' + esc(T('装扮')) + '</span><span class="s">' + esc(T('换配饰')) + '</span></button>' +
       (p && p.species ? '<button type="button" class="tl69-act tl-evo-btn" data-evo-sp="' + esc(p.species) + '" data-evo-st="' + esc(p.stage || 'baby') + '" data-evo-g="' + growth + '">' : '<button type="button" class="tl69-act tl-evo-btn" data-evo-sp="cat" data-evo-st="baby" data-evo-g="-1">') + '<span class="ci h">' + actIcon('grow') + '</span><span class="l">' + esc(T('成长')) + '</span><span class="s">' + esc(T('{n} 个阶段', { n: 3 })) + '</span></button></div>' +
       '<div class="tl69-mini2"><div class="tl69-mini" data-tl69-act="word"><div class="k">' + esc(T('今日一词')) + '</div><div class="w">' + esc(word()) + '</div><div class="m">' + esc(T('答对就能喂我吃零食啦～')) + '</div></div>' +
       '<div class="tl69-mini" data-tl69-act="more"><div class="k">' + esc(T('每日惊喜盒')) + '</div><div class="gift">🎁 ' + esc(T('待开启')) + '</div><div class="m">' + esc(T('每天练习后自动开启')) + '</div></div></div>' +
@@ -18045,7 +17982,6 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     else if (a === 'help') { document.body.classList.toggle('tl69-help-open'); var b = $('skillsHelpBody'); if (b) b.classList.remove('hidden'); renderMe(); }
     else if (a === 'logout') { var r = call('logoutUser'); if (r && r.then) r.then(function () { setTab('learn'); }, function () {}); }
     else if (a === 'feed') scrollToEl($('petCareGrid') ? 'petCareGrid' : ($('petShop') ? 'petShop' : 'petPanel'));
-    else if (a === 'dress') scrollToEl($('petAccShop') ? 'petAccShop' : 'petPanel');
     else if (a === 'word') { if (window.tl76OpenWord) window.tl76OpenWord(); else scrollToEl($('petWordBox') ? 'petWordBox' : 'petPanel'); } // r76: #petPanel is hidden on the pet tab
     else if (a === 'more') scrollToEl('petPanel');
     else if (a === 'rankmore') { document.body.classList.toggle('tl69-rank-more'); renderPartner(); }
@@ -19226,6 +19162,7 @@ body.tl69 #tl72PetSheet{z-index:90 !important}
     '宠物很开心！': ['宠物很开心！', 'Your pet is happy!', 'ペットは大喜びです！', '¡Tu mascota está feliz!', 'Thú cưng rất vui!', '펫이 정말 좋아해요!', 'สัตว์เลี้ยงมีความสุขมาก!'],
     '喂食 & 道具': ['喂食 & 道具', 'Feed & items', 'ごはん＆アイテム', 'Comida y objetos', 'Cho ăn & vật phẩm', '먹이 & 아이템', 'อาหาร & ไอเทม'],
     '装扮商店': ['装扮商店', 'Dress-up shop', 'おしゃれショップ', 'Tienda de accesorios', 'Cửa hàng trang phục', '꾸미기 상점', 'ร้านแต่งตัว'],
+    '装扮商店已下架': ['装扮商店已下架', 'The dress-up shop has closed', 'おしゃれショップは終了しました', 'La tienda de accesorios cerró', 'Cửa hàng trang phục đã đóng', '꾸미기 상점이 닫혔어요', 'ร้านแต่งตัวปิดแล้ว'],
     '功能加载中，请稍后再试': ['功能加载中，请稍后再试', 'Still loading — please try again in a moment', '読み込み中です。少し待ってからもう一度お試しください', 'Cargando… inténtalo de nuevo en un momento', 'Đang tải — vui lòng thử lại sau giây lát', '불러오는 중이에요. 잠시 후 다시 시도해 주세요', 'กำลังโหลด โปรดลองใหม่อีกครั้ง'],
     '当前宠物': ['当前宠物', 'Current pet', '現在のペット', 'Mascota actual', 'Thú cưng hiện tại', '현재 펫', 'สัตว์เลี้ยงปัจจุบัน'],
     '{name} 还没有领养宠物，暂时不能互动': ['{name} 还没有领养宠物，暂时不能互动', '{name} hasn’t adopted a pet yet, so you can’t visit', '{name} さんはまだペットを飼っていないため、訪問できません', '{name} aún no tiene mascota, no se puede visitar', '{name} chưa nhận nuôi thú cưng nên chưa thể ghé thăm', '{name}님은 아직 펫이 없어 방문할 수 없어요', '{name} ยังไม่ได้รับเลี้ยงสัตว์เลี้ยง จึงเยี่ยมไม่ได้'],
@@ -19463,8 +19400,9 @@ body.tl69 #tl72PetSheet{z-index:90 !important}
   function closeSheet() { var d = $('tl72PetSheet'); if (d) d.classList.remove('on'); }
   var sheetKind = null;
   function openPetSheet(kind) {
+    if (kind === 'dress') { toast(T('装扮商店已下架'), 'info'); return false; }
     var d = ensureSheet(), body = $('tl72PetSheetBody');
-    var id = kind === 'feed' ? 'petShop' : 'petAccShop';
+    var id = 'petShop';
     var node = document.querySelector('#petBody #' + id) || $(id);
     $('tl72PetSheetTitle').textContent = kind === 'feed' ? T('喂食 & 道具') : T('装扮商店');
     d.querySelector('.tl71-close').textContent = T('关闭');
@@ -19563,7 +19501,7 @@ body.tl69 #tl72PetSheet{z-index:90 !important}
       var act = (x = t.closest('[data-tl69-act]')) ? x.getAttribute('data-tl69-act') : null;
       var evo = t.closest('.tl-evo-btn');
       var pic = t.closest('.tl69-show');
-      if (act === 'feed' || act === 'dress') {
+      if (act === 'feed') {
         e.preventDefault(); e.stopImmediatePropagation();
         if (!c.pet) return petToastNeed(c);
         openPetSheet(act); return;
@@ -20556,7 +20494,7 @@ body.tl73-ar-open{overflow:hidden}
     var st = S.shared[p.id] || {};
     var copet = jointPet(p);
     var online = st.partner_online != null ? !!st.partner_online : !!(p.__st || p.online);
-    return { copet: copet, online: online, simulated: st.partner_online == null, hearts: st.hearts_total || 0 };
+    return { copet: copet, online: online, simulated: st.partner_online == null, hearts: st.hearts_total || 0, sentToday: !!st.my_heart_sent_today };
   }
   function heartsHTML(n, burst) {
     var a = []; for (var i = 0; i < n; i++) a.push('<span style="left:' + (8 + (i * 37) % 84) + '%;animation-delay:' + (burst ? (i * 0.08) : (i * 0.45)).toFixed(2) + 's">' + (i % 3 ? '💗' : '❤️') + '</span>');
@@ -20585,7 +20523,7 @@ body.tl73-ar-open{overflow:hidden}
         : ('<div class="tl73-empty tl73-empty-copet" data-tl73-empty-copet="1"><div class="tl73-adopt a74" style="position:static;transform:none;width:auto"><p>' + esc(Z('还没有共同领养的宠物，和搭档一起领养一只住进共享小院吧！', 'No jointly adopted pet yet — adopt one together to live in your shared yard!')) + '</p>' +
           '<button type="button" class="tl73-btn or cta74" data-tl73="adopt-copet">' + esc(Z('去和搭档一起领养', 'Adopt together')) + '</button></div></div>')) +
       (both ? heartsHTML(6, false) : '') + '<div id="tl73HeartBurst">' + (S.burstUntil > Date.now() ? heartsHTML(10, true) : '') + '</div></div>' +
-      '<div class="tl73-ctl"><button type="button" class="tl73-btn pink" data-tl73="send-heart"><span>💗 ' + esc(Z('送爱心', 'Send love')) + '</span><small>' + esc(fmt(Z('共享爱心 {n}', 'Shared hearts {n}'), { n: d.hearts })) + '</small></button>' +
+      '<div class="tl73-ctl"><button type="button" class="tl73-btn pink" data-tl73="send-heart"' + (d.sentToday ? ' disabled' : '') + '><span>💗 ' + esc(d.sentToday ? Z('今天已经送过了', 'Already sent today') : Z('送爱心', 'Send love')) + '</span><small>' + esc(d.sentToday ? fmt(Z('共享爱心 {n} · 明天再来', 'Shared hearts {n} · again tomorrow'), { n: d.hearts }) : fmt(Z('共享爱心 {n}', 'Shared hearts {n}'), { n: d.hearts })) + '</small></button>' +
       '<button type="button" class="tl73-btn" data-tl73="view-yard" data-ref="' + esc(p.id) + '"><span>🏡 ' + esc(Z('看TA的个人院', 'Their yard')) + '</span><small>' + esc(Z('秋千 · 共享喂食器 · 爱心小树', 'Swing · feeder · heart tree')) + '</small></button></div>' +
       '<div class="tl73-peace" data-tl73-peace="1">' + esc(Z('搭档专属共享小院 · 仅限感情互动 · 院内和平不抢，不开放蹭饭', 'Partner-only shared yard · affection only · no snack-raids')) + '</div>';
     return h;
@@ -20811,15 +20749,39 @@ body.tl73-ar-open{overflow:hidden}
     var p = findPartner(S.sharedRef) || partners()[0]; if (p) loadShared(p);
   }
   function sendHeart() {
-    if (sendHeart._busy) return; sendHeart._busy = true; setTimeout(function () { sendHeart._busy = false; }, 800);
+    if (sendHeart._busy) return;
     var p = findPartner(S.sharedRef) || partners()[0]; if (!p) return;
     var st = S.shared[p.id] = S.shared[p.id] || {};
-    st.hearts_total = (st.hearts_total || 0) + 1;
-    if (p.__rel) rpc('tl73_send_partner_heart', { p_relation_id: p.__rel }).then(function (r) { if (r && r.ok) { st.hearts_total = r.hearts_total; } });
-    S.burstUntil = Date.now() + 2200;
-    var b = $('tl73HeartBurst'); if (b) b.innerHTML = heartsHTML(10, true);
-    toast(fmt(Z('爱心已送达 {name} ❤ 默契度 +1', 'Love sent to {name} ❤'), { name: safeName(p.name) }), 'success');
-    var sm = document.querySelector('[data-tl73="send-heart"] small'); if (sm) sm.textContent = fmt(Z('共享爱心 {n}', 'Shared hearts {n}'), { n: st.hearts_total });
+    if (st.my_heart_sent_today) {
+      toast(Z('今天已经送过了，明天再来', 'Already sent today, come back tomorrow'), 'info');
+      return;
+    }
+    if (!p.__rel) {
+      toast(Z('还不能给这位搭档送爱心', 'Cannot send love to this partner yet'), 'info');
+      return;
+    }
+    sendHeart._busy = true;
+    rpc('tl73_send_partner_heart', { p_relation_id: p.__rel }).then(function (r) {
+      if (r && r.ok) {
+        st.hearts_total = r.hearts_total;
+        st.my_heart_sent_today = true;
+        if (r.next_available) st.next_available = r.next_available;
+        S.burstUntil = Date.now() + 2200;
+        var b = $('tl73HeartBurst'); if (b) b.innerHTML = heartsHTML(10, true);
+        toast(fmt(Z('爱心已送达 {name} ❤ 默契度 +1', 'Love sent to {name} ❤'), { name: safeName(p.name) }), 'success');
+        try { render(); } catch (_) {}
+      } else if (r && r.reason === 'already_sent_today') {
+        if (r.hearts_total != null) st.hearts_total = r.hearts_total;
+        st.my_heart_sent_today = true;
+        if (r.next_available) st.next_available = r.next_available;
+        toast(Z('今天已经送过了，明天再来', 'Already sent today, come back tomorrow'), 'info');
+        try { render(); } catch (_) {}
+      } else {
+        toast(Z('爱心还没送出，请稍后再试', 'Could not send just now, please try again'), 'warning');
+      }
+    }).catch(function () {
+      toast(Z('爱心还没送出，请稍后再试', 'Could not send just now, please try again'), 'warning');
+    }).then(function () { sendHeart._busy = false; }, function () { sendHeart._busy = false; });
   }
 
   /* ---------------- 1F–2F 英语办公室 · 抢工位 ---------------- */
