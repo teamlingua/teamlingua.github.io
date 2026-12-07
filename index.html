@@ -4973,7 +4973,63 @@ html, body{
         const TL_MAIN_ROOM_NAME = 'Team Main';
         const TL_MAX_GROUP_NAME = 30;
         const TL_MAX_GROUPS_PER_USER = 5;
-        window.__TL_RELEASE = 92.3; /* r92.3: 单词本 /words/ + 背单词 tile replaces 综合轮换 + practice result sheet with one-tap add (never auto-add); r92.2b: iOS home-screen cream splash + hide legacy header on first paint; r92.2: send-heart once per NZ day per user (server-enforced); r92.1 load slim + ringer hint; r92.0: writing answers earn points only if they are original (not copied from the prompt or sample), not gibberish or repeated, and on topic; r91.9: home 地道表达 / 一句话 speaker uses the Azure Ava neural voice (same as dictation), with speechSynthesis as fallback; r91.8: 回访 (visit back) in the visit log and on the visitor wall now opens the visitor's yard to look around instead of sending your pet to 蹭饭 directly (the yard keeps its 派宠物来蹭饭 button, rules unchanged); r91.7: furniture art v3 (all 65 pictures redrawn on the exact 2:1 grid, front-right floor edge fixed, art-only: no DB change); r91.6: visit-back modal uses display name (never a raw uid), no fake pet when the visitor has none, list 回访 matches the wall, first-question toast skip + don't cover the visit log; r91.5: unified visitor log (who did what: visit pet / snack+message / yard meal+owner response / house visit) + 回访 on every entry, tl86_get_house logs house visits, r95 SQL; r91.4: cabin pet drag/hide/size + yard once + toast + makeup + visit log + no partner feed; r91.3: review banner + reading chip first paint + cabin r3 + snack wall + expr check */ /* r91.2: cabin r2 (bf91-r2) + Pets tab in nav + speak +1 / spacing + writing chip */ /* r91.1 pages (xiaoyou category cards + visitor fold, based on golive 8086aa8b) */ /* release87-furniture (base: release86-anti-farming md5 ec135c384ae70f07de365ba919169a85) */ /* release86-anti-farming (base: release85-plaza-skills) */ /* release85-plaza-skills (base: release84-egg-prompt-once) */ /* release84-egg-prompt-once (base: release83-corgi-pet-art-acc) */ // release83-corgi-pet-art-acc (base: release82-guest-trial) */ // release82-guest-trial (base: release81-bugfix) */ // release81-practice-bank (base: release80-hotfix (base: release79-experience // release76-partner-overhaul (base: release75-ar-poses-copet (base: release74-3d-clay-visuals (base: release73-pet-yard (base: release72-9-bugfixes (base: release71-social-redesign + yutong-fixes (base: release70-mobile-layout-fixes (base: release69-lively-ui-1to1)
+        window.__TL_RELEASE = 92.4; /* r92.4: hide test usernames from visible leaderboards (r922_is_test_username rule; viewer-is-test skips filter; ranks recomputed); r92.3: 单词本 /words/ + 背单词 tile replaces 综合轮换 + practice result sheet with one-tap add (never auto-add); r92.2b: iOS home-screen cream splash + hide legacy header on first paint; r92.2: send-heart once per NZ day per user (server-enforced); r92.1 load slim + ringer hint; r92.0: writing answers earn points only if they are original (not copied from the prompt or sample), not gibberish or repeated, and on topic; r91.9: home 地道表达 / 一句话 speaker uses the Azure Ava neural voice (same as dictation), with speechSynthesis as fallback; r91.8: 回访 (visit back) in the visit log and on the visitor wall now opens the visitor's yard to look around instead of sending your pet to 蹭饭 directly (the yard keeps its 派宠物来蹭饭 button, rules unchanged); r91.7: furniture art v3 (all 65 pictures redrawn on the exact 2:1 grid, front-right floor edge fixed, art-only: no DB change); r91.6: visit-back modal uses display name (never a raw uid), no fake pet when the visitor has none, list 回访 matches the wall, first-question toast skip + don't cover the visit log; r91.5: unified visitor log (who did what: visit pet / snack+message / yard meal+owner response / house visit) + 回访 on every entry, tl86_get_house logs house visits, r95 SQL; r91.4: cabin pet drag/hide/size + yard once + toast + makeup + visit log + no partner feed; r91.3: review banner + reading chip first paint + cabin r3 + snack wall + expr check */ /* r91.2: cabin r2 (bf91-r2) + Pets tab in nav + speak +1 / spacing + writing chip */ /* r91.1 pages (xiaoyou category cards + visitor fold, based on golive 8086aa8b) */ /* release87-furniture (base: release86-anti-farming md5 ec135c384ae70f07de365ba919169a85) */ /* release86-anti-farming (base: release85-plaza-skills) */ /* release85-plaza-skills (base: release84-egg-prompt-once) */ /* release84-egg-prompt-once (base: release83-corgi-pet-art-acc) */ // release83-corgi-pet-art-acc (base: release82-guest-trial) */ // release82-guest-trial (base: release81-bugfix) */ // release81-practice-bank (base: release80-hotfix (base: release79-experience // release76-partner-overhaul (base: release75-ar-poses-copet (base: release74-3d-clay-visuals (base: release73-pet-yard (base: release72-9-bugfixes (base: release71-social-redesign + yutong-fixes (base: release70-mobile-layout-fixes (base: release69-lively-ui-1to1)
+
+        /* r924-hide-test-accounts: same rule as private.r922_is_test_username; skip filter if the viewer is a test account; ranks recomputed after filter */
+        window.tlIsTestUsername = function (name) {
+            var s = String(name == null ? '' : name);
+            var low = s.toLowerCase();
+            if (low === 'reviewtest1120' || low === 'test' || low === 'roomtest1206' || low === 'tong' ||
+                low === 'hannah_w' || low === 'lena.trip' || low === 'ryan_ielts' || low === 'sunnyakl' || low === 'kevin.lj')
+                return true;
+            return low.indexOf('tlptn') === 0 || low.indexOf('roomtest') === 0 || low.indexOf('reviewtest') === 0;
+        };
+        window.tlViewerIsTest = function () {
+            try {
+                var u = (window.appState && window.appState.currentUser) || null;
+                if (!u) return false;
+                return window.tlIsTestUsername(u.name || u.username || '');
+            } catch (e) { return false; }
+        };
+        window.tlFilterTestLeaderboard = function (list, nameOf) {
+            var arr = Array.isArray(list) ? list.slice() : [];
+            if (window.tlViewerIsTest()) return arr;
+            nameOf = nameOf || function (m) { return (m && (m.name || m.username || m.display_name)) || ''; };
+            return arr.filter(function (m) { return !window.tlIsTestUsername(nameOf(m)); });
+        };
+        window.tlFilterPartnerLeaderboard = function (d) {
+            if (!d) return { rows: null, me: null };
+            var rows = Array.isArray(d.rows) ? d.rows.map(function (x) { return Object.assign({}, x); }) : [];
+            var me = d.me ? Object.assign({}, d.me) : null;
+            if (!window.tlViewerIsTest()) {
+                rows = rows.filter(function (x) {
+                    return !window.tlIsTestUsername(x.a_name) && !window.tlIsTestUsername(x.b_name);
+                });
+                rows.forEach(function (x, i) { x.rank = i + 1; });
+                if (me) {
+                    var mine = rows.filter(function (x) {
+                        return x.is_me || (me.a_name === x.a_name && me.b_name === x.b_name);
+                    })[0];
+                    me = mine ? Object.assign({}, me, { rank: mine.rank }) : null;
+                }
+            }
+            return { rows: rows, me: me };
+        };
+        window.tlFilterPetBoardRows = function (rows) {
+            var arr = Array.isArray(rows) ? rows.slice() : [];
+            if (window.tlViewerIsTest()) return arr;
+            return arr.filter(function (p) {
+                if (window.tlIsTestUsername((p && (p.display_name || p.username)) || '')) return false;
+                try {
+                    var uid = p && p.user_id;
+                    var mems = (window.appState && window.appState.teamMembers) || [];
+                    for (var i = 0; i < mems.length; i++) {
+                        if (mems[i] && mems[i].id === uid && window.tlIsTestUsername(mems[i].name || mems[i].username || '')) return false;
+                    }
+                } catch (e) {}
+                return true;
+            });
+        };
         async function forceReloadLatest() {
             if (window.__tlForceReloading) return;
             window.__tlForceReloading = true;
@@ -7809,7 +7865,7 @@ html, body{
             } catch (_) { return null; }
         }
         function rcMyRank(u) {
-            const list = [...(appState.teamMembers || [])];
+            const list = window.tlFilterTestLeaderboard(appState.teamMembers || []);
             if (!list.length) return null;
             list.sort((a, b) => (b.points || 0) - (a.points || 0) || (b.todayMinutes || 0) - (a.todayMinutes || 0));
             const nm = String(u.name || '').toLowerCase();
@@ -9438,7 +9494,7 @@ html, body{
         }
         function renderPetBoardBox() {
             const map = appState.roomPets || {};
-            const rows = Object.keys(map).map(id => map[id]).filter(Boolean)
+            const rows = window.tlFilterPetBoardRows(Object.keys(map).map(id => map[id]).filter(Boolean))
                 .sort((a, b) => (b.growth || 0) - (a.growth || 0) || String(a.name || '').localeCompare(String(b.name || '')));
             let body;
             if (!rows.length) {
@@ -11737,14 +11793,15 @@ html, body{
             const list = document.getElementById('leaderboardList');
             if (!list) return;
 
-            if (!appState.teamMembers.length) {
+            const membersForBoard = window.tlFilterTestLeaderboard(appState.teamMembers || []);
+            if (!membersForBoard.length) {
                 list.innerHTML = `<div class="text-center py-8 text-xs text-slate-400">${t("暂无成员数据，快邀请朋友一起加入吧！")}</div>`;
                 const emptyRank = document.getElementById('heroRank');
                 if (emptyRank) emptyRank.textContent = '#-';
                 return;
             }
 
-            const sorted = [...appState.teamMembers].sort((a, b) => {
+            const sorted = [...membersForBoard].sort((a, b) => {
                 if (appState.leaderboardSort === 'minutes') return (b.todayMinutes || 0) - (a.todayMinutes || 0);
                 if (appState.leaderboardSort === 'level') return (b.level || 1) - (a.level || 1) || (b.points || 0) - (a.points || 0);
                 if (appState.leaderboardSort === 'streak') return (b.streak || 1) - (a.streak || 1);
@@ -16260,15 +16317,18 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       '<span class="tlp-seg sm" style="display:inline-grid;margin:0;width:120px"><button type="button" class="' + (b.period === 'total' ? 'on' : '') + '" data-tlp="bp" data-v="total">' + E(T('总榜')) + '</button>' +
       '<button type="button" class="' + (b.period === 'week' ? 'on' : '') + '" data-tlp="bp" data-v="week">' + E(T('周榜')) + '</button></span></div>';
     h += '<div class="tlp-card tlp-lb">';
+    var filteredBoard = d ? window.tlFilterPartnerLeaderboard(d) : null;
+    var boardRows = filteredBoard && filteredBoard.rows;
+    var boardMe = filteredBoard && filteredBoard.me;
     if (!d) h += '<div class="tlp-muted" style="padding:16px;text-align:center">' + E(T('加载中…')) + '</div>';
-    else if (!d.rows.length) h += '<div class="tlp-muted" style="padding:16px;text-align:center">' + E(T('还没有搭档上榜，快邀请一个搭档一起冲榜吧')) + '</div>';
-    else d.rows.forEach(function (x) {
+    else if (!boardRows.length) h += '<div class="tlp-muted" style="padding:16px;text-align:center">' + E(T('还没有搭档上榜，快邀请一个搭档一起冲榜吧')) + '</div>';
+    else boardRows.forEach(function (x) {
       var medal = x.rank === 1 ? '🥇' : x.rank === 2 ? '🥈' : x.rank === 3 ? '🥉' : x.rank;
       h += '<div class="tlp-lbrow ' + (x.rank <= 3 ? 'top' + x.rank : '') + (x.is_me ? ' me' : '') + '"><span class="tlp-rank">' + medal + '</span><span class="tlp-avs">' + avatar(x.a_name, x.a_avatar, 'sm') + avatar(x.b_name, x.b_avatar, 'sm ov') + '</span>' + lbPetThumb(x) +
         '<span class="tlp-lbn">' + E(x.a_name) + ' &amp; ' + E(x.b_name) + '</span><span class="tlp-lbs">' + E(x.score) + '<small>' + E(T('道')) + '</small></span></div>';
     });
     h += '</div>';
-    if (d && d.me) h += '<div class="tlp-card tlp-mine"><span class="lbl">' + E(T('我的排名')) + '</span><b>' + E(d.me.rank) + '</b>' + avatar(d.me.a_name, d.me.a_avatar, 'sm') + avatar(d.me.b_name, d.me.b_avatar, 'sm ov') + lbPetThumb(d.me) + '<span class="tlp-lbn">' + E(d.me.a_name) + ' &amp; ' + E(d.me.b_name) + '</span><span class="tlp-lbs">' + E(d.me.score) + '<small>' + E(T('道')) + '</small></span></div>';
+    if (d && boardMe) h += '<div class="tlp-card tlp-mine"><span class="lbl">' + E(T('我的排名')) + '</span><b>' + E(boardMe.rank) + '</b>' + avatar(boardMe.a_name, boardMe.a_avatar, 'sm') + avatar(boardMe.b_name, boardMe.b_avatar, 'sm ov') + lbPetThumb(boardMe) + '<span class="tlp-lbn">' + E(boardMe.a_name) + ' &amp; ' + E(boardMe.b_name) + '</span><span class="tlp-lbs">' + E(boardMe.score) + '<small>' + E(T('道')) + '</small></span></div>';
     else if (d) h += '<div class="tlp-nudge info">' + E(b.kind === 'couple' ? T('你还没有情侣搭档，绑定后就能上情侣榜') : T('你还没有好友搭档，绑定后就能上好友榜')) + '</div>';
     h += '<p class="tlp-muted" style="margin:10px 4px">' + E(T('总榜从绑定那天起一直累计；周榜每周一（新西兰时间）重新开始。每一组搭档都会单独上榜。')) + '</p>';
     return h;
@@ -17218,7 +17278,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   }
   window.tlLeaderboardSorted = function () {
     var s = sortKey();
-    return (appState.teamMembers || []).slice().sort(function (a, b) {
+    return window.tlFilterTestLeaderboard(appState.teamMembers || []).sort(function (a, b) {
       if (s === 'minutes') return todayMin(b) - todayMin(a) || (b.points || 0) - (a.points || 0);
       if (s === 'questions') return qc(b).t - qc(a).t || qc(b).w - qc(a).w || (b.points || 0) - (a.points || 0);
       if (s === 'streak') return window.tlStudyStreak(b) - window.tlStudyStreak(a) || (b.points || 0) - (a.points || 0);
@@ -17258,7 +17318,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     var list = document.getElementById('leaderboardList');
     if (!list) return;
     var heroRank = document.getElementById('heroRank');
-    var members = appState.teamMembers || [];
+    var members = window.tlFilterTestLeaderboard(appState.teamMembers || []);
     if (!members.length) {
       list.innerHTML = '<div class="text-center py-8 text-xs text-slate-400">' + E(T('暂无成员数据，快邀请朋友一起加入吧！')) + '</div>';
       if (heroRank) heroRank.textContent = '#-';
@@ -17316,10 +17376,15 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   if (typeof _pbb === 'function') {
     window.renderPetBoardBox = function () {
       var map = appState.roomPets || {};
-      var ids = Object.keys(map);
-      if (ids.length <= 10) return _pbb.apply(this, arguments);
-      var rows = ids.map(function (id) { return map[id]; }).filter(Boolean)
+      var rows = window.tlFilterPetBoardRows(Object.keys(map).map(function (id) { return map[id]; }).filter(Boolean))
         .sort(function (a, b) { return (b.growth || 0) - (a.growth || 0) || String(a.name || '').localeCompare(String(b.name || '')); });
+      if (rows.length <= 10) {
+        var savedShort = appState.roomPets;
+        var keepShort = {};
+        rows.forEach(function (p) { if (p && p.user_id) keepShort[p.user_id] = p; });
+        appState.roomPets = keepShort;
+        try { return _pbb.apply(this, arguments); } finally { appState.roomPets = savedShort; }
+      }
       var me = appState.currentUser && appState.currentUser.id;
       var keep = {}; rows.slice(0, 10).forEach(function (p) { keep[p.user_id] = p; });
       var mine = rows.findIndex(function (p) { return me && p.user_id === me; });
