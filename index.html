@@ -3893,7 +3893,7 @@ html, body{
                 </button>
             </form>
             <p id="tlSupportWechat" class="tl-support-wx"><span data-i18n="客服微信：TeamLingua">客服微信：TeamLingua</span><button type="button" id="tlWxCopyBtn" class="tl-wx-copy" data-i18n="复制">复制</button></p>
-            <p class="tl-privacy-link"><a href="privacy.html" data-i18n="隐私政策">隐私政策</a></p>
+            <p class="tl-privacy-link"><a href="/privacy/" data-i18n="隐私政策">隐私政策</a></p>
         </div>
             <style>
               /* release45-featured-on */
@@ -3928,7 +3928,7 @@ html, body{
                     </a>
                     <a href="https://dailypings.com/p/teamlingua" target="_blank" rel="noopener" title="Featured on DailyPings"><img src="https://dailypings.com/badge.svg" alt="Featured on DailyPings" width="179" height="32" loading="lazy" decoding="async" fetchpriority="low" /></a>
                 </div>
-                <p class="tl-featured-on__copy">&copy; 2026 TeamLingua · <a href="privacy.html">Privacy Policy · 隐私政策</a></p>
+                <p class="tl-featured-on__copy">&copy; 2026 TeamLingua · <a href="/privacy/">Privacy Policy · 隐私政策</a></p>
             </div>
         </div>
     </div>
@@ -4766,7 +4766,7 @@ html, body{
     </main>
 
     <footer class="tl-site-footer">
-        <a href="privacy.html">Privacy Policy · 隐私政策</a>
+        <a href="/privacy/">Privacy Policy · 隐私政策</a>
     </footer>
 
     <!-- 5. 每日立 Flag 弹窗 -->
@@ -4973,7 +4973,7 @@ html, body{
         const TL_MAIN_ROOM_NAME = 'Team Main';
         const TL_MAX_GROUP_NAME = 30;
         const TL_MAX_GROUPS_PER_USER = 5;
-        window.__TL_RELEASE = 92.4; /* r92.4: hide test usernames from visible leaderboards (r922_is_test_username rule; viewer-is-test skips filter; ranks recomputed); r92.3: 单词本 /words/ + 背单词 tile replaces 综合轮换 + practice result sheet with one-tap add (never auto-add); r92.2b: iOS home-screen cream splash + hide legacy header on first paint; r92.2: send-heart once per NZ day per user (server-enforced); r92.1 load slim + ringer hint; r92.0: writing answers earn points only if they are original (not copied from the prompt or sample), not gibberish or repeated, and on topic; r91.9: home 地道表达 / 一句话 speaker uses the Azure Ava neural voice (same as dictation), with speechSynthesis as fallback; r91.8: 回访 (visit back) in the visit log and on the visitor wall now opens the visitor's yard to look around instead of sending your pet to 蹭饭 directly (the yard keeps its 派宠物来蹭饭 button, rules unchanged); r91.7: furniture art v3 (all 65 pictures redrawn on the exact 2:1 grid, front-right floor edge fixed, art-only: no DB change); r91.6: visit-back modal uses display name (never a raw uid), no fake pet when the visitor has none, list 回访 matches the wall, first-question toast skip + don't cover the visit log; r91.5: unified visitor log (who did what: visit pet / snack+message / yard meal+owner response / house visit) + 回访 on every entry, tl86_get_house logs house visits, r95 SQL; r91.4: cabin pet drag/hide/size + yard once + toast + makeup + visit log + no partner feed; r91.3: review banner + reading chip first paint + cabin r3 + snack wall + expr check */ /* r91.2: cabin r2 (bf91-r2) + Pets tab in nav + speak +1 / spacing + writing chip */ /* r91.1 pages (xiaoyou category cards + visitor fold, based on golive 8086aa8b) */ /* release87-furniture (base: release86-anti-farming md5 ec135c384ae70f07de365ba919169a85) */ /* release86-anti-farming (base: release85-plaza-skills) */ /* release85-plaza-skills (base: release84-egg-prompt-once) */ /* release84-egg-prompt-once (base: release83-corgi-pet-art-acc) */ // release83-corgi-pet-art-acc (base: release82-guest-trial) */ // release82-guest-trial (base: release81-bugfix) */ // release81-practice-bank (base: release80-hotfix (base: release79-experience // release76-partner-overhaul (base: release75-ar-poses-copet (base: release74-3d-clay-visuals (base: release73-pet-yard (base: release72-9-bugfixes (base: release71-social-redesign + yutong-fixes (base: release70-mobile-layout-fixes (base: release69-lively-ui-1to1)
+        window.__TL_RELEASE = 92.5; /* r92.5: record /signup visit_events on any successful registration + privacy page at /privacy/; r92.4: hide test usernames from visible leaderboards (r922_is_test_username rule; viewer-is-test skips filter; ranks recomputed); r92.3: 单词本 /words/ + 背单词 tile replaces 综合轮换 + practice result sheet with one-tap add (never auto-add); r92.2b: iOS home-screen cream splash + hide legacy header on first paint; r92.2: send-heart once per NZ day per user (server-enforced); r92.1 load slim + ringer hint; r92.0: writing answers earn points only if they are original (not copied from the prompt or sample), not gibberish or repeated, and on topic; r91.9: home 地道表达 / 一句话 speaker uses the Azure Ava neural voice (same as dictation), with speechSynthesis as fallback; r91.8: 回访 (visit back) in the visit log and on the visitor wall now opens the visitor's yard to look around instead of sending your pet to 蹭饭 directly (the yard keeps its 派宠物来蹭饭 button, rules unchanged); r91.7: furniture art v3 (all 65 pictures redrawn on the exact 2:1 grid, front-right floor edge fixed, art-only: no DB change); r91.6: visit-back modal uses display name (never a raw uid), no fake pet when the visitor has none, list 回访 matches the wall, first-question toast skip + don't cover the visit log; r91.5: unified visitor log (who did what: visit pet / snack+message / yard meal+owner response / house visit) + 回访 on every entry, tl86_get_house logs house visits, r95 SQL; r91.4: cabin pet drag/hide/size + yard once + toast + makeup + visit log + no partner feed; r91.3: review banner + reading chip first paint + cabin r3 + snack wall + expr check */ /* r91.2: cabin r2 (bf91-r2) + Pets tab in nav + speak +1 / spacing + writing chip */ /* r91.1 pages (xiaoyou category cards + visitor fold, based on golive 8086aa8b) */ /* release87-furniture (base: release86-anti-farming md5 ec135c384ae70f07de365ba919169a85) */ /* release86-anti-farming (base: release85-plaza-skills) */ /* release85-plaza-skills (base: release84-egg-prompt-once) */ /* release84-egg-prompt-once (base: release83-corgi-pet-art-acc) */ // release83-corgi-pet-art-acc (base: release82-guest-trial) */ // release82-guest-trial (base: release81-bugfix) */ // release81-practice-bank (base: release80-hotfix (base: release79-experience // release76-partner-overhaul (base: release75-ar-poses-copet (base: release74-3d-clay-visuals (base: release73-pet-yard (base: release72-9-bugfixes (base: release71-social-redesign + yutong-fixes (base: release70-mobile-layout-fixes (base: release69-lively-ui-1to1)
 
         /* r924-hide-test-accounts: same rule as private.r922_is_test_username; skip filter if the viewer is a test account; ranks recomputed after filter */
         window.tlIsTestUsername = function (name) {
@@ -5188,6 +5188,24 @@ html, body{
         }
         /* release39: record the anonymous visit only after TL_FIRST_TOUCH_KEY / TL_VISIT_KEY are initialised */
         if (sb) { try { captureFirstTouch(); recordAnonVisit(); } catch (e) {} }
+
+        /* r925-signup-src: one visit_events row per successful registration (path /signup, first-touch src). Client-key suffix keeps it off the daily visit unique key. localStorage flag + ON CONFLICT prevent refresh duplicates. */
+        function recordSignupVisit(userId) {
+            try {
+                const uid = String(userId || '').replace(/[^a-zA-Z0-9_-]/g, '');
+                if (!uid || !sb) return;
+                const flag = 'tl925_signup_' + uid;
+                try { if (localStorage.getItem(flag)) return; } catch (e) {}
+                const key0 = visitClientKey();
+                if (!key0 || !/^[a-zA-Z0-9_-]{16,80}$/.test(key0)) return;
+                const ft = readFirstTouch() || captureFirstTouch() || {};
+                const src = sanitizeSrcClient((ft && ft.src) || '');
+                const pkey = (key0.slice(0, 32) + '-sg' + uid).slice(0, 80);
+                if (pkey.length < 16 || !/^[a-zA-Z0-9_-]+$/.test(pkey)) return;
+                try { localStorage.setItem(flag, '1'); } catch (e) {}
+                sb.rpc('record_visit', { p_src: src, p_path: '/signup', p_client_key: pkey }).then(function () {}, function () {});
+            } catch (e) {}
+        }
         async function claimSignupSourceIfNeeded(profile) {
             const ft = readFirstTouch() || captureFirstTouch();
             if (!ft || !ft.src) return null;
@@ -7502,6 +7520,7 @@ html, body{
                 upsertMember(appState.currentUser);
             }
             try { await claimSignupSourceIfNeeded(profile); } catch (e) {}
+            try { if (isNewUser) recordSignupVisit(authUser && authUser.id); } catch (e) {} /* r925-signup-src */
             if (dayRolled && loginData && loginData.profile) awardStreakMilestones(appState.currentUser, { alreadyAwarded: true });
             const loginModalEl = document.getElementById('loginModal');
             if (loginModalEl) loginModalEl.classList.add('hidden');
@@ -17851,7 +17870,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       '<nav class="nav">' + navBtns() + '</nav>' +
       '<div class="util"><button type="button" id="tl69SideLang">' + I.globe + '<span><span data-i18n="语言">' + esc(T('语言')) + '</span> · <span id="tl69SideLangName"></span></span></button>' + langMenu() +
       '<button type="button" id="tl69SidePomo">' + I.clock + '<span><span data-i18n="番茄钟">' + esc(T('番茄钟')) + '</span><span id="tl69SidePomoT"></span></span></button>' +
-      '<a href="privacy.html">' + I.book + '<span data-i18n="隐私政策">' + esc(T('隐私政策')) + '</span></a></div></aside>' +
+      '<a href="/privacy/">' + I.book + '<span data-i18n="隐私政策">' + esc(T('隐私政策')) + '</span></a></div></aside>' +
       '<nav id="tl69Tabs" aria-label="TeamLingua">' + navBtns() + '</nav>' +
       '<aside id="tl69Rail"><div class="tl69-rcard" id="tl69RGoal"></div><div class="tl69-rcard" id="tl69RPet"></div><div class="tl69-rcard" id="tl69RBud"></div></aside>' +
       '<div id="tl69Kiwi" aria-hidden="true"><div class="tl69-bubble"><span id="tl69KiwiT">加油，听清关键词！</span><span class="tail"></span></div>' + img(KIWI, '') + '</div>');
@@ -17991,7 +18010,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         '<div class="tl69-langs">' + LANGS.map(function (x) { return '<button type="button" class="tl69-pill' + (x[0] === L ? ' on' : '') + '" data-tl69-lang="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div>' +
         item('pomo', '⏱️', '番茄钟', esc(pomo)) + item('install', '📲', '添加到手机桌面') + item('notify', '🔔', '开启练习提醒') + item('share', '🔗', '分享网址') + item('refresh', '🔄', '刷新到最新版本') + '</div>' +
       (window.tl76SupportHtml ? window.tl76SupportHtml() : '') +
-      '<div class="tl69-group"><div class="gh">' + esc(T('其他')) + '</div><a class="tl69-item" href="privacy.html"><span class="ic">🔒</span><span data-i18n="隐私政策">' + esc(T('隐私政策')) + '</span><span class="rt">›</span></a>' +
+      '<div class="tl69-group"><div class="gh">' + esc(T('其他')) + '</div><a class="tl69-item" href="/privacy/"><span class="ic">🔒</span><span data-i18n="隐私政策">' + esc(T('隐私政策')) + '</span><span class="rt">›</span></a>' +
         (u ? '<button type="button" class="tl69-item danger" data-tl69-act="logout">' + esc(T('退出登录')) + '</button>' : '') + '</div>';
     if (help && document.body.classList.contains('tl69-help-open')) $('tl69HelpSlot').appendChild(help);
   }
@@ -18122,7 +18141,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       '<div class="ctas"><button type="button" class="tl69-btn" id="tl69LTry"><span data-i18n="先免费试做 1 题">先免费试做 1 题</span>' + I.arrow + '</button><button type="button" class="tl69-btn ghost" id="tl69LSignup" data-i18n="30 秒注册账号">30 秒注册账号</button></div></div>' +
       '<div class="tl69-lk"><div class="tl69-bubble"><span data-i18n="每天 5 分钟，我陪你练！">每天 5 分钟，我陪你练！</span><span class="tail"></span></div>' + img(KIWI, 'Kiwi') + '</div>' +
       '<div id="tl69Try"><div class="top"><span class="tl69-chip">' + I.spk + '<span data-i18n="职场阅读 · Lv.1">职场阅读 · Lv.1</span></span><span class="tag" data-i18n="试做预览">试做预览</span></div></div></div>' +
-      '<div class="tl69-lb"><div class="feats">' + feats.map(function (f) { return '<span class="feat"><i style="background:' + f[1] + '">' + f[0] + '</i><span data-i18n="' + f[2] + '">' + f[2] + '</span></span>'; }).join('') + '</div><a href="privacy.html" data-i18n="隐私政策">隐私政策</a></div>' +
+      '<div class="tl69-lb"><div class="feats">' + feats.map(function (f) { return '<span class="feat"><i style="background:' + f[1] + '">' + f[0] + '</i><span data-i18n="' + f[2] + '">' + f[2] + '</span></span>'; }).join('') + '</div><a href="/privacy/" data-i18n="隐私政策">隐私政策</a></div>' +
       '</div>');
     document.body.appendChild(L);
     var sq = $('sampleQuestionWrap'); if (sq) $('tl69Try').appendChild(sq);
@@ -18193,7 +18212,7 @@ body.tl69 #tlpModal,body.tl69 #tl71Sheet,body.tl69 #tl71Battle,body.tl69 #tl71Gu
 #cloudSyncLoginBadge{flex:none;max-width:100%}
 
 /* one privacy link in the login modal (keep the one under the form) */
-#loginModal .tl-featured-on__copy a[href="privacy.html"]{display:none !important}
+#loginModal .tl-featured-on__copy a[href="/privacy/"]{display:none !important}
 
 /* neutralize R69 partner segment layout — r71 owns this tab */
 body.tl69-tab-partner #colLeft,
@@ -18388,7 +18407,7 @@ body.tl69-tab-pet .tl71-house.open #petHouse{display:block !important}
   function syncPrivacyLinks() {
     var zh = lang() === 'zh';
     var label = zh ? '隐私政策' : 'Privacy Policy';
-    document.querySelectorAll('a[href="privacy.html"]').forEach(function (a) {
+    document.querySelectorAll('a[href="/privacy/"]').forEach(function (a) {
       if (a.closest('#tl69Side')) return;
       if (a.getAttribute('data-i18n') === '隐私政策' || a.children.length === 0) a.textContent = T('隐私政策') || label;
     });
@@ -18755,7 +18774,7 @@ body.tl69-tab-pet .tl71-house.open #petHouse{display:block !important}
       if (b) b.innerHTML = '<span>' + esc(T('语言')) + ' · ' + esc(langLabel(lang())) + ' ▾</span>';
     }
     /* privacy link language */
-    v.querySelectorAll('a[href="privacy.html"]').forEach(function (a) {
+    v.querySelectorAll('a[href="/privacy/"]').forEach(function (a) {
       var span = a.querySelector('span:not(.ar):not(.ic)');
       if (span) span.textContent = T('隐私政策');
       else if (a.childElementCount === 0) a.textContent = T('隐私政策');
