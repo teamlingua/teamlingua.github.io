@@ -4973,7 +4973,7 @@ html, body{
         const TL_MAIN_ROOM_NAME = 'Team Main';
         const TL_MAX_GROUP_NAME = 30;
         const TL_MAX_GROUPS_PER_USER = 5;
-        window.__TL_RELEASE = 92.5; /* r92.5: record /signup visit_events on any successful registration + privacy page at /privacy/; r92.4: hide test usernames from visible leaderboards (r922_is_test_username rule; viewer-is-test skips filter; ranks recomputed); r92.3: 单词本 /words/ + 背单词 tile replaces 综合轮换 + practice result sheet with one-tap add (never auto-add); r92.2b: iOS home-screen cream splash + hide legacy header on first paint; r92.2: send-heart once per NZ day per user (server-enforced); r92.1 load slim + ringer hint; r92.0: writing answers earn points only if they are original (not copied from the prompt or sample), not gibberish or repeated, and on topic; r91.9: home 地道表达 / 一句话 speaker uses the Azure Ava neural voice (same as dictation), with speechSynthesis as fallback; r91.8: 回访 (visit back) in the visit log and on the visitor wall now opens the visitor's yard to look around instead of sending your pet to 蹭饭 directly (the yard keeps its 派宠物来蹭饭 button, rules unchanged); r91.7: furniture art v3 (all 65 pictures redrawn on the exact 2:1 grid, front-right floor edge fixed, art-only: no DB change); r91.6: visit-back modal uses display name (never a raw uid), no fake pet when the visitor has none, list 回访 matches the wall, first-question toast skip + don't cover the visit log; r91.5: unified visitor log (who did what: visit pet / snack+message / yard meal+owner response / house visit) + 回访 on every entry, tl86_get_house logs house visits, r95 SQL; r91.4: cabin pet drag/hide/size + yard once + toast + makeup + visit log + no partner feed; r91.3: review banner + reading chip first paint + cabin r3 + snack wall + expr check */ /* r91.2: cabin r2 (bf91-r2) + Pets tab in nav + speak +1 / spacing + writing chip */ /* r91.1 pages (xiaoyou category cards + visitor fold, based on golive 8086aa8b) */ /* release87-furniture (base: release86-anti-farming md5 ec135c384ae70f07de365ba919169a85) */ /* release86-anti-farming (base: release85-plaza-skills) */ /* release85-plaza-skills (base: release84-egg-prompt-once) */ /* release84-egg-prompt-once (base: release83-corgi-pet-art-acc) */ // release83-corgi-pet-art-acc (base: release82-guest-trial) */ // release82-guest-trial (base: release81-bugfix) */ // release81-practice-bank (base: release80-hotfix (base: release79-experience // release76-partner-overhaul (base: release75-ar-poses-copet (base: release74-3d-clay-visuals (base: release73-pet-yard (base: release72-9-bugfixes (base: release71-social-redesign + yutong-fixes (base: release70-mobile-layout-fixes (base: release69-lively-ui-1to1)
+        window.__TL_RELEASE = 93; /* r93: chatroom + groups hide-only. prev: r92.5: record /signup visit_events on any successful registration + privacy page at /privacy/; r92.4: hide test usernames from visible leaderboards (r922_is_test_username rule; viewer-is-test skips filter; ranks recomputed); r92.3: 单词本 /words/ + 背单词 tile replaces 综合轮换 + practice result sheet with one-tap add (never auto-add); r92.2b: iOS home-screen cream splash + hide legacy header on first paint; r92.2: send-heart once per NZ day per user (server-enforced); r92.1 load slim + ringer hint; r92.0: writing answers earn points only if they are original (not copied from the prompt or sample), not gibberish or repeated, and on topic; r91.9: home 地道表达 / 一句话 speaker uses the Azure Ava neural voice (same as dictation), with speechSynthesis as fallback; r91.8: 回访 (visit back) in the visit log and on the visitor wall now opens the visitor's yard to look around instead of sending your pet to 蹭饭 directly (the yard keeps its 派宠物来蹭饭 button, rules unchanged); r91.7: furniture art v3 (all 65 pictures redrawn on the exact 2:1 grid, front-right floor edge fixed, art-only: no DB change); r91.6: visit-back modal uses display name (never a raw uid), no fake pet when the visitor has none, list 回访 matches the wall, first-question toast skip + don't cover the visit log; r91.5: unified visitor log (who did what: visit pet / snack+message / yard meal+owner response / house visit) + 回访 on every entry, tl86_get_house logs house visits, r95 SQL; r91.4: cabin pet drag/hide/size + yard once + toast + makeup + visit log + no partner feed; r91.3: review banner + reading chip first paint + cabin r3 + snack wall + expr check */ /* r91.2: cabin r2 (bf91-r2) + Pets tab in nav + speak +1 / spacing + writing chip */ /* r91.1 pages (xiaoyou category cards + visitor fold, based on golive 8086aa8b) */ /* release87-furniture (base: release86-anti-farming md5 ec135c384ae70f07de365ba919169a85) */ /* release86-anti-farming (base: release85-plaza-skills) */ /* release85-plaza-skills (base: release84-egg-prompt-once) */ /* release84-egg-prompt-once (base: release83-corgi-pet-art-acc) */ // release83-corgi-pet-art-acc (base: release82-guest-trial) */ // release82-guest-trial (base: release81-bugfix) */ // release81-practice-bank (base: release80-hotfix (base: release79-experience // release76-partner-overhaul (base: release75-ar-poses-copet (base: release74-3d-clay-visuals (base: release73-pet-yard (base: release72-9-bugfixes (base: release71-social-redesign + yutong-fixes (base: release70-mobile-layout-fixes (base: release69-lively-ui-1to1)
 
         /* r924-hide-test-accounts: same rule as private.r922_is_test_username; skip filter if the viewer is a test account; ranks recomputed after filter */
         window.tlIsTestUsername = function (name) {
@@ -5088,6 +5088,9 @@ html, body{
             try { return sanitizeRoomSlug(localStorage.getItem(TL_LAST_CUSTOM_ROOM_KEY) || ''); } catch (_) { return ''; }
         }
         function resolveInitialRoomId(search) {
+            /* r93-groups: groups hidden - always Team Main (ignore ?room= and remembered custom rooms) */
+            try { localStorage.setItem(TL_LAST_ROOM_KEY, TL_MAIN_ROOM_SLUG); } catch (_) {}
+            if (search !== '__r93_legacy__') return TL_MAIN_ROOM_SLUG;
             const params = (search == null)
                 ? urlParams
                 : new URLSearchParams(typeof search === 'string' ? search : String(search || ''));
@@ -6457,6 +6460,7 @@ html, body{
         }
 
         async function ensureRoomAndJoin() {
+            ROOM_ID = TL_MAIN_ROOM_SLUG; window.ROOM_ID = ROOM_ID; /* r93-groups: force Team Main */
             const { data: userData, error: userErr } = await sb.auth.getUser();
             if (userErr || !userData || !userData.user) throw new Error(t("未登录"));
             const userId = userData.user.id;
@@ -17778,7 +17782,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   var KIWI = 'pets3d/pet-kiwi-young.webp?v=53', CAT = 'pets3d/pet-cat-young.webp?v=53';
   var GOAL_Q = 20;
   var EN = {
-    '学习': 'Learn', '宠物': 'Pet', '搭档': 'Buddies', '我的': 'Me',
+    '学习': 'Learn', '宠物': 'Pet', '聊天室': 'Chat', '搭档': 'Buddies', '我的': 'Me', /* cr93-chatroom */
     '早上好': 'Good morning', '中午好': 'Good afternoon', '下午好': 'Good afternoon', '晚上好': 'Good evening', '同学': 'friend',
     '今日题数': 'today', '题': 'Qs', '今日目标': 'Today’s goal', '再练 {n} 题，就能完成今日目标': '{n} more to reach today’s goal',
     '再练 {n} 题': '{n} more to go', '就能完成今日目标': 'to reach today’s goal', '今日目标已完成 🎉': 'Goal reached 🎉', '继续加油，多练多进步': 'Keep the streak going',
@@ -17824,6 +17828,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   function langLabel(id) { for (var i = 0; i < LANGS.length; i++) if (LANGS[i][0] === id) return LANGS[i][1]; return id; }
 
   var I = {
+    chat: '<svg class="tl69-ico" width="18" height="18" viewBox="0 0 22 22" fill="none"><path d="M5 6.2A2.2 2.2 0 0 1 7.2 4h7.6A2.2 2.2 0 0 1 17 6.2v6.2A2.2 2.2 0 0 1 14.8 14.6H9.2L5 17.4V6.2z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M8.4 8.6h5.2M8.4 11h3.2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>', /* cr93-chatroom */
     learn: '<svg class="tl69-ico" width="18" height="18" viewBox="0 0 22 22" fill="none"><path d="M4 5.2A2.2 2.2 0 0 1 6.2 3h3.6v12.5H6.2A2.2 2.2 0 0 0 4 17.7V5.2zM18 5.2A2.2 2.2 0 0 0 15.8 3h-3.6v12.5h3.6A2.2 2.2 0 0 1 18 17.7V5.2z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M11.2 3v12.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>',
     pet: '<svg class="tl69-ico" width="18" height="18" viewBox="0 0 22 22" fill="none"><path d="M7.2 9.2c-1.7 0-2.6-1.5-2.6-2.8S6 4 7.4 4.4c.9.3 1.4 1.3 1.5 2.2M14.8 9.2c1.7 0 2.6-1.5 2.6-2.8S16 4 14.6 4.4c-.9.3-1.4 1.3-1.5 2.2M5.2 11.6c-1.5.2-2.6 1.3-2.4 2.5.2 1.2 1.4 1.6 2.6 1.3M16.8 11.6c1.5.2 2.6 1.3 2.4 2.5-.2 1.2-1.4 1.6-2.600 1.3" stroke="currentColor" stroke-width="1.65" stroke-linecap="round"/><ellipse cx="11" cy="13.4" rx="4.6" ry="5.1" stroke="currentColor" stroke-width="1.7"/></svg>',
     partner: '<svg class="tl69-ico" width="18" height="18" viewBox="0 0 22 22" fill="none"><circle cx="8.2" cy="8" r="2.5" stroke="currentColor" stroke-width="1.7"/><circle cx="14.6" cy="8.4" r="2.1" stroke="currentColor" stroke-width="1.7"/><path d="M3.8 16.6c.4-2.6 2.1-4 4.4-4s3.9 1.4 4.3 4M13 13c1.7-.4 3.1 0 4.1 1.2.9 1 1.2 2.3 1.2 2.4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>',
@@ -17859,7 +17864,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   function petImg(p) { try { if (p && window.petImageSrc) return window.petImageSrc(p.species, p.stage) || CAT; } catch (_) {} return CAT; }
 
   /* ---------------- builders ---------------- */
-  function navBtns(tag) { return [['learn', '学习'], ['pet', '宠物'], ['partner', '搭档'], ['me', '我的']].map(function (x) { return '<button type="button" data-tl69-tab="' + x[0] + '">' + I[x[0]] + '<span data-i18n="' + x[1] + '">' + esc(T(x[1])) + '</span></button>'; }).join(''); }
+  function navBtns(tag) { return [['learn', '学习'], ['pet', '宠物'], ['chat', '聊天室'], ['partner', '搭档'], ['me', '我的']] /* cr93-chatroom: 5 tabs */.map(function (x) { return '<button type="button" data-tl69-tab="' + x[0] + '">' + I[x[0]] + '<span data-i18n="' + x[1] + '">' + esc(T(x[1])) + '</span></button>'; }).join(''); }
   function langMenu() { var L = lang(); return '<div class="tl69-langmenu">' + LANGS.map(function (x) { return '<button type="button" data-tl69-lang="' + x[0] + '" class="' + (x[0] === L ? 'on' : '') + '">' + x[1] + '</button>'; }).join('') + '</div>'; }
 
   function buildShell() {
@@ -18044,9 +18049,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     if (on) try { window.scrollTo(0, 0); } catch (_) {}
   }
   function setTab(t) {
-    if (['learn', 'pet', 'partner', 'me'].indexOf(t) < 0) t = 'learn';
+    if (['learn', 'pet', 'chat', 'partner', 'me'].indexOf(t) < 0) t = 'learn'; /* cr93-chatroom */
     tab = t;
-    ['learn', 'pet', 'partner', 'me'].forEach(function (x) { document.body.classList.toggle('tl69-tab-' + x, x === t); });
+    ['learn', 'pet', 'chat', 'partner', 'me'].forEach(function (x) { document.body.classList.toggle('tl69-tab-' + x, x === t); }); /* cr93-chatroom */
     document.body.classList.remove('tl69-focus');
     document.querySelectorAll('[data-tl69-tab]').forEach(function (b) { if (b.tagName === 'BUTTON') b.classList.toggle('on', b.getAttribute('data-tl69-tab') === t); });
     try { sessionStorage.setItem('tl69_tab', t); } catch (_) {}
@@ -18793,14 +18798,14 @@ body.tl69-tab-pet .tl71-house.open #petHouse{display:block !important}
       + '<button type="button" class="tl69-link" data-tl76="invite">' + esc(T('邀请搭档')) + '</button>'
       + '<button type="button" class="tl69-link" data-tl76="board">🏆 ' + esc(T('排行榜')) + '</button></div></div>'
       + '<div class="tl71-hub">'
-      + [['interact', '搭档互动'], ['group', '小组聊天'], ['plaza', '广场']].map(function (s) {
+      + [['interact', '搭档互动'], ['plaza', '广场']] /* r93-groups: 小组聊天 hidden */.map(function (s) {
         return '<button type="button" data-tl71-hub="' + s[0] + '" class="' + (hub === s[0] ? 'on' : '') + '">' + esc(T(s[1])) + '</button>';
       }).join('') + '</div>'
       + '<div id="tl71Interact" style="display:' + (hub === 'interact' ? 'block' : 'none') + '">' + (window.tl76InteractHtml ? window.tl76InteractHtml(list) : renderBuddyList(list)) + '</div>'
       + '<div id="tl71GroupChat" style="display:' + (hub === 'group' ? 'block' : 'none') + '">' + renderGroupChat() + '</div>'
       + '<div id="tl71Plaza" style="display:' + (hub === 'plaza' ? 'block' : 'none') + '">' + renderPlaza() + '</div>';
   }
-  window.tl76SetHub = function (h) { hub = h || 'interact'; document.body.setAttribute('data-seg', hub); renderPartners(); mountGroupSettings(); }; // r76
+  window.tl76SetHub = function (h) { hub = (h && h !== 'group') ? h : 'interact'; /* r93-groups-hub */ document.body.setAttribute('data-seg', hub); renderPartners(); mountGroupSettings(); }; // r76
   function actionBar(name, id) {
     var ref = esc(id || name);
     return '<div class="tl71-acts">'
@@ -18987,7 +18992,7 @@ body.tl69-tab-pet .tl71-house.open #petHouse{display:block !important}
     document.addEventListener('click', function (e) {
       var t = e.target; if (!t || !t.closest) return;
       var x;
-      if ((x = t.closest('[data-tl71-hub]'))) { hub = x.getAttribute('data-tl71-hub'); document.body.setAttribute('data-seg', hub); renderPartners(); mountGroupSettings(); return; }
+      if ((x = t.closest('[data-tl71-hub]'))) { hub = x.getAttribute('data-tl71-hub'); if (hub === 'group') hub = 'interact'; /* r93-groups-click */ document.body.setAttribute('data-seg', hub); renderPartners(); mountGroupSettings(); return; }
       if ((x = t.closest('[data-tl71-langtog]'))) { $('tl71Lang') && $('tl71Lang').classList.toggle('open'); return; }
       if ((x = t.closest('[data-tl71-house]'))) {
         var h = x.closest('.tl71-house'); if (!h) return;
@@ -21785,8 +21790,7 @@ window.AR_PET_POSE_SPRITES={cat:{peace:"img/tl74/ar-cat-peace.webp",coffee:"img/
   window.tl76PlazaExtra = function () {
     var row = function (em, t1, t2, btn, attr) { return '<div class="tl76-pz"><span class="em">' + em + '</span><div class="tx">' + esc(t1) + '<small>' + esc(t2) + '</small></div><button type="button" class="tl76-b or" ' + attr + '>' + esc(btn) + '</button></div>'; };
     return row('🏆', Z('搭档排行榜', 'Partner leaderboard'), Z('情侣榜 / 好友榜 · 每一组搭档单独上榜', 'Couple & friend boards · every pair ranked'), Z('看榜', 'View'), 'data-tl76="board"') +
-      row('🎲', Z('找学习搭档', 'Find a study partner'), Z('系统帮你匹配水平相近的同学', 'We match you with a similar learner'), Z('去匹配', 'Match'), 'data-tl76="gomatch"') +
-      row('💬', Z('小组话题墙', 'Group topic wall'), Z('和小组成员聊天、发话题，请去「小组聊天」', 'Chat with your group in Group chat'), Z('去聊天', 'Open'), 'data-tl71-hub="group"');
+      row('🎲', Z('找学习搭档', 'Find a study partner'), Z('系统帮你匹配水平相近的同学', 'We match you with a similar learner'), Z('去匹配', 'Match'), 'data-tl76="gomatch"'); /* r93-groups-plaza: 小组话题墙 row removed */
   };
 
   /* ================= #7 group settings (rebuilt every render) ================= */
@@ -25807,7 +25811,7 @@ html.tl82-trial:not(.tl81-sess){overflow:hidden}
   try { var D = window.__TL_I18N_DATA || (window.__TL_I18N_DATA = {}); LANGS.forEach(function (lg) { D[lg] = D[lg] || {}; if (D[lg][LABEL_KEY] == null) D[lg][LABEL_KEY] = LABEL[lg]; }); } catch (_) {}
 
   var POLL_MS = 60000, MIN_GAP_MS = 12000, FIRST_LOOKBACK_MS = 24 * 3600 * 1000, MAX_LOOKBACK_MS = 3 * 24 * 3600 * 1000, CAP = 99, LIMIT = 100;
-  var SECS = ['pet', 'interact', 'group'];
+  var SECS = ['pet', 'interact']; /* r93-groups-badge */
   var state = { pet: { n: 0, latest: null }, interact: { n: 0, latest: null }, group: { n: 0, latest: null } };
   var curUid = null, busy = false, lastRun = 0, lastTotals = '';
 
@@ -32434,4 +32438,1421 @@ body.tl69 #tl69RPet{display:none !important}
 })();
 </script>
 
+
+<!-- cr93-chatroom: start -->
+<style id="cr93Css">
+/* cr93-chatroom: 公共聊天室（自由走动）+ 私聊 + 我的形象。只在 body.tl69-tab-chat 时显示 #crPage。 */
+#tl69Tabs [data-tl69-tab="pet"],#tl69Side [data-tl69-tab="pet"]{display:flex !important}
+@media (max-width:768px){#tl69Tabs{grid-template-columns:repeat(5,1fr) !important;padding-left:2px !important;padding-right:2px !important}#tl69Tabs button{min-width:0;white-space:nowrap}}
+body.tl69-tab-chat{overflow:hidden !important}
+#crPage{--cr-line:#EFE6D5;--cr-ink:#3F2F1E;--cr-ink2:#5C4A36;--cr-mut:#8A7460;--cr-mut2:#B89F86;--cr-g:#16A34A;--cr-g2:#22C55E;--cr-gd:#15803D;--cr-gs:#E6F9EE;--cr-hs:#FEF3C7;
+  display:none;position:fixed;z-index:35;left:0;right:0;top:0;bottom:calc(62px + env(safe-area-inset-bottom));background:radial-gradient(800px 420px at 40% -8%,rgba(254,243,199,.9),transparent 60%),#FFFBF2;color:var(--cr-ink);font-family:var(--tlf,"Nunito","PingFang SC","Microsoft YaHei",sans-serif);flex-direction:column;overflow:hidden}
+body.tl69-tab-chat #crPage{display:flex}
+body.tl69-tab-chat.tl69-focus #crPage{display:none}
+#crPage *{box-sizing:border-box}
+#crPage button{font-family:inherit;cursor:pointer}
+#crPage [hidden]{display:none !important}
+.cr-main{flex:none;display:flex;flex-direction:column;min-height:0}
+.cr-head{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1.5px solid var(--cr-line);background:rgba(255,251,242,.92)}
+.cr-head h1{margin:0;font-size:16px;font-weight:900;letter-spacing:-.02em;line-height:1.15}
+.cr-head .sub{font-size:11px;font-weight:750;color:var(--cr-mut);margin-top:1px;display:flex;align-items:center;gap:5px}
+.cr-dot{width:7px;height:7px;border-radius:50%;background:var(--cr-g2);box-shadow:0 0 0 3px rgba(34,197,94,.18);display:inline-block}
+.cr-hbtns{margin-left:auto;display:flex;gap:6px}
+.cr-pill{display:inline-flex;align-items:center;gap:4px;height:32px;padding:0 11px;border-radius:999px;border:1.5px solid var(--cr-line);background:#fff;color:var(--cr-ink2);font-size:12.5px;font-weight:800;box-shadow:0 2px 0 #F0E6D2;white-space:nowrap;position:relative}
+.cr-pill.pri{background:var(--cr-gs);border-color:#BBF7D0;color:var(--cr-gd);box-shadow:0 2px 0 #BBF7D0}
+.cr-rd{display:inline-grid;place-items:center;min-width:17px;height:17px;padding:0 5px;border-radius:999px;background:#EF4444;color:#fff;font-size:10px;font-weight:900;line-height:1}
+.cr-rd:empty{display:none}
+.cr-stage{position:relative;padding:8px 10px 0}
+.cr-scene{position:relative;width:100%;aspect-ratio:1216/708;border-radius:18px;overflow:hidden;border:1.5px solid var(--cr-line);box-shadow:0 3px 0 #F0E6D2;background:#F7E6CF;container-type:inline-size;cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.cr-world{position:absolute;inset:0;transform-origin:0 0}
+.cr-world>img.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.cr-recenter{display:none;position:absolute;right:8px;bottom:8px;z-index:1600;width:34px;height:34px;border-radius:50%;border:1.5px solid var(--cr-line);background:rgba(255,255,255,.94);box-shadow:0 2px 0 #F0E6D2;color:var(--cr-gd);font-size:18px;font-weight:900;line-height:1;align-items:center;justify-content:center;padding:0;cursor:pointer}
+.cr-recenter[hidden]{display:none !important}
+.cr-live{position:absolute;right:8px;top:8px;z-index:1500;display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 9px;border-radius:999px;background:rgba(255,255,255,.9);border:1.5px solid var(--cr-line);font-size:10.5px;font-weight:800;color:var(--cr-gd)}
+.cr-walkhint{position:absolute;left:8px;top:8px;z-index:1500;height:22px;padding:0 9px;border-radius:999px;background:rgba(63,47,30,.72);color:#FFF7E6;font-size:10.5px;font-weight:800;display:inline-flex;align-items:center;pointer-events:none;transition:opacity .4s}
+.cr-walkhint.off{opacity:0}
+.cr-tap{position:absolute;width:18px;height:8px;margin:-4px 0 0 -9px;border-radius:50%;border:2px solid rgba(22,163,74,.85);z-index:1;pointer-events:none;animation:crTap .7s ease-out forwards}
+@keyframes crTap{from{transform:scale(.4);opacity:1}to{transform:scale(1.8);opacity:0}}
+/* figures: --W = layer box width; feet are at 94.8% of the box height */
+.cr-p{position:absolute;width:0;height:0;--W:6.2cqw}
+.cr-p .fig{position:absolute;width:var(--W);height:calc(var(--W) * 1.3333);left:calc(var(--W) * -.5);top:calc(var(--W) * -1.264);pointer-events:auto;cursor:pointer}
+.cr-p .fig img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
+.cr-p .sh{position:absolute;left:calc(var(--W) * -.26);top:calc(var(--W) * -.06);width:calc(var(--W) * .52);height:calc(var(--W) * .13);border-radius:50%;background:radial-gradient(closest-side,rgba(92,60,20,.32),rgba(92,60,20,0))}
+.cr-p.flip .fig{transform:scaleX(-1)}
+.cr-p.walk .fig{animation:crBob .32s ease-in-out infinite alternate}
+@keyframes crBob{from{margin-top:0}to{margin-top:calc(var(--W) * -.05)}}
+.cr-p .pet{position:absolute;width:calc(var(--W) * .62);left:calc(var(--W) * .22);top:calc(var(--W) * -.56);pointer-events:none;filter:drop-shadow(0 1px 1px rgba(92,60,20,.25))}
+.cr-p.flip .pet{left:calc(var(--W) * -.84)}
+.cr-p .nm{position:absolute;left:0;top:2px;transform:translateX(-50%);white-space:nowrap;font-size:10px;font-weight:800;line-height:1;padding:3px 6px;border-radius:999px;background:rgba(255,255,255,.92);border:1px solid var(--cr-line);color:var(--cr-ink2);pointer-events:none}
+.cr-p.me .nm{background:var(--cr-g);color:#fff;border-color:var(--cr-gd)}
+.cr-p.host .nm{background:#EEF2FF;color:#3730A3;border-color:#C7D2FE}
+.cr-p.host .nm b{display:inline-block;background:#0369A1;color:#fff;border-radius:999px;padding:1px 4px;margin-right:3px;font-size:8.5px}
+.cr-p .bb{position:absolute;left:0;bottom:calc(var(--W) * 1.3 + var(--bs,0px));transform:translateX(-50%);max-width:150px;width:max-content;padding:5px 8px 6px;border-radius:12px;background:#fff;border:1.5px solid var(--cr-line);box-shadow:0 2px 0 #F0E6D2;font-size:11px;font-weight:800;line-height:1.3;color:var(--cr-ink);pointer-events:none;animation:crPop .25s ease-out;word-break:break-word}
+.cr-p .bb:after{content:"";position:absolute;left:50%;bottom:-6px;margin-left:-5px;border:5px solid transparent;border-top-color:#fff;border-bottom:0}
+.cr-p.me .bb{background:#F0FDF4;border-color:#BBF7D0}
+.cr-p.host .bb{background:linear-gradient(135deg,#EEF7FF,#F6F3FF 60%,#FFF9EC);border-color:#C7DBF7;max-width:190px}
+.cr-p.host .bb small{display:block;font-size:9.5px;color:#3B5BA9;font-weight:750;margin-top:2px}
+.cr-p .bb.dots{letter-spacing:2px;color:var(--cr-mut2)}
+@keyframes crPopM{from{transform:translateX(-50%) scale(calc(var(--zi,1) * .6));opacity:0}to{transform:translateX(-50%) scale(var(--zi,1));opacity:1}}
+.cr-p .bb.fade{opacity:0;transition:opacity .7s ease-in}
+@keyframes crPop{from{transform:translateX(-50%) scale(.6);opacity:0}to{transform:translateX(-50%) scale(1);opacity:1}}
+.cr-ring{position:absolute;left:calc(var(--W) * -.36);top:calc(var(--W) * -.1);width:calc(var(--W) * .72);height:calc(var(--W) * .2);border-radius:50%;border:2px solid rgba(34,197,94,.75);pointer-events:none}
+.cr-state{position:absolute;inset:8px 10px 0;z-index:1600;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:16px;text-align:center;background:rgba(255,251,242,.9);backdrop-filter:blur(3px)}
+.cr-state .big{font-size:34px;line-height:1}
+.cr-state h3{margin:0;font-size:16px;font-weight:900}
+.cr-state p{margin:0;font-size:12.5px;font-weight:750;color:var(--cr-mut);line-height:1.5;max-width:340px}
+.cr-btn{height:38px;padding:0 16px;border-radius:14px;border:0;background:var(--cr-g);color:#fff;font-size:13.5px;font-weight:900;box-shadow:0 3px 0 var(--cr-gd)}
+.cr-btn.sec{background:#fff;color:var(--cr-ink2);border:1.5px solid var(--cr-line);box-shadow:0 2px 0 #F0E6D2}
+.cr-btn.warn{background:#F97316;box-shadow:0 3px 0 #C2410C}
+.cr-btn:disabled{opacity:.55;cursor:not-allowed}
+.cr-topic{display:none;margin:8px 10px 0;padding:9px 12px;border-radius:16px;background:#fff;border:1.5px solid var(--cr-line);box-shadow:0 2px 0 #F0E6D2;gap:10px;align-items:center}
+.cr-topic .k{font-size:10.5px;font-weight:800;color:#0369A1}
+.cr-topic .en{font-size:14px;font-weight:900;color:var(--cr-ink)}
+.cr-topic .zh{font-size:12px;font-weight:750;color:#3B5BA9}
+.cr-qq{width:34px;height:34px;flex:none;border-radius:50%;background:linear-gradient(180deg,#EEF2FF,#E0E7FF);display:grid;place-items:center;overflow:hidden;border:1.5px solid #C7D2FE}
+.cr-qq img{width:30px;height:30px;object-fit:contain}
+/* side: log / dm */
+.cr-side{flex:1;min-height:0;display:flex;flex-direction:column;margin-top:8px;background:rgba(255,255,255,.55);border-top:1.5px solid var(--cr-line)}
+.cr-seg{display:flex;gap:4px;margin:8px 10px 0;padding:3px;border-radius:13px;background:#F6EEDD;flex:none}
+.cr-seg button{flex:1;height:30px;border:0;border-radius:10px;background:none;font-size:12.5px;font-weight:800;color:var(--cr-mut);display:inline-flex;align-items:center;justify-content:center;gap:5px}
+.cr-seg button.on{background:#fff;color:var(--cr-gd);box-shadow:0 2px 0 #EADFC9}
+.cr-pane{flex:1;min-height:0;display:flex;flex-direction:column}
+.cr-msgs{flex:1;min-height:0;overflow-y:auto;padding:10px 10px 6px;display:flex;flex-direction:column;gap:9px;overscroll-behavior:contain}
+.cr-m{display:flex;gap:7px;align-items:flex-start}
+.cr-m .col{min-width:0;flex:1}
+.cr-m .meta{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:800;color:var(--cr-ink2);margin:0 0 3px 2px}
+.cr-m .meta .tm{color:var(--cr-mut2);font-weight:750}
+.cr-m .meta .hb{height:16px;padding:0 6px;border-radius:999px;background:#E0F2FE;color:#0369A1;font-size:9.5px;display:inline-flex;align-items:center}
+.cr-m .meta .st{color:#DC2626}
+.cr-m .bub{display:inline-block;max-width:100%;background:#fff;border:1.5px solid var(--cr-line);box-shadow:0 2px 0 #F0E6D2;border-radius:15px 15px 15px 6px;padding:6px 10px 7px;font-size:13px;font-weight:750;line-height:1.42;color:var(--cr-ink);word-break:break-word;white-space:pre-wrap}
+.cr-m .bub .zh{display:block;font-size:11.5px;color:var(--cr-mut);font-weight:700;margin-top:2px}
+.cr-m.host .bub{background:linear-gradient(135deg,#EEF7FF,#F6F3FF 55%,#FFF9EC);border-color:#DCEBFA;border-left:4px solid #818CF8}
+.cr-m.mine{flex-direction:row-reverse}
+.cr-m.mine .col{display:flex;flex-direction:column;align-items:flex-end}
+.cr-m.mine .meta{flex-direction:row-reverse;margin-right:2px}
+.cr-m.mine .bub{background:var(--cr-g);border-color:var(--cr-gd);color:#fff;border-radius:15px 15px 6px 15px;box-shadow:0 3px 0 var(--cr-gd);font-weight:800}
+.cr-m.failed .bub{background:#FFF1F2;color:#9F1239;border:1.5px dashed #FDA4AF;box-shadow:none}
+.cr-m .hint{margin-top:5px;max-width:280px;display:flex;gap:6px;padding:7px 9px;border-radius:12px;background:#FEF2F2;border:1.5px solid #FECACA;color:#B91C1C;font-size:11.5px;font-weight:800;line-height:1.4;text-align:left}
+.cr-m .hint .acts{display:flex;gap:12px;margin-top:4px}
+.cr-m .hint button{border:0;background:none;padding:0;font-size:11.5px;font-weight:900;color:var(--cr-gd);text-decoration:underline}
+.cr-m .hint button.red{color:#DC2626}
+.cr-m .mm{border:0;background:none;color:var(--cr-mut2);padding:2px 4px;font-size:15px;line-height:1;align-self:center}
+.cr-av{width:30px;height:30px;flex:none;border-radius:50%;overflow:hidden;background:linear-gradient(180deg,#FFF8EB,#FDEFD6);border:1.5px solid var(--cr-line);position:relative}
+.cr-av img{position:absolute;width:200%;height:266.7%;left:-50%;top:-12%;max-width:none;object-fit:contain}
+.cr-av.host{background:linear-gradient(180deg,#EEF2FF,#E0E7FF);border-color:#C7D2FE}
+.cr-av.host img{width:100%;height:100%;left:0;top:0}
+.cr-sys{align-self:center;max-width:90%;text-align:center;font-size:11px;font-weight:750;color:var(--cr-mut);background:#F6EEDD;border-radius:10px;padding:4px 10px;line-height:1.45}
+.cr-typing{flex:none;min-height:18px;padding:0 14px;font-size:11px;font-weight:750;color:var(--cr-mut2)}
+.cr-comp{flex:none;padding:6px 10px 10px;border-top:1.5px solid var(--cr-line);background:rgba(255,251,242,.96);position:relative}
+.cr-phr{display:flex;gap:6px;overflow-x:auto;padding:0 0 6px;scrollbar-width:none}
+.cr-phr::-webkit-scrollbar{display:none}
+.cr-phr button{flex:none;height:26px;padding:0 10px;border-radius:999px;border:1.5px solid var(--cr-line);background:#fff;font-size:11.5px;font-weight:800;color:var(--cr-ink2)}
+.cr-bar{display:flex;gap:7px;align-items:center}
+.cr-ico{width:40px;height:40px;flex:none;border-radius:14px;border:1.5px solid var(--cr-line);background:#fff;box-shadow:0 2px 0 #F0E6D2;font-size:18px;padding:0}
+.cr-bar input{flex:1;min-width:0;height:40px;border-radius:15px;border:1.5px solid var(--cr-line);background:#fff;color:var(--cr-ink);padding:0 13px;font-size:14px;font-weight:750;outline:none;font-family:inherit}
+.cr-bar input:focus{border-color:var(--cr-g2)}
+.cr-bar input:disabled{background:#F5F0E6;color:var(--cr-mut2)}
+.cr-send{height:40px;padding:0 14px;border-radius:15px;border:0;background:var(--cr-g);color:#fff;font-size:13.5px;font-weight:900;box-shadow:0 3px 0 var(--cr-gd);flex:none}
+.cr-send:disabled{opacity:.5}
+.cr-rule{display:flex;align-items:center;gap:5px;font-size:11px;font-weight:800;color:var(--cr-mut);padding:0 2px 6px}
+.cr-emo{position:absolute;left:10px;bottom:58px;z-index:20;display:none;grid-template-columns:repeat(6,1fr);gap:4px;padding:8px;border-radius:16px;background:#fff;border:1.5px solid var(--cr-line);box-shadow:0 8px 24px rgba(92,60,20,.14)}
+.cr-emo.on{display:grid}
+.cr-emo button{width:36px;height:36px;border:0;background:none;font-size:20px;border-radius:10px}
+.cr-emo button:hover{background:#FFF8EB}
+.cr-banner{flex:none;margin:8px 10px 0;padding:8px 10px;border-radius:12px;display:flex;align-items:center;gap:8px;font-size:12px;font-weight:800;line-height:1.4;background:#FFF7ED;border:1.5px solid #FED7AA;color:#9A3412}
+.cr-banner.mute{background:#F5F3FF;border-color:#DDD6FE;color:#5B21B6}
+.cr-banner.pause{background:#FEF2F2;border-color:#FECACA;color:#B91C1C}
+.cr-banner .tt{font-variant-numeric:tabular-nums}
+.cr-meter{margin-left:auto;display:flex;gap:3px;flex:none}
+.cr-meter i{width:9px;height:9px;border-radius:50%;background:#F97316}
+.cr-meter i.o{background:#FED7AA}
+/* dm inbox */
+.cr-dmscroll{flex:1;min-height:0;overflow-y:auto;padding:4px 0 10px}
+.cr-sec{padding:10px 12px 4px;font-size:12px;font-weight:900;color:var(--cr-ink2);display:flex;align-items:center;gap:6px}
+.cr-note{padding:0 12px 6px;font-size:11px;font-weight:750;color:var(--cr-mut);line-height:1.45}
+.cr-row{display:flex;gap:9px;align-items:center;padding:8px 12px;border:0;background:none;width:100%;text-align:left;border-bottom:1px solid #F4ECDD}
+button.cr-row:hover{background:#FFF8EB}
+.cr-row .ic{flex:1;min-width:0}
+.cr-row .t{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:800;color:var(--cr-ink)}
+.cr-row .t small{margin-left:auto;font-size:10.5px;color:var(--cr-mut2);font-weight:750}
+.cr-row .pv{font-size:12px;font-weight:700;color:var(--cr-mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.cr-row .wait{font-size:10px;font-weight:800;color:#B45309;background:#FEF3C7;border-radius:999px;padding:1px 6px}
+.cr-row .acts{display:flex;gap:6px;margin-top:6px}
+.cr-sb{height:28px;padding:0 12px;border-radius:10px;border:0;background:var(--cr-g);color:#fff;font-size:12px;font-weight:900;box-shadow:0 2px 0 var(--cr-gd)}
+.cr-sb.o{background:#fff;color:var(--cr-ink2);border:1.5px solid var(--cr-line);box-shadow:0 2px 0 #F0E6D2}
+.cr-sb.l{background:none;color:var(--cr-mut);box-shadow:none;text-decoration:underline;padding:0 4px}
+.cr-empty{padding:28px 18px;text-align:center;font-size:12.5px;font-weight:750;color:var(--cr-mut);line-height:1.6}
+.cr-chead{flex:none;display:flex;align-items:center;gap:8px;padding:8px 10px;border-bottom:1.5px solid var(--cr-line)}
+.cr-chead .who{flex:1;min-width:0}
+.cr-chead .who b{display:block;font-size:14px;font-weight:900}
+.cr-chead .who span{font-size:11px;font-weight:750;color:var(--cr-mut)}
+.cr-cb{width:30px;height:30px;border-radius:50%;border:0;background:none;color:var(--cr-ink2);font-size:18px;padding:0}
+.cr-hb{height:28px;padding:0 9px;border-radius:999px;border:1.5px solid var(--cr-line);background:#fff;font-size:11.5px;font-weight:800;color:var(--cr-ink2)}
+.cr-hb.warn{color:#B91C1C;border-color:#FECACA}
+/* name card */
+.cr-card{position:absolute;z-index:1700;width:236px;padding:12px;border-radius:18px;background:#fff;border:1.5px solid var(--cr-line);box-shadow:0 12px 30px rgba(92,60,20,.18)}
+.cr-card .top{display:flex;gap:10px;align-items:center;margin-bottom:10px}
+.cr-card .big{width:46px;height:46px}
+.cr-card .nm{font-size:15px;font-weight:900}
+.cr-card .st{font-size:11px;font-weight:750;color:var(--cr-mut);display:flex;align-items:center;gap:5px;margin-top:2px}
+.cr-card .x{position:absolute;right:8px;top:8px;width:24px;height:24px;border:0;border-radius:50%;background:#F6EEDD;color:var(--cr-mut);font-size:13px;padding:0}
+.cr-card .dm{width:100%;height:38px;border-radius:13px;border:0;background:var(--cr-g);color:#fff;font-size:13.5px;font-weight:900;box-shadow:0 3px 0 var(--cr-gd)}
+.cr-card .dm:disabled{background:#E7DFD0;color:var(--cr-mut);box-shadow:none;cursor:not-allowed}
+.cr-card .sec{display:flex;gap:6px;margin-top:8px}
+.cr-card .sec button{flex:1;height:30px;border-radius:10px;border:1.5px solid var(--cr-line);background:#fff;font-size:12px;font-weight:800;color:var(--cr-ink2)}
+.cr-card .cap{margin-top:8px;font-size:10.5px;font-weight:750;color:var(--cr-mut);line-height:1.45}
+/* modal */
+.cr-modal{position:fixed;inset:0;z-index:90;background:rgba(43,30,15,.38);display:flex;align-items:center;justify-content:center;padding:16px}
+.cr-mbox{width:min(360px,100%);background:#fff;border-radius:20px;padding:16px;box-shadow:0 20px 50px rgba(43,30,15,.25)}
+.cr-mbox h3{margin:0 0 6px;font-size:16px;font-weight:900}
+.cr-mbox p{margin:0 0 10px;font-size:12.5px;font-weight:750;color:var(--cr-mut);line-height:1.5}
+.cr-mbox .q{padding:7px 10px;border-radius:10px;background:#F6EEDD;font-size:12px;font-weight:750;margin-bottom:10px;word-break:break-word}
+.cr-mbox label{display:flex;gap:8px;align-items:center;padding:8px 10px;border:1.5px solid var(--cr-line);border-radius:12px;margin-bottom:6px;font-size:12.5px;font-weight:800;cursor:pointer}
+.cr-mbox label.sel{border-color:var(--cr-g2);background:var(--cr-gs)}
+.cr-mbox .mb{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}
+.cr-msgmenu{position:fixed;z-index:95;min-width:170px;background:#fff;border:1.5px solid var(--cr-line);border-radius:14px;box-shadow:0 10px 28px rgba(92,60,20,.18);padding:5px}
+.cr-msgmenu button{display:block;width:100%;text-align:left;height:34px;padding:0 10px;border:0;background:none;border-radius:9px;font-size:12.5px;font-weight:800;color:var(--cr-ink2)}
+.cr-msgmenu button:hover{background:#FFF8EB}
+.cr-toast{position:absolute;left:50%;top:64px;transform:translateX(-50%);z-index:2000;max-width:88%;padding:9px 14px;border-radius:14px;background:rgba(63,47,30,.92);color:#FFF7E6;font-size:12.5px;font-weight:800;line-height:1.45;text-align:center;opacity:0;pointer-events:none;transition:opacity .25s}
+.cr-toast.on{opacity:1}
+/* dress-up */
+.cr-dress{position:absolute;inset:0;z-index:1800;overflow-y:auto;background:radial-gradient(800px 420px at 40% -8%,rgba(254,243,199,.95),transparent 60%),#FFFBF2;padding:10px 12px 90px}
+.cr-dtop{display:flex;align-items:center;gap:8px;padding:2px 0 10px}
+.cr-dtop h2{margin:0;font-size:17px;font-weight:900}
+.cr-dtop .sub{font-size:11.5px;font-weight:750;color:var(--cr-mut)}
+.cr-pts{margin-left:auto;height:28px;padding:0 10px;border-radius:999px;background:var(--cr-hs);border:1.5px solid #FDE68A;color:#92400E;font-size:12px;font-weight:900;display:inline-flex;align-items:center;white-space:nowrap}
+.cr-dgrid{display:grid;gap:12px}
+.cr-dcard{background:#fff;border:1.5px solid var(--cr-line);border-radius:22px;box-shadow:0 3px 0 #F0E6D2;overflow:hidden}
+.cr-dstage{position:relative;height:300px;background:radial-gradient(closest-side at 50% 72%,#FDE8C4,#FFF3DC 70%,#FFFBF2)}
+.cr-dstage .fig{position:absolute;left:50%;bottom:6px;height:96%;aspect-ratio:3/4;transform:translateX(-50%)}
+.cr-dstage .fig img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.cr-dstage .fig.pop{animation:crFig .3s ease-out}
+@keyframes crFig{from{transform:translateX(-50%) scale(.96)}to{transform:translateX(-50%) scale(1)}}
+.cr-dstage .dpet{position:absolute;right:9%;bottom:12px;height:24%}
+.cr-gseg{position:absolute;left:12px;top:12px;z-index:3;display:flex;padding:3px;background:rgba(255,255,255,.92);border:1.5px solid var(--cr-line);border-radius:999px;box-shadow:0 2px 0 #F0E6D2}
+.cr-gseg button{height:30px;padding:0 13px;border:0;border-radius:999px;background:none;font-size:12.5px;font-weight:900;color:var(--cr-mut)}
+.cr-gseg button.on{background:var(--cr-g);color:#fff;box-shadow:0 2px 0 var(--cr-gd)}
+.cr-dname{position:absolute;left:12px;bottom:12px;z-index:3;display:flex;flex-direction:column;align-items:flex-start;gap:5px}
+.cr-tag{height:24px;padding:0 9px;border-radius:999px;background:#fff;border:1.5px solid var(--cr-line);font-size:11.5px;font-weight:800;color:var(--cr-ink2);display:inline-flex;align-items:center}
+.cr-tag.ok{background:var(--cr-gs);border-color:#BBF7D0;color:var(--cr-gd)}
+.cr-tag.try{background:var(--cr-hs);border-color:#FDE68A;color:#92400E}
+.cr-dpetnote{padding:9px 12px 11px;border-top:1.5px solid var(--cr-line);font-size:11.5px;font-weight:750;color:var(--cr-mut);background:#FFFDF8}
+.cr-dtabs{display:flex;gap:6px;padding:10px 10px 8px;overflow-x:auto;border-bottom:1.5px solid var(--cr-line);background:#FFFDF8;scrollbar-width:none}
+.cr-dtabs button{flex:none;height:34px;padding:0 13px;border-radius:999px;border:1.5px solid var(--cr-line);background:#fff;font-size:13px;font-weight:900;color:var(--cr-ink2);box-shadow:0 2px 0 #F0E6D2}
+.cr-dtabs button.on{background:var(--cr-gs);border-color:#BBF7D0;color:var(--cr-gd);box-shadow:0 2px 0 #BBF7D0}
+.cr-dtabs .n{font-size:10.5px;color:var(--cr-mut2);margin-left:4px}
+.cr-items{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:10px}
+.cr-it{position:relative;border:1.5px solid var(--cr-line);border-radius:15px;background:#fff;padding:0;overflow:hidden;box-shadow:0 2px 0 #F0E6D2;text-align:center}
+.cr-it.on{border-color:var(--cr-g2);box-shadow:0 0 0 2px rgba(34,197,94,.28),0 2px 0 var(--cr-gd)}
+.cr-it .th{aspect-ratio:1;background:linear-gradient(180deg,#FFF8EB,#FDEFD6);position:relative}
+.cr-it .th img{width:100%;height:100%;object-fit:cover}
+.cr-it .nm{display:block;padding:5px 4px 7px;font-size:11.5px;font-weight:800;color:var(--cr-ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cr-it .gb{position:absolute;left:4px;top:4px;height:16px;padding:0 5px;border-radius:999px;font-size:9px;font-weight:900;display:flex;align-items:center;background:rgba(230,249,238,.95);color:var(--cr-gd)}
+.cr-it .gb.f{background:rgba(252,231,243,.95);color:#BE185D}
+.cr-it .gb.m{background:rgba(224,242,254,.95);color:#0369A1}
+.cr-it .lk{position:absolute;left:4px;bottom:32px;height:18px;padding:0 6px;border-radius:999px;background:rgba(63,47,30,.82);color:#FFE9B0;font-size:9.5px;font-weight:900;display:flex;align-items:center}
+.cr-it .own{position:absolute;left:4px;bottom:32px;height:18px;padding:0 6px;border-radius:999px;background:rgba(22,163,74,.9);color:#fff;font-size:9.5px;font-weight:900;display:flex;align-items:center}
+.cr-it .ck{position:absolute;right:4px;top:4px;width:19px;height:19px;border-radius:50%;background:var(--cr-g);color:#fff;display:none;place-items:center;font-size:11px;font-weight:900}
+.cr-it.on .ck{display:grid}
+.cr-dhint{padding:0 12px 10px;font-size:11.5px;font-weight:750;color:var(--cr-mut);line-height:1.5}
+.cr-dact{position:sticky;bottom:0;display:flex;gap:10px;padding:10px 12px;background:rgba(255,251,242,.97);border-top:1.5px solid var(--cr-line)}
+.cr-dact .cr-btn{height:46px;border-radius:16px;font-size:15px}
+.cr-dact #crSave{flex:1}
+.cr-dload{padding:40px 16px;text-align:center;font-size:13px;font-weight:800;color:var(--cr-mut)}
+@media (min-width:769px){
+  #crPage{left:200px;bottom:0;display:none;flex-direction:row}
+  body.tl69-tab-chat #crPage{display:grid;grid-template-columns:minmax(0,1fr) 360px;grid-template-rows:100%}
+  .cr-main{min-height:0;overflow-y:auto}
+  .cr-head{padding:12px 22px 10px}
+  .cr-head h1{font-size:19px}
+  .cr-stage{padding:14px 22px 0}
+  .cr-state{inset:14px 22px 0}
+  .cr-topic{display:flex;margin:12px 22px 16px}
+  .cr-side{margin-top:0;border-top:0;border-left:1.5px solid var(--cr-line)}
+  .cr-p{--W:6.2cqw}
+  .cr-dress{padding:16px 24px 24px}
+  .cr-dgrid{grid-template-columns:minmax(300px,380px) minmax(0,1fr);align-items:start}
+  .cr-dstage{height:420px}
+  .cr-items{grid-template-columns:repeat(4,1fr)}
+  .cr-toast{top:74px}
+}
+@media (max-width:768px){
+  .cr-p{--W:7.4cqw}
+  .cr-p .nm{font-size:9px;padding:2px 5px;transform:translateX(-50%) scale(var(--zi,1));transform-origin:50% 0}
+  .cr-p .bb{transform:translateX(-50%) scale(var(--zi,1));transform-origin:50% 100%;animation-name:crPopM}
+  .cr-p.bbl .bb{bottom:auto;top:calc(2px + 20px * var(--zi,1) + var(--bs,0px));transform-origin:50% 0}
+  .cr-p.bbl .bb:after{bottom:auto;top:-6px;border-top:0;border-bottom:5px solid #fff}
+  .cr-p .bb{max-width:104px}
+  .cr-scene{touch-action:none;cursor:grab}
+  .cr-recenter{display:inline-flex}
+  .cr-walkhint{max-width:calc(100% - 96px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .cr-p .bb{max-width:104px;font-size:10px;padding:4px 7px 5px}
+  .cr-p.host .bb small{display:none}
+  .cr-hide-m{display:none !important}
+  .cr-card{position:fixed;left:12px !important;right:12px;top:auto !important;bottom:calc(74px + env(safe-area-inset-bottom));width:auto !important;z-index:60}
+}
+
+</style>
+<script id="cr93Js">
+window.CR_ASSET_BASE = window.CR_ASSET_BASE || "cr/";
+/* cr93-chatroom: 公共聊天室（自由走动大厅）+ 私聊 + 我的形象。
+   后端契约：/workspace/sitetest/chatroom/BACKEND_API.md（r93）。规则：
+   - 不写死频道名：一律用 cr_lobby_enter() 返回的 channel；出生点用 enter.spawn。
+   - 每 30 秒 cr_heartbeat；not_in_room 或禁言状态变化 → removeChannel 后重新 enter 再订阅。
+   - 走动只走 Realtime broadcast/presence，只发目标点（0–1 相对坐标 + facing），move 每秒最多 4 次。
+   - 文字只走 cr_send_lobby / dm_send（≤200 字，带 client_id），屏蔽词只在服务端判定。
+   - 换装：试穿在前端；dress_save / dress_buy 带 request_id + expected_cost，扣分在服务端。
+   - 本补丁不直接读写任何表：只用 RPC + Realtime（postgres_changes 订阅 cr_messages / dm_messages 两张允许读的表）。 */
+(function () {
+  'use strict';
+  if (window.TLChat) return;
+  var ASSET = window.CR_ASSET_BASE || 'cr/';
+
+  /* ---- i18n: hook into the site's own system (window.t + window.__TL_I18N_DATA), keyed by the Chinese source string ---- */
+  var CR_I18N = {"en":{"聊天室":"Chat","公共聊天室":"Public chat room","连接中…":"Connecting…","👕 我的形象":"👕 My look","实时":"Live","点地面，小人就走过去":"Tap the floor to walk there","大厅":"Hall","私聊":"Direct messages","表情":"Emoji","用英语聊一句…":"Say something in English…","发送":"Send","我":"Me","同学":"Classmate","{name} · 我":"{name} · me","奇奇 · 主持人":"Qiqi · host","你现在处于禁言中，可以看，暂时不能走动和发言":"You are muted: you can watch, but cannot walk or talk for now","{names} 正在输入…":"{names} typing…","奇奇":"Qiqi","{name}（我）":"{name} (me)","更多":"More","禁言中，暂时不能发言":"You are muted and cannot talk for now","一句话最多 200 字":"Max 200 characters per message","说得太快啦，歇一下再发～":"Too fast! Take a short break and try again~","今天在大厅说的话已经到上限了，明天再来～":"You've reached today's limit for hall messages. Come back tomorrow~","一句话 1–200 字":"1–200 characters per message","连接断开了，正在重新进入大厅…":"Disconnected — rejoining the hall…","没发出去，请稍后再试":"Couldn't send. Please try again later","网络不太好，点发送会用同一条重试":"Network is flaky — tap Send to retry the same message","为了大家的安全，不能交换微信、QQ、电话等外部联系方式":"For everyone’s safety, sharing WeChat, QQ, phone numbers or other outside contact details is not allowed","未发送 · 仅你可见":"Not sent · only you see this","重新编辑":"Edit again","删除":"Delete","今天已被拦截 {n} 次，再犯将暂停私聊 24 小时":"Blocked {n} times today — one more and DMs pause for 24 hours","今天第 {n} 次被拦截，私聊暂停 24 小时（大厅还能聊）":"Blocked for the {n}th time today — DMs paused for 24 hours (you can still chat in the hall)","私聊已暂停 24 小时，剩余 {time} · 期间仍可在大厅聊天":"DMs paused for 24 hours, {time} left · you can still chat in the hall","今天已被拦截 {n} 次，再犯将暂停私聊 24 小时（新西兰时间每天 0 点清零）":"Blocked {n} times today — one more and DMs pause for 24 hours (resets at midnight New Zealand time)","今日拦截次数":"Today's blocks","你被多位同学举报，暂时禁言，剩余 {time}。期间可以看，不能发言和走动；我们会人工复核。":"Several classmates reported you, so you are muted — {time} left. You can watch but not talk or walk; we will review it manually.","你被多位同学举报，暂时禁言。期间可以看，不能发言和走动；我们会人工复核。":"Several classmates reported you, so you are muted. You can watch but not talk or walk; we will review it manually.","禁言中，到时间会自动恢复":"Muted — will restore automatically","进入大厅后才能发言":"Join the hall to talk","{n} / {cap} 人在线 · 自由走动":"{n} / {cap} online · walk freely","满员 {n} / {cap}":"Full {n} / {cap}","今日话题 · AI 主持人 奇奇":"Today’s topic · AI host Qiqi","今天聊点什么？":"What shall we talk about today?","用一句英语打个招呼吧～":"Say hi in one English sentence~","正在进入大厅…":"Entering the hall…","登录后就能进聊天室":"Log in to join the chat room","在大厅里自由走动，和同学用英语聊天。":"Walk around the hall and chat with classmates in English.","大厅满员啦（{n} / {cap}）":"The hall is full ({n} / {cap})","大厅最多同时 {cap} 人。有人离开就会空出名额，过一会儿再来试试吧。私聊不受影响。":"The hall holds up to {cap} people at once. A spot opens when someone leaves — try again in a moment. DMs are not affected.","再试一次":"Try again","暂时进不了大厅":"Can't enter the hall right now","网络或服务有点问题（{why}），稍后再试。":"There is a network or service problem ({why}). Please try again later.","未知":"unknown","重新连接":"Reconnect","关闭":"Close","奇奇 · AI 主持人":"Qiqi · AI host","AI 主持人":"AI host","AI 主持人 · 今日话题":"AI host · today’s topic","这是你":"This is you","在线 · 大厅":"Online · Hall","奇奇每天出一个话题，你当天第一次在大厅说话时，她会回你一句鼓励。":"Qiqi posts a topic every day and replies with some encouragement the first time you speak in the hall each day.","👕 换我的形象":"👕 Change my look","点地面就能走过去，别人会看到你走动。":"Tap the floor to walk there — others will see you move.","加载中…":"Loading…","找不到这位同学。":"Can't find this classmate.","你已屏蔽 TA":"You blocked them","💬 私聊":"💬 Message","已发请求，等待对方同意":"Request sent — waiting for them to accept","TA 给你发了私聊请求 · 去看看":"They sent you a message request · take a look","💬 发私聊请求":"💬 Send message request","解除屏蔽":"Unblock","屏蔽":"Block","举报":"Report","先在大厅说一句话，才能发私聊请求。":"Say something in the hall first, then you can send a message request.","非好友的第一条消息会先进入对方的「消息请求」。私聊只能发文字和表情。":"A first message to a non-friend goes to their “Message requests”. DMs allow text and emoji only.","网络不太好，稍后再试。":"Network is flaky — try again shortly.","🚩 举报这条消息":"🚩 Report this message","📋 复制文字":"📋 Copy text","👤 查看名片":"👤 View profile card","已复制":"Copied","复制失败":"Copy failed","举报这条消息":"Report this message","举报 {name}":"Report {name}","举报会匿名提交，对方不会知道是你。我们会查看最近的聊天内容。":"Reports are anonymous — they won’t know it was you. We will review recent chat content.","取消":"Cancel","提交举报":"Submit report","已提交举报，对方不会知道是你举报的":"Report submitted — they won't know it was you","今天举报次数太多了，明天再试":"Too many reports today — try again tomorrow","举报没提交成功（{why}）":"Report failed ({why})","网络不太好，举报没提交成功":"Network is flaky — the report was not submitted","屏蔽 {name}？":"Block {name}?","屏蔽后，TA 不能再给你发私聊，TA 在大厅里说的话也会对你隐藏。以后可以在这里解除。":"After blocking, they can no longer message you and what they say in the hall is hidden from you. You can unblock here later.","解除对 {name} 的屏蔽？":"Unblock {name}?","解除后 TA 在大厅说的话会重新显示，也可以再给你发私聊请求。":"After unblocking, their hall messages show again and they can send you message requests.","没成功（{why}）":"Failed ({why})","已屏蔽":"Blocked","已解除屏蔽":"Unblocked","网络不太好，稍后再试":"Network is flaky — try again shortly","消息请求":"Message requests","陌生人的第一条消息先放这里，你同意（或直接回复）后才算开始聊天。请求里不显示链接和图片。":"A stranger’s first message lands here. The chat starts once you accept (or just reply). Links and images are not shown in requests.","暂时没有新的请求":"No new requests","同意":"Accept","拒绝":"Decline","全部私聊":"All messages","还没有私聊。":"No messages yet.","在大厅点一下同学的小人，就能从名片发私聊请求（要先在大厅说过一句话）。":"Tap a classmate’s figure in the hall to send a message request from their card (you must have spoken in the hall first).","等待对方同意":"Waiting for reply","我：":"Me: ","已同意，现在可以聊天了":"Accepted — you can chat now","已拒绝，对方不会收到提醒":"Declined — they won't be notified","返回":"Back","🔒 仅支持文字和表情":"🔒 Text and emoji only","私聊中":"In a chat","已发送请求，等待对方同意":"Request sent — waiting for them to accept","TA 想和你私聊 · 直接回复就算同意":"They want to chat with you · replying counts as accepting","第一条消息会进入对方的「消息请求」":"Your first message goes to their “Message requests”","私聊只能发送文字和表情 · 不能交换微信、QQ、电话等外部联系方式":"DMs are text and emoji only · no sharing WeChat, QQ, phone numbers or other outside contacts","私聊暂停中，到时间会自动恢复":"DMs paused — will restore automatically","等待对方同意后才能继续发":"Wait for them to accept before sending more","给 {name} 发一句…":"Message {name}…","请求已发出，对方同意后就能继续聊":"Request sent — you can keep chatting once they accept","私聊暂停中，大厅还能聊":"DMs paused — you can still chat in the hall","先在大厅说一句话，才能发私聊请求":"Say something in the hall first to send a message request","已经发过请求了，等对方同意吧":"Request already sent — wait for them to accept","你屏蔽了对方，先解除屏蔽才能发":"You blocked them — unblock first to send","暂时不能给这位同学发私聊":"You can't message this classmate right now","发得太快啦，歇一下～":"Too fast! Take a short break~","今天私聊条数到上限了，明天再来～":"You've reached today's DM limit. Come back tomorrow~","我的形象":"My look","正在打开衣橱…":"Opening the wardrobe…","衣橱没打开（{why}）":"Couldn't open the wardrobe ({why})","网络":"network","返回大厅":"Back to the hall","发型 / 上衣 / 下装 / 鞋子 自由搭配 · 大厅里大家看到的就是这个样子":"Mix hair / top / bottoms / shoes freely · this is how everyone sees you in the hall","性别":"Gender","♂ 男生":"♂ Boy","♀ 女生":"♀ Girl","试穿免费，积分不够也能先穿上看。带「通用」的男女都能穿，买一次两边通用；切换性别时，专属款会换回默认。扣积分以服务器为准。":"Trying on is free, even without enough points. Items marked “Unisex” fit both genders and one purchase covers both; switching gender swaps exclusive items back to the default. Points are deducted by the server.","🎲 随机":"🎲 Random","保存形象":"Save look","我 · {name}":"Me · {name}","脚边是你正在养的宠物，大厅里也会跟着你。":"At your feet is the pet you are raising — it follows you in the hall too.","还没有宠物。去「宠物」领养一只，大厅里它会站在你脚边。":"No pet yet. Adopt one in “Pet” and it will stand at your feet in the hall.","⭐ {n} 积分":"⭐ {n} points","已拥有":"Owned","🔒 {n} 积分":"🔒 {n} pts","👗 试穿中 · 含未解锁":"👗 Trying on · includes locked items","还差 {short} 积分 · 这套要 {cost}":"Need {short} more points · this set costs {cost}","🔓 解锁并保存 · {n} 积分":"🔓 Unlock & save · {n} points","✓ 已保存":"✓ Saved","已保存 ✓":"Saved ✓","● 未保存":"● Unsaved","已经是这一套啦":"That's already your current look","积分不够：这套需要 {cost}，你现在有 {have}，还差 {short}。可以继续试穿，攒够再买～":"Not enough points: this set needs {cost}, you have {have}, {short} short. Keep trying on and buy it when you have enough~","已解锁并保存，花了 {n} 积分":"Unlocked and saved — spent {n} points","形象已保存":"Look saved","价格有变动（现在要 {n} 积分），已刷新，请再确认一次":"The price changed (now {n} points) — refreshed, please confirm again","这套里有不能穿的单品，已刷新衣橱":"This set has an item you can’t wear — wardrobe refreshed","积分暂时不能使用，请联系客服":"Points can’t be used right now — please contact support","没保存成功（{why}）":"Not saved ({why})","网络不太好，再点一次会用同一个请求重试，不会重复扣分":"Network is flaky — tap again to retry the same request; points won’t be charged twice","🔒「{name}」{n} 积分（男女通用，买一次两边都能穿），先试穿看看":"🔒 “{name}” costs {n} points (unisex — buy once, wear on both). Try it on first!","🔒「{name}」{n} 积分，先试穿看看":"🔒 “{name}” costs {n} points. Try it on first!","「{names}」是女生专属，已换回默认":"“{names}” is girls-only — switched back to the default","「{names}」是男生专属，已换回默认":"“{names}” is boys-only — switched back to the default","发型":"Hair","上衣":"Top","下装":"Bottoms","鞋子":"Shoes","通用":"Unisex","仅女生":"Girls only","仅男生":"Boys only","索要微信、QQ、电话等外部联系方式":"Asking for WeChat, QQ, phone or other outside contacts","骚扰、辱骂或不友善":"Harassment, abuse or unkindness","广告、诈骗或拉人头":"Ads, scams or recruiting","不适合未成年人的内容":"Content unsuitable for minors","其他":"Other","清爽寸头":"Buzz cut","波波头":"Bob","蓬松短发":"Fluffy short","高马尾":"High ponytail","棕色卷发":"Brown curls","丸子头":"Bun","侧分油头":"Side part","双马尾":"Pigtails","长卷发":"Long waves","白色T恤":"White tee","薄荷卫衣":"Mint hoodie","粉色卫衣":"Pink hoodie","条纹长袖":"Striped long sleeve","条纹针织衫":"Striped knit","橙色针织衫":"Orange knit","牛仔外套":"Denim jacket","薄荷棒球夹克":"Mint varsity","校服西装":"School blazer","卡其短裤":"Khaki shorts","牛仔短裤":"Denim shorts","牛仔裤":"Jeans","橄榄长裤":"Olive pants","灰色西裤":"Grey trousers","格纹百褶裙":"Plaid skirt","白色网球裙":"Tennis skirt","黄色A字裙":"Yellow A-line","光脚":"Barefoot","小白鞋":"White sneakers","薄荷板鞋":"Mint sneakers","藏青帆布鞋":"Navy canvas","红色帆布鞋":"Red canvas","橙色运动鞋":"Orange trainers","乐福鞋":"Loafers","棕色短靴":"Brown boots","玛丽珍":"Mary Janes","粉色芭蕾鞋":"Pink ballet flats","回到我的位置":"Back to me","点地面走动 · 拖动查看 · 双指缩放":"Tap to walk · drag to look around · pinch to zoom"},"es":{"聊天室":"Chat","公共聊天室":"Sala de chat pública","连接中…":"Conectando…","👕 我的形象":"👕 Mi look","实时":"En vivo","点地面，小人就走过去":"Toca el suelo para caminar","大厅":"Sala","私聊":"Mensajes","表情":"Emojis","用英语聊一句…":"Di algo en inglés…","发送":"Enviar","我":"Yo","同学":"Compañero/a","{name} · 我":"{name} · yo","奇奇 · 主持人":"Qiqi · anfitriona","你现在处于禁言中，可以看，暂时不能走动和发言":"Estás silenciado/a: puedes mirar, pero no caminar ni hablar por ahora","{names} 正在输入…":"{names} está escribiendo…","奇奇":"Qiqi","{name}（我）":"{name} (yo)","更多":"Más","禁言中，暂时不能发言":"Estás silenciado/a y no puedes hablar por ahora","一句话最多 200 字":"Máximo 200 caracteres por mensaje","说得太快啦，歇一下再发～":"¡Demasiado rápido! Descansa un momento~","今天在大厅说的话已经到上限了，明天再来～":"Has llegado al límite de mensajes de hoy en la sala. ¡Vuelve mañana~","一句话 1–200 字":"1–200 caracteres por mensaje","连接断开了，正在重新进入大厅…":"Conexión perdida; volviendo a entrar en la sala…","没发出去，请稍后再试":"No se pudo enviar. Inténtalo más tarde","网络不太好，点发送会用同一条重试":"La red falla; toca Enviar para reintentar el mismo mensaje","为了大家的安全，不能交换微信、QQ、电话等外部联系方式":"Por seguridad, no se pueden compartir WeChat, QQ, teléfono ni otros contactos externos","未发送 · 仅你可见":"No enviado · solo tú lo ves","重新编辑":"Editar de nuevo","删除":"Eliminar","今天已被拦截 {n} 次，再犯将暂停私聊 24 小时":"Bloqueado {n} veces hoy: una más y los mensajes se pausan 24 horas","今天第 {n} 次被拦截，私聊暂停 24 小时（大厅还能聊）":"Bloqueado por {n}.ª vez hoy: mensajes pausados 24 horas (aún puedes hablar en la sala)","私聊已暂停 24 小时，剩余 {time} · 期间仍可在大厅聊天":"Mensajes pausados 24 horas, quedan {time} · puedes seguir en la sala","今天已被拦截 {n} 次，再犯将暂停私聊 24 小时（新西兰时间每天 0 点清零）":"Bloqueado {n} veces hoy: una más y los mensajes se pausan 24 horas (se reinicia a medianoche, hora de Nueva Zelanda)","今日拦截次数":"Bloqueos de hoy","你被多位同学举报，暂时禁言，剩余 {time}。期间可以看，不能发言和走动；我们会人工复核。":"Varios compañeros te han reportado, así que estás silenciado/a; quedan {time}. Puedes mirar, pero no hablar ni caminar; lo revisaremos manualmente.","你被多位同学举报，暂时禁言。期间可以看，不能发言和走动；我们会人工复核。":"Varios compañeros te han reportado, así que estás silenciado/a. Puedes mirar, pero no hablar ni caminar; lo revisaremos manualmente.","禁言中，到时间会自动恢复":"Silenciado/a: se restablecerá automáticamente","进入大厅后才能发言":"Entra en la sala para hablar","{n} / {cap} 人在线 · 自由走动":"{n} / {cap} en línea · camina libremente","满员 {n} / {cap}":"Lleno {n} / {cap}","今日话题 · AI 主持人 奇奇":"Tema de hoy · anfitriona IA Qiqi","今天聊点什么？":"¿De qué hablamos hoy?","用一句英语打个招呼吧～":"Saluda con una frase en inglés~","正在进入大厅…":"Entrando en la sala…","登录后就能进聊天室":"Inicia sesión para entrar en la sala de chat","在大厅里自由走动，和同学用英语聊天。":"Camina por la sala y chatea en inglés con tus compañeros.","大厅满员啦（{n} / {cap}）":"La sala está llena ({n} / {cap})","大厅最多同时 {cap} 人。有人离开就会空出名额，过一会儿再来试试吧。私聊不受影响。":"La sala admite hasta {cap} personas a la vez. Se libera un hueco cuando alguien se va; inténtalo en un rato. Los mensajes no se ven afectados.","再试一次":"Reintentar","暂时进不了大厅":"No se puede entrar en la sala ahora","网络或服务有点问题（{why}），稍后再试。":"Hay un problema de red o del servicio ({why}). Inténtalo más tarde.","未知":"desconocido","重新连接":"Reconectar","关闭":"Cerrar","奇奇 · AI 主持人":"Qiqi · anfitriona IA","AI 主持人":"Anfitriona IA","AI 主持人 · 今日话题":"Anfitriona IA · tema de hoy","这是你":"Este eres tú","在线 · 大厅":"En línea · Sala","奇奇每天出一个话题，你当天第一次在大厅说话时，她会回你一句鼓励。":"Qiqi propone un tema cada día y te responde con ánimo la primera vez que hablas en la sala ese día.","👕 换我的形象":"👕 Cambiar mi look","点地面就能走过去，别人会看到你走动。":"Toca el suelo para caminar; los demás te verán moverte.","加载中…":"Cargando…","找不到这位同学。":"No se encuentra a este compañero/a.","你已屏蔽 TA":"Lo has bloqueado","💬 私聊":"💬 Mensaje","已发请求，等待对方同意":"Solicitud enviada: esperando que acepte","TA 给你发了私聊请求 · 去看看":"Te envió una solicitud de mensaje · échale un vistazo","💬 发私聊请求":"💬 Enviar solicitud de mensaje","解除屏蔽":"Desbloquear","屏蔽":"Bloquear","举报":"Reportar","先在大厅说一句话，才能发私聊请求。":"Habla primero en la sala para poder enviar una solicitud de mensaje.","非好友的第一条消息会先进入对方的「消息请求」。私聊只能发文字和表情。":"El primer mensaje a alguien que no es amigo/a va a sus «Solicitudes de mensaje». Solo se permite texto y emojis.","网络不太好，稍后再试。":"La red falla; inténtalo en un momento.","🚩 举报这条消息":"🚩 Reportar este mensaje","📋 复制文字":"📋 Copiar texto","👤 查看名片":"👤 Ver tarjeta de perfil","已复制":"Copiado","复制失败":"No se pudo copiar","举报这条消息":"Reportar este mensaje","举报 {name}":"Reportar a {name}","举报会匿名提交，对方不会知道是你。我们会查看最近的聊天内容。":"Los reportes son anónimos; esa persona no sabrá que fuiste tú. Revisaremos los mensajes recientes.","取消":"Cancelar","提交举报":"Enviar reporte","已提交举报，对方不会知道是你举报的":"Reporte enviado; no sabrán que fuiste tú","今天举报次数太多了，明天再试":"Demasiados reportes hoy; inténtalo mañana","举报没提交成功（{why}）":"No se pudo enviar el reporte ({why})","网络不太好，举报没提交成功":"La red falla; el reporte no se envió","屏蔽 {name}？":"¿Bloquear a {name}?","屏蔽后，TA 不能再给你发私聊，TA 在大厅里说的话也会对你隐藏。以后可以在这里解除。":"Al bloquear, no podrá escribirte y sus mensajes en la sala se ocultarán. Puedes desbloquear aquí más tarde.","解除对 {name} 的屏蔽？":"¿Desbloquear a {name}?","解除后 TA 在大厅说的话会重新显示，也可以再给你发私聊请求。":"Al desbloquear, sus mensajes en la sala vuelven a verse y podrá enviarte solicitudes de mensaje.","没成功（{why}）":"No se pudo ({why})","已屏蔽":"Bloqueado","已解除屏蔽":"Desbloqueado","网络不太好，稍后再试":"La red falla; inténtalo en un momento","消息请求":"Solicitudes de mensaje","陌生人的第一条消息先放这里，你同意（或直接回复）后才算开始聊天。请求里不显示链接和图片。":"El primer mensaje de un desconocido llega aquí. El chat empieza cuando aceptas (o respondes). Las solicitudes no muestran enlaces ni imágenes.","暂时没有新的请求":"No hay solicitudes nuevas","同意":"Aceptar","拒绝":"Rechazar","全部私聊":"Todos los mensajes","还没有私聊。":"Aún no hay mensajes.","在大厅点一下同学的小人，就能从名片发私聊请求（要先在大厅说过一句话）。":"Toca el personaje de un compañero en la sala para enviar una solicitud desde su tarjeta (antes debes haber hablado en la sala).","等待对方同意":"Esperando respuesta","我：":"Yo: ","已同意，现在可以聊天了":"Aceptado: ya podéis chatear","已拒绝，对方不会收到提醒":"Rechazado; no se le avisará","返回":"Volver","🔒 仅支持文字和表情":"🔒 Solo texto y emojis","私聊中":"En conversación","已发送请求，等待对方同意":"Solicitud enviada: esperando que acepte","TA 想和你私聊 · 直接回复就算同意":"Quiere chatear contigo · responder equivale a aceptar","第一条消息会进入对方的「消息请求」":"Tu primer mensaje irá a sus «Solicitudes de mensaje»","私聊只能发送文字和表情 · 不能交换微信、QQ、电话等外部联系方式":"Solo texto y emojis · no se pueden compartir WeChat, QQ, teléfono ni otros contactos externos","私聊暂停中，到时间会自动恢复":"Mensajes en pausa: se restablecerán automáticamente","等待对方同意后才能继续发":"Espera a que acepte para seguir escribiendo","给 {name} 发一句…":"Escribe a {name}…","请求已发出，对方同意后就能继续聊":"Solicitud enviada: podréis seguir chateando cuando acepte","私聊暂停中，大厅还能聊":"Mensajes en pausa: aún puedes hablar en la sala","先在大厅说一句话，才能发私聊请求":"Habla primero en la sala para enviar una solicitud de mensaje","已经发过请求了，等对方同意吧":"Ya enviaste la solicitud; espera a que acepte","你屏蔽了对方，先解除屏蔽才能发":"Lo has bloqueado; desbloquéalo para escribir","暂时不能给这位同学发私聊":"No puedes escribir a este compañero/a por ahora","发得太快啦，歇一下～":"¡Demasiado rápido! Descansa un momento~","今天私聊条数到上限了，明天再来～":"Has llegado al límite de mensajes de hoy. ¡Vuelve mañana~","我的形象":"Mi look","正在打开衣橱…":"Abriendo el armario…","衣橱没打开（{why}）":"No se pudo abrir el armario ({why})","网络":"red","返回大厅":"Volver a la sala","发型 / 上衣 / 下装 / 鞋子 自由搭配 · 大厅里大家看到的就是这个样子":"Combina peinado / top / parte de abajo / zapatos · así te ve todo el mundo en la sala","性别":"Género","♂ 男生":"♂ Chico","♀ 女生":"♀ Chica","试穿免费，积分不够也能先穿上看。带「通用」的男女都能穿，买一次两边通用；切换性别时，专属款会换回默认。扣积分以服务器为准。":"Probarse es gratis, aunque no tengas puntos suficientes. Lo marcado «Unisex» sirve para ambos y se compra una sola vez; al cambiar de género, las prendas exclusivas vuelven a las predeterminadas. Los puntos los descuenta el servidor.","🎲 随机":"🎲 Aleatorio","保存形象":"Guardar look","我 · {name}":"Yo · {name}","脚边是你正在养的宠物，大厅里也会跟着你。":"A tus pies está la mascota que cuidas; también te sigue en la sala.","还没有宠物。去「宠物」领养一只，大厅里它会站在你脚边。":"Aún no tienes mascota. Adopta una en «Mascota» y estará a tus pies en la sala.","⭐ {n} 积分":"⭐ {n} puntos","已拥有":"Tienes","🔒 {n} 积分":"🔒 {n} pts","👗 试穿中 · 含未解锁":"👗 Probando · incluye prendas bloqueadas","还差 {short} 积分 · 这套要 {cost}":"Faltan {short} puntos · este conjunto cuesta {cost}","🔓 解锁并保存 · {n} 积分":"🔓 Desbloquear y guardar · {n} puntos","✓ 已保存":"✓ Guardado","已保存 ✓":"Guardado ✓","● 未保存":"● Sin guardar","已经是这一套啦":"Ese ya es tu look actual","积分不够：这套需要 {cost}，你现在有 {have}，还差 {short}。可以继续试穿，攒够再买～":"Puntos insuficientes: este conjunto cuesta {cost}, tienes {have}, te faltan {short}. Sigue probando y cómpralo cuando tengas suficientes~","已解锁并保存，花了 {n} 积分":"Desbloqueado y guardado: gastaste {n} puntos","形象已保存":"Look guardado","价格有变动（现在要 {n} 积分），已刷新，请再确认一次":"El precio ha cambiado (ahora {n} puntos); actualizado, confirma de nuevo","这套里有不能穿的单品，已刷新衣橱":"Este conjunto tiene una prenda que no puedes usar; armario actualizado","积分暂时不能使用，请联系客服":"Los puntos no se pueden usar ahora; contacta con soporte","没保存成功（{why}）":"No se pudo guardar ({why})","网络不太好，再点一次会用同一个请求重试，不会重复扣分":"La red falla; toca de nuevo para reintentar la misma solicitud, no se cobrarán puntos dos veces","🔒「{name}」{n} 积分（男女通用，买一次两边都能穿），先试穿看看":"🔒 «{name}» cuesta {n} puntos (unisex: se compra una vez y vale para ambos). ¡Pruébatelo primero!","🔒「{name}」{n} 积分，先试穿看看":"🔒 «{name}» cuesta {n} puntos. ¡Pruébatelo primero!","「{names}」是女生专属，已换回默认":"«{names}» es solo para chicas; se ha vuelto al predeterminado","「{names}」是男生专属，已换回默认":"«{names}» es solo para chicos; se ha vuelto al predeterminado","发型":"Peinado","上衣":"Parte de arriba","下装":"Parte de abajo","鞋子":"Zapatos","通用":"Unisex","仅女生":"Solo chicas","仅男生":"Solo chicos","索要微信、QQ、电话等外部联系方式":"Pedir WeChat, QQ, teléfono u otros contactos externos","骚扰、辱骂或不友善":"Acoso, insultos o falta de amabilidad","广告、诈骗或拉人头":"Publicidad, estafas o captación","不适合未成年人的内容":"Contenido no apto para menores","其他":"Otro","清爽寸头":"Rapado","波波头":"Melena bob","蓬松短发":"Corto voluminoso","高马尾":"Coleta alta","棕色卷发":"Rizos castaños","丸子头":"Moño","侧分油头":"Raya al lado","双马尾":"Coletas","长卷发":"Ondas largas","白色T恤":"Camiseta blanca","薄荷卫衣":"Sudadera menta","粉色卫衣":"Sudadera rosa","条纹长袖":"Manga larga a rayas","条纹针织衫":"Jersey a rayas","橙色针织衫":"Jersey naranja","牛仔外套":"Chaqueta vaquera","薄荷棒球夹克":"Cazadora menta","校服西装":"Blazer escolar","卡其短裤":"Shorts caqui","牛仔短裤":"Shorts vaqueros","牛仔裤":"Vaqueros","橄榄长裤":"Pantalón oliva","灰色西裤":"Pantalón gris","格纹百褶裙":"Falda de cuadros","白色网球裙":"Falda de tenis","黄色A字裙":"Falda amarilla","光脚":"Descalzo","小白鞋":"Zapatillas blancas","薄荷板鞋":"Zapatillas menta","藏青帆布鞋":"Lona azul marino","红色帆布鞋":"Lona roja","橙色运动鞋":"Deportivas naranja","乐福鞋":"Mocasines","棕色短靴":"Botines marrones","玛丽珍":"Merceditas","粉色芭蕾鞋":"Bailarinas rosas","回到我的位置":"Volver a mí","点地面走动 · 拖动查看 · 双指缩放":"Toca para caminar · arrastra para mirar · pellizca para hacer zoom"},"vi":{"聊天室":"Phòng chat","公共聊天室":"Phòng chat chung","连接中…":"Đang kết nối…","👕 我的形象":"👕 Diện mạo của tôi","实时":"Trực tiếp","点地面，小人就走过去":"Chạm sàn để đi tới đó","大厅":"Sảnh","私聊":"Tin nhắn riêng","表情":"Biểu tượng cảm xúc","用英语聊一句…":"Nói một câu bằng tiếng Anh…","发送":"Gửi","我":"Tôi","同学":"Bạn học","{name} · 我":"{name} · tôi","奇奇 · 主持人":"Qiqi · người dẫn","你现在处于禁言中，可以看，暂时不能走动和发言":"Bạn đang bị cấm chat: có thể xem nhưng tạm thời không đi lại hay nói được","{names} 正在输入…":"{names} đang nhập…","奇奇":"Qiqi","{name}（我）":"{name} (tôi)","更多":"Thêm","禁言中，暂时不能发言":"Bạn đang bị cấm chat, tạm thời không nói được","一句话最多 200 字":"Mỗi tin tối đa 200 ký tự","说得太快啦，歇一下再发～":"Nhanh quá! Nghỉ một chút rồi gửi lại nhé~","今天在大厅说的话已经到上限了，明天再来～":"Hôm nay bạn đã hết lượt nói trong sảnh, mai quay lại nhé~","一句话 1–200 字":"Mỗi tin 1–200 ký tự","连接断开了，正在重新进入大厅…":"Mất kết nối, đang vào lại sảnh…","没发出去，请稍后再试":"Không gửi được, vui lòng thử lại sau","网络不太好，点发送会用同一条重试":"Mạng không ổn, bấm Gửi để thử lại cùng tin nhắn","为了大家的安全，不能交换微信、QQ、电话等外部联系方式":"Vì an toàn của mọi người, không được trao đổi WeChat, QQ, số điện thoại hay liên hệ bên ngoài","未发送 · 仅你可见":"Chưa gửi · chỉ mình bạn thấy","重新编辑":"Sửa lại","删除":"Xóa","今天已被拦截 {n} 次，再犯将暂停私聊 24 小时":"Hôm nay đã bị chặn {n} lần, vi phạm nữa sẽ tạm dừng tin nhắn riêng 24 giờ","今天第 {n} 次被拦截，私聊暂停 24 小时（大厅还能聊）":"Hôm nay bị chặn lần thứ {n}, tin nhắn riêng tạm dừng 24 giờ (vẫn chat được trong sảnh)","私聊已暂停 24 小时，剩余 {time} · 期间仍可在大厅聊天":"Tin nhắn riêng bị tạm dừng 24 giờ, còn {time} · vẫn chat được trong sảnh","今天已被拦截 {n} 次，再犯将暂停私聊 24 小时（新西兰时间每天 0 点清零）":"Hôm nay đã bị chặn {n} lần, vi phạm nữa sẽ tạm dừng tin nhắn riêng 24 giờ (đặt lại lúc 0 giờ giờ New Zealand)","今日拦截次数":"Số lần bị chặn hôm nay","你被多位同学举报，暂时禁言，剩余 {time}。期间可以看，不能发言和走动；我们会人工复核。":"Nhiều bạn đã báo cáo bạn nên bạn bị cấm chat, còn {time}. Bạn chỉ xem được, không nói hay đi lại được; chúng tôi sẽ xem xét thủ công.","你被多位同学举报，暂时禁言。期间可以看，不能发言和走动；我们会人工复核。":"Nhiều bạn đã báo cáo bạn nên bạn bị cấm chat. Bạn chỉ xem được, không nói hay đi lại được; chúng tôi sẽ xem xét thủ công.","禁言中，到时间会自动恢复":"Đang bị cấm chat, hết hạn sẽ tự khôi phục","进入大厅后才能发言":"Vào sảnh mới nói được","{n} / {cap} 人在线 · 自由走动":"{n} / {cap} đang online · đi lại tự do","满员 {n} / {cap}":"Đã đầy {n} / {cap}","今日话题 · AI 主持人 奇奇":"Chủ đề hôm nay · người dẫn AI Qiqi","今天聊点什么？":"Hôm nay nói chuyện gì nhỉ?","用一句英语打个招呼吧～":"Chào mọi người bằng một câu tiếng Anh nhé~","正在进入大厅…":"Đang vào sảnh…","登录后就能进聊天室":"Đăng nhập để vào phòng chat","在大厅里自由走动，和同学用英语聊天。":"Đi lại tự do trong sảnh và trò chuyện bằng tiếng Anh với các bạn.","大厅满员啦（{n} / {cap}）":"Sảnh đã đầy ({n} / {cap})","大厅最多同时 {cap} 人。有人离开就会空出名额，过一会儿再来试试吧。私聊不受影响。":"Sảnh chứa tối đa {cap} người cùng lúc. Có người rời đi sẽ có chỗ trống, hãy thử lại sau. Tin nhắn riêng không bị ảnh hưởng.","再试一次":"Thử lại","暂时进不了大厅":"Tạm thời chưa vào được sảnh","网络或服务有点问题（{why}），稍后再试。":"Mạng hoặc dịch vụ có sự cố ({why}), vui lòng thử lại sau.","未知":"không rõ","重新连接":"Kết nối lại","关闭":"Đóng","奇奇 · AI 主持人":"Qiqi · người dẫn AI","AI 主持人":"Người dẫn AI","AI 主持人 · 今日话题":"Người dẫn AI · chủ đề hôm nay","这是你":"Đây là bạn","在线 · 大厅":"Đang online · Sảnh","奇奇每天出一个话题，你当天第一次在大厅说话时，她会回你一句鼓励。":"Mỗi ngày Qiqi đưa ra một chủ đề, và lần đầu bạn nói trong sảnh mỗi ngày, bạn ấy sẽ động viên bạn một câu.","👕 换我的形象":"👕 Đổi diện mạo","点地面就能走过去，别人会看到你走动。":"Chạm vào sàn để đi tới đó, mọi người sẽ thấy bạn di chuyển.","加载中…":"Đang tải…","找不到这位同学。":"Không tìm thấy bạn học này.","你已屏蔽 TA":"Bạn đã chặn bạn ấy","💬 私聊":"💬 Nhắn riêng","已发请求，等待对方同意":"Đã gửi yêu cầu, đang chờ bạn ấy đồng ý","TA 给你发了私聊请求 · 去看看":"Bạn ấy gửi yêu cầu nhắn riêng cho bạn · xem ngay","💬 发私聊请求":"💬 Gửi yêu cầu nhắn riêng","解除屏蔽":"Bỏ chặn","屏蔽":"Chặn","举报":"Báo cáo","先在大厅说一句话，才能发私聊请求。":"Hãy nói một câu trong sảnh trước, rồi mới gửi được yêu cầu nhắn riêng.","非好友的第一条消息会先进入对方的「消息请求」。私聊只能发文字和表情。":"Tin nhắn đầu tiên gửi người chưa là bạn sẽ vào “Yêu cầu tin nhắn” của họ. Tin nhắn riêng chỉ gồm chữ và biểu tượng cảm xúc.","网络不太好，稍后再试。":"Mạng không ổn, thử lại sau nhé.","🚩 举报这条消息":"🚩 Báo cáo tin nhắn này","📋 复制文字":"📋 Sao chép văn bản","👤 查看名片":"👤 Xem danh thiếp","已复制":"Đã sao chép","复制失败":"Sao chép thất bại","举报这条消息":"Báo cáo tin nhắn này","举报 {name}":"Báo cáo {name}","举报会匿名提交，对方不会知道是你。我们会查看最近的聊天内容。":"Báo cáo được gửi ẩn danh, bạn ấy sẽ không biết là bạn. Chúng tôi sẽ xem nội dung chat gần đây.","取消":"Hủy","提交举报":"Gửi báo cáo","已提交举报，对方不会知道是你举报的":"Đã gửi báo cáo, bạn ấy sẽ không biết là bạn","今天举报次数太多了，明天再试":"Hôm nay bạn báo cáo quá nhiều, mai thử lại nhé","举报没提交成功（{why}）":"Gửi báo cáo không thành công ({why})","网络不太好，举报没提交成功":"Mạng không ổn, báo cáo chưa được gửi","屏蔽 {name}？":"Chặn {name}?","屏蔽后，TA 不能再给你发私聊，TA 在大厅里说的话也会对你隐藏。以后可以在这里解除。":"Sau khi chặn, bạn ấy không thể nhắn riêng cho bạn và những gì bạn ấy nói trong sảnh sẽ bị ẩn. Bạn có thể bỏ chặn tại đây sau.","解除对 {name} 的屏蔽？":"Bỏ chặn {name}?","解除后 TA 在大厅说的话会重新显示，也可以再给你发私聊请求。":"Sau khi bỏ chặn, tin nhắn của bạn ấy trong sảnh sẽ hiện lại và bạn ấy có thể gửi yêu cầu nhắn riêng.","没成功（{why}）":"Không thành công ({why})","已屏蔽":"Đã chặn","已解除屏蔽":"Đã bỏ chặn","网络不太好，稍后再试":"Mạng không ổn, thử lại sau nhé","消息请求":"Yêu cầu tin nhắn","陌生人的第一条消息先放这里，你同意（或直接回复）后才算开始聊天。请求里不显示链接和图片。":"Tin nhắn đầu tiên từ người lạ nằm ở đây. Cuộc trò chuyện bắt đầu khi bạn đồng ý (hoặc trả lời trực tiếp). Yêu cầu không hiển thị liên kết và hình ảnh.","暂时没有新的请求":"Chưa có yêu cầu mới","同意":"Đồng ý","拒绝":"Từ chối","全部私聊":"Tất cả tin nhắn riêng","还没有私聊。":"Chưa có tin nhắn riêng.","在大厅点一下同学的小人，就能从名片发私聊请求（要先在大厅说过一句话）。":"Chạm vào nhân vật của bạn học trong sảnh để gửi yêu cầu nhắn riêng từ danh thiếp (bạn phải đã nói trong sảnh trước).","等待对方同意":"Chờ đồng ý","我：":"Tôi: ","已同意，现在可以聊天了":"Đã đồng ý, bây giờ có thể trò chuyện","已拒绝，对方不会收到提醒":"Đã từ chối, bạn ấy sẽ không nhận được thông báo","返回":"Quay lại","🔒 仅支持文字和表情":"🔒 Chỉ hỗ trợ chữ và biểu tượng cảm xúc","私聊中":"Đang trò chuyện","已发送请求，等待对方同意":"Đã gửi yêu cầu, đang chờ bạn ấy đồng ý","TA 想和你私聊 · 直接回复就算同意":"Bạn ấy muốn nhắn riêng với bạn · trả lời là coi như đồng ý","第一条消息会进入对方的「消息请求」":"Tin nhắn đầu tiên sẽ vào “Yêu cầu tin nhắn” của bạn ấy","私聊只能发送文字和表情 · 不能交换微信、QQ、电话等外部联系方式":"Tin nhắn riêng chỉ có chữ và biểu tượng cảm xúc · không được trao đổi WeChat, QQ, số điện thoại hay liên hệ bên ngoài","私聊暂停中，到时间会自动恢复":"Tin nhắn riêng đang tạm dừng, hết hạn sẽ tự khôi phục","等待对方同意后才能继续发":"Đợi bạn ấy đồng ý rồi mới nhắn tiếp được","给 {name} 发一句…":"Nhắn cho {name}…","请求已发出，对方同意后就能继续聊":"Đã gửi yêu cầu, bạn ấy đồng ý là có thể trò chuyện tiếp","私聊暂停中，大厅还能聊":"Tin nhắn riêng đang tạm dừng, vẫn chat được trong sảnh","先在大厅说一句话，才能发私聊请求":"Hãy nói một câu trong sảnh trước để gửi yêu cầu nhắn riêng","已经发过请求了，等对方同意吧":"Bạn đã gửi yêu cầu rồi, hãy chờ bạn ấy đồng ý","你屏蔽了对方，先解除屏蔽才能发":"Bạn đã chặn bạn ấy, hãy bỏ chặn trước khi nhắn","暂时不能给这位同学发私聊":"Tạm thời không thể nhắn riêng cho bạn học này","发得太快啦，歇一下～":"Nhanh quá! Nghỉ một chút nhé~","今天私聊条数到上限了，明天再来～":"Hôm nay bạn đã hết số tin nhắn riêng, mai quay lại nhé~","我的形象":"Diện mạo của tôi","正在打开衣橱…":"Đang mở tủ quần áo…","衣橱没打开（{why}）":"Không mở được tủ quần áo ({why})","网络":"mạng","返回大厅":"Quay lại sảnh","发型 / 上衣 / 下装 / 鞋子 自由搭配 · 大厅里大家看到的就是这个样子":"Phối tự do kiểu tóc / áo / quần váy / giày · mọi người trong sảnh sẽ thấy bạn như vậy","性别":"Giới tính","♂ 男生":"♂ Nam","♀ 女生":"♀ Nữ","试穿免费，积分不够也能先穿上看。带「通用」的男女都能穿，买一次两边通用；切换性别时，专属款会换回默认。扣积分以服务器为准。":"Mặc thử miễn phí, không đủ điểm vẫn thử được. Món có nhãn “Chung” dùng được cho cả nam và nữ, mua một lần dùng cho cả hai; khi đổi giới tính, món riêng sẽ về mặc định. Điểm do máy chủ trừ.","🎲 随机":"🎲 Ngẫu nhiên","保存形象":"Lưu diện mạo","我 · {name}":"Tôi · {name}","脚边是你正在养的宠物，大厅里也会跟着你。":"Dưới chân là thú cưng bạn đang nuôi, nó cũng sẽ theo bạn trong sảnh.","还没有宠物。去「宠物」领养一只，大厅里它会站在你脚边。":"Chưa có thú cưng. Hãy nhận nuôi một bé ở “Thú cưng”, bé sẽ đứng dưới chân bạn trong sảnh.","⭐ {n} 积分":"⭐ {n} điểm","已拥有":"Đã có","🔒 {n} 积分":"🔒 {n} điểm","👗 试穿中 · 含未解锁":"👗 Đang mặc thử · có món chưa mở khóa","还差 {short} 积分 · 这套要 {cost}":"Còn thiếu {short} điểm · bộ này cần {cost}","🔓 解锁并保存 · {n} 积分":"🔓 Mở khóa & lưu · {n} điểm","✓ 已保存":"✓ Đã lưu","已保存 ✓":"Đã lưu ✓","● 未保存":"● Chưa lưu","已经是这一套啦":"Đây đã là bộ hiện tại của bạn rồi","积分不够：这套需要 {cost}，你现在有 {have}，还差 {short}。可以继续试穿，攒够再买～":"Không đủ điểm: bộ này cần {cost}, bạn có {have}, còn thiếu {short}. Cứ mặc thử, đủ điểm rồi mua nhé~","已解锁并保存，花了 {n} 积分":"Đã mở khóa và lưu, tốn {n} điểm","形象已保存":"Đã lưu diện mạo","价格有变动（现在要 {n} 积分），已刷新，请再确认一次":"Giá đã thay đổi (hiện cần {n} điểm), đã làm mới, vui lòng xác nhận lại","这套里有不能穿的单品，已刷新衣橱":"Bộ này có món không mặc được, đã làm mới tủ quần áo","积分暂时不能使用，请联系客服":"Hiện chưa dùng được điểm, vui lòng liên hệ hỗ trợ","没保存成功（{why}）":"Lưu không thành công ({why})","网络不太好，再点一次会用同一个请求重试，不会重复扣分":"Mạng không ổn, bấm lại sẽ thử lại cùng yêu cầu, sẽ không bị trừ điểm hai lần","🔒「{name}」{n} 积分（男女通用，买一次两边都能穿），先试穿看看":"🔒 “{name}” cần {n} điểm (dùng chung nam nữ, mua một lần mặc cả hai). Hãy mặc thử trước nhé!","🔒「{name}」{n} 积分，先试穿看看":"🔒 “{name}” cần {n} điểm. Hãy mặc thử trước nhé!","「{names}」是女生专属，已换回默认":"“{names}” chỉ dành cho nữ, đã đổi về mặc định","「{names}」是男生专属，已换回默认":"“{names}” chỉ dành cho nam, đã đổi về mặc định","发型":"Kiểu tóc","上衣":"Áo","下装":"Quần/váy","鞋子":"Giày","通用":"Chung","仅女生":"Chỉ nữ","仅男生":"Chỉ nam","索要微信、QQ、电话等外部联系方式":"Xin WeChat, QQ, số điện thoại hoặc liên hệ bên ngoài","骚扰、辱骂或不友善":"Quấy rối, chửi bới hoặc không thân thiện","广告、诈骗或拉人头":"Quảng cáo, lừa đảo hoặc lôi kéo người","不适合未成年人的内容":"Nội dung không phù hợp với trẻ vị thành niên","其他":"Khác","清爽寸头":"Đầu cua","波波头":"Tóc bob","蓬松短发":"Tóc ngắn bồng","高马尾":"Đuôi ngựa cao","棕色卷发":"Tóc xoăn nâu","丸子头":"Búi tóc","侧分油头":"Rẽ ngôi lệch","双马尾":"Tóc hai bím","长卷发":"Tóc dài xoăn","白色T恤":"Áo thun trắng","薄荷卫衣":"Hoodie bạc hà","粉色卫衣":"Hoodie hồng","条纹长袖":"Áo dài tay kẻ sọc","条纹针织衫":"Áo len kẻ sọc","橙色针织衫":"Áo len cam","牛仔外套":"Áo khoác jeans","薄荷棒球夹克":"Áo bóng chày bạc hà","校服西装":"Blazer đồng phục","卡其短裤":"Quần short kaki","牛仔短裤":"Quần short jeans","牛仔裤":"Quần jeans","橄榄长裤":"Quần dài xanh ô-liu","灰色西裤":"Quần tây xám","格纹百褶裙":"Chân váy xếp ly caro","白色网球裙":"Váy tennis trắng","黄色A字裙":"Váy chữ A vàng","光脚":"Chân trần","小白鞋":"Giày trắng","薄荷板鞋":"Giày bạc hà","藏青帆布鞋":"Giày vải xanh navy","红色帆布鞋":"Giày vải đỏ","橙色运动鞋":"Giày thể thao cam","乐福鞋":"Giày lười","棕色短靴":"Bốt nâu","玛丽珍":"Giày Mary Jane","粉色芭蕾鞋":"Giày búp bê hồng","回到我的位置":"Về chỗ của tôi","点地面走动 · 拖动查看 · 双指缩放":"Chạm để đi · kéo để xem · chụm hai ngón để thu phóng"},"ja":{"聊天室":"チャット","公共聊天室":"みんなのチャットルーム","连接中…":"接続中…","👕 我的形象":"👕 マイスタイル","实时":"ライブ","点地面，小人就走过去":"床をタップすると歩いていきます","大厅":"ホール","私聊":"ダイレクト","表情":"絵文字","用英语聊一句…":"英語で一言どうぞ…","发送":"送信","我":"自分","同学":"クラスメイト","{name} · 我":"{name} · 自分","奇奇 · 主持人":"キキ · ホスト","你现在处于禁言中，可以看，暂时不能走动和发言":"ミュート中です。見ることはできますが、歩く・発言はできません","{names} 正在输入…":"{names} が入力中…","奇奇":"キキ","{name}（我）":"{name}（自分）","更多":"その他","禁言中，暂时不能发言":"ミュート中のため発言できません","一句话最多 200 字":"1回の発言は200文字までです","说得太快啦，歇一下再发～":"速すぎます。少し休んでからまた送ってね〜","今天在大厅说的话已经到上限了，明天再来～":"今日のホールでの発言上限に達しました。また明日〜","一句话 1–200 字":"1回の発言は1〜200文字","连接断开了，正在重新进入大厅…":"接続が切れました。ホールに再入室中…","没发出去，请稍后再试":"送信できませんでした。少し後でもう一度お試しください","网络不太好，点发送会用同一条重试":"通信が不安定です。送信を押すと同じメッセージを再送します","为了大家的安全，不能交换微信、QQ、电话等外部联系方式":"みんなの安全のため、WeChat・QQ・電話番号など外部の連絡先は交換できません","未发送 · 仅你可见":"未送信 · あなただけに表示","重新编辑":"編集し直す","删除":"削除","今天已被拦截 {n} 次，再犯将暂停私聊 24 小时":"今日は{n}回ブロックされました。次はDMが24時間停止します","今天第 {n} 次被拦截，私聊暂停 24 小时（大厅还能聊）":"今日{n}回目のブロックのため、DMを24時間停止します（ホールでは話せます）","私聊已暂停 24 小时，剩余 {time} · 期间仍可在大厅聊天":"DMは24時間停止中・残り{time}・ホールでは話せます","今天已被拦截 {n} 次，再犯将暂停私聊 24 小时（新西兰时间每天 0 点清零）":"今日は{n}回ブロックされました。次はDMが24時間停止します（ニュージーランド時間の0時にリセット）","今日拦截次数":"今日のブロック回数","你被多位同学举报，暂时禁言，剩余 {time}。期间可以看，不能发言和走动；我们会人工复核。":"複数のクラスメイトから通報されたため、ミュート中です（残り{time}）。見ることはできますが、発言・移動はできません。内容は人の目で確認します。","你被多位同学举报，暂时禁言。期间可以看，不能发言和走动；我们会人工复核。":"複数のクラスメイトから通報されたため、ミュート中です。見ることはできますが、発言・移動はできません。内容は人の目で確認します。","禁言中，到时间会自动恢复":"ミュート中・時間が来ると自動で戻ります","进入大厅后才能发言":"ホールに入ると発言できます","{n} / {cap} 人在线 · 自由走动":"{n} / {cap} 人がオンライン · 自由に歩けます","满员 {n} / {cap}":"満員 {n} / {cap}","今日话题 · AI 主持人 奇奇":"今日のトピック · AIホスト キキ","今天聊点什么？":"今日は何を話しましょう？","用一句英语打个招呼吧～":"英語で一言あいさつしてみよう〜","正在进入大厅…":"ホールに入っています…","登录后就能进聊天室":"ログインするとチャットルームに入れます","在大厅里自由走动，和同学用英语聊天。":"ホールを自由に歩いて、クラスメイトと英語でおしゃべりしよう。","大厅满员啦（{n} / {cap}）":"ホールは満員です（{n} / {cap}）","大厅最多同时 {cap} 人。有人离开就会空出名额，过一会儿再来试试吧。私聊不受影响。":"ホールは同時に最大{cap}人までです。誰かが退室すると空きが出るので、少し待ってからもう一度どうぞ。DMは影響ありません。","再试一次":"もう一度","暂时进不了大厅":"今はホールに入れません","网络或服务有点问题（{why}），稍后再试。":"ネットワークまたはサービスに問題があります（{why}）。しばらくしてからお試しください。","未知":"不明","重新连接":"再接続","关闭":"閉じる","奇奇 · AI 主持人":"キキ · AIホスト","AI 主持人":"AIホスト","AI 主持人 · 今日话题":"AIホスト · 今日のトピック","这是你":"あなたです","在线 · 大厅":"オンライン · ホール","奇奇每天出一个话题，你当天第一次在大厅说话时，她会回你一句鼓励。":"キキは毎日トピックを出し、その日初めてホールで発言すると励ましの一言を返してくれます。","👕 换我的形象":"👕 スタイルを変える","点地面就能走过去，别人会看到你走动。":"床をタップすると歩いていきます。ほかの人にも動きが見えます。","加载中…":"読み込み中…","找不到这位同学。":"このクラスメイトが見つかりません。","你已屏蔽 TA":"ブロック済みです","💬 私聊":"💬 DM","已发请求，等待对方同意":"リクエスト送信済み・承認待ち","TA 给你发了私聊请求 · 去看看":"相手からDMリクエストが届いています · 見に行く","💬 发私聊请求":"💬 DMリクエストを送る","解除屏蔽":"ブロック解除","屏蔽":"ブロック","举报":"通報","先在大厅说一句话，才能发私聊请求。":"まずホールで一言話すと、DMリクエストを送れるようになります。","非好友的第一条消息会先进入对方的「消息请求」。私聊只能发文字和表情。":"友だち以外への最初のメッセージは、相手の「メッセージリクエスト」に届きます。DMは文字と絵文字のみ使えます。","网络不太好，稍后再试。":"通信が不安定です。しばらくしてからお試しください。","🚩 举报这条消息":"🚩 このメッセージを通報","📋 复制文字":"📋 テキストをコピー","👤 查看名片":"👤 プロフィールカードを見る","已复制":"コピーしました","复制失败":"コピーできませんでした","举报这条消息":"このメッセージを通報","举报 {name}":"{name} を通報","举报会匿名提交，对方不会知道是你。我们会查看最近的聊天内容。":"通報は匿名で送信され、相手にはわかりません。最近のチャット内容を確認します。","取消":"キャンセル","提交举报":"通報を送信","已提交举报，对方不会知道是你举报的":"通報を送信しました。相手にはわかりません","今天举报次数太多了，明天再试":"今日の通報回数が上限です。明日またお試しください","举报没提交成功（{why}）":"通報を送信できませんでした（{why}）","网络不太好，举报没提交成功":"通信が不安定で、通報を送信できませんでした","屏蔽 {name}？":"{name} をブロックしますか？","屏蔽后，TA 不能再给你发私聊，TA 在大厅里说的话也会对你隐藏。以后可以在这里解除。":"ブロックすると、相手はあなたにDMを送れなくなり、ホールでの発言も表示されなくなります。あとでここから解除できます。","解除对 {name} 的屏蔽？":"{name} のブロックを解除しますか？","解除后 TA 在大厅说的话会重新显示，也可以再给你发私聊请求。":"解除すると、相手のホールでの発言が再び表示され、DMリクエストも送れるようになります。","没成功（{why}）":"失敗しました（{why}）","已屏蔽":"ブロックしました","已解除屏蔽":"ブロックを解除しました","网络不太好，稍后再试":"通信が不安定です。しばらくしてからお試しください","消息请求":"メッセージリクエスト","陌生人的第一条消息先放这里，你同意（或直接回复）后才算开始聊天。请求里不显示链接和图片。":"知らない人からの最初のメッセージはここに届きます。承認（または返信）すると会話が始まります。リクエストにはリンクや画像は表示されません。","暂时没有新的请求":"新しいリクエストはありません","同意":"承認","拒绝":"拒否","全部私聊":"すべてのDM","还没有私聊。":"まだDMはありません。","在大厅点一下同学的小人，就能从名片发私聊请求（要先在大厅说过一句话）。":"ホールでクラスメイトのキャラをタップすると、カードからDMリクエストを送れます（先にホールで一言話しておく必要があります）。","等待对方同意":"承認待ち","我：":"自分：","已同意，现在可以聊天了":"承認しました。チャットできます","已拒绝，对方不会收到提醒":"拒否しました。相手には通知されません","返回":"戻る","🔒 仅支持文字和表情":"🔒 文字と絵文字のみ","私聊中":"チャット中","已发送请求，等待对方同意":"リクエスト送信済み・承認待ち","TA 想和你私聊 · 直接回复就算同意":"相手があなたとDMしたがっています · 返信すると承認になります","第一条消息会进入对方的「消息请求」":"最初のメッセージは相手の「メッセージリクエスト」に届きます","私聊只能发送文字和表情 · 不能交换微信、QQ、电话等外部联系方式":"DMは文字と絵文字のみ · WeChat・QQ・電話番号など外部の連絡先は交換できません","私聊暂停中，到时间会自动恢复":"DM停止中・時間が来ると自動で戻ります","等待对方同意后才能继续发":"承認されるまで続けて送れません","给 {name} 发一句…":"{name} にひとこと…","请求已发出，对方同意后就能继续聊":"リクエストを送信しました。承認されると続けて話せます","私聊暂停中，大厅还能聊":"DM停止中・ホールでは話せます","先在大厅说一句话，才能发私聊请求":"先にホールで一言話すとDMリクエストを送れます","已经发过请求了，等对方同意吧":"すでにリクエスト済みです。承認をお待ちください","你屏蔽了对方，先解除屏蔽才能发":"相手をブロックしています。解除してから送ってください","暂时不能给这位同学发私聊":"今はこのクラスメイトにDMを送れません","发得太快啦，歇一下～":"速すぎます。少し休んでね〜","今天私聊条数到上限了，明天再来～":"今日のDM上限に達しました。また明日〜","我的形象":"マイスタイル","正在打开衣橱…":"クローゼットを開いています…","衣橱没打开（{why}）":"クローゼットを開けませんでした（{why}）","网络":"ネットワーク","返回大厅":"ホールに戻る","发型 / 上衣 / 下装 / 鞋子 自由搭配 · 大厅里大家看到的就是这个样子":"髪型 / トップス / ボトムス / 靴を自由に組み合わせ · ホールではこの姿でみんなに見えます","性别":"性別","♂ 男生":"♂ 男の子","♀ 女生":"♀ 女の子","试穿免费，积分不够也能先穿上看。带「通用」的男女都能穿，买一次两边通用；切换性别时，专属款会换回默认。扣积分以服务器为准。":"試着は無料で、ポイントが足りなくても試せます。「共通」は男女どちらでも着られ、1回の購入で両方に使えます。性別を切り替えると専用アイテムは初期状態に戻ります。ポイントの差し引きはサーバー側で行われます。","🎲 随机":"🎲 ランダム","保存形象":"スタイルを保存","我 · {name}":"自分 · {name}","脚边是你正在养的宠物，大厅里也会跟着你。":"足元にいるのはあなたが育てているペット。ホールでもついてきます。","还没有宠物。去「宠物」领养一只，大厅里它会站在你脚边。":"まだペットがいません。「ペット」で迎えると、ホールで足元に立ってくれます。","⭐ {n} 积分":"⭐ {n} ポイント","已拥有":"所持済み","🔒 {n} 积分":"🔒 {n}pt","👗 试穿中 · 含未解锁":"👗 試着中 · 未解放アイテムあり","还差 {short} 积分 · 这套要 {cost}":"あと{short}ポイント · このセットは{cost}","🔓 解锁并保存 · {n} 积分":"🔓 解放して保存 · {n}ポイント","✓ 已保存":"✓ 保存済み","已保存 ✓":"保存済み ✓","● 未保存":"● 未保存","已经是这一套啦":"すでにこのスタイルです","积分不够：这套需要 {cost}，你现在有 {have}，还差 {short}。可以继续试穿，攒够再买～":"ポイントが足りません：このセットは{cost}、現在{have}、あと{short}必要です。試着は続けられるので、貯まったら購入しましょう〜","已解锁并保存，花了 {n} 积分":"解放して保存しました（{n}ポイント使用）","形象已保存":"スタイルを保存しました","价格有变动（现在要 {n} 积分），已刷新，请再确认一次":"価格が変更されました（現在{n}ポイント）。更新したのでもう一度ご確認ください","这套里有不能穿的单品，已刷新衣橱":"このセットに着られないアイテムがあるため、クローゼットを更新しました","积分暂时不能使用，请联系客服":"ポイントは現在使用できません。サポートにお問い合わせください","没保存成功（{why}）":"保存できませんでした（{why}）","网络不太好，再点一次会用同一个请求重试，不会重复扣分":"通信が不安定です。もう一度押すと同じリクエストを再送します。ポイントが二重に引かれることはありません","🔒「{name}」{n} 积分（男女通用，买一次两边都能穿），先试穿看看":"🔒「{name}」は{n}ポイント（男女共通・1回の購入で両方に使えます）。まず試着してみよう！","🔒「{name}」{n} 积分，先试穿看看":"🔒「{name}」は{n}ポイント。まず試着してみよう！","「{names}」是女生专属，已换回默认":"「{names}」は女の子専用のため、初期状態に戻しました","「{names}」是男生专属，已换回默认":"「{names}」は男の子専用のため、初期状態に戻しました","发型":"髪型","上衣":"トップス","下装":"ボトムス","鞋子":"靴","通用":"共通","仅女生":"女の子専用","仅男生":"男の子専用","索要微信、QQ、电话等外部联系方式":"WeChat・QQ・電話番号など外部の連絡先を求める","骚扰、辱骂或不友善":"嫌がらせ・暴言・不親切な言動","广告、诈骗或拉人头":"宣伝・詐欺・勧誘","不适合未成年人的内容":"未成年に不適切な内容","其他":"その他","清爽寸头":"坊主","波波头":"ボブ","蓬松短发":"ふわ短髪","高马尾":"ハイポニー","棕色卷发":"茶色カール","丸子头":"お団子","侧分油头":"サイドパート","双马尾":"ツインテール","长卷发":"ロングウェーブ","白色T恤":"白Tシャツ","薄荷卫衣":"ミントパーカー","粉色卫衣":"ピンクパーカー","条纹长袖":"ストライプ長袖","条纹针织衫":"ストライプニット","橙色针织衫":"オレンジニット","牛仔外套":"デニムジャケット","薄荷棒球夹克":"ミントスタジャン","校服西装":"制服ブレザー","卡其短裤":"カーキショーツ","牛仔短裤":"デニムショーツ","牛仔裤":"ジーンズ","橄榄长裤":"オリーブパンツ","灰色西裤":"グレースラックス","格纹百褶裙":"チェックのプリーツスカート","白色网球裙":"テニススカート","黄色A字裙":"イエローAラインスカート","光脚":"裸足","小白鞋":"白スニーカー","薄荷板鞋":"ミントスニーカー","藏青帆布鞋":"ネイビーキャンバス","红色帆布鞋":"レッドキャンバス","橙色运动鞋":"オレンジのスニーカー","乐福鞋":"ローファー","棕色短靴":"ブラウンブーツ","玛丽珍":"メリージェーン","粉色芭蕾鞋":"ピンクのバレエシューズ","回到我的位置":"自分の位置に戻る","点地面走动 · 拖动查看 · 双指缩放":"タップで移動 · ドラッグで見回し · ピンチで拡大縮小"},"ko":{"聊天室":"채팅","公共聊天室":"공용 채팅방","连接中…":"연결 중…","👕 我的形象":"👕 내 스타일","实时":"실시간","点地面，小人就走过去":"바닥을 누르면 걸어가요","大厅":"홀","私聊":"1:1 채팅","表情":"이모지","用英语聊一句…":"영어로 한마디 해보세요…","发送":"보내기","我":"나","同学":"친구","{name} · 我":"{name} · 나","奇奇 · 主持人":"치치 · 진행자","你现在处于禁言中，可以看，暂时不能走动和发言":"채팅 금지 중이에요. 볼 수는 있지만 이동과 발언은 잠시 불가해요","{names} 正在输入…":"{names} 입력 중…","奇奇":"치치","{name}（我）":"{name} (나)","更多":"더보기","禁言中，暂时不能发言":"채팅 금지 중이라 잠시 말할 수 없어요","一句话最多 200 字":"한 번에 최대 200자예요","说得太快啦，歇一下再发～":"너무 빨라요! 잠깐 쉬었다가 보내주세요~","今天在大厅说的话已经到上限了，明天再来～":"오늘 홀에서 보낼 수 있는 메시지 한도에 도달했어요. 내일 다시 오세요~","一句话 1–200 字":"한 번에 1–200자","连接断开了，正在重新进入大厅…":"연결이 끊어졌어요. 홀에 다시 들어가는 중…","没发出去，请稍后再试":"보내지 못했어요. 잠시 후 다시 시도해 주세요","网络不太好，点发送会用同一条重试":"네트워크가 불안정해요. 보내기를 누르면 같은 메시지를 다시 보내요","为了大家的安全，不能交换微信、QQ、电话等外部联系方式":"모두의 안전을 위해 WeChat, QQ, 전화번호 등 외부 연락처는 교환할 수 없어요","未发送 · 仅你可见":"전송 안 됨 · 나만 보여요","重新编辑":"다시 편집","删除":"삭제","今天已被拦截 {n} 次，再犯将暂停私聊 24 小时":"오늘 {n}번 차단됐어요. 또 걸리면 1:1 채팅이 24시간 중지돼요","今天第 {n} 次被拦截，私聊暂停 24 小时（大厅还能聊）":"오늘 {n}번째 차단 — 1:1 채팅이 24시간 중지돼요 (홀에서는 계속 말할 수 있어요)","私聊已暂停 24 小时，剩余 {time} · 期间仍可在大厅聊天":"1:1 채팅 24시간 중지 · 남은 시간 {time} · 홀에서는 계속 대화할 수 있어요","今天已被拦截 {n} 次，再犯将暂停私聊 24 小时（新西兰时间每天 0 点清零）":"오늘 {n}번 차단됐어요. 또 걸리면 1:1 채팅이 24시간 중지돼요 (뉴질랜드 시간 0시에 초기화)","今日拦截次数":"오늘 차단 횟수","你被多位同学举报，暂时禁言，剩余 {time}。期间可以看，不能发言和走动；我们会人工复核。":"여러 친구에게 신고되어 채팅이 금지됐어요 (남은 시간 {time}). 보기만 가능하고 말하거나 이동할 수 없어요. 직접 검토할게요.","你被多位同学举报，暂时禁言。期间可以看，不能发言和走动；我们会人工复核。":"여러 친구에게 신고되어 채팅이 금지됐어요. 보기만 가능하고 말하거나 이동할 수 없어요. 직접 검토할게요.","禁言中，到时间会自动恢复":"채팅 금지 중 · 시간이 지나면 자동으로 풀려요","进入大厅后才能发言":"홀에 들어가야 말할 수 있어요","{n} / {cap} 人在线 · 自由走动":"{n} / {cap}명 접속 중 · 자유롭게 이동","满员 {n} / {cap}":"정원 마감 {n} / {cap}","今日话题 · AI 主持人 奇奇":"오늘의 주제 · AI 진행자 치치","今天聊点什么？":"오늘은 무슨 이야기를 할까요?","用一句英语打个招呼吧～":"영어 한 문장으로 인사해 보세요~","正在进入大厅…":"홀에 들어가는 중…","登录后就能进聊天室":"로그인하면 채팅방에 입장할 수 있어요","在大厅里自由走动，和同学用英语聊天。":"홀을 자유롭게 돌아다니며 친구들과 영어로 대화해 보세요.","大厅满员啦（{n} / {cap}）":"홀이 가득 찼어요 ({n} / {cap})","大厅最多同时 {cap} 人。有人离开就会空出名额，过一会儿再来试试吧。私聊不受影响。":"홀은 동시에 최대 {cap}명까지예요. 누군가 나가면 자리가 나니 잠시 후 다시 시도해 주세요. 1:1 채팅은 그대로 쓸 수 있어요.","再试一次":"다시 시도","暂时进不了大厅":"지금은 홀에 들어갈 수 없어요","网络或服务有点问题（{why}），稍后再试。":"네트워크나 서비스에 문제가 있어요 ({why}). 잠시 후 다시 시도해 주세요.","未知":"알 수 없음","重新连接":"다시 연결","关闭":"닫기","奇奇 · AI 主持人":"치치 · AI 진행자","AI 主持人":"AI 진행자","AI 主持人 · 今日话题":"AI 진행자 · 오늘의 주제","这是你":"바로 나예요","在线 · 大厅":"접속 중 · 홀","奇奇每天出一个话题，你当天第一次在大厅说话时，她会回你一句鼓励。":"치치는 매일 주제를 하나 올리고, 그날 처음 홀에서 말하면 격려 한마디를 건네요.","👕 换我的形象":"👕 내 스타일 바꾸기","点地面就能走过去，别人会看到你走动。":"바닥을 누르면 걸어가요. 다른 사람들에게도 움직임이 보여요.","加载中…":"불러오는 중…","找不到这位同学。":"이 친구를 찾을 수 없어요.","你已屏蔽 TA":"차단한 사용자예요","💬 私聊":"💬 1:1 채팅","已发请求，等待对方同意":"요청을 보냈어요 · 상대방 수락 대기 중","TA 给你发了私聊请求 · 去看看":"상대방이 1:1 채팅 요청을 보냈어요 · 보러 가기","💬 发私聊请求":"💬 1:1 채팅 요청 보내기","解除屏蔽":"차단 해제","屏蔽":"차단","举报":"신고","先在大厅说一句话，才能发私聊请求。":"먼저 홀에서 한마디 해야 1:1 채팅 요청을 보낼 수 있어요.","非好友的第一条消息会先进入对方的「消息请求」。私聊只能发文字和表情。":"친구가 아닌 사람에게 보내는 첫 메시지는 상대방의 「메시지 요청」으로 들어가요. 1:1 채팅은 텍스트와 이모지만 가능해요.","网络不太好，稍后再试。":"네트워크가 불안정해요. 잠시 후 다시 시도해 주세요.","🚩 举报这条消息":"🚩 이 메시지 신고","📋 复制文字":"📋 텍스트 복사","👤 查看名片":"👤 프로필 카드 보기","已复制":"복사했어요","复制失败":"복사하지 못했어요","举报这条消息":"이 메시지 신고","举报 {name}":"{name} 신고","举报会匿名提交，对方不会知道是你。我们会查看最近的聊天内容。":"신고는 익명으로 접수되며 상대방은 누가 했는지 몰라요. 최근 대화 내용을 확인할게요.","取消":"취소","提交举报":"신고 제출","已提交举报，对方不会知道是你举报的":"신고를 제출했어요. 상대방은 누가 했는지 몰라요","今天举报次数太多了，明天再试":"오늘 신고 횟수가 너무 많아요. 내일 다시 시도해 주세요","举报没提交成功（{why}）":"신고를 제출하지 못했어요 ({why})","网络不太好，举报没提交成功":"네트워크가 불안정해 신고를 제출하지 못했어요","屏蔽 {name}？":"{name} 님을 차단할까요?","屏蔽后，TA 不能再给你发私聊，TA 在大厅里说的话也会对你隐藏。以后可以在这里解除。":"차단하면 상대방은 더 이상 1:1 채팅을 보낼 수 없고, 홀에서의 발언도 보이지 않아요. 나중에 여기서 해제할 수 있어요.","解除对 {name} 的屏蔽？":"{name} 님 차단을 해제할까요?","解除后 TA 在大厅说的话会重新显示，也可以再给你发私聊请求。":"해제하면 상대방의 홀 발언이 다시 보이고, 1:1 채팅 요청도 보낼 수 있어요.","没成功（{why}）":"실패했어요 ({why})","已屏蔽":"차단했어요","已解除屏蔽":"차단을 해제했어요","网络不太好，稍后再试":"네트워크가 불안정해요. 잠시 후 다시 시도해 주세요","消息请求":"메시지 요청","陌生人的第一条消息先放这里，你同意（或直接回复）后才算开始聊天。请求里不显示链接和图片。":"낯선 사람의 첫 메시지는 여기에 들어와요. 수락(또는 바로 답장)하면 대화가 시작돼요. 요청에는 링크와 이미지가 표시되지 않아요.","暂时没有新的请求":"새 요청이 없어요","同意":"수락","拒绝":"거절","全部私聊":"모든 1:1 채팅","还没有私聊。":"아직 1:1 채팅이 없어요.","在大厅点一下同学的小人，就能从名片发私聊请求（要先在大厅说过一句话）。":"홀에서 친구 캐릭터를 누르면 카드에서 1:1 채팅 요청을 보낼 수 있어요 (먼저 홀에서 말한 적이 있어야 해요).","等待对方同意":"수락 대기 중","我：":"나: ","已同意，现在可以聊天了":"수락했어요. 이제 대화할 수 있어요","已拒绝，对方不会收到提醒":"거절했어요. 상대방에게 알림이 가지 않아요","返回":"뒤로","🔒 仅支持文字和表情":"🔒 텍스트와 이모지만 가능","私聊中":"대화 중","已发送请求，等待对方同意":"요청을 보냈어요 · 상대방 수락 대기 중","TA 想和你私聊 · 直接回复就算同意":"상대방이 1:1 채팅을 원해요 · 답장하면 수락한 것으로 처리돼요","第一条消息会进入对方的「消息请求」":"첫 메시지는 상대방의 「메시지 요청」으로 들어가요","私聊只能发送文字和表情 · 不能交换微信、QQ、电话等外部联系方式":"1:1 채팅은 텍스트와 이모지만 가능 · WeChat, QQ, 전화번호 등 외부 연락처 교환 금지","私聊暂停中，到时间会自动恢复":"1:1 채팅 중지 중 · 시간이 지나면 자동으로 풀려요","等待对方同意后才能继续发":"상대방이 수락한 뒤에 계속 보낼 수 있어요","给 {name} 发一句…":"{name} 님에게 한마디…","请求已发出，对方同意后就能继续聊":"요청을 보냈어요. 상대방이 수락하면 계속 대화할 수 있어요","私聊暂停中，大厅还能聊":"1:1 채팅 중지 중 · 홀에서는 대화할 수 있어요","先在大厅说一句话，才能发私聊请求":"먼저 홀에서 한마디 해야 1:1 채팅 요청을 보낼 수 있어요","已经发过请求了，等对方同意吧":"이미 요청을 보냈어요. 상대방이 수락할 때까지 기다려 주세요","你屏蔽了对方，先解除屏蔽才能发":"상대방을 차단했어요. 차단을 해제해야 보낼 수 있어요","暂时不能给这位同学发私聊":"지금은 이 친구에게 1:1 채팅을 보낼 수 없어요","发得太快啦，歇一下～":"너무 빨라요! 잠깐 쉬어 가세요~","今天私聊条数到上限了，明天再来～":"오늘 1:1 채팅 한도에 도달했어요. 내일 다시 오세요~","我的形象":"내 스타일","正在打开衣橱…":"옷장을 여는 중…","衣橱没打开（{why}）":"옷장을 열지 못했어요 ({why})","网络":"네트워크","返回大厅":"홀로 돌아가기","发型 / 上衣 / 下装 / 鞋子 自由搭配 · 大厅里大家看到的就是这个样子":"헤어 / 상의 / 하의 / 신발을 자유롭게 조합 · 홀에서 모두가 이 모습으로 봐요","性别":"성별","♂ 男生":"♂ 남자","♀ 女生":"♀ 여자","试穿免费，积分不够也能先穿上看。带「通用」的男女都能穿，买一次两边通用；切换性别时，专属款会换回默认。扣积分以服务器为准。":"입어 보기는 무료이고 포인트가 부족해도 입어 볼 수 있어요. 「공용」은 남녀 모두 입을 수 있고 한 번 사면 양쪽에서 쓸 수 있어요. 성별을 바꾸면 전용 아이템은 기본으로 돌아가요. 포인트 차감은 서버 기준이에요.","🎲 随机":"🎲 랜덤","保存形象":"스타일 저장","我 · {name}":"나 · {name}","脚边是你正在养的宠物，大厅里也会跟着你。":"발밑에 있는 건 키우고 있는 펫이에요. 홀에서도 따라다녀요.","还没有宠物。去「宠物」领养一只，大厅里它会站在你脚边。":"아직 펫이 없어요. 「펫」에서 입양하면 홀에서 발밑에 서 있어요.","⭐ {n} 积分":"⭐ {n} 포인트","已拥有":"보유 중","🔒 {n} 积分":"🔒 {n}점","👗 试穿中 · 含未解锁":"👗 입어 보는 중 · 잠긴 아이템 포함","还差 {short} 积分 · 这套要 {cost}":"{short}포인트 부족 · 이 세트는 {cost}","🔓 解锁并保存 · {n} 积分":"🔓 잠금 해제 후 저장 · {n}포인트","✓ 已保存":"✓ 저장됨","已保存 ✓":"저장됨 ✓","● 未保存":"● 저장 안 됨","已经是这一套啦":"이미 이 스타일이에요","积分不够：这套需要 {cost}，你现在有 {have}，还差 {short}。可以继续试穿，攒够再买～":"포인트가 부족해요: 이 세트는 {cost}, 현재 {have}, {short} 부족해요. 계속 입어 보고 모이면 구매하세요~","已解锁并保存，花了 {n} 积分":"잠금 해제 후 저장했어요 ({n}포인트 사용)","形象已保存":"스타일을 저장했어요","价格有变动（现在要 {n} 积分），已刷新，请再确认一次":"가격이 바뀌었어요 (현재 {n}포인트). 새로고침했으니 다시 확인해 주세요","这套里有不能穿的单品，已刷新衣橱":"이 세트에 입을 수 없는 아이템이 있어 옷장을 새로 고쳤어요","积分暂时不能使用，请联系客服":"지금은 포인트를 사용할 수 없어요. 고객센터에 문의해 주세요","没保存成功（{why}）":"저장하지 못했어요 ({why})","网络不太好，再点一次会用同一个请求重试，不会重复扣分":"네트워크가 불안정해요. 다시 누르면 같은 요청으로 재시도하며 포인트가 중복 차감되지 않아요","🔒「{name}」{n} 积分（男女通用，买一次两边都能穿），先试穿看看":"🔒 「{name}」 {n}포인트 (공용 · 한 번 사면 양쪽에서 입을 수 있어요). 먼저 입어 보세요!","🔒「{name}」{n} 积分，先试穿看看":"🔒 「{name}」 {n}포인트. 먼저 입어 보세요!","「{names}」是女生专属，已换回默认":"「{names}」은(는) 여자 전용이라 기본으로 되돌렸어요","「{names}」是男生专属，已换回默认":"「{names}」은(는) 남자 전용이라 기본으로 되돌렸어요","发型":"헤어","上衣":"상의","下装":"하의","鞋子":"신발","通用":"공용","仅女生":"여자 전용","仅男生":"남자 전용","索要微信、QQ、电话等外部联系方式":"WeChat, QQ, 전화번호 등 외부 연락처를 요구함","骚扰、辱骂或不友善":"괴롭힘, 욕설 또는 불친절","广告、诈骗或拉人头":"광고, 사기 또는 회원 모집","不适合未成年人的内容":"미성년자에게 부적절한 내용","其他":"기타","清爽寸头":"스포츠머리","波波头":"단발","蓬松短发":"볼륨 숏컷","高马尾":"높은 포니테일","棕色卷发":"갈색 곱슬","丸子头":"똥머리","侧分油头":"사이드 파트","双马尾":"양갈래","长卷发":"긴 웨이브","白色T恤":"흰 티셔츠","薄荷卫衣":"민트 후드","粉色卫衣":"핑크 후드","条纹长袖":"줄무늬 긴팔","条纹针织衫":"줄무늬 니트","橙色针织衫":"오렌지 니트","牛仔外套":"청재킷","薄荷棒球夹克":"민트 야구점퍼","校服西装":"교복 블레이저","卡其短裤":"카키 반바지","牛仔短裤":"청반바지","牛仔裤":"청바지","橄榄长裤":"올리브 바지","灰色西裤":"회색 슬랙스","格纹百褶裙":"체크 플리츠 스커트","白色网球裙":"테니스 스커트","黄色A字裙":"노란 A라인 스커트","光脚":"맨발","小白鞋":"흰 운동화","薄荷板鞋":"민트 스니커즈","藏青帆布鞋":"네이비 캔버스화","红色帆布鞋":"빨간 캔버스화","橙色运动鞋":"오렌지 운동화","乐福鞋":"로퍼","棕色短靴":"갈색 앵클부츠","玛丽珍":"메리제인","粉色芭蕾鞋":"핑크 발레슈즈","回到我的位置":"내 위치로","点地面走动 · 拖动查看 · 双指缩放":"눌러서 이동 · 드래그로 둘러보기 · 두 손가락으로 확대/축소"},"th":{"聊天室":"แชท","公共聊天室":"ห้องแชทสาธารณะ","连接中…":"กำลังเชื่อมต่อ…","👕 我的形象":"👕 ลุคของฉัน","实时":"สด","点地面，小人就走过去":"แตะที่พื้นเพื่อเดินไปที่นั่น","大厅":"ห้องโถง","私聊":"แชทส่วนตัว","表情":"อีโมจิ","用英语聊一句…":"พูดสักประโยคเป็นภาษาอังกฤษ…","发送":"ส่ง","我":"ฉัน","同学":"เพื่อนร่วมเรียน","{name} · 我":"{name} · ฉัน","奇奇 · 主持人":"ฉีฉี · พิธีกร","你现在处于禁言中，可以看，暂时不能走动和发言":"คุณถูกปิดเสียงอยู่ ดูได้ แต่ตอนนี้เดินหรือพูดไม่ได้","{names} 正在输入…":"{names} กำลังพิมพ์…","奇奇":"ฉีฉี","{name}（我）":"{name} (ฉัน)","更多":"เพิ่มเติม","禁言中，暂时不能发言":"คุณถูกปิดเสียง ตอนนี้พูดไม่ได้","一句话最多 200 字":"หนึ่งข้อความไม่เกิน 200 ตัวอักษร","说得太快啦，歇一下再发～":"เร็วไปนะ พักสักครู่แล้วค่อยส่งใหม่~","今天在大厅说的话已经到上限了，明天再来～":"วันนี้พูดในห้องโถงถึงขีดจำกัดแล้ว พรุ่งนี้มาใหม่นะ~","一句话 1–200 字":"หนึ่งข้อความ 1–200 ตัวอักษร","连接断开了，正在重新进入大厅…":"การเชื่อมต่อหลุด กำลังกลับเข้าห้องโถง…","没发出去，请稍后再试":"ส่งไม่สำเร็จ โปรดลองใหม่ภายหลัง","网络不太好，点发送会用同一条重试":"เครือข่ายไม่ค่อยดี กดส่งเพื่อลองส่งข้อความเดิมอีกครั้ง","为了大家的安全，不能交换微信、QQ、电话等外部联系方式":"เพื่อความปลอดภัยของทุกคน ห้ามแลกเปลี่ยน WeChat, QQ, เบอร์โทร หรือช่องทางติดต่อภายนอก","未发送 · 仅你可见":"ยังไม่ได้ส่ง · เห็นเฉพาะคุณ","重新编辑":"แก้ไขใหม่","删除":"ลบ","今天已被拦截 {n} 次，再犯将暂停私聊 24 小时":"วันนี้ถูกบล็อก {n} ครั้ง ถ้าเป็นอีกจะระงับแชทส่วนตัว 24 ชั่วโมง","今天第 {n} 次被拦截，私聊暂停 24 小时（大厅还能聊）":"ถูกบล็อกครั้งที่ {n} ของวันนี้ ระงับแชทส่วนตัว 24 ชั่วโมง (ยังคุยในห้องโถงได้)","私聊已暂停 24 小时，剩余 {time} · 期间仍可在大厅聊天":"ระงับแชทส่วนตัว 24 ชั่วโมง เหลือ {time} · ยังคุยในห้องโถงได้","今天已被拦截 {n} 次，再犯将暂停私聊 24 小时（新西兰时间每天 0 点清零）":"วันนี้ถูกบล็อก {n} ครั้ง ถ้าเป็นอีกจะระงับแชทส่วนตัว 24 ชั่วโมง (รีเซ็ตเวลา 0 น. ตามเวลานิวซีแลนด์)","今日拦截次数":"จำนวนที่ถูกบล็อกวันนี้","你被多位同学举报，暂时禁言，剩余 {time}。期间可以看，不能发言和走动；我们会人工复核。":"คุณถูกเพื่อนหลายคนรายงาน จึงถูกปิดเสียง เหลือ {time} ดูได้แต่พูดและเดินไม่ได้ เราจะตรวจสอบด้วยคน","你被多位同学举报，暂时禁言。期间可以看，不能发言和走动；我们会人工复核。":"คุณถูกเพื่อนหลายคนรายงาน จึงถูกปิดเสียง ดูได้แต่พูดและเดินไม่ได้ เราจะตรวจสอบด้วยคน","禁言中，到时间会自动恢复":"ถูกปิดเสียง จะกลับมาอัตโนมัติเมื่อครบเวลา","进入大厅后才能发言":"เข้าห้องโถงก่อนจึงจะพูดได้","{n} / {cap} 人在线 · 自由走动":"{n} / {cap} คนออนไลน์ · เดินได้อิสระ","满员 {n} / {cap}":"เต็มแล้ว {n} / {cap}","今日话题 · AI 主持人 奇奇":"หัวข้อวันนี้ · พิธีกร AI ฉีฉี","今天聊点什么？":"วันนี้คุยเรื่องอะไรดี","用一句英语打个招呼吧～":"ทักทายด้วยประโยคภาษาอังกฤษสักประโยคนะ~","正在进入大厅…":"กำลังเข้าห้องโถง…","登录后就能进聊天室":"เข้าสู่ระบบเพื่อเข้าห้องแชท","在大厅里自由走动，和同学用英语聊天。":"เดินเล่นในห้องโถงและคุยภาษาอังกฤษกับเพื่อน ๆ","大厅满员啦（{n} / {cap}）":"ห้องโถงเต็มแล้ว ({n} / {cap})","大厅最多同时 {cap} 人。有人离开就会空出名额，过一会儿再来试试吧。私聊不受影响。":"ห้องโถงรับได้พร้อมกันสูงสุด {cap} คน เมื่อมีคนออกจะมีที่ว่าง ลองใหม่อีกสักครู่ แชทส่วนตัวไม่ได้รับผลกระทบ","再试一次":"ลองอีกครั้ง","暂时进不了大厅":"ตอนนี้เข้าห้องโถงไม่ได้","网络或服务有点问题（{why}），稍后再试。":"เครือข่ายหรือบริการมีปัญหา ({why}) โปรดลองใหม่ภายหลัง","未知":"ไม่ทราบ","重新连接":"เชื่อมต่อใหม่","关闭":"ปิด","奇奇 · AI 主持人":"ฉีฉี · พิธีกร AI","AI 主持人":"พิธีกร AI","AI 主持人 · 今日话题":"พิธีกร AI · หัวข้อวันนี้","这是你":"นี่คือคุณ","在线 · 大厅":"ออนไลน์ · ห้องโถง","奇奇每天出一个话题，你当天第一次在大厅说话时，她会回你一句鼓励。":"ฉีฉีจะตั้งหัวข้อทุกวัน และเมื่อคุณพูดในห้องโถงครั้งแรกของวัน เธอจะให้กำลังใจหนึ่งประโยค","👕 换我的形象":"👕 เปลี่ยนลุคของฉัน","点地面就能走过去，别人会看到你走动。":"แตะที่พื้นเพื่อเดินไป คนอื่นจะเห็นคุณเคลื่อนที่","加载中…":"กำลังโหลด…","找不到这位同学。":"ไม่พบเพื่อนคนนี้","你已屏蔽 TA":"คุณบล็อกเขาไว้แล้ว","💬 私聊":"💬 แชทส่วนตัว","已发请求，等待对方同意":"ส่งคำขอแล้ว รอเขายอมรับ","TA 给你发了私聊请求 · 去看看":"เขาส่งคำขอแชทส่วนตัวถึงคุณ · ไปดูกัน","💬 发私聊请求":"💬 ส่งคำขอแชทส่วนตัว","解除屏蔽":"เลิกบล็อก","屏蔽":"บล็อก","举报":"รายงาน","先在大厅说一句话，才能发私聊请求。":"ต้องพูดในห้องโถงสักประโยคก่อน จึงจะส่งคำขอแชทส่วนตัวได้","非好友的第一条消息会先进入对方的「消息请求」。私聊只能发文字和表情。":"ข้อความแรกถึงคนที่ไม่ใช่เพื่อนจะเข้าไปที่ “คำขอข้อความ” ของเขา แชทส่วนตัวส่งได้เฉพาะข้อความและอีโมจิ","网络不太好，稍后再试。":"เครือข่ายไม่ค่อยดี ลองใหม่อีกครั้งภายหลัง","🚩 举报这条消息":"🚩 รายงานข้อความนี้","📋 复制文字":"📋 คัดลอกข้อความ","👤 查看名片":"👤 ดูนามบัตร","已复制":"คัดลอกแล้ว","复制失败":"คัดลอกไม่สำเร็จ","举报这条消息":"รายงานข้อความนี้","举报 {name}":"รายงาน {name}","举报会匿名提交，对方不会知道是你。我们会查看最近的聊天内容。":"การรายงานเป็นแบบไม่ระบุตัวตน อีกฝ่ายจะไม่รู้ว่าเป็นคุณ เราจะตรวจสอบเนื้อหาแชทล่าสุด","取消":"ยกเลิก","提交举报":"ส่งรายงาน","已提交举报，对方不会知道是你举报的":"ส่งรายงานแล้ว เขาจะไม่รู้ว่าเป็นคุณ","今天举报次数太多了，明天再试":"วันนี้รายงานมากเกินไป พรุ่งนี้ลองใหม่","举报没提交成功（{why}）":"ส่งรายงานไม่สำเร็จ ({why})","网络不太好，举报没提交成功":"เครือข่ายไม่ค่อยดี ส่งรายงานไม่สำเร็จ","屏蔽 {name}？":"บล็อก {name} ไหม?","屏蔽后，TA 不能再给你发私聊，TA 在大厅里说的话也会对你隐藏。以后可以在这里解除。":"เมื่อบล็อกแล้ว เขาจะส่งแชทส่วนตัวหาคุณไม่ได้ และข้อความของเขาในห้องโถงจะถูกซ่อน คุณเลิกบล็อกได้ที่นี่ภายหลัง","解除对 {name} 的屏蔽？":"เลิกบล็อก {name} ไหม?","解除后 TA 在大厅说的话会重新显示，也可以再给你发私聊请求。":"เมื่อเลิกบล็อก ข้อความของเขาในห้องโถงจะแสดงอีกครั้ง และเขาส่งคำขอแชทส่วนตัวหาคุณได้","没成功（{why}）":"ไม่สำเร็จ ({why})","已屏蔽":"บล็อกแล้ว","已解除屏蔽":"เลิกบล็อกแล้ว","网络不太好，稍后再试":"เครือข่ายไม่ค่อยดี ลองใหม่อีกครั้งภายหลัง","消息请求":"คำขอข้อความ","陌生人的第一条消息先放这里，你同意（或直接回复）后才算开始聊天。请求里不显示链接和图片。":"ข้อความแรกจากคนแปลกหน้าจะอยู่ที่นี่ เมื่อคุณยอมรับ (หรือตอบกลับเลย) จึงจะเริ่มแชท คำขอจะไม่แสดงลิงก์และรูปภาพ","暂时没有新的请求":"ยังไม่มีคำขอใหม่","同意":"ยอมรับ","拒绝":"ปฏิเสธ","全部私聊":"แชทส่วนตัวทั้งหมด","还没有私聊。":"ยังไม่มีแชทส่วนตัว","在大厅点一下同学的小人，就能从名片发私聊请求（要先在大厅说过一句话）。":"แตะตัวละครของเพื่อนในห้องโถงเพื่อส่งคำขอแชทส่วนตัวจากนามบัตร (ต้องเคยพูดในห้องโถงมาก่อน)","等待对方同意":"รอการตอบรับ","我：":"ฉัน: ","已同意，现在可以聊天了":"ยอมรับแล้ว ตอนนี้แชทได้เลย","已拒绝，对方不会收到提醒":"ปฏิเสธแล้ว เขาจะไม่ได้รับการแจ้งเตือน","返回":"กลับ","🔒 仅支持文字和表情":"🔒 รองรับเฉพาะข้อความและอีโมจิ","私聊中":"กำลังแชท","已发送请求，等待对方同意":"ส่งคำขอแล้ว รอเขายอมรับ","TA 想和你私聊 · 直接回复就算同意":"เขาอยากแชทส่วนตัวกับคุณ · การตอบกลับถือว่ายอมรับ","第一条消息会进入对方的「消息请求」":"ข้อความแรกจะเข้าไปที่ “คำขอข้อความ” ของเขา","私聊只能发送文字和表情 · 不能交换微信、QQ、电话等外部联系方式":"แชทส่วนตัวส่งได้เฉพาะข้อความและอีโมจิ · ห้ามแลกเปลี่ยน WeChat, QQ, เบอร์โทร หรือช่องทางติดต่อภายนอก","私聊暂停中，到时间会自动恢复":"ระงับแชทส่วนตัวอยู่ จะกลับมาอัตโนมัติเมื่อครบเวลา","等待对方同意后才能继续发":"รอให้เขายอมรับก่อนจึงจะส่งต่อได้","给 {name} 发一句…":"พิมพ์ถึง {name}…","请求已发出，对方同意后就能继续聊":"ส่งคำขอแล้ว เมื่อเขายอมรับก็คุยต่อได้","私聊暂停中，大厅还能聊":"ระงับแชทส่วนตัวอยู่ ยังคุยในห้องโถงได้","先在大厅说一句话，才能发私聊请求":"ต้องพูดในห้องโถงสักประโยคก่อนจึงจะส่งคำขอแชทส่วนตัวได้","已经发过请求了，等对方同意吧":"ส่งคำขอไปแล้ว รอเขายอมรับนะ","你屏蔽了对方，先解除屏蔽才能发":"คุณบล็อกเขาไว้ ต้องเลิกบล็อกก่อนจึงจะส่งได้","暂时不能给这位同学发私聊":"ตอนนี้ส่งแชทส่วนตัวหาเพื่อนคนนี้ไม่ได้","发得太快啦，歇一下～":"เร็วไปนะ พักสักครู่~","今天私聊条数到上限了，明天再来～":"วันนี้ส่งแชทส่วนตัวถึงขีดจำกัดแล้ว พรุ่งนี้มาใหม่นะ~","我的形象":"ลุคของฉัน","正在打开衣橱…":"กำลังเปิดตู้เสื้อผ้า…","衣橱没打开（{why}）":"เปิดตู้เสื้อผ้าไม่ได้ ({why})","网络":"เครือข่าย","返回大厅":"กลับไปห้องโถง","发型 / 上衣 / 下装 / 鞋子 自由搭配 · 大厅里大家看到的就是这个样子":"จับคู่ทรงผม / เสื้อ / กางเกงหรือกระโปรง / รองเท้าได้อิสระ · ทุกคนในห้องโถงจะเห็นคุณในลุคนี้","性别":"เพศ","♂ 男生":"♂ ชาย","♀ 女生":"♀ หญิง","试穿免费，积分不够也能先穿上看。带「通用」的男女都能穿，买一次两边通用；切换性别时，专属款会换回默认。扣积分以服务器为准。":"ลองใส่ฟรี แม้แต้มไม่พอก็ลองดูได้ ชิ้นที่ติดป้าย “ใช้ได้ทั้งคู่” ใส่ได้ทั้งชายหญิง ซื้อครั้งเดียวใช้ได้สองฝั่ง เมื่อสลับเพศ ชิ้นเฉพาะเพศจะกลับเป็นค่าเริ่มต้น การหักแต้มยึดตามเซิร์ฟเวอร์","🎲 随机":"🎲 สุ่ม","保存形象":"บันทึกลุค","我 · {name}":"ฉัน · {name}","脚边是你正在养的宠物，大厅里也会跟着你。":"ที่เท้าคือสัตว์เลี้ยงที่คุณเลี้ยงอยู่ ในห้องโถงมันก็จะเดินตามคุณ","还没有宠物。去「宠物」领养一只，大厅里它会站在你脚边。":"ยังไม่มีสัตว์เลี้ยง ไปรับเลี้ยงที่ “สัตว์เลี้ยง” แล้วมันจะยืนอยู่ที่เท้าคุณในห้องโถง","⭐ {n} 积分":"⭐ {n} แต้ม","已拥有":"มีแล้ว","🔒 {n} 积分":"🔒 {n} แต้ม","👗 试穿中 · 含未解锁":"👗 กำลังลองใส่ · มีชิ้นที่ยังไม่ปลดล็อก","还差 {short} 积分 · 这套要 {cost}":"ขาดอีก {short} แต้ม · ชุดนี้ใช้ {cost}","🔓 解锁并保存 · {n} 积分":"🔓 ปลดล็อกและบันทึก · {n} แต้ม","✓ 已保存":"✓ บันทึกแล้ว","已保存 ✓":"บันทึกแล้ว ✓","● 未保存":"● ยังไม่บันทึก","已经是这一套啦":"ชุดนี้คือชุดปัจจุบันของคุณแล้ว","积分不够：这套需要 {cost}，你现在有 {have}，还差 {short}。可以继续试穿，攒够再买～":"แต้มไม่พอ: ชุดนี้ใช้ {cost} คุณมี {have} ขาดอีก {short} ลองใส่ต่อได้ แล้วค่อยซื้อเมื่อแต้มพอนะ~","已解锁并保存，花了 {n} 积分":"ปลดล็อกและบันทึกแล้ว ใช้ไป {n} แต้ม","形象已保存":"บันทึกลุคแล้ว","价格有变动（现在要 {n} 积分），已刷新，请再确认一次":"ราคามีการเปลี่ยนแปลง (ตอนนี้ {n} แต้ม) รีเฟรชแล้ว โปรดยืนยันอีกครั้ง","这套里有不能穿的单品，已刷新衣橱":"ชุดนี้มีชิ้นที่ใส่ไม่ได้ รีเฟรชตู้เสื้อผ้าแล้ว","积分暂时不能使用，请联系客服":"ตอนนี้ยังใช้แต้มไม่ได้ โปรดติดต่อฝ่ายสนับสนุน","没保存成功（{why}）":"บันทึกไม่สำเร็จ ({why})","网络不太好，再点一次会用同一个请求重试，不会重复扣分":"เครือข่ายไม่ค่อยดี กดอีกครั้งเพื่อลองส่งคำขอเดิม แต้มจะไม่ถูกหักซ้ำ","🔒「{name}」{n} 积分（男女通用，买一次两边都能穿），先试穿看看":"🔒 “{name}” ราคา {n} แต้ม (ใช้ได้ทั้งชายหญิง ซื้อครั้งเดียวใส่ได้ทั้งคู่) ลองใส่ดูก่อนนะ!","🔒「{name}」{n} 积分，先试穿看看":"🔒 “{name}” ราคา {n} แต้ม ลองใส่ดูก่อนนะ!","「{names}」是女生专属，已换回默认":"“{names}” เป็นของเฉพาะผู้หญิง จึงเปลี่ยนกลับเป็นค่าเริ่มต้น","「{names}」是男生专属，已换回默认":"“{names}” เป็นของเฉพาะผู้ชาย จึงเปลี่ยนกลับเป็นค่าเริ่มต้น","发型":"ทรงผม","上衣":"เสื้อ","下装":"กางเกง/กระโปรง","鞋子":"รองเท้า","通用":"ใช้ได้ทั้งคู่","仅女生":"เฉพาะหญิง","仅男生":"เฉพาะชาย","索要微信、QQ、电话等外部联系方式":"ขอ WeChat, QQ, เบอร์โทร หรือช่องทางติดต่อภายนอก","骚扰、辱骂或不友善":"การคุกคาม ด่าทอ หรือไม่เป็นมิตร","广告、诈骗或拉人头":"โฆษณา หลอกลวง หรือชักชวนคน","不适合未成年人的内容":"เนื้อหาไม่เหมาะสมกับผู้เยาว์","其他":"อื่น ๆ","清爽寸头":"ผมเกรียน","波波头":"ทรงบ๊อบ","蓬松短发":"ผมสั้นฟู","高马尾":"หางม้าสูง","棕色卷发":"ผมหยิกสีน้ำตาล","丸子头":"มวยผม","侧分油头":"ทรงแสกข้าง","双马尾":"ผมแกละ","长卷发":"ผมยาวลอน","白色T恤":"เสื้อยืดขาว","薄荷卫衣":"ฮู้ดสีมิ้นต์","粉色卫衣":"ฮู้ดสีชมพู","条纹长袖":"เสื้อแขนยาวลายทาง","条纹针织衫":"ไหมพรมลายทาง","橙色针织衫":"ไหมพรมสีส้ม","牛仔外套":"แจ็กเก็ตยีนส์","薄荷棒球夹克":"แจ็กเก็ตเบสบอลมิ้นต์","校服西装":"เบลเซอร์นักเรียน","卡其短裤":"กางเกงขาสั้นสีกากี","牛仔短裤":"กางเกงยีนส์ขาสั้น","牛仔裤":"กางเกงยีนส์","橄榄长裤":"กางเกงขายาวสีเขียวมะกอก","灰色西裤":"กางเกงสแล็กสีเทา","格纹百褶裙":"กระโปรงพลีทลายสก๊อต","白色网球裙":"กระโปรงเทนนิส","黄色A字裙":"กระโปรงเอสีเหลือง","光脚":"เท้าเปล่า","小白鞋":"รองเท้าผ้าใบขาว","薄荷板鞋":"สนีกเกอร์มิ้นต์","藏青帆布鞋":"ผ้าใบสีกรมท่า","红色帆布鞋":"ผ้าใบสีแดง","橙色运动鞋":"รองเท้าวิ่งสีส้ม","乐福鞋":"โลฟเฟอร์","棕色短靴":"บูตสีน้ำตาล","玛丽珍":"แมรี่เจน","粉色芭蕾鞋":"บัลเลต์สีชมพู","回到我的位置":"กลับไปที่ฉัน","点地面走动 · 拖动查看 · 双指缩放":"แตะเพื่อเดิน · ลากเพื่อดู · ใช้สองนิ้วซูม"}};
+  function isZh() { try { return (window.getLang ? window.getLang() : 'zh') === 'zh'; } catch (_) { return true; } }
+  function fmtv(k, v) { return v ? String(k).replace(/\{(\w+)\}/g, function (_, n) { return v[n] != null ? String(v[n]) : ''; }) : k; }
+  (function () { /* r93-yard-i18n */ var y = {"en":{"🏡 看院子":"🏡 Yard"},"es":{"🏡 看院子":"🏡 Jardín"},"vi":{"🏡 看院子":"🏡 Sân"},"ja":{"🏡 看院子":"🏡 庭を見る"},"ko":{"🏡 看院子":"🏡 마당 보기"},"th":{"🏡 看院子":"🏡 สวน"}};Object.keys(y).forEach(function (L) { CR_I18N[L] = CR_I18N[L] || {}; Object.keys(y[L]).forEach(function (k) { if (CR_I18N[L][k] == null) CR_I18N[L][k] = y[L][k]; }); }); })();
+  function T(k, v) { try { if (typeof window.t === 'function') return window.t(k, v); } catch (_) {} return fmtv(k, v); }
+  function gloss(z) { return z && isZh() ? String(z) : ''; }   /* the Chinese gloss on host topics/replies is only shown in Chinese */
+  (function registerI18n() {
+    var D = window.__TL_I18N_DATA; if (!D) return;
+    Object.keys(CR_I18N).forEach(function (lang) {
+      if (!D[lang]) return;                                   /* only languages the site really has */
+      var src = CR_I18N[lang];
+      Object.keys(src).forEach(function (k) { if (D[lang][k] == null) D[lang][k] = src[k]; });   /* never overwrite the site's own text */
+    });
+    try { if (typeof window.applyI18n === 'function') window.applyI18n(); } catch (_) {}   /* nav label etc. rendered before this script ran */
+  })();
+  var REV = null;
+  function revMap() {
+    if (REV) return REV; REV = {};
+    var D = window.__TL_I18N_DATA || {}, keys = Object.keys(CR_I18N.en || {});
+    keys.forEach(function (k) {
+      if (k.indexOf('{') >= 0) return;
+      REV[k] = k;
+      ['en', 'es', 'vi', 'ja', 'ko', 'th'].forEach(function (L) { var tx = (D[L] && D[L][k]) || (CR_I18N[L] && CR_I18N[L][k]); if (tx && REV[tx] == null) REV[tx] = k; });
+    });
+    return REV;
+  }
+  var PATS = null;
+  function patMap() {   /* keys with {vars}: a regex per language, so already-rendered composite strings can be re-rendered */
+    if (PATS) return PATS; PATS = [];
+    var D = window.__TL_I18N_DATA || {};
+    Object.keys(CR_I18N.en || {}).forEach(function (k) {
+      if (k.indexOf('{') < 0) return;
+      ['zh', 'en', 'es', 'vi', 'ja', 'ko', 'th'].forEach(function (L) {
+        var tx = L === 'zh' ? k : ((D[L] && D[L][k]) || (CR_I18N[L] && CR_I18N[L][k])); if (!tx) return;
+        var names = [], src = String(tx).replace(/[.*+?^$()|[\]\\]/g, '\\$&').replace(/\{(\w+)\}/g, function (_, n) { names.push(n); return '([\\s\\S]+?)'; });
+        try { PATS.push({ key: k, names: names, re: new RegExp('^' + src + '$') }); } catch (_) {}
+      });
+    });
+    return PATS;
+  }
+  function patTranslate(str) {
+    var P = patMap();
+    for (var i = 0; i < P.length; i++) { var m = P[i].re.exec(str); if (m) { var v = {}; P[i].names.forEach(function (n, j) { v[n] = m[j + 1]; }); return T(P[i].key, v); } }
+    return null;
+  }
+  function retranslate() {
+    var R = revMap(), roots = [$('crPage'), $('crModal')].filter(Boolean);
+    roots.forEach(function (root) {
+      var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null), n, list = [];
+      while ((n = w.nextNode())) list.push(n);
+      list.forEach(function (n) {
+        var pe = n.parentNode; if (!pe || (pe.closest && pe.closest('.bub, .pv, .q, .zh, .bb'))) return;
+        var m = /^(\s*)([\s\S]*?)(\s*)$/.exec(n.nodeValue), k = m[2] && R[m[2]];
+        if (k) { var nt = T(k); if (nt !== m[2]) n.nodeValue = m[1] + nt + m[3]; }
+        else if (m[2] && m[2].length < 160) { var pt = patTranslate(m[2]); if (pt != null && pt !== m[2] && pt.indexOf('<') < 0) n.nodeValue = m[1] + pt + m[3]; }
+      });
+      root.querySelectorAll('[aria-label],[placeholder],[title]').forEach(function (el) {
+        ['aria-label', 'placeholder', 'title'].forEach(function (a) { var v = el.getAttribute(a), k = v && R[v]; if (k) el.setAttribute(a, T(k)); else if (v && v.length < 160) { var pt = patTranslate(v); if (pt != null && pt !== v && pt.indexOf('<') < 0) el.setAttribute(a, pt); } });
+      });
+    });
+    var me0 = S.me && S.me.name;
+    if (me0) document.querySelectorAll('#crPage .cr-m.mine .meta .nm').forEach(function (el) { el.textContent = T('{name}（我）', { name: me0 }); });
+  }
+  function relang() {
+    if (!$('crPage')) return;
+    var lg = isZh() ? 'zh' : (window.getLang ? window.getLang() : 'en');
+    if (S.lang === lg) return; S.lang = lg;
+    try { Object.keys(S.people).forEach(function (id) { drawPerson(id); }); } catch (_) {}
+    try { renderAll(); renderTopic(); } catch (_) {}
+    try { if (S.phase === 'full' || S.phase === 'error') showState(S.phase, S.enter); } catch (_) {}
+    try { if (S.conv) renderConvState(); renderDmBanner(); } catch (_) {}
+    try { if (S.dress && $('crDress') && $('crDress').firstChild) renderDress(); } catch (_) {}
+    try { var c = $('crCard'); if (c && !c.hidden) closeCard(); } catch (_) {}
+    var wh = $('crWalkHint'); if (wh) wh.textContent = T(isMobile() ? '点地面走动 · 拖动查看 · 双指缩放' : '点地面，小人就走过去');
+    var rc = $('crRecenter'); if (rc) rc.setAttribute('aria-label', T('回到我的位置'));
+    retranslate();
+  }
+  var EMOJI = ['😊', '👍', '🎉', '❤️', '🔥', '😄', '🙌', '⭐', '😂', '🤔', '👋', '🌟'];
+  var PHRASES = ['I agree!', 'Nice one!', 'Could you say that again?', 'How do you say…?'];
+  var ITEMS = [["buzz","hair","清爽寸头","u",0],["bob","hair","波波头","f",0],["spiky","hair","蓬松短发","u",80],["pony","hair","高马尾","f",80],["curly","hair","棕色卷发","u",150],["bun","hair","丸子头","u",150],["side","hair","侧分油头","m",150],["twin","hair","双马尾","f",150],["wavy","hair","长卷发","f",150],["tee","top","白色T恤","u",0],["hoodie_mint","top","薄荷卫衣","u",80],["hoodie_pink","top","粉色卫衣","u",80],["stripe","top","条纹长袖","u",80],["knit_stripe","top","条纹针织衫","u",80],["knit_orange","top","橙色针织衫","u",150],["denim","top","牛仔外套","u",150],["varsity","top","薄荷棒球夹克","u",150],["blazer","top","校服西装","u",300],["khaki","bot","卡其短裤","u",0],["dshorts","bot","牛仔短裤","u",0],["jeans","bot","牛仔裤","u",80],["olive","bot","橄榄长裤","u",150],["grey","bot","灰色西裤","u",150],["plaid","bot","格纹百褶裙","f",150],["tennis","bot","白色网球裙","f",150],["yellow","bot","黄色A字裙","f",150],["none","shoe","光脚","u",0],["white","shoe","小白鞋","u",80],["mint","shoe","薄荷板鞋","u",80],["canvas","shoe","藏青帆布鞋","u",80],["red","shoe","红色帆布鞋","u",80],["orange","shoe","橙色运动鞋","u",150],["loafer","shoe","乐福鞋","u",150],["boots","shoe","棕色短靴","u",150],["mary","shoe","玛丽珍","f",150],["pink","shoe","粉色芭蕾鞋","f",150]];
+  var DEF = { m: { gender: 'm', hair: 'buzz', top: 'tee', bot: 'khaki', shoe: 'none' }, f: { gender: 'f', hair: 'bob', top: 'tee', bot: 'dshorts', shoe: 'none' } };
+  var SLOTS = [['hair', '发型'], ['top', '上衣'], ['bot', '下装'], ['shoe', '鞋子']];
+  var GB = { u: '通用', f: '仅女生', m: '仅男生' };
+  /* 地面可走区域（scene_hall.webp 的相对坐标，0,0 = 左上角）。服务端 spawn 落在外面时夹到区域内。 */
+  var FLOOR = [[0.07, 0.585], [0.40, 0.315], [0.94, 0.68], [0.86, 0.88], [0.78, 0.94], [0.50, 0.94], [0.07, 0.62]];
+  var HOST = { id: '__host', name: '奇奇', x: 0.487, y: 0.405, outfit: { gender: 'f', hair: 'bun', top: 'blazer', bot: 'grey', shoe: 'loafer' }, pet: 'kiwi' };
+  var REASONS = ['索要微信、QQ、电话等外部联系方式', '骚扰、辱骂或不友善', '广告、诈骗或拉人头', '不适合未成年人的内容', '其他'];
+  var CAT = { wechat: '微信', qq: 'QQ', other_app: '其他 App', email: '邮箱', url: '网址', phone: '电话或长数字', abuse: '不文明用语' };
+  var MOVE_GAP = 250, TYPING_GAP = 2000, TRACK_GAP = 1000, SPEED = 0.16; /* SPEED: 场景宽度/秒 */
+
+  var S = {
+    open: false, phase: 'idle', enter: null, room: null, chName: null, ch: null, me: null, people: {}, msgs: [], msgIds: {},
+    blocks: {}, muted: false, mutedUntil: null, hb: null, offset: 0, cfg: { heartbeat_seconds: 30, max_len: 200 },
+    view: 'hall', dmSub: 'inbox', dmList: null, dmMe: null, conv: null, convMsgs: [], dmCh: null, inboxCh: null,
+    pendingLobby: null, pendingDm: null, lastMove: 0, moveTimer: null, moveQ: null, lastTyping: 0, lastTrack: 0, trackTimer: null,
+    typingWho: {}, dress: null, raf: 0, ticker: null, entering: null, gen: 0
+  };
+  window.TLChat = { state: S };
+
+  /* ---------------- helpers ---------------- */
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function uuid() {
+    try { if (window.crypto && crypto.randomUUID) return crypto.randomUUID(); } catch (_) {}
+    var b = new Uint8Array(16); try { crypto.getRandomValues(b); } catch (_) { for (var i = 0; i < 16; i++) b[i] = Math.random() * 256 | 0; }
+    b[6] = (b[6] & 15) | 64; b[8] = (b[8] & 63) | 128;
+    var h = [].map.call(b, function (x) { return (x + 256).toString(16).slice(1); }).join('');
+    return h.slice(0, 8) + '-' + h.slice(8, 12) + '-' + h.slice(12, 16) + '-' + h.slice(16, 20) + '-' + h.slice(20);
+  }
+  function me() { try { return (window.appState || {}).currentUser || null; } catch (_) { return null; } }
+  function now() { return Date.now() + S.offset; }
+  function setOffset(iso) { var t = Date.parse(iso); if (!isNaN(t)) S.offset = t - Date.now(); }
+  function future(iso) { var t = Date.parse(iso || ''); return !isNaN(t) && t > now() ? t : 0; }
+  function hms(ms) { var s = Math.max(0, Math.round(ms / 1000)), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60); s = s % 60; return [h, m, s].map(function (x) { return ('0' + x).slice(-2); }).join(':'); }
+  function hm(iso) { var d = new Date(iso || Date.now()); if (isNaN(d)) return ''; return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); }
+  function clamp01(v) { v = +v; return isNaN(v) ? 0.5 : Math.max(0, Math.min(1, v)); }
+  function toast(msg) {
+    var t = $('crToast'); if (!t) return;
+    t.textContent = msg; t.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(function () { t.classList.remove('on'); }, 2800);
+  }
+  function rpc(name, params) {
+    if (!window.sb || typeof window.sb.rpc !== 'function') return Promise.reject(new Error('no_client'));
+    return Promise.resolve(window.sb.rpc(name, params || {})).then(function (r) {
+      if (r && r.error) { var e = new Error(r.error.message || 'rpc_error'); e.raw = r.error; throw e; }
+      return (r && r.data) || {};
+    });
+  }
+  function item(slot, id) { for (var i = 0; i < ITEMS.length; i++) if (ITEMS[i][1] === slot && ITEMS[i][0] === id) return ITEMS[i]; return null; }
+  function okFor(g, slot, id) { var it = item(slot, id); return !!it && (it[3] === 'u' || it[3] === g); }
+  function normOutfit(o) {
+    var g = o && (o.gender === 'f' || o.gender === 'm') ? o.gender : 'm', r = { gender: g };
+    SLOTS.forEach(function (s) { var id = o && o[s[0]]; r[s[0]] = okFor(g, s[0], id) ? id : DEF[g][s[0]]; });
+    return r;
+  }
+  function layer(g, slot, id, small) {
+    if ((slot === 'shoe' && id === 'none') || (g === 'm' && slot === 'hair' && id === 'buzz')) return '';
+    return ASSET + (small ? 'layers_s/' : 'layers/') + g + '_' + slot + '_' + id + '.webp';
+  }
+  /* 层序：身体 < 下装 < 鞋子 < 上衣 < 发型 */
+  function figImgs(o, small) {
+    o = normOutfit(o);
+    var a = [ASSET + (small ? 'layers_s/' : 'layers/') + o.gender + '_body.webp', layer(o.gender, 'bot', o.bot, small), layer(o.gender, 'shoe', o.shoe, small), layer(o.gender, 'top', o.top, small), layer(o.gender, 'hair', o.hair, small)];
+    return a.filter(Boolean).map(function (s) { return '<img alt="" src="' + esc(s) + '">'; }).join('');
+  }
+  function avHTML(o, cls) { return '<span class="cr-av ' + (cls || '') + '">' + (cls === 'host' ? '<img alt="" src="' + esc(petSrc('kiwi')) + '">' : figImgs(o, true)) + '</span>'; }
+  var PET_OK = /^[a-z_]{1,20}$/;   /* presence content comes from other clients: only simple lowercase values */
+  function petSrc(pet) {
+    if (!pet) return '';
+    var sp = typeof pet === 'string' ? pet : (pet.species || ''), st = (pet && typeof pet === 'object' && pet.stage) || 'young';
+    if (!PET_OK.test(sp)) return '';
+    if (!PET_OK.test(st)) st = 'young';
+    try { if (typeof window.petImageSrc === 'function') { var s = window.petImageSrc(sp, st); if (s) return s; } } catch (_) {}
+    return 'pets3d/pet-' + sp + '-' + st + '.webp?v=53';
+  }
+  function cleanPet(x) {
+    if (!x) return null;
+    if (typeof x === 'string') return PET_OK.test(x) ? x : null;
+    if (typeof x === 'object' && typeof x.species === 'string' && PET_OK.test(x.species)) return { species: x.species, stage: (typeof x.stage === 'string' && PET_OK.test(x.stage)) ? x.stage : 'young' };
+    return null;
+  }
+  function mergePet(cur, inc) {   /* a plain species string (enter / profile card) never overwrites an object that already has the stage */
+    if (!inc) return cur || null;
+    if (typeof inc === 'string' && cur && typeof cur === 'object' && cur.species === inc) return cur;
+    return inc;
+  }
+  function myPet() { try { var p = window.appState && window.appState.petStatus && window.appState.petStatus.pet; return p && p.species ? cleanPet({ species: String(p.species), stage: String(p.stage || 'young') }) : null; } catch (_) { return null; } }
+  function inFloor(x, y) {
+    var c = false;
+    for (var i = 0, j = FLOOR.length - 1; i < FLOOR.length; j = i++) {
+      var xi = FLOOR[i][0], yi = FLOOR[i][1], xj = FLOOR[j][0], yj = FLOOR[j][1];
+      if (((yi > y) !== (yj > y)) && (x < (xj - xi) * (y - yi) / (yj - yi) + xi)) c = !c;
+    }
+    return c;
+  }
+  function toFloor(x, y) {
+    x = clamp01(x); y = clamp01(y);
+    if (inFloor(x, y)) return { x: x, y: y };
+    var cx = 0.5, cy = 0.75;            /* 往地面中心收，直到进入区域 */
+    for (var k = 1; k <= 20; k++) { var t = k / 20, nx = x + (cx - x) * t, ny = y + (cy - y) * t; if (inFloor(nx, ny)) return { x: nx, y: ny }; }
+    return { x: cx, y: cy };
+  }
+  function hashPos(id) { var h = 0; String(id).split('').forEach(function (c) { h = (h * 31 + c.charCodeAt(0)) | 0; }); var x = 0.15 + ((h >>> 0) % 1000) / 1000 * 0.7, y = 0.6 + ((h >>> 10) % 1000) / 1000 * 0.3; return toFloor(x, y); }
+
+  /* ---------------- shell ---------------- */
+  function build() {
+    if ($('crPage')) return;
+    var d = document.createElement('div');
+    d.id = 'crPage'; d.setAttribute('aria-label', T('公共聊天室'));
+    d.innerHTML =
+      '<section class="cr-main">' +
+        '<header class="cr-head"><div><h1>' + T('公共聊天室') + '</h1><div class="sub"><span class="cr-dot"></span><span id="crOnline">' + T('连接中…') + '</span></div></div>' +
+          '<div class="cr-hbtns"><button type="button" class="cr-pill pri" id="crDressBtn">' + T('👕 我的形象') + '</button></div></header>' +
+        '<div class="cr-stage"><div class="cr-scene" id="crScene"><div class="cr-world" id="crWorld"><img class="bg" alt="" src="' + ASSET + 'scene_hall.webp"><div id="crPeople"></div></div>' +
+          '<span class="cr-live"><span class="cr-dot"></span>' + T('实时') + '</span><span class="cr-walkhint" id="crWalkHint">' + T(isMobile() ? '点地面走动 · 拖动查看 · 双指缩放' : '点地面，小人就走过去') + '</span><button type="button" class="cr-recenter" id="crRecenter" aria-label="' + T('回到我的位置') + '" hidden>⌖</button><div class="cr-card" id="crCard" hidden></div></div>' +
+          '<div class="cr-state" id="crState" hidden></div></div>' +
+        '<div class="cr-topic" id="crTopic"></div>' +
+      '</section>' +
+      '<section class="cr-side">' +
+        '<div class="cr-seg" role="tablist"><button type="button" data-crv="hall" class="on">' + T('大厅') + '</button><button type="button" data-crv="dm">' + T('私聊') + ' <span class="cr-rd" id="crBadge"></span></button></div>' +
+        '<div class="cr-pane" id="crHallPane">' +
+          '<div id="crHallBanner"></div>' +
+          '<div class="cr-msgs" id="crMsgs" aria-live="polite"></div>' +
+          '<div class="cr-typing" id="crTyping"></div>' +
+          '<footer class="cr-comp"><div class="cr-phr" id="crPhr">' + PHRASES.map(function (p) { return '<button type="button">' + esc(p) + '</button>'; }).join('') + '</div>' +
+            '<div class="cr-emo" data-for="crInput">' + EMOJI.map(function (e) { return '<button type="button">' + e + '</button>'; }).join('') + '</div>' +
+            '<form class="cr-bar" id="crForm" autocomplete="off"><button type="button" class="cr-ico" data-emo aria-label="' + T('表情') + '">😊</button>' +
+            '<input id="crInput" type="text" maxlength="200" placeholder="' + T('用英语聊一句…') + '" enterkeyhint="send"><button type="submit" class="cr-send" id="crSend">' + T('发送') + '</button></form></footer>' +
+        '</div>' +
+        '<div class="cr-pane" id="crDmPane" hidden></div>' +
+      '</section>' +
+      '<div class="cr-dress" id="crDress" hidden></div>' +
+      '<div class="cr-toast" id="crToast" role="status"></div>';
+    document.body.appendChild(d);
+    bind();
+  }
+
+  function bind() {
+    var page = $('crPage');
+    page.addEventListener('click', function (e) {
+      if (S.noClickUntil && Date.now() < S.noClickUntil) { S.noClickUntil = 0; return; }
+      var t = e.target, x;
+      if ((x = t.closest('[data-crv]'))) { setView(x.getAttribute('data-crv')); return; }
+      if ((x = t.closest('[data-emo]'))) { e.stopPropagation(); var pop = x.closest('.cr-comp').querySelector('.cr-emo'); pop.classList.toggle('on'); return; }
+      if ((x = t.closest('.cr-emo button'))) { var p2 = x.closest('.cr-emo'), inp = $(p2.getAttribute('data-for')); if (inp && !inp.disabled) { inp.value = (inp.value + x.textContent).slice(0, 200); inp.focus(); } p2.classList.remove('on'); return; }
+      if (!t.closest('.cr-emo')) page.querySelectorAll('.cr-emo.on').forEach(function (p) { p.classList.remove('on'); });
+      if ((x = t.closest('#crPhr button'))) { var i2 = $('crInput'); if (!i2.disabled) { i2.value = (i2.value ? i2.value + ' ' : '') + x.textContent.replace(/ 说得好$/, ''); i2.focus(); } return; }
+      if ((x = t.closest('#crDressBtn'))) { openDress(); return; }
+      if ((x = t.closest('[data-cr-act]'))) { act(x.getAttribute('data-cr-act'), x, e); return; }
+      if (t.closest('.cr-p .fig')) { e.stopPropagation(); openCard(t.closest('.cr-p').getAttribute('data-id')); return; }
+      if (t.closest('#crCard')) return;
+      if ((x = t.closest('#crScene'))) { closeCard(); floorClick(e, x); return; }
+    });
+    camBind();
+    $('crForm').addEventListener('submit', function (e) { e.preventDefault(); sendLobby(); });
+    $('crInput').addEventListener('input', typing);
+    $('crMsgs').addEventListener('contextmenu', function (e) { var b = e.target.closest('.cr-m[data-mid]:not(.mine):not(.host)'); if (b) { e.preventDefault(); msgMenu(b, e.clientX, e.clientY); } });
+  }
+
+  function setView(v) {
+    S.view = v;
+    document.querySelectorAll('#crPage [data-crv]').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-crv') === v); });
+    $('crHallPane').hidden = v !== 'hall'; $('crDmPane').hidden = v !== 'dm';
+    if (v === 'dm') { renderDm(); loadDmList(); } else scrollMsgs();
+  }
+
+  /* ---------------- open / close (tab) ---------------- */
+  function open() {
+    build(); S.open = true;
+    var u = me();
+    if (!u || !u.id) { showState('login'); return; }
+    if (S.phase === 'in' || S.entering) { renderAll(); camSync(false); return; }
+    enter(false);
+    loadDmList(); loadBlocks(); subscribeInbox();
+    if (!S.ticker) S.ticker = setInterval(tick, 1000);
+  }
+  function close() {
+    if (!S.open) return;
+    S.open = false; closeCard(); leave(true);
+    clearInterval(S.ticker); S.ticker = null;
+    unsubDm(); if (S.inboxCh) { try { window.sb.removeChannel(S.inboxCh); } catch (_) {} S.inboxCh = null; }
+  }
+  function leave(callRpc) {
+    S.gen++;
+    clearInterval(S.hb); S.hb = null;
+    if (S.ch) { try { window.sb.removeChannel(S.ch); } catch (_) {} S.ch = null; }
+    if (callRpc && S.phase === 'in') rpc('cr_leave').catch(function () {});
+    S.phase = 'idle';
+  }
+
+  /* ---------------- enter / heartbeat ---------------- */
+  function enter(keepPos) {
+    var gen = ++S.gen;
+    if (!keepPos) showState('loading');
+    S.entering = rpc('cr_lobby_enter').then(function (r) {
+      S.entering = null;
+      if (gen !== S.gen || !S.open) return;
+      if (!r || !r.ok) {
+        if (r && r.reason === 'room_full') { S.phase = 'full'; showState('full', r); }
+        else { S.phase = 'error'; showState('error', r); }
+        return;
+      }
+      S.enter = r; S.phase = 'in'; S.room = r.room; S.chName = r.channel; setOffset(r.server_now);
+      S.cfg = Object.assign({ heartbeat_seconds: 30, max_len: 200 }, r.config || {});
+      var mine = S.people[r.me && r.me.id];
+      S.me = { id: r.me.id, name: r.me.name || (me() || {}).name || T('我'), outfit: normOutfit(r.me.outfit), pet: myPet(), isMe: true };
+      if (r.me.dm) applyDmMe(r.me.dm);
+      var dmMuted = r.me.dm && future(r.me.dm.muted_until);
+      S.muted = !!dmMuted; S.mutedUntil = dmMuted ? r.me.dm.muted_until : null;
+      var pos = keepPos && mine ? { x: mine.x, y: mine.y } : toFloor(r.spawn && r.spawn.x, r.spawn && r.spawn.y);
+      var keep = {}; keep[S.me.id] = true;
+      (r.people || []).forEach(function (p) {
+        if (!p || !p.id) return; keep[p.id] = true;
+        if (p.id === S.me.id) { if (p.pet && !S.me.pet) S.me.pet = cleanPet(p.pet); return; }
+        upsertPerson(p.id, { name: p.name, outfit: p.outfit, pet: p.pet });
+      });
+      Object.keys(S.people).forEach(function (id) { if (!keep[id]) removePerson(id); });
+      upsertPerson(S.me.id, { name: S.me.name, outfit: S.me.outfit, pet: S.me.pet, x: pos.x, y: pos.y, facing: (r.spawn && r.spawn.facing) || 'right', isMe: true });
+      S.msgs = []; S.msgIds = {}; $('crMsgs').innerHTML = '';
+      (r.messages || []).forEach(function (m) { addMsg(m, true); });
+      showState(null); renderTopic(); renderOnline(r.online, r.cap); renderHallBanner(); renderComposer(); scrollMsgs(); camSync(!keepPos);
+      subscribeLobby(gen);
+      clearInterval(S.hb);
+      S.hb = setInterval(heartbeat, Math.max(10, +S.cfg.heartbeat_seconds || 30) * 1000);
+    }).catch(function (e) {
+      S.entering = null;
+      if (gen !== S.gen) return;
+      S.phase = 'error'; showState('error', { reason: (e && e.message) || 'network' });
+    });
+    return S.entering;
+  }
+  function heartbeat() {
+    if (S.phase !== 'in') return;
+    var gen = S.gen;
+    rpc('cr_heartbeat').then(function (r) {
+      if (gen !== S.gen) return;
+      if (!r || !r.ok) { if (r && r.reason === 'not_in_room') reenter(); return; }
+      setOffset(r.server_now); renderOnline(r.online);
+      var m = !!future(r.muted_until);
+      if (m !== S.muted) { S.muted = m; S.mutedUntil = m ? r.muted_until : null; reenter(); }
+    }).catch(function () {});
+  }
+  /* 权限只在订阅那一刻检查：掉线或禁言状态变了就退频道、重新拿名额再订阅 */
+  function reenter() { var keep = S.phase === 'in'; clearInterval(S.hb); S.hb = null; if (S.ch) { try { window.sb.removeChannel(S.ch); } catch (_) {} S.ch = null; } enter(keep); }
+
+  /* ---------------- realtime: lobby ---------------- */
+  function subscribeLobby(gen) {
+    if (!window.sb || typeof window.sb.channel !== 'function' || !S.chName) return;
+    var ch = window.sb.channel(S.chName, { config: { private: true, presence: { key: S.me.id }, broadcast: { self: false } } });
+    S.ch = ch;
+    ch.on('presence', { event: 'sync' }, function () { if (gen === S.gen) presenceSync(ch); });
+    ch.on('broadcast', { event: 'move' }, function (m) { if (gen === S.gen) onMove(m && m.payload); });
+    ch.on('broadcast', { event: 'typing' }, function (m) { if (gen === S.gen) onTyping(m && m.payload); });
+    ch.on('broadcast', { event: 'outfit' }, function (m) { if (gen === S.gen) onOutfit(m && m.payload); });
+    ch.on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'cr_messages', filter: 'room_id=eq.' + S.room }, function (m) { if (gen === S.gen) addMsg(m && m.new, false); });
+    ch.subscribe(function (status) {
+      if (gen !== S.gen) return;
+      if (status === 'SUBSCRIBED') { if (!S.muted) track(true); }
+      else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') { setTimeout(function () { if (gen === S.gen && S.open) reenter(); }, 3000); }
+    });
+  }
+  function presencePayload() {
+    var p = S.people[S.me.id] || {};
+    return { id: S.me.id, name: S.me.name, x: +(p.tx != null ? p.tx : p.x).toFixed(3), y: +(p.ty != null ? p.ty : p.y).toFixed(3), facing: p.facing || 'right', outfit: S.me.outfit, pet: S.me.pet || null, t: now() };
+  }
+  function track(force) {
+    if (!S.ch || S.muted || !S.me) return;
+    var wait = S.lastTrack + TRACK_GAP - Date.now();
+    clearTimeout(S.trackTimer);
+    if (!force && wait > 0) { S.trackTimer = setTimeout(function () { track(true); }, wait); return; }
+    S.lastTrack = Date.now();
+    try { var r = S.ch.track(presencePayload()); if (r && r.catch) r.catch(function () {}); } catch (_) {}
+  }
+  function presenceSync(ch) {
+    var st = {}; try { st = ch.presenceState() || {}; } catch (_) {}
+    var seen = {}; seen[S.me.id] = true;
+    Object.keys(st).forEach(function (k) {
+      var arr = st[k] || [], p = arr[arr.length - 1]; if (!p || !p.id || p.id === S.me.id) return;
+      seen[p.id] = true;
+      var cur = S.people[p.id];
+      var pos = { x: clamp01(p.x), y: clamp01(p.y) };
+      if (!cur || cur.x == null) upsertPerson(p.id, { name: p.name, outfit: p.outfit, pet: p.pet, x: pos.x, y: pos.y, facing: p.facing });
+      else { cur.placed = true; /* r93-fix-placed */ if (p.name) cur.name = p.name; var np = cleanPet(p.pet); if (np && typeof np === 'object' && JSON.stringify(np) !== JSON.stringify(cur.pet)) { cur.pet = np; drawPerson(p.id); } if (!cur.walking && (Math.abs(cur.x - pos.x) > 0.002 || Math.abs(cur.y - pos.y) > 0.002)) walkTo(p.id, pos.x, pos.y); }
+    });
+    Object.keys(S.people).forEach(function (id) { if (!seen[id] && S.people[id].placed) removePerson(id); });
+    renderOnline(Object.keys(seen).length); /* r93-fix-online */
+  }
+  function onMove(p) { if (!p || !p.id || (S.me && p.id === S.me.id)) return; if (!S.people[p.id]) upsertPerson(p.id, {}); walkTo(p.id, clamp01(p.x), clamp01(p.y)); }
+  function onTyping(p) { if (!p || !p.id || (S.me && p.id === S.me.id) || S.blocks[p.id]) return; S.typingWho[p.id] = Date.now() + 3000; renderTyping(); setTimeout(renderTyping, 3100); }
+  function onOutfit(p) {
+    if (!p || !p.id || (S.me && p.id === S.me.id)) return;
+    rpc('cr_profile_card', { p_user: p.id }).then(function (r) { if (r && r.ok !== false && S.people[p.id]) { S.people[p.id].outfit = normOutfit(r.outfit); S.people[p.id].pet = mergePet(S.people[p.id].pet, cleanPet(r.pet)); drawPerson(p.id); } }).catch(function () {});
+  }
+
+  /* ---------------- people & walking ---------------- */
+  function upsertPerson(id, o) {
+    var p = S.people[id];
+    if (!p) { p = S.people[id] = { id: id, name: T('同学'), outfit: normOutfit(null), pet: null, x: null, y: null, facing: 'right' }; }
+    if (o.name) p.name = o.name;
+    if (o.outfit !== undefined) p.outfit = normOutfit(o.outfit);
+    if (o.pet !== undefined) p.pet = mergePet(p.pet, cleanPet(o.pet));
+    if (o.isMe) p.isMe = true;
+    if (o.x != null) { p.x = o.x; p.y = o.y; p.placed = true; }
+    if (o.facing) p.facing = o.facing;
+    if (p.x == null) { var h = hashPos(id); p.x = h.x; p.y = h.y; }
+    drawPerson(id);
+    return p;
+  }
+  function removePerson(id) { var p = S.people[id]; if (p && p.el) p.el.remove(); delete S.people[id]; }
+  function drawPerson(id) {
+    var p = S.people[id], wrap = $('crPeople'); if (!p || !wrap) return;
+    if (!p.el) { p.el = document.createElement('div'); wrap.appendChild(p.el); }
+    p.el.className = 'cr-p' + (p.isMe ? ' me' : '') + (p.host ? ' host' : '') + (p.facing === 'left' ? ' flip' : '') + (p.walking ? ' walk' : '') + (p.below ? ' bbl' : '');
+    p.el.setAttribute('data-id', id);
+    p.el.hidden = !!S.blocks[id];
+    var ps = petSrc(p.pet);
+    p.el.innerHTML = '<span class="sh"></span>' + (p.isMe ? '<span class="cr-ring"></span>' : '') + '<div class="fig" title="' + esc(p.name) + '">' + figImgs(p.outfit, true) + '</div>' +
+      (ps ? '<img class="pet" alt="" src="' + esc(ps) + '" onerror="this.remove()">' : '') +
+      '<span class="nm">' + (p.host ? '<b>AI</b>' : '') + esc(p.isMe ? T('{name} · 我', { name: p.name }) : p.host ? T('奇奇 · 主持人') : p.name) + '</span>' + (p.bubble ? (p.fading ? p.bubble.replace('class="bb"', 'class="bb fade"') : p.bubble) : '');
+    place(p);
+  }
+  function place(p) { if (!p.el) return; p.el.style.left = (p.x * 100) + '%'; p.el.style.top = (p.y * 100) + '%'; p.el.style.zIndex = String(10 + Math.round(p.y * 1000)); }
+
+  /* ---------------- mobile camera: follows my figure, drag to pan, pinch to zoom (<= 768px only) ---------------- */
+  var CAM_MQ = window.matchMedia ? window.matchMedia('(max-width: 768px)') : null;
+  function isMobile() { return !!(CAM_MQ && CAM_MQ.matches); }
+  var CAM = { on: false, z: 1.6, zmin: 1, zmax: 2.6, cx: 0.5, cy: 0.6, follow: true, W: 0, H: 0, tx: 0, ty: 0, ptrs: {}, g: null, defZ: 1.6 };
+  function camWorld() { return $('crWorld'); }
+  function camSize() { var sc = $('crScene'); if (!sc) return false; CAM.W = sc.clientWidth; CAM.H = sc.clientHeight; return CAM.W > 10 && CAM.H > 10; }
+  function camApply() {
+    var sc = $('crScene'), w = camWorld(); if (!sc || !w) return;
+    if (!CAM.on) { w.style.transform = ''; sc.style.setProperty('--z', '1'); sc.style.setProperty('--zi', '1'); return; }
+    CAM.z = Math.max(CAM.zmin, Math.min(CAM.zmax, CAM.z));
+    var vw = CAM.W * CAM.z, vh = CAM.H * CAM.z;
+    CAM.cx = Math.max(0.5 / CAM.z, Math.min(1 - 0.5 / CAM.z, CAM.cx));
+    CAM.cy = Math.max(0.5 / CAM.z, Math.min(1 - 0.5 / CAM.z, CAM.cy));
+    CAM.tx = CAM.W / 2 - CAM.cx * vw; CAM.ty = CAM.H / 2 - CAM.cy * vh;
+    CAM.tx = Math.max(CAM.W - vw, Math.min(0, CAM.tx)); CAM.ty = Math.max(CAM.H - vh, Math.min(0, CAM.ty));
+    w.style.transform = 'translate3d(' + CAM.tx.toFixed(2) + 'px,' + CAM.ty.toFixed(2) + 'px,0) scale(' + CAM.z.toFixed(4) + ')';
+    sc.style.setProperty('--z', CAM.z.toFixed(4)); sc.style.setProperty('--zi', (1 / CAM.z).toFixed(4));
+    var rc = $('crRecenter'); if (rc) rc.hidden = !(CAM.on && !CAM.follow && CAM.z > 1.05);
+  }
+  function camTarget() {
+    var p = S.me && S.people[S.me.id];
+    return p && p.x != null ? { x: p.x, y: p.y - 0.07 } : { x: 0.5, y: 0.6 };      /* a bit above the feet = middle of the figure */
+  }
+  function camStep(dt, instant) {
+    if (!CAM.on || !CAM.follow || CAM.g) return false;
+    var t = camTarget(), k = instant ? 1 : Math.min(1, dt * 7), dx = t.x - CAM.cx, dy = t.y - CAM.cy;
+    CAM.cx += dx * k; CAM.cy += dy * k; camApply();
+    return !instant && (Math.abs(dx) > 0.0006 || Math.abs(dy) > 0.0006);
+  }
+  function camKick() { if (!S.raf) { S.lastFrame = 0; S.raf = requestAnimationFrame(frame); } }
+  function camSync(snap) {
+    var on = isMobile() && camSize();
+    if (on !== CAM.on) { CAM.on = on; if (on) { CAM.z = CAM.defZ; CAM.follow = true; } }
+    if (!CAM.on) { camApply(); return; }
+    if (snap) { CAM.follow = true; camStep(0, true); } else camApply();
+    camKick();
+  }
+  /* screen point -> hall coordinates (0..1), correct at any zoom / pan */
+  function toHall(cx, cy) {
+    var sc = $('crScene'), r = sc.getBoundingClientRect(), lx = cx - r.left - sc.clientLeft, ly = cy - r.top - sc.clientTop;
+    if (CAM.on) return { x: (lx - CAM.tx) / (CAM.W * CAM.z), y: (ly - CAM.ty) / (CAM.H * CAM.z) };
+    return { x: lx / sc.clientWidth, y: ly / sc.clientHeight };
+  }
+  function camBind() {
+    var sc = $('crScene'); if (!sc) return;
+    function dist(a, b) { return Math.hypot(a.x - b.x, a.y - b.y); }
+    function pts() { return Object.keys(CAM.ptrs).map(function (k) { return CAM.ptrs[k]; }); }
+    sc.addEventListener('pointerdown', function (e) {
+      if (!CAM.on || (e.pointerType === 'mouse' && e.button !== 0) || e.target.closest('.cr-card, .cr-recenter')) return;
+      CAM.ptrs[e.pointerId] = { x: e.clientX, y: e.clientY };
+      var a = pts();
+      if (a.length === 1) CAM.g = { mode: 'pan', moved: false, sx: e.clientX, sy: e.clientY, cx: CAM.cx, cy: CAM.cy };
+      else if (a.length === 2) CAM.g = { mode: 'pinch', moved: true, d0: Math.max(10, dist(a[0], a[1])), z0: CAM.z };
+    });
+    sc.addEventListener('pointermove', function (e) {
+      var q = CAM.ptrs[e.pointerId]; if (!q || !CAM.g) return;
+      q.x = e.clientX; q.y = e.clientY;
+      var a = pts(), g = CAM.g;
+      if (g.mode === 'pan' && a.length === 1) {
+        var dx = e.clientX - g.sx, dy = e.clientY - g.sy;
+        if (!g.moved && Math.hypot(dx, dy) > 8) { g.moved = true; CAM.follow = false; }
+        if (g.moved) { CAM.cx = g.cx - dx / (CAM.W * CAM.z); CAM.cy = g.cy - dy / (CAM.H * CAM.z); camApply(); }
+      } else if (g.mode === 'pinch' && a.length >= 2) {
+        CAM.z = g.z0 * dist(a[0], a[1]) / g.d0; camApply();
+      }
+    });
+    function up(e) {
+      if (!CAM.ptrs[e.pointerId]) return;
+      var g = CAM.g; delete CAM.ptrs[e.pointerId]; var a = pts();
+      if (g && g.moved) S.noClickUntil = Date.now() + 350;
+      if (g && g.mode === 'pinch') {
+        if (CAM.z > 1.05) { CAM.follow = true; camKick(); }       /* zoomed back in: glide to my figure again */
+        if (a.length === 1) { CAM.g = { mode: 'pan', moved: true, sx: a[0].x, sy: a[0].y, cx: CAM.cx, cy: CAM.cy }; return; }
+      }
+      if (!a.length) { CAM.g = null; if (CAM.follow) camKick(); }
+    }
+    sc.addEventListener('pointerup', up); sc.addEventListener('pointercancel', up);
+    $('crRecenter').addEventListener('click', function (e) { e.stopPropagation(); CAM.follow = true; camKick(); camApply(); });
+    window.addEventListener('resize', function () { camSync(false); });
+    if (CAM_MQ && CAM_MQ.addEventListener) CAM_MQ.addEventListener('change', function () { camSync(true); });
+  }
+  function walkTo(id, x, y) {
+    var p = S.people[id]; if (!p) return;
+    p.tx = x; p.ty = y; p.walking = true;
+    var face = x < p.x - 0.003 ? 'left' : x > p.x + 0.003 ? 'right' : p.facing;
+    if (face !== p.facing) { p.facing = face; }
+    if (p.el) { p.el.classList.toggle('flip', p.facing === 'left'); p.el.classList.add('walk'); }
+    if (!S.raf) { S.lastFrame = 0; S.raf = requestAnimationFrame(frame); }
+  }
+  function frame(ts) {
+    var dt = S.lastFrame ? Math.min(0.05, (ts - S.lastFrame) / 1000) : 0.016; S.lastFrame = ts;
+    var any = false, ar = 708 / 1216;
+    Object.keys(S.people).forEach(function (id) {
+      var p = S.people[id]; if (!p.walking) return;
+      var dx = p.tx - p.x, dy = (p.ty - p.y) * ar, d = Math.sqrt(dx * dx + dy * dy), step = SPEED * dt;
+      if (d <= step) {
+        p.x = p.tx; p.y = p.ty; p.walking = false; p.tx = p.ty = null;
+        if (p.el) p.el.classList.remove('walk');
+        if (p.isMe) track(false);           /* 走到之后再 track 一次最终位置 */
+      } else { p.x += dx / d * step; p.y += dy / d * step / ar; any = true; }
+      place(p);
+    });
+    if (camStep(dt)) any = true;
+    S.raf = any ? requestAnimationFrame(frame) : 0;
+  }
+  function floorClick(e, scene) {
+    if (S.phase !== 'in' || !S.me) return;
+    if (S.muted) { toast(T('你现在处于禁言中，可以看，暂时不能走动和发言')); return; }
+    var h = toHall(e.clientX, e.clientY), x = h.x, y = h.y;
+    if (!inFloor(x, y)) return;
+    var tap = document.createElement('span'); tap.className = 'cr-tap'; tap.style.left = (x * 100) + '%'; tap.style.top = (y * 100) + '%';
+    (camWorld() || scene).appendChild(tap); setTimeout(function () { tap.remove(); }, 800);
+    if (CAM.on) { CAM.follow = true; camKick(); }
+    var hint = $('crWalkHint'); if (hint) hint.classList.add('off');
+    walkTo(S.me.id, x, y);
+    sendMove(x, y, S.people[S.me.id].facing);
+  }
+  /* move：每秒最多 4 次；超过的丢掉，只保留最后一个目标点 */
+  function sendMove(x, y, facing) {
+    S.moveQ = { id: S.me.id, x: +x.toFixed(3), y: +y.toFixed(3), facing: facing, t: now() };
+    if (S.moveTimer) return;
+    var wait = S.lastMove + MOVE_GAP - Date.now();
+    var fire = function () {
+      S.moveTimer = null; if (!S.moveQ || !S.ch || S.muted) { S.moveQ = null; return; }
+      S.lastMove = Date.now(); var pl = S.moveQ; S.moveQ = null;
+      try { var r = S.ch.send({ type: 'broadcast', event: 'move', payload: pl }); if (r && r.catch) r.catch(function () {}); } catch (_) {}
+    };
+    if (wait <= 0) fire(); else S.moveTimer = setTimeout(fire, wait);
+  }
+  function typing() {
+    if (!S.ch || S.muted || !S.me) return;
+    if (Date.now() - S.lastTyping < TYPING_GAP) return;
+    S.lastTyping = Date.now();
+    try { var r = S.ch.send({ type: 'broadcast', event: 'typing', payload: { id: S.me.id, on: true } }); if (r && r.catch) r.catch(function () {}); } catch (_) {}
+  }
+  function renderTyping() {
+    var el = $('crTyping'); if (!el) return;
+    var t = Date.now(), names = Object.keys(S.typingWho).filter(function (id) { return S.typingWho[id] > t && S.people[id]; }).map(function (id) { return S.people[id].name; });
+    el.textContent = names.length ? T('{names} 正在输入…', { names: names.slice(0, 2).join(isZh() ? '、' : ', ') + (names.length > 2 ? '…' : '') }) : '';
+  }
+  function bubble(id, html) {
+    var p = id === '__host' ? hostPerson() : S.people[id]; if (!p) return;
+    p.bubble = '<div class="bb">' + html + '</div>'; p.fading = false; p.below = false; p.bsPx = 0; if (p.el) p.el.style.removeProperty('--bs'); drawPerson(p.id);
+    var life = isMobile() ? 4000 : 7000;
+    clearTimeout(p.bt); clearTimeout(p.bf);
+    if (isMobile()) { p.bf = setTimeout(function () { p.fading = true; var b = p.el && p.el.querySelector('.bb'); if (b) b.classList.add('fade'); }, life - 700); declutter(p); }
+    p.bt = setTimeout(function () { p.bubble = ''; p.fading = false; drawPerson(p.id); }, life);
+  }
+  /* mobile: two live bubbles must never sit on top of each other — nudge the new one up */
+  function declutter(p) {
+    var sr = $('crScene').getBoundingClientRect(), zz = CAM.on ? CAM.z : 1;
+    function brect(q, below, sh) {      /* where the bubble sits on screen — computed, not measured, so a running pop-in animation can't fool it */
+      var b = q.el && q.el.querySelector('.bb'), f = q.el && q.el.querySelector('.fig'); if (!b || !f) return null;
+      var a = q.el.getBoundingClientRect(), w = b.offsetWidth, h = b.offsetHeight, t, bt;
+      if (below) { t = a.top + 2 * zz + 20 + sh; bt = t + h; return { l: a.left - w / 2 - 3, r: a.left + w / 2 + 3, t: t - 9, b: bt + 3 }; }
+      bt = a.top - f.offsetWidth * 1.3 * zz - sh; return { l: a.left - w / 2 - 3, r: a.left + w / 2 + 3, t: bt - h - 3, b: bt + 9 };
+    }
+    var others = [];
+    Object.keys(S.people).forEach(function (id) { var q = S.people[id]; if (q === p || !q.bubble || q.fading) return; var r = brect(q, !!q.below, q.bsPx || 0); if (r) others.push({ q: q, r: r }); });
+    var probe = brect(p, false, 0); if (!probe) return;
+    var step = probe.b - probe.t, cands = [[false, 0], [true, 0], [false, step], [true, step]], pick = null, firstInside = null;
+    function inside(r) { return r.t >= sr.top + 2 && r.b <= sr.bottom - 2 && r.l >= sr.left + 2 && r.r <= sr.right - 2; }
+    function hits(r) { return others.filter(function (o) { return !(r.r <= o.r.l || r.l >= o.r.r || r.b <= o.r.t || r.t >= o.r.b); }); }
+    for (var k = 0; k < cands.length && !pick; k++) {
+      var r = brect(p, cands[k][0], cands[k][1]); if (!r || !inside(r)) continue;
+      if (!firstInside) firstInside = cands[k];
+      if (!hits(r).length) pick = cands[k];
+    }
+    if (!pick) {          /* no free spot in view: the newest line wins, the older bubble fades out right away */
+      pick = firstInside || [false, 0];
+      hits(brect(p, pick[0], pick[1])).forEach(function (o) {
+        var q = o.q; clearTimeout(q.bt); clearTimeout(q.bf); q.fading = true;
+        var b = q.el && q.el.querySelector('.bb'); if (b) b.classList.add('fade');
+        q.bt = setTimeout(function () { q.bubble = ''; q.fading = false; drawPerson(q.id); }, 650);
+      });
+    }
+    p.below = pick[0]; p.bsPx = pick[1];
+    p.el.classList.toggle('bbl', p.below);
+    if (pick[1]) p.el.style.setProperty('--bs', (pick[1] / zz).toFixed(1) + 'px'); else p.el.style.removeProperty('--bs');
+  }
+  function hostPerson() {
+    if (!S.people.__host) { S.people.__host = { id: '__host', host: true, name: T(HOST.name), outfit: normOutfit(HOST.outfit), pet: HOST.pet, x: HOST.x, y: HOST.y, facing: 'right', placed: false }; }
+    return S.people.__host;
+  }
+
+  /* ---------------- lobby messages ---------------- */
+  function addMsg(m, initial) {
+    if (!m || m.id == null || S.msgIds[m.id]) return;
+    S.msgIds[m.id] = true;
+    var host = !!m.is_host || m.sender_id == null;
+    var mine = !host && S.me && m.sender_id === S.me.id;
+    if (!host && S.blocks[m.sender_id]) return;                 /* 屏蔽的人：前端隐藏 */
+    if (!host && !mine && !S.people[m.sender_id] && !m.name) m.name = T('同学');
+    var name = host ? T('奇奇') : mine ? T('{name}（我）', { name: S.me.name }) : (m.name || (S.people[m.sender_id] || {}).name || T('同学'));
+    var p = host ? null : S.people[m.sender_id];
+    var w = document.createElement('div');
+    w.className = 'cr-m' + (host ? ' host' : '') + (mine ? ' mine' : '');
+    w.setAttribute('data-mid', m.id); if (!host) w.setAttribute('data-uid', m.sender_id || '');
+    var body = '<span class="t"></span>' + (gloss(m.text_zh) ? '<span class="zh"></span>' : '');
+    w.innerHTML = (host ? avHTML(null, 'host') : avHTML(p ? p.outfit : (mine ? S.me.outfit : null))) +
+      '<div class="col"><div class="meta"><span class="nm"></span>' + (host ? '<span class="hb">' + T(m.kind === 'topic' ? 'AI 主持人 · 今日话题' : 'AI 主持人') + '</span>' : '') + '<span class="tm">' + esc(hm(m.created_at)) + '</span></div>' +
+      '<div class="bub">' + body + '</div></div>' + (!host && !mine ? '<button type="button" class="mm" data-cr-act="msgmenu" aria-label="' + T('更多') + '">⋯</button>' : '');
+    w.querySelector('.nm').textContent = name;
+    w.querySelector('.t').textContent = m.text || '';
+    if (gloss(m.text_zh)) w.querySelector('.zh').textContent = gloss(m.text_zh);
+    $('crMsgs').appendChild(w);
+    S.msgs.push(m);
+    if (S.msgs.length > 200) { var old = S.msgs.shift(); var oe = $('crMsgs').querySelector('[data-mid="' + old.id + '"]'); if (oe) oe.remove(); }
+    if (!initial) {
+      var short = esc(String(m.text || '').slice(0, 40)) + (String(m.text || '').length > 40 ? '…' : '');
+      if (host) bubble('__host', short + (gloss(m.text_zh) ? '<small>' + esc(gloss(m.text_zh).slice(0, 30)) + '</small>' : ''));
+      else if (m.sender_id) bubble(m.sender_id, short);
+      if (m.sender_id) delete S.typingWho[m.sender_id];
+      renderTyping(); scrollMsgs();
+    }
+  }
+  function scrollMsgs() { var l = $('crMsgs'); if (l) l.scrollTop = l.scrollHeight; }
+  function sendLobby() {
+    var inp = $('crInput'), text = (inp.value || '').trim();
+    if (!text || S.phase !== 'in') return;
+    if (S.muted) { toast(T('禁言中，暂时不能发言')); return; }
+    if (text.length > (S.cfg.max_len || 200)) { toast(T('一句话最多 200 字')); return; }
+    /* 同一句话重试时复用 client_id，服务端返回 replay，不会重复 */
+    if (!S.pendingLobby || S.pendingLobby.text !== text) S.pendingLobby = { text: text, id: uuid() };
+    var cid = S.pendingLobby.id, btn = $('crSend'); btn.disabled = true;
+    rpc('cr_send_lobby', { p_text: text, p_client_id: cid }).then(function (r) {
+      btn.disabled = false;
+      if (r && r.ok) {
+        S.pendingLobby = null; inp.value = '';
+        if (S.dmMe) S.dmMe.has_lobby_message = true;
+        if (r.message) { addMsg(r.message, false); bubble(S.me.id, esc(text.slice(0, 40))); }
+        if (r.host_reply) addMsg(r.host_reply, false);
+        return;
+      }
+      S.pendingLobby = null;
+      var why = r && r.reason;
+      if (why === 'blocked') { inp.value = ''; failedLocal($('crMsgs'), text, r, 'crInput'); strike(r); }
+      else if (why === 'muted') { S.muted = true; S.mutedUntil = r.muted_until; renderHallBanner(); renderComposer(); reenter(); }
+      else if (why === 'too_fast') toast(T('说得太快啦，歇一下再发～'));
+      else if (why === 'daily_limit') toast(T('今天在大厅说的话已经到上限了，明天再来～'));
+      else if (why === 'bad_length') toast(T('一句话 1–200 字'));
+      else if (why === 'not_in_room') { toast(T('连接断开了，正在重新进入大厅…')); reenter(); }
+      else toast(T('没发出去，请稍后再试'));
+    }).catch(function () { btn.disabled = false; toast(T('网络不太好，点发送会用同一条重试')); });
+  }
+  /* 被拦截：不入库、不推送，只在本地显示「未发送 · 仅你可见」 */
+  function failedLocal(list, text, r, inputId) {
+    var w = document.createElement('div'); w.className = 'cr-m mine failed';
+    var hint = (r && r.hint) || T('为了大家的安全，不能交换微信、QQ、电话等外部联系方式');
+    w.innerHTML = avHTML(S.me ? S.me.outfit : null) + '<div class="col"><div class="meta"><span class="nm">' + esc(T('{name}（我）', { name: (S.me || {}).name || T('我') })) + '</span><span class="st">' + T('未发送 · 仅你可见') + '</span></div>' +
+      '<div class="bub"><span class="t"></span></div><div class="hint"><span>⚠️</span><div><span class="h"></span>' +
+      '<div class="acts"><button type="button" data-cr-act="reedit" data-in="' + inputId + '">' + T('重新编辑') + '</button><button type="button" class="red" data-cr-act="delfail">' + T('删除') + '</button></div></div></div></div>';
+    w.querySelector('.t').textContent = text; w.querySelector('.h').textContent = hint;
+    w._text = text;
+    list.appendChild(w); list.scrollTop = list.scrollHeight;
+  }
+  function strike(r) {
+    S.dmMe = S.dmMe || {};
+    if (r.strikes_today != null) S.dmMe.strikes_today = r.strikes_today;
+    if (r.dm_suspended_until) S.dmMe.suspended_until = r.dm_suspended_until;
+    if (r.warning) toast(T('今天已被拦截 {n} 次，再犯将暂停私聊 24 小时', { n: r.strikes_today || 3 }));
+    if (r.dm_suspended_until) toast(T('今天第 {n} 次被拦截，私聊暂停 24 小时（大厅还能聊）', { n: r.strikes_today || 4 }));
+    renderHallBanner(); renderDmBanner(); renderBadge();
+  }
+
+  /* ---------------- banners / composer state ---------------- */
+  function strikeBanner() {
+    var d = S.dmMe || {}, n = +d.strikes_today || 0, warn = +d.warn_at || 3, sus = +d.suspend_at || 4;
+    var until = future(d.suspended_until);
+    if (until) return '<div class="cr-banner pause"><span>⛔</span><span>' + T('私聊已暂停 24 小时，剩余 {time} · 期间仍可在大厅聊天', { time: '<b class="tt" data-until="' + until + '">' + hms(until - now()) + '</b>' }) + '</span></div>';
+    if (n >= warn) {
+      var dots = ''; for (var i = 0; i < sus; i++) dots += '<i' + (i < n ? '' : ' class="o"') + '></i>';
+      return '<div class="cr-banner"><span>⚠️</span><span>' + T('今天已被拦截 {n} 次，再犯将暂停私聊 24 小时（新西兰时间每天 0 点清零）', { n: '<b>' + n + '</b>' }) + '</span><span class="cr-meter" title="' + T('今日拦截次数') + '">' + dots + '</span></div>';
+    }
+    return '';
+  }
+  function muteBanner() {
+    var u = S.muted && future(S.mutedUntil);
+    if (!S.muted) return '';
+    return '<div class="cr-banner mute"><span>🔇</span><span>' + (u ? T('你被多位同学举报，暂时禁言，剩余 {time}。期间可以看，不能发言和走动；我们会人工复核。', { time: '<b class="tt" data-until="' + u + '">' + hms(u - now()) + '</b>' }) : T('你被多位同学举报，暂时禁言。期间可以看，不能发言和走动；我们会人工复核。')) + '</span></div>';
+  }
+  function renderHallBanner() { var b = $('crHallBanner'); if (b) b.innerHTML = muteBanner() + (S.muted ? '' : strikeBanner().replace('cr-banner pause', 'cr-banner pause cr-hide-m')); }
+  function renderComposer() {
+    var inp = $('crInput'), btn = $('crSend'); if (!inp) return;
+    var wh = $('crWalkHint'); if (wh) wh.style.display = S.muted ? 'none' : '';
+    var off = S.muted || S.phase !== 'in';
+    inp.disabled = off; btn.disabled = off;
+    inp.placeholder = S.muted ? T('禁言中，到时间会自动恢复') : S.phase === 'in' ? T('用英语聊一句…') : T('进入大厅后才能发言');
+  }
+  function tick() {
+    document.querySelectorAll('#crPage .tt[data-until]').forEach(function (el) {
+      var u = +el.getAttribute('data-until'), left = u - now();
+      el.textContent = hms(left);
+      if (left <= 0) { el.removeAttribute('data-until'); if (S.dmMe && future(S.dmMe.suspended_until) === 0) { renderDmBanner(); renderHallBanner(); } }
+    });
+    if (S.muted && S.mutedUntil && !future(S.mutedUntil)) { S.muted = false; S.mutedUntil = null; renderHallBanner(); renderComposer(); reenter(); }
+  }
+  function renderOnline(n, cap) {
+    if (cap) S.cap = cap; if (n != null) S.online = n;
+    var el = $('crOnline'); if (!el) return;
+    if (S.phase === 'in') el.textContent = T('{n} / {cap} 人在线 · 自由走动', { n: S.online || Object.keys(S.people).filter(function (k) { return k !== '__host'; }).length, cap: S.cap || 30 });
+    else if (S.phase === 'full') el.textContent = T('满员 {n} / {cap}', { n: S.online || S.cap || 30, cap: S.cap || 30 });
+    else el.textContent = T('连接中…');
+  }
+  function renderTopic() {
+    var t = (S.enter && S.enter.topic) || {}, el = $('crTopic');
+    var hp = hostPerson(); drawPerson('__host');
+    if (t.en && !isMobile()) { hp.bubble = '<div class="bb">' + esc(t.en) + (gloss(t.zh) ? '<small>' + esc(gloss(t.zh)) + '</small>' : '') + '</div>'; drawPerson('__host'); }
+    if (!el) return;
+    el.innerHTML = '<span class="cr-qq"><img alt="" src="' + esc(petSrc('kiwi')) + '"></span><div><div class="k">' + T('今日话题 · AI 主持人 奇奇') + '</div><div class="en"></div><div class="zh"></div></div>';
+    el.querySelector('.en').textContent = t.en || T('今天聊点什么？');
+    el.querySelector('.zh').textContent = t.zh ? gloss(t.zh) : T('用一句英语打个招呼吧～');
+  }
+  function showState(kind, r) {
+    var el = $('crState'); if (!el) return;
+    renderOnline(r && r.online, r && r.cap);
+    if (!kind) { el.hidden = true; el.innerHTML = ''; return; }
+    el.hidden = false;
+    if (kind === 'loading') el.innerHTML = '<div class="big">🚪</div><h3>' + T('正在进入大厅…') + '</h3>';
+    else if (kind === 'login') el.innerHTML = '<div class="big">🔐</div><h3>' + T('登录后就能进聊天室') + '</h3><p>' + T('在大厅里自由走动，和同学用英语聊天。') + '</p>';
+    else if (kind === 'full') el.innerHTML = '<div class="big">🙈</div><h3>' + T('大厅满员啦（{n} / {cap}）', { n: esc(r && r.online != null ? r.online : 30), cap: esc((r && r.cap) || 30) }) + '</h3><p>' + T('大厅最多同时 {cap} 人。有人离开就会空出名额，过一会儿再来试试吧。私聊不受影响。', { cap: esc((r && r.cap) || 30) }) + '</p><button type="button" class="cr-btn" data-cr-act="retry">' + T('再试一次') + '</button>';
+    else el.innerHTML = '<div class="big">📡</div><h3>' + T('暂时进不了大厅') + '</h3><p>' + T('网络或服务有点问题（{why}），稍后再试。', { why: esc((r && r.reason) || T('未知')) }) + '</p><button type="button" class="cr-btn" data-cr-act="retry">' + T('重新连接') + '</button>';
+    renderComposer();
+  }
+  function renderAll() { renderOnline(); renderHallBanner(); renderComposer(); renderBadge(); if (S.view === 'dm') renderDm(); }
+
+  /* ---------------- name card ---------------- */
+  function openCard(id) {
+    var p = S.people[id], card = $('crCard'); if (!p || !card) return;
+    var sc = $('crScene').getBoundingClientRect(), w = Math.min(236, sc.width - 16);
+    var left = Math.max(8, Math.min(sc.width - w - 8, p.x * sc.width - w / 2)), top = p.y * sc.height + 8;
+    if (top + 240 > sc.height) top = Math.max(8, p.y * sc.height - 280); /* r93-yard-cardh */
+    card.style.left = left + 'px'; card.style.top = top + 'px'; card.style.width = w + 'px';
+    card.hidden = false; card.setAttribute('data-id', id);
+    var head = '<button type="button" class="x" data-cr-act="closecard" aria-label="' + T('关闭') + '">✕</button><div class="top">' + avHTML(p.host ? null : p.outfit, (p.host ? 'host ' : '') + 'big') + '<div><div class="nm">' + esc(p.host ? T('奇奇 · AI 主持人') : p.name) + '</div><div class="st"><span class="cr-dot"></span>' + (p.isMe ? T('这是你') : T('在线 · 大厅')) + '</div></div></div>';
+    if (p.host) { card.innerHTML = head + '<div class="cap">' + T('奇奇每天出一个话题，你当天第一次在大厅说话时，她会回你一句鼓励。') + '</div>'; return; }
+    if (p.isMe) { card.innerHTML = head + '<button type="button" class="dm" data-cr-act="dress">' + T('👕 换我的形象') + '</button><div class="cap">' + T('点地面就能走过去，别人会看到你走动。') + '</div>'; return; }
+    card.innerHTML = head + '<div class="cap">' + T('加载中…') + '</div>';
+    rpc('cr_profile_card', { p_user: id }).then(function (r) {
+      if (card.getAttribute('data-id') !== id || card.hidden) return;
+      if (!r || r.ok === false) { card.innerHTML = head + '<div class="cap">' + T('找不到这位同学。') + '</div>'; return; }
+      if (r.outfit) { p.outfit = normOutfit(r.outfit); drawPerson(id); }
+      var st = r.dm_state || 'none', can = S.dmMe ? !!S.dmMe.has_lobby_message : true, btn;
+      if (r.blocked_by_me) btn = '<button type="button" class="dm" disabled>' + T('你已屏蔽 TA') + '</button>';
+      else if (st === 'active') btn = '<button type="button" class="dm" data-cr-act="dmopen" data-th="' + esc(r.thread_id || '') + '">' + T('💬 私聊') + '</button>';
+      else if (st === 'waiting') btn = '<button type="button" class="dm" disabled>' + T('已发请求，等待对方同意') + '</button>';
+      else if (st === 'request_in') btn = '<button type="button" class="dm" data-cr-act="inbox">' + T('TA 给你发了私聊请求 · 去看看') + '</button>';
+      else btn = '<button type="button" class="dm" data-cr-act="dmnew"' + (can ? '' : ' disabled') + '>' + T('💬 发私聊请求') + '</button>';
+      card.innerHTML = head + btn + '<button type="button" class="dm" data-cr-act="yard" style="margin-top:8px">' + T('🏡 看院子') + '</button>' + /* r93-yard-btn */ '<div class="sec"><button type="button" data-cr-act="block" data-on="' + (r.blocked_by_me ? '0' : '1') + '">' + (r.blocked_by_me ? T('解除屏蔽') : T('屏蔽')) + '</button><button type="button" data-cr-act="report">' + T('举报') + '</button></div>' +
+        '<div class="cap">' + (st === 'none' && !can ? T('先在大厅说一句话，才能发私聊请求。') : T('非好友的第一条消息会先进入对方的「消息请求」。私聊只能发文字和表情。')) + '</div>';
+      card._r = r;
+    }).catch(function () { card.innerHTML = head + '<div class="cap">' + T('网络不太好，稍后再试。') + '</div>'; });
+  }
+  function closeCard() { var c = $('crCard'); if (c) { c.hidden = true; c.removeAttribute('data-id'); } }
+
+  /* ---------------- actions ---------------- */
+  function act(a, el, e) {
+    var card = $('crCard'), id = card && card.getAttribute('data-id'), p = id && S.people[id];
+    if (a === 'retry') { leave(false); enter(false); return; }
+    if (a === 'closecard') { closeCard(); return; }
+    if (a === 'dress') { closeCard(); openDress(); return; }
+    if (a === 'dmnew' && p) { closeCard(); openConv({ thread_id: (card._r && card._r.thread_id) || null, other_id: id, name: p.name, outfit: p.outfit, state: 'none' }); return; }
+    if (a === 'dmopen' && p) { closeCard(); openConv({ thread_id: el.getAttribute('data-th'), other_id: id, name: p.name, outfit: p.outfit, state: 'active' }); return; }
+    if (a === 'inbox') { closeCard(); S.dmSub = 'inbox'; setView('dm'); return; }
+    if (a === 'block' && p) { blockDialog(id, p.name, el.getAttribute('data-on') === '1'); return; }
+    if (a === 'report' && p) { reportDialog(id, p.name, 'lobby', null, ''); return; }
+    if (a === 'yard' && p) { /* r93-yard-act */ closeCard(); try { if (window.TLPetYard && typeof window.TLPetYard.openYard === 'function') window.TLPetYard.openYard(id, p.name, { fromVisitBack: true }); else toast(T('小院暂时打不开')); } catch (e) { console.warn('[cr93]', e); toast(T('小院暂时打不开')); } return; }
+    if (a === 'reedit') { var m = el.closest('.cr-m'), inp = $(el.getAttribute('data-in')); if (inp && !inp.disabled) { inp.value = m._text || ''; inp.focus(); } m.remove(); return; }
+    if (a === 'delfail') { el.closest('.cr-m').remove(); return; }
+    if (a === 'msgmenu') { var mm = el.closest('.cr-m'), r = el.getBoundingClientRect(); msgMenu(mm, r.left - 150, r.bottom + 4); return; }
+    if (a === 'dmback') { unsubDm(); S.conv = null; S.dmSub = 'inbox'; renderDm(); loadDmList(); return; }
+    if (a === 'dmrow') { var th = findThread(el.getAttribute('data-th')); if (th) openConv(th); return; }
+    if (a === 'accept' || a === 'decline' || a === 'reqblock') { respond(el.getAttribute('data-th'), a === 'reqblock' ? 'block' : a, el); return; }
+    if (a === 'convblock' && S.conv) { blockDialog(S.conv.other_id, S.conv.name, true); return; }
+    if (a === 'convreport' && S.conv) { reportDialog(S.conv.other_id, S.conv.name, 'dm', null, ''); return; }
+    if (a === 'dclose') { closeDress(); return; }
+    if (a === 'dg') { dressGender(el.getAttribute('data-g')); return; }
+    if (a === 'dtab') { S.dress.tab = el.getAttribute('data-t'); renderDress(); return; }
+    if (a === 'ditem') { dressPick(el.getAttribute('data-id')); return; }
+    if (a === 'drand') { dressRandom(); return; }
+    if (a === 'dsave') { dressSave(); return; }
+    if (a === 'dretry') { loadDress(); return; }
+  }
+  function msgMenu(row, x, y) {
+    closeMenu();
+    var uid = row.getAttribute('data-uid'), mid = row.getAttribute('data-mid'), text = (row.querySelector('.bub .t') || {}).textContent || '';
+    var scope = row.closest('#crDmPane') ? 'dm' : 'lobby';
+    var name = (row.querySelector('.meta .nm') || {}).textContent || T('同学');
+    var m = document.createElement('div'); m.className = 'cr-msgmenu'; m.id = 'crMsgMenu';
+    m.innerHTML = '<button type="button" data-k="report">' + T('🚩 举报这条消息') + '</button><button type="button" data-k="copy">' + T('📋 复制文字') + '</button>' + (scope === 'lobby' && uid ? '<button type="button" data-k="card">' + T('👤 查看名片') + '</button>' : '');
+    m.style.left = Math.max(8, Math.min(innerWidth - 190, x)) + 'px'; m.style.top = Math.max(8, Math.min(innerHeight - 130, y)) + 'px';
+    document.body.appendChild(m);
+    m.addEventListener('click', function (e) {
+      var k = e.target.closest('[data-k]'); if (!k) return; k = k.getAttribute('data-k'); closeMenu();
+      if (k === 'report') reportDialog(uid, name, scope, mid, text);
+      else if (k === 'copy') { try { navigator.clipboard.writeText(text); toast(T('已复制')); } catch (_) { toast(T('复制失败')); } }
+      else if (k === 'card' && S.people[uid]) openCard(uid);
+    });
+    setTimeout(function () { document.addEventListener('click', closeMenu, { once: true }); }, 0);
+  }
+  function closeMenu() { var m = $('crMsgMenu'); if (m) m.remove(); }
+  function modal(html) {
+    var m = document.createElement('div'); m.className = 'cr-modal'; m.id = 'crModal';
+    m.innerHTML = '<div class="cr-mbox" role="dialog" aria-modal="true">' + html + '</div>';
+    m.addEventListener('click', function (e) { if (e.target === m || e.target.closest('[data-close]')) m.remove(); });
+    document.body.appendChild(m); return m;
+  }
+  function reportDialog(uid, name, scope, mid, quote) {
+    if (!uid) return;
+    var m = modal('<h3>' + (mid ? T('举报这条消息') : T('举报 {name}', { name: esc(name) })) + '</h3><p>' + T('举报会匿名提交，对方不会知道是你。我们会查看最近的聊天内容。') + '</p>' + (quote ? '<div class="q"></div>' : '') +
+      REASONS.map(function (r, i) { return '<label' + (i === 0 ? ' class="sel"' : '') + '><input type="radio" name="crRR" value="' + (i + 1) + '"' + (i === 0 ? ' checked' : '') + '>' + esc(T(r)) + '</label>'; }).join('') +
+      '<div class="mb"><button type="button" class="cr-btn sec" data-close>' + T('取消') + '</button><button type="button" class="cr-btn warn" data-go>' + T('提交举报') + '</button></div>');
+    if (quote) m.querySelector('.q').textContent = '“' + quote + '”';
+    m.addEventListener('change', function () { m.querySelectorAll('label').forEach(function (l) { l.classList.toggle('sel', l.firstElementChild.checked); }); });
+    m.querySelector('[data-go]').onclick = function () {
+      var code = +(m.querySelector('input:checked') || {}).value || 5;
+      var params = { p_user: uid, p_scope: scope, p_message_id: mid ? +mid || null : null, p_reason_code: code, p_note: null };
+      rpc('cr_report', params).then(function (r) {
+        m.remove();
+        if (r && r.ok) toast(T('已提交举报，对方不会知道是你举报的'));
+        else if (r && r.reason === 'rate_limited') toast(T('今天举报次数太多了，明天再试'));
+        else toast(T('举报没提交成功（{why}）', { why: (r && r.reason) || T('未知') }));
+      }).catch(function () { m.remove(); toast(T('网络不太好，举报没提交成功')); });
+    };
+  }
+  function blockDialog(uid, name, on) {
+    var m = modal(on ? '<h3>' + T('屏蔽 {name}？', { name: esc(name) }) + '</h3><p>' + T('屏蔽后，TA 不能再给你发私聊，TA 在大厅里说的话也会对你隐藏。以后可以在这里解除。') + '</p><div class="mb"><button type="button" class="cr-btn sec" data-close>' + T('取消') + '</button><button type="button" class="cr-btn warn" data-go>' + T('屏蔽') + '</button></div>'
+      : '<h3>' + T('解除对 {name} 的屏蔽？', { name: esc(name) }) + '</h3><p>' + T('解除后 TA 在大厅说的话会重新显示，也可以再给你发私聊请求。') + '</p><div class="mb"><button type="button" class="cr-btn sec" data-close>' + T('取消') + '</button><button type="button" class="cr-btn" data-go>' + T('解除屏蔽') + '</button></div>');
+    m.querySelector('[data-go]').onclick = function () {
+      rpc('cr_block', { p_user: uid, p_block: !!on }).then(function (r) {
+        m.remove();
+        if (!r || r.ok === false) { toast(T('没成功（{why}）', { why: (r && r.reason) || T('未知') })); return; }
+        if (on) S.blocks[uid] = true; else delete S.blocks[uid];
+        closeCard(); applyBlocks(); toast(on ? T('已屏蔽') : T('已解除屏蔽'));
+        if (on && S.conv && S.conv.other_id === uid) { unsubDm(); S.conv = null; S.dmSub = 'inbox'; }
+        loadDmList();
+      }).catch(function () { m.remove(); toast(T('网络不太好，稍后再试')); });
+    };
+  }
+  function loadBlocks() {
+    rpc('cr_my_blocks').then(function (r) { S.blocks = {}; ((r && r.blocked) || []).forEach(function (b) { if (b && b.id) S.blocks[b.id] = true; }); applyBlocks(); }).catch(function () {});
+  }
+  function applyBlocks() {
+    Object.keys(S.people).forEach(function (id) { var p = S.people[id]; if (p.el) p.el.hidden = !!S.blocks[id]; });
+    document.querySelectorAll('#crMsgs .cr-m[data-uid]').forEach(function (el) { el.hidden = !!S.blocks[el.getAttribute('data-uid')]; });
+  }
+
+  /* ---------------- DM ---------------- */
+  function applyDmMe(d) { S.dmMe = Object.assign(S.dmMe || {}, d || {}); if (d && d.server_now) setOffset(d.server_now); }
+  function loadDmList() {
+    if (!me()) return Promise.resolve();
+    return rpc('dm_list').then(function (r) {
+      if (!r || r.ok === false) return;
+      S.dmList = r; applyDmMe(r.me);
+      if (r.me) { var mu = future(r.me.muted_until); if (!!mu !== S.muted && S.phase === 'in') { S.muted = !!mu; S.mutedUntil = mu ? r.me.muted_until : null; reenter(); } else if (mu) { S.muted = true; S.mutedUntil = r.me.muted_until; } }
+      renderBadge(); renderHallBanner(); renderComposer();
+      if (S.view === 'dm') { if (S.dmSub === 'inbox') renderDm(); else renderDmBanner(); }
+    }).catch(function () {});
+  }
+  function findThread(id) { var L = S.dmList || {}; return [].concat(L.requests || [], L.threads || []).filter(function (t) { return t.thread_id === id; })[0] || null; }
+  function renderBadge() { var b = $('crBadge'); if (b) { var n = (S.dmList && +S.dmList.badge) || 0; b.textContent = n ? (n > 99 ? '99+' : String(n)) : ''; } }
+  function subscribeInbox() {
+    if (S.inboxCh || !window.sb || typeof window.sb.channel !== 'function' || !me()) return;
+    var ch = window.sb.channel('cr-dm-inbox-' + me().id);
+    ch.on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'dm_messages' }, function (m) {
+      var row = m && m.new; loadDmList();
+      if (row && S.conv && S.conv.thread_id && row.thread_id === S.conv.thread_id) { addDmMsg(row); if (row.sender_id !== (S.me || me() || {}).id) rpc('dm_mark_read', { p_thread_id: S.conv.thread_id }).catch(function () {}); }
+    });
+    ch.subscribe(); S.inboxCh = ch;
+  }
+  function renderDm() {
+    var pane = $('crDmPane'); if (!pane) return;
+    if (S.dmSub === 'conv' && S.conv) { if (!pane.querySelector('#crDmMsgs')) buildConv(); return; }
+    var L = S.dmList, reqs = (L && L.requests) || [], ths = (L && L.threads) || [];
+    var h = '<div id="crDmBanner">' + muteBanner() + strikeBanner() + '</div><div class="cr-dmscroll">';
+    h += '<div class="cr-sec">' + T('消息请求') + ' <span class="cr-rd">' + (reqs.length || '') + '</span></div><div class="cr-note">' + T('陌生人的第一条消息先放这里，你同意（或直接回复）后才算开始聊天。请求里不显示链接和图片。') + '</div>';
+    if (!L) h += '<div class="cr-empty">' + T('加载中…') + '</div>';
+    else if (!reqs.length) h += '<div class="cr-empty" style="padding:10px 18px">' + T('暂时没有新的请求') + '</div>';
+    reqs.forEach(function (q) {
+      h += '<div class="cr-row">' + avHTML(q.outfit) + '<div class="ic"><div class="t"><b></b><small>' + esc(hm(q.last_at)) + '</small></div><div class="pv"></div>' +
+        '<div class="acts"><button type="button" class="cr-sb" data-cr-act="accept" data-th="' + esc(q.thread_id) + '">' + T('同意') + '</button><button type="button" class="cr-sb o" data-cr-act="decline" data-th="' + esc(q.thread_id) + '">' + T('拒绝') + '</button><button type="button" class="cr-sb l" data-cr-act="reqblock" data-th="' + esc(q.thread_id) + '">' + T('屏蔽') + '</button></div></div></div>';
+    });
+    h += '<div class="cr-sec">' + T('全部私聊') + '</div>';
+    if (L && !ths.length) h += '<div class="cr-empty">' + T('还没有私聊。') + '<br>' + T('在大厅点一下同学的小人，就能从名片发私聊请求（要先在大厅说过一句话）。') + '</div>';
+    ths.forEach(function (t) {
+      h += '<button type="button" class="cr-row" data-cr-act="dmrow" data-th="' + esc(t.thread_id) + '">' + avHTML(t.outfit) + '<div class="ic"><div class="t"><b></b>' + (t.state === 'waiting' ? '<span class="wait">' + T('等待对方同意') + '</span>' : '') + '<small>' + esc(hm(t.last_at)) + '</small></div><div class="pv"></div></div>' + (+t.unread ? '<span class="cr-rd">' + (+t.unread) + '</span>' : '') + '</button>';
+    });
+    pane.innerHTML = h + '</div>';
+    var rows = pane.querySelectorAll('.cr-row'), all = reqs.concat(ths);
+    rows.forEach(function (r, i) { var t = all[i]; if (!t) return; r.querySelector('.t b').textContent = t.name || T('同学'); r.querySelector('.pv').textContent = (t.last_from_me ? T('我：') : '') + (t.last_text || ''); });
+  }
+  function respond(th, action, el) {
+    el.disabled = true;
+    rpc('dm_respond', { p_thread_id: th, p_action: action }).then(function (r) {
+      if (!r || r.ok === false) { el.disabled = false; toast(T('没成功（{why}）', { why: (r && r.reason) || T('未知') })); return; }
+      toast(action === 'accept' ? T('已同意，现在可以聊天了') : action === 'decline' ? T('已拒绝，对方不会收到提醒') : T('已屏蔽'));
+      loadDmList(); if (action === 'block') loadBlocks();
+    }).catch(function () { el.disabled = false; toast(T('网络不太好，稍后再试')); });
+  }
+  function openConv(t) {
+    S.conv = { thread_id: t.thread_id || null, other_id: t.other_id, name: t.name || T('同学'), outfit: t.outfit, state: t.state || 'none' };
+    S.convMsgs = []; S.dmSub = 'conv'; unsubDm();
+    $('crDmPane').innerHTML = '';
+    if (S.view !== 'dm') setView('dm'); else renderDm();
+    if (S.conv.thread_id) {
+      var tid = S.conv.thread_id;
+      rpc('dm_history', { p_thread_id: tid, p_before: null, p_limit: 50 }).then(function (r) {
+        if (!S.conv || S.conv.thread_id !== tid) return;
+        if (r && r.ok !== false) { S.conv.state = r.state || S.conv.state; (r.messages || []).forEach(addDmMsg); renderConvState(); subscribeDm(); }
+        rpc('dm_mark_read', { p_thread_id: tid }).then(loadDmList).catch(function () {});
+      }).catch(function () {});
+    }
+  }
+  function buildConv() {
+    var c = S.conv, pane = $('crDmPane');
+    pane.innerHTML = '<div class="cr-chead"><button type="button" class="cr-cb" data-cr-act="dmback" aria-label="' + T('返回') + '">‹</button>' + avHTML(c.outfit) +
+      '<div class="who"><b></b><span id="crConvSub"></span></div><button type="button" class="cr-hb" data-cr-act="convblock">' + T('屏蔽') + '</button><button type="button" class="cr-hb warn" data-cr-act="convreport">' + T('举报') + '</button></div>' +
+      '<div id="crDmBanner"></div><div class="cr-msgs" id="crDmMsgs"></div><div class="cr-typing" id="crDmTyping"></div>' +
+      '<footer class="cr-comp"><div class="cr-rule">' + T('🔒 仅支持文字和表情') + '</div><div class="cr-emo" data-for="crDmInput">' + EMOJI.map(function (e) { return '<button type="button">' + e + '</button>'; }).join('') + '</div>' +
+      '<form class="cr-bar" id="crDmForm" autocomplete="off"><button type="button" class="cr-ico" data-emo aria-label="' + T('表情') + '">😊</button><input id="crDmInput" type="text" maxlength="200" enterkeyhint="send"><button type="submit" class="cr-send" id="crDmSend">' + T('发送') + '</button></form></footer>';
+    pane.querySelector('.who b').textContent = c.name;
+    $('crDmForm').addEventListener('submit', function (e) { e.preventDefault(); sendDm(); });
+    $('crDmInput').addEventListener('input', dmTyping);
+    $('crDmMsgs').addEventListener('contextmenu', function (e) { var b = e.target.closest('.cr-m[data-mid]:not(.mine)'); if (b) { e.preventDefault(); msgMenu(b, e.clientX, e.clientY); } });
+    S.convMsgs.forEach(function (m) { drawDmMsg(m); });
+    renderConvState();
+  }
+  function renderConvState() {
+    var c = S.conv; if (!c || !$('crConvSub')) return;
+    $('crConvSub').textContent = c.state === 'active' ? T('私聊中') : c.state === 'waiting' ? T('已发送请求，等待对方同意') : c.state === 'request_in' ? T('TA 想和你私聊 · 直接回复就算同意') : T('第一条消息会进入对方的「消息请求」');
+    var list = $('crDmMsgs');
+    if (list && !list.querySelector('.cr-sys')) { var s = document.createElement('div'); s.className = 'cr-sys'; s.textContent = T('私聊只能发送文字和表情 · 不能交换微信、QQ、电话等外部联系方式'); list.insertBefore(s, list.firstChild); }
+    renderDmBanner();
+  }
+  function renderDmBanner() {
+    var b = $('crDmBanner'); if (b) b.innerHTML = muteBanner() + strikeBanner();
+    var inp = $('crDmInput'), btn = $('crDmSend'), c = S.conv; if (!inp || !c) return;
+    var sus = S.dmMe && future(S.dmMe.suspended_until);
+    var off = S.muted || !!sus || c.state === 'waiting';
+    inp.disabled = off; btn.disabled = off;
+    inp.placeholder = S.muted ? T('禁言中，到时间会自动恢复') : sus ? T('私聊暂停中，到时间会自动恢复') : c.state === 'waiting' ? T('等待对方同意后才能继续发') : T('给 {name} 发一句…', { name: c.name });
+  }
+  function addDmMsg(m) {
+    if (!m || m.id == null) return;
+    if (S.convMsgs.some(function (x) { return x.id === m.id; })) return;
+    S.convMsgs.push(m); drawDmMsg(m);
+  }
+  function drawDmMsg(m) {
+    var list = $('crDmMsgs'); if (!list) return;
+    var mine = S.me ? m.sender_id === S.me.id : (me() && m.sender_id === me().id);
+    var w = document.createElement('div'); w.className = 'cr-m' + (mine ? ' mine' : ''); w.setAttribute('data-mid', m.id); w.setAttribute('data-uid', m.sender_id || '');
+    w.innerHTML = avHTML(mine ? (S.me || {}).outfit : S.conv.outfit) + '<div class="col"><div class="meta"><span class="nm"></span><span class="tm">' + esc(hm(m.created_at)) + '</span></div><div class="bub"><span class="t"></span></div></div>' + (mine ? '' : '<button type="button" class="mm" data-cr-act="msgmenu" aria-label="' + T('更多') + '">⋯</button>');
+    w.querySelector('.nm').textContent = mine ? T('{name}（我）', { name: (S.me || me() || {}).name || T('我') }) : S.conv.name;
+    w.querySelector('.t').textContent = m.text || '';
+    list.appendChild(w); list.scrollTop = list.scrollHeight;
+  }
+  function sendDm() {
+    var c = S.conv, inp = $('crDmInput'), text = (inp.value || '').trim(); if (!c || !text) return;
+    if (text.length > 200) { toast(T('一句话最多 200 字')); return; }
+    if (!S.pendingDm || S.pendingDm.text !== text || S.pendingDm.to !== c.other_id) S.pendingDm = { text: text, to: c.other_id, id: uuid() };
+    var btn = $('crDmSend'); btn.disabled = true;
+    rpc('dm_send', { p_to: c.other_id, p_text: text, p_client_id: S.pendingDm.id }).then(function (r) {
+      btn.disabled = false;
+      var why = r && r.reason;
+      if (r && r.ok) {
+        S.pendingDm = null; inp.value = '';
+        var first = !c.thread_id;
+        c.thread_id = r.thread_id || c.thread_id;
+        c.state = r.thread_status === 'active' ? 'active' : r.thread_status === 'pending' ? (c.state === 'request_in' ? 'active' : 'waiting') : (r.thread_status || c.state);
+        if (r.message) addDmMsg(r.message);
+        if (first && c.state === 'waiting') toast(T('请求已发出，对方同意后就能继续聊'));
+        renderConvState(); if (c.state === 'active') subscribeDm(); loadDmList();
+        return;
+      }
+      S.pendingDm = null;
+      if (why === 'blocked') { inp.value = ''; failedLocal($('crDmMsgs'), text, r, 'crDmInput'); strike(r); }
+      else if (why === 'dm_suspended') { S.dmMe = S.dmMe || {}; S.dmMe.suspended_until = r.suspended_until; renderDmBanner(); toast(T('私聊暂停中，大厅还能聊')); }
+      else if (why === 'muted') { S.muted = true; S.mutedUntil = r.muted_until; renderDmBanner(); renderHallBanner(); renderComposer(); }
+      else if (why === 'need_lobby_message') toast(T('先在大厅说一句话，才能发私聊请求'));
+      else if (why === 'awaiting_accept') { c.state = 'waiting'; renderConvState(); toast(T('已经发过请求了，等对方同意吧')); }
+      else if (why === 'you_blocked') toast(T('你屏蔽了对方，先解除屏蔽才能发'));
+      else if (why === 'cannot_message') toast(T('暂时不能给这位同学发私聊'));
+      else if (why === 'too_fast') toast(T('发得太快啦，歇一下～'));
+      else if (why === 'daily_limit') toast(T('今天私聊条数到上限了，明天再来～'));
+      else if (why === 'bad_length') toast(T('一句话 1–200 字'));
+      else toast(T('没发出去，请稍后再试'));
+    }).catch(function () { btn.disabled = false; toast(T('网络不太好，点发送会用同一条重试')); });
+  }
+  function subscribeDm() {
+    var c = S.conv; if (!c || c.state !== 'active' || !c.thread_id || S.dmCh || !window.sb || typeof window.sb.channel !== 'function') return;
+    var ch = window.sb.channel('dm:' + c.thread_id, { config: { private: true, broadcast: { self: false } } });
+    ch.on('broadcast', { event: 'typing' }, function (m) {
+      var p = m && m.payload; if (!p || !S.conv || p.id === (S.me || me() || {}).id) return;
+      var el = $('crDmTyping'); if (el) { el.textContent = T('{names} 正在输入…', { names: S.conv.name }); clearTimeout(el._t); el._t = setTimeout(function () { el.textContent = ''; }, 3000); }
+    });
+    ch.subscribe(); S.dmCh = ch;
+  }
+  function unsubDm() { if (S.dmCh) { try { window.sb.removeChannel(S.dmCh); } catch (_) {} S.dmCh = null; } }
+  function dmTyping() {
+    if (!S.dmCh || Date.now() - (S.lastDmTyping || 0) < TYPING_GAP) return;
+    S.lastDmTyping = Date.now();
+    try { var r = S.dmCh.send({ type: 'broadcast', event: 'typing', payload: { id: (S.me || me() || {}).id, on: true } }); if (r && r.catch) r.catch(function () {}); } catch (_) {}
+  }
+
+  /* ---------------- dress-up (我的形象) ---------------- */
+  function openDress() { build(); $('crDress').hidden = false; closeCard(); loadDress(); }
+  function closeDress() { $('crDress').hidden = true; }
+  function loadDress() {
+    var el = $('crDress');
+    el.innerHTML = '<div class="cr-dtop"><button type="button" class="cr-cb" data-cr-act="dclose" aria-label="' + T('返回') + '">‹</button><div><h2>' + T('我的形象') + '</h2></div></div><div class="cr-dload">' + T('正在打开衣橱…') + '</div>';
+    rpc('dress_get_state').then(function (r) {
+      if (!r || r.ok === false) throw new Error((r && r.reason) || 'error');
+      var items = (r.items && r.items.length ? r.items : ITEMS.map(function (i) { return { id: i[0], slot: i[1], name: i[2], gender: i[3], price: i[4] }; }));
+      var owned = {}; (r.owned || []).forEach(function (o) { owned[o.slot + ':' + o.id] = true; });
+      var saved = r.outfit ? normOutfit(r.outfit) : null, start = saved || normOutfit((r.defaults && r.defaults.m) || DEF.m);
+      S.dress = { items: items, owned: owned, defaults: r.defaults || DEF, points: +r.points || 0, saved: saved, sel: Object.assign({}, start), tab: (S.dress && S.dress.tab) || 'hair', req: null };
+      renderDress(true);
+    }).catch(function (e) {
+      el.innerHTML = '<div class="cr-dtop"><button type="button" class="cr-cb" data-cr-act="dclose" aria-label="' + T('返回') + '">‹</button><div><h2>' + T('我的形象') + '</h2></div></div><div class="cr-dload">' + T('衣橱没打开（{why}）', { why: esc(e && e.message || T('网络')) }) + '<br><br><button type="button" class="cr-btn" data-cr-act="dretry">' + T('再试一次') + '</button></div>';
+    });
+  }
+  function dItem(slot, id) { var d = S.dress; for (var i = 0; i < d.items.length; i++) if (d.items[i].slot === slot && d.items[i].id === id) return d.items[i]; return null; }
+  function dList(g, slot) { return S.dress.items.filter(function (i) { return i.slot === slot && (i.gender === 'u' || i.gender === g); }); }
+  function dOwned(it) { return !it || !(+it.price) || !!S.dress.owned[it.slot + ':' + it.id]; }
+  function dCost() { var d = S.dress, c = 0; SLOTS.forEach(function (s) { var it = dItem(s[0], d.sel[s[0]]); if (it && !dOwned(it)) c += +it.price || 0; }); return c; }
+  function dSame(a, b) { return !!a && !!b && a.gender === b.gender && SLOTS.every(function (s) { return a[s[0]] === b[s[0]]; }); }
+  function renderDress(full) {
+    var d = S.dress, g = d.sel.gender, el = $('crDress');
+    if (full || !el.querySelector('#crDFig')) {
+      el.innerHTML = '<div class="cr-dtop"><button type="button" class="cr-cb" data-cr-act="dclose" aria-label="' + T('返回大厅') + '">‹</button><div><h2>' + T('我的形象') + '</h2><div class="sub">' + T('发型 / 上衣 / 下装 / 鞋子 自由搭配 · 大厅里大家看到的就是这个样子') + '</div></div><span class="cr-pts" id="crPts"></span></div>' +
+        '<div class="cr-dgrid"><section class="cr-dcard"><div class="cr-dstage"><div class="cr-gseg" role="group" aria-label="' + T('性别') + '"><button type="button" data-cr-act="dg" data-g="m">' + T('♂ 男生') + '</button><button type="button" data-cr-act="dg" data-g="f">' + T('♀ 女生') + '</button></div>' +
+        '<div class="cr-dname"><span class="cr-tag"></span><span class="cr-tag" id="crDStat"></span></div><div class="fig" id="crDFig"></div><img class="dpet" id="crDPet" alt="" hidden></div>' +
+        '<div class="cr-dpetnote" id="crDPetNote"></div></section>' +
+        '<section class="cr-dcard"><div class="cr-dtabs" id="crDTabs" role="tablist"></div><div class="cr-items" id="crDItems"></div>' +
+        '<div class="cr-dhint">' + T('试穿免费，积分不够也能先穿上看。带「通用」的男女都能穿，买一次两边通用；切换性别时，专属款会换回默认。扣积分以服务器为准。') + '</div>' +
+        '<div class="cr-dact"><button type="button" class="cr-btn sec" data-cr-act="drand">' + T('🎲 随机') + '</button><button type="button" class="cr-btn" id="crSave" data-cr-act="dsave">' + T('保存形象') + '</button></div></section></div>';
+      el.querySelector('.cr-dname .cr-tag').textContent = T('我 · {name}', { name: ((S.me || me() || {}).name) || T('同学') });
+      var pet = (S.me && S.me.pet) || myPet(), pi = $('crDPet');
+      if (pet) { pi.src = petSrc(pet); pi.hidden = false; pi.onerror = function () { pi.hidden = true; }; }
+      $('crDPetNote').textContent = pet ? T('脚边是你正在养的宠物，大厅里也会跟着你。') : T('还没有宠物。去「宠物」领养一只，大厅里它会站在你脚边。');
+    }
+    el.querySelectorAll('.cr-gseg button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-g') === g); });
+    $('crPts').textContent = T('⭐ {n} 积分', { n: d.points });
+    $('crDTabs').innerHTML = SLOTS.map(function (s) { return '<button type="button" role="tab" data-cr-act="dtab" data-t="' + s[0] + '" class="' + (d.tab === s[0] ? 'on' : '') + '">' + T(s[1]) + '<span class="n">' + dList(g, s[0]).length + '</span></button>'; }).join('');
+    $('crDItems').innerHTML = dList(g, d.tab).map(function (it) {
+      var on = d.sel[d.tab] === it.id, own = dOwned(it), price = +it.price || 0;
+      return '<button type="button" class="cr-it' + (on ? ' on' : '') + '" data-cr-act="ditem" data-id="' + esc(it.id) + '" aria-pressed="' + on + '"><div class="th"><img alt="" loading="lazy" src="' + esc(ASSET + 'thumbs/' + g + '_' + it.slot + '_' + it.id + '.webp') + '"></div>' +
+        '<span class="gb ' + esc(it.gender) + '">' + esc(T(GB[it.gender] || '')) + '</span>' + (price ? (own ? '<span class="own">' + T('已拥有') + '</span>' : '<span class="lk">' + T('🔒 {n} 积分', { n: price }) + '</span>') : '') +
+        '<span class="ck">✓</span><span class="nm">' + esc(T(it.name)) + '</span></button>';
+    }).join('');
+    drawDressFig();
+  }
+  function drawDressFig(pop) {
+    var d = S.dress, f = $('crDFig'); if (!f) return;
+    f.innerHTML = figImgs(d.sel, false);
+    if (pop) { f.classList.remove('pop'); void f.offsetWidth; f.classList.add('pop'); }
+    var c = dCost(), st = $('crDStat'), sv = $('crSave');
+    if (c > 0) {
+      st.className = 'cr-tag try'; st.textContent = T('👗 试穿中 · 含未解锁');
+      if (c > d.points) { sv.className = 'cr-btn warn'; sv.textContent = T('还差 {short} 积分 · 这套要 {cost}', { short: c - d.points, cost: c }); }
+      else { sv.className = 'cr-btn'; sv.textContent = T('🔓 解锁并保存 · {n} 积分', { n: c }); }
+    } else if (dSame(d.sel, d.saved)) { st.className = 'cr-tag ok'; st.textContent = T('✓ 已保存'); sv.className = 'cr-btn'; sv.textContent = T('已保存 ✓'); }
+    else { st.className = 'cr-tag'; st.textContent = T('● 未保存'); sv.className = 'cr-btn'; sv.textContent = T('保存形象'); }
+  }
+  function dressPick(id) {
+    var d = S.dress, slot = d.tab; if (d.sel[slot] === id) return;
+    d.sel[slot] = id; d.req = null; renderDress(); drawDressFig(true);
+    var it = dItem(slot, id);
+    if (it && !dOwned(it)) toast(T(it.gender === 'u' ? '🔒「{name}」{n} 积分（男女通用，买一次两边都能穿），先试穿看看' : '🔒「{name}」{n} 积分，先试穿看看', { name: T(it.name), n: it.price }));
+  }
+  function dressGender(g) {
+    var d = S.dress; if (d.sel.gender === g) return;
+    var fell = [], defs = normOutfit((d.defaults && d.defaults[g]) || DEF[g]);
+    SLOTS.forEach(function (s) { var it = dItem(s[0], d.sel[s[0]]); if (!it || !(it.gender === 'u' || it.gender === g)) { if (it) fell.push(it.name); d.sel[s[0]] = defs[s[0]]; } });
+    d.sel.gender = g; d.req = null; renderDress(); drawDressFig(true);
+    if (fell.length) toast(T(g === 'm' ? '「{names}」是女生专属，已换回默认' : '「{names}」是男生专属，已换回默认', { names: fell.map(function (x) { return T(x); }).join(isZh() ? '、' : ', ') }));
+  }
+  function dressRandom() {
+    var d = S.dress, g = d.sel.gender, n, tries = 0;
+    do { n = { gender: g }; SLOTS.forEach(function (s) { var l = dList(g, s[0]); n[s[0]] = l[Math.floor(Math.random() * l.length)].id; }); } while (dSame(n, d.sel) && ++tries < 20);
+    d.sel = n; d.req = null; renderDress(); drawDressFig(true);
+  }
+  function dressSave() {
+    var d = S.dress, c = dCost();
+    if (c === 0 && dSame(d.sel, d.saved)) { toast(T('已经是这一套啦')); return; }
+    if (c > d.points) { toast(T('积分不够：这套需要 {cost}，你现在有 {have}，还差 {short}。可以继续试穿，攒够再买～', { cost: c, have: d.points, short: c - d.points })); return; }
+    /* request_id：每次点保存生成一个；网络失败重试时沿用，服务端保证只扣一次 */
+    if (!d.req || !dSame(d.req.sel, d.sel)) d.req = { id: uuid(), sel: Object.assign({}, d.sel) };
+    var sv = $('crSave'); sv.disabled = true;
+    rpc('dress_save', { p_gender: d.sel.gender, p_hair: d.sel.hair, p_top: d.sel.top, p_bot: d.sel.bot, p_shoe: d.sel.shoe, p_request_id: d.req.id, p_expected_cost: c }).then(function (r) {
+      sv.disabled = false;
+      if (r && r.ok) {
+        d.req = null; d.points = r.points != null ? +r.points : d.points;
+        (r.bought || []).forEach(function (b) { if (b && b.slot) d.owned[b.slot + ':' + (b.id || b.item_id)] = true; else if (typeof b === 'string') { var p = b.split(':'); if (p.length === 2) d.owned[b] = true; } });
+        SLOTS.forEach(function (s) { var it = dItem(s[0], d.sel[s[0]]); if (it) d.owned[it.slot + ':' + it.id] = true; });
+        d.saved = normOutfit(r.outfit || d.sel); d.sel = Object.assign({}, d.saved);
+        renderDress();
+        toast(r.spent ? T('已解锁并保存，花了 {n} 积分', { n: r.spent }) : T('形象已保存'));
+        if (S.me) { S.me.outfit = d.saved; drawPerson(S.me.id); }
+        if (r.points != null) { d.points = +r.points; try { $('crPts').textContent = T('⭐ {n} 积分', { n: d.points }); } catch (_) {} }
+        try { if (window.CR_SYNC_POINTS !== false && r.points != null && window.appState && window.appState.currentUser) { window.appState.currentUser.points = +r.points; if (typeof upsertMember === 'function') upsertMember(window.appState.currentUser); if (typeof syncCurrentUserToUI === 'function') syncCurrentUserToUI(); } } catch (_) {}
+        if (S.ch && !S.muted && S.me) { try { var x = S.ch.send({ type: 'broadcast', event: 'outfit', payload: { id: S.me.id, outfit: d.saved } }); if (x && x.catch) x.catch(function () {}); } catch (_) {} track(false); }
+        return;
+      }
+      var why = r && r.reason;
+      if (why === 'not_enough_points') { d.req = null; d.points = r.points != null ? +r.points : d.points; renderDress(); toast(T('积分不够：这套需要 {cost}，你现在有 {have}，还差 {short}。可以继续试穿，攒够再买～', { cost: r.cost, have: r.points, short: r.short })); }
+      else if (why === 'cost_changed') { d.req = null; toast(T('价格有变动（现在要 {n} 积分），已刷新，请再确认一次', { n: r.cost })); loadDress(); }
+      else if (why === 'wrong_gender' || why === 'bad_item' || why === 'bad_gender') { d.req = null; toast(T('这套里有不能穿的单品，已刷新衣橱')); loadDress(); }
+      else if (why === 'points_blocked') { d.req = null; toast(T('积分暂时不能使用，请联系客服')); }
+      else { d.req = null; toast(T('没保存成功（{why}）', { why: why || T('未知') })); }
+    }).catch(function () { sv.disabled = false; toast(T('网络不太好，再点一次会用同一个请求重试，不会重复扣分')); });
+  }
+
+  /* ---------------- tab integration ---------------- */
+  function onTab(t) { if (t === 'chat') open(); else close(); }
+  function wrapSetTab() {
+    if (typeof window.tl69SetTab !== 'function' || window.tl69SetTab.__cr93) return !!window.tl69SetTab;
+    var o = window.tl69SetTab;
+    window.tl69SetTab = function (t) { var r = o.apply(this, arguments); try { onTab(t); } catch (e) { console.warn('[cr93]', e); } return r; };
+    window.tl69SetTab.__cr93 = true; return true;
+  }
+  /* 底栏/侧栏点击走 r69 内部的 setTab（不经过 window.tl69SetTab），这里用 body class 兜底同步 */
+  function syncFromBody() { var on = document.body.classList.contains('tl69-tab-chat'); if (on && !S.open) open(); else if (!on && S.open) close(); }
+  function boot() {
+    var n = 0, iv = setInterval(function () { if (wrapSetTab() || ++n > 60) clearInterval(iv); }, 500);
+    wrapSetTab();
+    try { new MutationObserver(syncFromBody).observe(document.body, { attributes: true, attributeFilter: ['class'] }); } catch (_) {}
+    syncFromBody();
+    window.TLChat.relang = relang;
+    try { new MutationObserver(function () { relang(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] }); } catch (_) {}
+    (function hookSetLang() { var os = window.setLang; if (typeof os === 'function' && !os.__cr93) { var ws = function () { var r = os.apply(this, arguments); try { relang(); } catch (_) {} return r; }; ws.__cr93 = true; window.setLang = ws; } })();
+    window.addEventListener('pagehide', function () { if (S.phase === 'in') { try { rpc('cr_leave'); } catch (_) {} } });
+  }
+  window.TLChat.open = open; window.TLChat.close = close; window.TLChat.openDress = openDress;
+  window.TLChat._t = { heartbeat: heartbeat, CAM: CAM, camSync: camSync, toHall: toHall, relang: relang, bubble: bubble, T: T, S: S, petSrc: petSrc, myPet: myPet, inFloor: inFloor, toFloor: toFloor, normOutfit: normOutfit, sendMove: function (x, y) { sendMove(x, y, 'right'); }, walkTo: walkTo, addMsg: addMsg, setView: setView, openConv: openConv, openCard: openCard, presenceSync: function () { if (S.ch) presenceSync(S.ch); } };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+})();
+
+</script>
+<!-- cr93-chatroom: end -->
+<!-- r93-groups-hide: start -->
+<style id="r93GroupsHide">#groupEntryBtn,#groupModal,#switchToMainBtn,#groupStatsPanel,#tl71GroupChat,#tl71GroupSet,.tl71-hub button[data-tl71-hub="group"],.tl76-pz [data-tl71-hub="group"]{display:none !important}body.tl69-tab-chat #firstQBanner{display:none !important}/* r93: new-user banner must not cover the chat composer */</style>
+<script id="r93GroupsJs">(function(){try{window.openGroupModal=function(){};}catch(_){}})();</script>
+<!-- r93-groups-hide: end -->
 </body></html>
