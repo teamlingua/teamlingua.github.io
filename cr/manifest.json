@@ -1,0 +1,1037 @@
+{
+ "name": "TeamLingua chatroom avatar assets (cr93 v2: cleaned layers)",
+ "version": 2,
+ "site_path": "cr/",
+ "layer_order": [
+  "body",
+  "bot",
+  "shoe",
+  "top",
+  "hair"
+ ],
+ "layer_pattern": {
+  "full": "layers/{g}_{slot}_{id}.webp",
+  "hall": "layers_s/{g}_{slot}_{id}.webp",
+  "body": "layers/{g}_body.webp",
+  "thumb": "thumbs/{g}_{slot}_{id}.webp"
+ },
+ "no_layer": [
+  "shoe/none (光脚)",
+  "m hair/buzz (画在 m_body 里)"
+ ],
+ "image_size": {
+  "layers": [
+   576,
+   768
+  ],
+  "layers_s": [
+   192,
+   256
+  ],
+  "thumbs": [
+   180,
+   180
+  ],
+  "scene_hall": [
+   1216,
+   708
+  ]
+ },
+ "items": [
+  {
+   "id": "buzz",
+   "slot": "hair",
+   "name": "清爽寸头",
+   "gender": "u",
+   "price": 0
+  },
+  {
+   "id": "bob",
+   "slot": "hair",
+   "name": "波波头",
+   "gender": "f",
+   "price": 0
+  },
+  {
+   "id": "spiky",
+   "slot": "hair",
+   "name": "蓬松短发",
+   "gender": "u",
+   "price": 80
+  },
+  {
+   "id": "pony",
+   "slot": "hair",
+   "name": "高马尾",
+   "gender": "f",
+   "price": 80
+  },
+  {
+   "id": "curly",
+   "slot": "hair",
+   "name": "棕色卷发",
+   "gender": "u",
+   "price": 150
+  },
+  {
+   "id": "bun",
+   "slot": "hair",
+   "name": "丸子头",
+   "gender": "u",
+   "price": 150
+  },
+  {
+   "id": "side",
+   "slot": "hair",
+   "name": "侧分油头",
+   "gender": "m",
+   "price": 150
+  },
+  {
+   "id": "twin",
+   "slot": "hair",
+   "name": "双马尾",
+   "gender": "f",
+   "price": 150
+  },
+  {
+   "id": "wavy",
+   "slot": "hair",
+   "name": "长卷发",
+   "gender": "f",
+   "price": 150
+  },
+  {
+   "id": "tee",
+   "slot": "top",
+   "name": "白色T恤",
+   "gender": "u",
+   "price": 0
+  },
+  {
+   "id": "hoodie_mint",
+   "slot": "top",
+   "name": "薄荷卫衣",
+   "gender": "u",
+   "price": 80
+  },
+  {
+   "id": "hoodie_pink",
+   "slot": "top",
+   "name": "粉色卫衣",
+   "gender": "u",
+   "price": 80
+  },
+  {
+   "id": "stripe",
+   "slot": "top",
+   "name": "条纹长袖",
+   "gender": "u",
+   "price": 80
+  },
+  {
+   "id": "knit_stripe",
+   "slot": "top",
+   "name": "条纹针织衫",
+   "gender": "u",
+   "price": 80
+  },
+  {
+   "id": "knit_orange",
+   "slot": "top",
+   "name": "橙色针织衫",
+   "gender": "u",
+   "price": 150
+  },
+  {
+   "id": "denim",
+   "slot": "top",
+   "name": "牛仔外套",
+   "gender": "u",
+   "price": 150
+  },
+  {
+   "id": "varsity",
+   "slot": "top",
+   "name": "薄荷棒球夹克",
+   "gender": "u",
+   "price": 150
+  },
+  {
+   "id": "blazer",
+   "slot": "top",
+   "name": "校服西装",
+   "gender": "u",
+   "price": 300
+  },
+  {
+   "id": "khaki",
+   "slot": "bot",
+   "name": "卡其短裤",
+   "gender": "u",
+   "price": 0
+  },
+  {
+   "id": "dshorts",
+   "slot": "bot",
+   "name": "牛仔短裤",
+   "gender": "u",
+   "price": 0
+  },
+  {
+   "id": "jeans",
+   "slot": "bot",
+   "name": "牛仔裤",
+   "gender": "u",
+   "price": 80
+  },
+  {
+   "id": "olive",
+   "slot": "bot",
+   "name": "橄榄长裤",
+   "gender": "u",
+   "price": 150
+  },
+  {
+   "id": "grey",
+   "slot": "bot",
+   "name": "灰色西裤",
+   "gender": "u",
+   "price": 150
+  },
+  {
+   "id": "plaid",
+   "slot": "bot",
+   "name": "格纹百褶裙",
+   "gender": "f",
+   "price": 150
+  },
+  {
+   "id": "tennis",
+   "slot": "bot",
+   "name": "白色网球裙",
+   "gender": "f",
+   "price": 150
+  },
+  {
+   "id": "yellow",
+   "slot": "bot",
+   "name": "黄色A字裙",
+   "gender": "f",
+   "price": 150
+  },
+  {
+   "id": "none",
+   "slot": "shoe",
+   "name": "光脚",
+   "gender": "u",
+   "price": 0
+  },
+  {
+   "id": "white",
+   "slot": "shoe",
+   "name": "小白鞋",
+   "gender": "u",
+   "price": 80
+  },
+  {
+   "id": "mint",
+   "slot": "shoe",
+   "name": "薄荷板鞋",
+   "gender": "u",
+   "price": 80
+  },
+  {
+   "id": "canvas",
+   "slot": "shoe",
+   "name": "藏青帆布鞋",
+   "gender": "u",
+   "price": 80
+  },
+  {
+   "id": "red",
+   "slot": "shoe",
+   "name": "红色帆布鞋",
+   "gender": "u",
+   "price": 80
+  },
+  {
+   "id": "orange",
+   "slot": "shoe",
+   "name": "橙色运动鞋",
+   "gender": "u",
+   "price": 150
+  },
+  {
+   "id": "loafer",
+   "slot": "shoe",
+   "name": "乐福鞋",
+   "gender": "u",
+   "price": 150
+  },
+  {
+   "id": "boots",
+   "slot": "shoe",
+   "name": "棕色短靴",
+   "gender": "u",
+   "price": 150
+  },
+  {
+   "id": "mary",
+   "slot": "shoe",
+   "name": "玛丽珍",
+   "gender": "f",
+   "price": 150
+  },
+  {
+   "id": "pink",
+   "slot": "shoe",
+   "name": "粉色芭蕾鞋",
+   "gender": "f",
+   "price": 150
+  }
+ ],
+ "files": {
+  "layers/f_body.webp": {
+   "bytes": 9368,
+   "md5": "bb5c371bbf14bc9a5dfe3fcd56ab84c1"
+  },
+  "layers_s/f_body.webp": {
+   "bytes": 4464,
+   "md5": "e658c5ce251f4fab4a94a20aa9a77603"
+  },
+  "layers/f_bot_dshorts.webp": {
+   "bytes": 4382,
+   "md5": "09b8665a2769d6f2a15ab874e3b242a9"
+  },
+  "layers_s/f_bot_dshorts.webp": {
+   "bytes": 1372,
+   "md5": "20dae4446977afa504a674de339ede17"
+  },
+  "layers/f_bot_grey.webp": {
+   "bytes": 4762,
+   "md5": "dfcc2fbc77bad8f6a109d866f92d0fd3"
+  },
+  "layers_s/f_bot_grey.webp": {
+   "bytes": 1868,
+   "md5": "11b6d917655482a9fa880cf7d8b2d4bf"
+  },
+  "layers/f_bot_jeans.webp": {
+   "bytes": 6010,
+   "md5": "36a6a3524de377368ffb4425d48458c5"
+  },
+  "layers_s/f_bot_jeans.webp": {
+   "bytes": 2300,
+   "md5": "4e897926b819d3a3cbeedbe96b3338ff"
+  },
+  "layers/f_bot_khaki.webp": {
+   "bytes": 4314,
+   "md5": "6460c7f6f654f81a331848318e3f6b59"
+  },
+  "layers_s/f_bot_khaki.webp": {
+   "bytes": 1572,
+   "md5": "4bbf5cfca66ceef5fd8c9c8216996044"
+  },
+  "layers/f_bot_olive.webp": {
+   "bytes": 6324,
+   "md5": "f1479c27122690e00c428a1f2a8998b7"
+  },
+  "layers_s/f_bot_olive.webp": {
+   "bytes": 2358,
+   "md5": "c64cc3af6679e6bea074b125ba10d886"
+  },
+  "layers/f_bot_plaid.webp": {
+   "bytes": 6316,
+   "md5": "f218fd4699ac0cdbbef833757cfe80e6"
+  },
+  "layers_s/f_bot_plaid.webp": {
+   "bytes": 1990,
+   "md5": "42016745ea08118ebef1bf9f59844439"
+  },
+  "layers/f_bot_tennis.webp": {
+   "bytes": 4766,
+   "md5": "37a0ad929b1d09e21f9102f09e2b5918"
+  },
+  "layers_s/f_bot_tennis.webp": {
+   "bytes": 1712,
+   "md5": "246334ce94764009bde0fbd705916088"
+  },
+  "layers/f_bot_yellow.webp": {
+   "bytes": 4926,
+   "md5": "efaac27f8f72fc4b88277683fc2270f9"
+  },
+  "layers_s/f_bot_yellow.webp": {
+   "bytes": 1932,
+   "md5": "a2851edea36233a3693b8d1afd192898"
+  },
+  "layers/f_hair_bob.webp": {
+   "bytes": 10962,
+   "md5": "c26f679da2647c79ec376bb2aaa3ff63"
+  },
+  "layers_s/f_hair_bob.webp": {
+   "bytes": 4328,
+   "md5": "2d535b57973576d3b7459da707b2f5e4"
+  },
+  "layers/f_hair_bun.webp": {
+   "bytes": 10058,
+   "md5": "9ed324efd8cf40559afb45b11c1c00a8"
+  },
+  "layers_s/f_hair_bun.webp": {
+   "bytes": 3966,
+   "md5": "ecdafa6cf139a9fabd51f0abf8041aa1"
+  },
+  "layers/f_hair_buzz.webp": {
+   "bytes": 7176,
+   "md5": "ecdf99e146356ce2cbf668c9c092796e"
+  },
+  "layers_s/f_hair_buzz.webp": {
+   "bytes": 3150,
+   "md5": "fa33c4a5c37cb2702de31b8b4bbc1391"
+  },
+  "layers/f_hair_curly.webp": {
+   "bytes": 13180,
+   "md5": "ce6599bc692a9b8af0395f9c3554efc5"
+  },
+  "layers_s/f_hair_curly.webp": {
+   "bytes": 4532,
+   "md5": "624e590a7dae167f34a01c790f4e577a"
+  },
+  "layers/f_hair_pony.webp": {
+   "bytes": 12128,
+   "md5": "72be69949d89a1da4b30a3a8a66a010e"
+  },
+  "layers_s/f_hair_pony.webp": {
+   "bytes": 4610,
+   "md5": "f2196d36a1cc343fde86a34cfc9c7942"
+  },
+  "layers/f_hair_spiky.webp": {
+   "bytes": 11662,
+   "md5": "92d5ce288646423831a836ecb039d2d7"
+  },
+  "layers_s/f_hair_spiky.webp": {
+   "bytes": 4026,
+   "md5": "c9b12b33c8f8b5b6ec79ef6ca657c778"
+  },
+  "layers/f_hair_twin.webp": {
+   "bytes": 14016,
+   "md5": "ad233109187ec4afef1a7f27d32481b8"
+  },
+  "layers_s/f_hair_twin.webp": {
+   "bytes": 5554,
+   "md5": "0681873492b5a6173f7e377b9035aab8"
+  },
+  "layers/f_hair_wavy.webp": {
+   "bytes": 18018,
+   "md5": "14f50e577f8c7b2ab5a44a5237d791a5"
+  },
+  "layers_s/f_hair_wavy.webp": {
+   "bytes": 6468,
+   "md5": "ce9efea1f5e83a00d42c748dc4198a95"
+  },
+  "layers/f_shoe_boots.webp": {
+   "bytes": 6014,
+   "md5": "a240f323a6226dc2ce2a5605f5d17676"
+  },
+  "layers_s/f_shoe_boots.webp": {
+   "bytes": 1884,
+   "md5": "8a2e149129f59781b4937807760b3ca0"
+  },
+  "layers/f_shoe_canvas.webp": {
+   "bytes": 6018,
+   "md5": "c89ea52c632b13f341dde543a8dc6714"
+  },
+  "layers_s/f_shoe_canvas.webp": {
+   "bytes": 1892,
+   "md5": "eec9c2ac15dd2c5d1206102c1bcf6de7"
+  },
+  "layers/f_shoe_loafer.webp": {
+   "bytes": 5160,
+   "md5": "1efe4273c99514f55ba4c7249ab7cabb"
+  },
+  "layers_s/f_shoe_loafer.webp": {
+   "bytes": 1630,
+   "md5": "064c6f6e7af2822276a80e294c06eed8"
+  },
+  "layers/f_shoe_mary.webp": {
+   "bytes": 4632,
+   "md5": "debef2c4acef3cf455aa59456c688aa9"
+  },
+  "layers_s/f_shoe_mary.webp": {
+   "bytes": 1498,
+   "md5": "4165cb3055f3b4cff87b3f1e2fae6a98"
+  },
+  "layers/f_shoe_mint.webp": {
+   "bytes": 5248,
+   "md5": "2982c2ffc5068174da8b1410987a833f"
+  },
+  "layers_s/f_shoe_mint.webp": {
+   "bytes": 1834,
+   "md5": "745fed4c88af63a2595bed9cb1512ca6"
+  },
+  "layers/f_shoe_orange.webp": {
+   "bytes": 5788,
+   "md5": "03df65ba52a810f530627fbffc9b2a95"
+  },
+  "layers_s/f_shoe_orange.webp": {
+   "bytes": 2056,
+   "md5": "34af52854637568c3b6369298812c26a"
+  },
+  "layers/f_shoe_pink.webp": {
+   "bytes": 4152,
+   "md5": "18dd798bc412dcd75ab25cb31a0a063c"
+  },
+  "layers_s/f_shoe_pink.webp": {
+   "bytes": 1450,
+   "md5": "0395a9c9ff292bcd7101027b92e20545"
+  },
+  "layers/f_shoe_red.webp": {
+   "bytes": 5352,
+   "md5": "ff74958ae4b0e6c3cdcffc7335c2aad9"
+  },
+  "layers_s/f_shoe_red.webp": {
+   "bytes": 1756,
+   "md5": "86cae1f3b68946f3f0bf5873313f2a21"
+  },
+  "layers/f_shoe_white.webp": {
+   "bytes": 4274,
+   "md5": "dbeb69e2be3957896d3ef8b4f4c22511"
+  },
+  "layers_s/f_shoe_white.webp": {
+   "bytes": 1376,
+   "md5": "eea8e8f27e5b00d30c964652bd6be4d1"
+  },
+  "layers/f_top_blazer.webp": {
+   "bytes": 9072,
+   "md5": "692f2899a37c085adf4a56714b4f2566"
+  },
+  "layers_s/f_top_blazer.webp": {
+   "bytes": 3290,
+   "md5": "63231577f086738b96e412e5edb19031"
+  },
+  "layers/f_top_denim.webp": {
+   "bytes": 10836,
+   "md5": "8909895c859cfb18e26f8535e314a04d"
+  },
+  "layers_s/f_top_denim.webp": {
+   "bytes": 3616,
+   "md5": "d9d1fa84b0cfa430d6037768f18de375"
+  },
+  "layers/f_top_hoodie_mint.webp": {
+   "bytes": 8752,
+   "md5": "240144c363f98500e646307ae84cf74e"
+  },
+  "layers_s/f_top_hoodie_mint.webp": {
+   "bytes": 3610,
+   "md5": "dcbe53c89b9f7cfa6354288df04a82e7"
+  },
+  "layers/f_top_hoodie_pink.webp": {
+   "bytes": 8082,
+   "md5": "2188609a8402b481b64ffcb21855d402"
+  },
+  "layers_s/f_top_hoodie_pink.webp": {
+   "bytes": 3390,
+   "md5": "25114cbf8dc041920c9aec64864a903a"
+  },
+  "layers/f_top_knit_orange.webp": {
+   "bytes": 11538,
+   "md5": "58e31659baf7a18bcc6baf6359d08a55"
+  },
+  "layers_s/f_top_knit_orange.webp": {
+   "bytes": 3394,
+   "md5": "12dc8bea11f7e8d95bbe22cc92057a87"
+  },
+  "layers/f_top_knit_stripe.webp": {
+   "bytes": 10074,
+   "md5": "a8a62f134275bebf9c5c17d81d7d039b"
+  },
+  "layers_s/f_top_knit_stripe.webp": {
+   "bytes": 3136,
+   "md5": "9dd1b1f304633cf69b3daa07df179e46"
+  },
+  "layers/f_top_stripe.webp": {
+   "bytes": 12574,
+   "md5": "1f721691887ac84a2b7e929e382d9194"
+  },
+  "layers_s/f_top_stripe.webp": {
+   "bytes": 4078,
+   "md5": "4bb69d76ca83c7ce6fdb281eb66d1b1f"
+  },
+  "layers/f_top_tee.webp": {
+   "bytes": 5484,
+   "md5": "4c522130a81a2fc96ab8074cdfeee18e"
+  },
+  "layers_s/f_top_tee.webp": {
+   "bytes": 2036,
+   "md5": "c67e9092e7e144cb1ed34925d7b1c5c5"
+  },
+  "layers/f_top_varsity.webp": {
+   "bytes": 8280,
+   "md5": "1a73fa19c428a9072e020a385da22198"
+  },
+  "layers_s/f_top_varsity.webp": {
+   "bytes": 3202,
+   "md5": "870f6bfa6b7b07c78589632c0e49518b"
+  },
+  "layers/m_body.webp": {
+   "bytes": 19154,
+   "md5": "a1653d346ae12ad629c17b98f09956f0"
+  },
+  "layers_s/m_body.webp": {
+   "bytes": 7130,
+   "md5": "baa5673e4fb0459461771f35901ebcfa"
+  },
+  "layers/m_bot_dshorts.webp": {
+   "bytes": 5054,
+   "md5": "eb86f25cc0f2d94687b39fed03b0ef6a"
+  },
+  "layers_s/m_bot_dshorts.webp": {
+   "bytes": 1626,
+   "md5": "b93dfbd12c0337c593fbf322ea3e9cbe"
+  },
+  "layers/m_bot_grey.webp": {
+   "bytes": 5020,
+   "md5": "49b295d36dfe582f3feba4fa89558872"
+  },
+  "layers_s/m_bot_grey.webp": {
+   "bytes": 1862,
+   "md5": "ffecaeaf008f8656cebe92b761a0e15b"
+  },
+  "layers/m_bot_jeans.webp": {
+   "bytes": 6458,
+   "md5": "2d05026593ad53e64a0e002cec88505e"
+  },
+  "layers_s/m_bot_jeans.webp": {
+   "bytes": 2300,
+   "md5": "dc3322455300def24f0568c1255b06e6"
+  },
+  "layers/m_bot_khaki.webp": {
+   "bytes": 5098,
+   "md5": "239d3a9746b56f1f62e32227dd9c575f"
+  },
+  "layers_s/m_bot_khaki.webp": {
+   "bytes": 1684,
+   "md5": "bd542e4bda90c13f5599af965758c95e"
+  },
+  "layers/m_bot_olive.webp": {
+   "bytes": 5772,
+   "md5": "13cf0bb847c8983d0d4c3aa6a3fd3620"
+  },
+  "layers_s/m_bot_olive.webp": {
+   "bytes": 2106,
+   "md5": "ad29c2adc6b7bacae51c4135fe98680c"
+  },
+  "layers/m_hair_bun.webp": {
+   "bytes": 9350,
+   "md5": "993969b6f63ec1ecb95149b97d1bc365"
+  },
+  "layers_s/m_hair_bun.webp": {
+   "bytes": 3498,
+   "md5": "0c74be6ec0361e226e333f8c4e45f180"
+  },
+  "layers/m_hair_curly.webp": {
+   "bytes": 13726,
+   "md5": "c2190fba48e96d312047524a4f83abc0"
+  },
+  "layers_s/m_hair_curly.webp": {
+   "bytes": 4528,
+   "md5": "3d2fa48e1bb73c9ffdc7c2a224e595d8"
+  },
+  "layers/m_hair_side.webp": {
+   "bytes": 8678,
+   "md5": "0b4452c645ff07471e48a27112805004"
+  },
+  "layers_s/m_hair_side.webp": {
+   "bytes": 3302,
+   "md5": "218deb6314cd6d22f37d3d9aae508381"
+  },
+  "layers/m_hair_spiky.webp": {
+   "bytes": 11024,
+   "md5": "78c32afd8c9401098fec3a7188a67d76"
+  },
+  "layers_s/m_hair_spiky.webp": {
+   "bytes": 3998,
+   "md5": "4271f65aca10e97f8c40e019dbd1dab3"
+  },
+  "layers/m_shoe_boots.webp": {
+   "bytes": 6942,
+   "md5": "4c8c2ff32968b4a7e5886a1593b32b5a"
+  },
+  "layers_s/m_shoe_boots.webp": {
+   "bytes": 2132,
+   "md5": "4b8152a052ad6142164328d63a60f709"
+  },
+  "layers/m_shoe_canvas.webp": {
+   "bytes": 6396,
+   "md5": "8865326c1c3074d6fc8473a19c3b9f55"
+  },
+  "layers_s/m_shoe_canvas.webp": {
+   "bytes": 1960,
+   "md5": "0d2b4a7193d3105333eefb8a99c103b9"
+  },
+  "layers/m_shoe_loafer.webp": {
+   "bytes": 5528,
+   "md5": "8784d80a692b3a50651b8b49366108b9"
+  },
+  "layers_s/m_shoe_loafer.webp": {
+   "bytes": 1768,
+   "md5": "a2115ab64a1b8df577d4a273472e012d"
+  },
+  "layers/m_shoe_mint.webp": {
+   "bytes": 6026,
+   "md5": "8fb8f7f1f310ff595fd66f2087ffe10c"
+  },
+  "layers_s/m_shoe_mint.webp": {
+   "bytes": 2030,
+   "md5": "682de6907261b560309918140401dcf2"
+  },
+  "layers/m_shoe_orange.webp": {
+   "bytes": 5890,
+   "md5": "c7b93733b0d1ba8f65d442c563acb13d"
+  },
+  "layers_s/m_shoe_orange.webp": {
+   "bytes": 2126,
+   "md5": "3bea64eae1ce2e4fe48ec33be65a821d"
+  },
+  "layers/m_shoe_red.webp": {
+   "bytes": 6552,
+   "md5": "af6ae5794d1e13749cf719ec0376e1b2"
+  },
+  "layers_s/m_shoe_red.webp": {
+   "bytes": 1884,
+   "md5": "97108bcbc6c3cfa0650ddde2d2ccce4a"
+  },
+  "layers/m_shoe_white.webp": {
+   "bytes": 4950,
+   "md5": "33ecfb936fa1ccec966f50afbaf7da88"
+  },
+  "layers_s/m_shoe_white.webp": {
+   "bytes": 1812,
+   "md5": "751e3c41d6a11252323a77bc9c07972a"
+  },
+  "layers/m_top_blazer.webp": {
+   "bytes": 11348,
+   "md5": "0cafc7d6536136dc81075a15d79c18eb"
+  },
+  "layers_s/m_top_blazer.webp": {
+   "bytes": 3854,
+   "md5": "3f79e27d226f82ebc50850741554e712"
+  },
+  "layers/m_top_denim.webp": {
+   "bytes": 11418,
+   "md5": "52f0d6be08ec0d037ebe7060c5c24334"
+  },
+  "layers_s/m_top_denim.webp": {
+   "bytes": 3830,
+   "md5": "a1189a94251fe065f523219d7c14e194"
+  },
+  "layers/m_top_hoodie_mint.webp": {
+   "bytes": 9942,
+   "md5": "0e1eb4f005fe20fed11147f951c3016b"
+  },
+  "layers_s/m_top_hoodie_mint.webp": {
+   "bytes": 3776,
+   "md5": "54c3d084d05e5e439674a23985689032"
+  },
+  "layers/m_top_hoodie_pink.webp": {
+   "bytes": 8940,
+   "md5": "0d3e37ce6604e4ead5f0c6baabf5a453"
+  },
+  "layers_s/m_top_hoodie_pink.webp": {
+   "bytes": 3532,
+   "md5": "206fc27e4c2524c3dbea308a8464f4a6"
+  },
+  "layers/m_top_knit_orange.webp": {
+   "bytes": 14142,
+   "md5": "11eeeef793bbfe42f91c63cd96302f64"
+  },
+  "layers_s/m_top_knit_orange.webp": {
+   "bytes": 3918,
+   "md5": "e8123fd5e29149b4b1cd463388f7ce36"
+  },
+  "layers/m_top_knit_stripe.webp": {
+   "bytes": 12972,
+   "md5": "3d91b52e3b502a86fa9c40e2a32d48f3"
+  },
+  "layers_s/m_top_knit_stripe.webp": {
+   "bytes": 3878,
+   "md5": "bd813efffd69d74fdee6cb8ecb3f4d55"
+  },
+  "layers/m_top_stripe.webp": {
+   "bytes": 13550,
+   "md5": "bd320565b59c6ab3d5883a547264785e"
+  },
+  "layers_s/m_top_stripe.webp": {
+   "bytes": 4380,
+   "md5": "0a84cd51386e258c80b084433d06447a"
+  },
+  "layers/m_top_tee.webp": {
+   "bytes": 6552,
+   "md5": "fa07b57e0257ecd32b06312a21ce7d42"
+  },
+  "layers_s/m_top_tee.webp": {
+   "bytes": 2364,
+   "md5": "dadf01e9d4c83ce5f3439f6d23915425"
+  },
+  "layers/m_top_varsity.webp": {
+   "bytes": 10704,
+   "md5": "a5899416d6cba3a1fd51b4e973ea55ff"
+  },
+  "layers_s/m_top_varsity.webp": {
+   "bytes": 3776,
+   "md5": "ec4d63ee15779623a9d9aad8bbd6295a"
+  },
+  "thumbs/m_hair_buzz.webp": {
+   "bytes": 5624,
+   "md5": "4f375b167da79a16700601defd565ecb"
+  },
+  "thumbs/m_hair_spiky.webp": {
+   "bytes": 6924,
+   "md5": "295d1d4fc3e721c592d9afc23cf46a57"
+  },
+  "thumbs/m_hair_curly.webp": {
+   "bytes": 8306,
+   "md5": "db4d1df3fc7f7e9485d9cb0941c4aab4"
+  },
+  "thumbs/m_hair_bun.webp": {
+   "bytes": 5992,
+   "md5": "30531b004b93da23eaed2c3442d9c836"
+  },
+  "thumbs/m_hair_side.webp": {
+   "bytes": 5702,
+   "md5": "cdb26650c80d4b409a86c3de62c15cf9"
+  },
+  "thumbs/m_top_tee.webp": {
+   "bytes": 4790,
+   "md5": "91a78644e4b2501d489a3f03eab8751b"
+  },
+  "thumbs/m_top_hoodie_mint.webp": {
+   "bytes": 6974,
+   "md5": "9330dc17e921f7052aa80fa58cfdd7c8"
+  },
+  "thumbs/m_top_hoodie_pink.webp": {
+   "bytes": 6864,
+   "md5": "9966b8c1e3c84b50e2dd69253ddd7d53"
+  },
+  "thumbs/m_top_stripe.webp": {
+   "bytes": 9034,
+   "md5": "21a357a2d445b9c2969146b5cbfe2cbc"
+  },
+  "thumbs/m_top_knit_stripe.webp": {
+   "bytes": 8672,
+   "md5": "d1a9ecbae543ca590ddc117b57638387"
+  },
+  "thumbs/m_top_knit_orange.webp": {
+   "bytes": 8338,
+   "md5": "adbfe43d8031b6fbd38659198cd86ec6"
+  },
+  "thumbs/m_top_denim.webp": {
+   "bytes": 7416,
+   "md5": "94fc5aaf92a0acf0a03037ae9bb8c257"
+  },
+  "thumbs/m_top_varsity.webp": {
+   "bytes": 7552,
+   "md5": "3b5ceb0896e2b48d19139feea47e15d8"
+  },
+  "thumbs/m_top_blazer.webp": {
+   "bytes": 7608,
+   "md5": "f3e62d7c3c419c00f448b6a83786e63c"
+  },
+  "thumbs/m_bot_khaki.webp": {
+   "bytes": 3884,
+   "md5": "21db7037a4d1b8e58a4099341bd88d7a"
+  },
+  "thumbs/m_bot_dshorts.webp": {
+   "bytes": 3938,
+   "md5": "f831f7340867199e96a88e671330e06d"
+  },
+  "thumbs/m_bot_jeans.webp": {
+   "bytes": 5616,
+   "md5": "53c916439c1ecc81f9ad2433cb260c33"
+  },
+  "thumbs/m_bot_olive.webp": {
+   "bytes": 5094,
+   "md5": "5d780fab83d879ea4d0fa9ee9f10c767"
+  },
+  "thumbs/m_bot_grey.webp": {
+   "bytes": 4056,
+   "md5": "6f35cb38dcc210ec74d813ba5ac0898f"
+  },
+  "thumbs/m_shoe_none.webp": {
+   "bytes": 3474,
+   "md5": "d05c30b3813f187d0c63753ec9f96183"
+  },
+  "thumbs/m_shoe_white.webp": {
+   "bytes": 3846,
+   "md5": "70cfd7c869a75730d2a739701bda096a"
+  },
+  "thumbs/m_shoe_mint.webp": {
+   "bytes": 5012,
+   "md5": "d1a04d8e10625799c104bf78227d714c"
+  },
+  "thumbs/m_shoe_canvas.webp": {
+   "bytes": 4746,
+   "md5": "c3198a311a3d4534eb438c30aa5dd7f7"
+  },
+  "thumbs/m_shoe_red.webp": {
+   "bytes": 5218,
+   "md5": "2d17c95dd69587f28a29728eab249ee6"
+  },
+  "thumbs/m_shoe_orange.webp": {
+   "bytes": 4862,
+   "md5": "82b3b3b6dfc68d4e75034394ba3c3935"
+  },
+  "thumbs/m_shoe_loafer.webp": {
+   "bytes": 4220,
+   "md5": "3729322b055f1d0453dfbaf16f699c4d"
+  },
+  "thumbs/m_shoe_boots.webp": {
+   "bytes": 5158,
+   "md5": "d6faee891aa9132ac46fb99694a690fd"
+  },
+  "thumbs/f_hair_buzz.webp": {
+   "bytes": 4914,
+   "md5": "0b58f4d76c16e1a9ea5d4de750d58010"
+  },
+  "thumbs/f_hair_bob.webp": {
+   "bytes": 6138,
+   "md5": "fb99882c1e649f0e07de8898bf18731f"
+  },
+  "thumbs/f_hair_spiky.webp": {
+   "bytes": 6006,
+   "md5": "2e9e53f738648f3281060f1fe8642545"
+  },
+  "thumbs/f_hair_pony.webp": {
+   "bytes": 6794,
+   "md5": "abbf763b7ce66cb842f9b7ecb412032e"
+  },
+  "thumbs/f_hair_curly.webp": {
+   "bytes": 6784,
+   "md5": "2e0be5d6b75f5bf34a50b6e7c4ab8340"
+  },
+  "thumbs/f_hair_bun.webp": {
+   "bytes": 6160,
+   "md5": "7d215273de6a4766cfdca001e8365587"
+  },
+  "thumbs/f_hair_twin.webp": {
+   "bytes": 8066,
+   "md5": "aa563c375ed604ee81f2ab187a047728"
+  },
+  "thumbs/f_hair_wavy.webp": {
+   "bytes": 6730,
+   "md5": "1aed120ec207efb16af7922286dd5011"
+  },
+  "thumbs/f_top_tee.webp": {
+   "bytes": 5334,
+   "md5": "2ab5fbf40492539cb81be81f34ee2085"
+  },
+  "thumbs/f_top_hoodie_mint.webp": {
+   "bytes": 7078,
+   "md5": "2e83b95c9da7402801489cb041840148"
+  },
+  "thumbs/f_top_hoodie_pink.webp": {
+   "bytes": 6944,
+   "md5": "4998851aa63ba8970a84bcb2eb7d9be6"
+  },
+  "thumbs/f_top_stripe.webp": {
+   "bytes": 9050,
+   "md5": "73fcfdb643bc36093cb9e16013edaed8"
+  },
+  "thumbs/f_top_knit_stripe.webp": {
+   "bytes": 7464,
+   "md5": "2140bfe7f956394301ef25f1b3dc342a"
+  },
+  "thumbs/f_top_knit_orange.webp": {
+   "bytes": 7804,
+   "md5": "caeb9f5e600f8acab0d1212f54d9b425"
+  },
+  "thumbs/f_top_denim.webp": {
+   "bytes": 7610,
+   "md5": "5f006b655d0730438084104dd74f4f3b"
+  },
+  "thumbs/f_top_varsity.webp": {
+   "bytes": 6922,
+   "md5": "a538c4eb4dcbea86b04ef33eb2640785"
+  },
+  "thumbs/f_top_blazer.webp": {
+   "bytes": 6910,
+   "md5": "5df24dced6d09a96c25d2787b6568ed9"
+  },
+  "thumbs/f_bot_khaki.webp": {
+   "bytes": 3888,
+   "md5": "3dd7fd0febb1f4323312cdaa40437698"
+  },
+  "thumbs/f_bot_dshorts.webp": {
+   "bytes": 3542,
+   "md5": "740b1c90153be86fd09979fdfcefd7f9"
+  },
+  "thumbs/f_bot_jeans.webp": {
+   "bytes": 5384,
+   "md5": "c5a351486c4f6c7746e6a19d04cd74e4"
+  },
+  "thumbs/f_bot_olive.webp": {
+   "bytes": 5154,
+   "md5": "790b6dd5d1497a30a5cada25bffb923c"
+  },
+  "thumbs/f_bot_grey.webp": {
+   "bytes": 3928,
+   "md5": "6314620bd7c23d28a963faa87b2cbce9"
+  },
+  "thumbs/f_bot_plaid.webp": {
+   "bytes": 5272,
+   "md5": "93e27b4425eb0f5d5c2c7e8dbe7f943a"
+  },
+  "thumbs/f_bot_tennis.webp": {
+   "bytes": 4208,
+   "md5": "bf2b45c3dacbd486eba74aca3813f6da"
+  },
+  "thumbs/f_bot_yellow.webp": {
+   "bytes": 4258,
+   "md5": "c6e0ea7cf06f825c384e5453ef9cef99"
+  },
+  "thumbs/f_shoe_none.webp": {
+   "bytes": 3836,
+   "md5": "4843a887a00fd01a9fe1fa9726d1592a"
+  },
+  "thumbs/f_shoe_white.webp": {
+   "bytes": 4612,
+   "md5": "d181632ba1dfee522aad01d6f1f9e58e"
+  },
+  "thumbs/f_shoe_mint.webp": {
+   "bytes": 5424,
+   "md5": "6673ad8836d60656bf6631983547263c"
+  },
+  "thumbs/f_shoe_canvas.webp": {
+   "bytes": 4962,
+   "md5": "8a9f510e0fcc2a90db9c176667baf918"
+  },
+  "thumbs/f_shoe_red.webp": {
+   "bytes": 5366,
+   "md5": "fca5f31428b9117b4a25e00159640bcf"
+  },
+  "thumbs/f_shoe_orange.webp": {
+   "bytes": 5154,
+   "md5": "7a2cf33b88b7d972b16bd039396450da"
+  },
+  "thumbs/f_shoe_loafer.webp": {
+   "bytes": 4642,
+   "md5": "c0d68a9e6c67623081f0f3a0ef154499"
+  },
+  "thumbs/f_shoe_boots.webp": {
+   "bytes": 5330,
+   "md5": "6c792e3a2c3427f086f3672c376ea9ac"
+  },
+  "thumbs/f_shoe_mary.webp": {
+   "bytes": 4786,
+   "md5": "488a073963447c08b893d4c50770a7e2"
+  },
+  "thumbs/f_shoe_pink.webp": {
+   "bytes": 4772,
+   "md5": "d715a16750af791be6cd15f9c78f947c"
+  },
+  "scene_hall.webp": {
+   "bytes": 49508,
+   "md5": "48865c62dcf7d6760c3cd346cf265399"
+  }
+ },
+ "total_bytes": 1100922
+}
