@@ -35,7 +35,7 @@
     </script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>TeamLingua · 免费团队职场英语练习 | Team English Practice</title>
-    <meta name="description" content="TeamLingua 是免费的团队职场英语练习工具，无需下载，打开网页就能用。还可以邀请学习搭档：双人火苗、PK排行榜、共养宠物。成为搭档后，对方完成 5 道题，你们各得 +50 积分。">
+    <meta name="description" content="TeamLingua 是免费的团队职场英语练习工具，无需下载，打开网页就能用。还可以邀请学习搭档：双人火苗、PK排行榜、共养宠物。朋友完成第一天学习后，你们各得 +50 积分。">
     <meta name="keywords" content="TeamLingua,职场英语,团队英语,英语口语,英语听力,英语阅读,英语写作,免费英语练习,Team English Practice">
     <link rel="canonical" href="https://teamlingua.app/">
     <meta property="og:type" content="website">
@@ -43,11 +43,11 @@
     <meta property="og:locale" content="zh_CN">
     <meta property="og:url" content="https://teamlingua.app/">
     <meta property="og:title" content="TeamLingua · 免费团队英语练习 · 学习搭档 | Free Team English Practice">
-    <meta property="og:description" content="TeamLingua 是免费的团队职场英语练习工具，无需下载，打开网页就能用。还可以邀请学习搭档：双人火苗、PK排行榜、共养宠物。成为搭档后，对方完成 5 道题，你们各得 +50 积分。">
+    <meta property="og:description" content="TeamLingua 是免费的团队职场英语练习工具，无需下载，打开网页就能用。还可以邀请学习搭档：双人火苗、PK排行榜、共养宠物。朋友完成第一天学习后，你们各得 +50 积分。">
     <meta property="og:image" content="https://teamlingua.app/icons/icon-512.png">
     <meta name="twitter:card" content="summary">
     <meta name="twitter:title" content="TeamLingua · 免费团队英语练习 · 学习搭档 | Free Team English Practice">
-    <meta name="twitter:description" content="TeamLingua 是免费的团队职场英语练习工具，无需下载，打开网页就能用。还可以邀请学习搭档：双人火苗、PK排行榜、共养宠物。成为搭档后，对方完成 5 道题，你们各得 +50 积分。">
+    <meta name="twitter:description" content="TeamLingua 是免费的团队职场英语练习工具，无需下载，打开网页就能用。还可以邀请学习搭档：双人火苗、PK排行榜、共养宠物。朋友完成第一天学习后，你们各得 +50 积分。">
     <meta name="twitter:image" content="https://teamlingua.app/icons/icon-512.png">
     <meta name="theme-color" content="#FFFBF2">
     <style id="r922bBootCss">html,body{background:#FFFBF2}html:has(body.theme-b:not(.tl69)),body.theme-b:not(.tl69){background:#FFFBF2 !important}body:not(.tl69)>header,body:not(.tl69) #gameMain,body:not(.tl69) .tl-site-footer{display:none !important}</style>
@@ -3757,6 +3757,99 @@ html, body{
   min-width:0;
 }
 </style>
+<!-- tl97-invite:css:begin -->
+<style id="tl97-invite-css">
+/* tl97-invite: 邀请弹窗（请朋友来我家玩）+ 邀请链接落地页。只改样式/文案，不碰后端。 */
+#shareModal.tl97-on > div.tl97-card > :not(.tl97-wrap){display:none !important}
+body #shareModal.tl97-on > div.tl97-card{max-width:520px !important;width:100%;padding:12px 16px 18px !important;background:#FFF7F9 !important;border:2px solid #fff !important;border-radius:26px !important;box-shadow:0 18px 44px rgba(74,44,56,.28) !important;max-height:94vh;overflow:auto;color:#4A2C38}
+.tl97-wrap{font-family:inherit;color:#4A2C38;text-align:left}
+.tl97-wrap button{font-family:inherit;cursor:pointer}
+.tl97-hd{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.tl97-hd h3{margin:0;font-size:19px;font-weight:900;color:#4A2C38;line-height:1.25}
+.tl97-hd h3 small{display:block;font-size:12px;font-weight:700;color:#7A4A5C;margin-top:2px}
+.tl97-x{flex:none;width:34px;height:34px;border-radius:50%;border:0;background:#FFE3EC;color:#C2416B;font-size:16px;font-weight:900}
+.tl97-home{position:relative;border-radius:20px;overflow:hidden;border:2px solid #fff;background:#fff;box-shadow:0 4px 0 #FBCFE8,0 10px 20px rgba(194,65,107,.12)}
+.tl97-scene{position:relative;width:100%;aspect-ratio:16/10;overflow:hidden;background:#F8EDE2}
+.tl97-world{position:absolute;left:0;top:0;width:1280px;height:720px;transform-origin:0 0}
+.tl97-room{position:absolute;left:0;top:0;width:1280px;height:720px;pointer-events:none}
+.tl97-sp{position:absolute;pointer-events:none;filter:drop-shadow(0 6px 5px rgba(80,40,20,.18))}
+.tl97-av{position:absolute;width:180px;height:240px;pointer-events:none;filter:drop-shadow(0 8px 6px rgba(90,50,30,.22))}
+.tl97-av img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.tl97-pet{position:absolute;width:118px;height:118px;object-fit:contain;pointer-events:none;filter:drop-shadow(0 5px 4px rgba(90,50,30,.22))}
+.tl97-tag{position:absolute;left:10px;top:10px;z-index:3;display:inline-flex;align-items:center;gap:4px;background:rgba(255,255,255,.93);color:#C2416B;font-weight:800;font-size:12px;border-radius:999px;padding:5px 10px;box-shadow:0 2px 6px rgba(194,65,107,.18);max-width:70%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tl97-cap{background:linear-gradient(90deg,#FFE3EC,#FFF0F5);padding:10px 14px;font-weight:900;font-size:15px;color:#C2416B;text-align:center}
+.tl97-ben{display:grid;gap:8px;margin:12px 0 10px;padding:0;list-style:none}
+.tl97-row{display:flex;align-items:center;gap:11px;background:#fff;border:1.5px solid #FFE3EC;border-radius:15px;padding:9px 12px}
+.tl97-ic{flex:none;width:38px;height:38px;border-radius:12px;background:#FFE3EC;display:grid;place-items:center;font-size:20px}
+.tl97-row b{display:block;font-size:14px;font-weight:900;color:#4A2C38}.tl97-row span{display:block;font-size:12px;color:#7A4A5C;margin-top:1px}
+.tl97-rew{display:flex;align-items:center;gap:8px;background:#FFFDF3;border:1.5px dashed #F2C879;border-radius:14px;padding:9px 12px;font-size:13px;font-weight:900;color:#9A6A12;line-height:1.45}
+.tl97-acts{display:grid;grid-template-columns:1fr auto;gap:10px;margin:12px 0 6px}
+.tl97-main{display:flex;align-items:center;justify-content:center;gap:8px;border:0;background:linear-gradient(#FF9AB8,#FF6F98);color:#fff;font-weight:900;font-size:17px;border-radius:16px;padding:14px 16px;min-height:52px;box-shadow:0 4px 0 #E85A86,0 8px 16px rgba(255,111,152,.28)}
+.tl97-main:active{transform:translateY(2px);box-shadow:0 2px 0 #E85A86}
+.tl97-ghost{display:flex;align-items:center;justify-content:center;gap:6px;background:#fff;color:#C2416B;font-weight:850;font-size:14px;border-radius:14px;padding:0 14px;min-height:52px;border:1.5px solid #FBCFE8;box-shadow:0 3px 0 #FBCFE8;white-space:nowrap}
+.tl97-moreb{width:100%;display:flex;align-items:center;justify-content:center;gap:6px;border:0;background:none;color:#7A4A5C;font-weight:800;font-size:13px;padding:8px;min-height:40px}
+.tl97-more{display:none;gap:8px;margin-bottom:6px}
+.tl97-open .tl97-more{display:grid}.tl97-open .tl97-arw{display:inline-block;transform:rotate(180deg)}
+#shareModal .tl97-more #inviteCopyTextBtn,#shareModal .tl97-more #openResultCardBtn,#shareModal .tl97-more #openPetCardBtn,#shareModal .tl97-more #tlInvitePartnerBtn{display:block !important;width:100% !important;margin:0 !important;min-height:44px !important;text-align:left !important;background:#fff !important;color:#7A4A5C !important;border:1.5px solid #FFE3EC !important;border-radius:13px !important;box-shadow:none !important;padding:9px 12px !important;font-size:13px !important;font-weight:800 !important}
+#shareModal .tl97-more label[for="inviteTextBox"]{display:block;font-size:11px;font-weight:700;color:#9A7A86;margin:2px 2px 0}
+#shareModal .tl97-more #inviteTextBox{display:block;width:100%;border:1.5px solid #FFE3EC;border-radius:12px;background:#fff;color:#4A2C38;font-size:12px;padding:8px 10px;resize:none}
+.tl97-prog{background:#fff;border:1.5px solid #FFE3EC;border-radius:16px;padding:11px 12px;margin-top:6px}
+.tl97-prog h4{margin:0;font-size:13.5px;font-weight:900;color:#4A2C38}
+.tl97-nums{display:flex;gap:8px;margin:9px 0}
+.tl97-nums div{flex:1;background:#FFF7F9;border-radius:12px;padding:7px 4px;text-align:center}
+.tl97-nums b{display:block;font-size:20px;font-weight:900;color:#C2416B}.tl97-nums span{font-size:11px;color:#7A4A5C;font-weight:700}
+.tl97-bar{height:9px;border-radius:9px;background:#FFE3EC;overflow:hidden}.tl97-bar i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#FF9AB8,#FF6F98)}
+.tl97-hint{font-size:11.5px;color:#7A4A5C;margin-top:6px;font-weight:700;line-height:1.45}
+@media (max-width:899px){
+  #shareModal.tl97-on{align-items:flex-end !important;padding:0 !important}
+  body #shareModal.tl97-on > div.tl97-card{max-width:none !important;border-radius:26px 26px 0 0 !important}
+}
+@media (min-width:900px){
+  body #shareModal.tl97-on > div.tl97-card{max-width:940px !important;padding:20px 24px 22px !important;border-radius:28px !important}
+  .tl97-cols{display:grid;grid-template-columns:1.12fr .88fr;gap:20px;align-items:start}
+  .tl97-ben{margin-top:0}
+  .tl97-home .tl97-scene{aspect-ratio:16/11.4}
+}
+/* ---- B: invite landing (logged-out) ---- */
+#tl97Land{position:fixed;inset:0;z-index:9000;overflow:auto;background:linear-gradient(#FFF0F5,#FFFBF2 55%);color:#4A2C38;font-family:inherit;-webkit-overflow-scrolling:touch}
+#tl97Land[hidden]{display:none}
+#tl97Land button{font-family:inherit;cursor:pointer}
+.tl97-top{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;max-width:1100px;margin:0 auto}
+.tl97-logo{font-weight:900;font-size:17px;color:#C2416B;display:flex;align-items:center;gap:7px}
+.tl97-logo i{width:28px;height:28px;border-radius:9px;background:linear-gradient(#FF9AB8,#FF6F98);display:grid;place-items:center;color:#fff;font-style:normal;font-size:15px}
+.tl97-login{border:0;background:none;color:#7A4A5C;font-weight:800;font-size:13.5px;padding:8px 10px;min-height:40px}
+.tl97-lwrap{max-width:1100px;margin:0 auto;padding:0 14px 22px}
+.tl97-stage{position:relative;border-radius:24px;overflow:hidden;border:2px solid #fff;box-shadow:0 5px 0 #FBCFE8,0 14px 28px rgba(194,65,107,.14)}
+.tl97-stage .tl97-scene{aspect-ratio:1/.72}
+.tl97-ro{position:absolute;right:12px;top:12px;z-index:3;background:rgba(74,44,56,.62);color:#fff;font-size:11.5px;font-weight:800;border-radius:999px;padding:5px 10px}
+.tl97-bub{position:absolute;z-index:4;transform:translate(-50%,-100%);background:#fff;color:#4A2C38;font-weight:900;font-size:14px;border-radius:16px;padding:8px 13px;white-space:nowrap;box-shadow:0 5px 14px rgba(194,65,107,.25);border:2px solid #FFE3EC}
+.tl97-bub:after{content:"";position:absolute;left:50%;bottom:-9px;width:14px;height:14px;background:#fff;border-right:2px solid #FFE3EC;border-bottom:2px solid #FFE3EC;transform:translateX(-50%) rotate(45deg)}
+.tl97-side{display:grid;gap:12px;margin-top:14px;align-content:start}
+.tl97-hero{display:none}.tl97-hero h1{margin:0;font-size:30px;font-weight:900;line-height:1.3;color:#4A2C38}.tl97-hero p{margin:6px 0 0;font-size:14px;color:#7A4A5C;font-weight:700}
+.tl97-qq{display:flex;gap:11px;align-items:flex-end}
+.tl97-qav{flex:none;width:56px;height:56px;border-radius:50%;background:#fff;border:2.5px solid #FF9AB8;display:grid;place-items:center;box-shadow:0 3px 0 #FBCFE8;overflow:hidden}.tl97-qav img{width:42px;height:42px;object-fit:contain}
+.tl97-qbub{background:#fff;border:2px solid #FFE3EC;border-radius:6px 18px 18px 18px;padding:10px 14px;box-shadow:0 3px 0 #FFE3EC}
+.tl97-qbub small{display:block;font-size:11.5px;font-weight:800;color:#FF7FA3;margin-bottom:2px}.tl97-qbub b{font-size:15px;font-weight:900;line-height:1.5;color:#4A2C38}
+.tl97-hall{display:flex;align-items:center;gap:9px;background:#fff;border:1.5px solid #CFEFDC;border-radius:14px;padding:9px 12px;font-size:13px;font-weight:800;color:#2F6B47}
+.tl97-hall[hidden]{display:none}
+.tl97-fa{flex:none;width:34px;height:34px;border-radius:50%;background:#fff;border:2px solid #A7E3C0;display:grid;place-items:center;overflow:hidden}.tl97-fa img{width:26px;height:26px;object-fit:contain}
+.tl97-hall small{display:block;font-size:11px;font-weight:700;color:#6B8F79;margin-top:2px}
+.tl97-cta{display:grid;gap:9px}
+.tl97-rew2{background:#FFFDF3;border:1.5px dashed #F2C879;border-radius:14px;padding:9px 12px;font-size:13px;font-weight:800;color:#9A6A12;text-align:center;line-height:1.45}
+.tl97-foot{text-align:center;font-size:12px;color:#A98593;margin-top:12px;font-weight:700}
+.tl97-foot button{border:0;background:none;color:#C2416B;font-weight:900;font-size:12px;padding:4px;text-decoration:underline}
+@media (min-width:900px){
+  .tl97-lwrap{padding:6px 28px 30px;min-height:calc(100vh - 64px);display:flex;flex-direction:column;justify-content:center}
+  .tl97-lay{display:grid;grid-template-columns:1.55fr 1fr;gap:26px;align-items:center}
+  .tl97-stage .tl97-scene{aspect-ratio:16/10.2}
+  .tl97-side{margin-top:0;gap:16px}.tl97-hero{display:block}
+  .tl97-bub{font-size:17px;padding:10px 16px}.tl97-qbub b{font-size:17px}.tl97-qav{width:66px;height:66px}.tl97-qav img{width:50px;height:50px}
+  .tl97-cta .tl97-main{font-size:19px;padding:17px}
+}
+html.tl97-land-lock,html.tl97-land-lock body{overflow:hidden}
+#tl97Land .tl97-tag{top:auto;bottom:10px}
+</style>
+<!-- tl97-invite:css:end -->
 </head>
 <body class="theme-b min-h-screen flex flex-col antialiased selection:bg-indigo-100 selection:text-indigo-700">
     
@@ -34109,4 +34202,463 @@ window.CR_ASSET_BASE = window.CR_ASSET_BASE || "cr/";
 <!-- r93b-ui: start -->
 <style id="r93bUi">/* r93b-pet: .cr-p is 0×0; site-wide img,video{max-width:100%} shrinks the pet img to 0. Data/URL were fine — the pet was in the DOM but invisible, so it did not appear to follow the figure. */.cr-p img.pet{max-width:none !important;max-height:none !important;width:calc(var(--W) * .62) !important;height:auto !important;aspect-ratio:1}/* r93b-tabs: 搭档互动 + 广场 should split the full hub width; the 3-col grid left an empty slot */.tl71-hub{display:flex !important}.tl71-hub button{flex:1 1 0;min-width:0}</style>
 <!-- r93b-ui: end -->
+<!-- tl97-invite:js:begin -->
+<script id="tl97-invite-js">
+/* tl97-invite: 邀请弹窗重设计 + 邀请链接落地页 + 邀请奖励文案统一（+50 双方）。纯前端；新后端接口不存在时自动降级。 */
+(function () {
+  'use strict';
+  if (window.TL97Invite) return;
+  /* ---- new UI strings (key = Chinese source) ---- */
+  var NEW = {
+    '请朋友来我家玩': { en: 'Invite a friend over', es: 'Invita a un amigo a tu casa', vi: 'Mời bạn đến nhà chơi', ja: '友だちを家に招待しよう', ko: '친구를 우리 집에 초대해요', th: 'ชวนเพื่อนมาเที่ยวบ้าน' },
+    '邀请好友成为学习搭档，一起把家玩起来': { en: 'Invite a friend to study with you and enjoy your home together', es: 'Invita a un amigo a estudiar contigo y disfrutad juntos de tu casa', vi: 'Mời bạn cùng học và cùng chơi trong ngôi nhà của bạn', ja: '友だちを学習パートナーに誘って、一緒にお家で遊ぼう', ko: '친구를 학습 파트너로 초대하고 함께 집을 꾸며요', th: 'ชวนเพื่อนมาเป็นคู่เรียน แล้วสนุกกับบ้านไปด้วยกัน' },
+    '{name} 的小屋': { en: "{name}'s home", es: 'La casa de {name}', vi: 'Nhà của {name}', ja: '{name} のお家', ko: '{name}의 집', th: 'บ้านของ {name}' },
+    '我的小屋': { en: 'My home', es: 'Mi casa', vi: 'Nhà của tôi', ja: 'わたしのお家', ko: '내 집', th: 'บ้านของฉัน' },
+    'TeamLingua 小屋': { en: 'TeamLingua home', es: 'Casa TeamLingua', vi: 'Ngôi nhà TeamLingua', ja: 'TeamLingua のお家', ko: 'TeamLingua 집', th: 'บ้าน TeamLingua' },
+    '💌 来我家坐坐，一起学英语吧': { en: '💌 Come over and learn English with me', es: '💌 Ven a mi casa y aprendamos inglés juntos', vi: '💌 Ghé nhà mình, cùng học tiếng Anh nhé', ja: '💌 うちに遊びに来て、一緒に英語を学ぼう', ko: '💌 우리 집에 놀러 와서 같이 영어 공부해요', th: '💌 แวะมาบ้านฉัน แล้วมาเรียนภาษาอังกฤษด้วยกันนะ' },
+    '登录后这里会显示你的小屋': { en: 'Log in to show your own home here', es: 'Inicia sesión para mostrar aquí tu casa', vi: 'Đăng nhập để hiện ngôi nhà của bạn ở đây', ja: 'ログインするとここにあなたのお家が表示されます', ko: '로그인하면 여기에 내 집이 보여요', th: 'เข้าสู่ระบบเพื่อแสดงบ้านของคุณที่นี่' },
+    '一起养宠物和装扮小屋': { en: 'Raise a pet and decorate together', es: 'Cuidad una mascota y decorad juntos', vi: 'Cùng nuôi thú cưng và trang trí nhà', ja: '一緒にペットを育ててお家を飾ろう', ko: '함께 펫을 키우고 집을 꾸며요', th: 'เลี้ยงสัตว์และแต่งบ้านด้วยกัน' },
+    '两个人的家，越布置越舒服': { en: 'A home for two gets cozier as you decorate', es: 'Un hogar para dos, cada vez más acogedor', vi: 'Ngôi nhà của hai người, càng trang trí càng ấm cúng', ja: 'ふたりのお家、飾るほど居心地よく', ko: '둘의 집, 꾸밀수록 아늑해져요', th: 'บ้านของเราสองคน ยิ่งแต่งยิ่งน่าอยู่' },
+    '双人火苗': { en: 'Duo streak', es: 'Racha en pareja', vi: 'Ngọn lửa đôi', ja: 'ふたりの炎', ko: '듀오 불꽃', th: 'สตรีคคู่' },
+    '两人都学了，火苗才会一直亮': { en: 'The flame stays lit only when you both study', es: 'La llama sigue encendida solo si estudiáis los dos', vi: 'Cả hai cùng học thì ngọn lửa mới luôn sáng', ja: 'ふたりとも学ぶと炎が消えずに続きます', ko: '둘 다 공부해야 불꽃이 계속 켜져요', th: 'ทั้งสองคนต้องเรียน ไฟถึงจะติดต่อเนื่อง' },
+    '在聊天室大厅一起逛': { en: 'Hang out in the chat lobby', es: 'Pasead juntos por el vestíbulo del chat', vi: 'Cùng dạo sảnh phòng chat', ja: 'チャットロビーを一緒にお散歩', ko: '채팅 로비를 함께 돌아다녀요', th: 'เดินเล่นในล็อบบี้แชทด้วยกัน' },
+    '看看大家的小屋，随时打招呼': { en: "Visit others' homes and say hi anytime", es: 'Visitad las casas de otros y saludad cuando queráis', vi: 'Ghé thăm nhà mọi người, chào hỏi bất cứ lúc nào', ja: 'みんなのお家を見て、いつでもあいさつ', ko: '다른 사람들의 집을 구경하고 언제든 인사해요', th: 'ไปดูบ้านของทุกคน ทักทายได้ทุกเมื่อ' },
+    '朋友完成第一天学习后，你们各得 +50 积分': { en: 'When your friend finishes their first day of study, you both get +50 points', es: 'Cuando tu amigo complete su primer día de estudio, ambos recibís +50 puntos', vi: 'Khi bạn của bạn hoàn thành ngày học đầu tiên, cả hai đều được +50 điểm', ja: '友だちが初日の学習を終えると、ふたりとも +50 ポイント', ko: '친구가 첫날 학습을 마치면 둘 다 +50점', th: 'เมื่อเพื่อนเรียนครบวันแรก ทั้งคู่ได้ +50 คะแนน' },
+    '分享我的小屋': { en: 'Share my home', es: 'Compartir mi casa', vi: 'Chia sẻ nhà của tôi', ja: 'お家をシェア', ko: '내 집 공유하기', th: 'แชร์บ้านของฉัน' },
+    '复制链接': { en: 'Copy link', es: 'Copiar enlace', vi: 'Sao chép liên kết', ja: 'リンクをコピー', ko: '링크 복사', th: 'คัดลอกลิงก์' },
+    '更多分享方式': { en: 'More ways to share', es: 'Más formas de compartir', vi: 'Thêm cách chia sẻ', ja: 'ほかのシェア方法', ko: '더 많은 공유 방법', th: 'วิธีแชร์อื่น ๆ' },
+    '📈 我的邀请进度': { en: '📈 My invites', es: '📈 Mis invitaciones', vi: '📈 Tiến độ mời bạn', ja: '📈 招待の進み具合', ko: '📈 내 초대 현황', th: '📈 ความคืบหน้าการชวนเพื่อน' },
+    '已邀请': { en: 'Invited', es: 'Invitados', vi: 'Đã mời', ja: '招待済み', ko: '초대함', th: 'ชวนแล้ว' },
+    '已拿到奖励': { en: 'Rewards earned', es: 'Premios obtenidos', vi: 'Đã nhận thưởng', ja: '獲得した報酬', ko: '받은 보상', th: 'ได้รางวัลแล้ว' },
+    '本月奖励': { en: 'This month', es: 'Este mes', vi: 'Tháng này', ja: '今月の報酬', ko: '이번 달 보상', th: 'รางวัลเดือนนี้' },
+    '还没有邀请记录，分享你的小屋试试吧': { en: 'No invites yet — try sharing your home', es: 'Aún no hay invitaciones: prueba a compartir tu casa', vi: 'Chưa có lượt mời nào, thử chia sẻ ngôi nhà của bạn nhé', ja: 'まだ招待がありません。お家をシェアしてみよう', ko: '아직 초대 기록이 없어요. 집을 공유해 보세요', th: 'ยังไม่มีการชวน ลองแชร์บ้านของคุณดูสิ' },
+    '登录后可以看到你的邀请进度': { en: 'Log in to see your invite progress', es: 'Inicia sesión para ver tus invitaciones', vi: 'Đăng nhập để xem tiến độ mời bạn', ja: 'ログインすると招待の進み具合が見られます', ko: '로그인하면 초대 현황을 볼 수 있어요', th: 'เข้าสู่ระบบเพื่อดูความคืบหน้าการชวนเพื่อน' },
+    '关闭': { en: 'Close', es: 'Cerrar', vi: 'Đóng', ja: '閉じる', ko: '닫기', th: 'ปิด' },
+    '嗨，欢迎来我家！': { en: 'Hi, welcome to my home!', es: '¡Hola, bienvenido a mi casa!', vi: 'Chào, chào mừng đến nhà mình!', ja: 'やあ、うちへようこそ！', ko: '안녕, 우리 집에 온 걸 환영해!', th: 'สวัสดี ยินดีต้อนรับสู่บ้านฉัน!' },
+    '嗨，欢迎来 TeamLingua！': { en: 'Hi, welcome to TeamLingua!', es: '¡Hola, bienvenido a TeamLingua!', vi: 'Chào, chào mừng đến TeamLingua!', ja: 'やあ、TeamLingua へようこそ！', ko: '안녕, TeamLingua에 온 걸 환영해!', th: 'สวัสดี ยินดีต้อนรับสู่ TeamLingua!' },
+    '👀 只读参观': { en: '👀 View only', es: '👀 Solo ver', vi: '👀 Chỉ xem', ja: '👀 見学のみ', ko: '👀 구경만', th: '👀 ดูอย่างเดียว' },
+    '奇奇 · 主持人': { en: 'Qiqi · Host', es: 'Qiqi · Anfitriona', vi: 'Qiqi · Người dẫn', ja: 'チーチー · 司会', ko: '치치 · 진행자', th: 'ชีชี่ · พิธีกร' },
+    '{name} 邀请你来玩，注册后你也能有自己的小屋和形象': { en: '{name} invited you over! Sign up to get your own home and avatar too', es: '¡{name} te invita! Regístrate y tendrás tu propia casa y avatar', vi: '{name} mời bạn đến chơi! Đăng ký để có nhà và nhân vật của riêng bạn', ja: '{name} があなたを招待しています。登録するとあなたも自分のお家とアバターが持てます', ko: '{name}님이 초대했어요! 가입하면 나만의 집과 캐릭터가 생겨요', th: '{name} ชวนคุณมาเล่น! สมัครแล้วคุณก็จะมีบ้านและตัวละครของตัวเอง' },
+    '欢迎来玩！注册后你也能有自己的小屋和形象': { en: 'Welcome! Sign up to get your own home and avatar', es: '¡Bienvenido! Regístrate y tendrás tu propia casa y avatar', vi: 'Chào mừng! Đăng ký để có nhà và nhân vật của riêng bạn', ja: 'ようこそ！登録するとあなたも自分のお家とアバターが持てます', ko: '환영해요! 가입하면 나만의 집과 캐릭터가 생겨요', th: 'ยินดีต้อนรับ! สมัครแล้วคุณจะมีบ้านและตัวละครของตัวเอง' },
+    '{n} 位小伙伴在大厅聊天': { en: '{n} buddies chatting in the lobby', es: '{n} compañeros charlando en el vestíbulo', vi: '{n} bạn đang trò chuyện ở sảnh', ja: '{n} 人の仲間がロビーでおしゃべり中', ko: '{n}명의 친구가 로비에서 대화 중', th: 'มีเพื่อน {n} คนคุยกันอยู่ในล็อบบี้' },
+    '含 AI 伙伴': { en: 'Includes AI buddies', es: 'Incluye compañeros IA', vi: 'Gồm cả bạn AI', ja: 'AI の仲間を含む', ko: 'AI 친구 포함', th: 'รวมเพื่อน AI' },
+    '我也要一间小屋': { en: 'I want a home too', es: 'Yo también quiero una casa', vi: 'Mình cũng muốn có nhà', ja: 'わたしもお家がほしい', ko: '나도 집을 갖고 싶어요', th: 'ฉันก็อยากมีบ้าน' },
+    '先看看 TeamLingua 是什么': { en: 'First, see what TeamLingua is', es: 'Primero, ver qué es TeamLingua', vi: 'Xem TeamLingua là gì trước', ja: 'まず TeamLingua を見てみる', ko: '먼저 TeamLingua 둘러보기', th: 'ดูก่อนว่า TeamLingua คืออะไร' },
+    '完成第一天学习，你和 {name} 各得 +50 积分': { en: 'Finish your first day of study and you and {name} each get +50 points', es: 'Completa tu primer día de estudio y tú y {name} recibís +50 puntos cada uno', vi: 'Hoàn thành ngày học đầu tiên, bạn và {name} mỗi người được +50 điểm', ja: '初日の学習を終えると、あなたと {name} にそれぞれ +50 ポイント', ko: '첫날 학습을 마치면 나와 {name}님 모두 +50점', th: 'เรียนครบวันแรก คุณและ {name} ได้คนละ +50 คะแนน' },
+    '完成第一天学习，你和邀请你的朋友各得 +50 积分': { en: 'Finish your first day of study and you and the friend who invited you each get +50 points', es: 'Completa tu primer día de estudio y tú y quien te invitó recibís +50 puntos cada uno', vi: 'Hoàn thành ngày học đầu tiên, bạn và người mời bạn mỗi người được +50 điểm', ja: '初日の学習を終えると、あなたと招待してくれた友だちにそれぞれ +50 ポイント', ko: '첫날 학습을 마치면 나와 초대한 친구 모두 +50점', th: 'เรียนครบวันแรก คุณและเพื่อนที่ชวนได้คนละ +50 คะแนน' },
+    '{name} 邀请你来小屋玩': { en: '{name} invited you to their home', es: '{name} te invita a su casa', vi: '{name} mời bạn đến nhà chơi', ja: '{name} がお家に招待しています', ko: '{name}님이 집으로 초대했어요', th: '{name} ชวนคุณมาเที่ยวบ้าน' },
+    '你的朋友邀请你来小屋玩': { en: 'Your friend invited you over', es: 'Tu amigo te invita a su casa', vi: 'Bạn của bạn mời bạn đến nhà chơi', ja: '友だちがお家に招待しています', ko: '친구가 집으로 초대했어요', th: 'เพื่อนของคุณชวนมาเที่ยวบ้าน' },
+    '一起学英语，一起养宠物、装扮小屋': { en: 'Learn English, raise a pet and decorate your home together', es: 'Aprended inglés, cuidad una mascota y decorad juntos', vi: 'Cùng học tiếng Anh, nuôi thú cưng và trang trí nhà', ja: '一緒に英語を学んで、ペットを育てて、お家を飾ろう', ko: '함께 영어 공부하고, 펫을 키우고, 집을 꾸며요', th: 'เรียนภาษาอังกฤษ เลี้ยงสัตว์ และแต่งบ้านด้วยกัน' },
+    '已有账号？': { en: 'Already have an account?', es: '¿Ya tienes cuenta?', vi: 'Đã có tài khoản?', ja: 'アカウントをお持ちですか？', ko: '이미 계정이 있나요?', th: 'มีบัญชีแล้ว?' },
+    '登录': { en: 'Log in', es: 'Iniciar sesión', vi: 'Đăng nhập', ja: 'ログイン', ko: '로그인', th: 'เข้าสู่ระบบ' },
+    '登录后会弹出确认，接受后就能成为 {name} 的学习搭档': { en: "After you log in you'll be asked to confirm, then you become {name}'s study partner", es: 'Al iniciar sesión verás una confirmación; acéptala y serás compañero de estudio de {name}', vi: 'Sau khi đăng nhập sẽ có xác nhận, chấp nhận là thành bạn học của {name}', ja: 'ログイン後に確認が表示され、承認すると {name} の学習パートナーになれます', ko: '로그인하면 확인 창이 떠요. 수락하면 {name}님의 학습 파트너가 돼요', th: 'หลังเข้าสู่ระบบจะมีให้ยืนยัน กดรับแล้วจะเป็นคู่เรียนของ {name}' }
+  };
+  /* ---- unify existing invite-reward copy (Aaron 2026-12-09): old key -> new text in every language, zh included ---- */
+  var S50 = NEW['朋友完成第一天学习后，你们各得 +50 积分'];
+  function plus(pre, post) { var o = { zh: (pre.zh || '') + '朋友完成第一天学习后，你们各得 +50 积分' + (post.zh || '') }; ['en', 'es', 'vi', 'ja', 'ko', 'th'].forEach(function (l) { o[l] = (pre[l] || '') + S50[l] + (post[l] || ''); }); return o; }
+  var CAP = { zh: '。本月邀请奖励有上限，也不会和原来的邀请奖励重复发放。', en: '. Monthly invite rewards are capped and are never paid twice.', es: '. Los premios por invitación tienen un límite mensual y no se pagan dos veces.', vi: '. Thưởng mời bạn có giới hạn mỗi tháng và không trả trùng.', ja: '。招待報酬には月ごとの上限があり、重複して付与されることはありません。', ko: '. 초대 보상은 월 한도가 있으며 중복 지급되지 않아요.', th: ' รางวัลการชวนมีเพดานต่อเดือน และไม่จ่ายซ้ำ' };
+  var OVR = {
+    '邀请学习搭档一起学，第一次学习后各得 +50': plus({ zh: '邀请朋友一起学：', en: 'Invite a friend: ', es: 'Invita a un amigo: ', vi: 'Mời bạn cùng học: ', ja: '友だちを招待：', ko: '친구 초대: ', th: 'ชวนเพื่อน: ' }, {}),
+    '邀请学习搭档，第一次学习后各得 +50 积分': plus({ zh: '邀请朋友：', en: 'Invite a friend: ', es: 'Invita a un amigo: ', vi: 'Mời bạn: ', ja: '友だちを招待：', ko: '친구 초대: ', th: 'ชวนเพื่อน: ' }, {}),
+    '🎉 朋友完成首日学习后也能得 +20 积分新人奖励。': plus({ zh: '🎉 ', en: '🎉 ', es: '🎉 ', vi: '🎉 ', ja: '🎉 ', ko: '🎉 ', th: '🎉 ' }, { zh: '。', en: '.', es: '.', vi: '.', ja: '。', ko: '.', th: '' }),
+    '专属邀请链接已复制！朋友注册并完成首日 20 分钟学习，你得 +50 积分': plus({ zh: '专属邀请链接已复制！', en: 'Invite link copied! ', es: '¡Enlace de invitación copiado! ', vi: 'Đã sao chép liên kết mời! ', ja: '招待リンクをコピーしました！', ko: '초대 링크를 복사했어요! ', th: 'คัดลอกลิงก์ชวนแล้ว! ' }, {}),
+    '用我的邀请码注册：+20 积分': plus({}, {}),
+    ' 你也能得 +20 积分新人奖励。': plus({ zh: ' ', en: ' ', es: ' ', vi: ' ', ja: ' ', ko: ' ', th: ' ' }, { zh: '。', en: '.', es: '.', vi: '.', ja: '。', ko: '.', th: '' }),
+    '对方第一次学习（做 5 道题）后，你们各得 +50 积分。本月邀请奖励有上限，也不会和原来的邀请奖励重复发放。': plus({}, CAP),
+    '对方接受邀请并完成第一次学习（做 5 道题）后，你们各得 +50 积分。本月邀请奖励有上限，也不会和原来的邀请奖励重复发放。': plus({}, CAP),
+    '完成第一次学习（做 5 道题），你和邀请人各得 +50 积分 🎁': { zh: '完成第一天学习后，你和邀请人各得 +50 积分 🎁', en: 'Finish your first day of study and you and your inviter each get +50 points 🎁', es: 'Completa tu primer día de estudio y tú y quien te invitó recibís +50 puntos 🎁', vi: 'Hoàn thành ngày học đầu tiên, bạn và người mời mỗi người được +50 điểm 🎁', ja: '初日の学習を終えると、あなたと招待した人にそれぞれ +50 ポイント 🎁', ko: '첫날 학습을 마치면 나와 초대한 사람 모두 +50점 🎁', th: 'เรียนครบวันแรก คุณและผู้ชวนได้คนละ +50 คะแนน 🎁' },
+    '{name} 完成 5 道题后，你们各得 +50 积分 🎁': { zh: '{name} 完成第一天学习后，你们各得 +50 积分 🎁', en: 'When {name} finishes their first day of study, you both get +50 points 🎁', es: 'Cuando {name} complete su primer día de estudio, ambos recibís +50 puntos 🎁', vi: 'Khi {name} hoàn thành ngày học đầu tiên, cả hai được +50 điểm 🎁', ja: '{name} が初日の学習を終えると、ふたりとも +50 ポイント 🎁', ko: '{name}님이 첫날 학습을 마치면 둘 다 +50점 🎁', th: 'เมื่อ {name} เรียนครบวันแรก ทั้งคู่ได้ +50 คะแนน 🎁' },
+    '先选标签，再把邀请发给对方。成为搭档后，对方第一次学习（做 5 道题），你们各得 +50 积分。': plus({ zh: '先选标签，再把邀请发给对方。', en: 'Pick a label, then send the invite. ', es: 'Elige una etiqueta y envía la invitación. ', vi: 'Chọn nhãn rồi gửi lời mời. ', ja: 'ラベルを選んで招待を送ろう。', ko: '라벨을 고른 뒤 초대를 보내세요. ', th: 'เลือกป้ายก่อน แล้วส่งคำชวน ' }, { zh: '。', en: '.', es: '.', vi: '.', ja: '。', ko: '.', th: '' }),
+    '对方必须点「接受」才会绑定，邀请 7 天内有效。对方第一次学习（做 5 道题）后你们各得 +50 积分。本月邀请奖励有上限，也不会和原来的邀请奖励重复发放。': plus({ zh: '对方必须点「接受」才会绑定，邀请 7 天内有效。', en: 'You are linked only after they tap "Accept"; the invite is valid for 7 days. ', es: 'Solo os vinculáis cuando la otra persona pulse «Aceptar»; la invitación vale 7 días. ', vi: 'Chỉ liên kết khi đối phương bấm «Chấp nhận»; lời mời có hiệu lực 7 ngày. ', ja: '相手が「承認」すると連携されます。招待は 7 日間有効です。', ko: '상대가 「수락」해야 연결돼요. 초대는 7일간 유효해요. ', th: 'ต้องให้อีกฝ่ายกด «ยอมรับ» จึงจะผูกกัน คำชวนใช้ได้ 7 วัน ' }, CAP),
+    '我在用 TeamLingua 免费练职场英语，听说读写都有，每天 20 分钟，还能和朋友一起打卡比积分。用我的链接注册并完成首日 20 分钟学习，你得 +20 积分，我得 +50 积分 🎁 {url}': { zh: '我在用 TeamLingua 免费练职场英语，听说读写都有，每天 20 分钟，还能和朋友一起打卡比积分。用我的链接注册，你完成第一天学习后，我们各得 +50 积分 🎁 {url}', en: "I'm practising workplace English for free on TeamLingua — listening, speaking, reading and writing, 20 minutes a day, with check-ins and points with friends. Sign up with my link: when you finish your first day of study, we both get +50 points 🎁 {url}", es: 'Practico inglés laboral gratis en TeamLingua: comprensión, expresión oral, lectura y escritura, 20 minutos al día, con rachas y puntos entre amigos. Regístrate con mi enlace: cuando completes tu primer día de estudio, ambos recibimos +50 puntos 🎁 {url}', vi: 'Mình đang luyện tiếng Anh công sở miễn phí trên TeamLingua: nghe, nói, đọc, viết, mỗi ngày 20 phút, còn điểm danh và so điểm với bạn bè. Đăng ký bằng liên kết của mình: khi bạn hoàn thành ngày học đầu tiên, cả hai cùng được +50 điểm 🎁 {url}', ja: 'TeamLingua で職場英語を無料で練習中。リスニング・スピーキング・読解・ライティング、1日20分、友だちと一緒にチェックインやポイントも。私のリンクで登録して初日の学習を終えると、ふたりとも +50 ポイント 🎁 {url}', ko: 'TeamLingua에서 직장 영어를 무료로 연습하고 있어요. 듣기·말하기·읽기·쓰기, 하루 20분, 친구와 출석과 점수 경쟁도 해요. 내 링크로 가입하고 첫날 학습을 마치면 우리 둘 다 +50점 🎁 {url}', th: 'ฉันฝึกภาษาอังกฤษในที่ทำงานฟรีบน TeamLingua ฟัง พูด อ่าน เขียน วันละ 20 นาที เช็กอินและสะสมคะแนนกับเพื่อนได้ สมัครผ่านลิงก์ของฉัน เมื่อคุณเรียนครบวันแรก เราได้คนละ +50 คะแนน 🎁 {url}' },
+    '我邀请你加入 TeamLingua 小组「{name}」，一起练职场英语、每天打卡比积分。用这个链接加入小组；注册并完成首日 20 分钟学习，你得 +20 积分，我得 +50 积分 🎁 {url}': { zh: '我邀请你加入 TeamLingua 小组「{name}」，一起练职场英语、每天打卡比积分。用这个链接加入小组；你完成第一天学习后，我们各得 +50 积分 🎁 {url}', en: 'Join my TeamLingua group "{name}" to practise workplace English and check in daily. Use this link to join; when you finish your first day of study, we both get +50 points 🎁 {url}', es: 'Únete a mi grupo de TeamLingua «{name}» para practicar inglés laboral y hacer check-in a diario. Entra con este enlace; cuando completes tu primer día de estudio, ambos recibimos +50 puntos 🎁 {url}', vi: 'Mời bạn vào nhóm TeamLingua «{name}» để cùng luyện tiếng Anh công sở và điểm danh mỗi ngày. Vào nhóm bằng liên kết này; khi bạn hoàn thành ngày học đầu tiên, cả hai được +50 điểm 🎁 {url}', ja: 'TeamLingua のグループ「{name}」に参加して、一緒に職場英語を練習して毎日チェックインしよう。このリンクから参加して初日の学習を終えると、ふたりとも +50 ポイント 🎁 {url}', ko: 'TeamLingua 그룹 「{name}」에 들어와 같이 직장 영어를 연습하고 매일 출석해요. 이 링크로 들어와서 첫날 학습을 마치면 우리 둘 다 +50점 🎁 {url}', th: 'มาเข้ากลุ่ม TeamLingua «{name}» ฝึกภาษาอังกฤษในที่ทำงานและเช็กอินทุกวันด้วยกัน เข้ากลุ่มผ่านลิงก์นี้ เมื่อคุณเรียนครบวันแรก เราได้คนละ +50 คะแนน 🎁 {url}' },
+    '我在用 TeamLingua 免费练英语，还可以找学习搭档：双人火苗、PK排行榜、共养宠物。来一起学吧！成为学习搭档后，对方第一次学习（做 5 道题）我们各得 +50 积分。{url}': { zh: '我在用 TeamLingua 免费练英语，还可以找学习搭档：双人火苗、PK排行榜、共养宠物。来一起学吧！你完成第一天学习后，我们各得 +50 积分。{url}', en: "I'm learning English for free on TeamLingua, with study partners: duo streaks, PK rankings and a shared pet. Come learn with me! When you finish your first day of study, we both get +50 points. {url}", es: 'Aprendo inglés gratis en TeamLingua, con compañeros de estudio: rachas en pareja, rankings PK y mascota compartida. ¡Ven a aprender conmigo! Cuando completes tu primer día de estudio, ambos recibimos +50 puntos. {url}', vi: 'Mình đang học tiếng Anh miễn phí trên TeamLingua, có bạn học: ngọn lửa đôi, bảng xếp hạng PK, nuôi thú cưng chung. Cùng học nhé! Khi bạn hoàn thành ngày học đầu tiên, cả hai được +50 điểm. {url}', ja: 'TeamLingua で英語を無料で学んでいます。学習パートナー機能も：ふたりの炎、PK ランキング、ペットの共同飼育。一緒に学ぼう！初日の学習を終えると、ふたりとも +50 ポイント。{url}', ko: 'TeamLingua에서 무료로 영어 공부 중이에요. 학습 파트너 기능도 있어요: 듀오 불꽃, PK 랭킹, 펫 함께 키우기. 같이 공부해요! 첫날 학습을 마치면 우리 둘 다 +50점. {url}', th: 'ฉันเรียนภาษาอังกฤษฟรีบน TeamLingua มีคู่เรียนด้วย: สตรีคคู่ อันดับ PK เลี้ยงสัตว์ด้วยกัน มาเรียนด้วยกันนะ! เมื่อคุณเรียนครบวันแรก เราได้คนละ +50 คะแนน {url}' },
+    '我邀请你加入 TeamLingua 小组「{name}」，一起免费练英语。还可以成为学习搭档：双人火苗、PK排行榜、共养宠物。用这个链接加入。成为学习搭档后，对方第一次学习我们各得 +50 积分；注册并完成首日 20 分钟学习，你还可以得 +20 新人积分 🎁 {url}': { zh: '我邀请你加入 TeamLingua 小组「{name}」，一起免费练英语。还可以成为学习搭档：双人火苗、PK排行榜、共养宠物。用这个链接加入。你完成第一天学习后，我们各得 +50 积分 🎁 {url}', en: 'Join my TeamLingua group "{name}" and learn English for free. We can be study partners too: duo streaks, PK rankings and a shared pet. Join with this link. When you finish your first day of study, we both get +50 points 🎁 {url}', es: 'Únete a mi grupo de TeamLingua «{name}» y aprende inglés gratis. También podemos ser compañeros de estudio: rachas en pareja, rankings PK y mascota compartida. Entra con este enlace. Cuando completes tu primer día de estudio, ambos recibimos +50 puntos 🎁 {url}', vi: 'Mời bạn vào nhóm TeamLingua «{name}» để học tiếng Anh miễn phí. Mình còn có thể làm bạn học: ngọn lửa đôi, bảng xếp hạng PK, nuôi thú cưng chung. Vào bằng liên kết này. Khi bạn hoàn thành ngày học đầu tiên, cả hai được +50 điểm 🎁 {url}', ja: 'TeamLingua のグループ「{name}」に参加して、無料で英語を学ぼう。学習パートナーにもなれます：ふたりの炎、PK ランキング、ペットの共同飼育。このリンクから参加してね。初日の学習を終えると、ふたりとも +50 ポイント 🎁 {url}', ko: 'TeamLingua 그룹 「{name}」에 들어와 무료로 영어 공부해요. 학습 파트너도 될 수 있어요: 듀오 불꽃, PK 랭킹, 펫 함께 키우기. 이 링크로 들어오세요. 첫날 학습을 마치면 우리 둘 다 +50점 🎁 {url}', th: 'มาเข้ากลุ่ม TeamLingua «{name}» เรียนภาษาอังกฤษฟรีด้วยกัน เป็นคู่เรียนได้ด้วย: สตรีคคู่ อันดับ PK เลี้ยงสัตว์ด้วยกัน เข้าผ่านลิงก์นี้ เมื่อคุณเรียนครบวันแรก เราได้คนละ +50 คะแนน 🎁 {url}' },
+    '用上面的专属链接注册并完成首日 20 分钟学习，邀请人得 +50 积分，朋友得 +20 积分新人奖励（每月最多 10 人；自己的小号、在你设备上注册的账号不算）。': plus({}, { zh: '（每月最多 10 人；自己的小号、在你设备上注册的账号不算）。', en: ' (up to 10 people a month; your own extra accounts and accounts made on your device do not count).', es: ' (hasta 10 personas al mes; no cuentan tus cuentas secundarias ni las creadas en tu dispositivo).', vi: ' (tối đa 10 người mỗi tháng; tài khoản phụ của bạn và tài khoản tạo trên thiết bị của bạn không được tính).', ja: '（毎月最大 10 人。自分のサブアカウントや自分の端末で作ったアカウントは対象外）。', ko: ' (매달 최대 10명, 본인 부계정이나 내 기기에서 만든 계정은 제외).', th: ' (สูงสุด 10 คนต่อเดือน บัญชีสำรองของคุณหรือบัญชีที่สร้างบนอุปกรณ์ของคุณไม่นับ)' }),
+    '成为学习搭档后，对方第一次学习，各得 +50 积分': plus({}, {}),
+    '成为学习搭档后，对方第一次学习各得 +50 积分': plus({}, {}),
+    '用邀请码注册还可领 +20 新人积分': { zh: '用邀请码注册，一起来学英语', en: 'Sign up with the invite code and learn together', es: 'Regístrate con el código y aprendamos juntos', vi: 'Đăng ký bằng mã mời và cùng học nhé', ja: '招待コードで登録して一緒に学ぼう', ko: '초대 코드로 가입하고 같이 공부해요', th: 'สมัครด้วยรหัสชวน แล้วมาเรียนด้วยกัน' },
+    '搭档完成 5 道题后，你们各得 +50 积分': plus({}, {}),
+    '搭档第一次学习后各得 50 分': plus({}, {})
+  };
+  var LANGS = ['zh', 'en', 'es', 'vi', 'ja', 'ko', 'th'];
+  function applyDict() {
+    try {
+      var D = window.__TL_I18N_DATA = window.__TL_I18N_DATA || {};
+      LANGS.forEach(function (l) { D[l] = D[l] || {}; });
+      Object.keys(NEW).forEach(function (k) { LANGS.forEach(function (l) { D[l][k] = l === 'zh' ? (NEW[k].zh || k) : NEW[k][l]; }); });
+      Object.keys(OVR).forEach(function (k) { LANGS.forEach(function (l) { if (OVR[k][l] != null) D[l][k] = OVR[k][l]; }); });
+    } catch (_) {}
+  }
+  applyDict();
+  function T(k, v) { try { return window.t ? window.t(k, v) : k; } catch (_) { return k; } }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function $(id) { return document.getElementById(id); }
+  function me() { try { return (window.appState || {}).currentUser || null; } catch (_) { return null; } }
+  function rpc(name, params) {
+    var c = window.sb;
+    if (!c || typeof c.rpc !== 'function') return Promise.reject(new Error('no_client'));
+    return Promise.resolve(c.rpc(name, params || {})).then(function (r) {
+      if (!r || r.error) throw new Error((r && r.error && r.error.message) || 'rpc_error');
+      return r.data;
+    });
+  }
+  function soft(p) { return p.then(function (d) { return d; }, function () { return null; }); }
+  var ID_OK = /^[a-z0-9_]{1,24}$/;
+  function cleanOutfit(o) {
+    if (!o || typeof o !== 'object') return null;
+    var g = o.gender === 'f' || o.gender === 'm' ? o.gender : null; if (!g) return null;
+    var r = { gender: g };
+    ['hair', 'top', 'bot', 'shoe'].forEach(function (s) { r[s] = typeof o[s] === 'string' && ID_OK.test(o[s]) ? o[s] : null; });
+    return r;
+  }
+  function cleanPet(p) {
+    if (!p) return null;
+    if (typeof p === 'string') p = { species: p };
+    if (typeof p.species !== 'string' || !ID_OK.test(p.species)) return null;
+    return { species: p.species, stage: typeof p.stage === 'string' && ID_OK.test(p.stage) ? p.stage : 'young' };
+  }
+  function petUrl(p) {
+    p = cleanPet(p); if (!p) return '';
+    try { if (typeof window.petImageSrc === 'function') { var s = window.petImageSrc(p.species, p.stage); if (s) return s; } } catch (_) {}
+    return 'pets3d/pet-' + p.species + '-' + p.stage + '.webp';
+  }
+  function qiqiUrl() { return petUrl({ species: 'kiwi', stage: 'adult' }) || 'pets3d/pet-kiwi-adult.webp'; }
+  function avatarHTML(o) {
+    o = cleanOutfit(o); if (!o) return '';
+    var base = (window.CR_ASSET_BASE || 'cr/') + 'layers/' + o.gender + '_';
+    var dress = o.top && o.top.indexOf('dr_') === 0;
+    var a = [base + 'body.webp'];
+    if (o.bot && !dress) a.push(base + 'bot_' + o.bot + '.webp');
+    if (o.shoe && o.shoe !== 'none') a.push(base + 'shoe_' + o.shoe + '.webp');
+    if (o.top) a.push(base + 'top_' + o.top + '.webp');
+    if (o.hair && !(o.gender === 'm' && o.hair === 'buzz')) a.push(base + 'hair_' + o.hair + '.webp');
+    return a.map(function (s) { return '<img alt="" src="' + esc(s) + '" onerror="this.style.display=\'none\'">'; }).join('');
+  }
+
+  /* ---------- read-only mini house: borrows 小棠's TL86 geometry (TL86._spriteBox / _Pg / _migrate) without touching her code ---------- */
+  var ROOM_BOX = { x0: 150, y0: 40, x1: 1130, y1: 700 };
+  function furnBase() { return window.TL86_ASSET_BASE || '/furniture3d/'; }
+  function houseSprites(placements, catItems, cfg) {
+    var T86 = window.TL86, out = { html: '', occ: {} };
+    if (!Array.isArray(placements) || !placements.length) return out;
+    if (!T86 || typeof T86._spriteBox !== 'function' || !T86._state || typeof T86._Pg !== 'function') return out;
+    if (document.querySelector('.tl86-ov')) return out; /* the real house panel is open: never touch its state */
+    var S = T86._state, KEYS = ['catMap', 'cfg', 'draft', 'floor', 'self', 'sel', 'edit'], keep = {}, had = {};
+    KEYS.forEach(function (k) { had[k] = Object.prototype.hasOwnProperty.call(S, k); keep[k] = S[k]; });
+    try {
+      var cm = {};
+      (catItems || []).forEach(function (it) { if (it && it.key) cm[it.key] = it; });
+      placements.forEach(function (p) { if (p && p.item_key && !cm[p.item_key] && p.kind) cm[p.item_key] = { key: p.item_key, kind: p.kind, w: +p.w || 1, h: +p.h || 1, wall_side: !!p.wall_side, name_zh: p.name_zh || '' }; });
+      S.catMap = cm; if (cfg && typeof cfg === 'object') S.cfg = cfg; else if (!S.cfg) S.cfg = {};
+      S.floor = 1; S.self = false; S.sel = null; S.edit = false;
+      var list = placements.filter(function (p) { return p && +p.floor === 1 && cm[p.item_key] && typeof p.colour === 'string' && ID_OK.test(p.colour) && ID_OK.test(p.item_key); }).map(function (p) {
+        return { id: String(p.id), key: p.item_key, colour: p.colour, x: p.x == null ? null : +p.x, y: p.y == null ? null : +p.y, rot: +p.rot_deg || 0, slot: p.slot || null, on: p.on || null };
+      });
+      S.draft = list;
+      try { if (typeof T86._migrate === 'function') { list = T86._migrate(list, { placements: placements.slice(), inventory: [] }, 1) || list; S.draft = list; } } catch (_) {}
+      var Pg = T86._Pg, order = { rug: 0, floor: 1, lamp: 1, stack: 2, wall: 3, window: 3 };
+      var sorted = list.map(function (d) {
+        var it = cm[d.key] || {}, depth = 0;
+        if (!d.slot && !d.on && d.x != null) depth = Pg(d.x, d.y)[1];
+        if (d.on) { var h = list.filter(function (x) { return x.id === d.on; })[0]; if (h && h.x != null) depth = Pg(h.x, h.y)[1] + 0.5; }
+        var g = it.kind === 'rug' ? 0 : (it.kind === 'wall' || it.kind === 'window') ? -1 : 1;
+        return { d: d, it: it, g: g, k: (order[it.kind] || 1) * 10000 + depth };
+      }).sort(function (a, b) { return (a.g - b.g) || (a.k - b.k); });
+      var html = '';
+      sorted.forEach(function (o) {
+        var b = null; try { b = T86._spriteBox(o.d, o.it); } catch (_) { b = null; }
+        if (!b || !isFinite(b.x) || !isFinite(b.y)) return;
+        var tf = b.m ? (b.origin0 ? 'transform-origin:0 0;' : '') + 'transform:matrix(' + (b.m.length === 6 ? b.m : b.m.concat([0, 0])).map(function (n) { return (+n).toFixed(4); }).join(',') + ');' : b.flip ? 'transform:scaleX(-1);' : '';
+        html += '<img class="tl97-sp" alt="" draggable="false" src="' + esc(furnBase() + o.d.key + '__' + o.d.colour + '.webp?v=3') + '" onerror="this.style.display=\'none\'" style="left:' + b.x.toFixed(1) + 'px;top:' + b.y.toFixed(1) + 'px;width:' + b.w.toFixed(1) + 'px;height:' + b.h.toFixed(1) + 'px;' + tf + '">';
+        if (!o.d.slot && !o.d.on && o.d.x != null && o.it.kind !== 'rug') {
+          var r = ((o.d.rot % 360) + 360) % 360, fl = (r > 45 && r < 135) || (r > 225 && r < 315), w = fl ? (o.it.h || 1) : (o.it.w || 1), hh = fl ? (o.it.w || 1) : (o.it.h || 1);
+          for (var cx = Math.floor(o.d.x - w / 2 + 1e-6); cx < o.d.x + w / 2 - 1e-6; cx++) for (var cy = Math.floor(o.d.y - hh / 2 + 1e-6); cy < o.d.y + hh / 2 - 1e-6; cy++) out.occ[cx + ',' + cy] = 1;
+        }
+      });
+      out.html = html;
+    } catch (_) { out.html = ''; }
+    finally { KEYS.forEach(function (k) { if (had[k]) S[k] = keep[k]; else delete S[k]; }); }
+    return out;
+  }
+  function freeSpot(occ) {
+    var C = [[3, 7], [4, 7], [3, 6], [5, 7], [4, 6], [2, 8], [4, 8], [6, 7], [5, 6], [7, 6], [8, 7], [6, 5], [9, 6], [3, 8]];
+    for (var i = 0; i < C.length; i++) {
+      var c = C[i][0], r = C[i][1];
+      if (!occ[c + ',' + r] && !occ[(c + 1) + ',' + r] && !occ[(c + 1) + ',' + (r + 1)] && !occ[c + ',' + (r + 1)]) return [c + 0.5, r + 0.5, c + 1.6, r + 1.2];
+    }
+    return [3.5, 7.5, 4.6, 8.2];
+  }
+  function Pgs(c, r) { try { if (window.TL86 && typeof window.TL86._Pg === 'function') return window.TL86._Pg(c, r); } catch (_) {} return [541 + 33 * c - 33 * r, 216 + 16.5 * c + 16.5 * r]; }
+  /* opts: {placements, cat, cfg, outfit, pet, bubble, qiqi} -> fills box with a scene */
+  function drawScene(box, opts) {
+    if (!box) return {};
+    opts = opts || {};
+    var hs = houseSprites(opts.placements, opts.cat, opts.cfg);
+    var spot = freeSpot(hs.occ), av = '', pet = '', feet = Pgs(spot[0], spot[1]), pf = Pgs(spot[2], spot[3]);
+    var inner = avatarHTML(opts.outfit);
+    if (inner) av = '<div class="tl97-av" style="left:' + (feet[0] - 90).toFixed(1) + 'px;top:' + (feet[1] - 232).toFixed(1) + 'px">' + inner + '</div>';
+    else if (opts.qiqi) av = '<img class="tl97-pet" alt="" src="' + esc(qiqiUrl()) + '" style="width:150px;height:150px;left:' + (feet[0] - 75).toFixed(1) + 'px;top:' + (feet[1] - 142).toFixed(1) + 'px" onerror="this.style.display=\'none\'">';
+    var pu = petUrl(opts.pet);
+    if (pu) pet = '<img class="tl97-pet" alt="" src="' + esc(pu) + '" style="left:' + (pf[0] - 59).toFixed(1) + 'px;top:' + (pf[1] - 108).toFixed(1) + 'px" onerror="this.style.display=\'none\'">';
+    var top = (inner || opts.qiqi) ? [feet[0], feet[1] - (inner ? 236 : 146)] : null;
+    box.innerHTML = '<div class="tl97-world"><img class="tl97-room" alt="" draggable="false" src="' + esc(furnBase() + 'rooms/room_1f_v3.webp') + '">' + hs.html + av + pet + '</div>';
+    box._tl97Top = top; box._tl97Bubble = opts.bubble || '';
+    fitScene(box);
+    return { top: top };
+  }
+  function fitScene(box) {
+    var w = box && box.querySelector('.tl97-world'); if (!w) return;
+    var W = box.clientWidth, H = box.clientHeight; if (!W || !H) return;
+    var rw = ROOM_BOX.x1 - ROOM_BOX.x0, rh = ROOM_BOX.y1 - ROOM_BOX.y0, z = Math.min(W / rw, H / rh) * 1.04;
+    var tx = W / 2 - (ROOM_BOX.x0 + rw / 2) * z, ty = H / 2 - (ROOM_BOX.y0 + rh / 2) * z;
+    w.style.transform = 'translate(' + tx.toFixed(1) + 'px,' + ty.toFixed(1) + 'px) scale(' + z.toFixed(4) + ')';
+    var bub = box.parentNode && box.parentNode.querySelector('.tl97-bub');
+    if (bub) {
+      if (box._tl97Top && box._tl97Bubble) { bub.hidden = false; bub.textContent = box._tl97Bubble; bub.style.left = (tx + box._tl97Top[0] * z).toFixed(1) + 'px'; bub.style.top = (ty + box._tl97Top[1] * z - 6).toFixed(1) + 'px';
+        try { var W = box.parentNode.clientWidth, bw = bub.offsetWidth, cx = parseFloat(bub.style.left); bub.style.left = Math.max(bw / 2 + 6, Math.min(W - bw / 2 - 6, cx)).toFixed(1) + 'px'; } catch (_) {} }
+      else bub.hidden = true;
+    }
+  }
+  window.addEventListener('resize', function () { Array.prototype.forEach.call(document.querySelectorAll('.tl97-scene'), fitScene); });
+
+  /* ================= A: invite modal ================= */
+  var A = { built: false, data: null, loading: null };
+  function buildModal() {
+    var modal = $('shareModal'); if (!modal) return null;
+    var card = modal.firstElementChild; if (!card) return null;
+    var wrap = card.querySelector(':scope > .tl97-wrap');
+    if (!wrap) {
+      wrap = document.createElement('div'); wrap.className = 'tl97-wrap';
+      wrap.innerHTML =
+        '<div class="tl97-hd"><h3 data-tl97="title"></h3><button type="button" class="tl97-x" data-tl97="close">✕</button></div>' +
+        '<div class="tl97-cols"><div>' +
+          '<div class="tl97-home"><div class="tl97-scene" data-tl97="scene"></div><span class="tl97-tag" data-tl97="tag"></span><div class="tl97-cap" data-tl97="cap"></div></div>' +
+        '</div><div>' +
+          '<ul class="tl97-ben" data-tl97="ben"></ul>' +
+          '<div class="tl97-acts"><button type="button" class="tl97-main" data-tl97="share"></button><button type="button" class="tl97-ghost" data-tl97="copy"></button></div>' +
+          '<div data-tl97="morewrap"><button type="button" class="tl97-moreb" data-tl97="more"></button><div class="tl97-more" data-tl97="morebox"></div></div>' +
+          '<div class="tl97-prog" data-tl97="prog"></div>' +
+        '</div></div>';
+      card.appendChild(wrap);
+      wrap.addEventListener('click', function (e) {
+        var b = e.target.closest('[data-tl97]'); if (!b) return;
+        var k = b.getAttribute('data-tl97');
+        if (k === 'close') { try { window.closeShareModal ? window.closeShareModal() : modal.classList.add('hidden'); } catch (_) { modal.classList.add('hidden'); } }
+        else if (k === 'share') { try { if (me() && typeof window.shareInviteNative === 'function') window.shareInviteNative(); else if (typeof window.copyShareLink === 'function') window.copyShareLink(); } catch (_) {} }
+        else if (k === 'copy') { try { if (typeof window.copyShareLink === 'function') window.copyShareLink(); } catch (_) {} }
+        else if (k === 'more') { wrap.querySelector('[data-tl97="morewrap"]').classList.toggle('tl97-open'); }
+      });
+    }
+    modal.classList.add('tl97-on'); card.classList.add('tl97-card');
+    /* keep the original share tools working: move them (same ids / handlers) into 「更多分享方式」 */
+    var mb = wrap.querySelector('[data-tl97="morebox"]');
+    ['inviteCopyTextBtn', 'inviteTextBox', 'openResultCardBtn', 'openPetCardBtn', 'tlInvitePartnerBtn'].forEach(function (id) {
+      var el = $(id); if (!el || el.parentNode === mb) return;
+      if (id === 'inviteTextBox') { var lab = modal.querySelector('label[for="inviteTextBox"]'); if (lab && lab.parentNode !== mb) mb.appendChild(lab); }
+      mb.appendChild(el);
+    });
+    return wrap;
+  }
+  function paintModal() {
+    var wrap = buildModal(); if (!wrap) return;
+    var q = function (k) { return wrap.querySelector('[data-tl97="' + k + '"]'); };
+    q('title').innerHTML = '🏡 ' + esc(T('请朋友来我家玩')) + '<small>' + esc(T('邀请好友成为学习搭档，一起把家玩起来')) + '</small>';
+    q('close').setAttribute('aria-label', T('关闭'));
+    q('ben').innerHTML = [['🐾', '一起养宠物和装扮小屋', '两个人的家，越布置越舒服'], ['🔥', '双人火苗', '两人都学了，火苗才会一直亮'], ['💬', '在聊天室大厅一起逛', '看看大家的小屋，随时打招呼']].map(function (r) {
+      return '<li class="tl97-row"><div class="tl97-ic">' + r[0] + '</div><div><b>' + esc(T(r[1])) + '</b><span>' + esc(T(r[2])) + '</span></div></li>';
+    }).join('') + '<li class="tl97-rew">🎁<div>' + esc(T('朋友完成第一天学习后，你们各得 +50 积分')) + '</div></li>';
+    q('share').textContent = '🏠 ' + T('分享我的小屋');
+    q('copy').textContent = '🔗 ' + T('复制链接');
+    q('more').innerHTML = esc(T('更多分享方式')) + ' <span class="tl97-arw">▾</span>';
+    var u = me();
+    q('tag').textContent = '🏠 ' + (u ? T('我的小屋') : T('TeamLingua 小屋'));
+    q('cap').textContent = u ? T('💌 来我家坐坐，一起学英语吧') : T('登录后这里会显示你的小屋');
+    paintProgress(q('prog'));
+  }
+  function paintProgress(el) {
+    if (!el) return;
+    var u = me(), info = (window.appState || {}).inviteInfo;
+    if (!u) { el.hidden = false; el.innerHTML = '<h4>' + esc(T('📈 我的邀请进度')) + '</h4><div class="tl97-hint">' + esc(T('登录后可以看到你的邀请进度')) + '</div>'; return; }
+    var inv = info && isFinite(+info.invited) && info.invited !== null ? +info.invited : null;
+    if (inv === null) { el.hidden = true; el.innerHTML = ''; return; }
+    var got = isFinite(+info.rewarded_total) ? +info.rewarded_total : 0, mon = isFinite(+info.rewarded_this_month) ? +info.rewarded_this_month : null, cap = isFinite(+info.monthly_cap) && +info.monthly_cap > 0 ? +info.monthly_cap : null;
+    el.hidden = false;
+    var h = '<h4>' + esc(T('📈 我的邀请进度')) + '</h4>';
+    if (inv <= 0) h += '<div class="tl97-hint">' + esc(T('还没有邀请记录，分享你的小屋试试吧')) + '</div>';
+    else {
+      h += '<div class="tl97-nums"><div><b>' + inv + '</b><span>' + esc(T('已邀请')) + '</span></div><div><b>' + got + '</b><span>' + esc(T('已拿到奖励')) + '</span></div>' +
+        (mon !== null && cap ? '<div><b>' + mon + '/' + cap + '</b><span>' + esc(T('本月奖励')) + '</span></div>' : '') + '</div>' +
+        '<div class="tl97-bar"><i style="width:' + Math.max(0, Math.min(100, inv ? got / inv * 100 : 0)).toFixed(0) + '%"></i></div>';
+    }
+    h += '<div class="tl97-hint">' + esc(T('朋友完成第一天学习后，你们各得 +50 积分')) + '</div>';
+    el.innerHTML = h;
+  }
+  function loadMine() {
+    var u = me(); if (!u || !u.id) return Promise.resolve(null);
+    if (A.data && A.data.uid === u.id && Date.now() - A.data.ts < 60000) return Promise.resolve(A.data);
+    if (A.loading) return A.loading;
+    A.loading = Promise.all([soft(rpc('tl86_catalog')), soft(rpc('tl86_get_house', { p_owner: u.id })), soft(rpc('cr_profile_card', { p_user: u.id }))]).then(function (r) {
+      var cat = r[0] || {}, house = r[1] || {}, card = r[2] || {};
+      var pet = cleanPet(card.pet);
+      if (!pet) { try { var ps = (window.appState || {}).petStatus; pet = cleanPet(ps && ps.pet); } catch (_) {} }
+      A.data = { uid: u.id, ts: Date.now(), cat: cat.items || null, cfg: cat.config || null, placements: house.ok === false ? [] : (house.placements || []), outfit: card.ok === false ? null : card.outfit, pet: pet };
+      A.loading = null; return A.data;
+    }, function () { A.loading = null; return null; });
+    return A.loading;
+  }
+  function paintHome() {
+    var modal = $('shareModal'); var box = modal && modal.querySelector('.tl97-scene'); if (!box) return;
+    if (!me()) { drawScene(box, {}); return; }
+    if (!box.firstChild) drawScene(box, {});
+    loadMine().then(function (d) {
+      if (!d || modal.classList.contains('hidden')) { if (!d) drawScene(box, {}); return; }
+      drawScene(box, { placements: d.placements, cat: d.cat, cfg: d.cfg, outfit: d.outfit, pet: d.pet });
+    });
+  }
+  function onModalOpen() {
+    try {
+      paintModal(); paintHome();
+      var n = 0, iv = setInterval(function () {
+        var modal = $('shareModal'); n++;
+        if (!modal || modal.classList.contains('hidden') || n > 16) { clearInterval(iv); return; }
+        var p = modal.querySelector('[data-tl97="prog"]'); paintProgress(p); buildModal();
+        var box = modal.querySelector('.tl97-scene'); if (box) fitScene(box);
+      }, 500);
+    } catch (e) { try { console.warn('tl97 invite modal', e && e.message); } catch (_) {} }
+  }
+  function watchModal() {
+    var modal = $('shareModal'); if (!modal || modal._tl97w) return;
+    modal._tl97w = true;
+    var was = modal.classList.contains('hidden');
+    new MutationObserver(function () { var h = modal.classList.contains('hidden'); if (was && !h) onModalOpen(); was = h; }).observe(modal, { attributes: true, attributeFilter: ['class'] });
+    buildModal(); paintModal();
+    if (!was) onModalOpen();
+  }
+
+  /* ================= B: invite landing for logged-out visitors ================= */
+  function inviteParams() {
+    try {
+      var q = new URLSearchParams(location.search);
+      var inv = (q.get('invite') || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+      if (inv.length >= 6 && inv.length <= 12) return { kind: 'invite', code: inv };
+      var pc = (q.get('partner') || '').replace(/[^0-9]/g, '');
+      if (pc.length === 6) return { kind: 'partner', code: pc };
+    } catch (_) {}
+    return null;
+  }
+  function landHTML() {
+    return '<div class="tl97-top"><div class="tl97-logo"><i>T</i>TeamLingua</div><button type="button" class="tl97-login" data-l="login"></button></div>' +
+      '<div class="tl97-lwrap"><div class="tl97-lay">' +
+        '<div class="tl97-stage"><div class="tl97-scene" data-l="scene"></div><span class="tl97-tag" data-l="tag"></span><span class="tl97-ro" data-l="ro"></span><div class="tl97-bub" data-l="bub" hidden></div></div>' +
+        '<div class="tl97-side">' +
+          '<div class="tl97-hero"><h1 data-l="h1"></h1><p data-l="sub"></p></div>' +
+          '<div class="tl97-qq"><div class="tl97-qav"><img alt="" data-l="qimg"></div><div class="tl97-qbub"><small data-l="qname"></small><b data-l="qtext"></b></div></div>' +
+          '<div class="tl97-hall" data-l="hall" hidden></div>' +
+          '<div class="tl97-cta"><button type="button" class="tl97-main" data-l="signup"></button><button type="button" class="tl97-ghost" data-l="peek"></button></div>' +
+          '<div class="tl97-rew2" data-l="rew"></div>' +
+        '</div></div>' +
+        '<div class="tl97-foot"><span data-l="foot"></span> <button type="button" data-l="login2"></button></div>' +
+      '</div>';
+  }
+  var L = { el: null, p: null, name: '', ext: null, hall: null };
+  function paintLand() {
+    var el = L.el; if (!el) return;
+    var q = function (k) { return el.querySelector('[data-l="' + k + '"]'); };
+    var nm = L.name, ext = L.ext || {};
+    var hasHouse = !!(ext.outfit || (ext.placements && ext.placements.length));
+    q('login').textContent = T('登录'); q('login2').textContent = T('登录');
+    q('tag').textContent = '🏠 ' + (nm && hasHouse ? T('{name} 的小屋', { name: nm }) : T('TeamLingua 小屋'));
+    q('ro').textContent = T('👀 只读参观');
+    q('h1').textContent = nm ? T('{name} 邀请你来小屋玩', { name: nm }) : T('你的朋友邀请你来小屋玩');
+    q('sub').textContent = T('一起学英语，一起养宠物、装扮小屋');
+    q('qimg').src = qiqiUrl(); q('qname').textContent = T('奇奇 · 主持人');
+    var welcome = (typeof ext.welcome === 'string' && ext.welcome.trim()) ? ext.welcome.trim().slice(0, 140) : (nm ? T('{name} 邀请你来玩，注册后你也能有自己的小屋和形象', { name: nm }) : T('欢迎来玩！注册后你也能有自己的小屋和形象'));
+    q('qtext').textContent = welcome;
+    q('signup').textContent = '🏠 ' + T('我也要一间小屋'); q('peek').textContent = T('先看看 TeamLingua 是什么');
+    q('rew').textContent = '🎁 ' + (nm ? T('完成第一天学习，你和 {name} 各得 +50 积分', { name: nm }) : T('完成第一天学习，你和邀请你的朋友各得 +50 积分'));
+    q('foot').textContent = (L.p && L.p.kind === 'partner' && nm) ? T('已有账号？') + ' ' + T('登录后会弹出确认，接受后就能成为 {name} 的学习搭档', { name: nm }) : T('已有账号？');
+    var hall = q('hall'), hc = L.hall;
+    if (hc && isFinite(hc.n) && hc.n > 0) {
+      hall.hidden = false;
+      hall.innerHTML = '<span class="tl97-fa"><img alt="" src="' + esc(qiqiUrl()) + '"></span><div><div>' + esc(T('{n} 位小伙伴在大厅聊天', { n: hc.n })) + '</div><small>' + esc(T('含 AI 伙伴')) + '</small></div>';
+    } else { hall.hidden = true; hall.innerHTML = ''; }
+    var box = q('scene');
+    drawScene(box, hasHouse ? { placements: ext.placements || [], outfit: ext.outfit, pet: ext.pet, bubble: T('嗨，欢迎来我家！') } : { qiqi: true, bubble: T('嗨，欢迎来 TeamLingua！') });
+  }
+  function closeLand(mode) {
+    if (!L.el) return;
+    L.el.hidden = true; document.documentElement.classList.remove('tl97-land-lock');
+    try { sessionStorage.setItem('tl97_land_done', '1'); } catch (_) {}
+    if (mode) {
+      /* same path as the r69 landing's own 登录/注册 buttons */
+      try { if (typeof window.tl69OpenAuth === 'function') { window.tl69OpenAuth(mode); return; } } catch (_) {}
+      try { var lm = $('loginModal'); if (lm) lm.classList.remove('hidden'); } catch (_) {}
+      try { if (typeof window.switchAuthMode === 'function') window.switchAuthMode(mode); } catch (_) {}
+    }
+  }
+  function showLand(p) {
+    if (L.el || me()) return;
+    L.p = p;
+    var el = document.createElement('div'); el.id = 'tl97Land'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true');
+    el.innerHTML = landHTML(); document.body.appendChild(el); L.el = el;
+    document.documentElement.classList.add('tl97-land-lock');
+    el.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-l]'); if (!b || b.tagName !== 'BUTTON') return;
+      var k = b.getAttribute('data-l');
+      if (k === 'signup') closeLand('register'); else if (k === 'login' || k === 'login2') closeLand('login'); else if (k === 'peek') closeLand(null);
+    });
+    paintLand();
+    /* existing anon-safe RPCs: inviter nickname only */
+    var peek = p.kind === 'invite' ? soft(rpc('peek_invite_code', { p_code: p.code })) : soft(rpc('partner_peek_invite_public', { p_code: p.code }));
+    peek.then(function (d) { if (d && d.ok && typeof d.inviter === 'string' && d.inviter.trim()) { L.name = d.inviter.trim().slice(0, 24); paintLand(); } });
+    /* new backend (BACKEND_FOR_XIAOXI.md §2/§3/§4): used only if it exists; on any error the generic welcome stays */
+    soft(rpc('invite_landing_public', { p_code: p.code, p_kind: p.kind, p_lang: (typeof window.getLang === 'function' ? window.getLang() : '') || '' })).then(function (d) {
+      if (!d || d.ok !== true) return;
+      var ext = { outfit: cleanOutfit(d.outfit), pet: cleanPet(d.pet), placements: Array.isArray(d.placements) ? d.placements.slice(0, 120) : [], welcome: typeof d.welcome === 'string' ? d.welcome : '' };
+      if (!L.name && typeof d.inviter === 'string' && d.inviter.trim()) L.name = d.inviter.trim().slice(0, 24);
+      L.ext = ext; paintLand();
+    });
+    soft(rpc('cr_lobby_public_count')).then(function (d) {
+      if (!d || d.ok !== true) return;
+      var h = +d.humans, a = +d.ai;
+      if (!isFinite(h) || h < 0 || !isFinite(a) || a < 0) return;
+      L.hall = { n: Math.round(h) + Math.round(a) }; paintLand();
+    });
+    var iv = setInterval(function () { if (!L.el || L.el.hidden) { clearInterval(iv); return; } if (me()) { clearInterval(iv); closeLand(null); } }, 1000);
+  }
+  function maybeLand() {
+    var p = inviteParams(); if (!p) return;
+    try { if (sessionStorage.getItem('tl97_land_done') === '1') return; } catch (_) {}
+    var t0 = Date.now();
+    (function wait() {
+      if (me()) return;
+      /* returning visitor whose session is still being restored (r81 early hint): give the restore 8s before deciding */
+      var minWait = document.documentElement.classList.contains('tl81-sess') ? 8000 : 1200;
+      /* logged-out state = login modal not .hidden (r69 shows its own landing over it; ours sits on top) */
+      var lm = $('loginModal'), lmOn = lm && !lm.classList.contains('hidden');
+      if (document.readyState === 'complete' && Date.now() - t0 > minWait && lmOn) { showLand(p); return; }
+      if (Date.now() - t0 > 30000) return;
+      setTimeout(wait, 300);
+    })();
+  }
+
+  /* language switch: re-assert our strings (some batches merge lazily) and repaint */
+  function hookLang() {
+    if (typeof window.setLang !== 'function' || window.setLang.__tl97) return;
+    var sl = window.setLang;
+    window.setLang = function () { applyDict(); var r = sl.apply(this, arguments); try { applyDict(); paintModal(); if (L.el && !L.el.hidden) paintLand(); } catch (_) {} return r; };
+    window.setLang.__tl97 = true;
+  }
+  function boot() {
+    applyDict();
+    try { if (typeof window.applyI18n === 'function') window.applyI18n(); } catch (_) {}
+    watchModal(); hookLang(); maybeLand();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+  window.addEventListener('load', function () { applyDict(); hookLang(); watchModal(); setTimeout(function () { applyDict(); hookLang(); }, 1500); });
+  window.TL97Invite = { version: '97.1', _draw: drawScene, _paint: paintModal, _land: function (p) { showLand(p || { kind: 'invite', code: 'TEST00' }); } };
+})();
+</script>
+<!-- tl97-invite:js:end -->
 </body></html>
