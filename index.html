@@ -3850,165 +3850,67 @@ html.tl97-land-lock,html.tl97-land-lock body{overflow:hidden}
 #tl97Land .tl97-tag{top:auto;bottom:10px}
 </style>
 <!-- tl97-invite:css:end -->
-<!-- tl98-course:css:begin -->
-<style id="tl98-course-css">
-/* tl98-course: 线上真人外教课 课程页（弹层）+ 入口卡片。只改样式/新增前端展示，不碰后端、积分、登录、小屋。 */
-.tl98-ov{position:fixed;inset:0;z-index:3000;display:none;background:rgba(63,47,30,.45);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);font-family:var(--tlf,Nunito,"PingFang SC","Microsoft YaHei",sans-serif);color:#3F2F1E}
-.tl98-ov.on{display:flex;align-items:stretch;justify-content:center}
-.tl98-panel{position:relative;display:flex;flex-direction:column;width:100%;max-width:760px;height:100%;background:#FFFBF2;overflow:hidden}
-@media (min-width:769px){.tl98-ov.on{align-items:center;padding:24px}.tl98-panel{height:min(92vh,880px);border-radius:26px;box-shadow:0 24px 60px rgba(63,47,30,.3);border:1.5px solid #EFE6D5}}
-.tl98-top{flex:none;display:flex;align-items:center;gap:10px;padding:12px 14px;background:#fff;border-bottom:1.5px solid #EFE6D5}
-.tl98-top h2{flex:1;margin:0;font-size:16px;font-weight:900;letter-spacing:.01em;line-height:1.25;min-width:0}
-.tl98-x{flex:none;width:36px;height:36px;border-radius:50%;border:1.5px solid #EFE6D5;background:#FFFBF2;color:#5C4A36;font-size:18px;line-height:1;cursor:pointer;display:grid;place-items:center;padding:0}
-.tl98-x:active{transform:scale(.94)}
-.tl98-chips{flex:none;display:flex;gap:8px;overflow-x:auto;padding:9px 14px;background:#FFFBF2;border-bottom:1px solid #EFE6D5;scrollbar-width:none}
-.tl98-chips::-webkit-scrollbar{display:none}
-.tl98-chips button{flex:none;border:1.5px solid #EFE6D5;background:#fff;color:#5C4A36;border-radius:999px;padding:6px 12px;font:inherit;font-size:12.5px;font-weight:800;cursor:pointer;white-space:nowrap}
-.tl98-chips button:active{background:#E6F9EE;border-color:#16A34A;color:#15803D}
-.tl98-scroll{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:14px 14px 28px;scroll-behavior:smooth}
-.tl98-hero{border-radius:24px;padding:18px 16px 16px;background:linear-gradient(135deg,#FFE3EC 0%,#FFF1DF 55%,#E6F9EE 100%);border:1.5px solid #F8D3DF;box-shadow:0 3px 0 #F3DCC6,0 8px 18px rgba(214,51,108,.08)}
-.tl98-hero .tag{display:inline-block;padding:3px 10px;border-radius:999px;background:#fff;color:#C2255C;font-size:11.5px;font-weight:900;border:1.5px solid #F8C8D8}
-.tl98-hero h1{margin:9px 0 6px;font-size:23px;line-height:1.25;font-weight:900;letter-spacing:-.01em}
-.tl98-hero p{margin:0;font-size:13.5px;line-height:1.55;font-weight:700;color:#5C4A36}
-.tl98-facts{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0 0;padding:0;list-style:none}
-.tl98-facts li{padding:5px 10px;border-radius:999px;background:rgba(255,255,255,.85);border:1.5px solid #EFE6D5;font-size:12px;font-weight:800;color:#5C4A36}
-.tl98-cta{margin-top:14px;display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;border-radius:16px;padding:11px 20px;font:inherit;font-size:14.5px;font-weight:900;color:#fff;background:#16A34A;box-shadow:0 3px 0 #15803D;cursor:pointer}
-.tl98-cta:active{transform:translateY(2px);box-shadow:0 1px 0 #15803D}
-.tl98-sec{margin-top:22px;scroll-margin-top:6px}
-.tl98-sec>h3{display:flex;align-items:center;gap:8px;margin:0 0 10px;font-size:17px;font-weight:900;line-height:1.3}
-.tl98-sec>h3 .n{flex:none;width:26px;height:26px;border-radius:50%;background:#E6F9EE;color:#15803D;display:grid;place-items:center;font-size:13px;font-weight:900}
-.tl98-card{background:#fff;border:1.5px solid #EFE6D5;border-radius:20px;padding:14px;box-shadow:0 3px 0 #F0E6D2,0 4px 10px rgba(92,60,20,.05);font-size:13.5px;line-height:1.6;font-weight:600;color:#5C4A36}
-.tl98-card+.tl98-card{margin-top:10px}
-.tl98-card b,.tl98-card strong{color:#3F2F1E;font-weight:900}
-.tl98-card h4{margin:0 0 4px;font-size:15px;font-weight:900;color:#3F2F1E}
-.tl98-lead{margin:0 0 10px;font-size:13.5px;line-height:1.6;font-weight:700;color:#5C4A36}
-.tl98-tiers{display:grid;grid-template-columns:1fr;gap:10px}
-@media (min-width:560px){.tl98-tiers{grid-template-columns:1fr 1fr}}
-.tl98-tier{border-radius:20px;padding:14px;border:1.5px solid;box-shadow:0 3px 0 rgba(92,60,20,.08);font-size:13.5px;line-height:1.55;font-weight:650;color:#5C4A36}
-.tl98-tier.sp{background:#FFF0F5;border-color:#F8C8D8}
-.tl98-tier.nz{background:#EEF6FF;border-color:#C7DDF7}
-.tl98-tier .hd{display:flex;align-items:center;gap:8px;margin-bottom:6px}
-.tl98-tier .em{flex:none;width:34px;height:34px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:18px}
-.tl98-tier h4{margin:0;font-size:16px;font-weight:900;color:#3F2F1E}
-.tl98-tier ul{margin:6px 0 0;padding:0;list-style:none}
-.tl98-tier li{position:relative;padding-left:16px;margin-top:4px}
-.tl98-tier li::before{content:"";position:absolute;left:3px;top:.62em;width:6px;height:6px;border-radius:50%;background:#16A34A}
-.tl98-tier .fit{margin-top:8px;padding:7px 10px;border-radius:12px;background:rgba(255,255,255,.8);font-weight:800;color:#3F2F1E}
-.tl98-two{display:grid;grid-template-columns:1fr;gap:10px;margin-top:10px}
-@media (min-width:560px){.tl98-two{grid-template-columns:1fr 1fr}}
-.tl98-two .tl98-card+.tl98-card{margin-top:0}
-.tl98-tbl{width:100%;border-collapse:separate;border-spacing:0;font-size:13px;overflow:hidden;border-radius:18px;border:1.5px solid #EFE6D5;background:#fff}
-.tl98-tbl th,.tl98-tbl td{padding:10px 6px;text-align:center;border-bottom:1px solid #F3EBDC;line-height:1.3}
-.tl98-tbl tr:last-child td{border-bottom:0}
-.tl98-tbl thead th{background:#FFF4E0;font-size:11.5px;font-weight:900;color:#8A5A1E}
-.tl98-tbl th:first-child,.tl98-tbl td:first-child{text-align:left;padding-left:10px;font-weight:900;color:#3F2F1E;width:34%}
-.tl98-tbl td{font-weight:900;font-size:14px;color:#15803D}
-.tl98-tbl td.na{color:#B8A68F;font-weight:700}
-.tl98-tbl .sub{display:block;font-size:11px;font-weight:700;color:#8A7460;margin-top:2px}
-.tl98-note{margin:8px 2px 0;font-size:12px;line-height:1.55;font-weight:700;color:#8A7460}
-.tl98-time{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
-.tl98-time .big{flex:none;padding:10px 14px;border-radius:18px;background:#FFF0F5;border:1.5px solid #F8C8D8;text-align:center}
-.tl98-time .big .d{font-size:12px;font-weight:900;color:#C2255C}
-.tl98-time .big .t{font-size:26px;font-weight:900;line-height:1.1;color:#3F2F1E}
-.tl98-time .big .z{font-size:11px;font-weight:800;color:#8A7460}
-.tl98-time .nz2{flex:1;min-width:150px;font-size:13.5px;font-weight:800;color:#3F2F1E;line-height:1.5}
-.tl98-time .nz2 span{display:block;font-size:12px;font-weight:700;color:#8A7460}
-.tl98-pend{display:inline-block;margin-top:2px;padding:2px 9px;border-radius:999px;background:#FFF4E0;border:1.5px dashed #E8B04A;color:#8A5A1E;font-size:12px;font-weight:900}
-.tl98-rules{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.tl98-rules>div{border-radius:18px;padding:12px 6px;background:#fff;border:1.5px solid #EFE6D5;text-align:center;box-shadow:0 3px 0 #F0E6D2}
-.tl98-rules .v{font-size:19px;font-weight:900;color:#15803D;line-height:1.2}
-.tl98-rules .l{margin-top:3px;font-size:12px;font-weight:800;color:#5C4A36;line-height:1.35}
-.tl98-cx{display:grid;grid-template-columns:1fr;gap:10px}
-@media (min-width:560px){.tl98-cx{grid-template-columns:1fr 1fr}}
-.tl98-cx>div{border-radius:20px;padding:14px;border:1.5px solid;font-size:13.5px;line-height:1.55;font-weight:700;color:#5C4A36}
-.tl98-cx .ok{background:#E6F9EE;border-color:#B7E8C9}
-.tl98-cx .no{background:#FFF1E6;border-color:#F6CDA6}
-.tl98-cx h4{margin:0 0 4px;font-size:15px;font-weight:900;color:#3F2F1E}
-.tl98-steps{margin:0;padding:0;list-style:none;counter-reset:s}
-.tl98-steps>li{position:relative;counter-increment:s;padding:12px 12px 12px 48px;margin-top:10px;background:#fff;border:1.5px solid #EFE6D5;border-radius:18px;font-size:13.5px;line-height:1.55;font-weight:650;color:#5C4A36;box-shadow:0 3px 0 #F0E6D2}
-.tl98-steps>li:first-child{margin-top:0}
-.tl98-steps>li::before{content:counter(s);position:absolute;left:12px;top:12px;width:26px;height:26px;border-radius:50%;background:#16A34A;color:#fff;font-size:13px;font-weight:900;display:grid;place-items:center}
-.tl98-steps b{color:#3F2F1E;font-weight:900}
-.tl98-tbdlink{margin-top:8px;padding:9px 11px;border-radius:12px;border:2px dashed #E8588A;background:#FFF0F5;color:#C2255C;font-size:12.5px;font-weight:900;line-height:1.45}
-.tl98-form{margin-top:12px}
-.tl98-form fieldset{margin:0 0 12px;padding:0;border:0;min-width:0}
-.tl98-form legend,.tl98-form label.lb{display:block;margin:0 0 6px;padding:0;font-size:13px;font-weight:900;color:#3F2F1E}
-.tl98-form input[type=text]{width:100%;box-sizing:border-box;border:1.5px solid #EFE6D5;border-radius:14px;padding:10px 12px;font:inherit;font-size:14px;font-weight:700;background:#FFFBF2;color:#3F2F1E;outline:none}
-.tl98-form input[type=text]:focus{border-color:#16A34A;background:#fff}
-.tl98-opts{display:flex;flex-wrap:wrap;gap:8px}
-.tl98-opts label{display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border:1.5px solid #EFE6D5;border-radius:999px;background:#FFFBF2;font-size:13px;font-weight:800;color:#5C4A36;cursor:pointer}
-.tl98-opts input{accent-color:#16A34A;margin:0}
-.tl98-opts label:has(input:checked){background:#E6F9EE;border-color:#16A34A;color:#15803D}
-.tl98-sub{width:100%;border:0;border-radius:16px;padding:13px;font:inherit;font-size:15px;font-weight:900;color:#fff;background:#C9B79F;box-shadow:0 3px 0 #B09A80;cursor:pointer}
-.tl98-hint{display:none;margin-top:8px;padding:9px 12px;border-radius:12px;background:#FFF4E0;color:#8A5A1E;font-size:13px;font-weight:800}
-.tl98-hint.on{display:block}
-.tl98-faq details{background:#fff;border:1.5px solid #EFE6D5;border-radius:16px;margin-top:8px;overflow:hidden}
-.tl98-faq summary{list-style:none;cursor:pointer;padding:12px 38px 12px 14px;position:relative;font-size:14px;font-weight:900;line-height:1.4;color:#3F2F1E}
-.tl98-faq summary::-webkit-details-marker{display:none}
-.tl98-faq summary::after{content:"+";position:absolute;right:14px;top:50%;transform:translateY(-50%);font-size:20px;font-weight:900;color:#16A34A}
-.tl98-faq details[open] summary::after{content:"−"}
-.tl98-faq details p{margin:0;padding:0 14px 13px;font-size:13.5px;line-height:1.6;font-weight:650;color:#5C4A36}
-.tl98-foot{margin-top:22px;text-align:center;font-size:12px;font-weight:700;color:#8A7460;line-height:1.6}
-/* entry cards (home) */
-.tl98-entry{display:flex;align-items:center;gap:12px;width:100%;box-sizing:border-box;margin-top:14px;padding:11px 14px;border:1.5px solid #EFE6D5;border-radius:18px;background:#fff;box-shadow:0 3px 0 #F0E6D2,0 4px 10px rgba(92,60,20,.05);font:inherit;text-align:left;cursor:pointer;color:#5C4A36}
-.tl98-entry:active{transform:scale(.985)}
-.tl98-entry .ic{flex:none;width:38px;height:38px;border-radius:50%;background:#FFE9F0;display:grid;place-items:center;font-size:19px}
-.tl98-entry .tx{flex:1;min-width:0}
-.tl98-entry .t1{display:block;font-size:14px;font-weight:900;color:#3F2F1E;line-height:1.3}
-.tl98-entry .t2{display:block;margin-top:1px;font-size:12px;font-weight:700;color:#8A7460;line-height:1.35}
-.tl98-entry .ar{flex:none;font-size:18px;font-weight:900;color:#B8A68F}
-.tl98-entry.rail{margin-top:0}
-@media (min-width:769px){#tl69Home .tl98-entry.home{display:none}}
-@media (max-width:768px){#tl69Rail .tl98-entry.rail{display:none}}
-/* subscription plans: three equal cards */
-.tl98-plans{display:grid;grid-template-columns:1fr;gap:10px}
-.tl98-plan{background:#fff;border:1.5px solid #EFE6D5;border-radius:20px;padding:14px;box-shadow:0 3px 0 #F0E6D2,0 4px 10px rgba(92,60,20,.05)}
-.tl98-plan h4{margin:0;font-size:16px;font-weight:900;color:#3F2F1E}
-.tl98-plan .d{margin:4px 0 8px;min-height:2.9em;font-size:13px;line-height:1.5;font-weight:650;color:#5C4A36}
-.tl98-prow{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 0;border-top:1px dashed #EFE6D5}
-.tl98-prow .pp{min-width:0}
-.tl98-prow .pn{display:block;font-size:11.5px;font-weight:800;color:#8A7460}
-.tl98-prow .pv{display:block;font-size:19px;font-weight:900;color:#15803D;line-height:1.2}
-.tl98-prow .pv small{font-size:12px;font-weight:800;color:#8A7460;margin-left:2px}
-.tl98-pay{flex:none;display:flex;flex-direction:column;align-items:center;gap:1px;border:1.5px dashed #E8588A;background:#FFF0F5;color:#C2255C;border-radius:14px;padding:6px 10px;font:inherit;font-size:12px;font-weight:900;line-height:1.25;cursor:pointer}
-.tl98-pay em{font-style:normal;font-size:10.5px;font-weight:800;color:#C2255C;opacity:.85}
-.tl98-pay:active{transform:scale(.97)}
-.tl98-ben{margin:6px 0 8px;padding:0;list-style:none;font-size:13px;line-height:1.5;font-weight:650;color:#5C4A36}
-.tl98-ben li{position:relative;padding-left:16px;margin-top:3px}
-.tl98-ben li::before{content:"";position:absolute;left:3px;top:.62em;width:6px;height:6px;border-radius:50%;background:#16A34A}
-.tl98-fine{margin:8px 0 0;font-size:11.5px;font-weight:700;color:#8A7460}
-/* plan 1 headline block */
-.tl98-hl{margin:8px 0 6px;padding:12px 12px 10px;border-radius:16px;background:#E6F9EE;border:1.5px solid #B7E8C9}
-.tl98-hl .who{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:800;color:#15803D}
-.tl98-hl .ai{display:inline-block;padding:1px 8px;border-radius:999px;background:#16A34A;color:#fff;font-size:11px;font-weight:900;letter-spacing:.04em}
-.tl98-hl .mn{margin-top:6px;font-size:21px;line-height:1.3;font-weight:900;color:#3F2F1E;letter-spacing:-.01em}
-.tl98-hl mark{background:linear-gradient(transparent 55%,#FDE68A 55%);color:#15803D;padding:0 2px;font-weight:900}
-.tl98-hl .lg{margin-top:6px;font-size:12.5px;line-height:1.45;font-weight:700;color:#5C4A36}
-.tl98-ben{font-size:12px !important;color:#8A7460 !important}
-.tl98-ben li{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-.tl98-soon{flex:none;font-style:normal;font-size:10.5px;font-weight:800;line-height:1.3;padding:1px 7px;border-radius:999px;background:#FFF4E0;border:1px solid #E8C98A;color:#8A5A1E}
-/* topic packs */
-.tl98-packs{display:grid;grid-template-columns:1fr;gap:10px}
-@media (min-width:560px){.tl98-packs{grid-template-columns:1fr 1fr}}
-.tl98-pack{background:#fff;border:1.5px solid #EFE6D5;border-radius:20px;padding:14px;box-shadow:0 3px 0 #F0E6D2,0 4px 10px rgba(92,60,20,.05);display:flex;flex-direction:column;align-items:flex-start;gap:4px}
-.tl98-pack h4{margin:0;font-size:16px;font-weight:900;color:#3F2F1E}
-.tl98-pack .d{margin:0;font-size:13px;font-weight:700;color:#5C4A36}
-.tl98-pack .pv{font-size:24px;font-weight:900;color:#15803D;line-height:1.2;margin:4px 0 6px}
-.tl98-topics h4{margin:0 0 6px}
-.tl98-topics .lv{margin-top:8px}
-.tl98-topics .lvn{font-size:13px;font-weight:900;color:#15803D;margin-bottom:4px}
-.tl98-topics ul{margin:0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:6px}
-.tl98-topics li{display:inline-flex;align-items:center;gap:6px;padding:5px 6px 5px 11px;border-radius:999px;background:#FFFBF2;border:1.5px solid #EFE6D5;font-size:12.5px;font-weight:800;color:#3F2F1E}
-.tl98-topics li em{font-style:normal;font-size:10.5px;font-weight:800;padding:1px 7px;border-radius:999px}
-.tl98-topics li em.monthly{background:#E6F9EE;color:#15803D}
-.tl98-topics li em.addon{background:#FFF0F5;color:#C2255C}
-
-/* tl98-contact */
-.tl98-csbtn{display:block;width:100%;font:inherit;font-size:12.5px;font-weight:900;cursor:pointer;text-align:left}
-.tl98-cs-toast{position:fixed;left:50%;bottom:calc(28px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);z-index:4000;max-width:90vw;padding:11px 16px;border-radius:14px;background:#3F2F1E;color:#fff;font:800 14px/1.4 var(--tlf,Nunito,"PingFang SC",sans-serif);box-shadow:0 6px 18px rgba(0,0,0,.25);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;text-align:center}
-.tl98-cs-toast.on{opacity:1;transform:translate(-50%,0)}
+<!-- tl99-simple:css:begin -->
+<style id="tl99-simple-css">
+/* tl99-simple: 订阅页简化版（两页弹层）+ 首页两张入口卡。只做前端展示，不碰后端、积分、登录、小屋。 */
+.tl99-ov{position:fixed;inset:0;z-index:3000;display:none;background:rgba(63,47,30,.45);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);font-family:var(--tlf,Nunito,"PingFang SC","Microsoft YaHei",sans-serif);color:#3F2F1E}
+.tl99-ov.on{display:flex;align-items:stretch;justify-content:center}
+.tl99-panel{position:relative;display:flex;flex-direction:column;width:100%;max-width:960px;height:100%;background:#FFFBF2;overflow:hidden}
+@media (min-width:769px){.tl99-ov.on{align-items:center;padding:24px}.tl99-panel{height:min(92vh,780px);border-radius:26px;box-shadow:0 24px 60px rgba(63,47,30,.3);border:1.5px solid #EFE6D5}}
+.tl99-top{flex:none;display:flex;align-items:center;gap:10px;padding:12px 14px;background:#fff;border-bottom:1.5px solid #EFE6D5}
+.tl99-top h2{flex:1;margin:0;font-size:17px;font-weight:900;line-height:1.25;min-width:0}
+.tl99-x{flex:none;width:36px;height:36px;border-radius:50%;border:1.5px solid #EFE6D5;background:#FFFBF2;color:#5C4A36;font-size:18px;line-height:1;cursor:pointer;display:grid;place-items:center;padding:0}
+.tl99-x:active{transform:scale(.94)}
+.tl99-scroll{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:14px 14px 28px}
+.tl99-lead{margin:2px 2px 12px;font-size:13.5px;line-height:1.55;font-weight:700;color:#5C4A36}
+.tl99-h{margin:22px 2px 10px;font-size:17px;font-weight:900}
+.tl99-grid3,.tl99-grid2{display:grid;grid-template-columns:1fr;gap:12px}
+@media (min-width:769px){.tl99-grid3{grid-template-columns:repeat(3,1fr)}.tl99-grid2{grid-template-columns:repeat(2,1fr)}}
+.tl99-card{position:relative;display:flex;flex-direction:column;background:#fff;border:1.5px solid #EFE6D5;border-radius:20px;padding:16px 14px 14px;box-shadow:0 3px 0 #F0E6D2,0 4px 10px rgba(92,60,20,.05);color:#5C4A36}
+.tl99-card h4{margin:0 0 8px;font-size:17px;font-weight:900;line-height:1.3;color:#3F2F1E}
+.tl99-tag{align-self:flex-start;margin:-2px 0 8px;padding:2px 9px;border-radius:999px;background:#FFF0F5;color:#C2255C;font-size:11px;font-weight:900;border:1.5px solid #F8C8D8}
+.tl99-tag.big{display:inline-block;margin:0 0 10px;font-size:12px;padding:3px 11px}
+.tl99-pr{margin:0 0 6px}
+.tl99-pr .r{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:7px 0;border-top:1px dashed #EFE6D5}
+.tl99-pr .r:first-child{border-top:0}
+.tl99-pr .pn{font-size:12px;font-weight:800;color:#8A7460}
+.tl99-pr .pv{font-size:21px;font-weight:900;color:#15803D;line-height:1.2}
+.tl99-pr .pv small{font-size:12px;font-weight:800;color:#8A7460;margin-left:2px}
+.tl99-big{margin:0 0 6px;font-size:30px;font-weight:900;color:#15803D;line-height:1.2}
+.tl99-ul{flex:1;margin:6px 0 12px;padding:0;list-style:none;font-size:13px;line-height:1.5;font-weight:650}
+.tl99-ul li{position:relative;padding-left:16px;margin-top:6px;display:flex;align-items:flex-start;gap:6px;flex-wrap:wrap}
+.tl99-ul li::before{content:"";position:absolute;left:3px;top:.58em;width:6px;height:6px;border-radius:50%;background:#16A34A}
+.tl99-ul mark{background:linear-gradient(transparent 55%,#FDE68A 55%);color:#15803D;padding:0 2px;font-weight:900}
+.tl99-ul b{color:#3F2F1E;font-weight:900}
+.tl99-soon,.tl99-now{flex:none;font-style:normal;font-size:10.5px;font-weight:800;line-height:1.3;padding:1px 7px;border-radius:999px}
+.tl99-soon{background:#FFF4E0;border:1px solid #E8C98A;color:#8A5A1E}
+.tl99-now{background:#E6F9EE;border:1px solid #B7E8C9;color:#15803D}
+.tl99-cs{display:block;width:100%;border:0;border-radius:14px;padding:11px 14px;font:inherit;font-size:14.5px;font-weight:900;color:#fff;background:#16A34A;box-shadow:0 3px 0 #15803D;cursor:pointer}
+.tl99-cs:active{transform:translateY(2px);box-shadow:0 1px 0 #15803D}
+.tl99-topics{margin-top:12px;background:#fff;border:1.5px solid #EFE6D5;border-radius:20px;padding:12px 14px;font-size:13px;line-height:1.6;font-weight:650;color:#5C4A36}
+.tl99-topics .tt{font-size:14px;font-weight:900;color:#3F2F1E;margin-bottom:2px}
+.tl99-topics p{margin:6px 0 0}
+.tl99-topics b{display:inline-block;min-width:3.2em;margin-right:6px;color:#15803D;font-weight:900}
+.tl99-foot{margin-top:22px;text-align:center;font-size:12.5px;font-weight:700;color:#8A7460;line-height:1.6}
+.tl99-foot p{margin:0 0 6px}
+.tl99-link{border:1.5px solid #EFE6D5;background:#fff;color:#15803D;border-radius:999px;padding:7px 16px;font:inherit;font-size:13px;font-weight:900;cursor:pointer}
+.tl99-link:active{background:#E6F9EE}
+/* 首页入口卡 */
+.tl99-entries{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+.tl99-entries.rail{margin-top:0}
+.tl99-entry{display:flex;align-items:center;gap:12px;width:100%;box-sizing:border-box;padding:11px 14px;border:1.5px solid #EFE6D5;border-radius:18px;background:#fff;box-shadow:0 3px 0 #F0E6D2,0 4px 10px rgba(92,60,20,.05);font:inherit;text-align:left;cursor:pointer;color:#5C4A36}
+.tl99-entry:active{transform:scale(.985)}
+.tl99-entry .ic{flex:none;width:38px;height:38px;border-radius:50%;background:#FFE9F0;display:grid;place-items:center;font-size:19px}
+.tl99-entry .tx{flex:1;min-width:0}
+.tl99-entry .t1{display:block;font-size:14px;font-weight:900;color:#3F2F1E;line-height:1.3}
+.tl99-entry .t2{display:block;margin-top:1px;font-size:12px;font-weight:700;color:#8A7460;line-height:1.35}
+.tl99-entry .ar{flex:none;font-size:18px;font-weight:900;color:#B8A68F}
+@media (min-width:769px){#tl69Home .tl99-entries.home{display:none}}
+@media (max-width:768px){#tl69Rail .tl99-entries.rail{display:none}}
+.tl99-toast{position:fixed;left:50%;bottom:calc(28px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);z-index:4000;max-width:90vw;padding:11px 16px;border-radius:14px;background:#3F2F1E;color:#fff;font:800 14px/1.4 var(--tlf,Nunito,"PingFang SC",sans-serif);box-shadow:0 6px 18px rgba(0,0,0,.25);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;text-align:center}
+.tl99-toast.on{opacity:1;transform:translate(-50%,0)}
 </style>
-<!-- tl98-course:css:end -->
+<!-- tl99-simple:css:end -->
 </head>
 <body class="theme-b min-h-screen flex flex-col antialiased selection:bg-indigo-100 selection:text-indigo-700">
     
@@ -34820,246 +34722,121 @@ window.CR_ASSET_BASE = window.CR_ASSET_BASE || "cr/";
 })();
 </script>
 <!-- tl97-invite:js:end -->
-<!-- tl98-course:js:begin -->
-<script id="tl98-course-js">
-/* tl98-course: 线上真人外教课课程页（弹层）+ 首页入口卡片。纯前端展示：不请求后端、不存数据、不碰积分/登录/小屋。
-   文案来源：online_classes/enrollment_copy_draft.md（附二页面清单、FAQ）、online_pricing_final.md、schedule_plan_v2.md。
+<!-- tl99-simple:js:begin -->
+<script id="tl99-simple-js">
+/* tl99-simple: 订阅页简化版，拆成两页（弹层，纯前端展示：不请求后端、不存数据、不碰积分/登录/小屋）。
+   #subscribe =「网站订阅」：① AI 会员、② AI 会员 + 每月 1 节口语课、③ AI 会员 + 每月 4 节口语课。
+   #course    =「外教线上课」：口语课 / 新西兰外教课 课时价（数字原样取自 release_course 线上版）+ 主题课包。
+   每张卡：价格 + 3–4 条短要点 +「联系客服」按钮（复制微信号 TeamLingua，沿用线上版逻辑）。
    语言：zh、en 有文案；es/vi/ja/ko/th 没有译文，回退到 en。 */
 (function () {
   'use strict';
-  if (window.TL98Course) return;
-  var ID = 'tl98Course';
+  if (window.TL99Simple) return;
+  var ID = 'tl99Page';
   /* ---------- 文案 (zh / en) ---------- */
   var C = {
-    entry1: { zh: '真人外教课', en: 'Live online classes' },
-    entry2: { zh: '60 分钟 · 小组课 / 一对一', en: '60 min · group / one-on-one' },
-    title: { zh: '线上真人外教课', en: 'Live Online English Classes' },
+    e1t: { zh: '网站订阅', en: 'Website subscription' },
+    e1s: { zh: 'AI 会员 · 口语课套餐', en: 'AI Membership · Speaking Class plans' },
+    e2t: { zh: '外教线上课', en: 'Live online classes' },
+    e2s: { zh: '60 分钟 · 小组课 / 一对一', en: '60 min · group / one-on-one' },
     close: { zh: '关闭', en: 'Close' },
     tag: { zh: '首期筹备中', en: 'First term coming soon' },
-    h1: { zh: 'TeamLingua 线上真人外教课', en: 'TeamLingua Live Online English Classes' },
-    sub: { zh: '线上真人外教课，每节 60 分钟，在线上与真人外教直接对话练习。', en: '60-minute lessons with a real teacher online.' },
-    f1: { zh: '每节 60 分钟', en: '60 minutes per lesson' },
-    f2: { zh: '小组课 3–5 人', en: 'Groups of 3–5' },
-    f3: { zh: '每月 4 节一期', en: '4 lessons a month per term' },
-    f4: { zh: '另有一对一', en: 'One-on-one too' },
-    go: { zh: '去报名 ↓', en: 'Sign up ↓' },
-    nav: { zh: ['课程介绍', '价格', '订阅方案', '主题课包', '上课时段', '开班规则', '取消规则', '报名', '常见问题'], en: ['Classes', 'Prices', 'Subscriptions', 'Topic packs', 'Schedule', 'Class rules', 'Cancellation', 'Sign up', 'FAQ'] },
-    s1: { zh: '课程介绍', en: 'About the classes' },
-    s1lead: { zh: '线上真人外教课，每节 60 分钟，小组课 3–5 人，每月 4 节一期，另有一对一。课程分口语课和新西兰外教课两档。', en: 'Every lesson is 60 minutes online with a real teacher. Group classes have 3–5 students and run 4 lessons a month; one-on-one is available too. There are two tiers: Speaking Class and New Zealand Tutor Class.' },
+    soon: { zh: '即将上线', en: 'Coming soon' },
+    now: { zh: '现已可用', en: 'Available now' },
+    contact: { zh: '联系客服', en: 'Contact us' },
+    detail: { zh: '详情请咨询客服', en: 'For details, please contact support' },
+    toCourse: { zh: '看外教线上课 ›', en: 'Live online classes ›' },
+    toSub: { zh: '看网站订阅 ›', en: 'Website subscription ›' },
+    subLead: { zh: '三档方案，可按月、按季或按年付款。', en: 'Three plans, paid monthly, quarterly or yearly.' },
+    pM: { zh: '月付', en: 'Monthly' }, pQ: { zh: '季付', en: 'Quarterly' }, pY: { zh: '年付', en: 'Yearly' },
+    uM: { zh: '/月', en: '/month' }, uQ: { zh: '/季', en: '/quarter' }, uY: { zh: '/年', en: '/year' },
+    /* 订阅 */
+    p1n: { zh: 'AI 会员', en: 'AI Membership' },
+    p1a: { zh: '与奇奇<mark>一对一</mark>完整练习', en: 'Full <mark>one-on-one</mark> practice with Qiqi' },
+    p1b: { zh: '每日积分翻倍 · 奇奇记住学习进度', en: 'Double daily points · Qiqi remembers your progress' },
+    p1c: { zh: '每日情景陪练，主题自选 · 错题本带讲解', en: 'Daily scenario practice, topic of your choice · Wrong-answer notebook with explanations' },
+    p1d: { zh: '不含真人课', en: 'Live classes not included' },
+    p2n: { zh: 'AI + 每月 1 节口语课', en: 'AI + 1 Speaking Class a month' },
+    p3n: { zh: 'AI + 每月 4 节口语课', en: 'AI + 4 Speaking Classes a month' },
+    pAi: { zh: '包含「AI 会员」的全部内容', en: 'Everything in AI Membership' },
+    p2l: { zh: '每月 1 节口语课，每节 60 分钟', en: 'One 60-minute Speaking Class lesson per month' },
+    p3l: { zh: '每月 4 节口语课，每节 60 分钟', en: 'Four 60-minute Speaking Class lessons per month' },
+    pAiSoon: { zh: '与奇奇一对一完整练习现已可用，其余 AI 权益即将上线', en: 'Full one-on-one practice with Qiqi is available now; other AI benefits are coming soon' },
+    /* 外教线上课 */
+    cLead: { zh: '每节 60 分钟，价格单位：人民币。', en: 'Every lesson is 60 minutes. Prices are in RMB (¥).' },
     spT: { zh: '口语课', en: 'Speaking Class' },
-    sp1: { zh: '每节价格较低（小组课 ¥49）', en: 'Lower price per lesson (group class ¥49)' },
-    sp2: { zh: '首期开 1 个小组班，同时开放一对一', en: 'First term: 1 group class, plus one-on-one' },
-    spFit: { zh: '适合想多开口练习、控制预算的学员', en: 'Good for students who want more speaking practice on a budget' },
     nzT: { zh: '新西兰外教课', en: 'New Zealand Tutor Class' },
-    nz1: { zh: '新西兰本地老师', en: 'Teachers based in New Zealand' },
-    nz2: { zh: '首期只做一对一', en: 'First term: one-on-one only' },
-    nzFit: { zh: '适合想要本地英语环境和口音的学员', en: 'Good for students who want to get used to the local English-speaking environment and accent' },
     gT: { zh: '小组课', en: 'Group class' },
-    gB: { zh: '每节 60 分钟，每班 3–5 人，每月 4 节一期。小组课按水平分到同等级班级。', en: '60 minutes per lesson, 3–5 students per class, 4 lessons a month. You are placed in a group with students at your level.' },
-    oT: { zh: '一对一预约', en: 'One-on-one booking' },
-    oB: { zh: '一位学员配一位外教。外教每周公布固定的可约时段，在里面选一个，至少提前 24 小时预约。每位学员每周最多约 2 节。', en: 'One student with one teacher. Teachers post fixed bookable time slots each week; pick one and book at least 24 hours ahead. Each student can book up to 2 lessons per week.' },
-    s2: { zh: '价格表', en: 'Prices' },
-    thType: { zh: '类型', en: 'Type' },
-    th1: { zh: '单节', en: 'Per lesson' },
-    th2: { zh: '每月 4 节', en: '4 lessons / month' },
-    th3: { zh: '12 节课包', en: '12-lesson pack' },
-    rSpG: { zh: '口语课|小组课', en: 'Speaking Class|Group class' },
-    rNzG: { zh: '新西兰外教课|小组课', en: 'New Zealand Tutor Class|Group class' },
-    rSpO: { zh: '口语课|一对一', en: 'Speaking Class|One-on-one' },
-    rNzO: { zh: '新西兰外教课|一对一', en: 'New Zealand Tutor Class|One-on-one' },
-    priceNote: { zh: '以上价格均为每节 60 分钟，单位：人民币。课包有效期 3 个月，从首次上课日开始算（等开班、延期期间不占有效期）。', en: 'Every lesson is 60 minutes. Prices are in RMB (¥). A lesson pack is valid for 3 months, counted from your first lesson (time spent waiting for a class to open or being postponed does not count).' },
-    sS: { zh: '订阅方案', en: 'Subscription plans' },
-    sLead: { zh: '三套方案可以按月、按季或按年付款。', en: 'Each plan can be paid monthly, quarterly or yearly.' },
-    pl1n: { zh: 'AI 会员', en: 'AI Membership' },
-    pl1tag: { zh: 'AI', en: 'AI' },
-    pl1who: { zh: '与 AI 伙伴奇奇', en: 'With Qiqi, your AI buddy' },
-    pl1main: { zh: '与奇奇<mark>一对一</mark>完整练习', en: 'Full <mark>one-on-one</mark> practice with Qiqi' },
-    pl1l: {
-      zh: ['每日积分翻倍', '奇奇记住学习进度', '每日情景陪练，主题自选', '错题本带讲解'],
-      en: ['Double daily points', 'Qiqi remembers your learning progress', 'Daily scenario practice, topic of your choice', 'Wrong-answer notebook with explanations']
-    },
-    soonTag: { zh: '即将上线', en: 'Coming soon' },
-    pl1x: { zh: '不含真人课', en: 'Live classes not included' },
-    pl2n: { zh: 'AI + 每月 1 节口语课', en: 'AI + 1 Speaking Class a month' },
-    pl2d: { zh: '包含「AI 会员」的全部内容，另加每月 1 节 60 分钟口语课。', en: 'Everything in AI Membership, plus one 60-minute Speaking Class lesson per month.' },
-    pl3n: { zh: 'AI + 每月 4 节口语课', en: 'AI + 4 Speaking Classes a month' },
-    pl3d: { zh: '包含「AI 会员」的全部内容，另加每月 4 节 60 分钟口语课。', en: 'Everything in AI Membership, plus four 60-minute Speaking Class lessons per month.' },
-    pM: { zh: '月付', en: 'Monthly' },
-    pQ: { zh: '季付', en: 'Quarterly' },
-    pY: { zh: '年付', en: 'Yearly' },
-    uM: { zh: '/月', en: '/month' },
-    uQ: { zh: '/季', en: '/quarter' },
-    uY: { zh: '/年', en: '/year' },
-    payBtn: { zh: '联系客服', en: 'Contact us' },
-    payTbd: { zh: '', en: '' },
-    payHint: { zh: '客服微信：TeamLingua', en: 'Support WeChat: TeamLingua' },
-    sNote: { zh: '续费、退款和预约规则：即将公布', en: 'Renewal, refund and booking rules: coming soon' },
+    oT: { zh: '一对一', en: 'One-on-one' },
+    perL: { zh: '/节', en: '/lesson' },
+    cl1: { zh: '每节 60 分钟', en: '60 minutes per lesson' },
+    cl2: { zh: '小组课每班最多 5 人', en: 'Group classes have up to 5 students' },
+    cl3: { zh: '一对一：一位学员配一位外教', en: 'One-on-one: one student, one teacher' },
     tpT: { zh: '主题课包', en: 'Topic packs' },
-    tpDays: { zh: '每周一、三、五上课', en: 'Classes on Monday, Wednesday and Friday' },
-    tpM_n: { zh: '月度主题包', en: 'Monthly topic pack' },
-    tpM_d: { zh: '12 节 · 2 个主题', en: '12 lessons · 2 topics' },
-    tpA_n: { zh: '独立加购主题', en: 'Add-on topic' },
-    tpA_d: { zh: '6 节 · 1 个主题', en: '6 lessons · 1 topic' },
-    tpListT: { zh: '主题名单', en: 'Topic list' },
-    tpLv: {
-      zh: [
-        ['入门', [['自我介绍与日常寒暄', 0], ['购物与点餐', 0], ['出国旅行', 0], ['兴趣爱好与周末安排', 0], ['看病与紧急求助', 1]]],
-        ['中级', [['租房与居家生活', 0], ['表达观点与讨论', 0], ['职场日常沟通', 0], ['电话与视频会议', 0], ['节日与中西文化', 1]]],
-        ['高级', [['求职面试', 0], ['演讲与当众表达', 0], ['时事与社会话题', 0], ['商务谈判与客户沟通', 0], ['留学与海外生活', 1]]]
-      ],
-      en: [
-        ['Beginner', [['自我介绍与日常寒暄', 0], ['购物与点餐', 0], ['出国旅行', 0], ['兴趣爱好与周末安排', 0], ['看病与紧急求助', 1]]],
-        ['Intermediate', [['租房与居家生活', 0], ['表达观点与讨论', 0], ['职场日常沟通', 0], ['电话与视频会议', 0], ['节日与中西文化', 1]]],
-        ['Advanced', [['求职面试', 0], ['演讲与当众表达', 0], ['时事与社会话题', 0], ['商务谈判与客户沟通', 0], ['留学与海外生活', 1]]]
-      ]
-    },
-    tpMonthly: { zh: '月度包', en: 'Monthly pack' },
-    tpAddon: { zh: '独立加购', en: 'Add-on' },
-    s3: { zh: '上课时段', en: 'Schedule' },
-    tDay: { zh: '周六', en: 'Saturday' },
-    tZone: { zh: '中国时间', en: 'China time' },
-    tNz: { zh: '新西兰 14:00（冬令时 13:00）', en: 'New Zealand 14:00 (13:00 in winter time)' },
-    tNzS: { zh: '新西兰夏令时比中国快 5 小时，冬令时快 4 小时。', en: 'New Zealand is 5 hours ahead of China in daylight saving time, and 4 hours ahead in winter time.' },
-    t1: { zh: '首期只开 1 个口语课小组班，同时开放口语课一对一；新西兰外教课首期只做一对一。', en: 'The first term opens one Speaking Class group, and Speaking Class one-on-one is also available. New Zealand Tutor Class is one-on-one only in the first term.' },
-    t2: { zh: '首课暂定 2027-01-09（周六），前提是收款和课程页都准备好。', en: 'First lesson tentatively 9 January 2027 (Saturday), provided payment and the course page are ready.' },
-    t3: { zh: '所有时间为中国时间，括号内为新西兰时间。', en: 'All times are China time, with New Zealand time in brackets.' },
-    s4: { zh: '开班规则', en: 'Class opening rules' },
-    r1v: { zh: '满 3 人', en: '3 students' },
-    r1l: { zh: '开班', en: 'to open a class' },
-    r2v: { zh: '最多 5 人', en: 'Max 5' },
-    r2l: { zh: '每班', en: 'per class' },
-    r3v: { zh: '前 7 天', en: '7 days before' },
-    r3l: { zh: '首课前判断能否开班', en: 'we check whether the class opens' },
-    rText: { zh: '首课前 7 天人数不足 3 人，会延期一周，仍不足就合并到同等级的班，我们会在首课前 7 天通知你。', en: 'If fewer than 3 students have signed up 7 days before the first lesson, the class is postponed by one week; if there are still too few, it is merged into a class of the same level. We will notify you 7 days before the first lesson.' },
-    s5: { zh: '取消规则', en: 'Cancellation' },
-    c1h: { zh: '提前至少 6 小时取消', en: 'Cancel at least 6 hours ahead' },
-    c1b: { zh: '这节课退回课包，不扣。', en: 'The lesson is returned to your pack and not deducted.' },
-    c2h: { zh: '6 小时内取消或缺席', en: 'Cancel within 6 hours, or miss the lesson' },
-    c2b: { zh: '照常扣课，不补课也不退费。', en: 'The lesson is deducted as usual, with no make-up lesson and no refund.' },
-    cNote: { zh: '一对一改期同样按此规则执行。', en: 'Rescheduling a one-on-one lesson follows the same rule.' },
-    s6: { zh: '报名步骤', en: 'How to sign up' },
-    st1: { zh: '<b>填写报名信息：</b>姓名、联系方式、英语水平（自评）、选小组课或一对一、选口语课或新西兰外教课、“方便上课的时段”。', en: '<b>Fill in the sign-up form:</b> name, contact, English level (self-assessed), group class or one-on-one, Speaking Class or New Zealand Tutor Class, and “times that suit you”.' },
-    st2: { zh: '<b>分班：</b>小组课按水平分到同等级班级；一对一选外教每周公布的可约时段，至少提前 24 小时预约；每位学员每周最多约 2 节。', en: '<b>Placement:</b> For group classes, you are placed with students at your level; for one-on-one, choose from the slots the teacher posts each week and book at least 24 hours ahead (up to 2 lessons per week).' },
-    st3: { zh: '<b>付款：</b>目前请添加客服微信 TeamLingua 报名并付款，在线支付即将开通。', en: '<b>Payment:</b> For now, add our WeChat TeamLingua to sign up and pay. Online payment coming soon.' },
-    linkTbd: { zh: '联系客服', en: 'Contact us' },
-    st4: { zh: '<b>开班确认：</b>首课前 7 天确认能否开班。能开班就发上课链接和时间；不够 3 人就延期一周，再不够就合并到同等级的班。', en: '<b>Class confirmation:</b> 7 days before the first lesson we confirm whether the class opens. If it does, we send you the class link and time; with fewer than 3 students it is postponed by one week, and if still too few, merged into a class of the same level.' },
-    contact: { zh: '对外联系方：Amy 的经营主体。', en: 'External contact: Amy’s business entity.' },
-    fName: { zh: '姓名', en: 'Name' },
-    fContact: { zh: '联系方式', en: 'Contact' },
-    fLevel: { zh: '英语水平（自评）', en: 'English level (self-assessed)' },
-    fType: { zh: '课型', en: 'Class type' },
-    fTypeO: { zh: ['小组课', '一对一'], en: ['Group class', 'One-on-one'] },
-    fTutor: { zh: '课程档位', en: 'Class tier' },
-    fTutorO: { zh: ['口语课', '新西兰外教课'], en: ['Speaking Class', 'New Zealand Tutor Class'] },
-    fSlot: { zh: '方便上课的时段（可多选）', en: 'Times that suit you (choose any)' },
-    fSlotO: { zh: ['周六上午', '周六下午', '周日上午', '周日下午', '工作日晚上'], en: ['Saturday morning', 'Saturday afternoon', 'Sunday morning', 'Sunday afternoon', 'Weekday evenings'] },
-    fSlotX: { zh: '其他时段（可补充）', en: 'Other times (optional)' },
-    fSubmit: { zh: '联系客服报名', en: 'Contact us to sign up' },
-    fHint: { zh: '客服微信：TeamLingua', en: 'Support WeChat: TeamLingua' },
-    s7: { zh: '常见问题', en: 'FAQ' },
-    faq: {
-      zh: [
-        ['小组课几个人开班？', '满 3 人开班，每班最多 5 人。'],
-        ['人数不够怎么办？', '首课前 7 天人数不足 3 人，会延期一周，仍不足就合并到同等级的班，我们会在首课前 7 天通知你。'],
-        ['中国时间和新西兰时间怎么换算？', '新西兰夏令时比中国快 5 小时，冬令时快 4 小时。首期口语课小组班：周六 09:00（新西兰 14:00，冬令时 13:00）。'],
-        ['一对一怎么预约？', '外教每周公布固定的可约时段，在里面选一个，至少提前 24 小时预约。每位学员每周最多约 2 节。'],
-        ['怎么付款？', '目前请添加客服微信 TeamLingua 报名并付款，在线支付即将开通。'],
-        ['临时取消扣课吗？', '提前至少 6 小时取消，这节课退回课包，不扣；6 小时内取消或缺席，照常扣 1 节。一对一改期也按这个规则。'],
-        ['课包多久内要用完？', '3 个月内，从你第一次上课那天开始算，等开班或延期的时间不算在内。'],
-        ['可以退款吗？', '6 小时内取消或缺席的课时不补课，也不退费。']
-      ],
-      en: [
-        ['How many students does a group class need to open?', 'A class opens with 3 students, and each class has at most 5.'],
-        ['What if there are not enough students?', 'If fewer than 3 students have signed up 7 days before the first lesson, the class is postponed by one week; if there are still too few, it is merged into a class of the same level. We will notify you 7 days before the first lesson.'],
-        ['What is the time difference between China and New Zealand?', 'New Zealand is 5 hours ahead of China in daylight saving time and 4 hours ahead in winter time. The first-term Speaking Class group is on Saturday 09:00 China time (New Zealand 14:00, or 13:00 in winter time).'],
-        ['How do I book a one-on-one lesson?', 'Teachers post fixed bookable time slots each week. Pick one and book at least 24 hours ahead. Each student can book up to 2 lessons per week.'],
-        ['How do I pay?', 'For now, add our WeChat TeamLingua to sign up and pay. Online payment coming soon.'],
-        ['Is a lesson deducted if I cancel late?', 'Cancel at least 6 hours ahead and the lesson is returned to your pack, not deducted. Cancel within 6 hours or miss the lesson and 1 lesson is deducted as usual. Rescheduling a one-on-one lesson follows the same rule.'],
-        ['How long is a lesson pack valid?', '3 months, counted from the day of your first lesson. Time spent waiting for a class to open or being postponed does not count.'],
-        ['Can I get a refund?', 'Lessons cancelled within 6 hours, or missed, are not made up and not refunded.']
-      ]
-    },
-    foot: { zh: '线上真人外教课 · TeamLingua', en: 'Live online classes · TeamLingua' }
+    tpMn: { zh: '月度主题包', en: 'Monthly topic pack' },
+    tpMa: { zh: '12 节课，2 个主题', en: '12 lessons, 2 topics' },
+    tpAn: { zh: '单主题加购', en: 'Single-topic add-on' },
+    tpAa: { zh: '6 节课，1 个主题', en: '6 lessons, 1 topic' },
+    tpTopics: { zh: '主题名单', en: 'Topics' },
+    lv: {
+      zh: [['入门', '自我介绍与日常寒暄 · 购物与点餐 · 出国旅行 · 兴趣爱好与周末安排 · 看病与紧急求助'],
+           ['中级', '租房与居家生活 · 表达观点与讨论 · 职场日常沟通 · 电话与视频会议 · 节日与中西文化'],
+           ['高级', '求职面试 · 演讲与当众表达 · 时事与社会话题 · 商务谈判与客户沟通 · 留学与海外生活']],
+      en: [['Beginner', '自我介绍与日常寒暄 · 购物与点餐 · 出国旅行 · 兴趣爱好与周末安排 · 看病与紧急求助'],
+           ['Intermediate', '租房与居家生活 · 表达观点与讨论 · 职场日常沟通 · 电话与视频会议 · 节日与中西文化'],
+           ['Advanced', '求职面试 · 演讲与当众表达 · 时事与社会话题 · 商务谈判与客户沟通 · 留学与海外生活']]
+    }
   };
-  var root = null, lastLang = null, lastFocus = null, prevOverflow = '';
+  var root = null, lastLang = null, lastPage = null, lastFocus = null, prevOverflow = '', page = 'sub';
   function lang() { var l = 'zh'; try { l = (typeof window.getLang === 'function' && window.getLang()) || 'zh'; } catch (_) {} return l === 'zh' ? 'zh' : 'en'; }
   function T(k) { var o = C[k]; return o ? (o[lang()] != null ? o[lang()] : o.en) : k; }
   function $(s, r) { return (r || document).querySelector(s); }
+  function li(t, extra) { return '<li><span>' + t + '</span>' + (extra || '') + '</li>'; }
+  function soon() { return '<em class="tl99-soon">' + T('soon') + '</em>'; }
+  function btn() { return '<button type="button" class="tl99-cs" data-tl99="contact">' + T('contact') + '</button>'; }
 
-  function html() {
-    var nav = T('nav'), ids = ['tl98-s1', 'tl98-s2', 'tl98-s3', 'tl98-topic', 'tl98-s5', 'tl98-s6', 'tl98-s7', 'tl98-s8', 'tl98-s9'];
-    var h = '';
-    h += '<div class="tl98-top"><h2>' + T('title') + '</h2><button type="button" class="tl98-x" data-tl98="close" aria-label="' + T('close') + '">✕</button></div>';
-    h += '<div class="tl98-chips">' + nav.map(function (n, i) { return '<button type="button" data-tl98-go="' + ids[i] + '">' + n + '</button>'; }).join('') + '</div>';
-    h += '<div class="tl98-scroll" id="tl98Scroll">';
-    h += '<div class="tl98-hero"><span class="tag">' + T('tag') + '</span><h1>' + T('h1') + '</h1><p>' + T('sub') + '</p>' +
-      '<ul class="tl98-facts"><li>' + T('f1') + '</li><li>' + T('f2') + '</li><li>' + T('f3') + '</li><li>' + T('f4') + '</li></ul>' +
-      '<button type="button" class="tl98-cta" data-tl98-go="tl98-s8">' + T('go') + '</button></div>';
-    /* 1 intro */
-    h += '<section class="tl98-sec" id="tl98-s1"><h3><span class="n">1</span>' + T('s1') + '</h3><p class="tl98-lead">' + T('s1lead') + '</p>' +
-      '<div class="tl98-tiers">' +
-      '<div class="tl98-tier sp"><div class="hd"><span class="em">🧑‍🏫</span><h4>' + T('spT') + '</h4></div><ul><li>' + T('sp1') + '</li><li>' + T('sp2') + '</li></ul><div class="fit">' + T('spFit') + '</div></div>' +
-      '<div class="tl98-tier nz"><div class="hd"><span class="em">🥝</span><h4>' + T('nzT') + '</h4></div><ul><li>' + T('nz1') + '</li><li>' + T('nz2') + '</li></ul><div class="fit">' + T('nzFit') + '</div></div>' +
-      '</div><div class="tl98-two"><div class="tl98-card"><h4>👥 ' + T('gT') + '</h4>' + T('gB') + '</div><div class="tl98-card"><h4>🗓️ ' + T('oT') + '</h4>' + T('oB') + '</div></div></section>';
-    /* 2 prices */
-    function row(k, a, b, c) { var lb = T(k).split('|'); return '<tr><td>' + lb[0] + '<span class="sub">' + lb[1] + '</span></td><td>' + a + '</td>' + (b ? '<td>' + b + '</td><td>' + c + '</td>' : '<td class="na">—</td><td class="na">—</td>') + '</tr>'; }
-    h += '<section class="tl98-sec" id="tl98-s2"><h3><span class="n">2</span>' + T('s2') + '</h3><table class="tl98-tbl"><thead><tr><th>' + T('thType') + '</th><th>' + T('th1') + '</th><th>' + T('th2') + '</th><th>' + T('th3') + '</th></tr></thead><tbody>' +
-      row('rSpG', '¥49', '¥188', '¥528') + row('rNzG', '¥89', '¥338', '¥961') + row('rSpO', '¥149') + row('rNzO', '¥200') +
-      '</tbody></table><p class="tl98-note">' + T('priceNote') + '</p></section>';
-    /* 3 subscription plans (three equal cards, no "recommended" label) */
-    var PL = [['pl1n', 'pl1d', ['¥19', '¥49', '¥129']], ['pl2n', 'pl2d', ['¥59', '¥169', '¥599']], ['pl3n', 'pl3d', ['¥198', '¥568', '¥1,988']]];
-    var PER = [['pM', 'uM'], ['pQ', 'uQ'], ['pY', 'uY']];
-    h += '<section class="tl98-sec" id="tl98-s3"><h3><span class="n">3</span>' + T('sS') + '</h3><p class="tl98-lead">' + T('sLead') + '</p><div class="tl98-plans">' +
-      PL.map(function (pl, i) {
-        return '<div class="tl98-plan"><h4>' + T(pl[0]) + '</h4>' +
-          (i === 0 ? '<div class="tl98-hl"><div class="who"><span class="ai">' + T('pl1tag') + '</span>' + T('pl1who') + '</div><div class="mn">' + T('pl1main') + '</div></div><ul class="tl98-ben">' + T('pl1l').map(function (x) { return '<li><span>' + x + '</span><em class="tl98-soon">' + T('soonTag') + '</em></li>'; }).join('') + '</ul>' : '<p class="d">' + T(pl[1]) + '</p>') +
-          PER.map(function (pe, j) { return '<div class="tl98-prow"><div class="pp"><span class="pn">' + T(pe[0]) + '</span><span class="pv">' + pl[2][j] + '<small>' + T(pe[1]) + '</small></span></div>' +
-            '<button type="button" class="tl98-pay" data-tl98="pay" data-plan="' + (i + 1) + '-' + (j + 1) + '"><span>' + T('payBtn') + '</span></button></div>'; }).join('') + (i === 0 ? '<p class="tl98-fine">' + T('pl1x') + '</p>' : '') + '</div>';
-      }).join('') + '</div><div class="tl98-hint" id="tl98PayHint">' + T('payHint') + '</div><p class="tl98-note">' + T('sNote') + '</p></section>';
-    /* 4 topic packs (价格：Aaron 已同意；主题名单来自 topic_packs_design.md 扩展主题库) */
-    var TP = [['tpM_n', 'tpM_d', '¥528'], ['tpA_n', 'tpA_d', '¥269']];
-    h += '<section class="tl98-sec" id="tl98-topic"><h3><span class="n">4</span>' + T('tpT') + '</h3>' +
-      '<p class="tl98-lead">' + T('tpDays') + '</p><div class="tl98-packs">' +
-      TP.map(function (tp, i) {
-        return '<div class="tl98-pack"><h4>' + T(tp[0]) + '</h4><p class="d">' + T(tp[1]) + '</p><div class="pv">' + tp[2] + '</div>' +
-          '<button type="button" class="tl98-pay" data-tl98="pay" data-plan="topic-' + (i + 1) + '"><span>' + T('payBtn') + '</span></button></div>';
-      }).join('') + '</div>' +
-      '<div class="tl98-card tl98-topics"><h4>' + T('tpListT') + '</h4>' +
-      T('tpLv').map(function (lv) {
-        return '<div class="lv"><div class="lvn">' + lv[0] + '</div><ul>' + lv[1].map(function (t) {
-          return '<li><span>' + t[0] + '</span><em class="' + (t[1] ? 'addon' : 'monthly') + '">' + T(t[1] ? 'tpAddon' : 'tpMonthly') + '</em></li>';
-        }).join('') + '</ul></div>';
-      }).join('') + '</div></section>';
-    /* 4 schedule */
-    h += '<section class="tl98-sec" id="tl98-s5"><h3><span class="n">5</span>' + T('s3') + '</h3><div class="tl98-card"><div class="tl98-time"><div class="big"><div class="d">' + T('tDay') + '</div><div class="t">09:00</div><div class="z">' + T('tZone') + '</div></div>' +
-      '<div class="nz2">' + T('tNz') + '<span>' + T('tNzS') + '</span></div></div>' +
-      '<p style="margin:12px 0 0">' + T('t1') + '</p><p style="margin:8px 0 0"><b>' + T('t2') + '</b></p><p style="margin:8px 0 0">' + T('t3') + '</p>' +
-      '</div></section>';
-    /* 4 class rules */
-    h += '<section class="tl98-sec" id="tl98-s6"><h3><span class="n">6</span>' + T('s4') + '</h3><div class="tl98-rules">' +
-      '<div><div class="v">' + T('r1v') + '</div><div class="l">' + T('r1l') + '</div></div><div><div class="v">' + T('r2v') + '</div><div class="l">' + T('r2l') + '</div></div><div><div class="v">' + T('r3v') + '</div><div class="l">' + T('r3l') + '</div></div></div>' +
-      '<div class="tl98-card" style="margin-top:10px">' + T('rText') + '</div></section>';
-    /* 5 cancellation */
-    h += '<section class="tl98-sec" id="tl98-s7"><h3><span class="n">7</span>' + T('s5') + '</h3><div class="tl98-cx"><div class="ok"><h4>✅ ' + T('c1h') + '</h4>' + T('c1b') + '</div><div class="no"><h4>⏱️ ' + T('c2h') + '</h4>' + T('c2b') + '</div></div><p class="tl98-note">' + T('cNote') + '</p></section>';
-    /* 6 sign up */
-    var fo = T('fTypeO'), ft = T('fTutorO'), fs = T('fSlotO');
-    function opts(name, type, arr) { return '<div class="tl98-opts">' + arr.map(function (x) { return '<label><input type="' + type + '" name="tl98_' + name + '"' + (type === 'radio' ? ' value="' + x + '"' : '') + '>' + x + '</label>'; }).join('') + '</div>'; }
-    h += '<section class="tl98-sec" id="tl98-s8"><h3><span class="n">8</span>' + T('s6') + '</h3><ol class="tl98-steps"><li>' + T('st1') + '</li><li>' + T('st2') + '</li><li>' + T('st3') + '<button type="button" class="tl98-tbdlink tl98-csbtn" data-tl98="contact">' + T('linkTbd') + '</button></li><li>' + T('st4') + '</li></ol>' +
-      '<p class="tl98-note">' + T('contact') + '</p>' +
-      '<form class="tl98-form tl98-card" novalidate onsubmit="return false">' +
-      '<fieldset><label class="lb" for="tl98n">' + T('fName') + '</label><input type="text" id="tl98n" autocomplete="off"></fieldset>' +
-      '<fieldset><label class="lb" for="tl98c">' + T('fContact') + '</label><input type="text" id="tl98c" autocomplete="off"></fieldset>' +
-      '<fieldset><label class="lb" for="tl98l">' + T('fLevel') + '</label><input type="text" id="tl98l" autocomplete="off"></fieldset>' +
-      '<fieldset><legend>' + T('fType') + '</legend>' + opts('type', 'radio', fo) + '</fieldset>' +
-      '<fieldset><legend>' + T('fTutor') + '</legend>' + opts('tutor', 'radio', ft) + '</fieldset>' +
-      '<fieldset><legend>' + T('fSlot') + '</legend>' + opts('slot', 'checkbox', fs) + '<div style="margin-top:8px"><input type="text" id="tl98x" placeholder="' + T('fSlotX') + '" autocomplete="off"></div></fieldset>' +
-      '<button type="button" class="tl98-sub" data-tl98="submit">' + T('fSubmit') + '</button><div class="tl98-hint" id="tl98Hint">' + T('fHint') + '</div></form></section>';
-    /* 7 faq */
-    h += '<section class="tl98-sec tl98-faq" id="tl98-s9"><h3><span class="n">9</span>' + T('s7') + '</h3>' + T('faq').map(function (q) { return '<details><summary>' + q[0] + '</summary><p>' + q[1] + '</p></details>'; }).join('') + '</section>';
-    h += '<div class="tl98-foot">' + T('foot') + '</div></div>';
+  /* ---------- 两页的内容 ---------- */
+  function prices(p) {
+    var per = [['pM', 'uM'], ['pQ', 'uQ'], ['pY', 'uY']];
+    return '<div class="tl99-pr">' + per.map(function (pe, j) {
+      return '<div class="r"><span class="pn">' + T(pe[0]) + '</span><span class="pv">' + p[j] + '<small>' + T(pe[1]) + '</small></span></div>';
+    }).join('') + '</div>';
+  }
+  function subPage() {
+    var h = '<p class="tl99-lead">' + T('subLead') + '</p><div class="tl99-grid3">';
+    h += '<div class="tl99-card"><h4>' + T('p1n') + '</h4>' + prices(['¥19', '¥49', '¥129']) +
+      '<ul class="tl99-ul">' + li('<b>' + T('p1a') + '</b>', '<em class="tl99-now">' + T('now') + '</em>') + li(T('p1b'), soon()) + li(T('p1c'), soon()) + li(T('p1d')) + '</ul>' + btn() + '</div>';
+    h += '<div class="tl99-card"><span class="tl99-tag">' + T('tag') + '</span><h4>' + T('p2n') + '</h4>' + prices(['¥59', '¥169', '¥599']) +
+      '<ul class="tl99-ul">' + li(T('pAi')) + li(T('p2l')) + li(T('pAiSoon')) + '</ul>' + btn() + '</div>';
+    h += '<div class="tl99-card"><span class="tl99-tag">' + T('tag') + '</span><h4>' + T('p3n') + '</h4>' + prices(['¥198', '¥568', '¥1,988']) +
+      '<ul class="tl99-ul">' + li(T('pAi')) + li(T('p3l')) + li(T('pAiSoon')) + '</ul>' + btn() + '</div>';
+    h += '</div>';
     return h;
   }
-  /* tl98-contact: 「联系客服」一键联系客服：复制微信号 TeamLingua → 提示 → 手机端尝试打开微信。不付款、不提交表单、不发请求。 */
+  function lessonCard(nameKey, g, o) {
+    return '<div class="tl99-card"><h4>' + T(nameKey) + '</h4><div class="tl99-pr">' +
+      '<div class="r"><span class="pn">' + T('gT') + '</span><span class="pv">' + g + '<small>' + T('perL') + '</small></span></div>' +
+      '<div class="r"><span class="pn">' + T('oT') + '</span><span class="pv">' + o + '<small>' + T('perL') + '</small></span></div></div>' +
+      '<ul class="tl99-ul">' + li(T('cl1')) + li(T('cl2')) + li(T('cl3')) + '</ul>' + btn() + '</div>';
+  }
+  function packCard(n, a, price) {
+    return '<div class="tl99-card"><h4>' + T(n) + '</h4><div class="tl99-big">' + price + '</div><ul class="tl99-ul">' + li(T(a)) + li(T('cl1')) + '</ul>' + btn() + '</div>';
+  }
+  function coursePage() {
+    var h = '<span class="tl99-tag big">' + T('tag') + '</span><p class="tl99-lead">' + T('cLead') + '</p><div class="tl99-grid2">' +
+      lessonCard('spT', '¥49', '¥149') + lessonCard('nzT', '¥89', '¥200') + '</div>';
+    h += '<h3 class="tl99-h">' + T('tpT') + '</h3><div class="tl99-grid2">' + packCard('tpMn', 'tpMa', '¥528') + packCard('tpAn', 'tpAa', '¥269') + '</div>';
+    h += '<div class="tl99-topics"><div class="tt">' + T('tpTopics') + '</div>' + T('lv').map(function (x) { return '<p><b>' + x[0] + '</b>' + x[1] + '</p>'; }).join('') + '</div>';
+    return h;
+  }
+  function html() {
+    var isSub = page === 'sub';
+    return '<div class="tl99-top"><h2>' + T(isSub ? 'e1t' : 'e2t') + '</h2><button type="button" class="tl99-x" data-tl99="close" aria-label="' + T('close') + '">✕</button></div>' +
+      '<div class="tl99-scroll" id="tl99Scroll">' + (isSub ? subPage() : coursePage()) +
+      '<div class="tl99-foot"><p>' + T('detail') + '</p><button type="button" class="tl99-link" data-tl99-page="' + (isSub ? 'course' : 'sub') + '">' + T(isSub ? 'toCourse' : 'toSub') + '</button></div></div>';
+  }
+
+  /* tl99-contact:「联系客服」复制微信号 TeamLingua → 提示 → 手机端尝试打开微信（沿用 release_course 线上版逻辑）。不付款、不提交表单、不发请求。 */
   var CS_WX = 'TeamLingua';
   function csCopy(done) {
     function fb() { var ok = false; try { var ta = document.createElement('textarea'); ta.value = CS_WX; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.left = '-9999px'; document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, CS_WX.length); ok = document.execCommand('copy'); ta.remove(); } catch (e) {} done(ok); }
@@ -35067,68 +34844,71 @@ window.CR_ASSET_BASE = window.CR_ASSET_BASE || "cr/";
     fb();
   }
   function csToast(msg) {
-    var t = document.getElementById('tl98CsToast');
-    if (!t) { t = document.createElement('div'); t.id = 'tl98CsToast'; t.className = 'tl98-cs-toast'; t.setAttribute('role', 'status'); document.body.appendChild(t); }
+    var t = document.getElementById('tl99CsToast');
+    if (!t) { t = document.createElement('div'); t.id = 'tl99CsToast'; t.className = 'tl99-toast'; t.setAttribute('role', 'status'); document.body.appendChild(t); }
     t.textContent = msg; t.classList.add('on');
     clearTimeout(csToast._h); csToast._h = setTimeout(function () { t.classList.remove('on'); }, 3200);
   }
-  function contactCS(btn) {
+  function contactCS() {
     var zh = lang() === 'zh';
     csCopy(function (ok) {
       csToast(zh ? (ok ? '已复制微信号 TeamLingua，正在打开微信…' : '客服微信：TeamLingua（请手动复制）')
                  : (ok ? 'WeChat ID TeamLingua copied, opening WeChat…' : 'Support WeChat: TeamLingua (please copy manually)'));
     });
-    var hint = btn && btn.closest ? btn.closest('.tl98-sec') : null;
-    hint = hint && (hint.querySelector('#tl98PayHint') || hint.querySelector('#tl98Hint'));
-    if (hint) hint.classList.add('on');
     var mobile = /Android|iPhone|iPad|iPod|Mobile|HarmonyOS/i.test(navigator.userAgent || '');
     if (mobile) setTimeout(function () { try { window.location.href = 'weixin://'; } catch (e) {} }, 600);
   }
+  function setHash(p) { try { history.replaceState(null, '', location.pathname + location.search + (p === 'sub' ? '#subscribe' : '#course')); } catch (_) {} }
   function ensure() {
     if (root && document.body.contains(root)) return root;
-    root = document.createElement('div'); root.id = ID; root.className = 'tl98-ov'; root.setAttribute('role', 'dialog'); root.setAttribute('aria-modal', 'true');
-    root.innerHTML = '<div class="tl98-panel"></div>';
+    root = document.createElement('div'); root.id = ID; root.className = 'tl99-ov'; root.setAttribute('role', 'dialog'); root.setAttribute('aria-modal', 'true');
+    root.innerHTML = '<div class="tl99-panel"></div>';
     root.addEventListener('click', function (e) {
       if (e.target === root) return close();
-      var b = e.target.closest ? e.target.closest('[data-tl98],[data-tl98-go]') : null; if (!b) return;
-      var a = b.getAttribute('data-tl98'), g = b.getAttribute('data-tl98-go');
+      var b = e.target.closest ? e.target.closest('[data-tl99],[data-tl99-page]') : null; if (!b) return;
+      var a = b.getAttribute('data-tl99'), g = b.getAttribute('data-tl99-page');
       if (a === 'close') close();
-      else if (a === 'pay' || a === 'contact') { contactCS(b); }
-      else if (a === 'submit') { contactCS(b); }
-      else if (g) { var t = document.getElementById(g); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+      else if (a === 'contact') contactCS();
+      else if (g) { open(g); setHash(g); }
     });
     document.body.appendChild(root); return root;
   }
   function paint(force) {
-    var l = lang(); if (!force && l === lastLang && $('.tl98-panel', root).firstChild) return;
-    lastLang = l; $('.tl98-panel', root).innerHTML = html();
-    try { document.documentElement.getAttribute('lang'); } catch (_) {}
+    var l = lang(); if (!force && l === lastLang && page === lastPage && $('.tl99-panel', root).firstChild) return;
+    lastLang = l; lastPage = page; $('.tl99-panel', root).innerHTML = html();
+    var s = $('#tl99Scroll', root); if (s) s.scrollTop = 0;
   }
-  function open() {
-    ensure(); paint(); lastFocus = document.activeElement;
-    prevOverflow = document.body.style.overflow; document.body.style.overflow = 'hidden';
-    root.classList.add('on'); var s = $('#tl98Scroll', root); if (s) s.scrollTop = 0;
-    var x = $('.tl98-x', root); if (x) try { x.focus({ preventScroll: true }); } catch (_) {}
-    entryAll();
+  function open(p) {
+    page = p === 'course' ? 'course' : 'sub';
+    ensure(); paint();
+    if (!root.classList.contains('on')) { lastFocus = document.activeElement; prevOverflow = document.body.style.overflow; document.body.style.overflow = 'hidden'; }
+    root.classList.add('on');
+    var x = $('.tl99-x', root); if (x) try { x.focus({ preventScroll: true }); } catch (_) {}
+    entryTexts();
   }
   function close() {
     if (!root) return; root.classList.remove('on'); document.body.style.overflow = prevOverflow;
     if (location.hash === '#course' || location.hash === '#subscribe') { try { history.replaceState(null, '', location.pathname + location.search); } catch (_) {} }
     if (lastFocus && lastFocus.focus) try { lastFocus.focus({ preventScroll: true }); } catch (_) {}
   }
-  /* ---------- 入口卡片 ---------- */
-  function card(cls) {
-    var b = document.createElement('button'); b.type = 'button'; b.className = 'tl98-entry ' + cls; b.setAttribute('data-tl98-entry', cls);
-    b.innerHTML = '<span class="ic">🧑‍🏫</span><span class="tx"><span class="t1"></span><span class="t2"></span></span><span class="ar">›</span>';
-    b.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); open(); });
+  /* ---------- 首页入口：两张小卡 ---------- */
+  function card(cls, p, ic) {
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'tl99-entry ' + cls; b.setAttribute('data-tl99-entry', p);
+    b.innerHTML = '<span class="ic">' + ic + '</span><span class="tx"><span class="t1"></span><span class="t2"></span></span><span class="ar">›</span>';
+    b.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); open(p); });
     return b;
   }
-  function entryTexts() { document.querySelectorAll('.tl98-entry').forEach(function (b) { var a = b.querySelector('.t1'), c = b.querySelector('.t2'); if (a) a.textContent = T('entry1'); if (c) c.textContent = T('entry2'); }); }
-  function entryAll() { entryTexts(); }
+  function pair(cls) { var w = document.createElement('div'); w.className = 'tl99-entries ' + cls; w.appendChild(card(cls, 'sub', '✨')); w.appendChild(card(cls, 'course', '🧑‍🏫')); return w; }
+  function entryTexts() {
+    document.querySelectorAll('.tl99-entry').forEach(function (b) {
+      var k = b.getAttribute('data-tl99-entry') === 'sub' ? ['e1t', 'e1s'] : ['e2t', 'e2s'];
+      var a = b.querySelector('.t1'), c = b.querySelector('.t2'); if (a) a.textContent = T(k[0]); if (c) c.textContent = T(k[1]);
+    });
+  }
   function mount() {
     var home = document.getElementById('tl69Home'), modes = document.getElementById('tl69Modes'), rail = document.getElementById('tl69Rail');
-    if (home && modes && !home.querySelector('.tl98-entry')) { var c1 = card('home'); modes.parentNode.insertBefore(c1, modes.nextSibling); }
-    if (rail && !rail.querySelector('.tl98-entry')) rail.appendChild(card('rail'));
+    if (home && modes && !home.querySelector('.tl99-entries')) modes.parentNode.insertBefore(pair('home'), modes.nextSibling);
+    if (rail && !rail.querySelector('.tl99-entries')) rail.appendChild(pair('rail'));
     entryTexts();
   }
   var mo = null, tmr = 0;
@@ -35138,16 +34918,16 @@ window.CR_ASSET_BASE = window.CR_ASSET_BASE || "cr/";
     mo.observe(document.body, { childList: true, subtree: true });
   }
   function hookLang() {
-    if (typeof window.setLang !== 'function' || window.setLang.__tl98) return;
+    if (typeof window.setLang !== 'function' || window.setLang.__tl99) return;
     var sl = window.setLang;
     window.setLang = function () { var r = sl.apply(this, arguments); try { applyFreeCopy(); try { window.applyI18n && window.applyI18n(); } catch (_) {} entryTexts(); if (root && root.classList.contains('on')) paint(); } catch (_) {} return r; };
-    window.setLang.__tl98 = true;
+    window.setLang.__tl99 = true;
   }
-  function checkHash() { if (location.hash === '#course') open(); else if (location.hash === '#subscribe') { open(); setTimeout(function () { var t = document.getElementById('tl98-s3'); if (t) t.scrollIntoView({ block: 'start' }); }, 80); } }
+  function checkHash() { if (location.hash === '#course') open('course'); else if (location.hash === '#subscribe') open('sub'); }
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && root && root.classList.contains('on')) close(); });
   window.addEventListener('hashchange', checkHash);
 
-  /* ---- tl98-free-copy: 「永久免费」→「基础练习永久免费」，「免费练英语」→「免费练基础英语」（7 种语言的对应说法一起改）。
+  /* ---- tl99-free-copy: 「永久免费」→「基础练习永久免费」，「免费练英语」→「免费练基础英语」（7 种语言的对应说法一起改）。
      只覆盖多语言词表的“值”，不动 key，也不动调用这些文案的原代码。tl97 邀请脚本会改写部分邀请文案，所以每次都重新扫描覆盖。 ---- */
   var FREE_LANGS = ['zh', 'en', 'es', 'vi', 'ja', 'ko', 'th'];
   var FREE_KEYS = [
@@ -35224,12 +35004,11 @@ window.CR_ASSET_BASE = window.CR_ASSET_BASE || "cr/";
       });
     });
   }
-
   function boot() { applyFreeCopy(); try { window.applyI18n && window.applyI18n(); } catch (_) {} mount(); watch(); hookLang(); checkHash(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
   window.addEventListener('load', function () { applyFreeCopy(); mount(); hookLang(); setTimeout(function () { applyFreeCopy(); mount(); hookLang(); }, 1500); setTimeout(applyFreeCopy, 3500); });
-  window.TL98Course = { version: '98.2', open: open, close: close, _freeKeys: FREE_KEYS, _applyFree: applyFreeCopy, _freeStats: function () { return freeStats; } };
+  window.TL99Simple = { version: '99.1', open: open, close: close, _freeKeys: FREE_KEYS, _applyFree: applyFreeCopy, _freeStats: function () { return freeStats; } };
 })();
 </script>
-<!-- tl98-course:js:end -->
+<!-- tl99-simple:js:end -->
 </body></html>
