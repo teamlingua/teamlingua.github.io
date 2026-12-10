@@ -35587,6 +35587,8 @@ window.CR_ASSET_BASE = window.CR_ASSET_BASE || "cr/";
 .tlh2-pair > .tl99-cs.tlh2-wx{display:inline-flex;align-items:center;justify-content:center;gap:6px;box-sizing:border-box;border:0;border-radius:14px;padding:11px 10px;font:inherit;font-size:14.5px;font-weight:900;color:#fff !important;background:#07C160 !important;box-shadow:0 3px 0 #06994C !important;line-height:1.2;white-space:nowrap}
 .tlh2-wx:active{transform:translateY(2px);box-shadow:0 1px 0 #06994C !important}
 .tlh2-wx svg{flex:none;width:18px;height:18px;fill:#fff}
+button.tlh2-wx.sm,#tl76Support button.tlh2-wx.sm{display:inline-flex;align-items:center;justify-content:center;gap:5px;box-sizing:border-box;border:0;height:30px;padding:0 10px;border-radius:10px;font:inherit;font-size:12.5px;font-weight:900;color:#fff !important;background:#07C160 !important;box-shadow:0 2px 0 #06994C !important;line-height:1.2;white-space:nowrap;cursor:pointer}
+button.tlh2-wx.sm svg{width:15px;height:15px}
 .tlh2-wa:active{transform:translateY(2px);box-shadow:0 1px 0 #128C7E}
 .tlh2-wa svg{flex:none;width:18px;height:18px;fill:#fff}
 .tlh2-wa.sm{flex:none;height:30px;padding:0 10px;border-radius:10px;font-size:12.5px;box-shadow:0 2px 0 #128C7E}
@@ -35684,6 +35686,10 @@ window.CR_ASSET_BASE = window.CR_ASSET_BASE || "cr/";
     });
     var lg = document.getElementById('tlWxCopyBtn');
     if (lg && lg.parentNode && !lg.parentNode.querySelector('[data-tlh2-wa]')) lg.insertAdjacentElement('afterend', waLink(true));
+    document.querySelectorAll('[data-tl76="copywx"]').forEach(function (b) {
+      var lb = wxLabel();
+      if (b.getAttribute('data-tlh3-wx') !== lb) { b.classList.add('tlh2-wx', 'sm'); b.innerHTML = WX_SVG + '<span>' + lb + '</span>'; b.setAttribute('data-tlh3-wx', lb); b.setAttribute('aria-label', lb + ' TeamLingua'); }
+    });
     document.querySelectorAll('#tl76Support [data-tl76="copywx"]').forEach(function (b) {
       if (b.parentNode && !b.parentNode.querySelector('[data-tlh2-wa]')) b.insertAdjacentElement('afterend', waLink(true));
     });
