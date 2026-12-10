@@ -34740,9 +34740,6 @@ window.CR_ASSET_BASE = window.CR_ASSET_BASE || "cr/";
     e2t: { zh: '外教线上课', en: 'Live online classes' },
     e2s: { zh: '60 分钟 · 小组课 / 一对一', en: '60 min · group / one-on-one' },
     close: { zh: '关闭', en: 'Close' },
-    tag: { zh: '首期筹备中', en: 'First term coming soon' },
-    soon: { zh: '即将上线', en: 'Coming soon' },
-    now: { zh: '现已可用', en: 'Available now' },
     contact: { zh: '联系客服', en: 'Contact us' },
     detail: { zh: '详情请咨询客服', en: 'For details, please contact support' },
     toCourse: { zh: '看外教线上课 ›', en: 'Live online classes ›' },
@@ -34761,7 +34758,6 @@ window.CR_ASSET_BASE = window.CR_ASSET_BASE || "cr/";
     pAi: { zh: '包含「AI 会员」的全部内容', en: 'Everything in AI Membership' },
     p2l: { zh: '每月 1 节口语课，每节 60 分钟', en: 'One 60-minute Speaking Class lesson per month' },
     p3l: { zh: '每月 4 节口语课，每节 60 分钟', en: 'Four 60-minute Speaking Class lessons per month' },
-    pAiSoon: { zh: '与奇奇一对一完整练习现已可用，其余 AI 权益即将上线', en: 'Full one-on-one practice with Qiqi is available now; other AI benefits are coming soon' },
     /* 外教线上课 */
     cLead: { zh: '每节 60 分钟，价格单位：人民币。', en: 'Every lesson is 60 minutes. Prices are in RMB (¥).' },
     spT: { zh: '口语课', en: 'Speaking Class' },
@@ -34792,7 +34788,6 @@ window.CR_ASSET_BASE = window.CR_ASSET_BASE || "cr/";
   function T(k) { var o = C[k]; return o ? (o[lang()] != null ? o[lang()] : o.en) : k; }
   function $(s, r) { return (r || document).querySelector(s); }
   function li(t, extra) { return '<li><span>' + t + '</span>' + (extra || '') + '</li>'; }
-  function soon() { return '<em class="tl99-soon">' + T('soon') + '</em>'; }
   function btn() { return '<button type="button" class="tl99-cs" data-tl99="contact">' + T('contact') + '</button>'; }
 
   /* ---------- 两页的内容 ---------- */
@@ -34805,11 +34800,11 @@ window.CR_ASSET_BASE = window.CR_ASSET_BASE || "cr/";
   function subPage() {
     var h = '<p class="tl99-lead">' + T('subLead') + '</p><div class="tl99-grid3">';
     h += '<div class="tl99-card"><h4>' + T('p1n') + '</h4>' + prices(['¥19', '¥49', '¥129']) +
-      '<ul class="tl99-ul">' + li('<b>' + T('p1a') + '</b>', '<em class="tl99-now">' + T('now') + '</em>') + li(T('p1b'), soon()) + li(T('p1c'), soon()) + li(T('p1d')) + '</ul>' + btn() + '</div>';
-    h += '<div class="tl99-card"><span class="tl99-tag">' + T('tag') + '</span><h4>' + T('p2n') + '</h4>' + prices(['¥59', '¥169', '¥599']) +
-      '<ul class="tl99-ul">' + li(T('pAi')) + li(T('p2l')) + li(T('pAiSoon')) + '</ul>' + btn() + '</div>';
-    h += '<div class="tl99-card"><span class="tl99-tag">' + T('tag') + '</span><h4>' + T('p3n') + '</h4>' + prices(['¥198', '¥568', '¥1,988']) +
-      '<ul class="tl99-ul">' + li(T('pAi')) + li(T('p3l')) + li(T('pAiSoon')) + '</ul>' + btn() + '</div>';
+      '<ul class="tl99-ul">' + li('<b>' + T('p1a') + '</b>') + li(T('p1b')) + li(T('p1c')) + li(T('p1d')) + '</ul>' + btn() + '</div>';
+    h += '<div class="tl99-card"><h4>' + T('p2n') + '</h4>' + prices(['¥59', '¥169', '¥599']) +
+      '<ul class="tl99-ul">' + li(T('pAi')) + li(T('p2l')) + '</ul>' + btn() + '</div>';
+    h += '<div class="tl99-card"><h4>' + T('p3n') + '</h4>' + prices(['¥198', '¥568', '¥1,988']) +
+      '<ul class="tl99-ul">' + li(T('pAi')) + li(T('p3l')) + '</ul>' + btn() + '</div>';
     h += '</div>';
     return h;
   }
@@ -34823,7 +34818,7 @@ window.CR_ASSET_BASE = window.CR_ASSET_BASE || "cr/";
     return '<div class="tl99-card"><h4>' + T(n) + '</h4><div class="tl99-big">' + price + '</div><ul class="tl99-ul">' + li(T(a)) + li(T('cl1')) + '</ul>' + btn() + '</div>';
   }
   function coursePage() {
-    var h = '<span class="tl99-tag big">' + T('tag') + '</span><p class="tl99-lead">' + T('cLead') + '</p><div class="tl99-grid2">' +
+    var h = '<p class="tl99-lead">' + T('cLead') + '</p><div class="tl99-grid2">' +
       lessonCard('spT', '¥49', '¥149') + lessonCard('nzT', '¥89', '¥200') + '</div>';
     h += '<h3 class="tl99-h">' + T('tpT') + '</h3><div class="tl99-grid2">' + packCard('tpMn', 'tpMa', '¥528') + packCard('tpAn', 'tpAa', '¥269') + '</div>';
     h += '<div class="tl99-topics"><div class="tt">' + T('tpTopics') + '</div>' + T('lv').map(function (x) { return '<p><b>' + x[0] + '</b>' + x[1] + '</p>'; }).join('') + '</div>';
@@ -34901,6 +34896,7 @@ window.CR_ASSET_BASE = window.CR_ASSET_BASE || "cr/";
   function pair(cls) { var w = document.createElement('div'); w.className = 'tl99-entries ' + cls; w.appendChild(card(cls, 'sub', '✨')); w.appendChild(card(cls, 'course', '🧑‍🏫')); return w; }
   function entryTexts() {
     document.querySelectorAll('.tl99-entry').forEach(function (b) {
+      if (b.hasAttribute('data-pw1-entry')) return;   /* pw1：奇奇入口卡自己写文字 */
       var k = b.getAttribute('data-tl99-entry') === 'sub' ? ['e1t', 'e1s'] : ['e2t', 'e2s'];
       var a = b.querySelector('.t1'), c = b.querySelector('.t2'); if (a) a.textContent = T(k[0]); if (c) c.textContent = T(k[1]);
     });
@@ -35011,4 +35007,222 @@ window.CR_ASSET_BASE = window.CR_ASSET_BASE || "cr/";
 })();
 </script>
 <!-- tl99-simple:js:end -->
+<!-- pw1-paywall1:begin （T-119 付费墙第一期：奇奇一对一会员页 + 入口 + 个人页会员状态。会员判断走服务端 RPC is_member） -->
+<style id="pw1-css">
+.pw1-entry .ic{background:#E6F9EE}
+.pw1-ov{position:fixed;inset:0;z-index:3100;display:none;background:#FFFBF2;font-family:var(--tlf,Nunito,"PingFang SC","Microsoft YaHei",sans-serif);color:#3F2F1E}
+.pw1-ov.on{display:flex;justify-content:center}
+.pw1-panel{display:flex;flex-direction:column;width:100%;max-width:720px;height:100%;background:#FFFBF2}
+@media (min-width:769px){.pw1-ov.on{background:rgba(63,47,30,.45);align-items:center;padding:24px}.pw1-panel{height:min(92vh,780px);border-radius:26px;overflow:hidden;border:1.5px solid #EFE6D5;box-shadow:0 24px 60px rgba(63,47,30,.3)}}
+.pw1-top{flex:none;display:flex;align-items:center;gap:10px;padding:10px 14px;background:#fff;border-bottom:1.5px solid #EFE6D5}
+.pw1-top h2{flex:1;margin:0;font-size:17px;font-weight:900}
+.pw1-x{flex:none;width:36px;height:36px;border-radius:50%;border:1.5px solid #EFE6D5;background:#FFFBF2;color:#5C4A36;font-size:18px;cursor:pointer;display:grid;place-items:center;padding:0}
+.pw1-body{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:16px 14px}
+.pw1-gate{max-width:380px;margin:8vh auto 0;text-align:center;background:#fff;border:1.5px solid #EFE6D5;border-radius:24px;padding:26px 20px 20px;box-shadow:0 3px 0 #F0E6D2}
+.pw1-gate .av{width:72px;height:72px;margin:0 auto 12px;border-radius:50%;background:#E6F9EE;display:grid;place-items:center;font-size:36px}
+.pw1-gate h3{margin:0 0 8px;font-size:19px;font-weight:900}
+.pw1-gate p{margin:0 0 18px;font-size:14px;line-height:1.6;font-weight:650;color:#5C4A36}
+.pw1-btn{display:block;width:100%;border:0;border-radius:14px;padding:12px 14px;font:inherit;font-size:15px;font-weight:900;color:#fff;background:#16A34A;box-shadow:0 3px 0 #15803D;cursor:pointer}
+.pw1-btn:active{transform:translateY(2px);box-shadow:0 1px 0 #15803D}
+.pw1-msgs{display:flex;flex-direction:column;gap:10px}
+.pw1-m{display:flex;gap:8px;align-items:flex-end;max-width:88%}
+.pw1-m .b{padding:10px 13px;border-radius:18px;font-size:15px;line-height:1.5;font-weight:600;white-space:pre-wrap;word-break:break-word}
+.pw1-m.q .b{background:#fff;border:1.5px solid #EFE6D5;border-bottom-left-radius:6px}
+.pw1-m.u{align-self:flex-end;flex-direction:row-reverse}
+.pw1-m.u .b{background:#16A34A;color:#fff;border-bottom-right-radius:6px}
+.pw1-m .a{flex:none;width:30px;height:30px;border-radius:50%;background:#E6F9EE;display:grid;place-items:center;font-size:17px}
+.pw1-compose{flex:none;display:flex;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));background:#fff;border-top:1.5px solid #EFE6D5}
+.pw1-compose textarea{flex:1;resize:none;min-height:44px;max-height:110px;border:1.5px solid #EFE6D5;border-radius:14px;padding:10px 12px;font:inherit;font-size:15px;background:#FFFBF2;color:#3F2F1E}
+.pw1-send{flex:none;border:0;border-radius:14px;padding:0 16px;font:inherit;font-size:15px;font-weight:900;color:#fff;background:#16A34A;box-shadow:0 3px 0 #15803D;cursor:pointer}
+.pw1-send[disabled]{opacity:.55;cursor:default}
+/* 个人页会员状态 */
+.pw1-mem{display:flex;align-items:center;gap:12px;padding:14px 16px}
+.pw1-mem .ic{flex:none;width:38px;height:38px;border-radius:50%;background:#FFF0F5;display:grid;place-items:center;font-size:19px}
+.pw1-mem .tx{flex:1;min-width:0}
+.pw1-mem .k{display:block;font-size:12px;font-weight:700;color:#8A7460}
+.pw1-mem .v{display:block;font-size:15px;font-weight:900;color:#3F2F1E}
+.pw1-mem .v.m{color:#15803D}
+.pw1-mem button{flex:none;border:0;border-radius:999px;padding:9px 14px;font:inherit;font-size:13px;font-weight:900;color:#fff;background:#16A34A;box-shadow:0 3px 0 #15803D;cursor:pointer}
+</style>
+<script id="pw1-js">
+(function () {
+  'use strict';
+  if (window.TLPW1) return;
+  var C = {
+    title: { zh: '和奇奇练口语', en: 'Practise speaking with Qiqi', es: 'Practica conversación con Qiqi', vi: 'Luyện nói với Qiqi' },
+    sub: { zh: '会员专属 · 一对一私聊', en: 'Members only · private one-on-one', es: 'Solo miembros · uno a uno privado', vi: 'Dành cho hội viên · trò chuyện riêng 1-1' },
+    close: { zh: '关闭', en: 'Close', es: 'Cerrar', vi: 'Đóng' },
+    gateT: { zh: '奇奇一对一是会员功能', en: 'One-on-one with Qiqi is for members', es: 'El uno a uno con Qiqi es para miembros', vi: 'Trò chuyện 1-1 với Qiqi dành cho hội viên' },
+    gateP: { zh: '开通会员后，就能和奇奇单独练习口语。', en: 'Become a member to practise speaking one-on-one with Qiqi.', es: 'Hazte miembro para practicar conversación uno a uno con Qiqi.', vi: 'Đăng ký hội viên để luyện nói 1-1 với Qiqi.' },
+    gateLogin: { zh: '已有会员？请先登录', en: 'Already a member? Log in first', es: '¿Ya eres miembro? Inicia sesión', vi: 'Đã là hội viên? Hãy đăng nhập trước' },
+    join: { zh: '开通会员', en: 'Become a member', es: 'Hazte miembro', vi: 'Đăng ký hội viên' },
+    hello: { zh: '嗨！我是奇奇 🥝 今天想用英语聊点什么？', en: "Hi! I'm Qiqi 🥝 What would you like to talk about in English today?", es: '¡Hola! Soy Qiqi 🥝 ¿De qué te gustaría hablar en inglés hoy?', vi: 'Chào bạn! Mình là Qiqi 🥝 Hôm nay bạn muốn nói chuyện gì bằng tiếng Anh?' },
+    ph: { zh: '用英语说一句试试…', en: 'Try saying something in English…', es: 'Intenta decir algo en inglés…', vi: 'Thử nói một câu bằng tiếng Anh…' },
+    send: { zh: '发送', en: 'Send', es: 'Enviar', vi: 'Gửi' },
+    busy: { zh: '奇奇正在输入…', en: 'Qiqi is typing…', es: 'Qiqi está escribiendo…', vi: 'Qiqi đang nhập…' },
+    fail: { zh: '奇奇去喝口水，马上回来 🥤', en: 'Qiqi is grabbing some water, back soon 🥤', es: 'Qiqi fue por agua, vuelve enseguida 🥤', vi: 'Qiqi đi uống nước, quay lại ngay 🥤' },
+    memK: { zh: '会员状态', en: 'Membership', es: 'Membresía', vi: 'Hội viên' },
+    memY: { zh: '会员', en: 'Member', es: 'Miembro', vi: 'Hội viên' },
+    memN: { zh: '免费用户', en: 'Free user', es: 'Usuario gratuito', vi: 'Người dùng miễn phí' }
+  };
+  function lang() { var l = 'zh'; try { l = (typeof window.getLang === 'function' && window.getLang()) || 'zh'; } catch (_) {} return C.title[l] ? l : 'en'; }
+  function T(k) { return C[k][lang()] || C[k].en; }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function user() { try { return (window.appState || {}).currentUser || null; } catch (_) { return null; } }
+
+  /* ---------- 会员状态（服务端 is_member；本地测试可用 window.__TL_PW1_MEMBER_MOCK 模拟，仅本机） ---------- */
+  var memCache = { uid: null, val: null, at: 0, pending: null };
+  function checkMember(force) {
+    if (window.__TL_PW1_MEMBER_MOCK === true) return Promise.resolve(true);
+    if (window.__TL_PW1_MEMBER_MOCK === false) return Promise.resolve(false);
+    var u = user(); if (!u || !window.sb || typeof window.sb.rpc !== 'function') return Promise.resolve(false);
+    if (!force && memCache.uid === u.id && memCache.val !== null && Date.now() - memCache.at < 60000) return Promise.resolve(memCache.val);
+    if (memCache.pending) return memCache.pending;
+    memCache.pending = Promise.resolve(window.sb.rpc('is_member')).then(function (r) {
+      var v = !!(r && !r.error && r.data === true);
+      memCache = { uid: u.id, val: v, at: Date.now(), pending: null }; return v;
+    }, function () { memCache.pending = null; return false; });
+    return memCache.pending;
+  }
+
+  /* ---------- 奇奇一对一页 ---------- */
+  var ov = null, view = 'gate', msgs = [], sending = false, lastFocus = null, prevOverflow = '';
+  function ensure() {
+    if (ov && document.body.contains(ov)) return ov;
+    ov = document.createElement('div'); ov.id = 'pw1Qiqi'; ov.className = 'pw1-ov'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true');
+    ov.innerHTML = '<div class="pw1-panel"><div class="pw1-top"><h2></h2><button type="button" class="pw1-x" data-pw1="close">✕</button></div>' +
+      '<div class="pw1-body" id="pw1Body"></div><div class="pw1-compose" id="pw1Compose" hidden></div></div>';
+    ov.addEventListener('click', function (e) {
+      var b = e.target.closest ? e.target.closest('[data-pw1]') : null; if (!b) return;
+      var a = b.getAttribute('data-pw1');
+      if (a === 'close') close();
+      else if (a === 'join') goSubscribe();
+      else if (a === 'send') send();
+    });
+    ov.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' && !e.shiftKey && e.target && e.target.id === 'pw1Input') { e.preventDefault(); send(); }
+    });
+    document.body.appendChild(ov); return ov;
+  }
+  function paint() {
+    ensure();
+    ov.querySelector('.pw1-top h2').textContent = T('title');
+    ov.querySelector('.pw1-x').setAttribute('aria-label', T('close'));
+    var body = ov.querySelector('#pw1Body'), comp = ov.querySelector('#pw1Compose');
+    if (view === 'chat') {
+      var all = [{ role: 'qiqi', text: T('hello') }].concat(msgs);
+      body.innerHTML = '<div class="pw1-msgs">' + all.map(function (m) {
+        return m.role === 'qiqi' ? '<div class="pw1-m q"><span class="a" aria-hidden="true">🥝</span><div class="b">' + esc(m.text) + '</div></div>'
+                                 : '<div class="pw1-m u"><div class="b">' + esc(m.text) + '</div></div>';
+      }).join('') + (sending ? '<div class="pw1-m q"><span class="a" aria-hidden="true">🥝</span><div class="b">' + esc(T('busy')) + '</div></div>' : '') + '</div>';
+      comp.hidden = false;
+      if (!comp.firstChild) {
+        comp.innerHTML = '<textarea id="pw1Input" rows="1" maxlength="500"></textarea><button type="button" class="pw1-send" data-pw1="send"></button>';
+      }
+      comp.querySelector('#pw1Input').placeholder = T('ph');
+      var sb = comp.querySelector('.pw1-send'); sb.textContent = T('send'); sb.disabled = sending;
+      body.scrollTop = body.scrollHeight;
+    } else {
+      comp.hidden = true;
+      var loggedIn = !!user();
+      body.innerHTML = '<div class="pw1-gate"><div class="av" aria-hidden="true">🥝</div><h3>' + esc(T('gateT')) + '</h3><p>' + esc(T('gateP')) + '</p>' +
+        '<button type="button" class="pw1-btn" data-pw1="join">' + esc(T('join')) + '</button>' +
+        (loggedIn ? '' : '<p style="margin:12px 0 0;font-size:12.5px">' + esc(T('gateLogin')) + '</p>') + '</div>';
+    }
+  }
+  function setHash(h) { try { history.replaceState(null, '', location.pathname + location.search + h); } catch (_) {} }
+  function open() {
+    ensure();
+    if (!ov.classList.contains('on')) { lastFocus = document.activeElement; prevOverflow = document.body.style.overflow; document.body.style.overflow = 'hidden'; }
+    ov.classList.add('on');
+    view = 'gate'; paint();               /* 先显示开通提示，服务端确认会员后再切到聊天 */
+    var gen = ++openGen;
+    checkMember().then(function (m) { if (gen !== openGen || !ov.classList.contains('on')) return; view = m ? 'chat' : 'gate'; paint(); });
+  }
+  var openGen = 0;
+  function close() {
+    if (!ov) return; ov.classList.remove('on'); document.body.style.overflow = prevOverflow;
+    if (location.hash === '#qiqi') setHash('');
+    if (lastFocus && lastFocus.focus) try { lastFocus.focus({ preventScroll: true }); } catch (_) {}
+  }
+  function goSubscribe() {
+    if (ov) { ov.classList.remove('on'); document.body.style.overflow = prevOverflow; }
+    try { if (window.TL99Simple && typeof window.TL99Simple.open === 'function') { window.TL99Simple.open('sub'); setHash('#subscribe'); return; } } catch (_) {}
+    location.hash = '#subscribe';
+  }
+  function send() {
+    if (sending || view !== 'chat') return;
+    var inp = ov.querySelector('#pw1Input'); var text = (inp && inp.value || '').trim(); if (!text) return;
+    inp.value = ''; msgs.push({ role: 'user', text: text }); sending = true; paint();
+    var hist = msgs.slice(0, -1).slice(-8);
+    var done = function (reply) { sending = false; msgs.push({ role: 'qiqi', text: reply || T('fail') }); paint(); };
+    try {
+      Promise.resolve(window.sb.functions.invoke('qiqi-chat', { body: { mode: 'private', text: text, history: hist } })).then(function (r) {
+        var d = r && r.data;
+        if (d && d.ok && d.reply) done(d.reply);
+        else if (d && d.reason === 'not_member') { sending = false; view = 'gate'; paint(); }
+        else done(null);
+      }, function () { done(null); });
+    } catch (_) { done(null); }
+  }
+
+  /* ---------- 入口：学习首页「和奇奇练口语」卡（放在订阅/外教课两张入口卡旁边） ---------- */
+  function entryCard(cls) {
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'tl99-entry pw1-entry ' + cls; b.setAttribute('data-pw1-entry', 'qiqi');
+    b.innerHTML = '<span class="ic" aria-hidden="true">🥝</span><span class="tx"><span class="t1"></span><span class="t2"></span></span><span class="ar">›</span>';
+    b.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); setHash('#qiqi'); open(); });
+    return b;
+  }
+  function entryTexts() {
+    document.querySelectorAll('[data-pw1-entry]').forEach(function (b) {
+      var a = b.querySelector('.t1'), c = b.querySelector('.t2'); if (a) a.textContent = T('title'); if (c) c.textContent = T('sub');
+    });
+  }
+  function mountEntries() {
+    document.querySelectorAll('.tl99-entries').forEach(function (w) {
+      if (w.querySelector('[data-pw1-entry]')) return;
+      w.appendChild(entryCard(w.classList.contains('rail') ? 'rail' : 'home'));
+    });
+    entryTexts();
+  }
+
+  /* ---------- 个人页：会员状态 + 开通会员 ---------- */
+  function mountProfile() {
+    var v = document.getElementById('tl69MeView'); if (!v) return;
+    var first = v.querySelector('.tl69-group'); if (!first) return;
+    var box = v.querySelector('#pw1Mem');
+    if (!box) {
+      box = document.createElement('div'); box.id = 'pw1Mem'; box.className = 'tl69-group';
+      box.innerHTML = '<div class="pw1-mem"><span class="ic" aria-hidden="true">✨</span><span class="tx"><span class="k"></span><span class="v"></span></span><button type="button" data-pw1="join"></button></div>';
+      box.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-pw1="join"]'); if (b) goSubscribe(); });
+      first.insertAdjacentElement('afterend', box);
+      box.__m = null;
+    }
+    paintProfile(box, box.__m === true);
+    if (box.__m === null || Date.now() - (box.__at || 0) > 60000) {
+      checkMember().then(function (m) { box.__m = m; box.__at = Date.now(); paintProfile(box, m); });
+    }
+  }
+  function paintProfile(box, isM) {
+    box.querySelector('.k').textContent = T('memK');
+    var v = box.querySelector('.v'); v.textContent = isM ? T('memY') : T('memN'); v.classList.toggle('m', !!isM);
+    var b = box.querySelector('button'); b.textContent = T('join'); b.hidden = !!isM;
+  }
+
+  var tmr = 0;
+  function mount() { try { mountEntries(); } catch (_) {} try { mountProfile(); } catch (_) {} }
+  function watch() {
+    if (!window.MutationObserver) return;
+    new MutationObserver(function () { if (tmr) return; tmr = setTimeout(function () { tmr = 0; mount(); }, 250); }).observe(document.body, { childList: true, subtree: true });
+  }
+  function checkHash() { if (location.hash === '#qiqi') open(); else if (ov && ov.classList.contains('on') && (location.hash === '#subscribe' || location.hash === '#course')) { ov.classList.remove('on'); } }
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && ov && ov.classList.contains('on')) close(); });
+  window.addEventListener('hashchange', checkHash);
+  function boot() { mount(); watch(); checkHash(); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+  window.addEventListener('load', function () { mount(); setTimeout(mount, 1500); });
+  window.TLPW1 = { open: open, close: close, checkMember: checkMember, version: 'pw1.0' };
+})();
+</script>
+<!-- pw1-paywall1:end -->
 </body></html>
