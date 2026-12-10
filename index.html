@@ -35716,4 +35716,81 @@ button.tlh2-wx.sm svg{width:15px;height:15px}
 </script>
 <!-- tlh2-home2:end -->
 
+<!-- r94-fixes:start -->
+<style id="r94-fixes-css">
+/* r94 fix 1: cheer picker — hide the "tap a learner" tip while a learner's skill sheet is open */
+#r85Skills.r94-picked .r85-tip{display:none !important}
+/* r94 fix 2: points guide summary card "first pet egg" — hidden for users who already own a pet */
+#pointsRulesModal .tl72-pcards .c.r94-pet-hide{display:none !important}
+</style>
+<script id="r94-fixes-js">
+/* r94: (1) Cheer 选人：选中榜单同学（底部技能卡打开）后收起 .r85-tip；关闭后恢复。
+        (2) 使用说明 / 积分说明：已有宠物的用户，去掉「完成 3 题即可免费领首宠蛋」这句，保留同段里原有的后续内容（第 2 只起 100 积分 / 抢工位 / 串门 / AR）。 */
+(function () {
+  'use strict';
+  if (window.__r94Fixes) return; window.__r94Fixes = true;
+  var HELP = {"zh": "完成 3 题即可免费领首只宠物蛋 🥚；第 2 只起每只需 100 积分。领养后可在 1F–2F 英语办公室抢工位、去串门蹭饭，并拍 AR 打卡照。", "en": "Complete 3 questions to claim your first pet egg 🥚 for free; each extra pet costs 100 points. After adopting, grab a 1F–2F office seat, visit friends’ pets, and take an AR photo.", "ja": "3問解けば最初のペットのタマゴ🥚が無料。2匹目からは各 100 ポイント。迎えたら 1F–2F オフィスで席を取り、お邪魔（串門）でき、AR 写真も撮れます。", "ko": "문제 3개를 풀면 첫 펫 알 🥚을 무료로 받아요. 두 번째부터는 각 100점. 입양 후 1F–2F 영어 사무실 자리를 잡고, 친구 펫을 방문하고, AR 사진도 찍을 수 있어요.", "es": "Completa 3 preguntas para tu primer huevo 🥚 gratis; cada mascota extra cuesta 100 puntos. Luego puedes reservar un puesto en la oficina 1F–2F, visitar mascotas amigas y hacer una foto AR.", "vi": "Làm 3 câu để nhận trứng pet đầu tiên 🥚 miễn phí; từ con thứ 2 mỗi con 100 điểm. Sau khi nhận nuôi có thể chiếm chỗ văn phòng 1F–2F, sang chơi (串门) và chụp ảnh AR.", "th": "ทำ 3 ข้อรับไข่ตัวแรก 🥚 ฟรี ตัวถัดไปตัวละ 100 คะแนน หลังรับเลี้ยง จองที่นั่งออฟฟิศ 1F–2F ไปเยี่ยมเพื่อน และถ่ายรูป AR ได้"}, HELP_OWN = {"zh": "第 2 只起每只需 100 积分。领养后可在 1F–2F 英语办公室抢工位、去串门蹭饭，并拍 AR 打卡照。", "en": "Each extra pet costs 100 points. After adopting, grab a 1F–2F office seat, visit friends’ pets, and take an AR photo.", "ja": "2匹目からは各 100 ポイント。迎えたら 1F–2F オフィスで席を取り、お邪魔（串門）でき、AR 写真も撮れます。", "ko": "두 번째부터는 각 100점. 입양 후 1F–2F 영어 사무실 자리를 잡고, 친구 펫을 방문하고, AR 사진도 찍을 수 있어요.", "es": "Cada mascota extra cuesta 100 puntos. Luego puedes reservar un puesto en la oficina 1F–2F, visitar mascotas amigas y hacer una foto AR.", "vi": "Từ con thứ 2 mỗi con 100 điểm. Sau khi nhận nuôi có thể chiếm chỗ văn phòng 1F–2F, sang chơi (串门) và chụp ảnh AR.", "th": "หลังรับเลี้ยง จองที่นั่งออฟฟิศ 1F–2F ไปเยี่ยมเพื่อน และถ่ายรูป AR ได้"}, PTS = {"zh": "完成 3 题即可免费领取第一只宠物蛋（小猫、柯基、兔子、熊猫、几维鸟或小狐狸）并取名；第 2 只起每只需 100 积分。领养后可在 1F–2F 英语办公室抢工位、去串门蹭饭，并拍 AR 打卡照。日期按新西兰时间（Pacific/Auckland）的自然日计算。", "en": "Complete 3 questions to claim your first pet egg (kitten, corgi, bunny, panda, kiwi or fox) and name it, for free. Each extra pet costs 100 points. After adopting, grab a 1F–2F office seat, visit friends’ pets, and take an AR photo. Dates use the New Zealand (Pacific/Auckland) calendar day.", "ja": "3問解けば最初のペットのタマゴ（子猫・コーギー・うさぎ・パンダ・キーウィ・キツネ）を無料で迎えて名付けられます。2匹目からは各 100 ポイント。迎えたら 1F–2F オフィスで席を取り、お邪魔でき、AR 写真も撮影できます。日付はニュージーランド（Pacific/Auckland）の暦日です。", "ko": "문제 3개를 풀면 첫 펫 알(고양이, 코기, 토끼, 팬더, 키위, 여우)을 무료로 받고 이름을 지을 수 있어요. 두 번째부터는 각 100점. 입양 후 1F 사무실 자리를 잡고, 방문하고, AR 사진도 찍을 수 있어요. 날짜는 뉴질랜드(Pacific/Auckland) 날짜 기준이에요.", "es": "Completa 3 preguntas para obtener gratis tu primer huevo (gatito, corgi, conejito, panda, kiwi o zorro) y ponerle nombre. Cada mascota extra cuesta 100 puntos. Luego reserva un puesto 1F–2F, visita mascotas amigas y haz una foto AR. Las fechas siguen el día natural de Nueva Zelanda (Pacific/Auckland).", "vi": "Làm 3 câu để nhận trứng pet đầu (mèo, corgi, thỏ, gấu trúc, kiwi hoặc cáo) và đặt tên, miễn phí. Từ con thứ 2 mỗi con 100 điểm. Sau đó có thể chiếm chỗ văn phòng 1F–2F, sang chơi và chụp ảnh AR. Ngày tính theo ngày dương lịch New Zealand (Pacific/Auckland).", "th": "ทำ 3 ข้อเพื่อรับไข่ตัวแรก (ลูกแมว คอร์กี้ กระต่าย แพนด้า กีวี หรือจิ้งจอก) และตั้งชื่อ ได้ฟรี ตัวถัดไปตัวละ 100 คะแนน จากนั้นจองที่นั่งออฟฟิศ 1F–2F ไปเยี่ยมเพื่อน และถ่ายรูป AR ได้ วันที่คิดตามวันปฏิทินนิวซีแลนด์ (Pacific/Auckland)"}, PTS_OWN = {"zh": "第 2 只起每只需 100 积分。领养后可在 1F–2F 英语办公室抢工位、去串门蹭饭，并拍 AR 打卡照。日期按新西兰时间（Pacific/Auckland）的自然日计算。", "en": "Each extra pet costs 100 points. After adopting, grab a 1F–2F office seat, visit friends’ pets, and take an AR photo. Dates use the New Zealand (Pacific/Auckland) calendar day.", "ja": "2匹目からは各 100 ポイント。迎えたら 1F–2F オフィスで席を取り、お邪魔でき、AR 写真も撮影できます。日付はニュージーランド（Pacific/Auckland）の暦日です。", "ko": "두 번째부터는 각 100점. 입양 후 1F 사무실 자리를 잡고, 방문하고, AR 사진도 찍을 수 있어요. 날짜는 뉴질랜드(Pacific/Auckland) 날짜 기준이에요.", "es": "Cada mascota extra cuesta 100 puntos. Luego reserva un puesto 1F–2F, visita mascotas amigas y haz una foto AR. Las fechas siguen el día natural de Nueva Zelanda (Pacific/Auckland).", "vi": "Từ con thứ 2 mỗi con 100 điểm. Sau đó có thể chiếm chỗ văn phòng 1F–2F, sang chơi và chụp ảnh AR. Ngày tính theo ngày dương lịch New Zealand (Pacific/Auckland).", "th": "ตัวถัดไปตัวละ 100 คะแนน จากนั้นจองที่นั่งออฟฟิศ 1F–2F ไปเยี่ยมเพื่อน และถ่ายรูป AR ได้ วันที่คิดตามวันปฏิทินนิวซีแลนด์ (Pacific/Auckland)"}, CARD = {"zh": "完成 3 题即可免费领首宠蛋；第 2 只起每只需 100 积分", "en": "Complete 3 questions to claim your first pet egg for free; each extra pet costs 100 points", "ja": "3問で最初のタマゴが無料。2匹目からは各 100 ポイント", "ko": "문제 3개면 첫 펫 알이 무료, 추가 입양은 각 100점", "es": "Haz 3 preguntas y el primer huevo es gratis; cada mascota extra cuesta 100 puntos", "vi": "Làm 3 câu để nhận trứng đầu miễn phí; từ con thứ 2 mỗi con 100 điểm", "th": "ทำ 3 ข้อรับไข่แรกฟรี ตัวถัดไปตัวละ 100 คะแนน"};
+  var LANGS = ['zh', 'en', 'es', 'vi', 'ja', 'ko', 'th'];
+  function lang() { try { return (window.getLang && window.getLang()) || 'zh'; } catch (_) { return 'zh'; } }
+  function hasPet() {
+    var s = (window.appState && window.appState.petStatus) || {};
+    if (s.pet_count != null) return (+s.pet_count || 0) > 0;
+    if (Array.isArray(s.pets) && s.pets.length) return true;
+    return !!s.pet;
+  }
+  function variantOf(txt, A, B) {
+    txt = (txt || '').trim();
+    for (var i = 0; i < LANGS.length; i++) {
+      var lg = LANGS[i];
+      if (A[lg] && txt === A[lg]) return { v: 'orig', lg: lg };
+      if (B && B[lg] && txt === B[lg]) return { v: 'own', lg: lg };
+    }
+    return null;
+  }
+  function setText(el, txt) { if (el.textContent !== txt) el.textContent = txt; }
+
+  /* fix 1 */
+  function cheer() {
+    var sh = document.getElementById('r85Sheet');
+    var picked = !!(sh && sh.classList.contains('on') && sh.querySelector('[data-r85-target]'));
+    var s = document.getElementById('r85Skills');
+    if (s && s.classList.contains('r94-picked') !== picked) s.classList.toggle('r94-picked', picked);
+  }
+
+  /* fix 2 */
+  function fixPara(el, orig, own, pet) {
+    var r = variantOf(el.textContent, orig, own);
+    if (!r) return;
+    var lg = lang(); if (!orig[lg]) lg = r.lg;
+    var want = pet ? (own[lg] || own.en) : (orig[lg] || orig.zh);
+    setText(el, want);
+  }
+  function pets() {
+    var pet = hasPet();
+    document.querySelectorAll('#skillsHelpBody > p, #tl71Guide p').forEach(function (p) {
+      if (p.getAttribute('data-i18n') === HELP.zh || variantOf(p.textContent, HELP, HELP_OWN)) fixPara(p, HELP, HELP_OWN, pet);
+    });
+    document.querySelectorAll('#pointsRulesModal p > span').forEach(function (sp) {
+      if (sp.getAttribute('data-i18n') === PTS.zh || variantOf(sp.textContent, PTS, PTS_OWN)) fixPara(sp, PTS, PTS_OWN, pet);
+    });
+    document.querySelectorAll('#pointsRulesModal .tl72-pcards .c').forEach(function (c) {
+      var sp = c.querySelector('span'); if (!sp) return;
+      if (!variantOf(sp.textContent, CARD, null)) return;
+      if (c.classList.contains('r94-pet-hide') !== pet) c.classList.toggle('r94-pet-hide', pet);
+    });
+  }
+  function run() { try { cheer(); } catch (_) {} try { pets(); } catch (_) {} }
+  var tmr = 0;
+  function sched() { if (tmr) return; tmr = setTimeout(function () { tmr = 0; run(); }, 120); }
+  function boot() {
+    run();
+    if (window.MutationObserver) new MutationObserver(sched).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'data-i18n'], characterData: true });
+    setInterval(run, 1500);
+  }
+  if (document.body) boot(); else document.addEventListener('DOMContentLoaded', boot);
+  window.TLR94 = { run: run, hasPet: hasPet };
+})();
+</script>
+<!-- r94-fixes:end -->
+
 </body></html>
