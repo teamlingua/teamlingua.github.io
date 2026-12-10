@@ -35225,4 +35225,336 @@ window.CR_ASSET_BASE = window.CR_ASSET_BASE || "cr/";
 })();
 </script>
 <!-- pw1-paywall1:end -->
+<!-- tlq1-streak:begin -->
+<style id="tlq1-css">
+#tlq1Hud{position:fixed;left:50%;top:calc(66px + env(safe-area-inset-top));transform:translateX(-50%);z-index:60;pointer-events:none;display:none}
+#tlq1Hud.on{display:block}
+#tlq1Hud .pill{display:inline-flex;align-items:center;gap:6px;padding:7px 16px;border-radius:999px;background:#fff;border:2px solid #FDBA74;color:#EA580C;font:800 15px/1 var(--tlf,system-ui,sans-serif);box-shadow:0 3px 0 #FED7AA,0 8px 18px rgba(234,88,12,.18);white-space:nowrap}
+#tlq1Hud.hot .pill{background:#FFF7ED;border-color:#F97316;color:#C2410C}
+#tlq1Hud.pop .pill{animation:tlq1pop .45s cubic-bezier(.2,1.6,.4,1)}
+#tlq1Hud.out .pill{animation:tlq1out .5s ease forwards}
+@keyframes tlq1pop{0%{transform:scale(.6)}60%{transform:scale(1.22)}100%{transform:scale(1)}}
+@keyframes tlq1out{0%{transform:translateX(0);opacity:1}25%{transform:translateX(-6px)}50%{transform:translateX(6px)}100%{transform:translateY(8px);opacity:0}}
+.tlq1-p{position:fixed;z-index:70;pointer-events:none;font-size:20px;line-height:1;animation:tlq1fly 1s ease-out forwards;will-change:transform,opacity}
+@keyframes tlq1fly{0%{transform:translate(0,0) scale(.5) rotate(0);opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(1.1) rotate(var(--rot));opacity:0}}
+#tlq1Banner{position:fixed;left:50%;top:34%;transform:translate(-50%,-50%);z-index:71;pointer-events:none;font:900 34px/1.1 var(--tlf,system-ui,sans-serif);color:#EA580C;text-shadow:0 3px 0 #fff,0 6px 16px rgba(234,88,12,.35);animation:tlq1ban 1.3s ease forwards;white-space:nowrap}
+@keyframes tlq1ban{0%{transform:translate(-50%,-50%) scale(.3);opacity:0}25%{transform:translate(-50%,-50%) scale(1.15);opacity:1}70%{transform:translate(-50%,-60%) scale(1);opacity:1}100%{transform:translate(-50%,-90%) scale(1);opacity:0}}
+#tlq1Qiqi{position:fixed;left:10px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:61;display:none;align-items:flex-end;gap:4px;pointer-events:none;max-width:calc(100vw - 100px)}
+#tlq1Qiqi.on{display:flex;animation:tlq1in .35s ease}
+#tlq1Qiqi.fk{left:auto;right:10px;flex-direction:row-reverse}
+#tlq1Qiqi.fk .b{border-radius:14px 14px 4px 14px}
+#tlq1Qiqi img{width:52px;height:52px;object-fit:contain;flex:none;filter:drop-shadow(0 6px 8px rgba(92,60,20,.22))}
+#tlq1Qiqi .b{position:relative;margin-bottom:22px;padding:8px 11px;border-radius:14px 14px 14px 4px;background:#fff;border:1.5px solid var(--line,#EFE6D5);box-shadow:0 3px 0 #F0E6D2;font:800 12.5px/1.35 var(--tlf,system-ui,sans-serif);color:var(--ink,#3F2F1E)}
+#tlq1Qiqi .b small{display:block;font-size:10.5px;color:var(--green-deep,#15803D);margin-bottom:2px}
+@keyframes tlq1in{0%{transform:translateY(14px);opacity:0}100%{transform:none;opacity:1}}
+#tlq1Mute{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;border:1.5px solid var(--line,#EFE6D5);background:#fff;font-size:14px;cursor:pointer;padding:0;box-shadow:0 2px 0 #F0E6D2;margin-right:6px}
+#tlq1Mute.fb{position:fixed;right:10px;top:calc(66px + env(safe-area-inset-top));z-index:60}
+.tlq1-card{margin-top:14px;padding:14px 14px 12px;text-align:left}
+.tlq1-h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.tlq1-h b{font-size:14px;font-weight:800;color:var(--ink,#3F2F1E)}
+.tlq1-st{display:inline-flex;align-items:center;gap:3px;padding:3px 10px;border-radius:999px;background:var(--orange-soft,#FFF3E8);color:var(--orange-deep,#EA580C);font-size:11.5px;font-weight:800;white-space:nowrap}
+.tlq1-r{display:flex;align-items:center;gap:10px;padding:6px 0}
+.tlq1-ck{flex:none;width:22px;height:22px;border-radius:50%;border:2px solid var(--line-2,#E8D9BE);display:flex;align-items:center;justify-content:center;font-size:12px;color:#fff;font-weight:900}
+.tlq1-r.done .tlq1-ck{background:var(--green-2,#22C55E);border-color:var(--green,#16A34A)}
+.tlq1-m{flex:1;min-width:0}
+.tlq1-t{font-size:12.5px;font-weight:800;color:var(--ink-2,#5C4A36);display:flex;justify-content:space-between;gap:6px}
+.tlq1-t em{font-style:normal;color:var(--muted,#8A7460);font-weight:800}
+.tlq1-bar{margin-top:5px;height:8px;border-radius:99px;background:#F3EBDD;overflow:hidden}
+.tlq1-bar i{display:block;height:100%;border-radius:99px;background:var(--green-2,#22C55E);transition:width .4s}
+.tlq1-chest{margin-top:10px;width:100%;height:44px;font-size:14px}
+.tlq1-chest[disabled]{background:#EFE6D5 !important;color:#B89F86 !important;box-shadow:0 3px 0 #E4D6BC !important;cursor:default}
+.tlq1-chest.ready{animation:tlq1pulse 1.4s ease-in-out infinite}
+@keyframes tlq1pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.03)}}
+.tlq1-rw{margin-top:10px;padding:10px 12px;border-radius:14px;background:var(--green-soft,#E6F9EE);color:var(--green-deep,#15803D);font-size:12.5px;font-weight:800;display:flex;align-items:center;gap:8px;justify-content:space-between}
+.tlq1-rw button{border:0;background:none;color:var(--green-deep,#15803D);font:800 12.5px var(--tlf,system-ui,sans-serif);cursor:pointer;text-decoration:underline;padding:0}
+.tlq1-ov{position:fixed;inset:0;z-index:90;background:rgba(63,47,30,.55);display:flex;align-items:center;justify-content:center;padding:20px}
+.tlq1-box{width:min(320px,100%);background:#fff;border-radius:26px;padding:26px 20px 20px;text-align:center;box-shadow:0 6px 0 #F0E6D2,0 20px 40px rgba(0,0,0,.25);font-family:var(--tlf,system-ui,sans-serif)}
+.tlq1-big{font-size:76px;line-height:1;display:inline-block}
+.tlq1-big.shake{animation:tlq1shake .7s ease}
+.tlq1-big.burst{animation:tlq1pop .6s cubic-bezier(.2,1.6,.4,1)}
+@keyframes tlq1shake{0%,100%{transform:rotate(0)}15%{transform:rotate(-12deg)}30%{transform:rotate(11deg)}45%{transform:rotate(-9deg)}60%{transform:rotate(7deg)}75%{transform:rotate(-4deg)}}
+.tlq1-box h4{margin:12px 0 4px;font-size:17px;font-weight:900;color:var(--ink,#3F2F1E)}
+.tlq1-box p{margin:0 0 14px;font-size:13px;font-weight:750;color:var(--muted,#8A7460);line-height:1.45}
+.tlq1-box .nm{font-size:16px;font-weight:900;color:var(--green-deep,#15803D);margin:6px 0 14px}
+.tlq1-box button{width:100%;height:42px;margin-top:8px;font-size:14px}
+@media (prefers-reduced-motion:reduce){#tlq1Hud .pill,.tlq1-p,#tlq1Banner,.tlq1-chest.ready,.tlq1-big{animation:none !important}.tlq1-p{display:none}}
+</style>
+<script id="tlq1-js">
+/* tlq1-streak: 连对加成（刷题连击反馈）+ 每日任务/连续打卡。
+   纯前端：进度存 localStorage（按用户 id + 本地日期）。积分仍由服务器 tl85_answer_question 发放，这里不改积分。
+   宝箱奖励走 RPC tl_claim_daily_chest（见 needed.sql，未应用时自动降级：不发奖励、不报错）。
+   语言：zh、en 有文案；其他语言回退 en。 */
+(function () {
+  'use strict';
+  if (window.TLQ1) return;
+  var GOAL_N = 20, GOAL_COMBO = 5, GOAL_REV = 5, GOAL_SKILLS = 2, MS = [3, 5, 10];
+  var C = {
+    combo: { zh: '连对 ×{n}', en: 'Combo ×{n}' },
+    m3: { zh: '连对 ×3！', en: 'Combo ×3!' }, m5: { zh: '连对 ×5！太棒了', en: 'Combo ×5! Great' }, m10: { zh: '连对 ×10！！', en: 'Combo ×10!!' },
+    mN: { zh: '连对 ×{n}！！', en: 'Combo ×{n}!!' },
+    q3a: { zh: '三连对！手感来了～', en: 'Three in a row! You are on a roll!' }, q3b: { zh: '连对 3 题，继续保持哦', en: '3 correct in a row. Keep it up!' },
+    q5a: { zh: '连对 5 题！你好厉害！', en: '5 in a row! Amazing!' }, q5b: { zh: '五连击！奇奇给你点赞 👍', en: 'Five-hit combo! Qiqi gives you a thumbs up 👍' },
+    q10a: { zh: '十连对！简直是学霸本霸！', en: 'Ten in a row! Absolute star!' }, q10b: { zh: '10 连击！奇奇都看呆了 ✨', en: '10 combo! Qiqi is amazed ✨' },
+    qNa: { zh: '还在连对！不可思议～', en: 'Still going! Incredible!' },
+    br1: { zh: '没关系，连对断了可以再来，先看看解析吧～', en: 'No worries, you can start a new streak. Check the explanation first!' },
+    br2: { zh: '失误也是学习的一部分，下一题重新连起来！', en: 'Mistakes help you learn. Build the next streak!' },
+    br3: { zh: '这题有点难，看完解析再冲一次～', en: 'That was a tricky one. Read the tip and go again!' },
+    qiqi: { zh: '奇奇', en: 'Qiqi' },
+    mute: { zh: '音效', en: 'Sound' },
+    dqT: { zh: '每日任务', en: 'Daily quests' },
+    stk: { zh: '连续打卡 {n} 天', en: '{n}-day check-in streak' },
+    g1: { zh: '答题 {n} 道', en: 'Answer {n} questions' },
+    g2: { zh: '达成 {n} 连对', en: 'Reach a {n}-combo' },
+    g3r: { zh: '复习 {n} 道错题', en: 'Review {n} mistakes' },
+    g3v: { zh: '练习 {n} 种不同题型', en: 'Try {n} different question types' },
+    lock: { zh: '完成 3 个任务，开启今日宝箱（{d}/3）', en: 'Finish all 3 quests to open today\u2019s chest ({d}/3)' },
+    open: { zh: '🎁 开宝箱', en: '🎁 Open chest' },
+    opened: { zh: '今日宝箱已领取 ✔', en: 'Today\u2019s chest opened ✔' },
+    got: { zh: '今日奖励：{x}', en: 'Today\u2019s reward: {x}' },
+    toHouse: { zh: '去小屋看看', en: 'See it in your cabin' },
+    shake: { zh: '正在开启…', en: 'Opening…' },
+    ovT: { zh: '恭喜获得！', en: 'You got it!' },
+    ovP: { zh: '已放进小屋背包，快去布置你的小屋吧。', en: 'Added to your cabin inventory. Go decorate your cabin!' },
+    ok: { zh: '好的', en: 'OK' },
+    soon: { zh: '宝箱奖励正在准备中，今天的任务已记录，稍后再来开宝箱吧。', en: 'The chest reward is being prepared. Today\u2019s quests are saved, please try again later.' },
+    short: { zh: '今日答题还不够，再多练几题就能开宝箱啦。', en: 'Not enough answers today yet. Practise a bit more to open the chest.' },
+    err: { zh: '宝箱暂时打不开，请稍后再试。', en: 'The chest cannot be opened right now. Please try again later.' },
+    done1: { zh: '任务完成 ✔ 今日 {d}/3', en: 'Quest done ✔ {d}/3 today' },
+    done3: { zh: '3 个任务全部完成！宝箱可以开啦 🎁', en: 'All 3 quests done! Your chest is ready 🎁' }
+  };
+  function lang() { var l = 'zh'; try { l = (typeof window.getLang === 'function' && window.getLang()) || 'zh'; } catch (_) {} return l === 'zh' ? 'zh' : 'en'; }
+  function T(k, v) { var o = C[k]; var s = o ? (o[lang()] != null ? o[lang()] : o.en) : k; if (v) s = s.replace(/\{(\w+)\}/g, function (m, n) { return v[n] != null ? v[n] : ''; }); return s; }
+  function A() { return window.appState || {}; }
+  function me() { return A().currentUser || null; }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function $(id) { return document.getElementById(id); }
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function dayStr(d) { d = d || new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+  function yest() { var d = new Date(); d.setDate(d.getDate() - 1); return dayStr(d); }
+  function store(k, v) { try { if (v === undefined) return JSON.parse(localStorage.getItem(k) || 'null'); localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} return null; }
+  function uid() { var u = me(); return u && u.id ? String(u.id) : ''; }
+
+  /* ---------- sound (muted flag in localStorage; no sound existed before) ---------- */
+  var actx = null;
+  function muted() { try { return localStorage.getItem('tl_sfx_muted') === '1'; } catch (_) { return false; } }
+  function tone(freqs, step, dur, vol) {
+    if (muted()) return;
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+      actx = actx || new AC(); if (actx.state === 'suspended') actx.resume();
+      var t0 = actx.currentTime;
+      freqs.forEach(function (f, i) {
+        var o = actx.createOscillator(), g = actx.createGain();
+        o.type = 'sine'; o.frequency.value = f;
+        g.gain.setValueAtTime(0.0001, t0 + i * step); g.gain.exponentialRampToValueAtTime(vol || 0.12, t0 + i * step + 0.015); g.gain.exponentialRampToValueAtTime(0.0001, t0 + i * step + dur);
+        o.connect(g); g.connect(actx.destination); o.start(t0 + i * step); o.stop(t0 + i * step + dur + 0.03);
+      });
+    } catch (_) {}
+  }
+  function sfxOk() { tone([660, 880], 0.09, 0.14, 0.1); }
+  function sfxMs(big) { tone(big ? [523, 659, 784, 1047, 1319] : [523, 659, 784, 1047], 0.08, 0.2, 0.13); }
+  function sfxBreak() { tone([330, 247], 0.1, 0.18, 0.07); }
+  function mountMute() {
+    var b = $('tlq1Mute'), host = document.querySelector('#tl69QTop .r');
+    if (!b) { b = document.createElement('button'); b.type = 'button'; b.id = 'tlq1Mute'; b.addEventListener('click', function () { try { localStorage.setItem('tl_sfx_muted', muted() ? '0' : '1'); } catch (_) {} paintMute(); if (!muted()) sfxOk(); }); }
+    if (host) { if (b.parentNode !== host) { host.insertBefore(b, host.firstChild); b.classList.remove('fb'); } }
+    else if (!b.parentNode) { b.classList.add('fb'); document.body.appendChild(b); }
+    paintMute();
+  }
+  function paintMute() { var b = $('tlq1Mute'); if (!b) return; b.textContent = muted() ? '🔇' : '🔊'; b.setAttribute('aria-label', T('mute')); b.title = T('mute'); }
+
+  /* ---------- effects ---------- */
+  var reduce = false; try { reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (_) {}
+  function burst(n, ox, oy) {
+    if (reduce) return;
+    var em = ['🎉', '⭐', '✨', '🔥', '💚'], W = window.innerWidth, H = window.innerHeight;
+    ox = ox == null ? W / 2 : ox; oy = oy == null ? H * 0.38 : oy;
+    for (var i = 0; i < n; i++) {
+      var s = document.createElement('span'); s.className = 'tlq1-p'; s.textContent = em[i % em.length];
+      var a = Math.random() * Math.PI * 2, r = 60 + Math.random() * (n > 10 ? 170 : 90);
+      s.style.left = ox + 'px'; s.style.top = oy + 'px';
+      s.style.setProperty('--dx', Math.cos(a) * r + 'px'); s.style.setProperty('--dy', (Math.sin(a) * r - 40) + 'px'); s.style.setProperty('--rot', (Math.random() * 360 - 180) + 'deg');
+      document.body.appendChild(s); (function (e) { setTimeout(function () { if (e.parentNode) e.parentNode.removeChild(e); }, 1100); })(s);
+    }
+  }
+  function banner(text) {
+    var b = $('tlq1Banner'); if (b) b.remove();
+    b = document.createElement('div'); b.id = 'tlq1Banner'; b.textContent = text; document.body.appendChild(b);
+    setTimeout(function () { if (b.parentNode) b.parentNode.removeChild(b); }, 1350);
+  }
+  var qTimer = 0;
+  function qiqiSay(text) {
+    var el = $('tlq1Qiqi');
+    if (!el) { el = document.createElement('div'); el.id = 'tlq1Qiqi'; el.setAttribute('aria-live', 'polite'); document.body.appendChild(el); }
+    el.innerHTML = '<img alt="" src="pets3d/pet-kiwi-adult.webp" onerror="this.style.visibility=\'hidden\'"><div class="b"><small>' + esc(T('qiqi')) + '</small>' + esc(text) + '</div>';
+    var tb = $('tl69Tabs'); var foc = document.body.classList.contains('tl69-focus'); el.classList.toggle('fk', foc); el.style.bottom = foc ? 'calc(104px + env(safe-area-inset-bottom))' : ((tb && tb.offsetParent !== null && getComputedStyle(tb).display !== 'none') ? 'calc(74px + env(safe-area-inset-bottom))' : '');
+    el.classList.remove('on'); void el.offsetWidth; el.classList.add('on');
+    clearTimeout(qTimer); qTimer = setTimeout(function () { el.classList.remove('on'); }, 3600);
+  }
+  function pick(a, b) { return T(Math.random() < 0.5 ? a : b); }
+
+  /* ---------- combo ---------- */
+  var combo = 0, hudT = 0;
+  function hud() {
+    var h = $('tlq1Hud'); if (!h) { h = document.createElement('div'); h.id = 'tlq1Hud'; h.setAttribute('aria-live', 'polite'); document.body.appendChild(h); }
+    return h;
+  }
+  function showCombo(pop) {
+    var h = hud();
+    if (combo < 2) { h.classList.remove('on', 'pop', 'hot', 'out'); return; }
+    h.innerHTML = '<span class="pill">🔥 ' + esc(T('combo', { n: combo })) + '</span>';
+    h.classList.remove('out', 'pop'); h.classList.add('on'); h.classList.toggle('hot', combo >= 5);
+    if (pop) { void h.offsetWidth; h.classList.add('pop'); }
+    clearTimeout(hudT); hudT = setTimeout(function () { h.classList.remove('on', 'pop'); }, 4500); /* the counter fades out if the learner pauses or leaves the quiz; the combo itself is kept */
+  }
+  function onCorrect(q) {
+    combo++;
+    var ms = combo === 3 || combo === 5 || combo === 10 || (combo > 10 && combo % 10 === 0);
+    showCombo(true);
+    if (ms) {
+      var big = combo >= 10;
+      sfxMs(big); burst(big ? 30 : (combo >= 5 ? 20 : 12));
+      banner(combo === 3 ? T('m3') : combo === 5 ? T('m5') : combo === 10 ? T('m10') : T('mN', { n: combo }));
+      qiqiSay(combo === 3 ? pick('q3a', 'q3b') : combo === 5 ? pick('q5a', 'q5b') : combo === 10 ? pick('q10a', 'q10b') : T('qNa'));
+    } else {
+      sfxOk(); if (combo >= 2) { var r = $('tlq1Hud').querySelector('.pill'); if (r) { var b = r.getBoundingClientRect(); burst(4, b.left + b.width / 2, b.top + b.height / 2); } }
+    }
+  }
+  function onWrong() {
+    var was = combo; combo = 0;
+    if (was >= 2) { var h = hud(); h.classList.remove('pop'); h.classList.add('out'); setTimeout(function () { if (combo < 2) h.classList.remove('on', 'out', 'hot'); }, 520); }
+    if (was >= 3) { sfxBreak(); qiqiSay(T(['br1', 'br2', 'br3'][Math.floor(Math.random() * 3)])); }
+  }
+
+  /* ---------- daily quests ---------- */
+  function sKey(day, id) { return 'tlq1:' + (id || uid()) + ':' + (day || dayStr()); }
+  function blank() { return { n: 0, c: 0, best: 0, rev: 0, sk: [], g3: null, opened: false, reward: null }; }
+  function getSt(id) { id = id || uid(); if (!id) return null; var s = store(sKey(null, id)); if (!s) s = blank(); if (!s.g3) { var w = A().wrongAnswers; if (Array.isArray(w)) { s.g3 = w.length >= GOAL_REV ? 'r' : 'v'; store(sKey(null, id), s); } } return s; }
+  function goals(s) {
+    var g3r = s.g3 === 'r';
+    return [
+      { k: 'g1', t: T('g1', { n: GOAL_N }), v: s.n, max: GOAL_N },
+      { k: 'g2', t: T('g2', { n: GOAL_COMBO }), v: s.best, max: GOAL_COMBO },
+      g3r ? { k: 'g3', t: T('g3r', { n: GOAL_REV }), v: s.rev, max: GOAL_REV } : { k: 'g3', t: T('g3v', { n: GOAL_SKILLS }), v: s.sk.length, max: GOAL_SKILLS }
+    ];
+  }
+  function doneCount(s) { return goals(s).filter(function (g) { return g.v >= g.max; }).length; }
+  function streakInfo(bump, id) {
+    var k = 'tlq1s:' + (id || uid()), s = store(k) || { last: '', n: 0 }, d = dayStr();
+    if (bump && s.last !== d) { s.n = s.last === yest() ? (s.n || 0) + 1 : 1; s.last = d; store(k, s); }
+    var local = (s.last === d || s.last === yest()) ? (s.n || 0) : 0, srv = 0;
+    try { var u = me(); if (u && typeof window.tlStudyStreak === 'function') srv = Number(window.tlStudyStreak(u)) || 0; if (!srv && u) srv = Number(u.checkinStreak || u.checkin_streak || 0) || 0; } catch (_) {}
+    return Math.max(local, srv);
+  }
+  function record(q, rv, ok, id) {
+    var s = getSt(id); if (!s) return;
+    var before = doneCount(s);
+    s.n++; if (ok) s.c++; if (rv) s.rev++;
+    var sk = q && q.skill ? String(q.skill) : ''; if (sk && s.sk.indexOf(sk) < 0) s.sk.push(sk);
+    if (combo > s.best) s.best = combo;
+    if (!s.g3) s.g3 = 'v';
+    store(sKey(null, id), s); streakInfo(true, id);
+    var after = doneCount(s);
+    if (after > before) setTimeout(function () { if (after >= 3) { banner('🎁'); qiqiSay(T('done3')); sfxMs(true); burst(22); } else qiqiSay(T('done1', { d: after })); }, combo >= 3 && (combo === 3 || combo === 5 || combo === 10) ? 1800 : 400);
+    paintCard();
+  }
+  var lastHtml = '';
+  function cardHtml(s) {
+    var gs = goals(s), d = doneCount(s), h = '<div class="tlq1-h"><b>' + esc(T('dqT')) + '</b><span class="tlq1-st">🔥 ' + esc(T('stk', { n: streakInfo(false) })) + '</span></div>';
+    gs.forEach(function (g) {
+      var p = Math.min(100, Math.round(g.v / g.max * 100)), dn = g.v >= g.max;
+      h += '<div class="tlq1-r' + (dn ? ' done' : '') + '"><span class="tlq1-ck">' + (dn ? '✓' : '') + '</span><div class="tlq1-m"><div class="tlq1-t"><span>' + esc(g.t) + '</span><em>' + Math.min(g.v, g.max) + '/' + g.max + '</em></div><div class="tlq1-bar"><i style="width:' + p + '%"></i></div></div></div>';
+    });
+    if (s.opened) {
+      h += '<div class="tlq1-rw"><span>' + esc(s.reward ? T('got', { x: s.reward }) : T('opened')) + '</span><button type="button" data-tlq1="house">' + esc(T('toHouse')) + '</button></div>';
+    } else {
+      h += '<button type="button" class="tl69-btn tlq1-chest' + (d >= 3 ? ' ready' : '') + '" data-tlq1="chest"' + (d >= 3 ? '' : ' disabled') + '>' + esc(d >= 3 ? T('open') : T('lock', { d: d })) + '</button>';
+    }
+    return h;
+  }
+  function paintCard() {
+    var c = $('tlq1Card'); if (!c) return;
+    var s = getSt(); if (!s) { c.style.display = 'none'; return; }
+    c.style.display = '';
+    var h = cardHtml(s); if (h !== lastHtml) { c.innerHTML = h; lastHtml = h; }
+  }
+  function mountCard() {
+    var home = $('tl69Home'), modes = $('tl69Modes');
+    if (!home || !modes) return;
+    var c = $('tlq1Card');
+    if (!c) { c = document.createElement('div'); c.id = 'tlq1Card'; c.className = 'tl69-card tlq1-card'; c.addEventListener('click', onCard); lastHtml = ''; }
+    if (c.parentNode !== home || c.nextSibling !== modes) home.insertBefore(c, modes);
+    paintCard();
+  }
+  function onCard(e) {
+    var b = e.target.closest && e.target.closest('[data-tlq1]'); if (!b) return;
+    if (b.getAttribute('data-tlq1') === 'house') { try { if (window.TL86 && window.TL86.open) window.TL86.open(); } catch (_) {} return; }
+    if (b.getAttribute('data-tlq1') === 'chest' && !b.disabled) openChest();
+  }
+  function ov(inner) {
+    var o = $('tlq1Ov'); if (o) o.remove();
+    o = document.createElement('div'); o.id = 'tlq1Ov'; o.className = 'tlq1-ov'; o.innerHTML = '<div class="tlq1-box" role="dialog" aria-modal="true">' + inner + '</div>';
+    o.addEventListener('click', function (e) { if (e.target === o || (e.target.closest && e.target.closest('[data-tlq1c]'))) o.remove(); });
+    document.body.appendChild(o); return o;
+  }
+  var busy = false;
+  function openChest() {
+    var s = getSt(); if (!s || s.opened || busy || doneCount(s) < 3) return;
+    busy = true; var key = sKey();
+    var o = ov('<div class="tlq1-big shake" id="tlq1Chest">🎁</div><h4>' + esc(T('shake')) + '</h4>');
+    var sbc = window.sb, p;
+    try { p = (sbc && sbc.rpc) ? sbc.rpc('tl_claim_daily_chest', { p_day: dayStr() }) : Promise.resolve({ error: { code: 'NOSB' } }); } catch (e) { p = Promise.resolve({ error: { message: String(e) } }); }
+    Promise.all([Promise.resolve(p), new Promise(function (r) { setTimeout(r, 800); })]).then(function (a) {
+      busy = false; var res = a[0] || {}, err = res.error, d = res.data;
+      if (err) {
+        var m = String(err.message || ''), missing = err.code === 'PGRST202' || err.code === '42883' || err.code === 'NOSB' || err.status === 404 || /could not find the function|does not exist/i.test(m);
+        var msg = missing ? T('soon') : (/not_enough|不足/.test(m) ? T('short') : T('err'));
+        ov('<div class="tlq1-big">🎁</div><h4>' + esc(T('dqT')) + '</h4><p>' + esc(msg) + '</p><button type="button" class="tl69-btn" data-tlq1c="1">' + esc(T('ok')) + '</button>'); return;
+      }
+      var g = d && (d.granted || d.item); var it = Array.isArray(g) ? g[0] : g, name = '';
+      if (it) { var tr = function (x) { try { return (window.t && window.t(x)) || x; } catch (_) { return x; } }; name = tr(it.name_zh || it.name || '') + (it.colour_zh ? ' · ' + tr(it.colour_zh) : ''); }
+      var st = store(key) || s; st.opened = true; st.reward = name || null; store(key, st);
+      sfxMs(true); burst(34);
+      ov('<div class="tlq1-big burst">🪑</div><h4>' + esc(T('ovT')) + '</h4><div class="nm">' + esc(name || '🎁') + '</div><p>' + esc(T('ovP')) + '</p><button type="button" class="tl69-btn" data-tlq1h="1">' + esc(T('toHouse')) + '</button><button type="button" class="tl69-btn ghost" data-tlq1c="1">' + esc(T('ok')) + '</button>');
+      var b = document.querySelector('#tlq1Ov [data-tlq1h]'); if (b) b.addEventListener('click', function () { var x = $('tlq1Ov'); if (x) x.remove(); try { if (window.TL86 && window.TL86.open) window.TL86.open(); } catch (_) {} });
+      paintCard();
+    });
+  }
+
+  /* ---------- hook: every scored answer goes through finalizeExerciseResult ---------- */
+  var seen = 0, seenQ = null;
+  function after(q, rv, opts, id) {
+    if (opts && opts.skipScoring) return;
+    var fb = $('feedbackBox'); if (!fb) return;
+    var ok = fb.classList.contains('bg-emerald-50'), bad = fb.classList.contains('bg-rose-50');
+    if (!ok && !bad) return; /* not scored (already answered today / scoring failed / unscored practice) */
+    var now = Date.now(); if (q && q === seenQ && now - seen < 800) return; seen = now; seenQ = q;
+    mountMute();
+    if (ok) onCorrect(q); else onWrong();
+    record(q, rv, ok, id);
+  }
+  function hook() {
+    var o = window.finalizeExerciseResult;
+    if (typeof o !== 'function' || o.__tlq1) return false;
+    var w = function (isCorrect, expl, opts) {
+      var q = A().currentQuestion, rv = !!A().reviewMode, id = uid(), r = o.apply(this, arguments);
+      return Promise.resolve(r).then(function (x) { try { after(q, rv, opts, id); } catch (e) { console.warn('[tlq1]', e && e.message); } return x; });
+    };
+    w.__tlq1 = true; window.finalizeExerciseResult = w; return true;
+  }
+
+  var tmr = 0;
+  function mount() { try { mountCard(); mountMute(); } catch (e) { console.warn('[tlq1]', e && e.message); } }
+  function boot() {
+    hook(); mount();
+    if (window.MutationObserver) new MutationObserver(function () { if (tmr) return; tmr = setTimeout(function () { tmr = 0; mount(); }, 250); }).observe(document.body, { childList: true, subtree: true });
+    setInterval(function () { if (!document.hidden) paintCard(); }, 20000);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+  window.addEventListener('load', function () { hook(); mount(); setTimeout(function () { hook(); mount(); }, 1500); });
+  window.TLQ1 = { version: 'q1.0', state: getSt, combo: function () { return combo; }, paint: paintCard };
+})();
+</script>
+<!-- tlq1-streak:end -->
+
 </body></html>
