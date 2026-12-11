@@ -5301,9 +5301,9 @@ html.tl97-land-lock,html.tl97-land-lock body{overflow:hidden}
         function captureFirstTouch() {
             try {
                 const existing = readFirstTouch();
-                if (existing && (existing.src || existing.referrer)) return existing;
+                if (existing && existing.src && existing.src !== 'direct') return existing; /* r97: 'direct' may be upgraded by a later tagged visit */
                 const q = new URLSearchParams(location.search);
-                const src = sanitizeSrcClient(q.get('src') || q.get('utm_source') || '');
+                let src = sanitizeSrcClient(q.get('src') || q.get('utm_source') || '');
                 let ref = '';
                 try {
                     if (document.referrer) {
@@ -5311,9 +5311,15 @@ html.tl97-land-lock,html.tl97-land-lock body{overflow:hidden}
                         if (u.host !== location.host) ref = String(document.referrer).slice(0, 400);
                     }
                 } catch (e) {}
-                if (!src && !ref) return existing;
-                const o = { src, referrer: ref, at: Date.now() };
-                if (!localStorage.getItem(TL_FIRST_TOUCH_KEY)) localStorage.setItem(TL_FIRST_TOUCH_KEY, JSON.stringify(o));
+                if (!src && (q.get('ref') || q.get('invite'))) src = 'invite';
+                if (!src && ref) { try { src = sanitizeSrcClient('ref-' + new URL(ref).host.replace(/^www\./, '')); } catch (e) {} }
+                if (!src) {
+                    if (existing && existing.src) return existing;
+                    src = 'direct';
+                }
+                if (existing && existing.src && src === 'direct') return existing;
+                const o = { src, referrer: ref || (existing && existing.referrer) || '', at: Date.now() };
+                localStorage.setItem(TL_FIRST_TOUCH_KEY, JSON.stringify(o)); /* r97-src: always store first touch at landing */
                 return o;
             } catch (e) { return null; }
         }
@@ -5343,7 +5349,8 @@ html.tl97-land-lock,html.tl97-land-lock body{overflow:hidden}
             } catch (e) {}
         }
         /* release39: record the anonymous visit only after TL_FIRST_TOUCH_KEY / TL_VISIT_KEY are initialised */
-        if (sb) { try { captureFirstTouch(); recordAnonVisit(); } catch (e) {} }
+        try { captureFirstTouch(); } catch (e) {} /* r97-src: capture even if Supabase is not ready */
+        if (sb) { try { recordAnonVisit(); } catch (e) {} }
 
         /* r925-signup-src: one visit_events row per successful registration (path /signup, first-touch src). Client-key suffix keeps it off the daily visit unique key. localStorage flag + ON CONFLICT prevent refresh duplicates. */
         function recordSignupVisit(userId) {
@@ -5365,7 +5372,7 @@ html.tl97-land-lock,html.tl97-land-lock body{overflow:hidden}
         async function claimSignupSourceIfNeeded(profile) {
             const ft = readFirstTouch() || captureFirstTouch();
             if (!ft || !ft.src) return null;
-            if (profile && profile.signup_src) return null;
+            if (profile && profile.signup_src && profile.signup_src !== 'unknown') return null;
             if (appState.currentUser && appState.currentUser.signupSrc) return null;
             if (!sb) return null;
             try {
@@ -5885,7 +5892,7 @@ html.tl97-land-lock,html.tl97-land-lock body{overflow:hidden}
                 const params = [];
                 if (ROOM_ID && ROOM_ID !== TL_MAIN_ROOM_SLUG) params.push('room=' + encodeURIComponent(ROOM_ID));
                 const myCode = appState && appState.currentUser && appState.inviteInfo && appState.inviteInfo.code;
-                if (myCode) params.push('invite=' + encodeURIComponent(myCode));
+                if (myCode) params.push('ref=' + encodeURIComponent(myCode));
                 return params.length ? `${base}?${params.join('&')}` : base;
             } catch (_) {
                 return '';
@@ -7639,7 +7646,7 @@ html.tl97-land-lock,html.tl97-land-lock body{overflow:hidden}
                     avatar: colorForName(uname),
                     last_active_date: getTodayDateString(),
                     today_date: getTodayDateString(),
-                    signup_src: ftNew.src || null,
+                    signup_src: ftNew.src || 'direct',
                     signup_referrer: ftNew.referrer || null
                 }).select('*').single();
                 if (inserted.error) throw inserted.error;
@@ -11068,7 +11075,7 @@ html.tl97-land-lock,html.tl97-land-lock body{overflow:hidden}
         }
         function capturePendingInvite() {
             try {
-                const raw = (urlParams.get('invite') || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+                const raw = (urlParams.get('ref') || urlParams.get('invite') || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
                 if (raw.length >= 6 && raw.length <= 12) {
                     localStorage.setItem(TL_PENDING_INVITE_KEY, JSON.stringify({ code: raw, ts: Date.now() }));
                 }
@@ -11164,7 +11171,7 @@ html.tl97-land-lock,html.tl97-land-lock body{overflow:hidden}
             const base = getPublicAppUrl() || RC_SITE_URL;
             const params = [];
             if (ROOM_ID && ROOM_ID !== TL_MAIN_ROOM_SLUG) params.push('room=' + encodeURIComponent(ROOM_ID));
-            params.push('invite=' + encodeURIComponent(code));
+            params.push('ref=' + encodeURIComponent(code));
             return base + '?' + params.join('&');
         }
         function inviteShareText(url) {
@@ -11778,7 +11785,7 @@ html.tl97-land-lock,html.tl97-land-lock body{overflow:hidden}
                                 email,
                                 password,
                                 options: {
-                                    data: (function () { const ftS = (readFirstTouch() || captureFirstTouch() || {}); return { username: rawName, display_name: rawName, avatar: color, signup_src: ftS.src || '', signup_referrer: ftS.referrer || '' }; })(),
+                                    data: (function () { const ftS = (readFirstTouch() || captureFirstTouch() || {}); return { username: rawName, display_name: rawName, avatar: color, signup_src: ftS.src || 'direct', signup_referrer: ftS.referrer || '', ref: (typeof getPendingInvite === 'function' ? getPendingInvite() : '') }; })(),
                                     emailRedirectTo: getAuthRedirectTo()
                                 }
                             });
@@ -12023,14 +12030,14 @@ html.tl97-land-lock,html.tl97-land-lock body{overflow:hidden}
                             <div class="flex items-center gap-2.5 min-w-0">
                                 <span class="text-xs font-extrabold text-slate-500 w-5 text-center shrink-0">${rankBadge}</span>
                                 <div class="relative shrink-0">
-                                    <div class="w-9 h-9 rounded-xl ${m.color || 'bg-indigo-600'} text-white font-bold text-sm flex items-center justify-center">
-                                        ${escapeHTML(m.name[0].toUpperCase())}
+                                    <div class="w-9 h-9 rounded-xl ${m.color || 'bg-indigo-600'} text-white font-bold text-sm flex items-center justify-center${window.tlMemberRing ? window.tlMemberRing(m.id) : ''}">
+                                        ${escapeHTML(m.name[0].toUpperCase())}${window.tlMemberCrown ? window.tlMemberCrown(m.id) : ''}
                                     </div>
                                     ${isOnline ? '<span class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-white"></span>' : ''}
                                 </div>
                                 <div class="min-w-0">
                                     <div class="flex items-center gap-1.5 flex-wrap">
-                                        <span class="text-xs font-bold text-slate-900 truncate" style="${titleNameStyleAttr(m)}">${escapeHTML(m.name)}</span>
+                                        <span class="text-xs font-bold text-slate-900 truncate" style="${titleNameStyleAttr(m)}">${escapeHTML(m.name)}</span>${window.tlMemberBadge ? window.tlMemberBadge(m.id) : ''}
                                         ${petThumbHtml(m)}
                                         ${isMe ? '<span class="px-1.5 py-0.2 rounded bg-indigo-600 text-white text-[10px] font-semibold">我</span>' : ''}
                                         <span class="px-1.5 py-0.2 rounded text-[10px] font-bold ${title.badgeClass}" style="${titleColorStyleAttr(m, title)}">${title.icon} ${t(title.name)}</span>
@@ -17557,9 +17564,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       (sticky ? '<div class="tl51-myrank">' + E(T('我的排名 #{n}', { n: idx + 1 })) + '</div>' : '') +
       '<div class="tl51-line">' +
         '<span class="tl51-rank">' + rank + '</span>' +
-        '<span class="tl51-av ' + E(m.color || 'bg-indigo-600') + '">' + E((m.name || '?')[0].toUpperCase()) + (online ? '<i class="tl51-on"></i>' : '') + '</span>' +
+        '<span class="tl51-av ' + E(m.color || 'bg-indigo-600') + (window.tlMemberRing ? window.tlMemberRing(m.id) : '') + '">' + E((m.name || '?')[0].toUpperCase()) + (window.tlMemberCrown ? window.tlMemberCrown(m.id) : '') + (online ? '<i class="tl51-on"></i>' : '') + '</span>' +
         '<div class="tl51-main">' +
-          '<div class="tl51-name"><b style="' + titleNameStyleAttr(m) + '">' + E(m.name) + '</b>' + thumb +
+          '<div class="tl51-name"><b style="' + titleNameStyleAttr(m) + '">' + E(m.name) + '</b>' + (window.tlMemberBadge ? window.tlMemberBadge(m.id) : '') + thumb +
             (me ? '<span class="tl51-me">' + E(T('我')) + '</span>' : '') +
             '<span class="tl51-title ' + title.badgeClass + '" style="' + titleColorStyleAttr(m, title) + '">' + title.icon + ' ' + E(T(title.name)) + '</span></div>' +
           '<div class="tl51-bar"><i class="' + (s === 'minutes' && pct >= 100 ? 'ok' : '') + '" style="width:' + pct + '%"></i></div>' +
@@ -18223,7 +18230,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     var sorted = members().slice().sort(function (x, y) { return (y.points || 0) - (x.points || 0); });
     var rows = sorted.slice(0, 10).map(function (m, i) {
       var isMe = u && m.name && String(m.name).toLowerCase() === String(u.name || '').toLowerCase();
-      return '<div class="tl69-row' + (isMe ? ' me' : '') + '"><span class="rk' + (i < 3 ? ' top' : '') + '">' + (i + 1) + '</span>' + av(m.name) + '<span class="nm">' + esc(m.name) + (isMe ? '<small>' + esc(T('你')) + '</small>' : '') + '</span><span class="pt">' + (m.points || 0).toLocaleString() + '</span><span class="fl">🔥 ' + (m.streak || 1) + '</span></div>';
+      return '<div class="tl69-row' + (isMe ? ' me' : '') + '"><span class="rk' + (i < 3 ? ' top' : '') + '">' + (i + 1) + '</span>' + (window.tlMemberRing && window.tlMemberRing(m.id) ? String(av(m.name, window.tlMemberCrown(m.id))).replace('class="tl69-av', 'class="tl69-av' + window.tlMemberRing(m.id)) : av(m.name)) + '<span class="nm">' + esc(m.name) + (window.tlMemberBadge ? window.tlMemberBadge(m.id) : '') + (isMe ? '<small>' + esc(T('你')) + '</small>' : '') + '</span><span class="pt">' + (m.points || 0).toLocaleString() + '</span><span class="fl">🔥 ' + (m.streak || 1) + '</span></div>';
     }).join('');
     var more = document.body.classList.contains('tl69-rank-more');
     r.innerHTML = (rows || '<div class="tl69-card tl69-empty" style="padding:16px;text-align:center">' + esc(T('还没有排行数据')) + '</div>') +
@@ -34601,7 +34608,7 @@ window.CR_ASSET_BASE = window.CR_ASSET_BASE || "cr/";
   function inviteParams() {
     try {
       var q = new URLSearchParams(location.search);
-      var inv = (q.get('invite') || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+      var inv = (q.get('ref') || q.get('invite') || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
       if (inv.length >= 6 && inv.length <= 12) return { kind: 'invite', code: inv };
       var pc = (q.get('partner') || '').replace(/[^0-9]/g, '');
       if (pc.length === 6) return { kind: 'partner', code: pc };
@@ -35799,4 +35806,318 @@ button.tlh2-wx.sm svg{width:15px;height:15px}
 #tl99Page .tl99-scroll > .tl99-grid2:first-of-type:has(> .tl99-card:only-child){grid-template-columns:minmax(0,1fr)}
 @media (min-width:769px){#tl99Page .tl99-scroll > .tl99-grid2:first-of-type:has(> .tl99-card:only-child){max-width:420px;margin-left:auto;margin-right:auto}}
 </style>
+<!-- r97-features:begin (referral invite card, member badge hook, bind email, forgot password) -->
+<style id="r97-css">
+/* Member badge (方案 3, chosen by Aaron): .tl-member-badge / .tl-member-ring + .tl-tier-m (gold VIP) | .tl-tier-q (rose-gold VIP+) | .tl-tier-y (purple SVIP) */
+.tl-member-ring{--r1:#F5B62A;--r2:#D99A12;--glow:rgba(245,182,42,.55);position:relative;overflow:visible!important;box-shadow:0 0 0 2px #fff,0 0 0 4px var(--r1),0 0 0 5px var(--r2),0 0 8px var(--glow)!important;border-color:transparent!important}
+.tl51-av.tl-member-ring{box-shadow:0 0 0 2px #FFFDF8,0 0 0 4px var(--r1),0 0 0 5px var(--r2),0 0 8px var(--glow)!important}
+.tl-member-ring.tl-tier-q{--r1:#F6BFAE;--r2:#C9785F;--glow:rgba(210,130,105,.55)}
+.tl-member-ring.tl-tier-y{--r1:#C9A6FF;--r2:#7C3AED;--glow:rgba(124,58,237,.6)}
+.tl-member-crn{position:absolute;top:-8px;left:-5px;width:15px;height:15px;transform:rotate(-22deg);filter:drop-shadow(0 1px 1px rgba(120,70,0,.45));z-index:3;pointer-events:none;line-height:0}
+.tl-member-crn svg{width:100%;height:100%;display:block}
+.w-9.tl-member-ring .tl-member-crn,.tl51-av.tl-member-ring .tl-member-crn,.tl69-av.tl-member-ring .tl-member-crn{top:-9px;left:-6px;width:17px;height:17px}
+.tl69-prof .tl69-av.tl-member-ring .tl-member-crn{top:-12px;left:-8px;width:24px;height:24px}
+.tl-member-badge{position:relative;display:inline-flex;flex:none;align-items:flex-end;vertical-align:middle;margin-left:4px;filter:drop-shadow(0 1px 1px rgba(90,60,10,.4));line-height:1}
+.tl-member-badge svg.body{display:block;height:18px;width:26px}
+.tl-member-badge .tx{position:absolute;left:0;right:0;bottom:3px;height:15px;display:flex;align-items:center;justify-content:center;font-size:8.5px;font-weight:900;letter-spacing:.2px;white-space:nowrap;font-family:Nunito,system-ui,sans-serif;color:#6B3E00}
+.tl-member-badge.tl-tier-q svg.body,.tl-member-badge.tl-tier-y svg.body{width:31px}
+.tl-member-badge.tl-tier-q .tx,.tl-member-badge.tl-tier-y .tx{font-size:8px}
+.tl-member-badge.tl-tier-q .tx{color:#6B2E1E}
+.tl-member-badge.tl-tier-y .tx{color:#FFFFFF}
+.tl-member-badge .spk{position:absolute;pointer-events:none;line-height:0}
+.tl-member-badge .spk svg{width:100%;height:100%;display:block}
+.r97-card{padding:12px 14px}
+.r97-row{display:flex;gap:8px;align-items:center}
+.r97-in{flex:1;min-width:0;padding:9px 10px;border:1.5px solid #E7DCC6;border-radius:12px;font-size:12.5px;background:#FFFDF8;color:#3b2f1e}
+.r97-btn{padding:9px 12px;border-radius:12px;border:0;background:#4F46E5;color:#fff;font-weight:800;font-size:12.5px;cursor:pointer;white-space:nowrap}
+.r97-btn[disabled]{opacity:.6;cursor:default}
+.r97-rule{margin:8px 0 0;font-size:11.5px;color:#7c6d57;line-height:1.45}
+.r97-cnt{margin:6px 0 0;font-size:12px;font-weight:800;color:#3b2f1e}
+.r97-msg{margin:6px 0 0;font-size:12px;color:#7c6d57;min-height:16px}
+.r97-forgot{display:block;margin:6px 0 0 auto;background:none;border:0;padding:0;color:#4F46E5;font-size:12.5px;font-weight:700;cursor:pointer;text-align:right}
+.r97-ov{position:fixed;inset:0;z-index:9999;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;padding:16px}
+.r97-sheet{background:#fff;border-radius:20px;max-width:380px;width:100%;padding:18px;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+.r97-sheet h3{margin:0 0 6px;font-size:16px;font-weight:800;color:#0f172a}
+.r97-sheet p{margin:0 0 10px;font-size:12.5px;color:#475569;line-height:1.5}
+.r97-x{float:right;background:none;border:0;font-size:18px;color:#94a3b8;cursor:pointer}
+</style>
+<script id="r97-js">
+(function () {
+  'use strict';
+  if (window.__r97) return; window.__r97 = true;
+  var C = {
+    inviteTitle: { zh: '邀请好友', en: 'Invite friends' },
+    copy: { zh: '复制', en: 'Copy' },
+    copied: { zh: '已复制', en: 'Copied' },
+    rule: { zh: '朋友用你的链接注册并完成第一次练习，你们各得 +20 积分（每月最多奖励 10 人）；朋友首次付费订阅满 7 天后，你们各得 1 个月 AI 会员。', en: 'When a friend signs up with your link and finishes a first practice, you each get +20 points (max 10 friends a month). When they first subscribe and 7 days pass, you each get 1 month of AI membership.' },
+    counts: { zh: '已邀请 {a} 人 · 已获奖励 {b} 人 · 本月 {c}/10', en: 'Invited {a} · Rewarded {b} · This month {c}/10' },
+    loginFirst: { zh: '登录后生成你的专属邀请链接。', en: 'Sign in to get your personal invite link.' },
+    acctTitle: { zh: '账号安全', en: 'Account security' },
+    bindEmail: { zh: '绑定邮箱', en: 'Link an email' },
+    bindHint: { zh: '绑定后忘记密码可以用邮箱找回。首次绑定 +10 积分。', en: 'Lets you reset a forgotten password by email. +10 points the first time.' },
+    bound: { zh: '已绑定：{e}', en: 'Linked: {e}' },
+    change: { zh: '更换', en: 'Change' },
+    save: { zh: '绑定', en: 'Link' },
+    emailPh: { zh: '你的邮箱', en: 'Your email' },
+    badEmail: { zh: '邮箱格式不对，请检查。', en: 'That email doesn\u2019t look right.' },
+    taken: { zh: '这个邮箱已被其他账号绑定。', en: 'This email is already linked to another account.' },
+    bindOk: { zh: '邮箱已绑定', en: 'Email linked' },
+    bindPts: { zh: '邮箱已绑定，+{p} 积分 🎁', en: 'Email linked, +{p} points 🎁' },
+    failed: { zh: '操作失败，请稍后再试。', en: 'Something went wrong. Please try again.' },
+    forgot: { zh: '忘记密码？', en: 'Forgot password?' },
+    forgotTitle: { zh: '找回密码', en: 'Reset password' },
+    forgotHint: { zh: '输入用户名。如果账号绑定了邮箱，我们会把重置链接发到那个邮箱。', en: 'Enter your username. If the account has a linked email, we\u2019ll send a reset link there.' },
+    unamePh: { zh: '用户名', en: 'Username' },
+    send: { zh: '发送重置链接', en: 'Send reset link' },
+    sent: { zh: '重置链接已发送到你绑定的邮箱，1 小时内有效。', en: 'A reset link was sent to your linked email. It\u2019s valid for 1 hour.' },
+    noEmail: { zh: '这个账号没有绑定邮箱，请通过微信（TeamLingua）或 WhatsApp 联系客服，核对付款记录后帮你重置。', en: 'This account has no linked email. Please contact support on WeChat (TeamLingua) or WhatsApp; we\u2019ll verify your payment record and reset it.' },
+    mailOff: { zh: '邮件服务暂未开通，请通过微信（TeamLingua）或 WhatsApp 联系客服重置密码。', en: 'Email reset isn\u2019t available yet. Please contact support on WeChat (TeamLingua) or WhatsApp.' },
+    limited: { zh: '请求太频繁，请稍后再试。', en: 'Too many requests. Please try again later.' },
+    newPwTitle: { zh: '设置新密码', en: 'Set a new password' },
+    newPwPh: { zh: '新密码（6-20 位）', en: 'New password (6-20 characters)' },
+    newPwSave: { zh: '保存新密码', en: 'Save new password' },
+    pwShort: { zh: '密码需要 6-20 位。', en: 'Password must be 6-20 characters.' },
+    pwOk: { zh: '新密码已保存。', en: 'New password saved.' },
+    member: { zh: 'VIP', en: 'VIP' } /* badge text is language-neutral, not translated */
+  };
+  function lang() { try { return (window.getLang && window.getLang()) || localStorage.getItem('tl_lang') || 'zh'; } catch (_) { return 'zh'; } }
+  function T(k, v) { var r = C[k] || {}; var s = r[lang()] || (lang() === 'zh' ? r.zh : r.en) || k; if (v) Object.keys(v).forEach(function (n) { s = s.split('{' + n + '}').join(String(v[n])); }); return s; }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function client() { return window.sb || null; }
+  function me() { try { return window.appState && window.appState.currentUser; } catch (_) { return null; } }
+  function toast(m, k) { try { window.showToast ? window.showToast(m, k || 'success') : null; } catch (_) {} }
+
+  /* ---------- existing friend-invite copy: new rule (first practice, +20 each) for zh/en ---------- */
+  (function patchCopy() {
+    var D = window.__TL_I18N_DATA; if (!D) return;
+    var M = {
+      '朋友完成第一天学习后，你们各得 +50 积分': ['朋友完成第一次练习后，你们各得 +20 积分', 'When your friend finishes a first practice, you each get +20 points'],
+      '完成第一天学习，你和邀请你的朋友各得 +50 积分': ['完成第一次练习，你和邀请你的朋友各得 +20 积分', 'Finish your first practice and you and your friend each get +20 points'],
+      '专属邀请链接已复制！朋友注册并完成首日 20 分钟学习，你得 +50 积分': ['专属邀请链接已复制！朋友注册并完成第一次练习，你们各得 +20 积分', 'Invite link copied! When your friend signs up and finishes a first practice, you each get +20 points.'],
+      '」获得 +50 邀请积分 🎁': ['」获得 +20 邀请积分 🎁', '\u201D gets +20 invite points 🎁'],
+      '你完成了首日学习打卡，邀请你的「': ['你完成了第一次练习，邀请你的「', 'You finished your first practice, so \u201C'],
+      '」邀请你一起练英语。注册后完成今天的 20 分钟学习目标，就能帮 TA 拿到邀请奖励！': ['」邀请你一起练英语。注册并完成第一次练习，你们各得 +20 积分！', '\u201D invited you to practise English. Sign up and finish a first practice: you each get +20 points!'],
+      ' 你也能得 +20 积分新人奖励。': ['', ''],
+      '🎉 朋友完成首日学习后也能得 +20 积分新人奖励。': ['🎉 朋友完成第一次练习后，你们各得 +20 积分。', '🎉 When your friend finishes a first practice, you each get +20 points.'],
+      '用上面的专属链接注册并完成首日 20 分钟学习，邀请人得 +50 积分，朋友得 +20 积分新人奖励（每月最多 10 人；自己的小号、在你设备上注册的账号不算）。': ['用上面的专属链接注册并完成第一次练习，你和朋友各得 +20 积分（每月最多奖励 10 人；自己的小号、在你设备上注册的账号不算）。', 'Sign up with the link above and finish a first practice: you and your friend each get +20 points (max 10 friends a month; your own extra accounts or accounts made on your device don\u2019t count).'],
+      '我在用 TeamLingua 免费练职场英语，听说读写都有，每天 20 分钟，还能和朋友一起打卡比积分。用我的链接注册并完成首日 20 分钟学习，你得 +20 积分，我得 +50 积分 🎁 {url}': ['我在用 TeamLingua 免费练职场英语，听说读写都有，每天 20 分钟，还能和朋友一起打卡比积分。用我的链接注册并完成第一次练习，我们各得 +20 积分 🎁 {url}', 'I\u2019m practising workplace English for free on TeamLingua: listening, speaking, reading and writing, 20 minutes a day, with friends and points. Sign up with my link and finish a first practice, and we each get +20 points 🎁 {url}'],
+      '我邀请你加入 TeamLingua 小组「{name}」，一起练职场英语、每天打卡比积分。用这个链接加入小组；注册并完成首日 20 分钟学习，你得 +20 积分，我得 +50 积分 🎁 {url}': ['我邀请你加入 TeamLingua 小组「{name}」，一起练职场英语、每天打卡比积分。用这个链接加入小组；注册并完成第一次练习，我们各得 +20 积分 🎁 {url}', 'Join my TeamLingua group \u201C{name}\u201D to practise workplace English and earn points together. Use this link to join; sign up and finish a first practice, and we each get +20 points 🎁 {url}']
+    };
+    Object.keys(D).forEach(function (l) {
+      if (!D[l] || typeof D[l] !== 'object') return;
+      Object.keys(M).forEach(function (k) { D[l][k] = l === 'zh' ? M[k][0] : M[k][1]; });
+    });
+    function reapply() { try { if (typeof window.applyI18n === 'function') window.applyI18n(); } catch (_) {} }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', reapply); else reapply();
+  })();
+
+  /* ---------- member badge ---------- */
+  var MEM = {}; var memLoaded = 0;
+  var TOK = { m: 'VIP', q: 'VIP+', y: 'SVIP' };
+  var MET = { m: ['url(#tlmbGold)', '#B8780A', '#8A5200'], q: ['url(#tlmbRose)', '#B0644E', '#9A523E'], y: ['url(#tlmbPurp)', '#5B21B6', '#4C1D95'] };
+  function ensureDefs() {
+    if (document.getElementById('tlmbDefs') || !document.body) return;
+    var d = document.createElement('div'); d.id = 'tlmbDefs'; d.setAttribute('aria-hidden', 'true');
+    d.innerHTML = '<svg width="0" height="0" style="position:absolute"><defs>' +
+      '<linearGradient id="tlmbGold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF1A8"/><stop offset=".5" stop-color="#FFD34D"/><stop offset="1" stop-color="#E39A0C"/></linearGradient>' +
+      '<linearGradient id="tlmbRose" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFE6DD"/><stop offset=".5" stop-color="#F3B5A3"/><stop offset="1" stop-color="#C97A62"/></linearGradient>' +
+      '<linearGradient id="tlmbPurp" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F3E8FF"/><stop offset=".35" stop-color="#C4A1FF"/><stop offset=".7" stop-color="#8B5CF6"/><stop offset="1" stop-color="#5B21B6"/></linearGradient>' +
+      '</defs></svg>';
+    document.body.appendChild(d);
+  }
+  function spark(c) { return '<svg viewBox="0 0 24 24"><path d="M12 0l2.4 9.6L24 12l-9.6 2.4L12 24l-2.4-9.6L0 12l9.6-2.4z" fill="' + c + '"/></svg>'; }
+  function crownSvg(t) {
+    var M = MET[t], f = M[0], k = M[2];
+    return '<svg viewBox="0 0 24 24"><path d="M3 8.5l4.6 3.4L12 5l4.4 6.9L21 8.5 19.2 18H4.8z" fill="' + f + '" stroke="' + k + '" stroke-width="1.1" stroke-linejoin="round"/><rect x="4.6" y="18.4" width="14.8" height="2.4" rx="1" fill="' + f + '" stroke="' + k + '" stroke-width="1"/><circle cx="3" cy="8" r="1.5" fill="' + f + '" stroke="' + k + '" stroke-width=".8"/><circle cx="21" cy="8" r="1.5" fill="' + f + '" stroke="' + k + '" stroke-width=".8"/><circle cx="12" cy="4.4" r="1.6" fill="' + f + '" stroke="' + k + '" stroke-width=".8"/></svg>';
+  }
+  function tierOf(uid) { var t = uid && MEM[uid]; return t === 'y' || t === 'q' ? t : (t ? 'm' : ''); }
+  window.tlMemberBadge = function (uid) {
+    var t = tierOf(uid); if (!t) return '';
+    ensureDefs();
+    var M = MET[t];
+    var body = '<svg class="body" viewBox="0 0 26 18" preserveAspectRatio="none"><path d="M2 1.5h22l-1.2 9.2c-.4 2.8-3.3 4.3-9.8 6.6C6.5 15 3.6 13.5 3.2 10.7z" fill="' + M[0] + '" stroke="' + M[1] + '" stroke-width="1.1" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="M4 3h18" stroke="rgba(255,255,255,.8)" stroke-width="1" stroke-linecap="round"/></svg>';
+    var spk = t === 'y' ? '<span class="spk" style="right:-5px;top:-4px;width:8px;height:8px">' + spark('#fff') + '</span><span class="spk" style="left:-4px;bottom:-2px;width:5px;height:5px">' + spark('#DFF4FF') + '</span>' : '';
+    return '<span class="tl-member-badge tl-tier-' + t + '" data-tier="' + t + '" role="img" aria-label="' + TOK[t] + '">' + body + '<span class="tx">' + TOK[t] + '</span>' + spk + '</span>';
+  };
+  window.tlMemberRing = function (uid) { var t = tierOf(uid); return t ? ' tl-member-ring tl-tier-' + t : ''; };
+  window.tlMemberCrown = function (uid) { var t = tierOf(uid); if (!t) return ''; ensureDefs(); return '<span class="tl-member-crn" data-tier="' + t + '">' + crownSvg(t) + '</span>'; };
+  window.tlMemberTier = tierOf;
+  window.tlIsMember = function (uid) { return !!(uid && MEM[uid]); };
+  function loadMembers() {
+    var c = client(); if (!c || !me()) return;
+    c.rpc('active_member_tiers').then(function (r) {
+      if (r.error) return;
+      var next = {}; (r.data || []).forEach(function (x) { if (x && x.user_id) next[x.user_id] = x.period || 'm'; });
+      var changed = JSON.stringify(next) !== JSON.stringify(MEM);
+      MEM = next; memLoaded = Date.now();
+      if (changed) { try { if (typeof window.renderLeaderboard === 'function') window.renderLeaderboard(); } catch (_) {} }
+      decorate();
+    });
+  }
+  window.tlReloadMembers = loadMembers;
+  function addBadge(nm, uid) {
+    if (!nm) return;
+    var has = nm.querySelector('.tl-member-badge'), t = tierOf(uid);
+    if (has && (!t || has.getAttribute('data-tier') !== t)) { has.remove(); has = null; }
+    if (t && !has) nm.insertAdjacentHTML('beforeend', window.tlMemberBadge(uid));
+  }
+  function setRing(el, uid) {
+    if (!el) return; var t = tierOf(uid);
+    el.classList.remove('tl-member-ring', 'tl-tier-m', 'tl-tier-q', 'tl-tier-y');
+    var cr = el.querySelector(':scope > .tl-member-crn');
+    if (cr && (!t || cr.getAttribute('data-tier') !== t)) { cr.remove(); cr = null; }
+    if (t) { el.classList.add('tl-member-ring', 'tl-tier-' + t); if (!cr) el.insertAdjacentHTML('beforeend', window.tlMemberCrown(uid)); }
+  }
+  function decorate() {
+    document.querySelectorAll('.cr-m[data-uid]').forEach(function (w) { var id = w.getAttribute('data-uid'); addBadge(w.querySelector('.nm'), id); setRing(w.firstElementChild && !w.firstElementChild.classList.contains('col') ? w.firstElementChild : null, id); });
+    var u = me();
+    if (u && u.id) document.querySelectorAll('.tl69-prof').forEach(function (pf) { addBadge(pf.querySelector('.nm'), u.id); setRing(pf.querySelector('.tl69-av'), u.id); });
+    document.querySelectorAll('.cr-card[data-id], .cr-pc[data-id]').forEach(function (c) { addBadge(c.querySelector('.nm, .name, h4, b'), c.getAttribute('data-id')); });
+  }
+
+  /* ---------- Me page: invite card + account security ---------- */
+  function inviteGroupHtml() {
+    return '<div class="tl69-group" id="r97Invite"><div class="gh">🎁 ' + esc(T('inviteTitle')) + '</div><div class="r97-card">' +
+      '<div class="r97-row"><input class="r97-in" id="r97InviteLink" readonly value=""><button type="button" class="r97-btn" id="r97InviteCopy">' + esc(T('copy')) + '</button></div>' +
+      '<p class="r97-rule">' + esc(T('rule')) + '</p><p class="r97-cnt" id="r97InviteCnt"></p></div></div>';
+  }
+  function acctGroupHtml() {
+    return '<div class="tl69-group" id="r97Acct"><div class="gh">🔐 ' + esc(T('acctTitle')) + '</div><div class="r97-card">' +
+      '<div style="font-size:13px;font-weight:800;color:#3b2f1e">' + esc(T('bindEmail')) + '</div><p class="r97-rule" style="margin-top:2px">' + esc(T('bindHint')) + '</p>' +
+      '<div id="r97EmailBox" style="margin-top:8px"></div><p class="r97-msg" id="r97EmailMsg"></p></div></div>';
+  }
+  function fillInvite() {
+    var link = document.getElementById('r97InviteLink'), cnt = document.getElementById('r97InviteCnt'); if (!link) return;
+    if (!me()) { link.value = ''; cnt.textContent = T('loginFirst'); return; }
+    var p = (typeof window.loadMyInviteInfo === 'function') ? window.loadMyInviteInfo(true) : Promise.resolve(null);
+    Promise.resolve(p).then(function (info) {
+      info = info || (window.appState && window.appState.inviteInfo);
+      var url = (typeof window.myInviteUrl === 'function' && window.myInviteUrl()) || (info && info.code ? 'https://teamlingua.app/?ref=' + encodeURIComponent(info.code) : '');
+      link.value = url;
+      cnt.textContent = info ? T('counts', { a: info.invited || 0, b: info.rewarded_total || 0, c: info.rewarded_this_month || 0 }) : '';
+    });
+  }
+  function maskEmail(e) { var p = String(e || '').split('@'); if (p.length !== 2) return e; return p[0].slice(0, 2) + '***@' + p[1]; }
+  function fillEmail(edit) {
+    var box = document.getElementById('r97EmailBox'); if (!box) return;
+    var c = client(); if (!c || !me()) { box.innerHTML = ''; return; }
+    c.rpc('my_contact_email').then(function (r) {
+      var e = r && r.data && r.data.email;
+      if (e && !edit) {
+        box.innerHTML = '<div class="r97-row"><span style="flex:1;font-size:12.5px;color:#3b2f1e">' + esc(T('bound', { e: maskEmail(e) })) + '</span><button type="button" class="r97-btn" id="r97EmailEdit" style="background:#E0E7FF;color:#3730A3">' + esc(T('change')) + '</button></div>';
+      } else {
+        box.innerHTML = '<div class="r97-row"><input class="r97-in" id="r97EmailIn" type="email" autocomplete="email" maxlength="254" placeholder="' + esc(T('emailPh')) + '"><button type="button" class="r97-btn" id="r97EmailSave">' + esc(T('save')) + '</button></div>';
+      }
+    });
+  }
+  function ensureMeGroups() {
+    var sup = document.getElementById('tl76Support'); if (!sup) return;
+    if (!document.getElementById('r97Invite')) { sup.insertAdjacentHTML('beforebegin', inviteGroupHtml()); fillInvite(); }
+    if (!document.getElementById('r97Acct')) { sup.insertAdjacentHTML('beforebegin', acctGroupHtml()); fillEmail(false); }
+  }
+
+  /* ---------- login modal: forgot password ---------- */
+  function ensureForgot() {
+    var pw = document.getElementById('authPasswordInput'); if (!pw || document.getElementById('r97Forgot')) return;
+    pw.insertAdjacentHTML('afterend', '<button type="button" class="r97-forgot" id="r97Forgot">' + esc(T('forgot')) + '</button>');
+  }
+  function syncForgot() {
+    var b = document.getElementById('r97Forgot'), cw = document.getElementById('confirmPasswordWrapper');
+    if (b) { b.textContent = T('forgot'); b.hidden = !!(cw && !cw.classList.contains('hidden')); }
+  }
+  function sheet(html) {
+    closeSheet();
+    var ov = document.createElement('div'); ov.className = 'r97-ov'; ov.id = 'r97Ov';
+    ov.innerHTML = '<div class="r97-sheet" role="dialog">' + '<button type="button" class="r97-x" data-r97="close" aria-label="close">✕</button>' + html + '</div>';
+    document.body.appendChild(ov); return ov;
+  }
+  function closeSheet() { var o = document.getElementById('r97Ov'); if (o) o.remove(); }
+  function openForgot() {
+    var u = (document.getElementById('authUsernameInput') || {}).value || '';
+    sheet('<h3>' + esc(T('forgotTitle')) + '</h3><p>' + esc(T('forgotHint')) + '</p>' +
+      '<input class="r97-in" id="r97FgUser" style="width:100%;box-sizing:border-box" maxlength="18" autocomplete="username" placeholder="' + esc(T('unamePh')) + '" value="' + esc(u) + '">' +
+      '<button type="button" class="r97-btn" id="r97FgSend" style="width:100%;margin-top:10px">' + esc(T('send')) + '</button><p class="r97-msg" id="r97FgMsg"></p>');
+  }
+  function sendReset() {
+    var inp = document.getElementById('r97FgUser'), btn = document.getElementById('r97FgSend'), msg = document.getElementById('r97FgMsg');
+    var name = (inp && inp.value || '').trim(); if (!name) { inp && inp.focus(); return; }
+    btn.disabled = true; msg.textContent = '…';
+    var url = (typeof SUPABASE_URL !== 'undefined' ? SUPABASE_URL : '') + '/functions/v1/password-reset';
+    var key = (typeof SUPABASE_ANON_KEY !== 'undefined' ? SUPABASE_ANON_KEY : '');
+    fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: key, Authorization: 'Bearer ' + key }, body: JSON.stringify({ username: name, lang: lang() === 'zh' ? 'zh' : 'en' }) })
+      .then(function (r) { return r.json().catch(function () { return {}; }); })
+      .then(function (d) {
+        var st = d && d.status;
+        msg.textContent = st === 'sent' ? T('sent') : st === 'rate_limited' ? T('limited') : st === 'no_email' ? T('noEmail') : st === 'mail_not_configured' ? T('mailOff') : T('noEmail');
+        btn.disabled = st === 'sent';
+      })
+      .catch(function () { msg.textContent = T('failed'); btn.disabled = false; });
+  }
+  function openNewPassword() {
+    sheet('<h3>' + esc(T('newPwTitle')) + '</h3><input class="r97-in" id="r97NewPw" type="password" maxlength="20" autocomplete="new-password" style="width:100%;box-sizing:border-box" placeholder="' + esc(T('newPwPh')) + '">' +
+      '<button type="button" class="r97-btn" id="r97NewPwSave" style="width:100%;margin-top:10px">' + esc(T('newPwSave')) + '</button><p class="r97-msg" id="r97NewPwMsg"></p>');
+  }
+  function saveNewPassword() {
+    var v = (document.getElementById('r97NewPw') || {}).value || '', msg = document.getElementById('r97NewPwMsg'), btn = document.getElementById('r97NewPwSave');
+    if (v.length < 6 || v.length > 20) { msg.textContent = T('pwShort'); return; }
+    var c = client(); if (!c) return; btn.disabled = true;
+    c.auth.updateUser({ password: v }).then(function (r) {
+      if (r.error) { msg.textContent = T('failed'); btn.disabled = false; return; }
+      msg.textContent = T('pwOk'); toast(T('pwOk')); setTimeout(closeSheet, 1200);
+      try { history.replaceState(null, '', location.pathname); } catch (_) {}
+    });
+  }
+
+  /* ---------- events ---------- */
+  document.addEventListener('click', function (e) {
+    var t = e.target; if (!t || !t.closest) return;
+    if (t.closest('#r97InviteCopy')) {
+      var l = document.getElementById('r97InviteLink'); if (!l || !l.value) return;
+      var done = function () { var b = document.getElementById('r97InviteCopy'); if (b) { b.textContent = T('copied'); setTimeout(function () { b.textContent = T('copy'); }, 1500); } };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(l.value).then(done, function () { l.select(); try { document.execCommand('copy'); } catch (_) {} done(); });
+      else { l.select(); try { document.execCommand('copy'); } catch (_) {} done(); }
+    } else if (t.closest('#r97EmailEdit')) { fillEmail(true); }
+    else if (t.closest('#r97EmailSave')) {
+      var inp = document.getElementById('r97EmailIn'), msg = document.getElementById('r97EmailMsg'), c = client();
+      if (!inp || !c) return; var v = inp.value.trim();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)) { msg.textContent = T('badEmail'); return; }
+      t.disabled = true;
+      c.rpc('bind_contact_email', { p_email: v }).then(function (r) {
+        t.disabled = false;
+        if (r.error) { msg.textContent = T('failed'); return; }
+        var d = r.data || {};
+        if (!d.ok) { msg.textContent = d.reason === 'taken' ? T('taken') : T('badEmail'); return; }
+        msg.textContent = d.points ? T('bindPts', { p: d.points }) : T('bindOk');
+        if (d.points && me()) { try { me().points = (me().points || 0) + d.points; window.syncCurrentUserToUI && window.syncCurrentUserToUI(); } catch (_) {} }
+        fillEmail(false);
+      });
+    } else if (t.closest('#r97Forgot')) { e.preventDefault(); openForgot(); }
+    else if (t.closest('#r97FgSend')) { sendReset(); }
+    else if (t.closest('#r97NewPwSave')) { saveNewPassword(); }
+    else if (t.closest('[data-r97="close"]') || t.id === 'r97Ov') { closeSheet(); }
+  }, true);
+
+  var pend = false;
+  new MutationObserver(function () {
+    if (pend) return; pend = true;
+    requestAnimationFrame(function () { pend = false; try { ensureMeGroups(); ensureForgot(); syncForgot(); decorate(); } catch (_) {} });
+  }).observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+
+  function boot() {
+    ensureForgot(); syncForgot();
+    var c = client();
+    if (c && c.auth && c.auth.onAuthStateChange) {
+      c.auth.onAuthStateChange(function (ev) {
+        if (ev === 'PASSWORD_RECOVERY') setTimeout(openNewPassword, 300);
+        if (ev === 'SIGNED_IN' || ev === 'INITIAL_SESSION') setTimeout(loadMembers, 1500);
+      });
+    }
+    setInterval(function () { if (me() && Date.now() - memLoaded > 300000) loadMembers(); }, 30000);
+    setTimeout(loadMembers, 2500);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+})();
+</script>
+<!-- r97-features:end -->
+
 </body></html>
