@@ -7131,7 +7131,8 @@ html.tl97-land-lock,html.tl97-land-lock body{overflow:hidden}
             const bar = document.getElementById('reviewReminderBanner');
             if (!bar) return;
             const n = dueWrongCount();
-            if (n > 0 && appState.currentUser && !appState.reviewMode) {
+            try { window.__tlDueWrong = appState.currentUser ? n : 0; if (window.r101WrongBadge) window.r101WrongBadge(); } catch (_) {}
+            if (false) { /* r101: the "N questions ready to retry" banner is removed; the 错题本 tile shows a count badge instead */
                 bar.classList.remove('hidden');
                 const countEl = document.getElementById('reviewReminderCount');
                 if (countEl) countEl.textContent = String(n);
@@ -32995,6 +32996,70 @@ body.tl69-tab-chat #firstQBanner{display:none !important}
 .cr-dnote{grid-column:1/-1;font-size:12px;font-weight:700;line-height:1.4;color:#92400E;background:#FFF7E0;border:1.5px solid #FDE68A;border-radius:12px;padding:8px 10px;margin-bottom:2px}
 
 </style>
+<style id="r101ChatCss">
+/* r101: chat lobby + rooms + chat points */
+#crPage .cr-topic{display:none !important}
+body.cr-in-lobby #crPage .cr-main,body.cr-in-lobby #crPage .cr-side{visibility:hidden}
+.cr-back{flex:none;border:0;background:transparent;color:var(--cr-g);font-weight:900;font-size:13px;padding:4px 6px 4px 0;white-space:nowrap}
+.cr-pts{display:flex;align-items:center;gap:8px;margin:6px 12px 0;font-size:12px;font-weight:800;color:var(--cr-ink2);flex:none}
+.cr-pts b{color:var(--cr-g);font-size:13px}
+.cr-pts .bar,.cr-lpts .bar{flex:1;height:6px;border-radius:99px;background:#E9F2EA;overflow:hidden;display:block}
+.cr-pts .bar i,.cr-lpts .bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#22C55E,#16A34A)}
+.cr-pts button{border:0;background:transparent;color:var(--cr-g);font-weight:900;font-size:12px;padding:0}
+.cr-tpin{margin:8px 10px 0;padding:8px 12px;border-radius:14px;background:#FFF8E6;border:1.5px solid #F8D58A;flex:none}
+.cr-tpin .th{display:flex;align-items:center;gap:6px;font-size:11.5px;font-weight:900;color:#9A5B00;cursor:pointer}
+.cr-tpin .th>span:first-child{flex:1;min-width:0}
+.cr-tpin .tb{background:#F97316;color:#fff;border-radius:99px;padding:2px 8px;font-size:10.5px;white-space:nowrap}
+.cr-tpin .cv{color:#9A5B00;font-size:12px}
+.cr-tpin .tq{margin-top:4px;font-size:13px;font-weight:850;color:var(--cr-ink);line-height:1.35}
+.cr-tpin.shut .tq{display:none}
+.cr-like{align-self:flex-start;margin-top:4px;border:1px solid var(--cr-line);background:#fff;border-radius:99px;padding:1px 8px;font-size:12px;line-height:18px;color:var(--cr-mut);display:inline-flex;gap:3px;align-items:center}
+.cr-like span:empty{display:none}
+.cr-like.on{background:#E6F9EE;border-color:#86EFAC;color:var(--cr-gd)}
+.cr-m.mine .cr-like{align-self:flex-end;pointer-events:none}
+.cr-lobby{position:absolute;inset:0;z-index:80;overflow:auto;background:radial-gradient(800px 420px at 40% -8%,rgba(254,243,199,.9),transparent 60%),#FFFBF2}
+.cr-lin{max-width:640px;margin:0 auto;padding:18px 16px 24px}
+.cr-lhead{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:14px}
+.cr-lhead h1{margin:0;font-size:24px;font-weight:900;color:var(--cr-ink);letter-spacing:-.02em}
+.cr-lhead p{margin:4px 0 0;font-size:12.5px;font-weight:750;color:var(--cr-mut)}
+.cr-lpts{background:linear-gradient(180deg,#F0FDF4,#fff);border:1.5px solid #BBF7D0;border-radius:18px;padding:12px 14px;margin-bottom:16px;box-shadow:0 2px 0 #DCFCE7}
+.cr-lpts .r1{display:flex;justify-content:space-between;align-items:center;font-size:13.5px;font-weight:900;color:var(--cr-ink);margin-bottom:8px}
+.cr-lpts .r1 .n{font-size:13px;color:var(--cr-mut)}.cr-lpts .r1 .n b{font-size:22px;color:var(--cr-g)}
+.cr-lpts .bar{height:9px}
+.cr-lpts .r2{display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:11.5px;font-weight:800;color:var(--cr-mut)}
+.cr-lpts .r2 button{border:0;background:transparent;color:var(--cr-g);font-weight:900;font-size:12px;padding:0}
+.cr-lsec{display:flex;justify-content:space-between;align-items:baseline;margin:0 2px 10px}
+.cr-lsec b{font-size:15px;font-weight:900;color:var(--cr-ink)}.cr-lsec span{font-size:11.5px;font-weight:800;color:var(--cr-mut)}
+.cr-rc{display:flex;align-items:center;gap:12px;background:#fff;border:1.5px solid var(--cr-line);border-radius:18px;padding:12px 14px;margin-bottom:10px;box-shadow:0 2px 0 #F0E6D2}
+.cr-rc .ic{flex:none;width:48px;height:48px;border-radius:14px;background:#F0FDF4;display:grid;place-items:center;font-size:26px}
+.cr-rc[data-room="ielts"] .ic{background:#FFF1E6}.cr-rc[data-room="nz"] .ic{background:#EAF2FF}
+.cr-rc .tx{flex:1;min-width:0}
+.cr-rc .nm{font-size:16px;font-weight:900;color:var(--cr-ink);display:flex;align-items:center;gap:6px}
+.cr-rc .sb{font-size:12.5px;font-weight:750;color:var(--cr-ink2);margin-top:2px}
+.cr-rc .on{font-size:11.5px;font-weight:800;color:var(--cr-mut);margin-top:4px;display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.cr-rc .on i{width:8px;height:8px;border-radius:50%;background:#22C55E;display:inline-block}
+.cr-rc .lk{color:#B45309}
+.cr-rc .go{flex:none;border:0;border-radius:14px;padding:10px 18px;background:var(--cr-g2);color:#fff;font-weight:900;font-size:14px;box-shadow:0 3px 0 var(--cr-gd)}
+.cr-rc .go.gold{background:linear-gradient(180deg,#FBBF24,#F59E0B);color:#4A2A00;box-shadow:0 3px 0 #C2780A;padding:10px 12px;font-size:12.5px}
+.cr-rc.vip{background:linear-gradient(180deg,#FFFBEB,#FEF3C7);border-color:#FCD34D}
+.cr-rc.vip .ic{background:#FEF3C7}
+.cr-rc .vb{font-size:10px;font-weight:900;color:#7C4A00;background:linear-gradient(180deg,#FDE68A,#F59E0B);border-radius:6px;padding:1px 5px}
+.cr-ltip{margin-top:8px;padding:10px 14px;border-radius:14px;background:#FEF9C3;border:1.5px dashed #FCD34D;font-size:12px;font-weight:800;color:#7C5A00}
+.cr-rules{position:absolute;inset:0;z-index:90;background:rgba(40,30,20,.35);display:flex;align-items:flex-end;justify-content:center}
+.cr-rules[hidden]{display:none !important}
+.cr-rules .sh{width:100%;max-width:520px;background:#FFFBF2;border-radius:24px 24px 0 0;padding:10px 18px 18px;box-shadow:0 -6px 24px rgba(0,0,0,.12)}
+.cr-rules .grab{display:block;width:44px;height:5px;border-radius:9px;background:#E7DCC6;margin:0 auto 10px}
+.cr-rules h3{margin:0;font-size:19px;font-weight:900;color:var(--cr-ink)}
+.cr-rules .lead{margin:4px 0 12px;font-size:12px;font-weight:750;color:var(--cr-mut)}
+.cr-rules .rr{display:flex;align-items:center;gap:12px;background:#fff;border:1.5px solid var(--cr-line);border-radius:16px;padding:10px 12px;margin-bottom:8px}
+.cr-rules .ri{width:40px;height:40px;border-radius:12px;background:#F0FDF4;display:grid;place-items:center;font-size:22px;flex:none}
+.cr-rules .rr div{flex:1;min-width:0}.cr-rules .rr b{display:block;font-size:14px;font-weight:900;color:var(--cr-ink)}.cr-rules .rr small{font-size:11.5px;font-weight:750;color:var(--cr-mut)}
+.cr-rules .rn{flex:none;font-weight:900;color:var(--cr-gd);background:#E6F9EE;border:1.5px solid #BBF7D0;border-radius:99px;padding:4px 10px;font-size:13px}
+.cr-rules .cap{margin:4px 0 8px;padding:10px 12px;border-radius:14px;background:linear-gradient(90deg,#F3E8FF,#FFF7ED);font-size:13px;font-weight:900;color:var(--cr-ink)}
+.cr-rules .no{font-size:12px;font-weight:800;color:var(--cr-mut);margin-bottom:12px}
+.cr-rules .ok{width:100%;border:0;border-radius:16px;padding:13px;background:var(--cr-g2);color:#fff;font-weight:900;font-size:15px;box-shadow:0 3px 0 var(--cr-gd)}
+@media (min-width:900px){.cr-lin{padding-top:28px}.cr-rules{align-items:center}.cr-rules .sh{border-radius:24px}}
+</style>
 <script id="cr93Js">
 window.CR_ASSET_BASE = window.CR_ASSET_BASE || "cr/";
 /* cr93-chatroom: 公共聊天室（自由走动大厅）+ 私聊 + 我的形象。
@@ -33203,7 +33268,7 @@ window.CR_ASSET_BASE = window.CR_ASSET_BASE || "cr/";
     d.id = 'crPage'; d.setAttribute('aria-label', T('公共聊天室'));
     d.innerHTML =
       '<section class="cr-main">' +
-        '<header class="cr-head"><div><h1>' + T('公共聊天室') + '</h1><div class="sub"><span class="cr-dot"></span><span id="crOnline">' + T('连接中…') + '</span></div></div>' +
+        '<header class="cr-head"><button type="button" class="cr-back" data-cr-act="lobby">‹ ' + esc(LZ('大厅', 'Lobby')) + '</button><div><h1 id="crRoomTitle">' + esc(roomName(S.roomKey)) + '</h1><div class="sub"><span class="cr-dot"></span><span id="crOnline">' + T('连接中…') + '</span></div></div>' +
           '<div class="cr-hbtns"><button type="button" class="cr-pill pri" id="crDressBtn">' + T('👕 我的形象') + '</button></div></header>' +
         '<div class="cr-stage"><div class="cr-scene" id="crScene"><div class="cr-world" id="crWorld"><img class="bg" alt="" src="' + ASSET + 'scene_hall.webp"><div id="crPeople"></div></div>' +
           '<span class="cr-live"><span class="cr-dot"></span>' + T('实时') + '</span><span class="cr-walkhint" id="crWalkHint">' + T(isMobile() ? '点地面走动 · 拖动查看 · 双指缩放' : '点地面，小人就走过去') + '</span><button type="button" class="cr-recenter" id="crRecenter" aria-label="' + T('回到我的位置') + '" hidden>⌖</button><div class="cr-card" id="crCard" hidden></div></div>' +
@@ -33212,7 +33277,9 @@ window.CR_ASSET_BASE = window.CR_ASSET_BASE || "cr/";
       '</section>' +
       '<section class="cr-side">' +
         '<div class="cr-seg" role="tablist"><button type="button" data-crv="hall" class="on">' + T('大厅') + '</button><button type="button" data-crv="dm">' + T('私聊') + ' <span class="cr-rd" id="crBadge"></span></button></div>' +
+        '<div class="cr-pts" id="crPtsPill"></div>' +
         '<div class="cr-pane" id="crHallPane">' +
+          '<div class="cr-tpin" id="crTopicPin" hidden></div>' +
           '<div id="crHallBanner"></div>' +
           '<div class="cr-msgs" id="crMsgs" aria-live="polite"></div>' +
           '<div class="cr-typing" id="crTyping"></div>' +
@@ -33266,14 +33333,16 @@ window.CR_ASSET_BASE = window.CR_ASSET_BASE || "cr/";
     build(); S.open = true;
     var u = me();
     if (!u || !u.id) { showState('login'); return; }
-    if (S.phase === 'in' || S.entering) { renderAll(); camSync(false); return; }
+    loadDmList(); loadBlocks(); subscribeInbox();
+    if (!S.ticker) S.ticker = setInterval(tick, 1000);
+    showLobby(); return; /* r101: the chat tab opens the room lobby first */
     enter(false);
     loadDmList(); loadBlocks(); subscribeInbox();
     if (!S.ticker) S.ticker = setInterval(tick, 1000);
   }
   function close() {
     if (!S.open) return;
-    S.open = false; closeCard(); leave(true);
+    S.open = false; closeCard(); leave(true); hideLobby();
     clearInterval(S.ticker); S.ticker = null;
     unsubDm(); if (S.inboxCh) { try { window.sb.removeChannel(S.inboxCh); } catch (_) {} S.inboxCh = null; }
   }
@@ -33289,9 +33358,11 @@ window.CR_ASSET_BASE = window.CR_ASSET_BASE || "cr/";
   function enter(keepPos) {
     var gen = ++S.gen;
     if (!keepPos) showState('loading');
-    S.entering = rpc('cr_lobby_enter').then(function (r) {
+    setRoomHead();
+    S.entering = rpc('cr_room_enter', { p_room: S.roomKey || 'lobby' }).then(function (r) {
       S.entering = null;
       if (gen !== S.gen || !S.open) return;
+      if (r && !r.ok && r.reason === 'members_only') { S.phase = 'idle'; showState(null); showLobby(); toast(LZ('会员专属房，开通会员后进入', 'Members only — join to enter')); return; }
       if (!r || !r.ok) {
         if (r && r.reason === 'room_full') { S.phase = 'full'; showState('full', r); }
         else { S.phase = 'error'; showState('error', r); }
@@ -33317,7 +33388,7 @@ window.CR_ASSET_BASE = window.CR_ASSET_BASE || "cr/";
       upsertPerson(S.me.id, { name: S.me.name, outfit: S.me.outfit, pet: S.me.pet, x: pos.x, y: pos.y, facing: (r.spawn && r.spawn.facing) || 'right', isMe: true });
       S.msgs = []; S.msgIds = {}; $('crMsgs').innerHTML = '';
       (r.messages || []).forEach(function (m) { addMsg(m, true); });
-      showState(null); renderTopic(); renderOnline(r.online, r.cap); renderHallBanner(); renderComposer(); scrollMsgs(); camSync(!keepPos);
+      showState(null); renderTopic(); renderTopicPin(); loadPts(); renderOnline(r.online, r.cap); renderHallBanner(); renderComposer(); scrollMsgs(); camSync(!keepPos);
       subscribeLobby(gen);
       if (S.qiqiGreetedFor !== S.me.id) { S.qiqiGreetedFor = S.me.id; S.qiqiGreeted = true; qiqiAsk('greet'); }
       clearInterval(S.qiqiIdleT); S.qiqiIdleT = setInterval(qiqiIdleCheck, 5000);
@@ -33336,7 +33407,7 @@ window.CR_ASSET_BASE = window.CR_ASSET_BASE || "cr/";
     rpc('cr_heartbeat').then(function (r) {
       if (gen !== S.gen) return;
       if (!r || !r.ok) { if (r && r.reason === 'not_in_room') reenter(); return; }
-      setOffset(r.server_now); renderOnline(r.online);
+      setOffset(r.server_now); renderOnline(r.online); loadPts();
       var m = !!future(r.muted_until);
       if (m !== S.muted) { S.muted = m; S.mutedUntil = m ? r.muted_until : null; reenter(); }
     }).catch(function () {});
@@ -33643,7 +33714,7 @@ window.CR_ASSET_BASE = window.CR_ASSET_BASE || "cr/";
     var body = '<span class="t"></span>' + (gloss(m.text_zh) ? '<span class="zh"></span>' : '');
     w.innerHTML = (host ? avHTML(null, 'host') : avHTML(p ? p.outfit : (mine ? S.me.outfit : null))) +
       '<div class="col"><div class="meta"><span class="nm"></span>' + (host ? '<span class="hb">' + T(m.kind === 'topic' ? 'AI 主持人 · 今日话题' : 'AI 主持人') + '</span>' : '') + '<span class="tm">' + esc(hm(m.created_at)) + '</span></div>' +
-      '<div class="bub">' + body + '</div></div>' + (!host && !mine ? '<button type="button" class="mm" data-cr-act="msgmenu" aria-label="' + T('更多') + '">⋯</button>' : '');
+      '<div class="bub">' + body + '</div>' + (!host && m.kind === 'user' && (!mine || +m.likes) ? likeHTML(m) : '') + '</div>' + (!host && !mine ? '<button type="button" class="mm" data-cr-act="msgmenu" aria-label="' + T('更多') + '">⋯</button>' : '');
     w.querySelector('.nm').textContent = name;
     setMentionText(w.querySelector('.t'), m.text || '');
     if (!mine && S.me && mentionsMe(m.text)) w.classList.add('at-me');
@@ -33806,7 +33877,7 @@ window.CR_ASSET_BASE = window.CR_ASSET_BASE || "cr/";
     /* 同一句话重试时复用 client_id，服务端返回 replay，不会重复 */
     if (!S.pendingLobby || S.pendingLobby.text !== text) S.pendingLobby = { text: text, id: uuid() };
     var cid = S.pendingLobby.id, btn = $('crSend'); btn.disabled = true;
-    rpc('cr_send_lobby', { p_text: text, p_client_id: cid }).then(function (r) {
+    rpc('cr_send_lobby', { p_text: text, p_client_id: cid }).then(function (r) { setTimeout(loadPts, 300);
       btn.disabled = false;
       if (r && r.ok) {
         S.pendingLobby = null; inp.value = '';
@@ -33938,7 +34009,118 @@ window.CR_ASSET_BASE = window.CR_ASSET_BASE || "cr/";
   function closeCard() { var c = $('crCard'); if (c) { c.hidden = true; c.removeAttribute('data-id'); } }
 
   /* ---------------- actions ---------------- */
+  /* ---------------- r101: chat lobby + rooms + chat points (phase 1) ---------------- */
+  var ROOMS = [
+    { key: 'lobby', ic: '🌱', zh: '新手闲聊', en: 'Beginner Chat', szh: '慢慢说，没人笑你', sen: 'Take your time, no one laughs' },
+    { key: 'ielts', ic: '🎓', zh: '雅思口语', en: 'IELTS Speaking', szh: 'Part 1/2/3 高频话题', sen: 'Part 1/2/3 hot topics' },
+    { key: 'nz', ic: '🥝', zh: '新西兰生活', en: 'NZ Life', szh: '租房、看病、打工英语', sen: 'English for renting, the GP and work' },
+    { key: 'vip', ic: '👑', zh: '会员专属房', en: "Members' Room", szh: '会员专属话题 · 奇奇陪练', sen: 'Member topics · practise with Qiqi', vip: true }
+  ];
+  function LZ(zh, en) { var l = 'zh'; try { l = window.getLang ? window.getLang() : (localStorage.getItem('tl_lang') || 'zh'); } catch (_) {} return l === 'zh' ? zh : en; }
+  function roomMeta(k) { return ROOMS.filter(function (r) { return r.key === k; })[0] || ROOMS[0]; }
+  function roomName(k) { var r = roomMeta(k); return LZ(r.zh, r.en); }
+  S.roomKey = S.roomKey || 'lobby'; S.pts = S.pts || null; S.lobbyData = null; S.topicOpen = true;
+  function loadPts() {
+    if (!me()) return;
+    rpc('cr_chat_points_today').then(function (r) { if (r && r.ok) { S.pts = r; renderPts(); } }).catch(function () {});
+  }
+  function renderPts() {
+    var p = S.pts || { points: 0, cap: 50 }, pct = Math.min(100, Math.round((+p.points || 0) * 100 / Math.max(1, +p.cap || 50)));
+    var pill = $('crPtsPill');
+    if (pill) pill.innerHTML = '<span>💬 ' + esc(LZ('今日聊天积分', "Today's chat points")) + ' <b>' + (+p.points || 0) + '</b>/' + (+p.cap || 50) + '</span><i class="bar"><i style="width:' + pct + '%"></i></i><button type="button" data-cr-act="rules">' + esc(LZ('规则', 'Rules')) + ' ›</button>';
+    var lb = $('crLbPts');
+    if (lb) {
+      var left = Math.max(0, (+p.cap || 50) - (+p.points || 0));
+      lb.innerHTML = '<div class="r1"><span>💬 ' + esc(LZ('今日聊天积分', "Today's chat points")) + '</span><span class="n"><b>' + (+p.points || 0) + '</b> / ' + (+p.cap || 50) + '</span></div><i class="bar"><i style="width:' + pct + '%"></i></i>' +
+        '<div class="r2"><span>' + esc(left ? LZ('还差 ' + left + ' 分达到今日上限', left + ' more to reach today\u2019s cap') : LZ('今日已达上限，明天再来～', 'Today\u2019s cap reached — see you tomorrow')) + '</span><button type="button" data-cr-act="rules">' + esc(LZ('积分规则', 'Points rules')) + ' ›</button></div>';
+    }
+  }
+  function lobbyEl() {
+    var el = $('crLobby');
+    if (!el) { el = document.createElement('div'); el.id = 'crLobby'; el.className = 'cr-lobby'; $('crPage').appendChild(el); }
+    return el;
+  }
+  function showLobby() {
+    S.inLobby = true; document.body.classList.add('cr-in-lobby');
+    var el = lobbyEl(); el.hidden = false; renderLobby(); loadLobby(); loadPts();
+    clearInterval(S.lobbyT); S.lobbyT = setInterval(function () { if (S.inLobby && S.open) loadLobby(); }, 20000);
+  }
+  function hideLobby() { S.inLobby = false; document.body.classList.remove('cr-in-lobby'); var el = $('crLobby'); if (el) el.hidden = true; clearInterval(S.lobbyT); S.lobbyT = null; }
+  function loadLobby() {
+    if (!me()) return;
+    rpc('cr_rooms_list').then(function (r) { if (r && r.ok) { S.lobbyData = r; if (S.inLobby) renderLobby(); } }).catch(function () {});
+  }
+  function renderLobby() {
+    var el = lobbyEl(), d = S.lobbyData || { rooms: [] }, by = {}, total = 0;
+    (d.rooms || []).forEach(function (r) { by[r.key] = r; total += (+r.online || 0); });
+    var cards = ROOMS.map(function (rm) {
+      var r = by[rm.key] || {}, locked = rm.vip && (r.locked != null ? r.locked : !d.member);
+      var on = r.online != null ? r.online : '–';
+      var btn = locked ? '<button type="button" class="go gold" data-cr-act="vipbuy">🔒 ' + esc(LZ('开通会员进入', 'Join to enter')) + '</button>'
+                       : '<button type="button" class="go" data-cr-act="enterroom" data-room="' + rm.key + '">' + esc(LZ('进入', 'Enter')) + '</button>';
+      return '<div class="cr-rc' + (rm.vip ? ' vip' : '') + (locked ? ' locked' : '') + '" data-room="' + rm.key + '"><span class="ic">' + rm.ic + '</span><div class="tx"><div class="nm">' + esc(LZ(rm.zh, rm.en)) +
+        (rm.vip ? ' <span class="vb">VIP</span>' : '') + '</div><div class="sb">' + esc(LZ(rm.szh, rm.sen)) + '</div><div class="on"><i></i>' + esc(LZ(on + ' 人在线', on + ' online')) +
+        (locked ? ' <span class="lk">🔒 ' + esc(LZ('开通会员进入', 'Members only')) + '</span>' : '') + '</div></div>' + btn + '</div>';
+    }).join('');
+    el.innerHTML = '<div class="cr-lin"><div class="cr-lhead"><div><h1>' + esc(LZ('聊天室大厅', 'Chat Lobby')) + '</h1><p>' + esc(LZ('选一个房间，用英语聊起来', 'Pick a room and start chatting in English')) + '</p></div>' +
+      '<button type="button" class="cr-pill pri" data-cr-act="lbdress">' + esc(T('👕 我的形象')) + '</button></div>' +
+      '<div class="cr-lpts" id="crLbPts"></div>' +
+      '<div class="cr-lsec"><b>' + esc(LZ('选择房间', 'Choose a room')) + '</b><span>' + esc(LZ('共 4 个房间 · ' + total + ' 人在线', '4 rooms · ' + total + ' online')) + '</span></div>' +
+      cards + '<div class="cr-ltip">✨ ' + esc(LZ('用英文发言就能得积分，每天最多 50 分，会员双倍', 'Chat in English to earn points: up to 50 a day, double for members')) + '</div></div>';
+    renderPts();
+  }
+  function openRules() {
+    var el = $('crRules');
+    if (!el) { el = document.createElement('div'); el.id = 'crRules'; el.className = 'cr-rules'; $('crPage').appendChild(el); }
+    var row = function (ic, h, s, n) { return '<div class="rr"><span class="ri">' + ic + '</span><div><b>' + esc(h) + '</b><small>' + esc(s) + '</small></div><span class="rn">' + n + '</span></div>'; };
+    el.innerHTML = '<div class="sh" role="dialog" aria-modal="true"><i class="grab"></i><h3>💬 ' + esc(LZ('聊天积分规则', 'Chat points rules')) + '</h3><p class="lead">' + esc(LZ('用英文认真聊天就能得分，每天 0 点重置', 'Chat in English to earn points. Resets at midnight (NZ time).')) + '</p>' +
+      row('🗣️', LZ('英文发言', 'English messages'), LZ('每条 +1（≥5 个词，每天最多 50）', '+1 each (5+ words, up to 50 a day)'), '+1') +
+      row('🎯', LZ('回答每日话题', 'Answer the daily topic'), LZ('≥15 词，每天 1 次', '15+ words, once a day'), '+5') +
+      row('👍', LZ('被点赞', 'Likes received'), LZ('每个 +1（每天最多 10）', '+1 each (up to 10 a day)'), '+1') +
+      '<div class="cap">👑 ' + esc(LZ('每天上限 50 分 · 会员双倍，上限 100', 'Daily cap 50 · members earn double, cap 100')) + '</div>' +
+      '<div class="no">🚫 ' + esc(LZ('重复刷屏、纯中文不计分', 'Repeated messages and Chinese-only messages earn nothing')) + '</div>' +
+      '<button type="button" class="ok" data-cr-act="rulesclose">' + esc(LZ('我知道了', 'Got it')) + '</button></div>';
+    el.hidden = false;
+  }
+  function renderTopicPin() {
+    var el = $('crTopicPin'); if (!el) return;
+    var t = (S.enter && S.enter.topic) || {};
+    if (!t.en) { el.hidden = true; return; }
+    el.hidden = false; el.classList.toggle('shut', !S.topicOpen);
+    el.innerHTML = '<div class="th" data-cr-act="topictog"><span>🎯 ' + esc(LZ('今日话题 · 奇奇主持', "Today's topic · hosted by Qiqi")) + '</span><span class="tb">' + esc(LZ('回答 ≥15 词 +5', 'Answer 15+ words +5')) + '</span><span class="cv">' + (S.topicOpen ? '⌃' : '⌄') + '</span></div><div class="tq"></div>';
+    el.querySelector('.tq').textContent = t.en;
+  }
+  function setRoomHead() {
+    var h = $('crRoomTitle'); if (h) h.textContent = roomName(S.roomKey);
+    var pg = $('crPage'); if (pg) pg.setAttribute('data-room', S.roomKey);
+  }
+  function likeHTML(m) {
+    var n = +m.likes || 0;
+    return '<button type="button" class="cr-like' + (m.liked ? ' on' : '') + '" data-cr-act="like" aria-label="' + esc(LZ('点赞', 'Like')) + '">👍<span>' + (n ? n : '') + '</span></button>';
+  }
+  function likeMsg(el) {
+    var w = el.closest('.cr-m'), id = w && +w.getAttribute('data-mid'); if (!id || el.classList.contains('on')) return;
+    el.classList.add('on');
+    rpc('cr_like', { p_message_id: id }).then(function (r) {
+      if (r && r.ok) { el.querySelector('span').textContent = r.likes || ''; return; }
+      if (!(r && r.reason === 'already')) el.classList.remove('on');
+      var why = r && r.reason;
+      toast(why === 'author_today' ? LZ('今天已经给 TA 点过赞啦', 'You already liked this person today') : why === 'already' ? LZ('已经点过赞了', 'Already liked') : LZ('点赞失败，稍后再试', 'Could not like, try again'));
+    }).catch(function () { el.classList.remove('on'); });
+  }
+  function r101Act(a, el) {
+    if (a === 'lobby') { closeCard(); leave(true); showLobby(); return true; }
+    if (a === 'enterroom') { S.roomKey = el.getAttribute('data-room') || 'lobby'; hideLobby(); setRoomHead(); leave(false); S.people = {}; var pp = $('crPeople'); if (pp) pp.innerHTML = ''; enter(false); return true; }
+    if (a === 'vipbuy') { try { if (window.r99OpenSub) window.r99OpenSub(); else if (window.tl69SetTab) window.tl69SetTab('me'); } catch (_) {} return true; }
+    if (a === 'rules') { openRules(); return true; }
+    if (a === 'rulesclose') { var r = $('crRules'); if (r) r.hidden = true; return true; }
+    if (a === 'topictog') { S.topicOpen = !S.topicOpen; renderTopicPin(); return true; }
+    if (a === 'like') { likeMsg(el); return true; }
+    if (a === 'lbdress') { openDress(); return true; }
+    return false;
+  }
   function act(a, el, e) {
+    if (r101Act(a, el)) return;
     var card = $('crCard'), id = card && card.getAttribute('data-id'), p = id && S.people[id];
     if (a === 'retry') { leave(false); enter(false); return; }
     if (a === 'closecard') { closeCard(); return; }
@@ -36341,6 +36523,7 @@ button.tlh2-wx.sm svg{width:15px;height:15px}
   function goalCard() {
     var host = document.getElementById('tl69Goal'), card = document.getElementById('r98GoalDone');
     var u = me();
+    if (card) card.remove(); return; /* r101: Aaron removed the goal-completed card (streak/points logic unchanged) */
     if (!host || !u || !goalDone()) { if (card) card.remove(); return; }
     var x = Math.max(1, streakOf(u)), html = '<div class="t">' + esc(goalText(x)) + '</div><button type="button" id="r98More">' + esc(T('more')) + '</button>' + '<button type="button" class="r100-ginv" id="r100GoalInv">' + esc(T('shareInv')) + '</button>';
     if (!card) { card = document.createElement('div'); card.id = 'r98GoalDone'; card.className = 'r98-goal'; host.insertAdjacentElement('afterend', card); }
@@ -36596,6 +36779,32 @@ button.tlh2-wx.sm svg{width:15px;height:15px}
 })();
 </script>
 <!-- r99-members:end -->
+<!-- r101-wrongbadge:begin (red due-count badge on the 错题本 tile) -->
+<style>
+#tl69Modes [data-tl69-mode="wrong"]{position:relative;overflow:visible}
+.r101-wb{position:absolute;top:-6px;right:-6px;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:#EF4444;color:#fff;font-size:10.5px;font-weight:900;line-height:18px;text-align:center;box-shadow:0 0 0 2px #fff;pointer-events:none;z-index:2}
+</style>
+<script>
+(function () {
+  function paint() {
+    var n = +window.__tlDueWrong || 0;
+    try { var u = window.appState && window.appState.currentUser; if (!u) n = 0; else if (typeof window.dueWrongCount === 'function') n = window.dueWrongCount(); } catch (_) {}
+    document.querySelectorAll('#tl69Modes [data-tl69-mode="wrong"]').forEach(function (t) {
+      var b = t.querySelector(':scope > .r101-wb');
+      if (n <= 0) { if (b) b.remove(); return; }
+      var txt = n > 99 ? '99+' : String(n);
+      if (!b) { b = document.createElement('span'); b.className = 'r101-wb'; b.setAttribute('aria-hidden', 'true'); t.appendChild(b); }
+      if (b.textContent !== txt) b.textContent = txt;
+    });
+  }
+  window.r101WrongBadge = paint;
+  var tm = 0;
+  function sched() { if (tm) return; tm = setTimeout(function () { tm = 0; try { paint(); } catch (_) {} }, 200); }
+  function boot() { paint(); try { new MutationObserver(sched).observe(document.body, { childList: true, subtree: true }); } catch (_) {} }
+  if (document.body) boot(); else document.addEventListener('DOMContentLoaded', boot);
+})();
+</script>
+<!-- r101-wrongbadge:end -->
 <!-- r100-ranks:begin (rank title badge everywhere a name appears; order: name -> member badge -> rank badge) -->
 <style>
 .tl-rank-badge{display:inline-flex;align-items:center;gap:2px;margin-left:4px;padding:0 6px;height:16px;border-radius:999px;font-size:10px;font-weight:800;line-height:1;white-space:nowrap;vertical-align:middle;flex:none;letter-spacing:0}
