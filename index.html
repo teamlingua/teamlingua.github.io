@@ -8261,17 +8261,21 @@ html.tl97-land-lock,html.tl97-land-lock body{overflow:hidden}
             }
         };
 
-        function showGoalReachedInviteToast() {
+        /* r100: the "+10" line is only shown when the server really credited the bonus (credited === false hides it) */
+        function showGoalReachedInviteToast(credited) {
+            const withBonus = credited !== false;
+            const msg = withBonus ? t("🎉 今日学习时长已满 20 分钟，额外获得 +10 积分！") : t("🎉 今日学习时长已满 20 分钟！");
             if (appState.currentUser && typeof window.openResultCardSheet === 'function' && document.getElementById('resultCardSheet')) {
-                showToast(t("🎉 今日学习时长已满 20 分钟，额外获得 +10 积分！"), 'success');
+                showToast(msg, 'success');
                 setTimeout(() => window.openResultCardSheet(true), 400);
                 return;
             }
             const el = document.getElementById('goalReachedToast');
             if (!el) {
-                showToast(t("🎉 今日学习时长已满 20 分钟，额外获得 +10 积分！"), 'success');
+                showToast(msg, 'success');
                 return;
             }
+            const sub = el.querySelector('.goal-toast-sub'); if (sub) sub.style.display = withBonus ? '' : 'none';
             el.classList.remove('hidden');
             clearTimeout(window._goalToastTimer);
             window._goalToastTimer = setTimeout(() => {
@@ -8279,6 +8283,11 @@ html.tl97-land-lock,html.tl97-land-lock body{overflow:hidden}
             }, 10000);
         }
         window.showGoalReachedInviteToast = showGoalReachedInviteToast;
+        (function () { /* r100: translations for the no-bonus goal toast */
+            var D = window.__TL_I18N_DATA, k = '🎉 今日学习时长已满 20 分钟！';
+            var pack = { en: '🎉 You reached today\'s 20-minute study goal!', es: '🎉 ¡Alcanzaste la meta de 20 minutos de hoy!', vi: '🎉 Bạn đã đạt mục tiêu học 20 phút hôm nay!', ja: '🎉 今日の20分の学習目標を達成しました！', ko: '🎉 오늘의 20분 학습 목표를 달성했어요!', th: '🎉 คุณเรียนครบเป้าหมาย 20 นาทีของวันนี้แล้ว!' };
+            if (D) Object.keys(pack).forEach(function (l) { if (D[l] && typeof D[l] === 'object') D[l][k] = pack[l]; });
+        })();
 
         function updateInviteLeaderboardBanner() {
             const el = document.getElementById('inviteLeaderboardBanner');
@@ -10893,8 +10902,9 @@ html.tl97-land-lock,html.tl97-land-lock body{overflow:hidden}
                     .then((data) => {
                         if (newlyHit && data && (data.daily_goal_bonus || 0) > 0) {
                             const prevTitle = getMemberNobleTitle(user);
-                            showGoalReachedInviteToast();
-                            postTeamActivity(user.name, user.color, t("完成了今日 20 分钟学习目标，斩获 +10 积分达标奖励！🎯🪙"), 'system');
+                            const credited = data.daily_goal_credited !== false;
+                            showGoalReachedInviteToast(credited);
+                            if (credited) postTeamActivity(user.name, user.color, t("完成了今日 20 分钟学习目标，斩获 +10 积分达标奖励！🎯🪙"), 'system');
                             const newTitle = getMemberNobleTitle(appState.currentUser || user);
                             if (prevTitle.id !== newTitle.id) {
                                 postTeamActivity(user.name, user.color, t("积分突破 {points} 分，晋升为【{icon} {v2}】！👑", {"points": (appState.currentUser && appState.currentUser.points) || user.points, "icon": newTitle.icon, "v2": t(newTitle.name)}), 'levelup');
@@ -10909,8 +10919,11 @@ html.tl97-land-lock,html.tl97-land-lock body{overflow:hidden}
         async function notifyDailyGoalSkills() {
             if (!sb || !appState.currentUser || !appState.currentRoomId) return null;
             try {
+                const r100Before = Number(appState.currentUser.points) || 0;
                 const { data, error } = await sb.rpc('notify_daily_goal_reached', { p_room_id: appState.currentRoomId });
                 if (error) throw error;
+                /* r100: server-confirmed credit = the points it returns minus what we held just before (a guard trigger can silently revert the +10) */
+                if (data && (data.daily_goal_bonus || 0) > 0 && data.points != null) data.daily_goal_credited = (Number(data.points) - r100Before) >= 1;
                 if (data && data.points != null) appState.currentUser.points = data.points;
                 if (data && (data.daily_goal_bonus || 0) > 0) appState.currentUser.dailyBonusAwardedDate = getTodayDateString();
                 if (data && ((data.daily_goal_bonus || 0) > 0 || (data.roll_call_bonus || 0) > 0 || (data.challenge_bonus || 0) > 0)) {
@@ -11108,6 +11121,9 @@ html.tl97-land-lock,html.tl97-land-lock body{overflow:hidden}
                 const { data, error } = await sb.rpc('record_invite', { p_code: code, p_device_id: getDeviceId(), p_room_id: appState.currentRoomId || null });
                 if (error) throw error;
                 if (data && data.ok) clearPendingInvite();
+                if (data && data.promo === 'granted') { try { showToast(t('🎁 已领取 1 个月 AI 会员！'), 'success'); } catch (_) {} try { if (window.r99Refresh) window.r99Refresh(); } catch (_) {} }
+                else if (data && data.promo === 'none') { try { showToast(t('名额已满，已按普通邀请奖励处理'), 'info'); } catch (_) {} }
+                if (data && data.ok) { /* handled above */ }
                 else if (data && (data.reason === 'bad_code' || data.reason === 'self_invite' || data.reason === 'not_new_user')) clearPendingInvite();
             } catch (e) {
                 console.warn('记录邀请失败:', e && e.message ? e.message : e);
@@ -11535,8 +11551,12 @@ html.tl97-land-lock,html.tl97-land-lock body{overflow:hidden}
             const u = appState.currentUser;
             if (!u || !u.id || appState.firstQMode || appState.reviewMode) return false;
             if (firstQFlag()) return false;
+            /* r100: never hijack the screen if the user already went elsewhere (Me → Wrong-answer book, another tab) */
+            const r100Away = function () { try { return appState.practiceTab === 'wrongbook' || (window.tl69GetTab && window.tl69GetTab() !== 'learn'); } catch (_) { return false; } };
+            if (r100Away()) return false;
             const uid = u.id;
             const n = await countMyAnswers();
+            if (r100Away()) return false;
             /* r91.6: Skip (or another tab) may have finished during the await — do not re-show */
             if (firstQFlag()) return false;
             if (!appState.currentUser || appState.currentUser.id !== uid) return false;
@@ -11848,6 +11868,7 @@ html.tl97-land-lock,html.tl97-land-lock body{overflow:hidden}
             if (window.closePetFromNav) window.closePetFromNav();
             if (window.updatePetNavButton) window.updatePetNavButton();
             appState.currentUser = null;
+            try { if (window.tlChatResetAccount) window.tlChatResetAccount(); if (window.tlQiqiResetAccount) window.tlQiqiResetAccount(); } catch (_) {} /* r100 */
             appState.currentRoomId = null;
             appState.currentRoom = null;
             try { renderGroupUI(); } catch (_) {}
@@ -12038,9 +12059,9 @@ html.tl97-land-lock,html.tl97-land-lock body{overflow:hidden}
                                 <div class="min-w-0">
                                     <div class="flex items-center gap-1.5 flex-wrap">
                                         <span class="text-xs font-bold text-slate-900 truncate" style="${titleNameStyleAttr(m)}">${escapeHTML(m.name)}</span>${window.tlMemberBadge ? window.tlMemberBadge(m.id) : ''}
+                                        <span class="px-1.5 py-0.2 rounded text-[10px] font-bold ${title.badgeClass}" style="${titleColorStyleAttr(m, title)}">${title.icon} ${t(title.name)}</span>
                                         ${petThumbHtml(m)}
                                         ${isMe ? '<span class="px-1.5 py-0.2 rounded bg-indigo-600 text-white text-[10px] font-semibold">我</span>' : ''}
-                                        <span class="px-1.5 py-0.2 rounded text-[10px] font-bold ${title.badgeClass}" style="${titleColorStyleAttr(m, title)}">${title.icon} ${t(title.name)}</span>
                                     </div>
                                     <div class="text-[11px] text-slate-500 mt-0.5">
                                         <strong class="text-amber-600">${t("{v0} 分", {"v0": m.points || 0})}</strong> ${t("· {v0} · 连签 {v1}天", {"v0": t(LEVEL_LABELS[m.level || 1]), "v1": m.streak || 1})}
@@ -15428,6 +15449,17 @@ html.tl97-land-lock,html.tl97-land-lock body{overflow:hidden}
             return !!(window.Notification && navigator.serviceWorker && window.PushManager);
         }
 
+        /* r100: navigator.serviceWorker.ready never resolves when no worker is registered/active, which froze the reminder button */
+        function swReady(ms) {
+            return Promise.race([
+                navigator.serviceWorker.ready,
+                new Promise(function (res) { setTimeout(function () { res(null); }, ms || 5000); })
+            ]);
+        }
+        function withTimeout(p, ms, fallback) {
+            return Promise.race([p, new Promise(function (res) { setTimeout(function () { res(fallback); }, ms); })]);
+        }
+
         function recommendedNotifyTab(env) {
             if (env === 'ios-safari' || env === 'ios-chrome') return 'ios';
             if (env === 'android-chrome' || env === 'android-cn' || env === 'wechat' || env === 'qq') return 'android';
@@ -15455,7 +15487,7 @@ html.tl97-land-lock,html.tl97-land-lock body{overflow:hidden}
         async function currentPushSubscription() {
             if (!pushSupported()) return null;
             try {
-                const reg = await navigator.serviceWorker.ready;
+                const reg = await swReady(4000);
                 if (!reg || !reg.pushManager) return null;
                 return await reg.pushManager.getSubscription();
             } catch (e) {
@@ -15877,7 +15909,9 @@ html.tl97-land-lock,html.tl97-land-lock body{overflow:hidden}
             }
             let permission = Notification.permission;
             if (permission !== 'granted') {
-                try { permission = await Notification.requestPermission(); } catch (e) { permission = 'denied'; }
+                /* r100: a dismissed / suppressed browser prompt never settles; fall back to the guide after 12s */
+                try { permission = await withTimeout(Notification.requestPermission(), 12000, 'pending'); } catch (e) { permission = 'denied'; }
+                if (permission === 'pending') { refreshNotifyUi(); window.openNotifyGuideModal(); showToast && showToast(t("请先允许通知"), 'warning'); return { ok: false, reason: 'pending' }; }
             }
             if (permission !== 'granted') {
                 refreshNotifyUi();
@@ -15885,13 +15919,15 @@ html.tl97-land-lock,html.tl97-land-lock body{overflow:hidden}
                 showToast && showToast(t("请先允许通知"), 'warning');
                 return { ok: false, reason: 'denied' };
             }
-            const vapid = await getVapidPublicKey();
+            const vapid = await withTimeout(getVapidPublicKey(), 8000, "");
             if (!vapid) {
                 showToast && showToast(t("未能开启提醒，请按步骤再试一次"), 'warning');
+                window.openNotifyGuideModal();
                 return { ok: false, reason: 'vapid' };
             }
             try {
-                const reg = await navigator.serviceWorker.ready;
+                const reg = await swReady(6000);
+                if (!reg) throw new Error('service worker not ready');
                 const sub = await reg.pushManager.subscribe({
                     userVisibleOnly: true,
                     applicationServerKey: urlBase64ToUint8Array(vapid)
@@ -15915,8 +15951,9 @@ html.tl97-land-lock,html.tl97-land-lock body{overflow:hidden}
         }
 
         window.handleNotifyToggleClick = async function () {
-            if (window.__tlPushBusy) return;
-            window.__tlPushBusy = true;
+            /* r100: a stuck previous attempt must not block later taps forever (auto-release after 20s) */
+            if (window.__tlPushBusy && Date.now() - (window.__tlPushBusyAt || 0) < 20000) return;
+            window.__tlPushBusy = true; window.__tlPushBusyAt = Date.now();
             try {
                 if (window.__tlPushEnabled) {
                     const sub = await currentPushSubscription();
@@ -16565,6 +16602,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     if (!src) src = 'pets3d/pet-' + x.pet_species + '-' + st + '.webp';
     return '<img class="tlp-lbpet" alt="" width="36" height="36" src="' + E(src) + '">';
   }
+  function LZ(zh, en) { try { return (window.getLang ? window.getLang() : 'zh') === 'zh' ? zh : en; } catch (e) { return zh; } }
   function renderBoard() {
     var b = S.board, d = (S.boardData || {})[b.kind + b.track + b.period];
     var h = bar(T('排行榜'));
@@ -16585,11 +16623,11 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     else boardRows.forEach(function (x) {
       var medal = x.rank === 1 ? '🥇' : x.rank === 2 ? '🥈' : x.rank === 3 ? '🥉' : x.rank;
       h += '<div class="tlp-lbrow ' + (x.rank <= 3 ? 'top' + x.rank : '') + (x.is_me ? ' me' : '') + '"><span class="tlp-rank">' + medal + '</span><span class="tlp-avs">' + avatar(x.a_name, x.a_avatar, 'sm') + avatar(x.b_name, x.b_avatar, 'sm ov') + '</span>' + lbPetThumb(x) +
-        '<span class="tlp-lbn">' + E(x.a_name) + ' &amp; ' + E(x.b_name) + '</span><span class="tlp-lbs">' + E(x.score) + '<small>' + E(T('道')) + '</small></span></div>';
+        '<span class="tlp-lbn">' + E(x.a_name) + ' &amp; ' + E(x.b_name) + '</span><span class="tlp-lbs">' + E(x.score) + '<small>' + E(LZ('道 · 两人合计', 'Qs · both combined')) + '</small></span></div>';
     });
     h += '</div>';
     if (d && boardMe) h += '<div class="tlp-card tlp-mine"><span class="lbl">' + E(T('我的排名')) + '</span><b>' + E(boardMe.rank) + '</b>' + avatar(boardMe.a_name, boardMe.a_avatar, 'sm') + avatar(boardMe.b_name, boardMe.b_avatar, 'sm ov') + lbPetThumb(boardMe) + '<span class="tlp-lbn">' + E(boardMe.a_name) + ' &amp; ' + E(boardMe.b_name) + '</span><span class="tlp-lbs">' + E(boardMe.score) + '<small>' + E(T('道')) + '</small></span></div>';
-    else if (d) h += '<div class="tlp-nudge info">' + E(b.kind === 'couple' ? T('你还没有情侣搭档，绑定后就能上情侣榜') : T('你还没有好友搭档，绑定后就能上好友榜')) + '</div>';
+    else if (d) h += '<div class="tlp-nudge info">' + E(b.kind === 'couple' ? (friends().length ? LZ('你们是「好友搭档」，共养的宠物也算在好友榜里，请切到「好友榜」查看。情侣榜只收情侣搭档。', 'You and your partner are paired as friends, so your co-adopted pet and score are on the Friends board. The Couples board only lists couple pairs.') : T('你还没有情侣搭档，绑定后就能上情侣榜')) : T('你还没有好友搭档，绑定后就能上好友榜')) + '</div>';
     h += '<p class="tlp-muted" style="margin:10px 4px">' + E(T('总榜从绑定那天起一直累计；周榜每周一（新西兰时间）重新开始。每一组搭档都会单独上榜。')) + '</p>';
     return h;
   }
@@ -17028,7 +17066,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 
   /* ---------- share / invite copy ---------- */
   window.inviteShareText = function (url) {
-    return T('我在用 TeamLingua 免费练英语，还可以找学习搭档：双人火苗、PK排行榜、共养宠物。来一起学吧！成为学习搭档后，对方第一次学习（做 5 道题）我们各得 +50 积分。{url}', { url: url });
+    /* r100: same text as the Copy/Share buttons (referral rule: +20 each on first practice, 1 month AI membership each on subscription) */
+    return T('我在用 TeamLingua 免费练职场英语，听说读写都有，每天 20 分钟，还能和朋友一起打卡比积分。用我的链接注册并完成首日 20 分钟学习，你得 +20 积分，我得 +50 积分 🎁 {url}', { url: url });
   };
   window.inviteShareText = inviteShareText;
   // also assign the bare function if it was a declaration in the same scope — re-bind via window is what later calls use if they go through window; local calls in the original script still close over the old function.
@@ -17043,7 +17082,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         || (typeof ROOM_ID === 'string' ? ROOM_ID : '');
     } catch (e) {}
     var link = url || (typeof getShareUrl === 'function' ? getShareUrl() : '');
-    return T('我邀请你加入 TeamLingua 小组「{name}」，一起免费练英语。还可以成为学习搭档：双人火苗、PK排行榜、共养宠物。用这个链接加入。成为学习搭档后，对方第一次学习我们各得 +50 积分；注册并完成首日 20 分钟学习，你还可以得 +20 新人积分 🎁 {url}', { name: name, url: link });
+    return T('我邀请你加入 TeamLingua 小组「{name}」，一起练职场英语、每天打卡比积分。用这个链接加入小组；注册并完成首日 20 分钟学习，你得 +20 积分，我得 +50 积分 🎁 {url}', { name: name, url: link });
   }
   window.groupInviteShareText = groupText;
 
@@ -17566,9 +17605,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         '<span class="tl51-rank">' + rank + '</span>' +
         '<span class="tl51-av ' + E(m.color || 'bg-indigo-600') + (window.tlMemberRing ? window.tlMemberRing(m.id) : '') + '">' + E((m.name || '?')[0].toUpperCase()) + (window.tlMemberCrown ? window.tlMemberCrown(m.id) : '') + (online ? '<i class="tl51-on"></i>' : '') + '</span>' +
         '<div class="tl51-main">' +
-          '<div class="tl51-name"><b style="' + titleNameStyleAttr(m) + '">' + E(m.name) + '</b>' + (window.tlMemberBadge ? window.tlMemberBadge(m.id) : '') + thumb +
-            (me ? '<span class="tl51-me">' + E(T('我')) + '</span>' : '') +
-            '<span class="tl51-title ' + title.badgeClass + '" style="' + titleColorStyleAttr(m, title) + '">' + title.icon + ' ' + E(T(title.name)) + '</span></div>' +
+          '<div class="tl51-name"><b style="' + titleNameStyleAttr(m) + '">' + E(m.name) + '</b>' + (window.tlMemberBadge ? window.tlMemberBadge(m.id) : '') +
+            '<span class="tl51-title ' + title.badgeClass + '" style="' + titleColorStyleAttr(m, title) + '">' + title.icon + ' ' + E(T(title.name)) + '</span>' + thumb +
+            (me ? '<span class="tl51-me">' + E(T('我')) + '</span>' : '') + '</div>' +
           '<div class="tl51-bar"><i class="' + (s === 'minutes' && pct >= 100 ? 'ok' : '') + '" style="width:' + pct + '%"></i></div>' +
         '</div>' +
         '<span class="tl51-metric">' + E(metric) + '</span>' + nudge +
@@ -18181,6 +18220,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     try { var n = 0, u = me() || {}; n = Math.min(3, Math.max(Number(u.todayCount||0), Number(u.solvedCount||0), Number(u.questions_done||0))); return T('完成 3 题即可免费领首宠蛋 🥚') + ' · ' + n + ' / 3'; } catch (_) {}
     var pts = points(), need = window.TL_ADOPT_POINTS || 30; return pts >= need ? T('可以免费领养啦！') : T('再攒 {n} 积分即可免费领养', { n: need - pts }); }
   function titleInfo() {
+    try { var _t = window.getMemberNobleTitle && window.getMemberNobleTitle(me()); if (_t && _t.id === 'king') return { cur: _t, next: null, pct: 100, need: 0 }; } catch (_) {}
     var L = window.NOBLE_TITLES || [], pts = points(), cur = null, next = null;
     for (var i = L.length - 1; i >= 0; i--) { if (L[i].id === 'king') continue; if (pts >= L[i].minPoints) cur = L[i]; else if (!next && cur) { next = L[i]; } }
     // ascending scan for next
@@ -18230,7 +18270,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     var sorted = members().slice().sort(function (x, y) { return (y.points || 0) - (x.points || 0); });
     var rows = sorted.slice(0, 10).map(function (m, i) {
       var isMe = u && m.name && String(m.name).toLowerCase() === String(u.name || '').toLowerCase();
-      return '<div class="tl69-row' + (isMe ? ' me' : '') + '"><span class="rk' + (i < 3 ? ' top' : '') + '">' + (i + 1) + '</span>' + (window.tlMemberRing && window.tlMemberRing(m.id) ? String(av(m.name, window.tlMemberCrown(m.id))).replace('class="tl69-av', 'class="tl69-av' + window.tlMemberRing(m.id)) : av(m.name)) + '<span class="nm">' + esc(m.name) + (window.tlMemberBadge ? window.tlMemberBadge(m.id) : '') + (isMe ? '<small>' + esc(T('你')) + '</small>' : '') + '</span><span class="pt">' + (m.points || 0).toLocaleString() + '</span><span class="fl">🔥 ' + (m.streak || 1) + '</span></div>';
+      return '<div class="tl69-row' + (isMe ? ' me' : '') + '"><span class="rk' + (i < 3 ? ' top' : '') + '">' + (i + 1) + '</span>' + (window.tlMemberRing && window.tlMemberRing(m.id) ? String(av(m.name, window.tlMemberCrown(m.id))).replace('class="tl69-av', 'class="tl69-av' + window.tlMemberRing(m.id)) : av(m.name)) + '<span class="nm">' + esc(m.name) + (window.tlMemberBadge ? window.tlMemberBadge(m.id) : '') + (window.tlRankBadge ? window.tlRankBadge(m) : '') + (isMe ? '<small>' + esc(T('你')) + '</small>' : '') + '</span><span class="pt">' + (m.points || 0).toLocaleString() + '</span><span class="fl">🔥 ' + (m.streak || 1) + '</span></div>';
     }).join('');
     var more = document.body.classList.contains('tl69-rank-more');
     r.innerHTML = (rows || '<div class="tl69-card tl69-empty" style="padding:16px;text-align:center">' + esc(T('还没有排行数据')) + '</div>') +
@@ -18968,6 +19008,7 @@ body.tl69-tab-pet .tl71-house.open #petHouse{display:block !important}
   }
   /* ---------- 我的 ---------- */
   function titleInfo() {
+    try { var _t = window.getMemberNobleTitle && window.getMemberNobleTitle(me()); if (_t && _t.id === 'king') return { cur: _t, next: null, pct: 100, need: 0 }; } catch (_) {}
     var L = (window.NOBLE_TITLES || []).filter(function (x) { return x.id !== 'king'; }).slice().sort(function (a, b) { return a.minPoints - b.minPoints; });
     var pts = me() ? (me().points || 0) : 0;
     var cur = L[0] || null, next = null;
@@ -20722,6 +20763,7 @@ body.tl73-ar-open{overflow:hidden}
     out.queue = Array.isArray(y.queue) ? y.queue : [];
     out.queue_count = +y.queue_count || out.queue.length;
     if (y.away_visit && y.away_visit.return_at) out.away_visit = Object.assign({}, y.away_visit, { return_at: new Date(y.away_visit.return_at).getTime() });
+    if (out.away_visit && !(Number(out.away_visit.return_at) > Date.now())) out.away_visit = null; /* r100: no live dispatch with time left = not away */
     out.host_pet_in_yard = !!out.has_pet && !out.away_visit;
     if (y.cooldown_until) out.cooldown_until = new Date(y.cooldown_until).getTime();
     return out;
@@ -20770,7 +20812,7 @@ body.tl73-ar-open{overflow:hidden}
     if (y.host_pet_in_yard && y.host_pet) {
       h += '<div class="tl73-pet host' + (opts.patrol ? ' patrol' : '') + '" data-tl73-host="1" data-tl73-sp="' + esc((y.host_pet && y.host_pet.species) || '') + '"><span class="tl73-pill">' + /* bf91-cushion */
         esc(opts.readonly ? Z('主人宠物 · 在院看家', 'Host pet · guarding') : Z('自家宠物 · 在院看家', 'My pet · guarding home')) + '</span>' + pawn(y.host_pet) + '</div>';
-    } else if (y.away_visit) {
+    } else if (y.away_visit && Number(y.away_visit.return_at) > Date.now()) { /* r100: only a live dispatch with time left; stale/empty rows no longer show "back in 0:00" */
       h += '<div class="tl73-sign" data-tl73-away="1"><div class="board">' + esc(Z('出门蹭饭去啦', 'Out for a snack')) + '</div><div class="post"></div>' +
         '<span class="tl73-pill away">' + esc(Z('外出串门中 · 归来倒计时', 'Visiting · back in')) + ' <b data-tl73-cd="' + (y.away_visit.return_at || 0) + '">' + cd((y.away_visit.return_at || 0) - Date.now()) + '</b></span></div>';
     }
@@ -21059,7 +21101,7 @@ body.tl73-ar-open{overflow:hidden}
     var nm = (p && p.name) || (comp && comp.name) || (name && !UUIDRE.test(String(name)) ? name : '') || Z('TA', 'Them');
     var pet = partnerPet(hostId) || (comp && comp.pet) || null;
     var fallback = { has_pet: !!pet, host_pet: pet, host_pet_in_yard: !!pet, visitors: comp ? COMPANIONS.filter(function (c) { return c.id !== ref; }).slice(0, 2).map(function (c, i) { return { visit_id: 'v' + i, visitor_name: c.name, pet: c.pet }; }) : [], queue: [], queue_count: 0 };
-    var head = '<h3>🏡 ' + esc(fmt(Z('{name} 的个人小院', "{name}'s yard"), { name: safeName(nm) })) + '</h3>';
+    var head = '<h3>🏡 ' + esc(fmt(Z('{name} 的个人小院', "{name}'s yard"), { name: safeName(nm) })) + (validHost && window.tlNameBadges ? window.tlNameBadges(hostId, nm) : '') + '</h3>';
     var draw = function (y) {
       var html = head + '<div class="sub">' + esc(Z('个人小院可以串门蹭饭；院内最多 3 位来客，满员时在院外排队。', 'Personal yards allow visits; max 3 guests inside.')) + '</div>' +
         stageHTML(y, { readonly: true, mini: true }) +
@@ -33255,6 +33297,8 @@ window.CR_ASSET_BASE = window.CR_ASSET_BASE || "cr/";
         else { S.phase = 'error'; showState('error', r); }
         return;
       }
+      if (S.qiqiUid && r.me && S.qiqiUid !== r.me.id) { resetAccount(); S.people = {}; } /* r100: account switched in the same tab */
+      S.qiqiUid = r.me && r.me.id;
       S.enter = r; S.phase = 'in'; S.room = r.room; S.chName = r.channel; setOffset(r.server_now);
       S.cfg = Object.assign({ heartbeat_seconds: 30, max_len: 200 }, r.config || {});
       var mine = S.people[r.me && r.me.id];
@@ -33275,7 +33319,7 @@ window.CR_ASSET_BASE = window.CR_ASSET_BASE || "cr/";
       (r.messages || []).forEach(function (m) { addMsg(m, true); });
       showState(null); renderTopic(); renderOnline(r.online, r.cap); renderHallBanner(); renderComposer(); scrollMsgs(); camSync(!keepPos);
       subscribeLobby(gen);
-      if (!S.qiqiGreeted) { S.qiqiGreeted = true; qiqiAsk('greet'); }
+      if (S.qiqiGreetedFor !== S.me.id) { S.qiqiGreetedFor = S.me.id; S.qiqiGreeted = true; qiqiAsk('greet'); }
       clearInterval(S.qiqiIdleT); S.qiqiIdleT = setInterval(qiqiIdleCheck, 5000);
       clearInterval(S.hb);
       S.hb = setInterval(heartbeat, Math.max(10, +S.cfg.heartbeat_seconds || 30) * 1000);
@@ -33374,7 +33418,7 @@ window.CR_ASSET_BASE = window.CR_ASSET_BASE || "cr/";
     var ps = petSrc(p.pet);
     p.el.innerHTML = '<span class="sh"></span>' + (p.isMe ? '<span class="cr-ring"></span>' : '') + '<div class="fig" title="' + esc(p.name) + '">' + figImgs(p.outfit, true) + '</div>' +
       (ps ? '<img class="pet" alt="" src="' + esc(ps) + '" onerror="this.remove()">' : '') +
-      '<span class="nm">' + (p.host ? '<b>AI</b>' : '') + esc(p.isMe ? T('{name} · 我', { name: p.name }) : p.host ? T('奇奇 · 主持人') : p.name) + '</span>' + (p.bubble ? (p.fading ? p.bubble.replace('class="bb"', 'class="bb fade"') : p.bubble) : '');
+      '<span class="nm">' + (p.host ? '<b>AI</b>' : '') + esc(p.isMe ? T('{name} · 我', { name: p.name }) : p.host ? T('奇奇 · 主持人') : p.name) + (!p.host && window.tlNameBadges ? window.tlNameBadges(id, p.name) : '') + '</span>' + (p.bubble ? (p.fading ? p.bubble.replace('class="bb"', 'class="bb fade"') : p.bubble) : '');
     place(p);
   }
   function place(p) { if (!p.el) return; p.el.style.left = (p.x * 100) + '%'; p.el.style.top = (p.y * 100) + '%'; p.el.style.zIndex = String(10 + Math.round(p.y * 1000)); }
@@ -33566,9 +33610,27 @@ window.CR_ASSET_BASE = window.CR_ASSET_BASE || "cr/";
   }
 
   /* ---------------- lobby messages ---------------- */
+  /* r100: Qiqi's "welcome back" greeting is addressed to ONE user by name; never show another user's greeting (old public rows) */
+  function foreignGreet(m) {
+    if (!m || !(m.is_host || m.sender_id == null) || m.kind === 'topic' || m.reply_to != null) return false;
+    var myId = S.me && S.me.id;
+    if (m.only_for) return m.only_for !== myId;
+    var mm = String(m.text || '').match(/^\s*(?:hey|hi|hello|嗨|你好|哈喽)[\s,，]*([^\s!！,，.。~～:：]{1,24})\s*[!！,，]/i);
+    if (!mm) return false;
+    var mine = String((S.me && S.me.name) || '').toLowerCase();
+    var nm = mm[1].toLowerCase();
+    return !!nm && nm !== mine && nm !== 'there' && nm !== 'everyone' && nm !== 'all';
+  }
+  function resetAccount() {
+    S.qiqiGreetedFor = null; S.qiqiGreeted = false; S.msgs = []; S.msgIds = {};
+    S.dmList = null; S.dmMe = null; S.conv = null; S.convMsgs = []; S.me = null; S.enter = null;
+    try { var el = $('crMsgs'); if (el) el.innerHTML = ''; } catch (_) {}
+  }
+  window.tlChatResetAccount = resetAccount;
   function addMsg(m, initial) {
     if (!m || m.id == null || S.msgIds[m.id]) return;
     S.msgIds[m.id] = true;
+    if (foreignGreet(m)) return;
     var host = !!m.is_host || m.sender_id == null;
     var mine = !host && S.me && m.sender_id === S.me.id;
     if (!host && S.blocks[m.sender_id]) return;                 /* 屏蔽的人：前端隐藏 */
@@ -33617,6 +33679,7 @@ window.CR_ASSET_BASE = window.CR_ASSET_BASE || "cr/";
     /* 「奇奇正在输入…」不在这里显示：由服务端在触发被接受时广播 qiqi_typing（被限速/间隔丢掉的不广播） */
     var done = function () { qiqiTyping(false); };   /* 兜底：请求结束时收掉提示 */
     var body = { mode: mode }; if (messageId != null) body.message_id = messageId;
+    try { body.lang = (window.getLang && window.getLang()) || 'zh'; } catch (_) {}   /* r100: greet in the UI language (needs the edge patch to take effect) */
     Promise.resolve(window.sb.functions.invoke('qiqi-chat', { body: body })).then(function (r) {
       done(); if (gen !== S.gen) return;
       var d = r && r.data;
@@ -34338,8 +34401,8 @@ window.CR_ASSET_BASE = window.CR_ASSET_BASE || "cr/";
     '{name} 完成 5 道题后，你们各得 +50 积分 🎁': { zh: '{name} 完成第一天学习后，你们各得 +50 积分 🎁', en: 'When {name} finishes their first day of study, you both get +50 points 🎁', es: 'Cuando {name} complete su primer día de estudio, ambos recibís +50 puntos 🎁', vi: 'Khi {name} hoàn thành ngày học đầu tiên, cả hai được +50 điểm 🎁', ja: '{name} が初日の学習を終えると、ふたりとも +50 ポイント 🎁', ko: '{name}님이 첫날 학습을 마치면 둘 다 +50점 🎁', th: 'เมื่อ {name} เรียนครบวันแรก ทั้งคู่ได้ +50 คะแนน 🎁' },
     '先选标签，再把邀请发给对方。成为搭档后，对方第一次学习（做 5 道题），你们各得 +50 积分。': plus({ zh: '先选标签，再把邀请发给对方。', en: 'Pick a label, then send the invite. ', es: 'Elige una etiqueta y envía la invitación. ', vi: 'Chọn nhãn rồi gửi lời mời. ', ja: 'ラベルを選んで招待を送ろう。', ko: '라벨을 고른 뒤 초대를 보내세요. ', th: 'เลือกป้ายก่อน แล้วส่งคำชวน ' }, { zh: '。', en: '.', es: '.', vi: '.', ja: '。', ko: '.', th: '' }),
     '对方必须点「接受」才会绑定，邀请 7 天内有效。对方第一次学习（做 5 道题）后你们各得 +50 积分。本月邀请奖励有上限，也不会和原来的邀请奖励重复发放。': plus({ zh: '对方必须点「接受」才会绑定，邀请 7 天内有效。', en: 'You are linked only after they tap "Accept"; the invite is valid for 7 days. ', es: 'Solo os vinculáis cuando la otra persona pulse «Aceptar»; la invitación vale 7 días. ', vi: 'Chỉ liên kết khi đối phương bấm «Chấp nhận»; lời mời có hiệu lực 7 ngày. ', ja: '相手が「承認」すると連携されます。招待は 7 日間有効です。', ko: '상대가 「수락」해야 연결돼요. 초대는 7일간 유효해요. ', th: 'ต้องให้อีกฝ่ายกด «ยอมรับ» จึงจะผูกกัน คำชวนใช้ได้ 7 วัน ' }, CAP),
-    '我在用 TeamLingua 免费练职场英语，听说读写都有，每天 20 分钟，还能和朋友一起打卡比积分。用我的链接注册并完成首日 20 分钟学习，你得 +20 积分，我得 +50 积分 🎁 {url}': { zh: '我在用 TeamLingua 免费练职场英语，听说读写都有，每天 20 分钟，还能和朋友一起打卡比积分。用我的链接注册，你完成第一天学习后，我们各得 +50 积分 🎁 {url}', en: "I'm practising workplace English for free on TeamLingua — listening, speaking, reading and writing, 20 minutes a day, with check-ins and points with friends. Sign up with my link: when you finish your first day of study, we both get +50 points 🎁 {url}", es: 'Practico inglés laboral gratis en TeamLingua: comprensión, expresión oral, lectura y escritura, 20 minutos al día, con rachas y puntos entre amigos. Regístrate con mi enlace: cuando completes tu primer día de estudio, ambos recibimos +50 puntos 🎁 {url}', vi: 'Mình đang luyện tiếng Anh công sở miễn phí trên TeamLingua: nghe, nói, đọc, viết, mỗi ngày 20 phút, còn điểm danh và so điểm với bạn bè. Đăng ký bằng liên kết của mình: khi bạn hoàn thành ngày học đầu tiên, cả hai cùng được +50 điểm 🎁 {url}', ja: 'TeamLingua で職場英語を無料で練習中。リスニング・スピーキング・読解・ライティング、1日20分、友だちと一緒にチェックインやポイントも。私のリンクで登録して初日の学習を終えると、ふたりとも +50 ポイント 🎁 {url}', ko: 'TeamLingua에서 직장 영어를 무료로 연습하고 있어요. 듣기·말하기·읽기·쓰기, 하루 20분, 친구와 출석과 점수 경쟁도 해요. 내 링크로 가입하고 첫날 학습을 마치면 우리 둘 다 +50점 🎁 {url}', th: 'ฉันฝึกภาษาอังกฤษในที่ทำงานฟรีบน TeamLingua ฟัง พูด อ่าน เขียน วันละ 20 นาที เช็กอินและสะสมคะแนนกับเพื่อนได้ สมัครผ่านลิงก์ของฉัน เมื่อคุณเรียนครบวันแรก เราได้คนละ +50 คะแนน 🎁 {url}' },
-    '我邀请你加入 TeamLingua 小组「{name}」，一起练职场英语、每天打卡比积分。用这个链接加入小组；注册并完成首日 20 分钟学习，你得 +20 积分，我得 +50 积分 🎁 {url}': { zh: '我邀请你加入 TeamLingua 小组「{name}」，一起练职场英语、每天打卡比积分。用这个链接加入小组；你完成第一天学习后，我们各得 +50 积分 🎁 {url}', en: 'Join my TeamLingua group "{name}" to practise workplace English and check in daily. Use this link to join; when you finish your first day of study, we both get +50 points 🎁 {url}', es: 'Únete a mi grupo de TeamLingua «{name}» para practicar inglés laboral y hacer check-in a diario. Entra con este enlace; cuando completes tu primer día de estudio, ambos recibimos +50 puntos 🎁 {url}', vi: 'Mời bạn vào nhóm TeamLingua «{name}» để cùng luyện tiếng Anh công sở và điểm danh mỗi ngày. Vào nhóm bằng liên kết này; khi bạn hoàn thành ngày học đầu tiên, cả hai được +50 điểm 🎁 {url}', ja: 'TeamLingua のグループ「{name}」に参加して、一緒に職場英語を練習して毎日チェックインしよう。このリンクから参加して初日の学習を終えると、ふたりとも +50 ポイント 🎁 {url}', ko: 'TeamLingua 그룹 「{name}」에 들어와 같이 직장 영어를 연습하고 매일 출석해요. 이 링크로 들어와서 첫날 학습을 마치면 우리 둘 다 +50점 🎁 {url}', th: 'มาเข้ากลุ่ม TeamLingua «{name}» ฝึกภาษาอังกฤษในที่ทำงานและเช็กอินทุกวันด้วยกัน เข้ากลุ่มผ่านลิงก์นี้ เมื่อคุณเรียนครบวันแรก เราได้คนละ +50 คะแนน 🎁 {url}' },
+    '我在用 TeamLingua 免费练职场英语，听说读写都有，每天 20 分钟，还能和朋友一起打卡比积分。用我的链接注册并完成首日 20 分钟学习，你得 +20 积分，我得 +50 积分 🎁 {url}': { zh: '我在用 TeamLingua 免费练职场英语，听说读写都有，每天 20 分钟，还能和朋友一起打卡比积分。用我的链接注册并完成第一次练习，我们各得 +20 积分；你开通会员后，我们再各得 1 个月 AI 会员 🎁 {url}', en: 'I\'m practising workplace English for free on TeamLingua: listening, speaking, reading and writing, 20 minutes a day, with friends and points. Sign up with my link and finish a first practice, and we each get +20 points; when you subscribe, we each get 1 month of AI membership 🎁 {url}', es: 'I\'m practising workplace English for free on TeamLingua: listening, speaking, reading and writing, 20 minutes a day, with friends and points. Sign up with my link and finish a first practice, and we each get +20 points; when you subscribe, we each get 1 month of AI membership 🎁 {url}', vi: 'I\'m practising workplace English for free on TeamLingua: listening, speaking, reading and writing, 20 minutes a day, with friends and points. Sign up with my link and finish a first practice, and we each get +20 points; when you subscribe, we each get 1 month of AI membership 🎁 {url}', ja: 'I\'m practising workplace English for free on TeamLingua: listening, speaking, reading and writing, 20 minutes a day, with friends and points. Sign up with my link and finish a first practice, and we each get +20 points; when you subscribe, we each get 1 month of AI membership 🎁 {url}', ko: 'I\'m practising workplace English for free on TeamLingua: listening, speaking, reading and writing, 20 minutes a day, with friends and points. Sign up with my link and finish a first practice, and we each get +20 points; when you subscribe, we each get 1 month of AI membership 🎁 {url}', th: 'I\'m practising workplace English for free on TeamLingua: listening, speaking, reading and writing, 20 minutes a day, with friends and points. Sign up with my link and finish a first practice, and we each get +20 points; when you subscribe, we each get 1 month of AI membership 🎁 {url}' },
+    '我邀请你加入 TeamLingua 小组「{name}」，一起练职场英语、每天打卡比积分。用这个链接加入小组；注册并完成首日 20 分钟学习，你得 +20 积分，我得 +50 积分 🎁 {url}': { zh: '我邀请你加入 TeamLingua 小组「{name}」，一起练职场英语、每天打卡比积分。用这个链接加入小组；注册并完成第一次练习，我们各得 +20 积分；你开通会员后，我们再各得 1 个月 AI 会员 🎁 {url}', en: 'Join my TeamLingua group "{name}" to practise workplace English and earn points together. Use this link to join; sign up and finish a first practice, and we each get +20 points; when you subscribe, we each get 1 month of AI membership 🎁 {url}', es: 'Join my TeamLingua group "{name}" to practise workplace English and earn points together. Use this link to join; sign up and finish a first practice, and we each get +20 points; when you subscribe, we each get 1 month of AI membership 🎁 {url}', vi: 'Join my TeamLingua group "{name}" to practise workplace English and earn points together. Use this link to join; sign up and finish a first practice, and we each get +20 points; when you subscribe, we each get 1 month of AI membership 🎁 {url}', ja: 'Join my TeamLingua group "{name}" to practise workplace English and earn points together. Use this link to join; sign up and finish a first practice, and we each get +20 points; when you subscribe, we each get 1 month of AI membership 🎁 {url}', ko: 'Join my TeamLingua group "{name}" to practise workplace English and earn points together. Use this link to join; sign up and finish a first practice, and we each get +20 points; when you subscribe, we each get 1 month of AI membership 🎁 {url}', th: 'Join my TeamLingua group "{name}" to practise workplace English and earn points together. Use this link to join; sign up and finish a first practice, and we each get +20 points; when you subscribe, we each get 1 month of AI membership 🎁 {url}' },
     '我在用 TeamLingua 免费练英语，还可以找学习搭档：双人火苗、PK排行榜、共养宠物。来一起学吧！成为学习搭档后，对方第一次学习（做 5 道题）我们各得 +50 积分。{url}': { zh: '我在用 TeamLingua 免费练英语，还可以找学习搭档：双人火苗、PK排行榜、共养宠物。来一起学吧！你完成第一天学习后，我们各得 +50 积分。{url}', en: "I'm learning English for free on TeamLingua, with study partners: duo streaks, PK rankings and a shared pet. Come learn with me! When you finish your first day of study, we both get +50 points. {url}", es: 'Aprendo inglés gratis en TeamLingua, con compañeros de estudio: rachas en pareja, rankings PK y mascota compartida. ¡Ven a aprender conmigo! Cuando completes tu primer día de estudio, ambos recibimos +50 puntos. {url}', vi: 'Mình đang học tiếng Anh miễn phí trên TeamLingua, có bạn học: ngọn lửa đôi, bảng xếp hạng PK, nuôi thú cưng chung. Cùng học nhé! Khi bạn hoàn thành ngày học đầu tiên, cả hai được +50 điểm. {url}', ja: 'TeamLingua で英語を無料で学んでいます。学習パートナー機能も：ふたりの炎、PK ランキング、ペットの共同飼育。一緒に学ぼう！初日の学習を終えると、ふたりとも +50 ポイント。{url}', ko: 'TeamLingua에서 무료로 영어 공부 중이에요. 학습 파트너 기능도 있어요: 듀오 불꽃, PK 랭킹, 펫 함께 키우기. 같이 공부해요! 첫날 학습을 마치면 우리 둘 다 +50점. {url}', th: 'ฉันเรียนภาษาอังกฤษฟรีบน TeamLingua มีคู่เรียนด้วย: สตรีคคู่ อันดับ PK เลี้ยงสัตว์ด้วยกัน มาเรียนด้วยกันนะ! เมื่อคุณเรียนครบวันแรก เราได้คนละ +50 คะแนน {url}' },
     '我邀请你加入 TeamLingua 小组「{name}」，一起免费练英语。还可以成为学习搭档：双人火苗、PK排行榜、共养宠物。用这个链接加入。成为学习搭档后，对方第一次学习我们各得 +50 积分；注册并完成首日 20 分钟学习，你还可以得 +20 新人积分 🎁 {url}': { zh: '我邀请你加入 TeamLingua 小组「{name}」，一起免费练英语。还可以成为学习搭档：双人火苗、PK排行榜、共养宠物。用这个链接加入。你完成第一天学习后，我们各得 +50 积分 🎁 {url}', en: 'Join my TeamLingua group "{name}" and learn English for free. We can be study partners too: duo streaks, PK rankings and a shared pet. Join with this link. When you finish your first day of study, we both get +50 points 🎁 {url}', es: 'Únete a mi grupo de TeamLingua «{name}» y aprende inglés gratis. También podemos ser compañeros de estudio: rachas en pareja, rankings PK y mascota compartida. Entra con este enlace. Cuando completes tu primer día de estudio, ambos recibimos +50 puntos 🎁 {url}', vi: 'Mời bạn vào nhóm TeamLingua «{name}» để học tiếng Anh miễn phí. Mình còn có thể làm bạn học: ngọn lửa đôi, bảng xếp hạng PK, nuôi thú cưng chung. Vào bằng liên kết này. Khi bạn hoàn thành ngày học đầu tiên, cả hai được +50 điểm 🎁 {url}', ja: 'TeamLingua のグループ「{name}」に参加して、無料で英語を学ぼう。学習パートナーにもなれます：ふたりの炎、PK ランキング、ペットの共同飼育。このリンクから参加してね。初日の学習を終えると、ふたりとも +50 ポイント 🎁 {url}', ko: 'TeamLingua 그룹 「{name}」에 들어와 무료로 영어 공부해요. 학습 파트너도 될 수 있어요: 듀오 불꽃, PK 랭킹, 펫 함께 키우기. 이 링크로 들어오세요. 첫날 학습을 마치면 우리 둘 다 +50점 🎁 {url}', th: 'มาเข้ากลุ่ม TeamLingua «{name}» เรียนภาษาอังกฤษฟรีด้วยกัน เป็นคู่เรียนได้ด้วย: สตรีคคู่ อันดับ PK เลี้ยงสัตว์ด้วยกัน เข้าผ่านลิงก์นี้ เมื่อคุณเรียนครบวันแรก เราได้คนละ +50 คะแนน 🎁 {url}' },
     '用上面的专属链接注册并完成首日 20 分钟学习，邀请人得 +50 积分，朋友得 +20 积分新人奖励（每月最多 10 人；自己的小号、在你设备上注册的账号不算）。': plus({}, { zh: '（每月最多 10 人；自己的小号、在你设备上注册的账号不算）。', en: ' (up to 10 people a month; your own extra accounts and accounts made on your device do not count).', es: ' (hasta 10 personas al mes; no cuentan tus cuentas secundarias ni las creadas en tu dispositivo).', vi: ' (tối đa 10 người mỗi tháng; tài khoản phụ của bạn và tài khoản tạo trên thiết bị của bạn không được tính).', ja: '（毎月最大 10 人。自分のサブアカウントや自分の端末で作ったアカウントは対象外）。', ko: ' (매달 최대 10명, 본인 부계정이나 내 기기에서 만든 계정은 제외).', th: ' (สูงสุด 10 คนต่อเดือน บัญชีสำรองของคุณหรือบัญชีที่สร้างบนอุปกรณ์ของคุณไม่นับ)' }),
@@ -34492,6 +34555,9 @@ window.CR_ASSET_BASE = window.CR_ASSET_BASE || "cr/";
 
   /* ================= A: invite modal ================= */
   var A = { built: false, data: null, loading: null };
+  function r100Z(zh, en) { try { return (window.getLang ? window.getLang() : 'zh') === 'zh' ? zh : en; } catch (_) { return zh; } }
+  function r100Head() { return r100Z('邀请好友，各得 1 个月 AI 会员', 'Invite a friend, you both get 1 month of AI membership'); }
+  function r100Sub() { return r100Z('好友注册并练习，各 +20 积分；好友开通会员，各得 1 个月会员', 'When a friend signs up and practises, you each get +20 points; when they subscribe, you each get 1 month of membership.'); }
   function buildModal() {
     var modal = $('shareModal'); if (!modal) return null;
     var card = modal.firstElementChild; if (!card) return null;
@@ -34535,7 +34601,7 @@ window.CR_ASSET_BASE = window.CR_ASSET_BASE || "cr/";
     q('close').setAttribute('aria-label', T('关闭'));
     q('ben').innerHTML = [['🐾', '一起养宠物和装扮小屋', '两个人的家，越布置越舒服'], ['🔥', '双人火苗', '两人都学了，火苗才会一直亮'], ['💬', '在聊天室大厅一起逛', '看看大家的小屋，随时打招呼']].map(function (r) {
       return '<li class="tl97-row"><div class="tl97-ic">' + r[0] + '</div><div><b>' + esc(T(r[1])) + '</b><span>' + esc(T(r[2])) + '</span></div></li>';
-    }).join('') + '<li class="tl97-rew">🎁<div>' + esc(T('朋友完成第一天学习后，你们各得 +50 积分')) + '</div></li>';
+    }).join('') + '<li class="tl97-rew">🎁<div><b>' + esc(r100Head()) + '</b><br>' + esc(r100Sub()) + '</div></li>'; /* r100: referral reward */
     q('share').textContent = '🏠 ' + T('分享我的小屋');
     q('copy').textContent = '🔗 ' + T('复制链接');
     q('more').innerHTML = esc(T('更多分享方式')) + ' <span class="tl97-arw">▾</span>';
@@ -34559,7 +34625,7 @@ window.CR_ASSET_BASE = window.CR_ASSET_BASE || "cr/";
         (mon !== null && cap ? '<div><b>' + mon + '/' + cap + '</b><span>' + esc(T('本月奖励')) + '</span></div>' : '') + '</div>' +
         '<div class="tl97-bar"><i style="width:' + Math.max(0, Math.min(100, inv ? got / inv * 100 : 0)).toFixed(0) + '%"></i></div>';
     }
-    h += '<div class="tl97-hint">' + esc(T('朋友完成第一天学习后，你们各得 +50 积分')) + '</div>';
+    h += '<div class="tl97-hint">' + esc(r100Sub()) + '</div>'; /* r100 */
     el.innerHTML = h;
   }
   function loadMine() {
@@ -34640,11 +34706,23 @@ window.CR_ASSET_BASE = window.CR_ASSET_BASE || "cr/";
     q('ro').textContent = T('👀 只读参观');
     q('h1').textContent = nm ? T('{name} 邀请你来小屋玩', { name: nm }) : T('你的朋友邀请你来小屋玩');
     q('sub').textContent = T('一起学英语，一起养宠物、装扮小屋');
+    if (L.promo) { /* t138 promo link */
+      q('sub').textContent = L.promo === 'full' ? T('名额已满') + ' · ' + T('一起学英语，一起养宠物、装扮小屋') : T('用此链接注册，立即领取 1 个月 AI 会员');
+      q('sub').style.fontWeight = '700';
+      q('sub').style.color = L.promo === 'full' ? '#94a3b8' : '#b45309';
+    }
     q('qimg').src = qiqiUrl(); q('qname').textContent = T('奇奇 · 主持人');
     var welcome = (typeof ext.welcome === 'string' && ext.welcome.trim()) ? ext.welcome.trim().slice(0, 140) : (nm ? T('{name} 邀请你来玩，注册后你也能有自己的小屋和形象', { name: nm }) : T('欢迎来玩！注册后你也能有自己的小屋和形象'));
     q('qtext').textContent = welcome;
     q('signup').textContent = '🏠 ' + T('我也要一间小屋'); q('peek').textContent = T('先看看 TeamLingua 是什么');
-    q('rew').textContent = '🎁 ' + (nm ? T('完成第一天学习，你和 {name} 各得 +50 积分', { name: nm }) : T('完成第一天学习，你和邀请你的朋友各得 +50 积分'));
+    if (L.p && L.p.kind === 'partner') q('rew').textContent = '🎁 ' + (nm ? T('完成第一天学习，你和 {name} 各得 +50 积分', { name: nm }) : T('完成第一天学习，你和邀请你的朋友各得 +50 积分'));
+    else { /* r100: referral (?ref=) landing shows the referral reward */
+      var zhL = (function () { try { return (window.getLang ? window.getLang() : 'zh') === 'zh'; } catch (_) { return true; } })();
+      q('rew').textContent = '🎁 ' + (zhL ? '你的好友' + (nm ? '「' + nm + '」' : '') + '邀请你加入 TeamLingua · 注册练习各得 20 积分，开通会员再各送 1 个月'
+        : 'Your friend' + (nm ? ' \u201C' + nm + '\u201D' : '') + ' invited you to join TeamLingua · sign up and practise, you each get 20 points; subscribe and you each get 1 more month');
+      if (L.promo === 'open') q('rew').textContent = '🎁 ' + (zhL ? '用此链接注册，立即领取 1 个月 AI 会员' : 'Sign up with this link and get 1 month of AI membership instantly'); /* t138 */
+      else if (L.promo === 'full') q('rew').textContent = (zhL ? '名额已满 · ' : 'All spots taken · ') + q('rew').textContent;
+    }
     q('foot').textContent = (L.p && L.p.kind === 'partner' && nm) ? T('已有账号？') + ' ' + T('登录后会弹出确认，接受后就能成为 {name} 的学习搭档', { name: nm }) : T('已有账号？');
     var hall = q('hall'), hc = L.hall;
     if (hc && isFinite(hc.n) && hc.n > 0) {
@@ -34679,7 +34757,11 @@ window.CR_ASSET_BASE = window.CR_ASSET_BASE || "cr/";
     paintLand();
     /* existing anon-safe RPCs: inviter nickname only */
     var peek = p.kind === 'invite' ? soft(rpc('peek_invite_code', { p_code: p.code })) : soft(rpc('partner_peek_invite_public', { p_code: p.code }));
-    peek.then(function (d) { if (d && d.ok && typeof d.inviter === 'string' && d.inviter.trim()) { L.name = d.inviter.trim().slice(0, 24); paintLand(); } });
+    peek.then(function (d) {
+      if (d && d.ok && typeof d.inviter === 'string' && d.inviter.trim()) { L.name = d.inviter.trim().slice(0, 24); }
+      if (d && d.ok && d.promo) { L.promo = d.promo_full ? 'full' : 'open'; }
+      paintLand();
+    });
     /* new backend (BACKEND_FOR_XIAOXI.md §2/§3/§4): used only if it exists; on any error the generic welcome stays */
     soft(rpc('invite_landing_public', { p_code: p.code, p_kind: p.kind, p_lang: (typeof window.getLang === 'function' ? window.getLang() : '') || '' })).then(function (d) {
       if (!d || d.ok !== true) return;
@@ -35094,7 +35176,10 @@ window.CR_ASSET_BASE = window.CR_ASSET_BASE || "cr/";
   }
 
   /* ---------- 奇奇一对一页 ---------- */
-  var ov = null, view = 'gate', msgs = [], sending = false, lastFocus = null, prevOverflow = '';
+  var ov = null, view = 'gate', msgs = [], sending = false, lastFocus = null, prevOverflow = '', msgsUid = null;
+  /* r100: private chat history belongs to one account; drop it whenever the signed-in user changes or logs out */
+  function resetMsgs() { msgs = []; sending = false; msgsUid = null; }
+  window.tlQiqiResetAccount = resetMsgs;
   function ensure() {
     if (ov && document.body.contains(ov)) return ov;
     ov = document.createElement('div'); ov.id = 'pw1Qiqi'; ov.className = 'pw1-ov'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true');
@@ -35141,6 +35226,8 @@ window.CR_ASSET_BASE = window.CR_ASSET_BASE || "cr/";
   function setHash(h) { try { history.replaceState(null, '', location.pathname + location.search + h); } catch (_) {} }
   function open() {
     ensure();
+    var cu = user(); var cid = cu && cu.id || null;
+    if (msgsUid !== cid) { msgs = []; sending = false; msgsUid = cid; }
     if (!ov.classList.contains('on')) { lastFocus = document.activeElement; prevOverflow = document.body.style.overflow; document.body.style.overflow = 'hidden'; }
     ov.classList.add('on');
     view = 'gate'; paint();               /* 先显示开通提示，服务端确认会员后再切到聊天 */
@@ -35827,6 +35914,18 @@ button.tlh2-wx.sm svg{width:15px;height:15px}
 .tl-member-badge .spk{position:absolute;pointer-events:none;line-height:0}
 .tl-member-badge .spk svg{width:100%;height:100%;display:block}
 .r97-card{padding:12px 14px}
+.tl69-group.r100-inv{background:linear-gradient(135deg,#FF8A3D 0%,#F5476B 55%,#8B5CF6 100%);color:#fff;border:0;padding:16px 16px 14px;box-shadow:0 8px 22px rgba(245,71,107,.28);overflow:hidden;position:relative}
+.r100-inv .r100-top{display:flex;gap:12px;align-items:flex-start}
+.r100-inv .r100-gift{flex:none;width:46px;height:46px;border-radius:14px;background:rgba(255,255,255,.22);display:flex;align-items:center;justify-content:center;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.35)}
+.r100-inv .r100-h{margin:0;font-size:17px;line-height:1.3;font-weight:900;color:#fff}
+.r100-inv .r100-s{margin:4px 0 0;font-size:12.5px;line-height:1.45;color:rgba(255,255,255,.92)}
+.r100-inv .r100-prog{margin:10px 0 0;padding:7px 10px;border-radius:10px;background:rgba(255,255,255,.2);font-size:12.5px;font-weight:800;color:#fff}
+.r100-inv .r100-cta{display:block;width:100%;margin-top:12px;min-height:46px;border:0;border-radius:14px;background:#fff;color:#D9264F;font-size:15.5px;font-weight:900;cursor:pointer;box-shadow:0 3px 0 rgba(0,0,0,.14)}
+.r100-inv .r100-lnk{margin-top:10px}
+.r100-inv .r97-in{background:rgba(255,255,255,.95)}
+.r100-inv .r97-btn{background:rgba(0,0,0,.28)}
+.r100-ban{display:block;margin:0 0 10px;padding:10px 12px;border-radius:14px;background:linear-gradient(135deg,#FFF1E6,#FFE4EC);border:1.5px solid #FFC9A8;color:#9A3412;font-size:12.5px;font-weight:800;line-height:1.5}
+.r100-ban small{display:block;margin-top:2px;font-size:11.5px;font-weight:700;color:#B45309}
 .r97-row{display:flex;gap:8px;align-items:center}
 .r97-in{flex:1;min-width:0;padding:9px 10px;border:1.5px solid #E7DCC6;border-radius:12px;font-size:12.5px;background:#FFFDF8;color:#3b2f1e}
 .r97-btn{padding:9px 12px;border-radius:12px;border:0;background:#4F46E5;color:#fff;font-weight:800;font-size:12.5px;cursor:pointer;white-space:nowrap}
@@ -35847,6 +35946,11 @@ button.tlh2-wx.sm svg{width:15px;height:15px}
   if (window.__r97) return; window.__r97 = true;
   var C = {
     inviteTitle: { zh: '邀请好友', en: 'Invite friends' },
+    invHead: { zh: '邀请好友，各得 1 个月 AI 会员', en: 'Invite a friend, you both get 1 month of AI membership' },
+    invSub: { zh: '好友注册并练习，各 +20 积分；好友开通会员，各得 1 个月会员', en: 'When a friend signs up and practises, you each get +20 points; when they subscribe, you each get 1 month of membership.' },
+    invProg: { zh: '已邀请 {a} 人 · 已获得 {m} 个月会员', en: 'Invited {a} · {m} month(s) of membership earned' },
+    invProgA: { zh: '已邀请 {a} 人', en: 'Invited {a}' },
+    invBtn: { zh: '邀请好友', en: 'Invite a friend' },
     copy: { zh: '复制', en: 'Copy' },
     copied: { zh: '已复制', en: 'Copied' },
     rule: { zh: '朋友用你的链接注册并完成第一次练习，你们各得 +20 积分（每月最多奖励 10 人）；朋友首次付费订阅满 7 天后，你们各得 1 个月 AI 会员。', en: 'When a friend signs up with your link and finishes a first practice, you each get +20 points (max 10 friends a month). When they first subscribe and 7 days pass, you each get 1 month of AI membership.' },
@@ -35900,8 +36004,8 @@ button.tlh2-wx.sm svg{width:15px;height:15px}
       ' 你也能得 +20 积分新人奖励。': ['', ''],
       '🎉 朋友完成首日学习后也能得 +20 积分新人奖励。': ['🎉 朋友完成第一次练习后，你们各得 +20 积分。', '🎉 When your friend finishes a first practice, you each get +20 points.'],
       '用上面的专属链接注册并完成首日 20 分钟学习，邀请人得 +50 积分，朋友得 +20 积分新人奖励（每月最多 10 人；自己的小号、在你设备上注册的账号不算）。': ['用上面的专属链接注册并完成第一次练习，你和朋友各得 +20 积分（每月最多奖励 10 人；自己的小号、在你设备上注册的账号不算）。', 'Sign up with the link above and finish a first practice: you and your friend each get +20 points (max 10 friends a month; your own extra accounts or accounts made on your device don\u2019t count).'],
-      '我在用 TeamLingua 免费练职场英语，听说读写都有，每天 20 分钟，还能和朋友一起打卡比积分。用我的链接注册并完成首日 20 分钟学习，你得 +20 积分，我得 +50 积分 🎁 {url}': ['我在用 TeamLingua 免费练职场英语，听说读写都有，每天 20 分钟，还能和朋友一起打卡比积分。用我的链接注册并完成第一次练习，我们各得 +20 积分 🎁 {url}', 'I\u2019m practising workplace English for free on TeamLingua: listening, speaking, reading and writing, 20 minutes a day, with friends and points. Sign up with my link and finish a first practice, and we each get +20 points 🎁 {url}'],
-      '我邀请你加入 TeamLingua 小组「{name}」，一起练职场英语、每天打卡比积分。用这个链接加入小组；注册并完成首日 20 分钟学习，你得 +20 积分，我得 +50 积分 🎁 {url}': ['我邀请你加入 TeamLingua 小组「{name}」，一起练职场英语、每天打卡比积分。用这个链接加入小组；注册并完成第一次练习，我们各得 +20 积分 🎁 {url}', 'Join my TeamLingua group \u201C{name}\u201D to practise workplace English and earn points together. Use this link to join; sign up and finish a first practice, and we each get +20 points 🎁 {url}']
+      '我在用 TeamLingua 免费练职场英语，听说读写都有，每天 20 分钟，还能和朋友一起打卡比积分。用我的链接注册并完成首日 20 分钟学习，你得 +20 积分，我得 +50 积分 🎁 {url}': ['我在用 TeamLingua 免费练职场英语，听说读写都有，每天 20 分钟，还能和朋友一起打卡比积分。用我的链接注册并完成第一次练习，我们各得 +20 积分；你开通会员后，我们再各得 1 个月 AI 会员 🎁 {url}', 'I\u2019m practising workplace English for free on TeamLingua: listening, speaking, reading and writing, 20 minutes a day, with friends and points. Sign up with my link and finish a first practice, and we each get +20 points; when you subscribe, we each get 1 month of AI membership 🎁 {url}'],
+      '我邀请你加入 TeamLingua 小组「{name}」，一起练职场英语、每天打卡比积分。用这个链接加入小组；注册并完成首日 20 分钟学习，你得 +20 积分，我得 +50 积分 🎁 {url}': ['我邀请你加入 TeamLingua 小组「{name}」，一起练职场英语、每天打卡比积分。用这个链接加入小组；注册并完成第一次练习，我们各得 +20 积分；你开通会员后，我们再各得 1 个月 AI 会员 🎁 {url}', 'Join my TeamLingua group \u201C{name}\u201D to practise workplace English and earn points together. Use this link to join; sign up and finish a first practice, and we each get +20 points; when you subscribe, we each get 1 month of AI membership 🎁 {url}']
     };
     Object.keys(D).forEach(function (l) {
       if (!D[l] || typeof D[l] !== 'object') return;
@@ -35979,10 +36083,13 @@ button.tlh2-wx.sm svg{width:15px;height:15px}
   }
 
   /* ---------- Me page: invite card + account security ---------- */
-  function inviteGroupHtml() {
-    return '<div class="tl69-group" id="r97Invite"><div class="gh">🎁 ' + esc(T('inviteTitle')) + '</div><div class="r97-card">' +
-      '<div class="r97-row"><input class="r97-in" id="r97InviteLink" readonly value=""><button type="button" class="r97-btn" id="r97InviteCopy">' + esc(T('copy')) + '</button></div>' +
-      '<p class="r97-rule">' + esc(T('rule')) + '</p><p class="r97-cnt" id="r97InviteCnt"></p></div></div>';
+  function inviteGroupHtml() { /* r100: prominent gift card; ids kept so the copy handler and counters still work */
+    return '<div class="tl69-group r100-inv" id="r97Invite"><div class="r100-top"><span class="r100-gift" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M5 12v8a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-8"/><path d="M7.5 8a2.5 2.5 0 1 1 0-5C10 3 12 8 12 8s2-5 4.5-5a2.5 2.5 0 1 1 0 5"/></svg></span>' +
+      '<div class="r100-tx"><h3 class="r100-h">' + esc(T('invHead')) + '</h3><p class="r100-s">' + esc(T('invSub')) + '</p></div></div>' +
+      '<p class="r100-prog" id="r100InvProg" hidden></p>' +
+      '<button type="button" class="r100-cta" id="r100InviteBtn" data-r100-invite="1">' + esc(T('invBtn')) + '</button>' +
+      '<div class="r97-row r100-lnk"><input class="r97-in" id="r97InviteLink" readonly value=""><button type="button" class="r97-btn" id="r97InviteCopy">' + esc(T('copy')) + '</button></div>' +
+      '<p class="r97-cnt" id="r97InviteCnt" hidden></p></div>';
   }
   function acctGroupHtml() {
     return '<div class="tl69-group" id="r97Acct"><div class="gh">🔐 ' + esc(T('acctTitle')) + '</div><div class="r97-card">' +
@@ -35998,6 +36105,15 @@ button.tlh2-wx.sm svg{width:15px;height:15px}
       var url = (typeof window.myInviteUrl === 'function' && window.myInviteUrl()) || (info && info.code ? 'https://teamlingua.app/?ref=' + encodeURIComponent(info.code) : '');
       link.value = url;
       cnt.textContent = info ? T('counts', { a: info.invited || 0, b: info.rewarded_total || 0, c: info.rewarded_this_month || 0 }) : '';
+      /* r100: progress line from existing data only (get_my_invite_info.invited / member_months_earned); hidden when unavailable */
+      var pr = document.getElementById('r100InvProg');
+      if (pr) {
+        if (info && isFinite(+info.invited) && info.invited !== null) {
+          pr.textContent = (isFinite(+info.member_months_earned) && info.member_months_earned !== null)
+            ? T('invProg', { a: +info.invited, m: +info.member_months_earned }) : T('invProgA', { a: +info.invited });
+          pr.hidden = false;
+        } else pr.hidden = true;
+      }
     });
   }
   function maskEmail(e) { var p = String(e || '').split('@'); if (p.length !== 2) return e; return p[0].slice(0, 2) + '***@' + p[1]; }
@@ -36015,7 +36131,11 @@ button.tlh2-wx.sm svg{width:15px;height:15px}
   }
   function ensureMeGroups() {
     var sup = document.getElementById('tl76Support'); if (!sup) return;
-    if (!document.getElementById('r97Invite')) { sup.insertAdjacentHTML('beforebegin', inviteGroupHtml()); fillInvite(); }
+    if (!document.getElementById('r97Invite')) { /* r100: invite card sits right under the profile / member card, not at the bottom */
+      var r100first = document.querySelector('#tl69MeView .tl69-group'), r100anchor = document.getElementById('pw1Mem') || r100first;
+      if (r100anchor) r100anchor.insertAdjacentHTML('afterend', inviteGroupHtml()); else sup.insertAdjacentHTML('beforebegin', inviteGroupHtml());
+      fillInvite();
+    }
     if (!document.getElementById('r97Acct')) { sup.insertAdjacentHTML('beforebegin', acctGroupHtml()); fillEmail(false); }
   }
 
@@ -36074,6 +36194,7 @@ button.tlh2-wx.sm svg{width:15px;height:15px}
   /* ---------- events ---------- */
   document.addEventListener('click', function (e) {
     var t = e.target; if (!t || !t.closest) return;
+    if (t.closest('[data-r100-invite]')) { try { if (typeof window.openShareModal === 'function') window.openShareModal(); } catch (_) {} return; }
     if (t.closest('#r97InviteCopy')) {
       var l = document.getElementById('r97InviteLink'); if (!l || !l.value) return;
       var done = function () { var b = document.getElementById('r97InviteCopy'); if (b) { b.textContent = T('copied'); setTimeout(function () { b.textContent = T('copy'); }, 1500); } };
@@ -36130,6 +36251,7 @@ button.tlh2-wx.sm svg{width:15px;height:15px}
 .r98-toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 88px);transform:translateX(-50%);z-index:9998;max-width:92vw;background:#16A34A;color:#fff;border-radius:999px;padding:10px 18px;font-size:13.5px;font-weight:800;box-shadow:0 8px 22px rgba(22,101,52,.35);animation:r98in .35s ease-out;text-align:center}
 .r98-goal{margin:12px 0 0;display:flex;flex-direction:column;gap:9px;align-items:stretch;background:linear-gradient(135deg,#ECFDF3,#FFF8E1);border:1.5px solid #BBF7D0;border-radius:18px;padding:13px 14px;box-shadow:0 3px 0 #D7F3E0}
 .r98-goal .t{font-size:13.5px;font-weight:800;color:#14532D;line-height:1.45}
+.r98-goal button.r100-ginv{align-self:flex-start;background:none;color:#B45309;border:0;box-shadow:none;padding:2px 0;font-size:12.5px;font-weight:800;text-align:left;text-decoration:underline;text-underline-offset:3px}
 .r98-goal button{align-self:flex-start;background:#16A34A;color:#fff;border:0;border-radius:999px;padding:8px 18px;font-size:13px;font-weight:800;cursor:pointer;box-shadow:0 3px 0 #15803D}
 .pw1-entry .t1{display:flex;align-items:center;gap:5px}
 .pw1-entry .t1 .ttl{min-width:0}
@@ -36146,7 +36268,8 @@ button.tlh2-wx.sm svg{width:15px;height:15px}
     s3: { zh: '🔥 连续学习 3 天！奖励 +{p} 积分 🎉', en: '🔥 3-day streak! +{p} points 🎉' },
     goalNext: { zh: '🎉 今日目标达成！已连续 {x} 天，再坚持 {n} 天解锁 {y} 天奖励', en: '🎉 Daily goal done! {x}-day streak — {n} more days to unlock the {y}-day reward' },
     goalAll: { zh: '🎉 今日目标达成！已连续 {x} 天', en: '🎉 Daily goal done! {x}-day streak' },
-    more: { zh: '再练一组', en: 'Practice more' }
+    more: { zh: '再练一组', en: 'Practice more' },
+    shareInv: { zh: '把 TeamLingua 分享给朋友，各得 1 个月会员 →', en: 'Share TeamLingua with a friend, you both get 1 month of membership →' }
   };
   function lang() { try { return (window.getLang && window.getLang()) || localStorage.getItem('tl_lang') || 'zh'; } catch (_) { return 'zh'; } }
   function T(k, v) { var r = C[k] || {}; var s = r[lang()] || (lang() === 'zh' ? r.zh : r.en) || k; if (v) Object.keys(v).forEach(function (n) { s = s.split('{' + n + '}').join(String(v[n])); }); return s; }
@@ -36219,11 +36342,12 @@ button.tlh2-wx.sm svg{width:15px;height:15px}
     var host = document.getElementById('tl69Goal'), card = document.getElementById('r98GoalDone');
     var u = me();
     if (!host || !u || !goalDone()) { if (card) card.remove(); return; }
-    var x = Math.max(1, streakOf(u)), html = '<div class="t">' + esc(goalText(x)) + '</div><button type="button" id="r98More">' + esc(T('more')) + '</button>';
+    var x = Math.max(1, streakOf(u)), html = '<div class="t">' + esc(goalText(x)) + '</div><button type="button" id="r98More">' + esc(T('more')) + '</button>' + '<button type="button" class="r100-ginv" id="r100GoalInv">' + esc(T('shareInv')) + '</button>';
     if (!card) { card = document.createElement('div'); card.id = 'r98GoalDone'; card.className = 'r98-goal'; host.insertAdjacentElement('afterend', card); }
     if (card.getAttribute('data-k') !== lang() + x) { card.innerHTML = html; card.setAttribute('data-k', lang() + x); }
   }
   document.addEventListener('click', function (e) {
+    if (e.target && e.target.closest && e.target.closest('#r100GoalInv')) { try { if (typeof window.openShareModal === 'function') window.openShareModal(); } catch (_) {} return; }
     if (!(e.target && e.target.closest && e.target.closest('#r98More'))) return;
     try { if (window.tl69SetTab) window.tl69SetTab('learn'); } catch (_) {}
     setTimeout(function () { var q = document.getElementById('quizCard') || document.getElementById('practiceChrome'); if (q) q.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 150);
@@ -36440,7 +36564,7 @@ button.tlh2-wx.sm svg{width:15px;height:15px}
         var cr = av.querySelector(':scope > .tl-member-crn'); if (cr) cr.remove();
         if (t) { av.classList.add('tl-member-ring', 'tl-tier-' + t); if (window.tlMemberCrown) av.insertAdjacentHTML('beforeend', window.tlMemberCrown(ids[i])); }
       });
-      var bs = ids.map(function (id) { return id && window.tlMemberBadge ? window.tlMemberBadge(id) : ''; });
+      var bs = ids.map(function (id) { return id && window.tlNameBadges ? window.tlNameBadges(id, '') : (id && window.tlMemberBadge ? window.tlMemberBadge(id) : ''); });
       if (bs[0] || bs[1]) {
         var nodes = Array.prototype.filter.call(nm.childNodes, function (x) { return x.nodeType === 3; });
         if (nodes.length) {
@@ -36472,4 +36596,190 @@ button.tlh2-wx.sm svg{width:15px;height:15px}
 })();
 </script>
 <!-- r99-members:end -->
+<!-- r100-ranks:begin (rank title badge everywhere a name appears; order: name -> member badge -> rank badge) -->
+<style>
+.tl-rank-badge{display:inline-flex;align-items:center;gap:2px;margin-left:4px;padding:0 6px;height:16px;border-radius:999px;font-size:10px;font-weight:800;line-height:1;white-space:nowrap;vertical-align:middle;flex:none;letter-spacing:0}
+.tl-rank-badge .ic{font-size:10px;line-height:1}
+.cr-p .nm{display:flex;align-items:center;gap:0}
+.cr-p .nm .tl-rank-badge{height:13px;padding:0 4px;margin-left:3px;font-size:8.5px}
+.cr-p .nm .tl-rank-badge .ic{font-size:9px}
+.cr-p .nm .tl-member-badge{margin-left:3px;transform:scale(.8);transform-origin:left center;margin-right:-3px}
+.cr-m .nm,.tl69-bud .nm,.tl71-pcard .nm,.tl69-row .nm{display:inline-flex;align-items:center;flex-wrap:wrap;gap:0}
+.tlp-lbn[data-r99]{overflow:visible}.tlp-lbn .r99-pb{flex-wrap:wrap;max-width:100%}.tlp-lbn .tl-rank-badge{height:15px;padding:0 5px;font-size:9px;margin-left:2px}
+.tl73-pet .nm .tl-rank-badge{height:12px;padding:0 3px;font-size:8px}
+@media (max-width:600px){.cr-p .nm .tl-rank-badge .tn{display:none}.cr-p .nm .tl-rank-badge{padding:0 3px}}
+</style>
+<script>
+(function () {
+  'use strict';
+  var PAL = { king: ['linear-gradient(90deg,#F59E0B,#EA580C)', '#fff'], prince: ['#EDE9FE', '#5B21B6'], duke: ['#FFE4E6', '#9F1239'], marquess: ['#E0E7FF', '#3730A3'], earl: ['#E0F2FE', '#075985'], viscount: ['#CCFBF1', '#115E59'], baron: ['#D1FAE5', '#065F46'], royal_knight: ['#FEF3C7', '#92400E'], knight: ['#EFF6FF', '#1D4ED8'], commoner: ['#E2E8F0', '#334155'] };
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function members() { var a = window.appState; var l = (a && a.teamMembers) || []; return l; }
+  function find(uid, name) {
+    var a = window.appState, cu = a && a.currentUser, l = members(), i, nm = String(name || '').trim().toLowerCase();
+    if (uid) { for (i = 0; i < l.length; i++) if (l[i] && l[i].id === uid) return l[i]; if (cu && cu.id === uid) return cu; }
+    if (nm) { for (i = 0; i < l.length; i++) if (l[i] && l[i].name && String(l[i].name).toLowerCase() === nm) return l[i]; if (cu && cu.name && String(cu.name).toLowerCase() === nm) return cu; }
+    return null;
+  }
+  function tr(x) { try { return window.t ? window.t(x) : x; } catch (_) { return x; } }
+  window.tlRankBadge = function (m) {
+    try {
+      if (!m || !window.getMemberNobleTitle) return '';
+      var ti = window.getMemberNobleTitle(m); if (!ti) return '';
+      var pal = PAL[ti.id] || PAL.commoner, st = '';
+      try { st = (window.titleColorStyleAttr && window.titleColorStyleAttr(m, ti)) || ''; } catch (_) {}
+      var nm = tr(ti.name);
+      return '<span class="tl-rank-badge" data-rank="' + esc(ti.id) + '" title="' + esc(nm) + '" style="background:' + pal[0] + ';color:' + pal[1] + ';' + st + '"><span class="ic">' + ti.icon + '</span><span class="tn">' + esc(nm) + '</span></span>';
+    } catch (_) { return ''; }
+  };
+  /* member badge (VIP/VIP+/SVIP) first, then rank badge */
+  window.tlNameBadges = function (uid, name) {
+    var m = find(uid, name), id = uid || (m && m.id) || '';
+    return (id && window.tlMemberBadge ? window.tlMemberBadge(id) : '') + window.tlRankBadge(m);
+  };
+  function has(el, c) { return !!(el && el.querySelector(c)); }
+  function deco() {
+    var n;
+    /* chat room + DM messages (member badge is added by r97; rank goes last) */
+    document.querySelectorAll('.cr-m:not(.host)[data-uid] .nm').forEach(function (el) {
+      if (has(el, '.tl-rank-badge')) return;
+      var uid = el.closest('.cr-m').getAttribute('data-uid'); if (!uid) return;
+      var m = find(uid); if (!m) return;
+      if (!has(el, '.tl-member-badge') && window.tlMemberBadge) el.insertAdjacentHTML('beforeend', window.tlMemberBadge(uid));
+      el.insertAdjacentHTML('beforeend', window.tlRankBadge(m));
+    });
+    /* name elements whose text is only the name: append member + rank after the name */
+    [['.tlp-fn .nm', 'after'], ['.tl71-pcard .nm', 'in'], ['.tl69-bud .nm', 'in'], ['.tl73-pet.v .nm', 'in'], ['#crDmPane .who b', 'after'], ['#crDmPane .cr-row .t b', 'after']].forEach(function (d) {
+      document.querySelectorAll(d[0]).forEach(function (el) {
+        var host = d[1] === 'after' ? el.parentElement : el;
+        if (el.getAttribute('data-r100rk') === '1' && (d[1] === 'after' ? el.nextElementSibling && el.nextElementSibling.classList.contains('tl-rank-badge') : has(el, '.tl-rank-badge'))) return;
+        if (d[1] === 'in' && has(el, '.tl-rank-badge')) return;
+        if (d[1] === 'after' && el.parentElement.querySelector(':scope > .tl-rank-badge')) return;
+        var name = ''; Array.prototype.forEach.call(el.childNodes, function (x) { if (x.nodeType === 3) name += x.nodeValue; });
+        name = name.trim(); if (!name) return;
+        var m = find(null, name); if (!m) return;
+        var mem = (host.querySelector('.tl-member-badge')) ? '' : (window.tlMemberBadge && m.id ? window.tlMemberBadge(m.id) : '');
+        var html = mem + window.tlRankBadge(m);
+        el.setAttribute('data-r100rk', '1');
+        if (d[1] === 'in') el.insertAdjacentHTML('beforeend', html); else el.insertAdjacentHTML('afterend', html);
+      });
+    });
+    /* tl76 partner cards / sheet header: name is the first text node */
+    document.querySelectorAll('.tl76-nm').forEach(function (el) {
+      if (has(el, '.tl-rank-badge')) return;
+      var tn = null; Array.prototype.some.call(el.childNodes, function (x) { if (x.nodeType === 3 && x.nodeValue.trim()) { tn = x; return true; } return false; });
+      if (!tn) return; var name = tn.nodeValue.trim(); if (/^➕/.test(name)) return;
+      var m = find(null, name); if (!m) return;
+      var mem = el.querySelector('.tl-member-badge') ? '' : (window.tlMemberBadge && m.id ? window.tlMemberBadge(m.id) : '');
+      var f = document.createElement('span'); f.style.display = 'contents'; f.innerHTML = mem + window.tlRankBadge(m);
+      el.insertBefore(f, tn.nextSibling);
+    });
+    /* partner page header "A & B" */
+    document.querySelectorAll('.tlp-names').forEach(function (el) {
+      if (has(el, '.tl-rank-badge') || el.children.length) return;
+      var parts = (el.textContent || '').split(' & '); if (parts.length !== 2) return;
+      var ma = find(null, parts[0]), mb = find(null, parts[1]); if (!ma && !mb) return;
+      el.innerHTML = esc(parts[0]) + window.tlNameBadges(ma && ma.id, parts[0]) + ' &amp; ' + esc(parts[1]) + window.tlNameBadges(mb && mb.id, parts[1]);
+    });
+    /* order fix: member badge must come before rank badge in the same name row */
+    document.querySelectorAll('.tl-rank-badge').forEach(function (rk) {
+      var par = rk.parentElement; if (!par) return;
+      var mb = par.querySelectorAll(':scope > .tl-member-badge, :scope > .r99-pb .tl-member-badge');
+      var last = mb[mb.length - 1]; if (!last || last.parentElement !== par) return;
+      if (rk.compareDocumentPosition(last) & Node.DOCUMENT_POSITION_FOLLOWING) par.insertBefore(rk, last.nextSibling);
+    });
+  }
+  var tm = 0;
+  function sched() { if (tm) return; tm = setTimeout(function () { tm = 0; try { deco(); } catch (_) {} }, 120); }
+  function boot() { sched(); try { new MutationObserver(sched).observe(document.body, { childList: true, subtree: true }); } catch (_) {} }
+  if (document.body) boot(); else document.addEventListener('DOMContentLoaded', boot);
+})();
+</script>
+<!-- r100-ranks:end -->
+<!-- r100-referral:begin (referral reward visible on every invite surface; UI/copy only) -->
+<script id="r100-referral-js">
+(function () {
+  'use strict';
+  if (window.__r100ref) return; window.__r100ref = true;
+  function lang() { try { return (window.getLang && window.getLang()) || localStorage.getItem('tl_lang') || 'zh'; } catch (_) { return 'zh'; } }
+  function L(zh, en) { return lang() === 'zh' ? zh : en; }
+  function esc(x) { return String(x == null ? '' : x).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function me() { try { return window.appState && window.appState.currentUser; } catch (_) { return null; } }
+  (function () { /* t138 promo-link strings (non-zh languages show English) */
+    var D = window.__TL_I18N_DATA; if (!D) return;
+    var M = { '用此链接注册，立即领取 1 个月 AI 会员': 'Sign up with this link and get 1 month of AI membership instantly', '名额已满': 'All spots taken', '🎁 已领取 1 个月 AI 会员！': '🎁 1 month of AI membership claimed!', '名额已满，已按普通邀请奖励处理': 'All spots are taken, so the normal invite reward applies' };
+    Object.keys(D).forEach(function (l) { if (D[l] && typeof D[l] === 'object') Object.keys(M).forEach(function (k) { D[l][k] = l === 'zh' ? k : M[k]; }); });
+  })();
+  var HEAD = function () { return L('邀请好友，各得 1 个月 AI 会员', 'Invite a friend, you both get 1 month of AI membership'); };
+  var SUB = function () { return L('好友注册并练习，各 +20 积分；好友开通会员，各得 1 个月会员', 'When a friend signs up and practises, you each get +20 points; when they subscribe, you each get 1 month of membership.'); };
+  function banner(id, html) { var d = document.createElement('div'); d.id = id; d.className = 'r100-ban'; d.innerHTML = html; return d; }
+  function lineHtml() { return '🎁 ' + esc(HEAD()) + '<small>' + esc(SUB()) + '</small>'; }
+
+  /* share popup, group invite sheet, result card sheet: same reward line */
+  function surfaces() {
+    var k = lang();
+    var m = document.getElementById('shareModal');
+    if (m) {
+      var card = m.querySelector(':scope > div'), el = document.getElementById('r100ShareLine');
+      if (m.querySelector('.tl97-wrap')) { if (el) el.remove(); el = null; card = null; } /* the home-share popup already carries the reward line (r100) */
+      if (card && !el) { el = banner('r100ShareLine', lineHtml()); var hdr = card.firstElementChild; if (hdr) hdr.insertAdjacentElement('afterend', el); else card.prepend(el); }
+      if (el && el.getAttribute('data-k') !== k) { el.innerHTML = lineHtml(); el.setAttribute('data-k', k); }
+    }
+    var g = document.getElementById('groupInviteSheet');
+    if (g) {
+      var ge = document.getElementById('r100GroupLine'); var gp = g.querySelector('p[data-i18n]') || g.querySelector('p');
+      if (gp && !ge) { ge = banner('r100GroupLine', lineHtml()); gp.insertAdjacentElement('beforebegin', ge); }
+      if (ge && ge.getAttribute('data-k') !== k) { ge.innerHTML = lineHtml(); ge.setAttribute('data-k', k); }
+    }
+    var rc = document.querySelector('#resultCardSheet .rc-sub');
+    if (rc) {
+      var re = document.getElementById('r100RcLine');
+      if (!re) { re = document.createElement('div'); re.id = 'r100RcLine'; re.style.cssText = 'margin-top:4px;font-size:12px;font-weight:800;color:#B45309'; rc.insertAdjacentElement('afterend', re); }
+      if (re.getAttribute('data-k') !== k) { re.textContent = '🎁 ' + HEAD(); re.setAttribute('data-k', k); }
+    }
+    var hs = document.getElementById('headerShareBtn');
+    if (hs && hs.getAttribute('data-r100k') !== k) { hs.setAttribute('title', HEAD()); hs.setAttribute('data-r100k', k); }
+  }
+
+  /* invitee landing / signup: banner when opened with a ref link */
+  var inviter = null, peeked = false, promo = null;
+  function pendingCode() {
+    try { var o = JSON.parse(localStorage.getItem('tl_pending_invite') || 'null'); if (o && o.code && (Date.now() - (o.ts || 0)) < 30 * 86400000) return o.code; } catch (_) {}
+    return '';
+  }
+  function refText() {
+    if (promo === 'open') return L('用此链接注册，立即领取 1 个月 AI 会员', 'Sign up with this link and get 1 month of AI membership instantly');
+    if (promo === 'full') return L('名额已满 · 注册练习仍各得 20 积分', 'All spots taken · sign up and practise, you each still get 20 points');
+    var who = inviter ? L('「' + inviter + '」', ' \u201C' + inviter + '\u201D') : '';
+    return L('你的好友' + who + '邀请你加入 TeamLingua · 注册练习各得 20 积分，开通会员再各送 1 个月',
+      'Your friend' + who + ' invited you to join TeamLingua · sign up and practise, you each get 20 points; subscribe and you each get 1 more month');
+  }
+  function landing() {
+    var code = pendingCode();
+    ['r100RefAuth', 'r100RefPage'].forEach(function (id) { var e = document.getElementById(id); if (e && (!code || me())) e.remove(); });
+    if (!code || me()) return;
+    if (!peeked && window.sb && window.sb.rpc) {
+      peeked = true;
+      try { Promise.resolve(window.sb.rpc('peek_invite_code', { p_code: code })).then(function (r) { var d = r && r.data; if (d && d.ok) { if (d.inviter) inviter = String(d.inviter).slice(0, 24); if (d.promo) promo = d.promo_full ? 'full' : 'open'; landing(); } }, function () {}); } catch (_) {}
+    }
+    var txt = '🎁 ' + refText();
+    var pg = document.getElementById('inviteBanner');
+    if (pg) { /* page banner (legacy peek text is replaced so there is a single, consistent message) */
+      if (pg.textContent !== txt) pg.textContent = txt;
+      pg.classList.remove('hidden');
+    }
+    var form = document.getElementById('authForm');
+    if (form) {
+      var a = document.getElementById('r100RefAuth');
+      if (!a) { a = document.createElement('div'); a.id = 'r100RefAuth'; a.className = 'r100-ban'; form.insertAdjacentElement('beforebegin', a); }
+      if (a.textContent !== txt) a.textContent = txt;
+    }
+  }
+  var pend = false;
+  function tick() { if (pend) return; pend = true; setTimeout(function () { pend = false; try { surfaces(); landing(); } catch (_) {} }, 120); }
+  function boot() { new MutationObserver(tick).observe(document.documentElement, { childList: true, subtree: true }); setInterval(tick, 2500); tick(); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+})();
+</script>
+<!-- r100-referral:end -->
 </body></html>
