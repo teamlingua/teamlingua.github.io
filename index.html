@@ -35362,6 +35362,37 @@ window.CR_ASSET_BASE = window.CR_ASSET_BASE || "cr/";
   /* r100: private chat history belongs to one account; drop it whenever the signed-in user changes or logs out */
   function resetMsgs() { msgs = []; sending = false; msgsUid = null; }
   window.tlQiqiResetAccount = resetMsgs;
+  /* R103: keep the 奇奇 1:1 history for 72h in localStorage, one key per account (tl_qiqi_pm_<uid>); memory only is cleared on logout */
+  var PM_TTL = 72 * 3600 * 1000, PM_MAX = 200;
+  function pmKey(uid) { return 'tl_qiqi_pm_' + uid; }
+  function pmPrune(list) {
+    var now = Date.now(), out = [];
+    (Array.isArray(list) ? list : []).forEach(function (m) {
+      if (m && (m.role === 'user' || m.role === 'qiqi') && typeof m.text === 'string' && typeof m.ts === 'number' && now - m.ts < PM_TTL) out.push({ role: m.role, text: m.text, ts: m.ts });
+    });
+    return out.length > PM_MAX ? out.slice(-PM_MAX) : out;
+  }
+  function pmLoad(uid) {
+    if (!uid) return [];
+    var list = [];
+    try { list = pmPrune(JSON.parse(localStorage.getItem(pmKey(uid)) || '[]')); localStorage.setItem(pmKey(uid), JSON.stringify(list)); } catch (_) {}
+    return list;
+  }
+  function pmSave() {
+    if (!msgsUid) return;
+    msgs = pmPrune(msgs);
+    try { localStorage.setItem(pmKey(msgsUid), JSON.stringify(msgs)); } catch (_) {}
+  }
+  function pmSync() {           /* make sure msgs belongs to the signed-in account, then restore + prune its stored history */
+    var cu = user(); var cid = cu && cu.id || null;
+    if (msgsUid !== cid) { msgs = pmLoad(cid); sending = false; msgsUid = cid; }
+    else if (cid) { var n = msgs.length; msgs = pmPrune(msgs); if (msgs.length !== n) pmSave(); }
+    return cid;
+  }
+  (function pmBoot() {           /* on load: prune the signed-in account's stored history once the account is known */
+    var tries = 0;
+    (function tick() { var cu = user(); if (cu && cu.id) { pmLoad(cu.id); return; } if (++tries < 40) setTimeout(tick, 500); })();
+  })();
   function ensure() {
     if (ov && document.body.contains(ov)) return ov;
     ov = document.createElement('div'); ov.id = 'pw1Qiqi'; ov.className = 'pw1-ov'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true');
@@ -35408,8 +35439,7 @@ window.CR_ASSET_BASE = window.CR_ASSET_BASE || "cr/";
   function setHash(h) { try { history.replaceState(null, '', location.pathname + location.search + h); } catch (_) {} }
   function open() {
     ensure();
-    var cu = user(); var cid = cu && cu.id || null;
-    if (msgsUid !== cid) { msgs = []; sending = false; msgsUid = cid; }
+    pmSync();
     if (!ov.classList.contains('on')) { lastFocus = document.activeElement; prevOverflow = document.body.style.overflow; document.body.style.overflow = 'hidden'; }
     ov.classList.add('on');
     view = 'gate'; paint();               /* 先显示开通提示，服务端确认会员后再切到聊天 */
@@ -35430,9 +35460,9 @@ window.CR_ASSET_BASE = window.CR_ASSET_BASE || "cr/";
   function send() {
     if (sending || view !== 'chat') return;
     var inp = ov.querySelector('#pw1Input'); var text = (inp && inp.value || '').trim(); if (!text) return;
-    inp.value = ''; msgs.push({ role: 'user', text: text }); sending = true; paint();
+    inp.value = ''; pmSync(); msgs.push({ role: 'user', text: text, ts: Date.now() }); pmSave(); sending = true; paint();
     var hist = msgs.slice(0, -1).slice(-8);
-    var done = function (reply) { sending = false; msgs.push({ role: 'qiqi', text: reply || T('fail') }); paint(); };
+    var done = function (reply) { sending = false; msgs.push({ role: 'qiqi', text: reply || T('fail'), ts: Date.now() }); pmSave(); paint(); };
     try {
       Promise.resolve(window.sb.functions.invoke('qiqi-chat', { body: { mode: 'private', text: text, history: hist } })).then(function (r) {
         var d = r && r.data;
@@ -36991,4 +37021,35 @@ button.tlh2-wx.sm svg{width:15px;height:15px}
 })();
 </script>
 <!-- r100-referral:end -->
+<!-- R103 responsive fit:begin (fluid, width-independent fixes only) -->
+<style id="r103FitCss">
+*,*::before,*::after{box-sizing:border-box}
+img,svg,video,canvas{max-width:100%}
+/* chat lobby room cards: let the action button wrap under the text instead of squeezing the title to one character per line */
+.cr-rc{flex-wrap:wrap}
+.cr-rc .tx{flex:1 1 0%;min-width:auto}
+.cr-rc .nm{flex-wrap:nowrap;white-space:nowrap}
+.cr-rc .go{max-width:100%;white-space:normal}
+/* Me page membership card: same treatment for the "开通会员" text column */
+.r99-mc{flex-wrap:wrap}
+.r99-mc .r99-tx{flex:1 1 0%;min-width:auto}
+.r99-mc .r99-name{flex-wrap:nowrap;white-space:nowrap}
+.r99-mc .r99-btn{max-width:100%}
+/* long unbreakable strings (links, codes) never push a container wider than the screen */
+.r100-inv input,.r100-inv .r100-link,#r97InviteLink{min-width:0;max-width:100%}
+</style>
+<script id="r103FitJs">
+/* 3D chat scene: re-fit from its container on resize / orientation change */
+(function () {
+  var t = 0;
+  function refit() {
+    t = 0;
+    try { window.dispatchEvent(new Event('resize')); } catch (_) {} /* cr93 re-fits the scene via camSync on resize */
+  }
+  function sched() { if (t) return; t = setTimeout(refit, 150); }
+  window.addEventListener('orientationchange', sched);
+  if (window.visualViewport) window.visualViewport.addEventListener('resize', sched);
+})();
+</script>
+<!-- R103 responsive fit:end -->
 </body></html>
