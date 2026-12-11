@@ -7779,6 +7779,7 @@ html.tl97-land-lock,html.tl97-land-lock body{overflow:hidden}
 
         function formatLevelProgress(u) {
             const level = (u && u.level) || 1;
+            if (window.r104State && u && u.id) return t('综合 ') + t(LEVEL_LABELS[level]); /* r104 */
             const st = levelWindowStats(u && u.levelWindow);
             const accText = st.done ? Math.round(st.accuracy * 100) + '%' : '--';
             return 'Lv.' + level + t(" · 已做 ") + st.done + '/' + LEVEL_WINDOW_SIZE + t(" · 正确率 ") + accText;
@@ -11458,6 +11459,7 @@ html.tl97-land-lock,html.tl97-land-lock body{overflow:hidden}
         function r67ApplyStartLevel(target) {
             const lv = Math.min(5, Math.max(1, Number(target) || 1));
             const u = appState.currentUser;
+            try { if (u && u.id && typeof window.r104OnboardStart === 'function') window.r104OnboardStart(lv); } catch (_) {} /* r104 */
             if (u && u.id) {
                 const cur = u.level || 1;
                 // never lower a level the user already earned above this starting point (e.g. replayed tour)
@@ -11934,7 +11936,8 @@ html.tl97-land-lock,html.tl97-land-lock body{overflow:hidden}
                 levelPill.title = t(LEVEL_LABELS[u.level || 1]) || '';
             }
             try { for (let i = 1; i <= 5; i++) { const c = document.getElementById('tlLvChip' + i); if (c) c.classList.toggle('tl-lv-on', i === (u.level || 1)); } } catch (_) {}
-            if (streakText) {
+            if (streakText && window.r104State) { streakText.textContent = window.r104SummaryText ? window.r104SummaryText() : ''; }
+            else if (streakText) {
                 const st = levelWindowStats(u.levelWindow);
                 const accText = st.done ? Math.round(st.accuracy * 100) + '%' : '--';
                 streakText.textContent = t("已做 ") + st.done + '/' + LEVEL_WINDOW_SIZE + t(" · 正确率 ") + accText;
@@ -13782,6 +13785,8 @@ html.tl97-land-lock,html.tl97-land-lock body{overflow:hidden}
                 desiredSkill = SKILL_ORDER[appState.skillRotationIdx % SKILL_ORDER.length];
                 appState.skillRotationIdx += 1;
             }
+            const r104 = (typeof window.r104SkillPos === 'function') ? window.r104SkillPos(desiredSkill) : null; /* r104: per-skill level + daily mode */
+            const level0 = level;
 
             const combinedBank = collectQuestionBank();
             let skillPool = combinedBank.filter(q => q.skill === desiredSkill);
@@ -13800,10 +13805,34 @@ html.tl97-land-lock,html.tl97-land-lock body{overflow:hidden}
                 }
             }
             shuffleInPlace(unused);
-            unused.sort((a, b) => Math.abs((a.level || 1) - level) - Math.abs((b.level || 1) - level));
+            const lvl = r104 ? r104.lv : level0;
+            unused.sort((a, b) => Math.abs((a.level || 1) - lvl) - Math.abs((b.level || 1) - lvl));
             let chosen = unused[0] || skillPool[0] || combinedBank[0];
+            if (r104) {
+                try {
+                    /* r104: rank every question on a 1..15 scale (level x 3 difficulty thirds); standard aims at the user's
+                       Lv-sub inside the level, easy aims 2 steps lower (never above the level), challenge 2 steps higher (never below it) */
+                    const byLv = {};
+                    skillPool.forEach(q => { if (isZeroQuestion(q)) return; const l = q.level || 1; (byLv[l] = byLv[l] || []).push(q); });
+                    const pos = new Map();
+                    Object.keys(byLv).forEach(l => { const arr = byLv[l].map(q => ({ q, d: questionDifficultyScore(q) })).sort((a, b) => a.d - b.d);
+                        arr.forEach((x, i) => pos.set(x.q.id, (Number(l) - 1) * 3 + Math.min(3, 1 + Math.floor(3 * i / arr.length)))); });
+                    const me = (r104.lv - 1) * 3 + r104.sub;
+                    let lo = (r104.lv - 1) * 3 + 1, hi = r104.lv * 3, target = me;
+                    if (r104.mode === 'easy') { target = Math.max(1, me - 2); lo = 1; }
+                    else if (r104.mode === 'challenge') { target = Math.min(15, me + 2); hi = 15; }
+                    let cand = unused.filter(q => pos.has(q.id) && pos.get(q.id) >= lo && pos.get(q.id) <= hi);
+                    if (!cand.length) cand = unused.filter(q => pos.has(q.id));
+                    if (cand.length) {
+                        shuffleInPlace(cand);
+                        cand.sort((a, b) => Math.abs(pos.get(a.id) - target) - Math.abs(pos.get(b.id) - target));
+                        chosen = cand[0];
+                    }
+                    appState.r104LastPos = chosen ? (pos.get(chosen.id) || 0) : 0;
+                } catch (_) {}
+            }
             // release67: inside the current level, prefer the easiest/middle/hardest third matching the sub-tier
-            try {
+            if (!r104) try {
                 const levelAll = skillPool.filter(q => (q.level || 1) === level)
                     .map(q => ({ id: q.id, d: questionDifficultyScore(q) }))
                     .sort((a, b) => a.d - b.d);
@@ -13833,6 +13862,7 @@ html.tl97-land-lock,html.tl97-land-lock body{overflow:hidden}
             appState.speechFallbackReason = '';
             renderCurrentQuestion();
         };
+        window.r104Render = function () { renderCurrentQuestion(); }; /* r104 */
 
         function renderCurrentQuestion() {
             const q = appState.currentQuestion;
@@ -13852,8 +13882,9 @@ html.tl97-land-lock,html.tl97-land-lock body{overflow:hidden}
                 else {
                     // release67: Lv.X-Y · CEFR name + subtle 1/3 step indicator
                     const qLv = Math.min(5, Math.max(1, Number(q.level) || 1));
-                    const uLv = appState.currentUser ? (appState.currentUser.level || 1) : ((typeof window.r67GuestLevel === 'function') ? window.r67GuestLevel() : 1);
-                    const sub = qLv === uLv ? currentSubTier(appState.currentUser || window.__tlGuestLevelState || null) : 0;
+                    const r104p = (typeof window.r104SkillPos === 'function') ? window.r104SkillPos(q.skill) : null; /* r104 */
+                    const uLv = r104p ? r104p.lv : (appState.currentUser ? (appState.currentUser.level || 1) : ((typeof window.r67GuestLevel === 'function') ? window.r67GuestLevel() : 1));
+                    const sub = qLv === uLv ? (r104p ? r104p.sub : currentSubTier(appState.currentUser || window.__tlGuestLevelState || null)) : 0;
                     const head = levelPrefix() + qLv + (sub ? '-' + sub : '') + ' · ' + t(LEVEL_SHORT_NAMES[qLv]);
                     const dots = sub ? ' <span class="tl-subtier" aria-hidden="true">' + [1, 2, 3].map(k => '<i class="' + (k <= sub ? 'on' : '') + '"></i>').join('') + '</span><span class="tl-subtier-n">' + sub + '/3</span>' : '';
                     diffTag.innerHTML = escapeHTML(head) + dots;
@@ -14730,6 +14761,7 @@ html.tl97-land-lock,html.tl97-land-lock body{overflow:hidden}
 
         async function finalizeExerciseResult(isCorrect, explanationText, options) {
             const q = appState.currentQuestion;
+            if (appState.r104Exam && q && typeof window.r104ExamResult === 'function' && !(options && options.skipScoring)) return window.r104ExamResult(q, !!isCorrect, explanationText); /* r104 */
             try { if (typeof window.__tlWbOnResult === 'function' && !(options && options.skipScoring)) window.__tlWbOnResult(q, !!isCorrect, appState.lastUserAnswer || ''); } catch (_) {} /* r92.3 */
             let skipScoring = !!(options && options.skipScoring);
             if (!skipScoring && q && appState.officialQuestion && appState.officialQuestion.id === q.id && appState.currentUser && appState.officialQuestion._officerAuthorId === appState.currentUser.id) {
@@ -14809,7 +14841,10 @@ html.tl97-land-lock,html.tl97-land-lock body{overflow:hidden}
                     u.correctCount = (u.correctCount || 0) + 1;
                 }
                 if (!appState.reviewMode && !isZeroQuestion(q)) {
-                    if (tl85Srv && tl85Srv.known && tl85Srv.level != null) {
+                    if (tl85Srv && tl85Srv.skill && typeof window.r104OnServer === 'function') {
+                        u.level = tl85Srv.level || u.level; u.updatedAt = Date.now();
+                        levelChangeNotice = window.r104OnServer(tl85Srv.skill) || ''; /* r104: only the answered skill moves */
+                    } else if (tl85Srv && tl85Srv.known && tl85Srv.level != null) {
                         const prevLv = u.level || 1;
                         u.level = tl85Srv.level;
                         u.levelWindow = normalizeLevelWindow(tl85Srv.level_window);
@@ -14894,7 +14929,7 @@ html.tl97-land-lock,html.tl97-land-lock body{overflow:hidden}
             }
             feedbackExplanation.textContent = explanationText;
             if (q && isZeroQuestion(q) && !appState.reviewMode) recordZeroProgress(q, isCorrect, skipScoring);
-            if (appState.firstQMode && q && !appState.reviewMode) handleFirstQuestionDone(!!isCorrect, (u && !skipScoring && !denyAwards && isCorrect) ? 1 : 0);
+            if (appState.firstQMode && q && !appState.reviewMode) handleFirstQuestionDone(!!isCorrect, (u && !skipScoring && !denyAwards && isCorrect) ? (pointsAwarded > 0 ? pointsAwarded : 0) : 0); /* r104b: no "+1" when the server gives 0 */
             let transcriptBox = document.getElementById('listeningTranscriptBox');
             if (!transcriptBox && feedbackExplanation.parentNode) {
                 transcriptBox = document.createElement('div');
@@ -37052,4 +37087,367 @@ img,svg,video,canvas{max-width:100%}
 })();
 </script>
 <!-- R103 responsive fit:end -->
+<!-- R104 per-skill levels:begin -->
+<style id="r104Css">
+#tl69Modes .tl69-pill.r104-has{padding-bottom:8px;gap:4px}
+.r104-sk{display:flex;flex-direction:column;align-items:center;gap:3px;width:100%;padding:0 7px;margin-top:1px;cursor:pointer}
+.r104-lv{font-size:9.5px;font-weight:900;color:#15803D;line-height:1;white-space:nowrap}
+.r104-bar{display:block;width:100%;height:4px;border-radius:999px;background:#E6F0E4;overflow:hidden}
+.r104-bar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#22C55E,#16A34A)}
+.r104-up{display:inline-block;margin-top:1px;height:15px;padding:0 6px;border-radius:999px;background:#F97316;color:#fff;font-size:9px;font-weight:900;line-height:15px;box-shadow:0 1.5px 0 #C2410C;white-space:nowrap}
+#tl69Modes .tl69-pill.r104-ready{border-color:#FDBA74}
+.r104-overall{display:flex;align-items:center;gap:6px;margin:14px 0 -6px;padding:0 4px;font-size:12.5px;font-weight:800;color:#5C4A36}
+.r104-overall b{color:#3F2F1E;font-weight:900}
+.r104-ov-ic{font-size:13px}
+#r104Dim{display:none;position:fixed;inset:0;background:rgba(63,47,30,.42);z-index:90}
+#r104Sheet{display:none;position:fixed;left:0;right:0;bottom:0;z-index:91;background:#FFFDF8;border-radius:26px 26px 0 0;padding:10px 18px 22px;box-shadow:0 -12px 30px rgba(60,40,10,.2);font-family:inherit;color:#3F2F1E;max-height:92vh;overflow-y:auto;max-width:560px;margin:0 auto}
+body.r104-sheet-on #r104Dim,body.r104-sheet-on #r104Sheet{display:block}
+#r104Sheet .grab{width:42px;height:5px;border-radius:999px;background:#E3D6BE;margin:0 auto 14px}
+.r104-top{display:flex;align-items:center;gap:12px}
+.r104-ic{width:46px;height:46px;border-radius:50%;background:#E6F9EE;display:flex;align-items:center;justify-content:center;font-size:22px;flex:none}
+.r104-t{flex:1;min-width:0}
+.r104-k{font-size:12px;font-weight:800;color:#8A7460}
+.r104-n{font-size:20px;font-weight:900;line-height:1.2}
+.r104-n small{font-size:12.5px;font-weight:800;color:#5C4A36;margin-left:4px}
+.r104-x{width:30px;height:30px;border-radius:50%;border:0;background:#F6EEDD;color:#8A7460;font-size:13px;cursor:pointer}
+.r104-prog{margin-top:14px;padding:12px 14px;border-radius:18px;background:#fff;border:1.5px solid #EFE6D5;box-shadow:0 2px 0 #F0E6D2}
+.r104-pr{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12.5px;font-weight:800;color:#5C4A36}
+.r104-pr b{color:#15803D;font-weight:900}
+.r104-pbar{margin-top:8px;height:9px;border-radius:999px;background:#E6F0E4;overflow:hidden}
+.r104-pbar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#22C55E,#16A34A)}
+.r104-steps{display:flex;gap:6px;margin-top:9px}
+.r104-steps span{flex:1;text-align:center;font-size:10.5px;font-weight:800;color:#8A7460;background:#F6EEDD;border-radius:999px;padding:3px 0}
+.r104-steps span.on{background:#E6F9EE;color:#15803D}
+.r104-steps span.cur{background:#fff;border:1.5px solid #86EFAC;color:#15803D;padding:1.5px 0}
+.r104-rule{margin-top:10px;font-size:11.5px;font-weight:700;color:#8A7460;line-height:1.5}
+.r104-acts{display:flex;gap:8px;margin-top:10px}
+.r104-acts button{flex:1;height:34px;border-radius:12px;border:1.5px solid #EFE6D5;background:#fff;color:#5C4A36;font-size:12.5px;font-weight:900;font-family:inherit;cursor:pointer}
+.r104-acts button.ex{border-color:#FDBA74;color:#C2410C;background:#FFF7ED}
+.r104-acts button:disabled{opacity:.5;cursor:default}
+.r104-mode-h{display:flex;justify-content:space-between;align-items:baseline;margin:14px 2px 6px;font-size:13px;font-weight:900}
+.r104-mode-h small{font-size:10.5px;font-weight:800;color:#B89F86}
+.r104-seg{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;padding:3px;border-radius:16px;background:#F6EEDD;border:1.5px solid #EFE6D5}
+.r104-seg button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;height:44px;border:0;border-radius:12px;background:transparent;color:#5C4A36;font-family:inherit;padding:0;cursor:pointer;min-width:0}
+.r104-seg button b{font-size:13.5px;font-weight:900;line-height:1.1}
+.r104-seg button small{font-size:10px;font-weight:800;color:#8A7460;line-height:1.1}
+.r104-seg button.on{background:#16A34A;color:#fff;box-shadow:0 2px 0 #15803D}
+.r104-seg button.on small{color:#DCFCE7}
+.r104-go{margin-top:14px;width:100%;height:48px;border-radius:16px;border:0;background:#22C55E;color:#fff;font-size:15px;font-weight:900;box-shadow:0 4px 0 #15803D,0 8px 16px rgba(21,128,61,.22);font-family:inherit;cursor:pointer}
+.r104-mode{display:flex;align-items:center;gap:10px;margin-top:2px;padding:0 0 2px}
+#tl69QTop .r104-mode{margin:0 0 10px}
+.r104-lvl{flex:none;display:flex;flex-direction:column;gap:3px;min-width:0}
+.r104-lvchip{display:inline-flex;align-items:center;height:24px;padding:0 9px;border-radius:999px;background:#fff;border:1.5px solid #E8D9BE;color:#3F2F1E;font-size:11.5px;font-weight:900;white-space:nowrap;box-shadow:0 2px 0 #F0E6D2}
+.r104-today{font-size:11px;font-weight:800;color:#8A7460;padding-left:4px;white-space:nowrap}
+.r104-today b{color:#EA580C}
+.r104-mode .r104-seg{flex:1;min-width:0}
+.r104-mode .r104-seg button{height:40px}
+.r104-mode .r104-seg button b{font-size:13px}
+.r104-mode .r104-seg button small{font-size:9.5px}
+.r104-exambar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:2px 0 4px;padding:7px 12px;border-radius:14px;background:#FFF7ED;border:1.5px solid #FDBA74;color:#9A3412;font-size:12.5px;font-weight:900}
+#r104Toast{display:none;position:fixed;left:50%;transform:translateX(-50%);bottom:96px;z-index:120;align-items:center;gap:7px;padding:9px 16px;border-radius:999px;background:#3F2F1E;color:#FFFBF2;font-size:13px;font-weight:800;max-width:calc(100vw - 32px);box-shadow:0 8px 20px rgba(63,47,30,.25);font-family:inherit}
+#r104Toast.on{display:inline-flex}
+#r104Toast{white-space:nowrap}
+@media (max-width:359px){#r104Toast{white-space:normal}}
+.r104-srow{display:flex;align-items:center;gap:8px;margin-top:10px}
+.r104-srow .nm{width:46px;flex:none;font-size:13px;font-weight:900}
+.r104-srow .r104-seg{flex:1;grid-template-columns:repeat(5,1fr)}
+.r104-srow .r104-seg button{height:34px}
+.r104-pq{margin-top:12px;padding:12px 14px;border-radius:16px;background:#FFF8EB;border:1.5px solid #EFE6D5;font-size:14px;font-weight:700;line-height:1.5;overflow-wrap:anywhere}
+.r104-po{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.r104-po button{min-height:42px;padding:8px 12px;border-radius:14px;border:1.5px solid #EFE6D5;background:#fff;text-align:left;font-size:14px;font-weight:800;font-family:inherit;color:#3F2F1E;cursor:pointer;overflow-wrap:anywhere}
+</style>
+<script id="r104Js">
+(function () {
+  'use strict';
+  var SK = ['listening', 'speaking', 'reading', 'writing'];
+  var MAP = { listening: 'listening', dictation: 'listening', speaking: 'speaking', reading: 'reading', words: 'reading', writing: 'writing' };
+  var RAW = { listening: ['listening', 'dictation'], speaking: ['speaking'], reading: ['reading'], writing: ['writing'] };
+  var IC = { listening: '🎧', speaking: '🎤', reading: '📖', writing: '✍️' };
+  var S = null, uidLoaded = null, loading = null;
+  function en() { try { return (typeof window.getLang === 'function' ? window.getLang() : 'zh') === 'en'; } catch (_) { return false; } }
+  function L(zh, e) { return en() ? e : zh; }
+  var NM = { listening: ['听力', 'Listening'], speaking: ['口语', 'Speaking'], reading: ['阅读', 'Reading'], writing: ['写作', 'Writing'] };
+  var MODES = { easy: ['轻松', 'Easy', '巩固基础', 'Review'], standard: ['标准', 'Standard', '当前等级', 'At level'], challenge: ['挑战', 'Challenge', '冲高一点', 'Stretch'] };
+  var LVN = { 1: ['基础句 (A1)', 'Basics (A1)'], 2: ['日常沟通 (A2)', 'Everyday (A2)'], 3: ['职场熟练 (B1)', 'Workplace (B1)'], 4: ['职场高阶 (B2)', 'Advanced (B2)'], 5: ['流利表达 (C1)', 'Fluent (C1)'] };
+  function nm(k) { return L(NM[k][0], NM[k][1]); }
+  function lvn(l) { return L(LVN[l][0], LVN[l][1]); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function user() { try { return (window.appState || {}).currentUser || null; } catch (_) { return null; } }
+  function sb() { return window.sb && typeof window.sb.rpc === 'function' ? window.sb : null; }
+  function rpc(fn, args) { var c = sb(); if (!c) return Promise.reject(new Error('no client')); return Promise.resolve(c.rpc(fn, args || {})).then(function (r) { if (r.error) throw r.error; return r.data; }); }
+  function toast(msg) {
+    var t = document.getElementById('r104Toast');
+    if (!t) { t = document.createElement('div'); t.id = 'r104Toast'; t.setAttribute('role', 'status'); document.body.appendChild(t); }
+    t.innerHTML = '<span class="ic">✓</span><span></span>'; t.lastChild.textContent = msg; t.classList.add('on');
+    clearTimeout(toast.t); toast.t = setTimeout(function () { t.classList.remove('on'); }, 2600);
+  }
+  function setState(d) {
+    if (!d || !d.state) return;
+    S = { state: d.state, mode: d.mode || 'standard', overall: d.overall || 1, today: d.today };
+    window.r104State = S;
+    var u = user(); if (u && d.overall) u.level = d.overall;
+    try { localStorage.setItem('tl_r104_mode_' + (u && u.id), S.mode); } catch (_) {}
+    paint();
+    try { if (typeof window.syncCurrentUserToUI === 'function') window.syncCurrentUserToUI(); } catch (_) {}
+  }
+  function load(force) {
+    var u = user(); if (!u || !u.id || !sb()) { if (!u) { S = null; window.r104State = null; uidLoaded = null; } return Promise.resolve(null); }
+    if (!force && uidLoaded === u.id && S) return Promise.resolve(S);
+    if (loading && !force) return loading;
+    uidLoaded = u.id;
+    loading = rpc('r104_get').then(function (d) { loading = null; if (user() && user().id === u.id) setState(d); maybeStart(); return S; }, function () { loading = null; uidLoaded = null; return null; });
+    return loading;
+  }
+  window.r104Load = load;
+  function sk(k) { return S && S.state && S.state[k] || null; }
+  window.r104SkillPos = function (raw) {
+    var k = MAP[String(raw || '').toLowerCase()]; var s = k && sk(k);
+    if (!s || !user()) return null;
+    return { skill: k, lv: Number(s.lv) || 1, sub: Number(s.sub) || 1, cnt: Number(s.cnt) || 0, mode: S.mode || 'standard' };
+  };
+  window.r104SummaryText = function () { return SK.map(function (k) { var s = sk(k) || {}; return nm(k) + ' Lv.' + (s.lv || 1) + '-' + (s.sub || 1); }).join(' · '); };
+  window.r104OnServer = function (d) {
+    if (!d || !d.state) return '';
+    setState(d);
+    var k = d.skill, s = sk(k) || {};
+    if (d.event === 'sub') return L(' 🎉 ' + nm(k) + '进阶到 Lv.' + s.lv + '-' + s.sub + '！', ' 🎉 ' + nm(k) + ' moved up to Lv.' + s.lv + '-' + s.sub + '!');
+    if (d.event === 'ready') return L(' 🎓 ' + nm(k) + '已满 3 阶，可以参加升级考了！', ' 🎓 ' + nm(k) + ' has all 3 steps — Level-up Test unlocked!');
+    if (d.event === 'down') return L(' 📉 ' + nm(k) + '近 20 题正确率偏低，回到 Lv.' + s.lv + '-' + s.sub + '，稳一稳。', ' 📉 ' + nm(k) + ' accuracy dipped — back to Lv.' + s.lv + '-' + s.sub + '.');
+    return '';
+  };
+  function ready(s) { return s && (s.ready === true || (Number(s.sub) === 3 && Number(s.cnt) >= 40)); }
+  function retryBlocked(k) { var s = sk(k); return !!(s && s.fail_day && S.today && String(s.fail_day) >= String(S.today) && Number(s.fail_lv) === Number(s.lv) + 1); }
+
+  /* ---------- 学习首页：技能卡等级 + 综合等级 ---------- */
+  function paint() {
+    var modes = document.getElementById('tl69Modes'); if (!modes) return;
+    var ov = document.getElementById('r104Overall');
+    if (!S || !user()) { if (ov) ov.remove(); modes.querySelectorAll('.r104-sk').forEach(function (e) { e.remove(); }); return; }
+    if (!ov) { ov = document.createElement('div'); ov.id = 'r104Overall'; ov.className = 'r104-overall'; modes.parentNode.insertBefore(ov, modes); }
+    var ovh = '<span class="r104-ov-ic">📊</span><span>' + esc(L('综合', 'Overall')) + ' <b>Lv.' + S.overall + ' ' + esc(lvn(S.overall)) + '</b></span>';
+    if (ov.innerHTML !== ovh) ov.innerHTML = ovh;
+    SK.forEach(function (k) {
+      var b = modes.querySelector('[data-tl69-mode="' + k + '"]'); if (!b) return;
+      var s = sk(k) || {}, n = Math.min(40, Number(s.cnt) || 0), full = ready(s);
+      var h = '<span class="r104-lv">Lv.' + (s.lv || 1) + '-' + (s.sub || 1) + ' · ' + n + '/40</span><span class="r104-bar"><i style="width:' + (n / 40 * 100) + '%"></i></span>' + (full ? '<span class="r104-up">' + esc(L('可升级考 ›', 'Level-up Test ›')) + '</span>' : '');
+      var el = b.querySelector('.r104-sk');
+      if (!el) { el = document.createElement('span'); el.className = 'r104-sk'; el.setAttribute('data-r104-sheet', k); el.setAttribute('role', 'button'); b.appendChild(el); b.classList.add('r104-has'); }
+      if (el.getAttribute('data-h') !== h) { el.innerHTML = h; el.setAttribute('data-h', h); el.setAttribute('aria-label', nm(k) + ' Lv.' + (s.lv || 1) + '-' + (s.sub || 1)); }
+      b.classList.toggle('r104-ready', full);
+    });
+    paintPicker();
+  }
+  window.r104Paint = paint;
+
+  /* ---------- 底部弹层 ---------- */
+  var sheetSkill = null, lowerArm = false;
+  function segHtml(cur) { return ['easy', 'standard', 'challenge'].map(function (m) { var x = MODES[m]; return '<button type="button" role="radio" aria-checked="' + (m === cur) + '" data-r104-mode="' + m + '"' + (m === cur ? ' class="on"' : '') + '><b>' + esc(L(x[0], x[1])) + '</b><small>' + esc(L(x[2], x[3])) + '</small></button>'; }).join(''); }
+  function ensureSheet() {
+    var sh = document.getElementById('r104Sheet'); if (sh) return sh;
+    var dim = document.createElement('div'); dim.id = 'r104Dim'; dim.setAttribute('data-r104-act', 'close'); document.body.appendChild(dim);
+    sh = document.createElement('div'); sh.id = 'r104Sheet'; sh.setAttribute('role', 'dialog'); sh.setAttribute('aria-modal', 'true'); document.body.appendChild(sh);
+    return sh;
+  }
+  function openSheet(k) { sheetSkill = k; lowerArm = false; renderSheet(); document.body.classList.add('r104-sheet-on'); }
+  function closeSheet() { document.body.classList.remove('r104-sheet-on'); sheetSkill = null; startMode = false; }
+  function renderSheet() {
+    var sh = ensureSheet(); if (startMode) return renderStart();
+    var k = sheetSkill, s = sk(k) || {}, lv = Number(s.lv) || 1, sub = Number(s.sub) || 1, n = Math.min(40, Number(s.cnt) || 0);
+    var steps = [1, 2, 3].map(function (i) { return i < sub ? '<span class="on">' + i + ' ' + esc(L('阶', 'step')) + ' ✓</span>' : (i === sub ? '<span class="cur">' + i + ' ' + esc(L('阶', 'step')) + ' · ' + n + '/40</span>' : '<span>' + i + ' ' + esc(L('阶', 'step')) + '</span>'); }).join('');
+    var blocked = retryBlocked(k);
+    sh.innerHTML = '<div class="grab"></div>' +
+      '<div class="r104-top"><span class="r104-ic" aria-hidden="true">' + IC[k] + '</span><div class="r104-t"><div class="r104-k">' + esc(nm(k) + L(' · 当前等级', ' · Current level')) + '</div><div class="r104-n">Lv.' + lv + '-' + sub + ' <small>' + esc(lvn(lv)) + '</small></div></div><button type="button" class="r104-x" data-r104-act="close" aria-label="' + esc(L('关闭', 'Close')) + '">✕</button></div>' +
+      '<div class="r104-prog"><div class="r104-pr"><span>' + esc(L('本阶进度', 'This step')) + '</span><b>' + n + ' / 40 ' + esc(L('题答对', 'correct')) + '</b></div><div class="r104-pbar"><i style="width:' + (n / 40 * 100) + '%"></i></div><div class="r104-steps">' + steps + '</div></div>' +
+      '<div class="r104-rule">' + esc(L('每个小阶需答对 40 题，满 3 阶可参加升级考（10 题对 8 题升级）', 'Each step needs 40 correct answers; after 3 steps take the Level-up Test (8 of 10 to level up)')) + '</div>' +
+      '<div class="r104-acts"><button type="button" data-r104-act="lower"' + (lv <= 1 ? ' disabled' : '') + '>' + esc(lowerArm ? L('确认降到 Lv.' + (lv - 1) + '？', 'Confirm Lv.' + (lv - 1) + '?') : L('降一级', 'Lower 1 level')) + '</button>' +
+      '<button type="button" class="ex" data-r104-act="exam"' + (lv >= 5 || blocked ? ' disabled' : '') + '>' + esc(lv >= 5 ? L('已是最高级', 'Top level') : (blocked ? L('明天可再考', 'Retry tomorrow') : L('参加升级考', 'Level-up Test'))) + '</button></div>' +
+      '<div class="r104-mode-h"><span>' + esc(L('今日练习模式', 'Daily mode')) + '</span><small>' + esc(L('会记住你的选择', 'Remembered for you')) + '</small></div>' +
+      '<div class="r104-seg" role="radiogroup" aria-label="' + esc(L('今日练习模式', 'Daily mode')) + '">' + segHtml(S.mode) + '</div>' +
+      '<button type="button" class="r104-go" data-r104-act="go">' + esc(L('开始练' + nm(k) + ' →', 'Start ' + nm(k) + ' →')) + '</button>';
+  }
+  function setMode(m) {
+    if (!S || S.mode === m) return;
+    var prev = S.mode; S.mode = m; paint(); if (sheetSkill) renderSheet();
+    var x = MODES[m];
+    toast(m === 'easy' ? L('已切换到轻松模式，题目会简单一点', 'Switched to Easy — questions will be a bit easier') : (m === 'challenge' ? L('已切换到挑战模式，题目会难一点', 'Switched to Challenge — questions will be a bit harder') : L('已切换到标准模式，按当前等级出题', 'Switched to Standard — questions at your level')));
+    rpc('r104_set_mode', { p_mode: m }).then(setState, function () { S.mode = prev; paint(); toast(L('切换失败，请稍后再试', 'Could not switch, try again')); });
+  }
+  function startPractice(k) {
+    closeSheet();
+    var b = document.querySelector('#tl69Modes [data-tl69-mode="' + k + '"]');
+    if (b) { r104Click = true; b.click(); r104Click = false; }
+  }
+  var r104Click = false;
+
+  /* ---------- 题目页顶部：模式切换 ---------- */
+  function pickerHtml() {
+    var cur = S.mode, x = MODES[cur];
+    return '<div class="r104-lvl"><span class="r104-lvchip">Lv.' + S.overall + ' ' + esc(lvn(S.overall)) + '</span><span class="r104-today">' + esc(L('今天：', 'Today: ')) + '<b>' + esc(L(x[0], x[1])) + '</b></span></div>' +
+      '<div class="r104-seg" role="radiogroup" aria-label="' + esc(L('今日练习模式', 'Daily mode')) + '">' + segHtml(cur) + '</div>';
+  }
+  function paintPicker() {
+    ['tl69FocusTop', 'tl69QTop'].forEach(function (id) {
+      var host = document.getElementById(id); if (!host) return;
+      var el = host.querySelector('.r104-mode'), bar = host.querySelector('.r104-exambar');
+      var zero = (window.appState || {}).practiceTab === 'zero' || (window.appState || {}).reviewMode;
+      if (!S || !user() || zero || E) { if (el) el.remove(); }
+      else {
+        if (!el) { el = document.createElement('div'); el.className = 'r104-mode'; host.appendChild(el); }
+        var h = pickerHtml(); if (el.getAttribute('data-h') !== h) { el.innerHTML = h; el.setAttribute('data-h', h); }
+      }
+      if (E) {
+        if (!bar) { bar = document.createElement('div'); bar.className = 'r104-exambar'; host.appendChild(bar); }
+        var bh = '<span>🎓 ' + esc(nm(E.skill) + L(' 升级考 · Lv.', ' Level-up Test · Lv.') + E.target) + '</span><span>' + Math.min(10, E.n + 1) + '/10 · ' + esc(L('答对 ', 'correct ')) + E.correct + '</span>';
+        if (bar.innerHTML !== bh) bar.innerHTML = bh;
+      } else if (bar) bar.remove();
+    });
+  }
+
+  /* ---------- 升级考 ---------- */
+  var E = null;
+  function bankFor(k, lv) {
+    var bank = []; try { bank = (typeof window.collectQuestionBank === 'function') ? window.collectQuestionBank() : []; } catch (_) {}
+    return bank.filter(function (q) { return q && q.id && RAW[k].indexOf(q.skill) >= 0 && Number(q.level) === lv && q.track !== 'zero' && !/^qb_z_/.test(String(q.id)) && !/^officer-|^ai-/.test(String(q.id)); });
+  }
+  function startExam(k) {
+    rpc('r104_exam_start', { p_skill: k }).then(function (d) {
+      if (!d || !d.ok) { toast(d && d.reason === 'retry_tomorrow' ? L('这次没通过，明天可以再考', 'Not passed — you can retry tomorrow') : L('暂时不能参加升级考', 'Level-up Test unavailable')); load(true); return; }
+      var pool = bankFor(k, d.target).sort(function () { return Math.random() - 0.5; });
+      if (pool.length < 10) { toast(L('题库不足，暂时不能考试', 'Not enough questions yet')); return; }
+      E = { id: d.exam_id, skill: k, target: d.target, qs: pool.slice(0, 10), n: 0, correct: 0 };
+      (window.appState || {}).r104Exam = E;
+      toast(L(nm(k) + '升级考开始：10 题对 8 题升到 Lv.' + d.target, nm(k) + ' Level-up Test: 8 of 10 to reach Lv.' + d.target));
+      startPractice(k);
+    }, function () { toast(L('网络有点问题，请稍后再试', 'Network issue, try again')); });
+  }
+  window.r104StartExam = startExam;
+  var origLoad = window.loadNextAdaptiveQuestion;
+  function wrapLoad() {
+    if (typeof window.loadNextAdaptiveQuestion !== 'function' || window.loadNextAdaptiveQuestion.__r104) return;
+    origLoad = window.loadNextAdaptiveQuestion;
+    var w = function () {
+      var A = window.appState || {};
+      if (E && A.r104Exam === E && E.n < 10) {
+        var q = E.qs[E.n];
+        try { if (typeof window.stopSpeakingCapture === 'function') window.stopSpeakingCapture(false); } catch (_) {}
+        A.currentQuestion = q; A.selectedOptionIndex = null; A.questionAnswered = false; A.latestSpeechTranscript = ''; A.hasRecordedSpeech = false; A.speechChunks = []; A.latestGrammar = null;
+        A.speechAttemptId = (A.speechAttemptId || 0) + 1;
+        if (typeof window.r104Render === 'function') window.r104Render();
+        paintPicker(); return;
+      }
+      return origLoad.apply(this, arguments);
+    };
+    w.__r104 = true; window.loadNextAdaptiveQuestion = w;
+  }
+  window.r104ExamResult = function (q, ok, expl) {
+    var A = window.appState || {}; var ans = A.tl85Answer || {}; A.tl85Answer = null;
+    var box = document.getElementById('feedbackBox'), ti = document.getElementById('feedbackTitle'), ex = document.getElementById('feedbackExplanation'), ic = document.getElementById('feedbackIcon');
+    function show(cls, title) {
+      if (!box) return;
+      box.classList.remove('hidden', 'bg-emerald-50', 'border-emerald-200', 'text-emerald-900', 'bg-rose-50', 'border-rose-200', 'text-rose-900', 'bg-amber-50', 'border-amber-200', 'text-amber-900', 'bg-slate-50', 'border-slate-200', 'text-slate-800');
+      box.classList.add.apply(box.classList, cls); if (ic) ic.innerHTML = ''; if (ti) ti.textContent = title; if (ex) ex.textContent = expl || '';
+    }
+    return rpc('r104_exam_answer', { p_exam: E.id, p_question_id: String(q.id), p_answer: ans, p_client_correct: !!ok }).then(function (d) {
+      if (!d || !d.ok) { show(['bg-amber-50', 'border-amber-200', 'text-amber-900'], L('这题没能计入升级考', 'This answer was not counted')); var extra = bankFor(E.skill, E.target).filter(function (x) { return E.qs.indexOf(x) < 0; })[0]; if (extra) E.qs[E.n] = extra; paintPicker(); return; }
+      E.n = d.answered; E.correct = d.correct;
+      var head = (d.is_correct ? L('✅ 答对了', '✅ Correct') : L('❌ 答错了', '❌ Wrong')) + L(' · 升级考 ', ' · Level-up Test ') + d.answered + '/10';
+      if (d.done) {
+        var k = E.skill, tgt = E.target; E = null; A.r104Exam = null;
+        if (d.state) setState(d);
+        head += d.passed ? L(' · 🎉 通过！' + nm(k) + '升到 Lv.' + tgt, ' · 🎉 Passed! ' + nm(k) + ' is now Lv.' + tgt) : L(' · 这次答对 ' + d.correct + ' 题，明天可以再考', ' · ' + d.correct + '/10 this time — retry tomorrow');
+        toast(d.passed ? L('升级考通过！' + nm(k) + ' Lv.' + tgt, 'Level-up Test passed! ' + nm(k) + ' Lv.' + tgt) : L('升级考未通过（' + d.correct + '/10），明天再来', 'Not passed (' + d.correct + '/10) — retry tomorrow'));
+      }
+      show(d.is_correct ? ['bg-emerald-50', 'border-emerald-200', 'text-emerald-900'] : ['bg-rose-50', 'border-rose-200', 'text-rose-900'], head);
+      paintPicker();
+    }, function () { show(['bg-amber-50', 'border-amber-200', 'text-amber-900'], L('网络有点问题，这题没能计入', 'Network issue — not counted')); });
+  };
+
+  /* ---------- 新用户：按技能选起点 / 快速定级 ---------- */
+  var startMode = false, startPick = null, place = null, startDefault = null;
+  window.r104OnboardStart = function (lv) { startDefault = lv; if (startPick) SK.forEach(function (k) { startPick[k] = lv; }); };
+  function maybeStart() {
+    if (!S || !S.state || S.state.start_done) return;
+    try { if (sessionStorage.getItem('tl_r104_start_later')) return; } catch (_) {}
+    if (document.body.classList.contains('r104-sheet-on')) return;
+    var home = document.getElementById('tl69Home'); if (!home || !home.offsetParent) return;
+    if (document.querySelector('#onboardingModal:not(.hidden)')) return;
+    startMode = true; startPick = {}; SK.forEach(function (k) { startPick[k] = (sk(k) || {}).lv || startDefault || 1; }); place = null;
+    renderSheet(); document.body.classList.add('r104-sheet-on');
+  }
+  function renderStart() {
+    var sh = ensureSheet();
+    if (place) return renderPlace();
+    sh.innerHTML = '<div class="grab"></div><div class="r104-top"><span class="r104-ic" aria-hidden="true">🎯</span><div class="r104-t"><div class="r104-k">' + esc(L('选择起点', 'Pick your start')) + '</div><div class="r104-n" style="font-size:17px">' + esc(L('每项技能各选一个等级', 'Choose a level for each skill')) + '</div></div><button type="button" class="r104-x" data-r104-act="later" aria-label="' + esc(L('稍后', 'Later')) + '">✕</button></div>' +
+      SK.map(function (k) { return '<div class="r104-srow"><span class="nm">' + esc(nm(k)) + '</span><div class="r104-seg" role="radiogroup">' + [1, 2, 3, 4, 5].map(function (l) { return '<button type="button" data-r104-start="' + k + ':' + l + '"' + (startPick[k] === l ? ' class="on"' : '') + '><b>Lv.' + l + '</b></button>'; }).join('') + '</div></div>'; }).join('') +
+      '<div class="r104-rule">' + esc(L('不确定？做个快速定级：每项约 3 题。以后可以随时降级；升级需要通过升级考。', 'Not sure? Take a quick placement test (about 3 questions per skill). You can lower a level any time; raising needs a Level-up Test.')) + '</div>' +
+      '<div class="r104-acts"><button type="button" class="ex" data-r104-act="place">' + esc(L('快速定级', 'Placement test')) + '</button></div>' +
+      '<button type="button" class="r104-go" data-r104-act="startok">' + esc(L('确定起点 →', 'Confirm →')) + '</button>';
+  }
+  function placeQ(k, lv) {
+    var pool = bankFor(k, lv).filter(function (q) { return place.used.indexOf(q.id) < 0; });
+    var mcq = pool.filter(function (q) { return Array.isArray(q.options) && q.options.length >= 2 && q.answerIndex != null; });
+    var q = (mcq.length ? mcq : pool)[Math.floor(Math.random() * (mcq.length ? mcq : pool).length)] || null;
+    if (q) place.used.push(q.id); return q;
+  }
+  function renderPlace() {
+    var sh = ensureSheet(), k = SK[place.si], q = place.q;
+    var body = q ? (esc(q.context || q.audioText || q.targetSpeech || q.dictationText || '') + (q.prompt ? '<div style="margin-top:6px;font-weight:900">' + esc(q.prompt) + '</div>' : '')) : '';
+    var opts = q && Array.isArray(q.options) && q.answerIndex != null ? q.options.map(function (o, i) { return '<button type="button" data-r104-pa="' + i + '">' + esc(String.fromCharCode(65 + i) + '. ' + o) + '</button>'; }).join('')
+      : '<button type="button" data-r104-pa="yes">' + esc(L('我能轻松读出 / 写出类似的句子', 'I can comfortably say / write this')) + '</button><button type="button" data-r104-pa="no">' + esc(L('有点难', 'This is hard for me')) + '</button>';
+    sh.innerHTML = '<div class="grab"></div><div class="r104-top"><span class="r104-ic" aria-hidden="true">' + IC[k] + '</span><div class="r104-t"><div class="r104-k">' + esc(L('快速定级', 'Placement test')) + ' · ' + esc(nm(k)) + ' ' + (place.qi + 1) + '/3</div><div class="r104-n" style="font-size:17px">Lv.' + place.lv + '</div></div><button type="button" class="r104-x" data-r104-act="placeoff" aria-label="' + esc(L('返回', 'Back')) + '">✕</button></div>' +
+      '<div class="r104-pq">' + body + '</div><div class="r104-po">' + opts + '</div>';
+  }
+  function placeAnswer(v) {
+    var q = place.q, ok = v === 'yes' || (v !== 'no' && Number(v) === Number(q && q.answerIndex));
+    if (ok) place.best = Math.max(place.best, place.lv);
+    place.lv = Math.max(1, Math.min(5, place.lv + (ok ? 1 : -1)));
+    place.qi++;
+    if (place.qi >= 3) { startPick[SK[place.si]] = Math.max(1, place.best); place.si++; place.qi = 0; place.lv = 2; place.best = 0; }
+    if (place.si >= SK.length) { place = null; toast(L('定级完成，可以再微调后确定', 'Placement done — adjust if you like, then confirm')); renderStart(); return; }
+    place.q = placeQ(SK[place.si], place.lv); renderPlace();
+  }
+
+  /* ---------- 事件 ---------- */
+  window.addEventListener('click', function (e) {
+    var t = e.target && e.target.closest ? e.target : null; if (!t) return;
+    var x = t.closest('[data-r104-sheet]');
+    if (x && !r104Click) { e.preventDefault(); e.stopPropagation(); openSheet(x.getAttribute('data-r104-sheet')); return; }
+    if ((x = t.closest('[data-r104-mode]'))) { e.preventDefault(); e.stopPropagation(); setMode(x.getAttribute('data-r104-mode')); return; }
+    if ((x = t.closest('[data-r104-start]'))) { var p = x.getAttribute('data-r104-start').split(':'); startPick[p[0]] = Number(p[1]); renderStart(); return; }
+    if ((x = t.closest('[data-r104-pa]'))) { placeAnswer(x.getAttribute('data-r104-pa')); return; }
+    if ((x = t.closest('[data-r104-act]'))) {
+      var a = x.getAttribute('data-r104-act');
+      if (a === 'close') { if (startMode) { try { sessionStorage.setItem('tl_r104_start_later', '1'); } catch (_) {} } closeSheet(); }
+      else if (a === 'later') { try { sessionStorage.setItem('tl_r104_start_later', '1'); } catch (_) {} closeSheet(); }
+      else if (a === 'go') startPractice(sheetSkill);
+      else if (a === 'exam') { var k = sheetSkill; closeSheet(); startExam(k); }
+      else if (a === 'lower') {
+        if (!lowerArm) { lowerArm = true; renderSheet(); return; }
+        var s = sk(sheetSkill), k2 = sheetSkill;
+        rpc('r104_lower', { p_skill: k2, p_level: Number(s.lv) - 1 }).then(function (d) { setState(d); lowerArm = false; if (sheetSkill) renderSheet(); toast(L(nm(k2) + '已调整到 Lv.' + (sk(k2) || {}).lv, nm(k2) + ' set to Lv.' + (sk(k2) || {}).lv)); }, function () { toast(L('调整失败，请稍后再试', 'Could not change, try again')); });
+      }
+      else if (a === 'place') { place = { si: 0, qi: 0, lv: 2, best: 0, used: [] }; place.q = placeQ(SK[0], 2); renderPlace(); }
+      else if (a === 'placeoff') { place = null; renderStart(); }
+      else if (a === 'startok') { rpc('r104_set_start', { p_levels: startPick }).then(function (d) { setState(d); closeSheet(); toast(L('起点已设好，开始练习吧', 'Start levels saved — let\'s practice')); }, function () { toast(L('保存失败，请稍后再试', 'Could not save, try again')); }); }
+    }
+  }, true);
+  document.addEventListener('click', function (e) {
+    var b = e.target && e.target.closest && e.target.closest('#tl69Back');
+    if (b && E) { E = null; (window.appState || {}).r104Exam = null; toast(L('已退出升级考', 'Left the Level-up Test')); }
+  }, true);
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && document.body.classList.contains('r104-sheet-on') && !startMode) closeSheet(); });
+
+  /* ---------- 启动 / 账号切换 ---------- */
+  function tick() {
+    wrapLoad();
+    var u = user();
+    if (!u) { if (S) { S = null; window.r104State = null; uidLoaded = null; paint(); } }
+    else if (uidLoaded !== u.id) load(true);
+    else { paint(); maybeStart(); }
+  }
+  setInterval(tick, 1200);
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', tick); else tick();
+})();
+</script>
+<!-- R104 per-skill levels:end -->
 </body></html>
