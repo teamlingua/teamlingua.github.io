@@ -34809,9 +34809,10 @@ window.CR_ASSET_BASE = window.CR_ASSET_BASE || "cr/";
     return h;
   }
   function lessonCard(nameKey, g, o) {
+    var pre = lang() === 'zh' ? '' : '<small class="tl95-from">from </small>', suf = lang() === 'zh' ? '起' : '';   /* r95：口语课价格加「起」 */
     return '<div class="tl99-card"><h4>' + T(nameKey) + '</h4><div class="tl99-pr">' +
-      '<div class="r"><span class="pn">' + T('gT') + '</span><span class="pv">' + g + '<small>' + T('perL') + '</small></span></div>' +
-      '<div class="r"><span class="pn">' + T('oT') + '</span><span class="pv">' + o + '<small>' + T('perL') + '</small></span></div></div>' +
+      '<div class="r"><span class="pn">' + T('gT') + '</span><span class="pv">' + pre + g + '<small>' + T('perL') + suf + '</small></span></div>' +
+      '<div class="r"><span class="pn">' + T('oT') + '</span><span class="pv">' + pre + o + '<small>' + T('perL') + suf + '</small></span></div></div>' +
       '<ul class="tl99-ul">' + li(T('cl1')) + li(T('cl2')) + li(T('cl3')) + '</ul>' + btn() + '</div>';
   }
   function packCard(n, a, price) {
@@ -34819,7 +34820,7 @@ window.CR_ASSET_BASE = window.CR_ASSET_BASE || "cr/";
   }
   function coursePage() {
     var h = '<p class="tl99-lead">' + T('cLead') + '</p><div class="tl99-grid2">' +
-      lessonCard('spT', '¥49', '¥149') + lessonCard('nzT', '¥89', '¥200') + '</div>';
+      lessonCard('spT', '¥49', '¥149') + '</div>';   /* r95：不显示新西兰外教课 */
     h += '<h3 class="tl99-h">' + T('tpT') + '</h3><div class="tl99-grid2">' + packCard('tpMn', 'tpMa', '¥528') + packCard('tpAn', 'tpAa', '¥269') + '</div>';
     h += '<div class="tl99-topics"><div class="tt">' + T('tpTopics') + '</div>' + T('lv').map(function (x) { return '<p><b>' + x[0] + '</b>' + x[1] + '</p>'; }).join('') + '</div>';
     return h;
@@ -35793,4 +35794,9 @@ button.tlh2-wx.sm svg{width:15px;height:15px}
 </script>
 <!-- r94-fixes:end -->
 
+<!-- r95-course: 外教线上课只显示口语课一档（单卡居中、不过宽） -->
+<style id="r95-course-css">
+#tl99Page .tl99-scroll > .tl99-grid2:first-of-type:has(> .tl99-card:only-child){grid-template-columns:minmax(0,1fr)}
+@media (min-width:769px){#tl99Page .tl99-scroll > .tl99-grid2:first-of-type:has(> .tl99-card:only-child){max-width:420px;margin-left:auto;margin-right:auto}}
+</style>
 </body></html>
