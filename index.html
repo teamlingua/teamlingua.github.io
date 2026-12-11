@@ -37090,7 +37090,7 @@ img,svg,video,canvas{max-width:100%}
 <!-- R104 per-skill levels:begin -->
 <style id="r104Css">
 #tl69Modes .tl69-pill.r104-has{padding-bottom:8px;gap:4px}
-.r104-sk{display:flex;flex-direction:column;align-items:center;gap:3px;width:100%;padding:0 7px;margin-top:1px;cursor:pointer}
+.r104-sk{display:flex;flex-direction:column;align-items:center;gap:3px;width:100%;padding:0 7px;margin-top:1px;pointer-events:none}
 .r104-lv{font-size:9.5px;font-weight:900;color:#15803D;line-height:1;white-space:nowrap}
 .r104-bar{display:block;width:100%;height:4px;border-radius:999px;background:#E6F0E4;overflow:hidden}
 .r104-bar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#22C55E,#16A34A)}
@@ -37231,7 +37231,7 @@ body.r104-sheet-on #r104Dim,body.r104-sheet-on #r104Sheet{display:block}
       var s = sk(k) || {}, n = Math.min(40, Number(s.cnt) || 0), full = ready(s);
       var h = '<span class="r104-lv">Lv.' + (s.lv || 1) + '-' + (s.sub || 1) + ' · ' + n + '/40</span><span class="r104-bar"><i style="width:' + (n / 40 * 100) + '%"></i></span>' + (full ? '<span class="r104-up">' + esc(L('可升级考 ›', 'Level-up Test ›')) + '</span>' : '');
       var el = b.querySelector('.r104-sk');
-      if (!el) { el = document.createElement('span'); el.className = 'r104-sk'; el.setAttribute('data-r104-sheet', k); el.setAttribute('role', 'button'); b.appendChild(el); b.classList.add('r104-has'); }
+      if (!el) { el = document.createElement('span'); el.className = 'r104-sk'; el.setAttribute('aria-hidden', 'true'); b.appendChild(el); /* r105: display only */ b.classList.add('r104-has'); }
       if (el.getAttribute('data-h') !== h) { el.innerHTML = h; el.setAttribute('data-h', h); el.setAttribute('aria-label', nm(k) + ' Lv.' + (s.lv || 1) + '-' + (s.sub || 1)); }
       b.classList.toggle('r104-ready', full);
     });
@@ -37249,25 +37249,37 @@ body.r104-sheet-on #r104Dim,body.r104-sheet-on #r104Sheet{display:block}
     return sh;
   }
   function openSheet(k) { sheetSkill = k; lowerArm = false; renderSheet(); document.body.classList.add('r104-sheet-on'); }
-  function closeSheet() { document.body.classList.remove('r104-sheet-on'); sheetSkill = null; startMode = false; }
+  function closeSheet() { document.body.classList.remove('r104-sheet-on'); sheetSkill = null; levelPage = false; lowerArmK = null; startMode = false; }
+  var levelPage = false, lowerArmK = null;
+  function acc20(s) { var w = Array.isArray(s && s.win) ? s.win : []; if (!w.length) return null; return Math.round(100 * w.filter(function (v) { return v === true || v === 1; }).length / w.length); }
   function renderSheet() {
     var sh = ensureSheet(); if (startMode) return renderStart();
-    var k = sheetSkill, s = sk(k) || {}, lv = Number(s.lv) || 1, sub = Number(s.sub) || 1, n = Math.min(40, Number(s.cnt) || 0);
-    var steps = [1, 2, 3].map(function (i) { return i < sub ? '<span class="on">' + i + ' ' + esc(L('阶', 'step')) + ' ✓</span>' : (i === sub ? '<span class="cur">' + i + ' ' + esc(L('阶', 'step')) + ' · ' + n + '/40</span>' : '<span>' + i + ' ' + esc(L('阶', 'step')) + '</span>'); }).join('');
-    var blocked = retryBlocked(k);
+    if (!S) return;
+    levelPage = true;
+    var cards = SK.map(function (k) {
+      var s = sk(k) || {}, lv = Number(s.lv) || 1, sub = Number(s.sub) || 1, n = Math.min(40, Number(s.cnt) || 0), acc = acc20(s), blocked = retryBlocked(k);
+      var steps = [1, 2, 3].map(function (i) { return i < sub ? '<span class="on">' + i + ' ' + esc(L('阶', 'step')) + ' ✓</span>' : (i === sub ? '<span class="cur">' + i + ' ' + esc(L('阶', 'step')) + ' · ' + n + '/40</span>' : '<span>' + i + ' ' + esc(L('阶', 'step')) + '</span>'); }).join('');
+      return '<div class="r105-card" data-r105-skill="' + k + '"><div class="r105-ch"><span class="r104-ic" aria-hidden="true">' + IC[k] + '</span><div class="r104-t"><div class="r104-k">' + esc(nm(k)) + (ready(s) ? ' <span class="r104-up">' + esc(L('可升级考', 'Level-up Test ready')) + '</span>' : '') + '</div>' +
+        '<div class="r104-n" style="font-size:17px">Lv.' + lv + '-' + sub + ' <small>' + esc(lvn(lv)) + '</small></div></div></div>' +
+        '<div class="r104-pbar"><i style="width:' + (n / 40 * 100) + '%"></i></div><div class="r104-steps">' + steps + '</div>' +
+        '<div class="r105-acc">' + esc(L('本阶 ', 'This step ') + n + '/40' + L(' 题答对', ' correct')) + ' · ' + esc(L('近 20 题正确率 ', 'Last-20 accuracy ') + (acc == null ? '--' : acc + '%')) + '</div>' +
+        '<div class="r104-acts"><button type="button" data-r104-act="lower" data-r105-k="' + k + '"' + (lv <= 1 ? ' disabled' : '') + '>' + esc(lowerArmK === k ? L('确认降到 Lv.' + (lv - 1) + '？', 'Confirm Lv.' + (lv - 1) + '?') : L('降一级', 'Lower 1 level')) + '</button>' +
+        '<button type="button" class="ex" data-r104-act="exam" data-r105-k="' + k + '"' + (lv >= 5 || blocked ? ' disabled' : '') + '>' + esc(lv >= 5 ? L('已是最高级', 'Top level') : (blocked ? L('明天可再考', 'Retry tomorrow') : L('参加升级考 · Lv.' + (lv + 1), 'Level-up Test · Lv.' + (lv + 1)))) + '</button></div></div>';
+    }).join('');
     sh.innerHTML = '<div class="grab"></div>' +
-      '<div class="r104-top"><span class="r104-ic" aria-hidden="true">' + IC[k] + '</span><div class="r104-t"><div class="r104-k">' + esc(nm(k) + L(' · 当前等级', ' · Current level')) + '</div><div class="r104-n">Lv.' + lv + '-' + sub + ' <small>' + esc(lvn(lv)) + '</small></div></div><button type="button" class="r104-x" data-r104-act="close" aria-label="' + esc(L('关闭', 'Close')) + '">✕</button></div>' +
-      '<div class="r104-prog"><div class="r104-pr"><span>' + esc(L('本阶进度', 'This step')) + '</span><b>' + n + ' / 40 ' + esc(L('题答对', 'correct')) + '</b></div><div class="r104-pbar"><i style="width:' + (n / 40 * 100) + '%"></i></div><div class="r104-steps">' + steps + '</div></div>' +
-      '<div class="r104-rule">' + esc(L('每个小阶需答对 40 题，满 3 阶可参加升级考（10 题对 8 题升级）', 'Each step needs 40 correct answers; after 3 steps take the Level-up Test (8 of 10 to level up)')) + '</div>' +
-      '<div class="r104-acts"><button type="button" data-r104-act="lower"' + (lv <= 1 ? ' disabled' : '') + '>' + esc(lowerArm ? L('确认降到 Lv.' + (lv - 1) + '？', 'Confirm Lv.' + (lv - 1) + '?') : L('降一级', 'Lower 1 level')) + '</button>' +
-      '<button type="button" class="ex" data-r104-act="exam"' + (lv >= 5 || blocked ? ' disabled' : '') + '>' + esc(lv >= 5 ? L('已是最高级', 'Top level') : (blocked ? L('明天可再考', 'Retry tomorrow') : L('参加升级考', 'Level-up Test'))) + '</button></div>' +
+      '<div class="r104-top"><span class="r104-ic" aria-hidden="true">📊</span><div class="r104-t"><div class="r104-k">' + esc(L('学习等级', 'Learning levels')) + '</div><div class="r104-n">' + esc(L('综合 ', 'Overall ')) + 'Lv.' + S.overall + ' <small>' + esc(lvn(S.overall)) + '</small></div></div><button type="button" class="r104-x" data-r104-act="close" aria-label="' + esc(L('关闭', 'Close')) + '">✕</button></div>' +
       '<div class="r104-mode-h"><span>' + esc(L('今日练习模式', 'Daily mode')) + '</span><small>' + esc(L('会记住你的选择', 'Remembered for you')) + '</small></div>' +
       '<div class="r104-seg" role="radiogroup" aria-label="' + esc(L('今日练习模式', 'Daily mode')) + '">' + segHtml(S.mode) + '</div>' +
-      '<button type="button" class="r104-go" data-r104-act="go">' + esc(L('开始练' + nm(k) + ' →', 'Start ' + nm(k) + ' →')) + '</button>';
+      '<div class="r105-cards">' + cards + '</div>' +
+      '<div class="r104-rule">' + esc(L('降一级：随时可以，每次降一个大等级，并重置该技能的小阶进度。', 'Lower 1 level: any time; it drops one major level and resets that skill\'s step progress.')) + '</div>' +
+      '<div class="r104-rule">' + esc(L('升级考：随时可以参加，考下一级的 10 题，答对 8 题升级；未通过或中途退出算未通过，第二天可以再考。', 'Level-up Test: take it any time — 10 questions at the next level, 8 of 10 to level up; failing or quitting counts as not passed, and you can retry the next day.')) + '</div>' +
+      '<div class="r104-rule">' + esc(L('每个小阶需答对 40 题（近 20 题正确率 ≥70%）；综合等级是四项技能等级的平均值。', 'Each step needs 40 correct answers (last-20 accuracy ≥70%); the overall level is the average of the four skills.')) + '</div>';
   }
+  function openLevelPage() { if (!S || !user()) return; lowerArmK = null; renderSheet(); document.body.classList.add('r104-sheet-on'); }
+  window.r105OpenLevelPage = openLevelPage;
   function setMode(m) {
     if (!S || S.mode === m) return;
-    var prev = S.mode; S.mode = m; paint(); if (sheetSkill) renderSheet();
+    var prev = S.mode; S.mode = m; paint(); if (levelPage && document.body.classList.contains('r104-sheet-on')) renderSheet();
     var x = MODES[m];
     toast(m === 'easy' ? L('已切换到轻松模式，题目会简单一点', 'Switched to Easy — questions will be a bit easier') : (m === 'challenge' ? L('已切换到挑战模式，题目会难一点', 'Switched to Challenge — questions will be a bit harder') : L('已切换到标准模式，按当前等级出题', 'Switched to Standard — questions at your level')));
     rpc('r104_set_mode', { p_mode: m }).then(setState, function () { S.mode = prev; paint(); toast(L('切换失败，请稍后再试', 'Could not switch, try again')); });
@@ -37411,7 +37423,7 @@ body.r104-sheet-on #r104Dim,body.r104-sheet-on #r104Sheet{display:block}
   window.addEventListener('click', function (e) {
     var t = e.target && e.target.closest ? e.target : null; if (!t) return;
     var x = t.closest('[data-r104-sheet]');
-    if (x && !r104Click) { e.preventDefault(); e.stopPropagation(); openSheet(x.getAttribute('data-r104-sheet')); return; }
+    /* r105: home tiles no longer open the level sheet */
     if ((x = t.closest('[data-r104-mode]'))) { e.preventDefault(); e.stopPropagation(); setMode(x.getAttribute('data-r104-mode')); return; }
     if ((x = t.closest('[data-r104-start]'))) { var p = x.getAttribute('data-r104-start').split(':'); startPick[p[0]] = Number(p[1]); renderStart(); return; }
     if ((x = t.closest('[data-r104-pa]'))) { placeAnswer(x.getAttribute('data-r104-pa')); return; }
@@ -37420,11 +37432,12 @@ body.r104-sheet-on #r104Dim,body.r104-sheet-on #r104Sheet{display:block}
       if (a === 'close') { if (startMode) { try { sessionStorage.setItem('tl_r104_start_later', '1'); } catch (_) {} } closeSheet(); }
       else if (a === 'later') { try { sessionStorage.setItem('tl_r104_start_later', '1'); } catch (_) {} closeSheet(); }
       else if (a === 'go') startPractice(sheetSkill);
-      else if (a === 'exam') { var k = sheetSkill; closeSheet(); startExam(k); }
+      else if (a === 'exam') { var k = x.getAttribute('data-r105-k'); if (!k) return; closeSheet(); startExam(k); }
       else if (a === 'lower') {
-        if (!lowerArm) { lowerArm = true; renderSheet(); return; }
-        var s = sk(sheetSkill), k2 = sheetSkill;
-        rpc('r104_lower', { p_skill: k2, p_level: Number(s.lv) - 1 }).then(function (d) { setState(d); lowerArm = false; if (sheetSkill) renderSheet(); toast(L(nm(k2) + '已调整到 Lv.' + (sk(k2) || {}).lv, nm(k2) + ' set to Lv.' + (sk(k2) || {}).lv)); }, function () { toast(L('调整失败，请稍后再试', 'Could not change, try again')); });
+        var k2 = x.getAttribute('data-r105-k'); if (!k2) return;
+        if (lowerArmK !== k2) { lowerArmK = k2; renderSheet(); return; }
+        var s = sk(k2);
+        rpc('r104_lower', { p_skill: k2, p_level: Number(s.lv) - 1 }).then(function (d) { setState(d); lowerArmK = null; if (levelPage) renderSheet(); toast(L(nm(k2) + '已调整到 Lv.' + (sk(k2) || {}).lv, nm(k2) + ' set to Lv.' + (sk(k2) || {}).lv)); }, function () { toast(L('调整失败，请稍后再试', 'Could not change, try again')); });
       }
       else if (a === 'place') { place = { si: 0, qi: 0, lv: 2, best: 0, used: [] }; place.q = placeQ(SK[0], 2); renderPlace(); }
       else if (a === 'placeoff') { place = null; renderStart(); }
@@ -37450,4 +37463,95 @@ body.r104-sheet-on #r104Dim,body.r104-sheet-on #r104Sheet{display:block}
 })();
 </script>
 <!-- R104 per-skill levels:end -->
+<!-- R105 level page entry + prompts:begin -->
+<style id="r105Css">
+.r105-cards{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+.r105-card{padding:12px 14px;border-radius:18px;background:#fff;border:1.5px solid #EFE6D5;box-shadow:0 2px 0 #F0E6D2}
+.r105-ch{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.r105-ch .r104-ic{width:40px;height:40px;font-size:19px}
+.r105-acc{margin-top:7px;font-size:11.5px;font-weight:800;color:#8A7460}
+.r105-card .r104-acts{margin-top:8px}
+#r104Sheet .r104-rule+.r104-rule{margin-top:4px}
+#tl69MeView .r105-row .rt{white-space:nowrap;max-width:60%;overflow:hidden;text-overflow:ellipsis}
+#r105Prompt{position:fixed;left:50%;transform:translateX(-50%);bottom:84px;z-index:119;display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center;max-width:min(92vw,520px);padding:9px 12px 9px 14px;border-radius:18px;background:#3F2F1E;color:#FFFBF2;font-size:13px;font-weight:800;box-shadow:0 8px 20px rgba(63,47,30,.25);font-family:inherit}
+#r105Prompt button.lnk{border:0;border-radius:999px;background:#F97316;color:#fff;font:inherit;font-size:12.5px;padding:4px 10px;cursor:pointer;white-space:nowrap}
+#r105Prompt button.x{border:0;background:transparent;color:#E8D9BE;font-size:13px;cursor:pointer;padding:2px 4px}
+</style>
+<script id="r105Js">
+(function () {
+  'use strict';
+  var SK = ['listening', 'speaking', 'reading', 'writing'];
+  var MAP = { listening: 'listening', dictation: 'listening', speaking: 'speaking', reading: 'reading', writing: 'writing' };
+  function en() { try { return (typeof window.getLang === 'function' ? window.getLang() : 'zh') === 'en'; } catch (_) { return false; } }
+  function L(zh, e) { return en() ? e : zh; }
+  var NM = { listening: ['听力', 'Listening'], speaking: ['口语', 'Speaking'], reading: ['阅读', 'Reading'], writing: ['写作', 'Writing'] };
+  function nm(k) { return L(NM[k][0], NM[k][1]); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function user() { try { return (window.appState || {}).currentUser || null; } catch (_) { return null; } }
+  function st() { return window.r104State || null; }
+  function today() { var d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
+  function pkey(kind, k) { var u = user(); return 'tl_r105_prompt_' + (u && u.id) + '_' + k + '_' + kind; }
+  function shownToday(kind, k) { try { return localStorage.getItem(pkey(kind, k)) === today(); } catch (_) { return false; } }
+  function markShown(kind, k) { try { localStorage.setItem(pkey(kind, k), today()); } catch (_) {} }
+
+  /* ---------- 个人中心：学习等级 row ---------- */
+  function paintRow() {
+    var v = document.getElementById('tl69MeView'); if (!v) return;
+    var row = v.querySelector('.r105-row'), S = st(), u = user();
+    if (!u || !S) { if (row) row.remove(); return; }
+    var groups = v.querySelectorAll('.tl69-group'); var g = null;
+    for (var i = 0; i < groups.length; i++) { var gh = groups[i].querySelector('.gh'); if (gh && /学习与进度|LEARNING|学習/.test(gh.textContent)) { g = groups[i]; break; } }
+    if (!g) return;
+    if (!row) { row = document.createElement('button'); row.type = 'button'; row.className = 'tl69-item r105-row'; row.setAttribute('data-r105-open', '1'); }
+    var h = '<span class="ic">📊</span><span>' + esc(L('学习等级', 'Learning levels')) + '</span><span class="rt">' + esc(L('综合 ', 'Overall ') + 'Lv.' + S.overall) + ' ›</span>';
+    if (row.getAttribute('data-h') !== h) { row.innerHTML = h; row.setAttribute('data-h', h); }
+    if (row.parentNode !== g || g.children[1] !== row) { var gh2 = g.querySelector('.gh'); g.insertBefore(row, gh2 ? gh2.nextSibling : g.firstChild); }
+  }
+
+  /* ---------- 情境提示 ---------- */
+  var sess = {}, inPractice = false, wasFocus = false;
+  function skillNow() { var A = window.appState || {}; var q = A.currentQuestion || {}; if (A.practiceTab === 'zero' || A.reviewMode || A.r104Exam) return null; return MAP[String(q.skill || '').toLowerCase()] || null; }
+  document.addEventListener('click', function (e) {
+    var t = e.target; if (!t || !t.closest) return;
+    if (t.closest('[data-r105-open]')) { e.preventDefault(); if (window.r105OpenLevelPage) window.r105OpenLevelPage(); return; }
+    if (t.closest('[data-r105-link]')) { hidePrompt(); if (window.r105OpenLevelPage) window.r105OpenLevelPage(); return; }
+    if (t.closest('[data-r105-x]')) { hidePrompt(); return; }
+    if (t.closest('#exerciseInteractiveArea, #feedbackBox, #writingAnswerInput')) { var k = skillNow(); if (k) sess[k] = true; }
+    if (t.closest('#tl69Back')) setTimeout(endSession, 600);
+  }, true);
+  function focusOn() { return document.body.classList.contains('tl69-focus'); }
+  function endSession() {
+    var S = st(); if (!S || !user()) { sess = {}; return; }
+    var practiced = Object.keys(sess); sess = {};
+    for (var i = 0; i < practiced.length; i++) {
+      var k = practiced[i], s = S.state[k] || {}, w = Array.isArray(s.win) ? s.win : [];
+      if (w.length >= 5) { var acc = w.filter(function (v) { return v === true || v === 1; }).length / w.length;
+        if (acc < 0.5 && Number(s.lv) > 1 && !shownToday('hard', k)) { markShown('hard', k); showPrompt(L('这项有点难？可以降一级', 'Finding ' + nm(k) + ' hard? You can lower it 1 level'), L('去调整 ›', 'Adjust ›')); return; } }
+    }
+    checkReady();
+  }
+  function checkReady() {
+    var S = st(); if (!S || !user() || focusOn()) return;
+    for (var i = 0; i < SK.length; i++) { var k = SK[i], s = S.state[k] || {};
+      if ((s.ready === true || (Number(s.sub) === 3 && Number(s.cnt) >= 40)) && Number(s.lv) < 5 && !shownToday('ready', k)) { markShown('ready', k); showPrompt(L(nm(k) + '可以参加升级考了', nm(k) + ': Level-up Test available'), L('去看看 ›', 'See ›')); return; } }
+  }
+  var pt = 0;
+  function showPrompt(text, link) {
+    var p = document.getElementById('r105Prompt');
+    if (!p) { p = document.createElement('div'); p.id = 'r105Prompt'; p.setAttribute('role', 'status'); document.body.appendChild(p); }
+    p.innerHTML = '<span></span><button type="button" class="lnk" data-r105-link="1"></button><button type="button" class="x" data-r105-x="1" aria-label="' + esc(L('关闭', 'Close')) + '">✕</button>';
+    p.children[0].textContent = text; p.children[1].textContent = link;
+    clearTimeout(pt); pt = setTimeout(hidePrompt, 9000);
+  }
+  function hidePrompt() { var p = document.getElementById('r105Prompt'); if (p) p.remove(); }
+  setInterval(function () {
+    paintRow();
+    var f = focusOn();
+    if (wasFocus && !f) endSession();
+    wasFocus = f;
+    if (!f) checkReady();
+  }, 1200);
+})();
+</script>
+<!-- R105 level page entry + prompts:end -->
 </body></html>
