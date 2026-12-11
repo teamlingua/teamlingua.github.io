@@ -35942,10 +35942,12 @@ button.tlh2-wx.sm svg{width:15px;height:15px}
   };
   window.tlMemberRing = function (uid) { var t = tierOf(uid); return t ? ' tl-member-ring tl-tier-' + t : ''; };
   window.tlMemberCrown = function (uid) { var t = tierOf(uid); if (!t) return ''; ensureDefs(); return '<span class="tl-member-crn" data-tier="' + t + '">' + crownSvg(t) + '</span>'; };
+  window.tlMemberCrownFor = function (t) { if (!MET[t]) return ''; ensureDefs(); return '<span class="tl-member-crn" data-tier="' + t + '">' + crownSvg(t) + '</span>'; };
   window.tlMemberTier = tierOf;
   window.tlIsMember = function (uid) { return !!(uid && MEM[uid]); };
   function loadMembers() {
-    var c = client(); if (!c || !me()) return;
+    var c = client(); if (!c) return;
+    if (!me()) { try { c.auth.getSession().then(function (r) { if (r && r.data && r.data.session) setTimeout(loadMembers, 800); }); } catch (_) {} return; }
     c.rpc('active_member_tiers').then(function (r) {
       if (r.error) return;
       var next = {}; (r.data || []).forEach(function (x) { if (x && x.user_id) next[x.user_id] = x.period || 'm'; });
@@ -36233,4 +36235,241 @@ button.tlh2-wx.sm svg{width:15px;height:15px}
 <!-- r98-retention:end -->
 
 
+<!-- r99-members:begin (subscription badges, Me member card, expiry reminder, partner board badges) -->
+<style id="r99-css">
+/* 1. subscription page: badge on each period price row */
+.tl99-pr .r{align-items:center}
+.tl99-pr .pn{display:inline-flex;align-items:center;gap:6px;min-width:0}
+.tl99-pr .pn .tl-member-badge{margin-left:0}
+/* 2. Me page member card */
+#pw1Mem.r99-on{cursor:pointer}
+.r99-mc{display:flex;align-items:center;gap:14px;padding:16px 16px 14px;position:relative}
+.r99-mc .r99-avw{flex:none;display:flex;align-items:center;justify-content:center;padding:4px}
+.r99-mc .tl69-av{width:56px;height:56px;font-size:22px}
+.r99-mc .r99-tx{flex:1;min-width:0}
+.r99-mc .r99-name{display:flex;align-items:center;flex-wrap:wrap;gap:6px;font-size:16px;font-weight:900;color:#3F2F1E;line-height:1.3}
+.r99-mc .r99-name .tl-member-badge{margin-left:0;zoom:1.45}
+.r99-mc .r99-gift{font-size:11px;font-weight:800;color:#9A6B00;background:#FFF3CC;border-radius:999px;padding:1px 7px}
+.r99-mc .r99-line{margin-top:4px;font-size:12.5px;font-weight:700;color:#6B5A45;line-height:1.45}
+.r99-mc .r99-days{font-weight:900;color:#15803D}
+.r99-mc .r99-days.soon{color:#EA580C}
+.r99-btn{flex:none;border:0;border-radius:999px;padding:9px 14px;font:inherit;font-size:13px;font-weight:900;color:#fff;background:#16A34A;box-shadow:0 3px 0 #15803D;cursor:pointer;white-space:nowrap}
+.r99-mc.free{background:linear-gradient(135deg,#FFFBEB,#F0FDF4)}
+.r99-prev{display:flex;gap:4px;align-items:flex-end;flex:none;padding:2px 4px}
+.r99-prev .tl-member-badge{margin-left:0}
+/* 3. expiry banner */
+.r99-exp{position:fixed;left:10px;right:10px;top:calc(env(safe-area-inset-top,0px) + 10px);z-index:9997;max-width:480px;margin:0 auto;display:flex;align-items:center;gap:8px;background:#FFF7ED;border:1.5px solid #FED7AA;border-radius:16px;padding:10px 10px 10px 12px;box-shadow:0 8px 24px rgba(154,52,18,.16);font-size:13px;font-weight:800;color:#7C2D12}
+.r99-exp .tx{flex:1;line-height:1.4}
+.r99-exp .r99-btn{background:#F97316;box-shadow:0 3px 0 #C2410C;padding:7px 12px;font-size:12.5px}
+.r99-exp .x{background:none;border:0;font-size:17px;line-height:1;color:#C2855A;cursor:pointer;padding:2px 4px}
+/* partner board (好友榜 / 情侣榜) badges */
+.tlp-av.tl-member-ring .tl-member-crn{top:-8px;left:-5px;width:14px;height:14px}
+.tlp-lbn .r99-pb{display:inline-flex;align-items:center;gap:3px;margin:0 2px;vertical-align:middle}
+.tlp-lbn .tl-member-badge{margin-left:0;zoom:.85}
+.tlp-lbrow .tlp-lbn[data-r99]:not([data-r99^=",|"]), .tlp-mine .tlp-lbn[data-r99]:not([data-r99^=",|"]){white-space:normal;line-height:1.5}
+</style>
+<script id="r99-js">
+(function () {
+  'use strict';
+  if (window.__r99) return; window.__r99 = true;
+  var C = {
+    mName: { zh: 'VIP · 月度会员', en: 'VIP · Monthly member', es: 'VIP · Miembro mensual', vi: 'VIP · Hội viên tháng' },
+    qName: { zh: 'VIP+ · 季度会员', en: 'VIP+ · Quarterly member', es: 'VIP+ · Miembro trimestral', vi: 'VIP+ · Hội viên quý' },
+    yName: { zh: 'SVIP · 年度会员', en: 'SVIP · Annual member', es: 'SVIP · Miembro anual', vi: 'SVIP · Hội viên năm' },
+    gift: { zh: '邀请赠送', en: 'Invite gift', es: 'Regalo por invitación', vi: 'Quà mời bạn' },
+    ai: { zh: 'AI 会员', en: 'AI Membership', es: 'Membresía IA', vi: 'Hội viên AI' },
+    aiPlus: { zh: 'AI 会员 + 每月 {n} 节外教口语课', en: 'AI Membership + {n} Live Tutor Speaking Class{s} a month', es: 'Membresía IA + {n} clase(s) oral(es) con profesor al mes', vi: 'Hội viên AI + {n} buổi luyện nói với giáo viên mỗi tháng' },
+    exp: { zh: '到期日 {d}', en: 'Expires {d}', es: 'Vence el {d}', vi: 'Hết hạn {d}' },
+    left: { zh: '还剩 {n} 天', en: '{n} days left', es: 'Quedan {n} días', vi: 'Còn {n} ngày' },
+    left1: { zh: '还剩 1 天', en: '1 day left', es: 'Queda 1 día', vi: 'Còn 1 ngày' },
+    left0: { zh: '今天到期', en: 'Expires today', es: 'Vence hoy', vi: 'Hết hạn hôm nay' },
+    renew: { zh: '续期', en: 'Renew', es: 'Renovar', vi: 'Gia hạn' },
+    freeT: { zh: '开通会员', en: 'Become a member', es: 'Hazte miembro', vi: 'Đăng ký hội viên' },
+    freeS: { zh: '解锁 VIP 徽章和会员专属功能', en: 'Unlock VIP badges and member-only features', es: 'Desbloquea insignias VIP y funciones para miembros', vi: 'Mở khóa huy hiệu VIP và tính năng dành cho hội viên' },
+    banT: { zh: '你的 {t} 会员还有 {n} 天到期', en: 'Your {t} membership expires in {n} days', es: 'Tu membresía {t} vence en {n} días', vi: 'Hội viên {t} của bạn sẽ hết hạn sau {n} ngày' },
+    ban1: { zh: '你的 {t} 会员还有 1 天到期', en: 'Your {t} membership expires in 1 day', es: 'Tu membresía {t} vence en 1 día', vi: 'Hội viên {t} của bạn sẽ hết hạn sau 1 ngày' },
+    ban0: { zh: '你的 {t} 会员今天到期', en: 'Your {t} membership expires today', es: 'Tu membresía {t} vence hoy', vi: 'Hội viên {t} của bạn hết hạn hôm nay' }
+  };
+  function langRaw() { try { return (window.getLang && window.getLang()) || localStorage.getItem('tl_lang') || 'zh'; } catch (_) { return 'zh'; } }
+  function T(k, v) { var r = C[k] || {}; var s = r[langRaw()] || r.en || k; if (v) Object.keys(v).forEach(function (n) { s = s.split('{' + n + '}').join(String(v[n])); }); return s; }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function client() { return window.sb || null; }
+  function me() { try { return window.appState && window.appState.currentUser; } catch (_) { return null; } }
+  function ls(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (_) {} }
+  function badgeFor(t) { try { return window.tlMemberBadgeFor ? window.tlMemberBadgeFor(t) : ''; } catch (_) { return ''; } }
+  function TOK(p) { return p === 'y' ? 'SVIP' : p === 'q' ? 'VIP+' : 'VIP'; }
+  function openSub() {
+    try { if (window.TL99Simple && typeof window.TL99Simple.open === 'function') { window.TL99Simple.open('sub'); try { history.replaceState(null, '', location.pathname + location.search + '#subscribe'); } catch (_) {} return; } } catch (_) {}
+    location.hash = '#subscribe';
+  }
+  window.r99OpenSub = openSub;
+
+  /* ---------- 1. subscription page badges (per price row period) ---------- */
+  var TIERS = ['m', 'q', 'y'];
+  function subBadges() {
+    document.querySelectorAll('#tl99Page .tl99-grid3 .tl99-card .tl99-pr').forEach(function (pr) {
+      var rows = pr.querySelectorAll(':scope > .r');
+      rows.forEach(function (r, j) {
+        var pn = r.querySelector('.pn'); if (!pn || j > 2) return;
+        var has = pn.querySelector('.tl-member-badge');
+        if (has && has.getAttribute('data-tier') === TIERS[j]) return;
+        if (has) has.remove();
+        pn.insertAdjacentHTML('afterbegin', badgeFor(TIERS[j]));
+      });
+    });
+  }
+
+  /* ---------- 2. membership status (one batched call, cached 60s) ---------- */
+  var ST = { uid: null, data: null, at: 0, busy: false };
+  function loadStatus(force) {
+    var u = me(), c = client();
+    if (!u || !u.id || !c) { ST.uid = null; ST.data = null; return; }
+    if (ST.uid !== u.id) { ST.uid = u.id; ST.data = null; ST.at = 0; }
+    if (ST.busy || (!force && Date.now() - ST.at < 60000)) return;
+    ST.busy = true;
+    c.rpc('my_membership_status').then(function (r) {
+      ST.busy = false;
+      if (r.error || !r.data || !r.data.ok) return;
+      ST.at = Date.now(); ST.data = r.data;
+      paintCard(true); reminder();
+    }, function () { ST.busy = false; });
+  }
+  function fmtDay(d) {
+    if (!d) return '';
+    var p = String(d).split('-'); if (p.length !== 3) return String(d);
+    return langRaw() === 'zh' ? (p[0] + '年' + (+p[1]) + '月' + (+p[2]) + '日') : new Date(Date.UTC(+p[0], +p[1] - 1, +p[2])).toLocaleDateString('en', { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' });
+  }
+  function avatarHtml(period) {
+    var src = document.querySelector('.tl69-prof .tl69-av'), a;
+    if (src) { a = src.cloneNode(true); } else { a = document.createElement('div'); a.className = 'tl69-av'; a.textContent = ((me() || {}).name || '?')[0].toUpperCase(); }
+    a.classList.remove('tl-member-ring', 'tl-tier-m', 'tl-tier-q', 'tl-tier-y');
+    a.querySelectorAll('.tl-member-crn, .tl-member-badge').forEach(function (x) { x.remove(); });
+    if (period) {
+      a.classList.add('tl-member-ring', 'tl-tier-' + period);
+      try { if (window.tlMemberCrown) { var uid = (me() || {}).id, old = window.tlMemberTier && window.tlMemberTier(uid); if (window.tlMemberCrownFor) a.insertAdjacentHTML('beforeend', window.tlMemberCrownFor(period)); } } catch (_) {}
+    }
+    return '<span class="r99-avw">' + a.outerHTML + '</span>';
+  }
+  var lastKey = '';
+  function paintCard(force) {
+    var box = document.getElementById('pw1Mem'); if (!box) return;
+    var u = me();
+    if (!u || !u.id) { box.classList.remove('r99-on'); return; }
+    loadStatus(false);
+    var d = (ST.uid === u.id) ? ST.data : null;
+    if (!d) return;
+    var p = d.is_member ? (d.period === 'y' || d.period === 'q' ? d.period : 'm') : '';
+    var key = [u.id, langRaw(), JSON.stringify(d), (document.querySelector('.tl69-prof .tl69-av') || {}).outerHTML || ''].join('|');
+    if (!force && key === lastKey && box.querySelector('.r99-mc')) return;
+    lastKey = key;
+    box.classList.add('r99-on');
+    if (!d.is_member) {
+      box.innerHTML = '<span hidden aria-hidden="true"><span class="k"></span><span class="v"></span><button type="button" data-pw1="join"></button></span>' + '<div class="r99-mc free" data-r99="sub" role="button" tabindex="0"><span class="r99-prev">' + badgeFor('m') + badgeFor('q') + badgeFor('y') + '</span>' +
+        '<span class="r99-tx"><span class="r99-name">' + esc(T('freeT')) + '</span><span class="r99-line" style="display:block">' + esc(T('freeS')) + '</span></span>' +
+        '<button type="button" class="r99-btn" data-r99="sub">' + esc(T('freeT')) + '</button>' + '</div>';
+      return;
+    }
+    var n = d.classes_per_month || 0;
+    var inc = n ? T('aiPlus', { n: n, s: n > 1 ? 'es' : '' }) : T('ai');
+    var dl = +d.days_left || 0;
+    var leftTxt = dl <= 0 ? T('left0') : dl === 1 ? T('left1') : T('left', { n: dl });
+    box.innerHTML = '<span hidden aria-hidden="true"><span class="k"></span><span class="v"></span><button type="button" data-pw1="join"></button></span>' + '<div class="r99-mc" data-r99="sub" role="button" tabindex="0">' + avatarHtml(p) +
+      '<span class="r99-tx"><span class="r99-name"><span>' + esc(T(p + 'Name')) + '</span>' + badgeFor(p) + (d.gifted ? '<span class="r99-gift">' + esc(T('gift')) + '</span>' : '') + '</span>' +
+      '<span class="r99-line" style="display:block">' + esc(inc) + '</span>' +
+      '<span class="r99-line" style="display:block">' + esc(T('exp', { d: fmtDay(d.expires_day) })) + ' · <span class="r99-days' + (dl <= 7 ? ' soon' : '') + '">' + esc(leftTxt) + '</span></span></span>' +
+      '<button type="button" class="r99-btn" data-r99="sub">' + esc(T('renew')) + '</button>' + '</div>';
+  }
+
+  /* ---------- 3. expiry reminder banner (7 / 3 / 1 day windows, once per day) ---------- */
+  function reminder() {
+    var u = me(), d = ST.data;
+    if (!u || !d || !d.is_member) { var o = document.getElementById('r99Exp'); if (o) o.remove(); return; }
+    var dl = +d.days_left, w = dl <= 1 ? 1 : dl <= 3 ? 3 : dl <= 7 ? 7 : 0;
+    if (!w) return;
+    var today = d.today || new Date().toISOString().slice(0, 10);
+    var k = 'r99_exp_' + u.id + '_' + w;
+    if (ls(k) === today || document.getElementById('r99Exp')) return;
+    ls(k, today);
+    var p = d.period === 'y' || d.period === 'q' ? d.period : 'm';
+    var msg = dl <= 0 ? T('ban0', { t: TOK(p) }) : dl === 1 ? T('ban1', { t: TOK(p) }) : T('banT', { t: TOK(p), n: dl });
+    var b = document.createElement('div'); b.className = 'r99-exp'; b.id = 'r99Exp'; b.setAttribute('role', 'status');
+    b.innerHTML = '<span class="tx">' + esc(msg) + '</span><button type="button" class="r99-btn" data-r99="sub">' + esc(T('renew')) + '</button><button type="button" class="x" aria-label="close">✕</button>';
+    b.querySelector('.x').addEventListener('click', function () { b.remove(); });
+    document.body.appendChild(b);
+  }
+
+  document.addEventListener('click', function (e) {
+    var t = e.target && e.target.closest && e.target.closest('[data-r99="sub"]'); if (!t) return;
+    e.preventDefault(); e.stopPropagation();
+    var b = document.getElementById('r99Exp'); if (b && b.contains(t)) b.remove();
+    openSub();
+  }, true);
+
+  /* ---------- partner board (好友榜 / 情侣榜): rings + badges; rows carry names only, matched once per render ---------- */
+  var nameMap = null, nameMapAt = 0;
+  function names() {
+    if (nameMap && Date.now() - nameMapAt < 30000) return nameMap;
+    var m = {}, dup = {};
+    try {
+      ((window.appState || {}).teamMembers || []).forEach(function (x) {
+        if (!x || !x.id || !x.name) return;
+        var k = String(x.name).toLowerCase();
+        if (m[k] && m[k] !== x.id) dup[k] = 1; m[k] = x.id;
+      });
+      var u = me(); if (u && u.id && u.name) m[String(u.name).toLowerCase()] = u.id;
+    } catch (_) {}
+    Object.keys(dup).forEach(function (k) { delete m[k]; });
+    nameMap = m; nameMapAt = Date.now(); return m;
+  }
+  function uidOfName(n) { return names()[String(n || '').trim().toLowerCase()] || null; }
+  function partnerBoard() {
+    document.querySelectorAll('.tlp-lbrow, .tlp-mine').forEach(function (row) {
+      var nm = row.querySelector('.tlp-lbn'); if (!nm) return;
+      var avs = row.querySelectorAll('.tlp-avs .tlp-av, :scope > .tlp-av');
+      // names: text nodes "A & B" (rows) — read from the element's own text excluding our badges
+      var txt = Array.prototype.filter.call(nm.childNodes, function (x) { return x.nodeType === 3; }).map(function (x) { return x.nodeValue; }).join('');
+      var parts = txt.split(' & ');
+      var ids = [uidOfName(parts[0]), uidOfName(parts[1])];
+      var want = ids.map(function (id) { return id && window.tlMemberTier ? (window.tlMemberTier(id) || '') : ''; }).join(',');
+      if (nm.getAttribute('data-r99') === want + '|' + langRaw()) return;
+      nm.querySelectorAll('.r99-pb').forEach(function (x) { x.remove(); });
+      [0, 1].forEach(function (i) {
+        var av = avs[i]; if (!av) return;
+        var t = ids[i] && window.tlMemberTier ? window.tlMemberTier(ids[i]) : '';
+        av.classList.remove('tl-member-ring', 'tl-tier-m', 'tl-tier-q', 'tl-tier-y');
+        var cr = av.querySelector(':scope > .tl-member-crn'); if (cr) cr.remove();
+        if (t) { av.classList.add('tl-member-ring', 'tl-tier-' + t); if (window.tlMemberCrown) av.insertAdjacentHTML('beforeend', window.tlMemberCrown(ids[i])); }
+      });
+      var bs = ids.map(function (id) { return id && window.tlMemberBadge ? window.tlMemberBadge(id) : ''; });
+      if (bs[0] || bs[1]) {
+        var nodes = Array.prototype.filter.call(nm.childNodes, function (x) { return x.nodeType === 3; });
+        if (nodes.length) {
+          var tn = nodes[0], s = tn.nodeValue, ix = s.indexOf(' & ');
+          if (ix > -1) {
+            var na = s.slice(0, ix), nb = s.slice(ix + 3);
+            var mk = function (h) { var f = document.createElement('span'); f.className = 'r99-pb'; f.innerHTML = h; return f; };
+            tn.nodeValue = na;
+            var anchor = tn;
+            if (bs[0]) { var f0 = mk(bs[0]); anchor.parentNode.insertBefore(f0, anchor.nextSibling); anchor = f0; }
+            var t2 = document.createTextNode(' & ' + nb); anchor.parentNode.insertBefore(t2, anchor.nextSibling); anchor = t2;
+            if (bs[1]) anchor.parentNode.insertBefore(mk(bs[1]), anchor.nextSibling);
+          }
+        }
+      }
+      nm.setAttribute('data-r99', want + '|' + langRaw());
+    });
+  }
+
+  var pend = false;
+  function tick() { if (pend) return; pend = true; requestAnimationFrame(function () { pend = false; try { subBadges(); paintCard(false); partnerBoard(); if (ST.data) reminder(); } catch (_) {} }); }
+  function boot() {
+    new MutationObserver(tick).observe(document.documentElement, { childList: true, subtree: true });
+    setInterval(function () { try { if (me()) loadStatus(false); partnerBoard(); } catch (_) {} }, 5000);
+    tick();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+  window.r99Refresh = function () { lastKey = ''; loadStatus(true); tick(); };
+})();
+</script>
+<!-- r99-members:end -->
 </body></html>
