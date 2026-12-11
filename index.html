@@ -35624,6 +35624,11 @@ window.CR_ASSET_BASE = window.CR_ASSET_BASE || "cr/";
 .tlq1-bar i{display:block;height:100%;border-radius:99px;background:var(--green-2,#22C55E);transition:width .4s}
 .tlq1-chest{margin-top:10px;width:100%;height:44px;font-size:14px}
 .tlq1-chest[disabled]{background:#EFE6D5 !important;color:#B89F86 !important;box-shadow:0 3px 0 #E4D6BC !important;cursor:default}
+.r107-sum{margin-top:10px;display:flex;flex-wrap:wrap;gap:4px 6px;font-size:clamp(11px,2.9vw,12.5px);font-weight:800;color:var(--muted,#8A7460)}
+.r107-sum span{padding:2px 8px;border-radius:99px;background:#F3EBDD;white-space:nowrap}
+.r107-sum span.ok{background:var(--green-soft,#E6F9EE);color:var(--green-deep,#15803D)}
+.tlq1-chest[aria-disabled="true"]{background:#EFE6D5 !important;color:#8A7460 !important;box-shadow:0 3px 0 #E4D6BC !important;cursor:pointer;white-space:normal;height:auto;min-height:44px;padding:6px 10px;line-height:1.3}
+.r107-need{margin-top:6px;font-size:clamp(11.5px,3vw,13px);font-weight:800;color:#B45309;text-align:center;line-height:1.4}
 .tlq1-chest.ready{animation:tlq1pulse 1.4s ease-in-out infinite}
 @keyframes tlq1pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.03)}}
 .tlq1-rw{margin-top:10px;padding:10px 12px;border-radius:14px;background:var(--green-soft,#E6F9EE);color:var(--green-deep,#15803D);font-size:12.5px;font-weight:800;display:flex;align-items:center;gap:8px;justify-content:space-between}
@@ -35681,6 +35686,17 @@ window.CR_ASSET_BASE = window.CR_ASSET_BASE || "cr/";
     short: { zh: '今日答题还不够，再多练几题就能开宝箱啦。', en: 'Not enough answers today yet. Practise a bit more to open the chest.' },
     err: { zh: '宝箱暂时打不开，请稍后再试。', en: 'The chest cannot be opened right now. Please try again later.' },
     done1: { zh: '任务完成 ✔ 今日 {d}/3', en: 'Quest done ✔ {d}/3 today' },
+    r107q: { zh: '做满 {n} 题', en: 'Do {n} questions' },
+    r107c: { zh: '连对', en: 'Combo' },
+    r107t: { zh: '题型', en: 'Types' },
+    r107r: { zh: '复习错题', en: 'Review mistakes' },
+    r107lock: { zh: '🔒 今日宝箱未解锁（{d}/3）· 点我看还差什么', en: '🔒 Today\u2019s chest locked ({d}/3) · tap to see what\u2019s left' },
+    r107need: { zh: '还差：{x}', en: 'Still to do: {x}' },
+    r107nq: { zh: '再做 {n} 题', en: '{n} more questions' },
+    r107nc: { zh: '连对再多 {n} 题', en: '{n} more correct in a row' },
+    r107nt: { zh: '再做 {n} 种题型', en: '{n} more question type(s)' },
+    r107nr: { zh: '再复习 {n} 道错题', en: '{n} more mistakes to review' },
+    r107sep: { zh: '、', en: ', ' },
     done3: { zh: '3 个任务全部完成！宝箱可以开啦 🎁', en: 'All 3 quests done! Your chest is ready 🎁' }
   };
   function lang() { var l = 'zh'; try { l = (typeof window.getLang === 'function' && window.getLang()) || 'zh'; } catch (_) {} return l === 'zh' ? 'zh' : 'en'; }
@@ -35800,6 +35816,10 @@ window.CR_ASSET_BASE = window.CR_ASSET_BASE || "cr/";
     ];
   }
   function todayN(s) { var n = s.n; try { if (typeof window.tl81TodayCount === 'function') n = Math.max(n, window.tl81TodayCount(me() || undefined)); } catch (_) {} return n; }
+  function needText(s) {
+    return goals(s).filter(function (g) { return g.v < g.max; }).map(function (g) { var n = g.max - g.v;
+      return g.k === 'g1' ? T('r107nq', { n: n }) : (g.k === 'g2' ? T('r107nc', { n: n }) : (s.g3 === 'r' ? T('r107nr', { n: n }) : T('r107nt', { n: n }))); }).join(T('r107sep'));
+  }
   function doneCount(s) { return goals(s).filter(function (g) { return g.v >= g.max; }).length; }
   function streakInfo(bump, id) {
     var k = 'tlq1s:' + (id || uid()), s = store(k) || { last: '', n: 0 }, d = dayStr();
@@ -35831,7 +35851,11 @@ window.CR_ASSET_BASE = window.CR_ASSET_BASE || "cr/";
     if (s.opened) {
       h += '<div class="tlq1-rw"><span>' + esc(s.reward ? T('got', { x: s.reward }) : T('opened')) + '</span><button type="button" data-tlq1="house">' + esc(T('toHouse')) + '</button></div>';
     } else {
-      h += '<button type="button" class="tl69-btn tlq1-chest' + (d >= 3 ? ' ready' : '') + '" data-tlq1="chest"' + (d >= 3 ? '' : ' disabled') + '>' + esc(d >= 3 ? T('open') : T('lock', { d: d })) + '</button>';
+      /* r107: show the 3 chest tasks + what is left (UI only; rule unchanged: all 3 tasks) */
+      h += '<div class="r107-sum">' + gs.map(function (g) { var dn = g.v >= g.max, lab = g.k === 'g1' ? T('r107q', { n: g.max }) : (g.k === 'g2' ? T('r107c') : (s.g3 === 'r' ? T('r107r') : T('r107t')));
+        return '<span class="' + (dn ? 'ok' : '') + '">' + (dn ? '✓ ' : '') + esc(lab) + (g.k === 'g1' && dn ? '' : ' ' + Math.min(g.v, g.max) + '/' + g.max) + '</span>'; }).join('') + '</div>';
+      h += '<button type="button" class="tl69-btn tlq1-chest' + (d >= 3 ? ' ready' : '') + '" data-tlq1="chest"' + (d >= 3 ? '' : ' aria-disabled="true"') + '>' + esc(d >= 3 ? T('open') : T('r107lock', { d: d })) + '</button>';
+      if (d < 3) h += '<div class="r107-need" id="r107Need" hidden></div>';
     }
     return h;
   }
@@ -35852,6 +35876,7 @@ window.CR_ASSET_BASE = window.CR_ASSET_BASE || "cr/";
   function onCard(e) {
     var b = e.target.closest && e.target.closest('[data-tlq1]'); if (!b) return;
     if (b.getAttribute('data-tlq1') === 'house') { try { if (window.TL86 && window.TL86.open) window.TL86.open(); } catch (_) {} return; }
+    if (b.getAttribute('data-tlq1') === 'chest' && b.getAttribute('aria-disabled') === 'true') { var s0 = getSt(); if (!s0) return; var nd = $('r107Need'); var txt = T('r107need', { x: needText(s0) }); if (nd) { nd.textContent = txt; nd.hidden = false; } return; }
     if (b.getAttribute('data-tlq1') === 'chest' && !b.disabled) openChest();
   }
   function ov(inner) {
