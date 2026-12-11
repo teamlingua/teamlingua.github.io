@@ -35057,15 +35057,15 @@ window.CR_ASSET_BASE = window.CR_ASSET_BASE || "cr/";
   'use strict';
   if (window.TLPW1) return;
   var C = {
-    title: { zh: '和奇奇练口语', en: 'Practise speaking with Qiqi', es: 'Practica conversación con Qiqi', vi: 'Luyện nói với Qiqi' },
-    sub: { zh: '会员专属 · 一对一私聊', en: 'Members only · private one-on-one', es: 'Solo miembros · uno a uno privado', vi: 'Dành cho hội viên · trò chuyện riêng 1-1' },
+    title: { zh: '和奇奇聊英语', en: 'Chat in English with Qiqi', es: 'Chatea en inglés con Qiqi', vi: 'Trò chuyện tiếng Anh với Qiqi' },
+    sub: { zh: '会员专享 · 一对一文字聊天', en: 'Members only · one-on-one text chat', es: 'Solo miembros · chat de texto uno a uno', vi: 'Dành cho hội viên · trò chuyện văn bản 1-1' },
     close: { zh: '关闭', en: 'Close', es: 'Cerrar', vi: 'Đóng' },
     gateT: { zh: '奇奇一对一是会员功能', en: 'One-on-one with Qiqi is for members', es: 'El uno a uno con Qiqi es para miembros', vi: 'Trò chuyện 1-1 với Qiqi dành cho hội viên' },
-    gateP: { zh: '开通会员后，就能和奇奇单独练习口语。', en: 'Become a member to practise speaking one-on-one with Qiqi.', es: 'Hazte miembro para practicar conversación uno a uno con Qiqi.', vi: 'Đăng ký hội viên để luyện nói 1-1 với Qiqi.' },
+    gateP: { zh: '开通会员后，就能和奇奇一对一聊英语。', en: 'Become a member to chat one-on-one with Qiqi in English.', es: 'Hazte miembro para chatear en inglés uno a uno con Qiqi.', vi: 'Đăng ký hội viên để trò chuyện tiếng Anh 1-1 với Qiqi.' },
     gateLogin: { zh: '已有会员？请先登录', en: 'Already a member? Log in first', es: '¿Ya eres miembro? Inicia sesión', vi: 'Đã là hội viên? Hãy đăng nhập trước' },
     join: { zh: '开通会员', en: 'Become a member', es: 'Hazte miembro', vi: 'Đăng ký hội viên' },
     hello: { zh: '嗨！我是奇奇 🥝 今天想用英语聊点什么？', en: "Hi! I'm Qiqi 🥝 What would you like to talk about in English today?", es: '¡Hola! Soy Qiqi 🥝 ¿De qué te gustaría hablar en inglés hoy?', vi: 'Chào bạn! Mình là Qiqi 🥝 Hôm nay bạn muốn nói chuyện gì bằng tiếng Anh?' },
-    ph: { zh: '用英语说一句试试…', en: 'Try saying something in English…', es: 'Intenta decir algo en inglés…', vi: 'Thử nói một câu bằng tiếng Anh…' },
+    ph: { zh: '用英语打一句试试…', en: 'Try typing something in English…', es: 'Intenta escribir algo en inglés…', vi: 'Thử gõ một câu bằng tiếng Anh…' },
     send: { zh: '发送', en: 'Send', es: 'Enviar', vi: 'Gửi' },
     busy: { zh: '奇奇正在输入…', en: 'Qiqi is typing…', es: 'Qiqi está escribiendo…', vi: 'Qiqi đang nhập…' },
     fail: { zh: '奇奇去喝口水，马上回来 🥤', en: 'Qiqi is grabbing some water, back soon 🥤', es: 'Qiqi fue por agua, vuelve enseguida 🥤', vi: 'Qiqi đi uống nước, quay lại ngay 🥤' },
@@ -35174,7 +35174,7 @@ window.CR_ASSET_BASE = window.CR_ASSET_BASE || "cr/";
     } catch (_) { done(null); }
   }
 
-  /* ---------- 入口：学习首页「和奇奇练口语」卡（放在订阅/外教课两张入口卡旁边） ---------- */
+  /* ---------- 入口：学习首页「和奇奇聊英语」卡（放在订阅/外教课两张入口卡旁边） ---------- */
   function entryCard(cls) {
     var b = document.createElement('button'); b.type = 'button'; b.className = 'tl99-entry pw1-entry ' + cls; b.setAttribute('data-pw1-entry', 'qiqi');
     b.innerHTML = '<span class="ic" aria-hidden="true">🥝</span><span class="tx"><span class="t1"></span><span class="t2"></span></span><span class="ar">›</span>';
@@ -35183,13 +35183,13 @@ window.CR_ASSET_BASE = window.CR_ASSET_BASE || "cr/";
   }
   function entryTexts() {
     document.querySelectorAll('[data-pw1-entry]').forEach(function (b) {
-      var a = b.querySelector('.t1'), c = b.querySelector('.t2'); if (a) a.textContent = T('title'); if (c) c.textContent = T('sub');
+      var a = b.querySelector('.t1'), c = b.querySelector('.t2'); if (a) { var vip = window.tlMemberBadgeFor ? window.tlMemberBadgeFor('m') : ''; a.innerHTML = '<span class="ttl"></span>' + vip; a.querySelector('.ttl').textContent = T('title'); } if (c) c.textContent = T('sub');
     });
   }
   function mountEntries() {
     document.querySelectorAll('.tl99-entries').forEach(function (w) {
       if (w.querySelector('[data-pw1-entry]')) return;
-      w.appendChild(entryCard(w.classList.contains('rail') ? 'rail' : 'home'));
+      w.insertBefore(entryCard(w.classList.contains('rail') ? 'rail' : 'home'), w.firstChild); /* r98: Qiqi chat sits before 订阅 */
     });
     entryTexts();
   }
@@ -35568,7 +35568,7 @@ window.CR_ASSET_BASE = window.CR_ASSET_BASE || "cr/";
 
 <!-- tlh2-home2:begin （首页订阅入口卡更醒目 + 去掉右栏「搭档今日打卡」 + 微信复制弹窗（不自动跳转）+ WhatsApp 客服按钮） -->
 <style id="tlh2-css">
-/* 1. 首页三个入口卡（网站订阅 / 外教线上课 / 和奇奇练口语）：更大、更醒目 */
+/* 1. 首页三个入口卡（网站订阅 / 外教线上课 / 和奇奇聊英语）：更大、更醒目 */
 .tl99-entries{gap:12px}
 .tl99-entry{position:relative;overflow:hidden;padding:15px 14px 15px 16px;border:2px solid #F59E0B;border-radius:20px;background:linear-gradient(135deg,#FFF7E0 0%,#FFEBC2 100%);box-shadow:0 4px 0 #E0A93A,0 8px 18px rgba(180,110,10,.14)}
 .tl99-entry[data-tl99-entry="course"]{border-color:#FB923C;background:linear-gradient(135deg,#FFF1E6 0%,#FFE0CC 100%);box-shadow:0 4px 0 #E07B3A,0 8px 18px rgba(180,80,10,.14)}
@@ -35854,7 +35854,7 @@ button.tlh2-wx.sm svg{width:15px;height:15px}
     loginFirst: { zh: '登录后生成你的专属邀请链接。', en: 'Sign in to get your personal invite link.' },
     acctTitle: { zh: '账号安全', en: 'Account security' },
     bindEmail: { zh: '绑定邮箱', en: 'Link an email' },
-    bindHint: { zh: '绑定后忘记密码可以用邮箱找回。首次绑定 +10 积分。', en: 'Lets you reset a forgotten password by email. +10 points the first time.' },
+    bindHint: { zh: '🔒 账号更安全，忘记密码可自己找回\n🎁 首次绑定送 50 积分', en: '🔒 Keep your account safe and reset your password yourself\n🎁 +50 points for your first binding' },
     bound: { zh: '已绑定：{e}', en: 'Linked: {e}' },
     change: { zh: '更换', en: 'Change' },
     save: { zh: '绑定', en: 'Link' },
@@ -35931,8 +35931,9 @@ button.tlh2-wx.sm svg{width:15px;height:15px}
     return '<svg viewBox="0 0 24 24"><path d="M3 8.5l4.6 3.4L12 5l4.4 6.9L21 8.5 19.2 18H4.8z" fill="' + f + '" stroke="' + k + '" stroke-width="1.1" stroke-linejoin="round"/><rect x="4.6" y="18.4" width="14.8" height="2.4" rx="1" fill="' + f + '" stroke="' + k + '" stroke-width="1"/><circle cx="3" cy="8" r="1.5" fill="' + f + '" stroke="' + k + '" stroke-width=".8"/><circle cx="21" cy="8" r="1.5" fill="' + f + '" stroke="' + k + '" stroke-width=".8"/><circle cx="12" cy="4.4" r="1.6" fill="' + f + '" stroke="' + k + '" stroke-width=".8"/></svg>';
   }
   function tierOf(uid) { var t = uid && MEM[uid]; return t === 'y' || t === 'q' ? t : (t ? 'm' : ''); }
-  window.tlMemberBadge = function (uid) {
-    var t = tierOf(uid); if (!t) return '';
+  window.tlMemberBadge = function (uid) { var t = tierOf(uid); return t ? window.tlMemberBadgeFor(t) : ''; };
+  window.tlMemberBadgeFor = function (t) {
+    if (!MET[t]) return '';
     ensureDefs();
     var M = MET[t];
     var body = '<svg class="body" viewBox="0 0 26 18" preserveAspectRatio="none"><path d="M2 1.5h22l-1.2 9.2c-.4 2.8-3.3 4.3-9.8 6.6C6.5 15 3.6 13.5 3.2 10.7z" fill="' + M[0] + '" stroke="' + M[1] + '" stroke-width="1.1" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="M4 3h18" stroke="rgba(255,255,255,.8)" stroke-width="1" stroke-linecap="round"/></svg>';
@@ -35983,7 +35984,7 @@ button.tlh2-wx.sm svg{width:15px;height:15px}
   }
   function acctGroupHtml() {
     return '<div class="tl69-group" id="r97Acct"><div class="gh">🔐 ' + esc(T('acctTitle')) + '</div><div class="r97-card">' +
-      '<div style="font-size:13px;font-weight:800;color:#3b2f1e">' + esc(T('bindEmail')) + '</div><p class="r97-rule" style="margin-top:2px">' + esc(T('bindHint')) + '</p>' +
+      '<div style="font-size:13px;font-weight:800;color:#3b2f1e">' + esc(T('bindEmail')) + '</div><p class="r97-rule" style="margin-top:2px;white-space:pre-line">' + esc(T('bindHint')) + '</p>' +
       '<div id="r97EmailBox" style="margin-top:8px"></div><p class="r97-msg" id="r97EmailMsg"></p></div></div>';
   }
   function fillInvite() {
@@ -36119,5 +36120,117 @@ button.tlh2-wx.sm svg{width:15px;height:15px}
 })();
 </script>
 <!-- r97-features:end -->
+<!-- r98-retention:begin (welcome-back banner, streak-3 toast, goal-done streak card) -->
+<style id="r98-css">
+.r98-banner{position:fixed;left:10px;right:10px;top:calc(env(safe-area-inset-top,0px) + 10px);z-index:9998;max-width:460px;margin:0 auto;display:flex;align-items:center;gap:10px;background:linear-gradient(135deg,#FFF7DA,#FFE9B0);border:1.5px solid #F0D58A;border-radius:16px;padding:11px 12px;box-shadow:0 8px 24px rgba(120,80,0,.22);font-size:13.5px;font-weight:800;color:#5A3B00;animation:r98in .35s ease-out}
+.r98-banner span{flex:1;line-height:1.4}
+.r98-banner button{background:none;border:0;font-size:18px;line-height:1;color:#9A7B3A;cursor:pointer;padding:2px 4px}
+.r98-toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 88px);transform:translateX(-50%);z-index:9998;max-width:92vw;background:#16A34A;color:#fff;border-radius:999px;padding:10px 18px;font-size:13.5px;font-weight:800;box-shadow:0 8px 22px rgba(22,101,52,.35);animation:r98in .35s ease-out;text-align:center}
+.r98-goal{margin:12px 0 0;display:flex;flex-direction:column;gap:9px;align-items:stretch;background:linear-gradient(135deg,#ECFDF3,#FFF8E1);border:1.5px solid #BBF7D0;border-radius:18px;padding:13px 14px;box-shadow:0 3px 0 #D7F3E0}
+.r98-goal .t{font-size:13.5px;font-weight:800;color:#14532D;line-height:1.45}
+.r98-goal button{align-self:flex-start;background:#16A34A;color:#fff;border:0;border-radius:999px;padding:8px 18px;font-size:13px;font-weight:800;cursor:pointer;box-shadow:0 3px 0 #15803D}
+.pw1-entry .t1{display:flex;align-items:center;gap:5px}
+.pw1-entry .t1 .ttl{min-width:0}
+.pw1-entry .t1 .tl-member-badge{flex:none;margin-left:0;zoom:.85}
+@keyframes r98in{from{opacity:0;transform:translate(var(--r98x,0),-8px)}to{opacity:1;transform:translate(var(--r98x,0),0)}}
+.r98-toast{--r98x:-50%}
+</style>
+<script id="r98-js">
+(function () {
+  'use strict';
+  if (window.__r98) return; window.__r98 = true;
+  var C = {
+    wb: { zh: '👋 欢迎回来！你又来学习啦，送你 +{p} 积分', en: '👋 Welcome back! Here are +{p} points for returning' },
+    s3: { zh: '🔥 连续学习 3 天！奖励 +{p} 积分 🎉', en: '🔥 3-day streak! +{p} points 🎉' },
+    goalNext: { zh: '🎉 今日目标达成！已连续 {x} 天，再坚持 {n} 天解锁 {y} 天奖励', en: '🎉 Daily goal done! {x}-day streak — {n} more days to unlock the {y}-day reward' },
+    goalAll: { zh: '🎉 今日目标达成！已连续 {x} 天', en: '🎉 Daily goal done! {x}-day streak' },
+    more: { zh: '再练一组', en: 'Practice more' }
+  };
+  function lang() { try { return (window.getLang && window.getLang()) || localStorage.getItem('tl_lang') || 'zh'; } catch (_) { return 'zh'; } }
+  function T(k, v) { var r = C[k] || {}; var s = r[lang()] || (lang() === 'zh' ? r.zh : r.en) || k; if (v) Object.keys(v).forEach(function (n) { s = s.split('{' + n + '}').join(String(v[n])); }); return s; }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function client() { return window.sb || null; }
+  function me() { try { return window.appState && window.appState.currentUser; } catch (_) { return null; } }
+  function nzDay() { try { return new Date().toLocaleDateString('en-CA', { timeZone: 'Pacific/Auckland' }); } catch (_) { return new Date().toISOString().slice(0, 10); } }
+  function ls(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (_) {} }
+  function streakOf(u) { try { return (window.tlStudyStreak ? window.tlStudyStreak(u) : (u.streak || 0)) || 0; } catch (_) { return 0; } }
+
+  function showBanner(msg) {
+    var old = document.getElementById('r98Banner'); if (old) old.remove();
+    var b = document.createElement('div'); b.className = 'r98-banner'; b.id = 'r98Banner'; b.setAttribute('role', 'status');
+    b.innerHTML = '<span>' + esc(msg) + '</span><button type="button" aria-label="close">✕</button>';
+    b.querySelector('button').addEventListener('click', function () { b.remove(); });
+    document.body.appendChild(b); setTimeout(function () { if (b.parentNode) b.remove(); }, 12000);
+  }
+  function showToast98(msg) {
+    var old = document.getElementById('r98Toast'); if (old) old.remove();
+    var t = document.createElement('div'); t.className = 'r98-toast'; t.id = 'r98Toast'; t.setAttribute('role', 'status'); t.textContent = msg;
+    document.body.appendChild(t); setTimeout(function () { if (t.parentNode) t.remove(); }, 6000);
+  }
+  function addPoints(p) {
+    var u = me(); if (!u || !p) return;
+    u.points = (u.points || 0) + p;
+    try { window.syncCurrentUserToUI && window.syncCurrentUserToUI(); } catch (_) {}
+    try { window.renderLeaderboard && window.renderLeaderboard(); } catch (_) {}
+  }
+
+  /* ---------- claim rewards (server decides; idempotent per account) ---------- */
+  var busy = false, lastCall = 0, tries = 0;
+  function claim() {
+    var u = me(), c = client(); if (!u || !u.id || !c || busy) return;
+    var uid = u.id, day = nzDay();
+    var needWb = ls('r98_wb_' + uid) !== 'done' && ls('r98_wbd_' + uid) !== day;
+    var ss = streakOf(u), needS3 = ss >= 3 && ss < 7 && ls('r98_s3_' + uid) !== 'done';
+    if (!needWb && !needS3) return;
+    if (Date.now() - lastCall < 45000 || tries > 20) return;
+    busy = true; lastCall = Date.now(); tries++;
+    c.rpc('claim_retention_rewards').then(function (r) {
+      busy = false; if (r.error || !r.data || !r.data.ok) return;
+      var d = r.data, w = d.welcome_back || {}, s = d.streak_3 || {};
+      if (w.status === 'granted') {
+        ls('r98_wb_' + uid, 'done');
+        if (w.points > 0) { addPoints(w.points); showBanner(T('wb', { p: w.points })); }
+      } else if (w.status === 'already') ls('r98_wb_' + uid, 'done');
+      else ls('r98_wbd_' + uid, day);
+      if (s.status === 'granted') {
+        ls('r98_s3_' + uid, 'done');
+        if (s.points > 0) { addPoints(s.points); showToast98(T('s3', { p: s.points })); }
+      } else if (s.status === 'already' || s.status === 'ineligible') ls('r98_s3_' + uid, 'done');
+    }, function () { busy = false; });
+  }
+  window.r98Claim = claim;
+  window.r98UI = { banner: function (m) { showBanner(m); }, toast: function (m) { showToast98(m); }, T: T };
+
+  /* ---------- goal-done card: streak + next milestone (server pays 3 / 7,14,21,28 / 30) ---------- */
+  var MILESTONES = [3, 7, 14, 21, 28, 30];
+  function goalDone() {
+    var u = me(); if (!u) return false;
+    var gs = document.getElementById('tl69GoalS');
+    if (gs && gs.textContent.indexOf('🎉') > -1) return true;
+    return Number(u.todayMinutes || 0) >= 20;
+  }
+  function goalText(x) {
+    var y = 0; for (var i = 0; i < MILESTONES.length; i++) { if (MILESTONES[i] > x) { y = MILESTONES[i]; break; } }
+    return y ? T('goalNext', { x: x, n: y - x, y: y }) : T('goalAll', { x: x });
+  }
+  function goalCard() {
+    var host = document.getElementById('tl69Goal'), card = document.getElementById('r98GoalDone');
+    var u = me();
+    if (!host || !u || !goalDone()) { if (card) card.remove(); return; }
+    var x = Math.max(1, streakOf(u)), html = '<div class="t">' + esc(goalText(x)) + '</div><button type="button" id="r98More">' + esc(T('more')) + '</button>';
+    if (!card) { card = document.createElement('div'); card.id = 'r98GoalDone'; card.className = 'r98-goal'; host.insertAdjacentElement('afterend', card); }
+    if (card.getAttribute('data-k') !== lang() + x) { card.innerHTML = html; card.setAttribute('data-k', lang() + x); }
+  }
+  document.addEventListener('click', function (e) {
+    if (!(e.target && e.target.closest && e.target.closest('#r98More'))) return;
+    try { if (window.tl69SetTab) window.tl69SetTab('learn'); } catch (_) {}
+    setTimeout(function () { var q = document.getElementById('quizCard') || document.getElementById('practiceChrome'); if (q) q.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 150);
+  }, true);
+
+  setInterval(function () { try { claim(); goalCard(); } catch (_) {} }, 4000);
+})();
+</script>
+<!-- r98-retention:end -->
+
 
 </body></html>
