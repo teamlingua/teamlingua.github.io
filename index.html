@@ -14898,6 +14898,7 @@ html.tl97-land-lock,html.tl97-land-lock body{overflow:hidden}
                         if (u.level !== prevLv) {
                             const up = u.level > prevLv;
                             levelChangeNotice = up ? (t(" 🎉 近15题正确率达标，升阶至 ") + t(LEVEL_LABELS[u.level]) + '！') : (t(" 📉 近15题正确率偏低，调整至 ") + t(LEVEL_LABELS[u.level]) + t("，巩固基础。"));
+                            if (up) try { document.dispatchEvent(new CustomEvent('tl:levelup', { detail: { lv: u.level } })); } catch (_) {} /* r117 share card */ 
                             if (up) postTeamActivity(u.name, u.color, t("近15题正确率达标，成功升阶至 ") + t(LEVEL_LABELS[u.level]) + '！🚀', 'levelup');
                         }
                     } else if (!(tl85Srv && tl85Srv.known === false)) {
@@ -37329,10 +37330,12 @@ body.r104-sheet-on #r104Dim,body.r104-sheet-on #r104Sheet{display:block}
     return { skill: k, lv: Number(s.lv) || 1, sub: Number(s.sub) || 1, cnt: Number(s.cnt) || 0, mode: S.mode || 'standard' };
   };
   window.r104SummaryText = function () { return SK.map(function (k) { var s = sk(k) || {}; return nm(k) + ' Lv.' + (s.lv || 1) + '-' + (s.sub || 1); }).join(' · '); };
+  window.r117Overall = function () { try { return S && S.overall != null ? Number(S.overall) : null; } catch (_) { return null; } }; /* r117 */
   window.r104OnServer = function (d) {
     if (!d || !d.state) return '';
     setState(d);
     var k = d.skill, s = sk(k) || {};
+    if (d.event === 'sub') try { document.dispatchEvent(new CustomEvent('tl:levelup', { detail: { skill: k, lv: s.lv, sub: s.sub } })); } catch (_) {} /* r117 share card */ 
     if (d.event === 'sub') return L(' 🎉 ' + nm(k) + '进阶到 Lv.' + s.lv + '-' + s.sub + '！', ' 🎉 ' + nm(k) + ' moved up to Lv.' + s.lv + '-' + s.sub + '!');
     if (d.event === 'ready') return L(' 🎓 ' + nm(k) + '已满 3 阶，可以参加升级考了！', ' 🎓 ' + nm(k) + ' has all 3 steps — Level-up Test unlocked!');
     if (d.event === 'down') return L(' 📉 ' + nm(k) + '近 20 题正确率偏低，回到 Lv.' + s.lv + '-' + s.sub + '，稳一稳。', ' 📉 ' + nm(k) + ' accuracy dipped — back to Lv.' + s.lv + '-' + s.sub + '.');
@@ -37489,6 +37492,7 @@ body.r104-sheet-on #r104Dim,body.r104-sheet-on #r104Sheet{display:block}
       if (d.done) {
         var k = E.skill, tgt = E.target; E = null; A.r104Exam = null;
         if (d.state) setState(d);
+        if (d.passed) try { document.dispatchEvent(new CustomEvent('tl:levelup', { detail: { skill: k, lv: tgt, exam: true } })); } catch (_) {} /* r117 share card */ 
         head += d.passed ? L(' · 🎉 通过！' + nm(k) + '升到 Lv.' + tgt, ' · 🎉 Passed! ' + nm(k) + ' is now Lv.' + tgt) : L(' · 这次答对 ' + d.correct + ' 题，明天可以再考', ' · ' + d.correct + '/10 this time — retry tomorrow');
         toast(d.passed ? L('升级考通过！' + nm(k) + ' Lv.' + tgt, 'Level-up Test passed! ' + nm(k) + ' Lv.' + tgt) : L('升级考未通过（' + d.correct + '/10），明天再来', 'Not passed (' + d.correct + '/10) — retry tomorrow'));
       }
@@ -37927,6 +37931,285 @@ document.addEventListener('keydown',function(e){
     var cq=document.getElementById('tlq1Ov'); if(cq){cq.remove(); e.stopPropagation(); return;}
   }catch(_){}
 },true);
+})();
+</script>
+<style id="r117-css">
+.r117-ov{position:fixed;inset:0;z-index:2147483000;background:rgba(30,20,10,.5);display:flex;align-items:center;justify-content:center;padding:max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom))}
+.r117-sheet{background:#FFFBF5;border-radius:22px;width:min(94vw,460px);max-height:calc(100dvh - 24px);overflow:auto;padding:clamp(12px,3.5vw,18px);box-shadow:0 20px 60px rgba(0,0,0,.3);display:flex;flex-direction:column;gap:10px}
+.r117-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:clamp(15px,4vw,17px);color:#3B2A1A}
+.r117-x{border:0;background:#F3E8DA;color:#6B5444;width:34px;height:34px;border-radius:999px;font-size:20px;line-height:1;cursor:pointer;flex:0 0 auto}
+.r117-pv{display:flex;justify-content:center}
+.r117-pv img{display:block;width:auto;max-width:100%;max-height:min(58dvh,560px);height:auto;aspect-ratio:3/4;border-radius:14px;box-shadow:0 4px 18px rgba(120,70,20,.18);background:#FFF3E3;-webkit-touch-callout:default;user-select:auto}
+.r117-hint{margin:0;text-align:center;font-size:12px;color:#8A6A4A}
+.r117-tg{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700;color:#4B3A2C;cursor:pointer;align-self:center}
+.r117-tg input{width:18px;height:18px;accent-color:#22C55E}
+.r117-acts{display:flex;gap:10px;flex-wrap:wrap}
+.r117-b{flex:1 1 140px;min-height:46px;border:0;border-radius:14px;background:#22C55E;color:#fff;font-weight:800;font-size:15px;cursor:pointer;padding:0 14px}
+.r117-b.ghost{background:#fff;color:#166534;box-shadow:inset 0 0 0 2px #86EFAC}
+.r117-b.sm{flex:0 0 auto;min-height:34px;font-size:13px;border-radius:10px;margin-top:6px;padding:0 12px}
+.r117-pr{position:fixed;z-index:2147482000;right:max(12px,env(safe-area-inset-right));bottom:calc(84px + env(safe-area-inset-bottom));width:min(92vw,340px);background:#fff;border-radius:18px;box-shadow:0 10px 34px rgba(80,50,20,.22);padding:12px;display:flex;gap:10px;align-items:flex-start;animation:r117in .25s ease-out}
+.r117-pr img{width:clamp(54px,16vw,72px);height:auto;aspect-ratio:3/4;border-radius:10px;flex:0 0 auto;object-fit:cover}
+.r117-pt{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px}
+.r117-pt b{font-size:15px;color:#3B2A1A}.r117-pt small{font-size:12.5px;color:#7C6A5A;overflow-wrap:anywhere}
+.r117-pr .r117-x{width:28px;height:28px;font-size:17px}
+@keyframes r117in{from{transform:translateY(12px);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.r117-pr{animation:none}}
+@media (min-width:769px){.r117-pr{bottom:24px}}
+.r117-me{display:flex !important;align-items:center;gap:12px;width:100%;text-align:left;border:0;cursor:pointer;padding:14px 16px !important;background:linear-gradient(135deg,#ECFDF5,#FFF7ED) !important}
+.r117-mi{width:42px;height:42px;border-radius:12px;background:#22C55E;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.r117-mt{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px}.r117-mt b{font-size:15px;color:#3B2A1A}.r117-mt small{font-size:12.5px;color:#7C6A5A}
+.r117-ma{font-size:22px;color:#9A8270;flex:0 0 auto}
+</style>
+<script id="r117-js">
+/* r117: 学习成果分享卡 (share card). Client-side canvas PNG; QR = user's own invite link + src=sharecard_<trigger>. */
+(function () {
+  'use strict';
+  var LANGS = ['zh', 'en', 'es', 'vi', 'ja', 'ko', 'th'];
+  var S7 = {
+    promptTitle: ['分享你的成果', 'Share your progress', 'Comparte tu progreso', 'Chia sẻ thành quả', '成果をシェアしよう', '성과를 공유해 보세요', 'แชร์ผลงานของคุณ'],
+    promptBtn: ['查看并分享', 'View & share', 'Ver y compartir', 'Xem và chia sẻ', '見てシェア', '보고 공유하기', 'ดูและแชร์'],
+    dismiss: ['关闭', 'Dismiss', 'Cerrar', 'Đóng', '閉じる', '닫기', 'ปิด'],
+    meEntry: ['分享我的学习成果', 'Share my learning progress', 'Compartir mi progreso', 'Chia sẻ thành quả học tập', '学習の成果をシェア', '내 학습 성과 공유', 'แชร์ผลการเรียนของฉัน'],
+    meEntrySub: ['生成一张成果卡，发朋友圈或小红书', 'Make a progress card to post anywhere', 'Crea una tarjeta para publicar donde quieras', 'Tạo thẻ thành quả để đăng ở bất cứ đâu', '成果カードを作って投稿しよう', '성과 카드를 만들어 어디든 올려 보세요', 'สร้างการ์ดผลงานไว้โพสต์ได้ทุกที่'],
+    modalTitle: ['学习成果分享卡', 'Progress share card', 'Tarjeta de progreso', 'Thẻ chia sẻ thành quả', '学習成果シェアカード', '학습 성과 공유 카드', 'การ์ดแชร์ผลการเรียน'],
+    qrToggle: ['显示二维码', 'Show QR code', 'Mostrar código QR', 'Hiện mã QR', 'QRコードを表示', 'QR 코드 표시', 'แสดงคิวอาร์โค้ด'],
+    save: ['保存图片', 'Save image', 'Guardar imagen', 'Lưu ảnh', '画像を保存', '이미지 저장', 'บันทึกรูป'],
+    share: ['分享', 'Share', 'Compartir', 'Chia sẻ', 'シェア', '공유', 'แชร์'],
+    close: ['关闭', 'Close', 'Cerrar', 'Đóng', '閉じる', '닫기', 'ปิด'],
+    saved: ['图片已保存', 'Image saved', 'Imagen guardada', 'Đã lưu ảnh', '画像を保存しました', '이미지를 저장했어요', 'บันทึกรูปแล้ว'],
+    savedCopied: ['图片已保存，邀请链接已复制', 'Image saved and invite link copied', 'Imagen guardada y enlace copiado', 'Đã lưu ảnh và sao chép liên kết mời', '画像を保存し、招待リンクをコピーしました', '이미지를 저장하고 초대 링크를 복사했어요', 'บันทึกรูปและคัดลอกลิงก์เชิญแล้ว'],
+    longPress: ['也可以长按图片保存到相册', 'You can also long-press the image to save it', 'También puedes mantener pulsada la imagen para guardarla', 'Bạn cũng có thể nhấn giữ ảnh để lưu', '画像を長押しして保存することもできます', '이미지를 길게 눌러 저장할 수도 있어요', 'กดค้างที่รูปเพื่อบันทึกได้เช่นกัน'],
+    hGoal: ['今日完成 {n} 题', '{n} questions done today', '{n} preguntas hechas hoy', 'Hôm nay xong {n} câu', '今日 {n} 問クリア', '오늘 {n}문제 완료', 'วันนี้ทำครบ {n} ข้อ'],
+    sGoal: ['今日目标达成', 'Daily goal reached', 'Meta diaria cumplida', 'Đạt mục tiêu hôm nay', '今日の目標達成', '오늘 목표 달성', 'บรรลุเป้าหมายวันนี้'],
+    hStreak: ['连续打卡 {n} 天', '{n}-day streak', 'Racha de {n} días', 'Chuỗi {n} ngày liên tiếp', '{n} 日連続', '{n}일 연속', 'ต่อเนื่อง {n} วัน'],
+    sStreak: ['每天坚持，一点点进步', 'Showing up every day', 'Constancia cada día', 'Kiên trì mỗi ngày', '毎日コツコツ', '매일 꾸준히', 'สม่ำเสมอทุกวัน'],
+    hLevel: ['升到 Lv.{lv}', 'Reached Lv.{lv}', 'Subí a Lv.{lv}', 'Lên Lv.{lv}', 'Lv.{lv} に到達', 'Lv.{lv} 달성', 'ขึ้นถึง Lv.{lv}'],
+    hLevelSk: ['{sk}升到 Lv.{lv}', '{sk} reached Lv.{lv}', '{sk}: Lv.{lv}', '{sk} lên Lv.{lv}', '{sk}が Lv.{lv} に', '{sk} Lv.{lv} 달성', '{sk} ขึ้นถึง Lv.{lv}'],
+    sLevel: ['等级提升', 'Level up', 'Subida de nivel', 'Lên cấp', 'レベルアップ', '레벨 업', 'เลเวลอัป'],
+    sExam: ['升级考通过', 'Level-up Test passed', 'Prueba de nivel superada', 'Đã qua bài thi lên cấp', '昇級テスト合格', '승급 시험 통과', 'ผ่านการสอบเลื่อนระดับ'],
+    hMe: ['我的学习成果', 'My learning progress', 'Mi progreso', 'Thành quả học tập', '私の学習成果', '나의 학습 성과', 'ผลการเรียนของฉัน'],
+    sMe: ['坚持练职场英语', 'Practising workplace English', 'Practicando inglés laboral', 'Luyện tiếng Anh công sở', '仕事の英語を練習中', '직장 영어 연습 중', 'ฝึกภาษาอังกฤษในที่ทำงาน'],
+    stStreak: ['连续打卡（天）', 'Streak (days)', 'Racha (días)', 'Chuỗi (ngày)', '連続（日）', '연속(일)', 'ต่อเนื่อง (วัน)'],
+    stToday: ['今日已练（题）', 'Today (questions)', 'Hoy (preguntas)', 'Hôm nay (câu)', '今日（問）', '오늘(문제)', 'วันนี้ (ข้อ)'],
+    stLevel: ['综合等级', 'Overall level', 'Nivel general', 'Cấp tổng', '総合レベル', '종합 레벨', 'ระดับรวม'],
+    stPoints: ['累计积分', 'Points', 'Puntos', 'Điểm', 'ポイント', '포인트', 'คะแนน'],
+    qrLine: ['扫码加入，各得 1 个月 AI 会员', 'Scan to join: you both get 1 month of AI membership', 'Escanea y únete: ambos recibís 1 mes de membresía IA', 'Quét để tham gia: cả hai được 1 tháng hội viên AI', 'スキャンして参加：2人とも AI メンバー 1 か月', '스캔해서 가입하면 둘 다 AI 멤버십 1개월', 'สแกนเพื่อเข้าร่วม รับสมาชิก AI 1 เดือนทั้งคู่'],
+    noQrLine: ['每天 20 题，免费练职场英语', '20 questions a day, free workplace English', '20 preguntas al día, inglés laboral gratis', 'Mỗi ngày 20 câu, luyện tiếng Anh công sở miễn phí', '1 日 20 問、無料で仕事の英語', '하루 20문제, 무료 직장 영어', 'วันละ 20 ข้อ ฝึกอังกฤษที่ทำงานฟรี'],
+    tagline: ['团队职场英语练习', 'Team workplace English practice', 'Práctica de inglés laboral en equipo', 'Luyện tiếng Anh công sở theo nhóm', 'チームで仕事の英語練習', '팀 직장 영어 연습', 'ฝึกอังกฤษที่ทำงานเป็นทีม'],
+    shareText: ['我在 TeamLingua 练职场英语，一起来吧！{url}', "I'm practising workplace English on TeamLingua. Join me! {url}", 'Practico inglés laboral en TeamLingua. ¡Únete! {url}', 'Mình đang luyện tiếng Anh công sở trên TeamLingua. Cùng học nhé! {url}', 'TeamLingua で仕事の英語を練習中。一緒にやろう！{url}', 'TeamLingua에서 직장 영어 연습 중이에요. 함께해요! {url}', 'ฉันฝึกภาษาอังกฤษที่ทำงานบน TeamLingua มาด้วยกันนะ! {url}'],
+    failed: ['生成失败，请稍后再试', "Couldn't make the card. Please try again.", 'No se pudo crear la tarjeta. Inténtalo de nuevo.', 'Không tạo được thẻ. Vui lòng thử lại.', 'カードを作れませんでした。もう一度お試しください。', '카드를 만들지 못했어요. 다시 시도해 주세요.', 'สร้างการ์ดไม่สำเร็จ ลองใหม่อีกครั้ง']
+  };
+  var SK = { listening: ['听力', 'Listening', 'Comprensión', 'Nghe', 'リスニング', '듣기', 'การฟัง'], speaking: ['口语', 'Speaking', 'Expresión oral', 'Nói', 'スピーキング', '말하기', 'การพูด'], reading: ['阅读', 'Reading', 'Lectura', 'Đọc', 'リーディング', '읽기', 'การอ่าน'], writing: ['写作', 'Writing', 'Escritura', 'Viết', 'ライティング', '쓰기', 'การเขียน'], dictation: ['听写', 'Dictation', 'Dictado', 'Chép chính tả', 'ディクテーション', '받아쓰기', 'การเขียนตามคำบอก'] };
+  var MILESTONES = [3, 7, 14, 30, 50, 100];
+  function lang() { var l = 'zh'; try { l = (window.getLang && window.getLang()) || 'zh'; } catch (_) {} return LANGS.indexOf(l) >= 0 ? l : 'en'; }
+  function li() { return LANGS.indexOf(lang()); }
+  function T(k, v) { var a = S7[k]; var s = a ? (a[li()] || a[1]) : k; if (v) Object.keys(v).forEach(function (n) { s = s.split('{' + n + '}').join(String(v[n])); }); return s; }
+  function skName(k) { var a = SK[k]; return a ? (a[li()] || a[1]) : ''; }
+  function A() { return window.appState || {}; }
+  function me() { return A().currentUser || null; }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function dayStr(d) { d = d || new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+  function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (_) {} return null; }
+  function toast(m, t) { try { if (typeof window.showToast === 'function') return window.showToast(m, t || 'success'); } catch (_) {} }
+
+  /* ---------- real stats only ---------- */
+  function num(x) { var n = Number(x); return isFinite(n) ? n : null; }
+  function stats() {
+    var u = me(); if (!u) return {};
+    var o = {};
+    try { if (typeof window.tlStudyStreak === 'function') o.streak = num(window.tlStudyStreak(u)); } catch (_) {}
+    try { if (typeof window.tl81TodayCount === 'function') o.today = num(window.tl81TodayCount(u)); } catch (_) {}
+    try { if (typeof window.r117Overall === 'function') o.level = num(window.r117Overall()); } catch (_) {}
+    if (o.level == null && u.level != null) o.level = num(u.level);
+    o.points = num(u.points);
+    return o;
+  }
+  /* ---------- invite URL (same source as the 邀请好友 card) ---------- */
+  function inviteUrl(trig) {
+    var u = '';
+    try { u = (typeof window.myInviteUrl === 'function' && window.myInviteUrl()) || ''; } catch (_) {}
+    var info = A().inviteInfo;
+    if (!u && info && info.code) u = 'https://teamlingua.app/?ref=' + encodeURIComponent(info.code);
+    if (!u) u = 'https://teamlingua.app/';
+    try { var x = new URL(u, 'https://teamlingua.app/'); if (/^(localhost|127\.|0\.0\.0\.0|\[::1\])/.test(x.hostname)) x = new URL('https://teamlingua.app/' + x.search); /* local preview only */ x.searchParams.set('src', 'sharecard_' + trig); u = x.toString(); } catch (_) { u += (u.indexOf('?') >= 0 ? '&' : '?') + 'src=sharecard_' + trig; }
+    return u;
+  }
+  function ensureInvite() {
+    var info = A().inviteInfo; if ((info && info.code) || !me() || !window.sb || typeof window.sb.rpc !== 'function') return Promise.resolve();
+    return Promise.resolve(window.sb.rpc('get_my_invite_info')).then(function (r) { if (r && !r.error && r.data) A().inviteInfo = r.data; }, function () {});
+  }
+
+  /* ---------- canvas card ---------- */
+  var W = 1080, H = 1440, FONT = '"Fredoka","Nunito","Noto Sans SC","PingFang SC","Hiragino Sans","Noto Sans JP","Noto Sans KR","Noto Sans Thai",system-ui,sans-serif';
+  function rr(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
+  function fit(c, text, weight, size, maxW, min) { var s = size; c.font = weight + ' ' + s + 'px ' + FONT; while (s > (min || 20) && c.measureText(text).width > maxW) { s -= 2; c.font = weight + ' ' + s + 'px ' + FONT; } return s; }
+  function wrap(c, text, maxW) {
+    var words = /\s/.test(text) ? text.split(/(\s+)/) : Array.from(text), lines = [], cur = '';
+    words.forEach(function (w) { var t = cur + w; if (c.measureText(t).width > maxW && cur.trim()) { lines.push(cur.trim()); cur = w.trim() ? w : ''; } else cur = t; });
+    if (cur.trim()) lines.push(cur.trim()); return lines;
+  }
+  function content(trig, d) {
+    d = d || {}; var st = stats(), h = '', sub = '';
+    if (trig === 'goal') { h = T('hGoal', { n: (st.today != null && st.today >= 20) ? st.today : 20 }); sub = T('sGoal'); }
+    else if (trig === 'streak') { h = T('hStreak', { n: d.n || st.streak || 0 }); sub = T('sStreak'); }
+    else if (trig === 'level') { var lv = d.lv != null ? (d.lv + (d.sub ? '-' + d.sub : '')) : (st.level || 1); h = d.skill && skName(d.skill) ? T('hLevelSk', { sk: skName(d.skill), lv: lv }) : T('hLevel', { lv: lv }); sub = d.exam ? T('sExam') : T('sLevel'); }
+    else { h = T('hMe'); sub = T('sMe'); }
+    var list = [];
+    if (st.streak != null && st.streak > 0) list.push([String(st.streak), T('stStreak')]);
+    if (st.today != null) list.push([String(st.today), T('stToday')]);
+    if (st.level != null && st.level > 0) list.push(['Lv.' + st.level, T('stLevel')]);
+    if (list.length < 3 && st.points != null) list.push([String(st.points), T('stPoints')]);
+    return { h: h, sub: sub, stats: list.slice(0, 3) };
+  }
+  function render(trig, d, withQr) {
+    var u = me() || {}, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    var c = cv.getContext('2d'), k = content(trig, d);
+    var g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#FFF8EC'); g.addColorStop(1, '#FFE9D6'); c.fillStyle = g; c.fillRect(0, 0, W, H);
+    c.fillStyle = 'rgba(34,197,94,0.10)'; c.beginPath(); c.arc(980, 120, 220, 0, 7); c.fill();
+    c.fillStyle = 'rgba(249,115,22,0.10)'; c.beginPath(); c.arc(80, 1340, 240, 0, 7); c.fill();
+    /* brand */
+    c.textBaseline = 'alphabetic'; c.textAlign = 'left';
+    c.font = '800 58px ' + FONT; c.fillStyle = '#3B2A1A'; c.fillText('Team', 80, 128); var tw = c.measureText('Team').width; c.fillStyle = '#16A34A'; c.fillText('Lingua', 80 + tw, 128);
+    c.textAlign = 'right'; c.font = '700 32px ' + FONT; c.fillStyle = '#8A6A4A'; c.fillText('teamlingua.app', W - 80, 124);
+    /* main card */
+    c.save(); c.shadowColor = 'rgba(120,70,20,0.14)'; c.shadowBlur = 40; c.shadowOffsetY = 12; c.fillStyle = '#ffffff'; rr(c, 60, 190, W - 120, 800, 48); c.fill(); c.restore();
+    /* avatar + name */
+    var name = String(u.name || 'TeamLingua'); c.fillStyle = '#22C55E'; c.beginPath(); c.arc(180, 310, 66, 0, 7); c.fill();
+    c.fillStyle = '#fff'; c.textAlign = 'center'; c.font = '800 64px ' + FONT; c.fillText(Array.from(name)[0].toUpperCase(), 180, 333);
+    c.textAlign = 'left'; c.fillStyle = '#3B2A1A'; fit(c, name, '800', 52, 640, 28); c.fillText(name, 276, 300);
+    c.fillStyle = '#9A8270'; c.font = '600 30px ' + FONT; var dt = ''; try { dt = new Date().toLocaleDateString(lang() === 'zh' ? 'zh-CN' : lang(), { year: 'numeric', month: 'long', day: 'numeric' }); } catch (_) { dt = dayStr(); } c.fillText(dt, 276, 350);
+    /* headline */
+    c.textAlign = 'center'; c.fillStyle = '#EA580C'; var hs = fit(c, k.h, '800', 96, 860, 56); var hl = [k.h];
+    if (hs <= 58) { c.font = '800 72px ' + FONT; hl = wrap(c, k.h, 860).slice(0, 2); }
+    var hy = hl.length > 1 ? 480 : 530; hl.forEach(function (ln, i) { c.fillText(ln, W / 2, hy + i * 86); });
+    c.fillStyle = '#7C6A5A'; c.font = '700 36px ' + FONT; c.fillText(k.sub, W / 2, hy + (hl.length - 1) * 86 + 66);
+    /* stats */
+    var n = k.stats.length, gap = 24, bw = n ? (W - 120 - 80 - gap * (n - 1)) / n : 0;
+    k.stats.forEach(function (s, i) {
+      var x = 100 + i * (bw + gap), y = 690; c.fillStyle = '#FFF4E6'; rr(c, x, y, bw, 230, 32); c.fill();
+      c.fillStyle = '#3B2A1A'; fit(c, s[0], '800', 84, bw - 30, 40); c.fillText(s[0], x + bw / 2, y + 120);
+      c.fillStyle = '#8A6A4A'; fit(c, s[1], '700', 30, bw - 24, 18); c.fillText(s[1], x + bw / 2, y + 178);
+    });
+    /* footer */
+    var url = inviteUrl(trig);
+    if (withQr && typeof window.qrcode === 'function') {
+      var qb = 320, qx = 80, qy = 1040; c.fillStyle = '#fff'; rr(c, qx, qy, qb, qb, 28); c.fill(); c.strokeStyle = '#86EFAC'; c.lineWidth = 4; rr(c, qx, qy, qb, qb, 28); c.stroke();
+      var qr = window.qrcode(0, 'M'); qr.addData(url); qr.make(); var m = qr.getModuleCount(), area = qb - 48, cell = area / m;
+      c.fillStyle = '#111827';
+      for (var r = 0; r < m; r++) for (var cc = 0; cc < m; cc++) if (qr.isDark(r, cc)) c.fillRect(Math.floor(qx + 24 + cc * cell), Math.floor(qy + 24 + r * cell), Math.ceil(cell), Math.ceil(cell));
+      c.textAlign = 'left'; c.fillStyle = '#3B2A1A'; c.font = '800 44px ' + FONT;
+      var ql = wrap(c, T('qrLine'), 560).slice(0, 3); ql.forEach(function (ln, i) { c.fillText(ln, 440, 1120 + i * 58); });
+      var yy = 1120 + ql.length * 58 + 20; c.fillStyle = '#16A34A'; c.font = '800 38px ' + FONT; c.fillText('teamlingua.app', 440, yy);
+      c.fillStyle = '#8A6A4A'; c.font = '600 30px ' + FONT; c.fillText(T('tagline'), 440, yy + 48);
+    } else {
+      c.textAlign = 'center'; c.fillStyle = '#16A34A'; c.font = '800 72px ' + FONT; c.fillText('teamlingua.app', W / 2, 1160);
+      c.fillStyle = '#3B2A1A'; fit(c, T('noQrLine'), '700', 44, 900, 26); c.fillText(T('noQrLine'), W / 2, 1240);
+      c.fillStyle = '#8A6A4A'; c.font = '600 32px ' + FONT; c.fillText(T('tagline'), W / 2, 1300);
+    }
+    cv.__url = url; return cv;
+  }
+  function toBlob(cv) { return new Promise(function (res) { try { cv.toBlob(function (b) { res(b); }, 'image/png'); } catch (_) { res(null); } }); }
+  function ready() { try { return document.fonts && document.fonts.ready ? Promise.race([document.fonts.ready, new Promise(function (r) { setTimeout(r, 1200); })]) : Promise.resolve(); } catch (_) { return Promise.resolve(); } }
+
+  /* ---------- modal ---------- */
+  var M = null;
+  function closeModal() { if (M && M.el) M.el.remove(); M = null; document.removeEventListener('keydown', onKey, true); }
+  function onKey(e) { if (e.key === 'Escape' && M) { e.stopPropagation(); closeModal(); } }
+  function isIOS() { var ua = navigator.userAgent || ''; return /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1); }
+  function paint() {
+    if (!M) return; var cv = render(M.trig, M.d, M.qr); M.cv = cv; M.url = cv.__url;
+    var img = M.el.querySelector('#r117Img'); img.src = cv.toDataURL('image/png'); img.setAttribute('data-url', cv.__url); img.setAttribute('data-qr', M.qr ? '1' : '0');
+  }
+  function fileName() { return 'TeamLingua-' + (M ? M.trig : 'card') + '-' + dayStr() + '.png'; }
+  function download(blob) {
+    var a = document.createElement('a'), u = URL.createObjectURL(blob); a.href = u; a.download = fileName(); a.rel = 'noopener'; document.body.appendChild(a); a.click();
+    setTimeout(function () { a.remove(); URL.revokeObjectURL(u); }, 4000);
+  }
+  function copy(text) { try { if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(text).then(function () { return true; }, function () { return false; }); } catch (_) {} return Promise.resolve(false); }
+  function doSave() { if (!M || !M.cv) return; toBlob(M.cv).then(function (b) { if (!b) return toast(T('failed'), 'warning'); download(b); toast(T('saved')); }); }
+  function doShare() {
+    if (!M || !M.cv) return; var url = M.url, text = T('shareText', { url: url });
+    toBlob(M.cv).then(function (b) {
+      if (!b) return toast(T('failed'), 'warning');
+      var f = null; try { f = new File([b], fileName(), { type: 'image/png' }); } catch (_) {}
+      if (f && navigator.share && navigator.canShare && navigator.canShare({ files: [f] })) {
+        return navigator.share({ files: [f], text: text }).catch(function (e) { if (e && e.name === 'AbortError') return; download(b); copy(url).then(function () { toast(T('savedCopied')); }); });
+      }
+      download(b); copy(url).then(function (ok) { toast(ok ? T('savedCopied') : T('saved')); });
+    });
+  }
+  function open(trig, d) {
+    if (!me()) return; closeModal(); hidePrompt();
+    var el = document.createElement('div'); el.id = 'r117Ov'; el.className = 'r117-ov'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', T('modalTitle'));
+    el.innerHTML = '<div class="r117-sheet"><div class="r117-hd"><b>' + esc(T('modalTitle')) + '</b><button type="button" class="r117-x" data-r117="close" aria-label="' + esc(T('close')) + '">×</button></div>' +
+      '<div class="r117-pv"><img id="r117Img" alt="' + esc(T('modalTitle')) + '"></div>' +
+      (isIOS() ? '<p class="r117-hint">' + esc(T('longPress')) + '</p>' : '') +
+      '<label class="r117-tg"><input type="checkbox" id="r117Qr" checked> <span>' + esc(T('qrToggle')) + '</span></label>' +
+      '<div class="r117-acts"><button type="button" class="r117-b ghost" data-r117="save">' + esc(T('save')) + '</button><button type="button" class="r117-b" data-r117="share">' + esc(T('share')) + '</button></div></div>';
+    document.body.appendChild(el);
+    M = { el: el, trig: trig, d: d || {}, qr: true };
+    el.addEventListener('click', function (e) {
+      if (e.target === el) return closeModal(); var b = e.target.closest && e.target.closest('[data-r117]'); if (!b) return;
+      var a = b.getAttribute('data-r117'); if (a === 'close') closeModal(); else if (a === 'save') doSave(); else if (a === 'share') doShare();
+    });
+    el.querySelector('#r117Qr').addEventListener('change', function (e) { if (M) { M.qr = !!e.target.checked; paint(); } });
+    document.addEventListener('keydown', onKey, true);
+    paint(); ensureInvite().then(ready).then(function () { if (M && M.el === el) paint(); });
+  }
+
+  /* ---------- non-blocking prompt ---------- */
+  var P = null, queue = [];
+  function hidePrompt() { if (P) P.remove(); P = null; }
+  function seenKey(trig, id) { var u = me(); return 'tl117:' + (u && u.id || 'guest') + ':' + trig + ':' + (id || dayStr()); }
+  function prompt(trig, d, id) {
+    if (!me()) return false;
+    var k = seenKey(trig, id), kd = seenKey(trig, 'day:' + dayStr());
+    if (store(k) || store(kd)) return false;
+    if (P || M) { if (!queue.some(function (q) { return q[0] === trig; })) queue.push([trig, d, id]); return false; }
+    store(k, '1'); store(kd, '1');
+    P = document.createElement('div'); P.id = 'r117Prompt'; P.className = 'r117-pr'; P.setAttribute('role', 'status');
+    var thumb = ''; try { thumb = render(trig, d, false).toDataURL('image/png'); } catch (_) {}
+    P.innerHTML = (thumb ? '<img alt="" src="' + thumb + '">' : '') + '<div class="r117-pt"><b>' + esc(T('promptTitle')) + '</b><small>' + esc(content(trig, d).h) + '</small>' +
+      '<button type="button" class="r117-b sm" data-r117p="open">' + esc(T('promptBtn')) + '</button></div><button type="button" class="r117-x" data-r117p="x" aria-label="' + esc(T('dismiss')) + '">×</button>';
+    P.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-r117p]'); if (!b) return; if (b.getAttribute('data-r117p') === 'open') open(trig, d); else { hidePrompt(); next(); } });
+    document.body.appendChild(P);
+    clearTimeout(prompt.t); prompt.t = setTimeout(function () { if (P && P.parentNode) { hidePrompt(); next(); } }, 20000);
+    return true;
+  }
+  function next() { var q = queue.shift(); if (q) setTimeout(function () { prompt(q[0], q[1], q[2]); }, 800); }
+
+  /* ---------- triggers ---------- */
+  var base = null;
+  function streakStart(n) {
+    var u = me(), q = false; try { q = !!(window.tlStudyQualifiedToday && window.tlStudyQualifiedToday(u)); } catch (_) {}
+    var d = new Date(); d.setDate(d.getDate() - (q ? n - 1 : n)); return dayStr(d);
+  }
+  function tick() {
+    var u = me(); if (!u || !u.id || document.body.classList.contains('tl69-landing')) { base = null; return; }
+    var st = stats();
+    if (!base || base.uid !== u.id) { base = { uid: u.id, today: st.today }; }
+    /* daily goal: crossing 20 while the app is open */
+    if (st.today != null && base.today != null && base.today < 20 && st.today >= 20) prompt('goal', {});
+    base.today = st.today;
+    /* streak milestone: once per streak run per milestone */
+    if (st.streak != null && MILESTONES.indexOf(st.streak) >= 0) prompt('streak', { n: st.streak }, 'm' + st.streak + ':' + streakStart(st.streak));
+  }
+  document.addEventListener('tl:levelup', function (e) { var d = (e && e.detail) || {}; if (d.up === false) return; prompt('level', d); });
+
+  /* ---------- 我的 entry ---------- */
+  function meEntry() {
+    var v = document.getElementById('tl69MeView'); if (!v || !me() || document.getElementById('r117MeEntry')) return;
+    var b = document.createElement('button'); b.type = 'button'; b.id = 'r117MeEntry'; b.className = 'tl69-group r117-me';
+    b.innerHTML = '<span class="r117-mi" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><path d="M16 6l-4-4-4 4"/><path d="M12 2v13"/></svg></span><span class="r117-mt"><b>' + esc(T('meEntry')) + '</b><small>' + esc(T('meEntrySub')) + '</small></span><span class="r117-ma">›</span>';
+    b.addEventListener('click', function () { open('me', {}); });
+    var inv = document.getElementById('r97Invite');
+    if (inv && inv.parentNode === v) inv.insertAdjacentElement('afterend', b);
+    else { var g = v.querySelector('.tl69-group'); if (g) g.insertAdjacentElement('afterend', b); else v.appendChild(b); }
+  }
+  function loop() { try { tick(); } catch (_) {} try { meEntry(); } catch (_) {} }
+  setInterval(loop, 1500); setTimeout(loop, 2500);
+  window.TL117 = { open: open, prompt: prompt, render: render, inviteUrl: inviteUrl, content: content, _close: closeModal, version: '117.1' };
 })();
 </script>
 </body></html>
