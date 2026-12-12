@@ -4671,7 +4671,7 @@ html.tl97-land-lock,html.tl97-land-lock body{overflow:hidden}
                         <p data-i18n="英语基础比较弱？先做「🌱 零基础」4 关，计分规则相同，通过后再来普通练习。">英语基础比较弱？先做「🌱 零基础」4 关，计分规则相同，通过后再来普通练习。</p>
                         <p data-i18n="答错的题目会自动进入错题本，可立即复练，也可按 1/3/7/14 天计划复习。">答错的题目会自动进入错题本，可立即复练，也可按 1/3/7/14 天计划复习。</p>
                         <p data-i18n="完成 3 题即可免费领首只宠物蛋 🥚；第 2 只起每只需 100 积分。领养后可在 1F–2F 英语办公室抢工位、去串门蹭饭，并拍 AR 打卡照。">完成 3 题即可免费领首只宠物蛋 🥚；第 2 只起每只需 100 积分。领养后可在 1F–2F 英语办公室抢工位、去串门蹭饭，并拍 AR 打卡照。</p>
-                        <p data-i18n="可一键匹配学习搭档（暂时没有空闲真人时，由官方陪跑搭档陪你开启）；也可在广场查看个人 Top 10 排行榜。">可一键匹配学习搭档（暂时没有空闲真人时，由官方陪跑搭档陪你开启）；也可在广场查看个人 Top 10 排行榜。</p>
+                        <p data-i18n="可一键匹配学习搭档（暂时没有空闲的真人搭档时会提示你稍后再试）；也可在广场查看个人 Top 10 排行榜。">可一键匹配学习搭档（暂时没有空闲的真人搭档时会提示你稍后再试）；也可在广场查看个人 Top 10 排行榜。</p>
                     </div>
                 </div>
 
@@ -7324,7 +7324,7 @@ html.tl97-land-lock,html.tl97-land-lock body{overflow:hidden}
         function loadReviewQuestionAt(index) {
             const queue = appState.reviewQueue || [];
             if (index >= queue.length) {
-                showToast(t("今天的复习完成了！"), 'success');
+                if (!(appState.wrongAnswers || []).some(isWrongItemDue)) showToast(t("今天的复习完成了！"), 'success'); /* r110: only when nothing is left to retry */
                 window.exitWrongBookReview();
                 return;
             }
@@ -7363,13 +7363,8 @@ html.tl97-land-lock,html.tl97-land-lock body{overflow:hidden}
                         mastered_at: null
                     };
                 } else {
-                    const interval = item.review_interval_days || 1;
-                    if (interval >= 14) {
-                        patch = { mastered: true, mastered_at: new Date().toISOString(), next_review_at: addDaysIso(0) };
-                    } else {
-                        const next = WRONG_BOOK_INTERVALS.find(d => d > interval) || 14;
-                        patch = { review_interval_days: next, next_review_at: addDaysIso(next), mastered: false };
-                    }
+                    /* r110: a correct retry marks the item as mastered */
+                    patch = { mastered: true, mastered_at: new Date().toISOString(), next_review_at: addDaysIso(0) };
                 }
                 const { data, error } = await sb.from('wrong_answers').update(patch).eq('id', item.id).eq('user_id', uid).select('*').single();
                 if (error) {
@@ -11361,8 +11356,8 @@ html.tl97-land-lock,html.tl97-land-lock body{overflow:hidden}
                 else b.classList.add('opacity-60');
             });
             fb.className = 'p-3 rounded-xl text-xs leading-relaxed ' + (ok ? 'bg-emerald-100 text-emerald-900' : 'bg-rose-50 text-rose-900');
-            fb.innerHTML = `<div class="font-bold mb-1">${ok ? '答对了！正式做题每答对一题 +1 积分 🪙' : '差一点～正确答案是 ' + (['A', 'B', 'C', 'D'][q.answerIndex] || '') + '。'}</div><div>${escapeHTML(questionExplanation(q))}</div>
-                <button type="button" onclick="goRegisterFromSample()" class="mt-2.5 w-full min-h-[44px] rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold cursor-pointer">${t("注册保存积分，继续做题 →")}</button>`;
+            fb.innerHTML = `<div class="font-bold mb-1">${window.r110S ? window.r110S(ok ? 'ok' : 'no', ['A', 'B', 'C', 'D'][q.answerIndex] || '') : (ok ? '答对了！正式做题每答对一题 +1 积分 🪙' : '差一点～正确答案是 ' + (['A', 'B', 'C', 'D'][q.answerIndex] || '') + '。')}</div><div>${escapeHTML(questionExplanation(q))}</div>
+                <button type="button" onclick="goRegisterFromSample()" class="mt-2.5 w-full min-h-[44px] rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold cursor-pointer">${window.r110S ? window.r110S('reg') : t("注册保存积分，继续做题 →")}</button>`;
             try { fb.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (_) {}
         };
         window.goRegisterFromSample = function() {
@@ -13614,7 +13609,7 @@ html.tl97-land-lock,html.tl97-land-lock body{overflow:hidden}
             if (code === 'network') return t("语音识别服务暂时不可用（可能是网络限制）。你仍可完成本地录音并试听，再点「Mark as Practiced」。若要自动打分，建议使用 Chrome 并确认网络可用。");
             if (code === 'no-speech') return t("没有听到声音，请靠近麦克风后再录一次。");
             if (code === 'aborted') return '';
-            if (code === 'not-supported') return t("当前浏览器不支持语音识别。已改用本地录音，可试听后标记练习；自动打分请用 Chrome 或桌面版 Safari 打开。");
+            if (code === 'not-supported') return (window.r110Desk ? window.r110Desk(t("当前浏览器不支持语音识别。已改用本地录音，可试听后标记练习；自动打分请用 Chrome 或桌面版 Safari 打开。")) : t("当前浏览器不支持语音识别。已改用本地录音，可试听后标记练习；自动打分请用 Chrome 或桌面版 Safari 打开。"));
             return t("语音识别遇到问题（") + code + t("）。你可以重新录音，或先试听再标记练习。");
         }
         const MIC_REQUEST_TIMEOUT_MS = 5000;
@@ -13927,7 +13922,7 @@ html.tl97-land-lock,html.tl97-land-lock body{overflow:hidden}
             }
 
             if (q.skill === 'listening' || q.skill === 'reading') {
-                if (q.skill === 'listening') currentAudioRate = r67DefaultAudioRate(q);
+                if (q.skill === 'listening') currentAudioRate = (function () { try { var v = parseFloat(localStorage.getItem('tl_listen_rate')); if ([0.75, 1, 1.25].indexOf(v) >= 0) return v; } catch (_) {} return r67DefaultAudioRate(q); })(); /* r110: remember speed */
                 const audioBar = q.skill === 'listening' ? `
                     <div class="p-3.5 rounded-2xl bg-indigo-50/80 border border-indigo-200/80 flex flex-wrap items-center justify-between gap-2 mb-3">
                         <button type="button" onclick="playCurrentListeningAudio()"
@@ -13998,7 +13993,7 @@ html.tl97-land-lock,html.tl97-land-lock body{overflow:hidden}
             } else if (q.skill === 'writing') {
                 area.innerHTML = `
                     <div class="space-y-3">
-                        <textarea id="writingAnswerInput" rows="4"
+                        <textarea id="writingAnswerInput" rows="4" maxlength="2000"
                             placeholder="${zeroQ ? t("在这里用英文写…") : 'Write your English response here...'}"
                             class="w-full p-3.5 rounded-2xl border border-slate-300 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition"></textarea>
                         <div id="writingQualityHint" class="hidden"></div>
@@ -14189,6 +14184,7 @@ html.tl97-land-lock,html.tl97-land-lock body{overflow:hidden}
         window.playCurrentListeningAudio = function(rate) {
             if (!appState.currentQuestion || !appState.currentQuestion.audioText) return;
             const targetRate = typeof rate === 'number' ? rate : currentAudioRate;
+            if (typeof rate === 'number') { try { localStorage.setItem('tl_listen_rate', String(rate)); } catch (_) {} } /* r110 */
             updateSpeedButtonsUI(targetRate);
             const qListen = appState.currentQuestion;
             if (!(typeof playPracticeForQuestion === 'function' && playPracticeForQuestion(qListen, targetRate))) {
@@ -14323,7 +14319,7 @@ html.tl97-land-lock,html.tl97-land-lock body{overflow:hidden}
                 if (stream && window.MediaRecorder) {
                     const recorder = createSpeechRecorder(stream);
                     appState.speechRecorder = recorder;
-                    if (!recorder) setSpeechStatus(t("当前浏览器无法保存录音，请改用手动输入，或用 Safari 打开。"), 'error');
+                    if (!recorder) setSpeechStatus((window.r110Desk ? window.r110Desk(t("当前浏览器无法保存录音，请改用手动输入，或用 Safari 打开。")) : t("当前浏览器无法保存录音，请改用手动输入，或用 Safari 打开。")), 'error');
                 }
 
                 if (useLiveStt) {
@@ -14730,7 +14726,7 @@ html.tl97-land-lock,html.tl97-land-lock body{overflow:hidden}
             const words = text.split(/\s+/).filter(Boolean);
             const minWords = q.minWords || 8;
             if (words.length < minWords) {
-                showToast(isZeroQuestion(q) ? t("请至少写 {minWords} 个英文单词（现在 {length} 个）", {"minWords": minWords, "length": words.length}) : `Please write at least ${minWords} English words (currently ${words.length} words).`, 'warning');
+                { const _m = t("请至少写 {minWords} 个英文单词（现在 {length} 个）", {"minWords": minWords, "length": words.length}); showToast(_m, 'warning'); try { window.r110Inline && window.r110Inline(input, _m); } catch (_) {} }
                 return;
             }
 
@@ -15549,8 +15545,9 @@ html.tl97-land-lock,html.tl97-land-lock body{overflow:hidden}
                 btn.classList.toggle('is-denied', permission === 'denied');
             }
             const text = enabled ? t("提醒已开启") : t("开启提醒");
-            if (label) label.textContent = text;
+            if (label) { label.setAttribute('data-i18n', enabled ? '提醒已开启' : '开启提醒'); label.textContent = text; }
             if (cta) {
+                if (cta.hasAttribute('data-i18n')) cta.setAttribute('data-i18n', enabled ? '提醒已开启' : '开启提醒');
                 cta.textContent = enabled ? t("提醒已开启") : t("开启提醒");
                 cta.disabled = false;
             }
@@ -23235,6 +23232,7 @@ body.tl69-tab-partner #tl77PlazaLbHost #colLeaderboard,
         '一键匹配活跃学习搭档': { en: 'One-click match a study partner', ja: 'ワンクリックで学習パートナーをマッチ', ko: '원클릭으로 학습 파트너 매칭', es: 'Emparejar compañero al instante', vi: 'Ghép bạn học một chạm', th: 'จับคู่เพื่อนร่วมเรียนในคลิกเดียว' },
         'TeamLingua 官方陪跑搭档': { en: 'TeamLingua official study companion', ja: 'TeamLingua公式伴走パートナー', ko: 'TeamLingua 공식 러닝메이트', es: 'Compañero oficial de TeamLingua', vi: 'Bạn học chính thức TeamLingua', th: 'เพื่อนเรียนทางการของ TeamLingua' },
         '官方陪跑': { en: 'Official companion', ja: '公式伴走', ko: '공식 메이트', es: 'Compañero oficial', vi: 'Bạn chính thức', th: 'เพื่อนทางการ' },
+        '暂时没有空闲的真人搭档，稍后再来匹配；也可以先去聊天室练习，或邀请朋友做搭档。': { en: 'No learner is free to match right now. Try again later, practise in the chat room, or invite a friend as your partner.', ja: '今マッチできる学習者がいません。後でもう一度試すか、チャットルームで練習するか、友だちをパートナーに招待してください。', ko: '지금 매칭할 학습자가 없어요. 잠시 후 다시 시도하거나, 채팅방에서 연습하거나, 친구를 파트너로 초대해 보세요.', es: 'Ahora no hay nadie libre para emparejar. Inténtalo más tarde, practica en el chat o invita a un amigo como compañero.', vi: 'Hiện chưa có ai để ghép. Hãy thử lại sau, luyện ở phòng chat hoặc mời bạn bè làm bạn học.', th: 'ตอนนี้ยังไม่มีผู้เรียนว่างให้จับคู่ ลองใหม่ภายหลัง ฝึกในห้องแชท หรือชวนเพื่อนมาเป็นคู่เรียน' },
         '暂时没有空闲的真人搭档，先由官方陪跑搭档陪你开启第一天～': {
           en: 'No idle learner is free right now, so an official companion will start Day 1 with you.',
           ja: '今は空いている学習者がいないので、公式伴走パートナーが初日を一緒に過ごします。',
@@ -23927,7 +23925,7 @@ body.tl69-tab-partner #tl77PlazaLbHost #colLeaderboard,
     };
   }
   function officialKey() { var u = me(); return 'tl79_official_buddy_' + (u && u.id ? u.id : 'guest'); }
-  function hasOfficial() { try { return localStorage.getItem(officialKey()) === '1'; } catch (_) { return false; } }
+  function hasOfficial() { return false; /* r110: no official companion exists; never show the placeholder card */ }
   function setOfficial(on) { try { localStorage.setItem(officialKey(), on ? '1' : '0'); } catch (_) {} }
   window.tl79OfficialPartner = officialPartner;
   function partnerListHasHuman() {
@@ -23954,9 +23952,7 @@ body.tl69-tab-partner #tl77PlazaLbHost #colLeaderboard,
       if (btn) btn.disabled = false;
       return found;
     }
-    setOfficial(true);
-    paintOfficial();
-    toast(T('暂时没有空闲的真人搭档，先由官方陪跑搭档陪你开启第一天～'), 'success');
+    toast(T('暂时没有空闲的真人搭档，稍后再来匹配；也可以先去聊天室练习，或邀请朋友做搭档。'), 'info');
     if (btn) btn.disabled = false;
     try { if (window.tl69SetTab) window.tl69SetTab('partner'); } catch (_) {}
     return { ok: true, official: true, partner: officialPartner() };
@@ -24287,13 +24283,13 @@ body.tl69-tab-partner #tl77PlazaLbHost #colLeaderboard,
         vi: 'Làm 3 câu để nhận trứng pet đầu tiên 🥚 miễn phí; từ con thứ 2 mỗi con 100 điểm. Sau khi nhận nuôi có thể chiếm chỗ văn phòng 1F–2F, sang chơi (串门) và chụp ảnh AR.',
         th: 'ทำ 3 ข้อรับไข่ตัวแรก 🥚 ฟรี ตัวถัดไปตัวละ 100 คะแนน หลังรับเลี้ยง จองที่นั่งออฟฟิศ 1F–2F ไปเยี่ยมเพื่อน และถ่ายรูป AR ได้'
       },
-      '可一键匹配学习搭档（暂时没有空闲真人时，由官方陪跑搭档陪你开启）；也可在广场查看个人 Top 10 排行榜。': {
-        en: 'You can one-click match a study partner (if no one is free, an official companion starts with you). In the Plaza, check the personal Top 10 leaderboard.',
-        ja: 'ワンタップで学習パートナーをマッチ（空きがなければ公式パートナーが伴走）。広場では個人 Top 10 ランキングも見られます。',
-        ko: '원클릭으로 학습 파트너를 매칭할 수 있어요. 당장 사람이 없으면 공식 파트너가 함께해 줘요. 광장에서 개인 Top 10 순위도 볼 수 있어요.',
-        es: 'Puedes emparejar un compañero con un toque (si no hay nadie libre, un compañero oficial te acompaña). En la Plaza verás el Top 10 personal.',
-        vi: 'Có thể khớp bạn học một chạm (nếu chưa có người, bạn đồng hành chính thức sẽ đi cùng). Ở quảng trường xem bảng Top 10 cá nhân.',
-        th: 'จับคู่เพื่อนเรียนได้ในคลิกเดียว ถ้ายังไม่มีคนจริง จะมีเพื่อนทางการ陪跑ให้ ดูอันดับ Top 10 ส่วนตัวได้ที่พลาซ่า'
+      '可一键匹配学习搭档（暂时没有空闲的真人搭档时会提示你稍后再试）；也可在广场查看个人 Top 10 排行榜。': {
+        en: 'You can one-click match a study partner (if no one is free right now, we\u2019ll ask you to try again later). In the Plaza, check the personal Top 10 leaderboard.',
+        ja: 'ワンタップで学習パートナーをマッチ（今空いている人がいなければ、後でもう一度お試しください）。広場では個人 Top 10 ランキングも見られます。',
+        ko: '원클릭으로 학습 파트너를 매칭할 수 있어요. 지금 매칭할 사람이 없으면 잠시 후 다시 시도해 주세요. 광장에서 개인 Top 10 순위도 볼 수 있어요.',
+        es: 'Puedes emparejar un compañero con un toque (si ahora no hay nadie libre, te pediremos que lo intentes más tarde). En la Plaza verás el Top 10 personal.',
+        vi: 'Có thể khớp bạn học một chạm (nếu lúc này chưa có ai, hãy thử lại sau). Ở quảng trường xem bảng Top 10 cá nhân.',
+        th: 'จับคู่เพื่อนเรียนได้ในคลิกเดียว ถ้าตอนนี้ยังไม่มีใครว่าง ลองใหม่ภายหลัง ดูอันดับ Top 10 ส่วนตัวได้ที่พลาซ่า'
       },
       '完成 3 题即可免费领首宠蛋；第 2 只起每只需 100 积分': {
         en: 'Complete 3 questions to claim your first pet egg for free; each extra pet costs 100 points',
@@ -24640,7 +24636,7 @@ body.tl69-tab-partner #tl77PlazaLbHost #colLeaderboard,
       (zero ? zero.outerHTML : p('英语基础比较弱？先做「🌱 零基础」4 关，计分规则相同，通过后再来普通练习。')) +
       p('答错的题目会自动进入错题本，可立即复练，也可按 1/3/7/14 天计划复习。') +
       p('完成 3 题即可免费领首只宠物蛋 🥚；第 2 只起每只需 100 积分。领养后可在 1F–2F 英语办公室抢工位、去串门蹭饭，并拍 AR 打卡照。') +
-      p('可一键匹配学习搭档（暂时没有空闲真人时，由官方陪跑搭档陪你开启）；也可在广场查看个人 Top 10 排行榜。');
+      p('可一键匹配学习搭档（暂时没有空闲的真人搭档时会提示你稍后再试）；也可在广场查看个人 Top 10 排行榜。');
     try { if (window.applyI18n) window.applyI18n(body); } catch (_) {}
   }
   function refreshPoints() {
@@ -28589,7 +28585,7 @@ window.TL86_MANIFEST={"bed__wood":[371,341],"bed__cream":[371,331],"bed__mistblu
         return '<div class="tl86-card"><div class="pic"><img alt="" loading="lazy" src="' + esc(spr(it.key, col)) + '"></div><b>' + esc(HN(it)) + '</b>' +
           '<small>' + esc(kindLab) + '</small>' + /* bf91-r2 (#16): no 'against wall' promise (server never enforced it) */
           '<div class="sw">' + it.colours.map(function (c) { return '<button type="button" title="' + esc(HC(c)) + '" data-tl86-colour="' + esc(it.key) + '|' + esc(c.colour) + '"' + (c.colour === col ? ' class="on"' : '') + ' style="background:' + (SWATCH[c.colour] || '#ddd') + '"></button>'; }).join('') + '<em>' + esc(H(cz)) + '</em></div>' +
-          '<button type="button" class="tl86-btn or" data-tl86-buy="' + esc(it.key) + '|' + esc(col) + '"' + (tl91Poor(it.price) ? ' disabled aria-disabled="true" title="' + esc(H('积分不够')) + '"' : '') + '>' /* r91-title */ + esc(H('{n} 分 购买').replace('{n}', String(it.price))) + '</button></div>';
+          '<button type="button" class="tl86-btn or" data-tl86-buy="' + esc(it.key) + '|' + esc(col) + '"' + (tl91Poor(it.price) ? ' aria-disabled="true" title="' + esc(H('积分不够')) + '"' : '') + '>' /* r91-title */ + esc(H('{n} 分 购买').replace('{n}', String(it.price))) + '</button></div>';
       }).join('') + '</div>';
   }
   function marketHTML() {
@@ -28889,28 +28885,28 @@ window.TL86_MANIFEST={"bed__wood":[371,341],"bed__cream":[371,331],"bed__mistblu
     if (a === 'unlock2') {
       if (tl91Poor((S.cfg && S.cfg.floor2_price) || 300)) { toast(H('积分不够'), 'error'); return; } /* r91-title */
       var f2c = (S.cfg && S.cfg.floor2_price) || 300; if (bfGate(f2c)) return; /* bf91-gate */
-      if (!confirm(H('花 {n} 分解锁二楼？').replace(/\{n\}/g, String(f2c)))) return;
+      return (window.r110Confirm ? window.r110Confirm({ item: H('解锁二楼'), price: f2c }) : Promise.resolve(confirm(H('花 {n} 分解锁二楼？').replace(/\{n\}/g, String(f2c))))).then(function (ok) { if (!ok) return;
       bfStart(t);
-      return rpc('tl86_unlock_floor2').then(function (d) { setPoints(d.points); toast(H(d.already ? '二楼已经解锁过了' : '二楼解锁啦 🎉'), 'success'); return loadHouse(); }).then(function () { bfDone(); render(); }, function (e) { toast(errText(e), 'error'); bfDone(t); });
+      return rpc('tl86_unlock_floor2').then(function (d) { setPoints(d.points); toast(H(d.already ? '二楼已经解锁过了' : '二楼解锁啦 🎉'), 'success'); return loadHouse(); }).then(function () { bfDone(); render(); }, function (e) { toast(errText(e), 'error'); bfDone(t); }); });
     }
     if (t.hasAttribute('data-tl86-add')) return addFromBag(t.getAttribute('data-tl86-add'));
     if (t.hasAttribute('data-tl86-cat')) { S.shopCat = t.getAttribute('data-tl86-cat'); return render(); }
     if (t.hasAttribute('data-tl86-colour')) { var kc = t.getAttribute('data-tl86-colour').split('|'); S.shopColour[kc[0]] = kc[1]; return render(); }
     if (t.hasAttribute('data-tl86-buy')) {
       var kb = t.getAttribute('data-tl86-buy').split('|'), it = S.catMap[kb[0]] || {}, cz = (it.colours.filter(function (c) { return c.colour === kb[1]; })[0] || {}).colour_zh;
-      if (tl91Poor(it.price)) { toast(H('积分不够'), 'error'); return; } /* r91-title */
+      if (tl91Poor(it.price)) { if (window.r110Poor) window.r110Poor(it.price, S.points); else toast(H('积分不够'), 'error'); return; } /* r91-title */
       if (bfGate(it.price)) return; /* bf91-gate */
-      if (!confirm(H('花 {n} 分买「{name}」？颜色买后不能改。').replace('{n}', String(it.price)).replace('{name}', HN(it) + ' · ' + H(cz)))) return;
+      return (window.r110Confirm ? window.r110Confirm({ item: HN(it) + ' · ' + H(cz), price: it.price, note: H('颜色买后不能改。') }) : Promise.resolve(confirm(H('花 {n} 分买「{name}」？颜色买后不能改。').replace('{n}', String(it.price)).replace('{name}', HN(it) + ' · ' + H(cz))))).then(function (ok) { if (!ok) return;
       bfStart(t);
-      return rpc('tl86_buy_furniture', { p_item_key: kb[0], p_colour: kb[1] }).then(function (d) { setPoints(d.points); toast(H('已放进背包 🎒'), 'success'); return loadHouse(); }).then(function () { bfDone(t); }, function (e) { toast(errText(e), 'error'); bfDone(t); });
+      return rpc('tl86_buy_furniture', { p_item_key: kb[0], p_colour: kb[1] }).then(function (d) { setPoints(d.points); toast(H('已放进背包 🎒'), 'success'); return loadHouse(); }).then(function () { bfDone(t); }, function (e) { toast(errText(e), 'error'); bfDone(t); }); });
     }
     if (t.hasAttribute('data-tl86-take')) {
       var lp = t.getAttribute('data-tl86-take').split('|');
-      if (tl91Poor(lp[1])) { toast(H('积分不够'), 'error'); return; } /* r91-title */
+      if (tl91Poor(lp[1])) { if (window.r110Poor) window.r110Poor(+lp[1], S.points); else toast(H('积分不够'), 'error'); return; } /* r91-title */
       if (bfGate(lp[1])) return; /* bf91-gate */
-      if (!confirm(H('花 {n} 分买下这件家具？').replace('{n}', String(lp[1])))) return;
+      return (window.r110Confirm ? window.r110Confirm({ item: H('这件家具'), price: +lp[1] }) : Promise.resolve(confirm(H('花 {n} 分买下这件家具？').replace('{n}', String(lp[1]))))).then(function (ok) { if (!ok) return;
       bfStart(t);
-      return rpc('tl86_buy_listing', { p_listing: lp[0] }).then(function (d) { setPoints(d.points); toast(H('买到啦，已放进背包 🎒'), 'success'); return loadHouse(); }).then(function () { bfDone(); refreshMarket(); }, function (e) { toast(errText(e), 'error'); bfDone(t); });
+      return rpc('tl86_buy_listing', { p_listing: lp[0] }).then(function (d) { setPoints(d.points); toast(H('买到啦，已放进背包 🎒'), 'success'); return loadHouse(); }).then(function () { bfDone(); refreshMarket(); }, function (e) { toast(errText(e), 'error'); bfDone(t); }); });
     }
     if (t.hasAttribute('data-tl86-cancel')) {
       t.disabled = true;
@@ -35519,7 +35515,7 @@ window.CR_ASSET_BASE = window.CR_ASSET_BASE || "cr/";
     var hist = msgs.slice(0, -1).slice(-8);
     var done = function (reply) { sending = false; msgs.push({ role: 'qiqi', text: reply || T('fail'), ts: Date.now() }); pmSave(); paint(); };
     try {
-      Promise.resolve(window.sb.functions.invoke('qiqi-chat', { body: { mode: 'private', text: text, history: hist } })).then(function (r) {
+      Promise.resolve(window.sb.functions.invoke('qiqi-chat', { body: { mode: 'private', text: (window.r110QiqiHint ? window.r110QiqiHint(text) : text), history: hist } })).then(function (r) {
         var d = r && r.data;
         if (d && d.ok && d.reply) done(d.reply);
         else if (d && d.reason === 'not_member') { sending = false; view = 'gate'; paint(); }
@@ -35628,7 +35624,7 @@ window.CR_ASSET_BASE = window.CR_ASSET_BASE || "cr/";
 .r107-sum{margin-top:10px;display:flex;flex-wrap:wrap;gap:4px 6px;font-size:clamp(11px,2.9vw,12.5px);font-weight:800;color:var(--muted,#8A7460)}
 .r107-sum span{padding:2px 8px;border-radius:99px;background:#F3EBDD;white-space:nowrap}
 .r107-sum span.ok{background:var(--green-soft,#E6F9EE);color:var(--green-deep,#15803D)}
-.tlq1-chest[aria-disabled="true"]{background:#EFE6D5 !important;color:#8A7460 !important;box-shadow:0 3px 0 #E4D6BC !important;cursor:pointer;white-space:normal;height:auto;min-height:44px;padding:6px 10px;line-height:1.3}
+.tlq1-chest[data-locked="1"]{background:#EFE6D5 !important;color:#8A7460 !important;box-shadow:0 3px 0 #E4D6BC !important;cursor:pointer;white-space:normal;height:auto;min-height:44px;padding:6px 10px;line-height:1.3}
 .r107-need{margin-top:6px;font-size:clamp(11.5px,3vw,13px);font-weight:800;color:#B45309;text-align:center;line-height:1.4}
 .tlq1-chest.ready{animation:tlq1pulse 1.4s ease-in-out infinite}
 @keyframes tlq1pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.03)}}
@@ -35855,7 +35851,7 @@ window.CR_ASSET_BASE = window.CR_ASSET_BASE || "cr/";
       /* r107: show the 3 chest tasks + what is left (UI only; rule unchanged: all 3 tasks) */
       h += '<div class="r107-sum">' + gs.map(function (g) { var dn = g.v >= g.max, lab = g.k === 'g1' ? T('r107q', { n: g.max }) : (g.k === 'g2' ? T('r107c') : (s.g3 === 'r' ? T('r107r') : T('r107t')));
         return '<span class="' + (dn ? 'ok' : '') + '">' + (dn ? '✓ ' : '') + esc(lab) + (g.k === 'g1' && dn ? '' : ' ' + Math.min(g.v, g.max) + '/' + g.max) + '</span>'; }).join('') + '</div>';
-      h += '<button type="button" class="tl69-btn tlq1-chest' + (d >= 3 ? ' ready' : '') + '" data-tlq1="chest"' + (d >= 3 ? '' : ' aria-disabled="true"') + '>' + esc(d >= 3 ? T('open') : T('r107lock', { d: d })) + '</button>';
+      h += '<button type="button" class="tl69-btn tlq1-chest' + (d >= 3 ? ' ready' : '') + '" data-tlq1="chest"' + (d >= 3 ? '' : ' data-locked="1"') + '>' + esc(d >= 3 ? T('open') : T('r107lock', { d: d })) + '</button>';
       if (d < 3) h += '<div class="r107-need" id="r107Need" hidden></div>';
     }
     return h;
@@ -35877,7 +35873,7 @@ window.CR_ASSET_BASE = window.CR_ASSET_BASE || "cr/";
   function onCard(e) {
     var b = e.target.closest && e.target.closest('[data-tlq1]'); if (!b) return;
     if (b.getAttribute('data-tlq1') === 'house') { try { if (window.TL86 && window.TL86.open) window.TL86.open(); } catch (_) {} return; }
-    if (b.getAttribute('data-tlq1') === 'chest' && b.getAttribute('aria-disabled') === 'true') { var s0 = getSt(); if (!s0) return; var nd = $('r107Need'); var txt = T('r107need', { x: needText(s0) }); if (nd) { nd.textContent = txt; nd.hidden = false; } return; }
+    if (b.getAttribute('data-tlq1') === 'chest' && b.getAttribute('data-locked') === '1') { var s0 = getSt(); if (!s0) return; var nd = $('r107Need'); var txt = T('r107need', { x: needText(s0) }); if (nd) { nd.textContent = txt; nd.hidden = false; } return; }
     if (b.getAttribute('data-tlq1') === 'chest' && !b.disabled) openChest();
   }
   function ov(inner) {
@@ -36263,6 +36259,7 @@ button.tlh2-wx.sm svg{width:15px;height:15px}
     bindPts: { zh: '邮箱已绑定，+{p} 积分 🎁', en: 'Email linked, +{p} points 🎁' },
     failed: { zh: '操作失败，请稍后再试。', en: 'Something went wrong. Please try again.' },
     forgot: { zh: '忘记密码？', en: 'Forgot password?' },
+    needUser: { zh: '请先输入用户名。', en: 'Please enter your username.', ja: 'ユーザー名を入力してください。', ko: '사용자 이름을 입력하세요.' },
     forgotTitle: { zh: '找回密码', en: 'Reset password' },
     forgotHint: { zh: '输入用户名。如果账号绑定了邮箱，我们会把重置链接发到那个邮箱。', en: 'Enter your username. If the account has a linked email, we\u2019ll send a reset link there.' },
     unamePh: { zh: '用户名', en: 'Username' },
@@ -36279,6 +36276,7 @@ button.tlh2-wx.sm svg{width:15px;height:15px}
     member: { zh: 'VIP', en: 'VIP' } /* badge text is language-neutral, not translated */
   };
   function lang() { try { return (window.getLang && window.getLang()) || localStorage.getItem('tl_lang') || 'zh'; } catch (_) { return 'zh'; } }
+  (function () { var X = {"acctTitle": ["アカウントの安全", "계정 보안"], "bindEmail": ["メールアドレスを連携", "이메일 연결"], "bindHint": ["🔒 アカウントがより安全に。パスワードを忘れても自分で再設定できます\n🎁 初回連携で 50 ポイント", "🔒 계정이 더 안전해지고, 비밀번호를 잊어도 직접 재설정할 수 있어요\n🎁 처음 연결하면 50 포인트"], "bound": ["連携済み：{e}", "연결됨: {e}"], "change": ["変更", "변경"], "save": ["連携", "연결"], "emailPh": ["メールアドレス", "이메일 주소"], "badEmail": ["メールアドレスの形式が正しくありません。", "이메일 형식이 올바르지 않아요."], "taken": ["このメールアドレスは別のアカウントに連携されています。", "이 이메일은 다른 계정에 연결되어 있어요."], "bindOk": ["メールアドレスを連携しました", "이메일이 연결되었어요"], "bindPts": ["メール連携完了、+{p} ポイント 🎁", "이메일 연결 완료, +{p} 포인트 🎁"], "failed": ["うまくいきませんでした。しばらくしてからもう一度お試しください。", "문제가 생겼어요. 잠시 후 다시 시도해 주세요."], "forgot": ["パスワードをお忘れですか？", "비밀번호를 잊으셨나요?"], "forgotTitle": ["パスワード再設定", "비밀번호 재설정"], "forgotHint": ["ユーザー名を入力してください。メールが連携されていれば、そのアドレスに再設定リンクを送ります。", "사용자 이름을 입력하세요. 연결된 이메일이 있으면 그 주소로 재설정 링크를 보내 드려요."], "unamePh": ["ユーザー名", "사용자 이름"], "send": ["再設定リンクを送信", "재설정 링크 보내기"], "sent": ["連携メールに再設定リンクを送りました。1 時間有効です。", "연결된 이메일로 재설정 링크를 보냈어요. 1시간 동안 유효해요."], "limited": ["リクエストが多すぎます。しばらくしてからお試しください。", "요청이 너무 많아요. 잠시 후 다시 시도해 주세요."], "newPwTitle": ["新しいパスワードを設定", "새 비밀번호 설정"], "newPwPh": ["新しいパスワード（6〜20 文字）", "새 비밀번호 (6~20자)"], "newPwSave": ["新しいパスワードを保存", "새 비밀번호 저장"], "pwShort": ["パスワードは 6〜20 文字にしてください。", "비밀번호는 6~20자여야 해요."], "pwOk": ["新しいパスワードを保存しました。", "새 비밀번호를 저장했어요."], "loginFirst": ["ログインすると専用の招待リンクが作られます。", "로그인하면 나만의 초대 링크가 만들어져요."]}; Object.keys(X).forEach(function (k) { if (C[k]) { if (!C[k].ja) C[k].ja = X[k][0]; if (!C[k].ko) C[k].ko = X[k][1]; } }); })(); /* r110: ja/ko for the account, email and reset flow */
   function T(k, v) { var r = C[k] || {}; var s = r[lang()] || (lang() === 'zh' ? r.zh : r.en) || k; if (v) Object.keys(v).forEach(function (n) { s = s.split('{' + n + '}').join(String(v[n])); }); return s; }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function client() { return window.sb || null; }
@@ -36457,7 +36455,7 @@ button.tlh2-wx.sm svg{width:15px;height:15px}
   }
   function sendReset() {
     var inp = document.getElementById('r97FgUser'), btn = document.getElementById('r97FgSend'), msg = document.getElementById('r97FgMsg');
-    var name = (inp && inp.value || '').trim(); if (!name) { inp && inp.focus(); return; }
+    var name = (inp && inp.value || '').trim(); if (!name) { if (msg) msg.textContent = T('needUser'); inp && inp.focus(); return; }
     btn.disabled = true; msg.textContent = '…';
     var url = (typeof SUPABASE_URL !== 'undefined' ? SUPABASE_URL : '') + '/functions/v1/password-reset';
     var key = (typeof SUPABASE_ANON_KEY !== 'undefined' ? SUPABASE_ANON_KEY : '');
@@ -37619,18 +37617,209 @@ body.r104-sheet-on #r104Dim,body.r104-sheet-on #r104Sheet{display:block}
   /* confirm before public share / spending points */
   function wrap(name, ask) {
     var o = window[name]; if (typeof o !== 'function' || o.__r106) return typeof o === 'function';
-    var w = function () { var m = ask.apply(this, arguments); if (m && !window.confirm(m)) return Promise.resolve({ ok: false, cancelled: true }); return o.apply(this, arguments); };
+    var w = function () { var self = this, args = arguments, m = ask.apply(this, arguments); if (!m) return o.apply(this, arguments); if (m.pre) return Promise.resolve(m.pre()); var cf = window.r110Confirm ? window.r110Confirm(m) : Promise.resolve(window.confirm(m.text || m)); return cf.then(function (ok) { if (!ok) return { ok: false, cancelled: true }; return o.apply(self, args); }); };
     w.__r106 = true; window[name] = w; return true;
   }
   var PET = { hug: ['抱抱', 'a hug', 10], toy: ['玩具', 'a toy', 8], meal: ['大餐', 'a meal', 15], snack: ['小零食', 'a snack', 5] };
-  function petAsk(item) { var p = PET[item]; if (!p) return null; return L('花 ' + p[2] + ' 积分买「' + p[0] + '」？', 'Spend ' + p[2] + ' points on ' + p[1] + '?'); }
+  function petAsk(item) { var p = PET[item]; if (!p) return null; var bal = 0; try { bal = (window.appState && appState.currentUser && appState.currentUser.points) || 0; } catch (_) {} if (bal < p[2]) return { pre: function () { return window.r110Poor ? window.r110Poor(p[2], bal) : { ok: false }; } }; return { item: L(p[0], p[1]), price: p[2] }; }
   function hook() {
-    var a = wrap('shareQuestionInsight', function () { return L('公开分享这条学习笔记？\n分享后所有人都能在「搭档 → 广场话题墙」看到。', 'Share this note publicly?\nEveryone will see it on Partner → Plaza Topic Wall.'); });
+    var a = wrap('shareQuestionInsight', function () { if (!(window.appState && appState.currentUser && appState.currentQuestion)) return null; return { title: L('公开分享这条学习笔记？', 'Share this note publicly?'), body: L('分享后所有人都能在「搭档 → 广场话题墙」看到：', 'Everyone will see it on Partner → Plaza Topic Wall:'), preview: (window.r110NotePreview ? window.r110NotePreview() : ''), ok: L('确认分享', 'Share') }; });
     var b = wrap('buyPetItem', petAsk), c = wrap('buyPetFood', petAsk);
     return a && b && c;
   }
   var n = 0; (function tick() { if (hook() || ++n > 40) return; setTimeout(tick, 500); })();
   window.addEventListener('load', function () { setTimeout(hook, 1200); });
+})();
+</script>
+<!-- R110 fixes -->
+<style id="r110-css">#r110Cf{position:fixed;inset:0;z-index:100000;background:rgba(30,20,10,.5);display:flex;align-items:center;justify-content:center;padding:16px}
+#r110Cf .bx{background:#fff;border-radius:20px;width:min(100%,380px);padding:18px 18px 16px;box-shadow:0 20px 50px rgba(0,0,0,.25);color:#3F2F1E;font-family:inherit}
+#r110Cf h3{margin:0 0 10px;font-size:17px;font-weight:900;color:#3F2F1E}
+#r110Cf .rw{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px dashed #EFE6D5;font-size:14px}
+#r110Cf .rw span{color:#6B5640}#r110Cf .rw b{color:#3F2F1E;text-align:right;overflow-wrap:anywhere}
+#r110Cf .nt{margin:8px 0 0;font-size:12.5px;color:#6B5640;line-height:1.5}
+#r110Cf .pv{margin:8px 0 0;padding:10px 12px;border-radius:12px;background:#FFF8EC;border:1px solid #EFE6D5;font-size:13px;line-height:1.55;color:#3F2F1E;max-height:40vh;overflow:auto;overflow-wrap:anywhere;white-space:pre-line}
+#r110Cf .bt{display:flex;gap:10px;margin-top:14px}
+#r110Cf .bt button{flex:1;min-height:44px;border-radius:14px;border:0;font-weight:800;font-size:14px;cursor:pointer;font-family:inherit}
+#r110Cf .no{background:#F6EEDD;color:#5C4A36}#r110Cf .ok{background:#15803D;color:#fff}
+#r110Cf .ok:focus-visible,#r110Cf .no:focus-visible{outline:3px solid #F59E0B;outline-offset:2px}
+.r110-inl{display:block;margin-top:4px;font-size:12.5px;font-weight:700;color:#B91C1C}
+.r110-wc{display:block;font-size:12px;color:#6B5640;margin-top:-4px}.r110-wc.lo{color:#B45309}
+.r110-retry{display:inline-flex;align-items:center;gap:6px;margin-top:10px;min-height:40px;padding:8px 16px;border-radius:12px;border:0;background:#15803D;color:#fff;font-weight:800;font-size:13.5px;cursor:pointer;font-family:inherit}
+.r110-cur{display:inline-block;margin:-2px 0 8px;padding:3px 10px;border-radius:999px;background:#DCFCE7;color:#14532D;font-size:12px;font-weight:800;line-height:1.4}
+.tl99-card.r110-on{border-color:#16A34A!important;box-shadow:0 0 0 2px #16A34A inset,0 3px 0 #BBF7D0!important}
+.tlq1-chest[data-locked="1"]{pointer-events:auto!important;cursor:pointer}
+.tl86-btn[aria-disabled="true"]{cursor:pointer}
+</style>
+<script id="r110-js">(function () {
+  'use strict';
+  if (window.__r110) return; window.__r110 = true;
+  function lg() { try { return (window.getLang && window.getLang()) || localStorage.getItem('tl_lang') || 'zh'; } catch (_) { return 'zh'; } }
+  var M = {
+    cfT: { zh: '确认购买？', en: 'Confirm purchase?', ja: '購入しますか？', ko: '구매할까요?' },
+    item: { zh: '商品', en: 'Item', ja: '商品', ko: '상품' },
+    price: { zh: '价格', en: 'Price', ja: '価格', ko: '가격' },
+    after: { zh: '购买后余额', en: 'Balance after', ja: '購入後の残高', ko: '구매 후 잔액' },
+    pts: { zh: '{n} 积分', en: '{n} pts', ja: '{n} pt', ko: '{n}포인트' },
+    cancel: { zh: '取消', en: 'Cancel', ja: 'キャンセル', ko: '취소' },
+    buy: { zh: '确认购买', en: 'Buy', ja: '購入する', ko: '구매' },
+    ok: { zh: '确认', en: 'OK', ja: 'OK', ko: '확인' },
+    poor: { zh: '积分不够：需要 {c} 分，你现在有 {b} 分。多练几题再来吧。', en: 'Not enough points: this costs {c}, you have {b}. Practise a bit more and come back.', ja: 'ポイントが足りません：{c} pt 必要で、今は {b} pt です。', ko: '포인트가 부족해요: {c}포인트가 필요하고 지금 {b}포인트가 있어요.' },
+    needU: { zh: '请输入用户名', en: 'Please enter your username', ja: 'ユーザー名を入力してください', ko: '사용자 이름을 입력하세요', es: 'Escribe tu nombre de usuario', vi: 'Vui lòng nhập tên người dùng', th: 'กรุณากรอกชื่อผู้ใช้' },
+    needP: { zh: '请输入密码', en: 'Please enter your password', ja: 'パスワードを入力してください', ko: '비밀번호를 입력하세요', es: 'Escribe tu contraseña', vi: 'Vui lòng nhập mật khẩu', th: 'กรุณากรอกรหัสผ่าน' },
+    retry: { zh: '题目加载超时，点这里重试', en: 'Question is taking too long. Tap to retry', ja: '問題の読み込みに時間がかかっています。タップして再試行', ko: '문제를 불러오는 데 시간이 걸려요. 눌러서 다시 시도', es: 'La pregunta tarda en cargar. Toca para reintentar', vi: 'Tải câu hỏi quá lâu. Chạm để thử lại', th: 'โหลดโจทย์นานเกินไป แตะเพื่อลองใหม่' },
+    wc: { zh: '{n} 个英文词 · 至少 {m} · 最多 {x} 字符', en: '{n} words · min {m} · max {x} characters', ja: '{n} 語 · 最低 {m} · 最大 {x} 文字', ko: '{n}단어 · 최소 {m} · 최대 {x}자' },
+    cur: { zh: '✓ 当前套餐 · 到期 {d}', en: '✓ Your current plan · until {d}', ja: '✓ 現在のプラン · {d} まで', ko: '✓ 현재 플랜 · {d}까지' }
+  };
+  function T(k, v) { var o = M[k] || {}, l = lg(), s = o[l] || o.en || o.zh || k; if (v) Object.keys(v).forEach(function (n) { s = s.split('{' + n + '}').join(String(v[n])); }); return s; }
+  function esc(x) { return String(x == null ? '' : x).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
+  function bal() { try { return (window.appState && appState.currentUser && appState.currentUser.points) || 0; } catch (_) { return 0; } }
+  function toast(m, k) { try { if (window.showToast) window.showToast(m, k || 'info'); } catch (_) {} }
+
+  /* ---------- 1. in-page confirm (native confirm() is silently suppressed in some browsers / webviews) ---------- */
+  window.r110Confirm = function (o) {
+    o = o || {};
+    return new Promise(function (res) {
+      var old = document.getElementById('r110Cf'); if (old) old.remove();
+      var ov = document.createElement('div'); ov.id = 'r110Cf'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true');
+      var h = '<div class="bx"><h3>' + esc(o.title || T('cfT')) + '</h3>';
+      if (o.price != null) {
+        var b = bal(), p = +o.price || 0;
+        h += '<div class="rw"><span>' + esc(T('item')) + '</span><b>' + esc(o.item || '') + '</b></div>' +
+          '<div class="rw"><span>' + esc(T('price')) + '</span><b>' + esc(T('pts', { n: p })) + '</b></div>' +
+          '<div class="rw"><span>' + esc(T('after')) + '</span><b>' + esc(T('pts', { n: b })) + ' → ' + esc(T('pts', { n: Math.max(0, b - p) })) + '</b></div>';
+      }
+      if (o.body) h += '<p class="nt">' + esc(o.body) + '</p>';
+      if (o.preview) h += '<div class="pv">' + esc(o.preview) + '</div>';
+      if (o.note) h += '<p class="nt">' + esc(o.note) + '</p>';
+      h += '<div class="bt"><button type="button" class="no" data-r110="no">' + esc(T('cancel')) + '</button><button type="button" class="ok" data-r110="ok">' + esc(o.ok || (o.price != null ? T('buy') : T('ok'))) + '</button></div></div>';
+      ov.innerHTML = h;
+      var done = false;
+      function fin(v) { if (done) return; done = true; document.removeEventListener('keydown', key, true); ov.remove(); res(v); }
+      function key(e) { if (e.key === 'Escape') { e.preventDefault(); fin(false); } }
+      ov.addEventListener('click', function (e) { var a = e.target.closest && e.target.closest('[data-r110]'); if (a) return fin(a.getAttribute('data-r110') === 'ok'); if (e.target === ov) fin(false); });
+      document.addEventListener('keydown', key, true);
+      document.body.appendChild(ov);
+      try { ov.querySelector('.ok').focus(); } catch (_) {}
+    });
+  };
+  window.r110Poor = function (cost, b) {
+    var m = T('poor', { c: cost, b: b });
+    try { var box = document.getElementById('petActionResult'); if (box) { box.classList.remove('hidden'); box.textContent = m; box.className = 'mt-2 p-2.5 rounded-2xl border text-xs leading-relaxed min-w-0 border-rose-200 bg-rose-50 text-rose-900'; } } catch (_) {}
+    toast(m, 'warning');
+    return { ok: false, error: m };
+  };
+  window.r110NotePreview = function () {
+    try {
+      var q = appState.currentQuestion; var ex = window.questionExplanation ? window.questionExplanation(q) : '';
+      var cat = (window.localizeText ? window.localizeText(q.category || '') : (q.category || ''));
+      var t = window.t ? window.t('完成了一道 [{v0}] 练习，分享核心解析：{v1}', { v0: cat, v1: ex }) : ex;
+      return String(t || '').slice(0, 400);
+    } catch (_) { return ''; }
+  };
+
+  /* ---------- 2. question stuck on "loading": auto refetch once, then a retry button ---------- */
+  var ld = { since: 0, auto: false };
+  function shown(el) { return !!(el && el.getClientRects().length && getComputedStyle(el).visibility !== 'hidden'); }
+  function isLoadingTxt(x) { x = (x || '').trim(); return /^Loading question/i.test(x) || x === '加载题目中…' || (window.t && x === window.t('加载题目中…')); }
+  function swap() { var b = document.getElementById('tl69Swap'); if (shown(b)) { b.click(); return true; } try { if (window.loadNextAdaptiveQuestion) { window.loadNextAdaptiveQuestion(); return true; } } catch (_) {} return false; }
+  setInterval(function () {
+    var p = document.getElementById('questionPromptText');
+    var vis = shown(p);
+    if (!vis || !isLoadingTxt(p.textContent)) { ld.since = 0; ld.auto = false; var r0 = document.getElementById('r110Retry'); if (r0) r0.remove(); return; }
+    if (!ld.since) { ld.since = Date.now(); return; }
+    var dt = Date.now() - ld.since;
+    if (dt > 5000 && !ld.auto) { ld.auto = true; swap(); return; }
+    if (dt > 12000 && !document.getElementById('r110Retry')) {
+      var b = document.createElement('button'); b.type = 'button'; b.id = 'r110Retry'; b.className = 'r110-retry'; b.textContent = '↻ ' + T('retry');
+      b.addEventListener('click', function () { b.remove(); ld.since = Date.now(); ld.auto = true; swap(); setTimeout(function () { var q = document.getElementById('questionPromptText'); if (q && isLoadingTxt(q.textContent)) { try { if (window.loadNextAdaptiveQuestion) window.loadNextAdaptiveQuestion(); } catch (_) {} setTimeout(function () { var q2 = document.getElementById('questionPromptText'); if (q2 && isLoadingTxt(q2.textContent)) location.reload(); }, 3500); } }, 2500); });
+      p.insertAdjacentElement('afterend', b);
+    }
+  }, 1000);
+
+  /* ---------- 3. inline form validation (localized, no browser bubble) ---------- */
+  window.r110Inline = function (el, msg) {
+    if (!el) return; var id = (el.id || 'x') + '_r110e', e = document.getElementById(id);
+    if (!e) { e = document.createElement('span'); e.id = id; e.className = 'r110-inl'; e.setAttribute('role', 'alert'); el.insertAdjacentElement('afterend', e); el.addEventListener('input', function () { var z = document.getElementById(id); if (z) z.remove(); }, { once: true }); }
+    e.textContent = msg; try { el.focus(); } catch (_) {}
+  };
+  function prepAuth() { var f = document.getElementById('authForm'); if (f && !f.noValidate) f.noValidate = true; }
+  document.addEventListener('submit', function (e) {
+    var f = e.target; if (!f || f.id !== 'authForm') return;
+    var u = document.getElementById('authUsernameInput'), p = document.getElementById('authPasswordInput');
+    var bad = null;
+    if (u && !u.value.trim()) bad = [u, T('needU')]; else if (p && !p.value) bad = [p, T('needP')];
+    if (bad) { e.preventDefault(); e.stopImmediatePropagation(); window.r110Inline(bad[0], bad[1]); }
+  }, true);
+
+  /* ---------- 4. writing word count ---------- */
+  function wc() {
+    var ta = document.getElementById('writingAnswerInput'); if (!ta) return;
+    var c = document.getElementById('r110Wc');
+    if (!c || c.previousElementSibling !== ta) { if (c) c.remove(); c = document.createElement('span'); c.id = 'r110Wc'; c.className = 'r110-wc'; c.setAttribute('aria-live', 'polite'); ta.insertAdjacentElement('afterend', c); }
+    if (!ta.__r110) { ta.__r110 = true; ta.addEventListener('input', wc); }
+    var q = (window.appState && appState.currentQuestion) || {}, m = q.minWords || 8;
+    var n = (ta.value.trim().match(/[A-Za-z][A-Za-z'’-]*/g) || []).length;
+    var s = T('wc', { n: n, m: m, x: ta.maxLength > 0 ? ta.maxLength : 2000 });
+    if (c.textContent !== s) c.textContent = s;
+    c.classList.toggle('lo', n < m);
+  }
+
+  /* ---------- 5. chest stays tappable while locked ---------- */
+  function chest() { document.querySelectorAll('.tlq1-chest[data-locked="1"][disabled]').forEach(function (b) { b.disabled = false; }); }
+
+  /* ---------- 6. subscription page: mark the current plan ---------- */
+  function subCur() {
+    var pg = document.getElementById('tl99Page'); if (!shown(pg)) return;
+    var d = window.__tlMemST && window.__tlMemST.data; if (!d || !d.is_member) return;
+    var g = pg.querySelector('.tl99-grid3'); if (!g || g.querySelector('.r110-cur')) return;
+    var cards = g.querySelectorAll(':scope > .tl99-card'); if (cards.length < 3) return;
+    var c = +d.classes_per_month || 0, i = c >= 4 ? 2 : (c >= 1 ? 1 : 0), card = cards[i];
+    var day = d.expires_day || ''; try { var p = String(day).split('-'); if (p.length === 3) day = lg() === 'zh' ? (p[0] + '年' + (+p[1]) + '月' + (+p[2]) + '日') : (p[0] + '-' + p[1] + '-' + p[2]); } catch (_) {}
+    card.classList.add('r110-on');
+    var h4 = card.querySelector('h4'); var tag = document.createElement('div'); tag.className = 'r110-cur'; tag.textContent = T('cur', { d: day });
+    if (h4) h4.insertAdjacentElement('afterend', tag); else card.insertBefore(tag, card.firstChild);
+  }
+
+  /* ---------- 7. counters refresh right after answering ---------- */
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[id^="optBtn_"], [onclick*="submitWritingAnswer"], [onclick*="submitDictation"], [onclick*="submitListening"]');
+    if (!b) return;
+    [700, 2000].forEach(function (ms) { setTimeout(function () { try { if (window.tlRefreshQuestionCounts) window.tlRefreshQuestionCounts(); } catch (_) {} }, ms); });
+  }, true);
+
+  /* ---------- 8. 奇奇: honour "give me N sentences" ---------- */
+  var CN = { '一': 1, '二': 2, '两': 2, '三': 3, '四': 4, '五': 5, '六': 6, '七': 7, '八': 8, '九': 9, '十': 10 };
+  var EN = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10 };
+  window.r110QiqiHint = function (text) {
+    try {
+      var n = 0, m = String(text).match(/(\d{1,2}|[一二两三四五六七八九十])\s*(?:个|条)?\s*(?:句|例句|句子)/);
+      if (m) n = CN[m[1]] || parseInt(m[1], 10);
+      if (!n) { m = String(text).match(/\b(\d{1,2}|one|two|three|four|five|six|seven|eight|nine|ten)\s+(?:\w+\s+)?(?:sentences?|examples?)\b/i); if (m) n = EN[m[1].toLowerCase()] || parseInt(m[1], 10); }
+      if (n >= 2 && n <= 10) return text + '\n\n(' + 'Please give exactly ' + n + ' sentences, numbered 1-' + n + '.)';
+    } catch (_) {}
+    return text;
+  };
+
+  /* ---------- 9. desktop: don't suggest Safari ---------- */
+  function isPhone() { var ua = navigator.userAgent || ''; return /iPhone|iPad|iPod|Android|Mobile|MicroMessenger/i.test(ua) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(ua)); }
+  window.r110Desk = function (msg) {
+    if (isPhone() || typeof msg !== 'string') return msg;
+    return msg.replace(/Chrome 或桌面版 Safari|Safari 或 Chrome|Chrome 或 Safari/g, '电脑上的最新版 Chrome 或 Edge').replace(/用 Safari 打开/g, '用 Chrome 或 Edge 打开')
+      .replace(/Chrome or (desktop )?Safari|Safari or Chrome/gi, 'the latest Chrome or Edge on your computer').replace(/open (it|this page) in Safari/gi, 'open $1 in Chrome or Edge');
+  };
+
+  /* ---------- 10. logged-out preview copy in every UI language ---------- */
+  var SQ = {
+    ok: { zh: '答对了！正式做题每答对一题 +1 积分 🪙', en: 'Correct! In real practice, each correct answer earns +1 point 🪙', ja: '正解！本番の練習では 1 問正解ごとに +1 ポイント 🪙', ko: '정답이에요! 실제 연습에서는 한 문제 맞힐 때마다 +1 포인트 🪙', es: '¡Correcto! En la práctica real, cada acierto suma +1 punto 🪙', vi: 'Đúng rồi! Khi luyện thật, mỗi câu đúng được +1 điểm 🪙', th: 'ถูกต้อง! ในการฝึกจริง ตอบถูกแต่ละข้อได้ +1 คะแนน 🪙' },
+    no: { zh: '差一点～正确答案是 {a}。', en: 'Almost! The correct answer is {a}.', ja: 'おしい！正解は {a} です。', ko: '아깝네요! 정답은 {a}예요.', es: '¡Casi! La respuesta correcta es {a}.', vi: 'Gần đúng rồi! Đáp án đúng là {a}.', th: 'เกือบแล้ว! คำตอบที่ถูกคือ {a}' },
+    reg: { zh: '注册保存积分，继续做题 →', en: 'Sign up to save points and keep going →', ja: '登録してポイントを保存し、続ける →', ko: '가입하고 포인트 저장 후 계속하기 →', es: 'Regístrate para guardar puntos y seguir →', vi: 'Đăng ký để lưu điểm và học tiếp →', th: 'สมัครเพื่อเก็บคะแนนและทำต่อ →' }
+  };
+  window.r110S = function (k, a) { var o = SQ[k] || {}, s = o[lg()] || o.en || ''; return esc(s.replace('{a}', a || '')); };
+
+  function tick() { prepAuth(); wc(); chest(); subCur(); }
+  setInterval(tick, 800);
+  try { new MutationObserver(function () { clearTimeout(tick.t); tick.t = setTimeout(tick, 60); }).observe(document.documentElement, { childList: true, subtree: true }); } catch (_) {}
 })();
 </script>
 </body></html>
