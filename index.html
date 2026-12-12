@@ -29,6 +29,7 @@
             if (u.host !== location.host) ref = String(document.referrer).slice(0, 400);
           }
         } catch (e) {}
+        if (!src && ref) { try { src = ('ref-' + new URL(ref).host.replace(/^www\./, '')).toLowerCase().replace(/[^a-z0-9_.:-]/g, '').slice(0, 64); } catch (e) {} } /* r116: referrer-only visit keeps ref-<host>, never an empty src */
         if (!src && !ref) return;
         localStorage.setItem('tl_first_touch', JSON.stringify({ src: src, referrer: ref, at: Date.now() }));
       } catch (e) {}
@@ -11826,7 +11827,7 @@ html.tl97-land-lock,html.tl97-land-lock body{overflow:hidden}
                                 email,
                                 password,
                                 options: {
-                                    data: (function () { const ftS = (readFirstTouch() || captureFirstTouch() || {}); return { username: rawName, display_name: rawName, avatar: color, signup_src: ftS.src || 'direct', signup_referrer: ftS.referrer || '', ref: (typeof getPendingInvite === 'function' ? getPendingInvite() : '') }; })(),
+                                    data: (function () { const ftS = (function () { const f0 = readFirstTouch(); return (f0 && f0.src) ? f0 : (captureFirstTouch() || f0 || {}); })(); /* r116 */ return { username: rawName, display_name: rawName, avatar: color, signup_src: ftS.src || 'direct', signup_referrer: ftS.referrer || '', ref: (typeof getPendingInvite === 'function' ? getPendingInvite() : '') }; })(),
                                     emailRedirectTo: getAuthRedirectTo()
                                 }
                             });
