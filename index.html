@@ -13442,7 +13442,7 @@ html.tl97-land-lock,html.tl97-land-lock body{overflow:hidden}
             return false;
         }
         function iosSpeakingSttTip() {
-            return t("iPhone 添加到主屏幕（桌面模式）时，系统限制了实时语音转文字。你可以继续录音并回听自测，或在下方手动输入你说的句子；也可以用 Safari 浏览器打开本站，即可启用实时语音识别。");
+            return t("iPhone 主屏幕版不支持自动语音识别。请点下方输入框，再点 iPhone 键盘上的 🎤 听写按钮直接说英文，文字会自动出现，然后点「提交我说的这句话」打分。也可以用 Safari 打开本站使用实时识别。");
         }
         function revealSpeechTypedFallback(reason) {
             const tip = document.getElementById('speechIosTip');
@@ -13629,7 +13629,7 @@ html.tl97-land-lock,html.tl97-land-lock body{overflow:hidden}
             appState.speechFallbackReason = reason || t("无法使用麦克风");
             revealSpeechTypedFallback(isIosStandaloneSpeaking() ? iosSpeakingSttTip() : '');
             const extra = isIosStandaloneSpeaking()
-                ? (' ' + t("点击「开始录音」跟读并回听，或在下方手动输入句子来打分。"))
+                ? (' ' + t("请在下方输入框里用键盘 🎤 听写说出这句话，再点「提交我说的这句话」打分。"))
                 : t(" 你可以先听示范、大声跟读，再点「手动标记已练习」完成本题（不计分）；也可以修好麦克风后再点「开始录音」重试。");
             setSpeechStatus(appState.speechFallbackReason + extra, 'error');
         }
@@ -13981,10 +13981,10 @@ html.tl97-land-lock,html.tl97-land-lock body{overflow:hidden}
                         <p id="speechStatusLine" class="${speechEnvProblem() ? 'text-[11px] leading-relaxed text-rose-600' : (isIosStandaloneSpeaking() ? 'text-[11px] leading-relaxed text-amber-800' : 'text-[11px] text-slate-500 leading-relaxed')}">${speechEnvProblem() ? escapeHTML(speechEnvProblem() + ' ' + t("麦克风暂时用不了？可以先点喇叭听示范、大声跟读，再点「标记已练习」完成本题（无录音不计分）。")) : escapeHTML(isIosStandaloneSpeaking() ? t("点击「开始录音」跟读并回听，或在下方手动输入句子来打分。") : t("点击「开始录音」，跟读上面的句子，再点「点击停止」。若浏览器不支持语音识别，仍可录音试听后标记练习。"))}</p>
                         <div id="speechIosTip" class="${isIosStandaloneSpeaking() ? '' : 'hidden'} text-[11px] leading-relaxed text-amber-900 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2">${escapeHTML(iosSpeakingSttTip())}</div>
                         <div id="speechTypedBox" class="${isIosStandaloneSpeaking() ? '' : 'hidden'} space-y-2">
-                            <label for="speechTypedInput" class="block text-[11px] font-semibold text-slate-600">${escapeHTML(t("把你刚才说的英文写在这里（选填，用于打分）"))}</label>
-                            <textarea id="speechTypedInput" rows="2" class="w-full p-2.5 rounded-xl border border-slate-300 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-500" placeholder="Could we reschedule…"></textarea>
+                            <label for="speechTypedInput" class="block text-[11px] font-semibold text-slate-600">${escapeHTML(t("点这里，再点键盘上的 🎤 听写，把这句英文说出来（会自动变成文字，用于打分）"))}</label>
+                            <textarea id="speechTypedInput" rows="2" lang="en" autocapitalize="sentences" autocorrect="off" spellcheck="false" enterkeyhint="done" class="w-full p-2.5 rounded-xl border border-slate-300 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-500" placeholder="Could we reschedule…"></textarea>
                             <button type="button" id="speechTypedBtn" onclick="submitSpeechTypedTranscript()"
-                                class="px-3.5 py-2 rounded-xl bg-white hover:bg-sky-50 text-sky-800 border border-sky-200 text-xs font-semibold transition cursor-pointer">${t("提交我说的这句话")}</button>
+                                class="px-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold transition shadow-xs cursor-pointer">${t("提交我说的这句话")}</button>
                         </div>
                         <audio id="speechPlayback" class="hidden w-full" controls=""></audio>
                         <div id="speechResultPreview" class="hidden text-xs bg-white p-3 rounded-xl border border-slate-200/80 text-slate-700"></div>
@@ -14249,6 +14249,13 @@ html.tl97-land-lock,html.tl97-land-lock body{overflow:hidden}
             const iosPwa = isIosStandaloneSpeaking();
             // iOS Home Screen PWAs expose webkitSpeechRecognition but it fails (service-not-allowed / silent end). Don't rely on it.
             const useLiveStt = !!(SpeechRec && !iosPwa);
+            if (iosPwa) {
+                /* r113: iOS Home Screen apps cannot run SpeechRecognition. Skip the mic prompt and guide the user to keyboard dictation (real speech -> text -> same scoring). */
+                revealSpeechTypedFallback(iosSpeakingSttTip());
+                setSpeechStatus(t("请在下方输入框里用键盘 🎤 听写说出这句话，再点「提交我说的这句话」打分。"), '');
+                try { const ti = document.getElementById('speechTypedInput'); if (ti) { ti.focus(); ti.scrollIntoView({ block: 'center', behavior: 'smooth' }); } } catch (_) {}
+                return;
+            }
             if (!canGum && !useLiveStt) {
                 const ua = speakingUAInfo();
                 const msg = iosPwa
@@ -14357,8 +14364,8 @@ html.tl97-land-lock,html.tl97-land-lock body{overflow:hidden}
                             // Silent end with no transcript while still recording: treat as STT failure, keep the mic recording.
                             if (appState.isRecordingSpeech && appState.recognitionInstance === rec && !appState.latestSpeechTranscript) {
                                 fatalStt = true;
-                                revealSpeechTypedFallback(iosPwa ? iosSpeakingSttTip() : t("语音识别没有返回结果。你仍可继续录音并回听自测，或手动输入句子来打分。"));
-                                setSpeechStatus(iosPwa ? iosSpeakingSttTip() : t("语音识别没有返回结果。你仍可继续录音并回听自测，或手动输入句子来打分。"), '');
+                                revealSpeechTypedFallback(iosPwa ? iosSpeakingSttTip() : t("自动语音识别不可用。请点下方输入框，再点键盘上的 🎤 听写按钮说英文，文字出现后点「提交我说的这句话」打分。"));
+                                setSpeechStatus(iosPwa ? iosSpeakingSttTip() : t("自动语音识别不可用。请点下方输入框，再点键盘上的 🎤 听写按钮说英文，文字出现后点「提交我说的这句话」打分。"), '');
                                 return;
                             }
                             if (appState.isRecordingSpeech && appState.recognitionInstance === rec) {
@@ -37828,5 +37835,9 @@ body.r104-sheet-on #r104Dim,body.r104-sheet-on #r104Sheet{display:block}
   setInterval(tick, 800);
   try { new MutationObserver(function () { clearTimeout(tick.t); tick.t = setTimeout(tick, 60); }).observe(document.documentElement, { childList: true, subtree: true }); } catch (_) {}
 })();
+</script>
+<script id="r113-js">/* r113: iPhone Home Screen speaking fallback copy (7 languages) */
+(function(){try{var D=window.__TL_I18N_DATA||(window.__TL_I18N_DATA={});var X={"iPhone 主屏幕版不支持自动语音识别。请点下方输入框，再点 iPhone 键盘上的 🎤 听写按钮直接说英文，文字会自动出现，然后点「提交我说的这句话」打分。也可以用 Safari 打开本站使用实时识别。": {"en": "The Home Screen app on iPhone can't do automatic speech recognition. Tap the box below, then tap the 🎤 dictation button on your iPhone keyboard and say the sentence in English. The text appears by itself — then tap “Submit what I said” to be scored. You can also open this site in Safari for live recognition.", "ja": "iPhone のホーム画面アプリでは自動音声認識を使えません。下の入力欄をタップし、キーボードの 🎤 音声入力ボタンで英語を話してください。文字が自動で入力されます。そのあと「話した文を提出」を押すと採点されます。Safari で開けばリアルタイム認識も使えます。", "ko": "iPhone 홈 화면 앱에서는 자동 음성 인식을 쓸 수 없어요. 아래 입력칸을 누르고 키보드의 🎤 받아쓰기 버튼으로 영어를 말하세요. 글자가 자동으로 입력돼요. 그다음 “내가 말한 문장 제출”을 누르면 채점돼요. Safari에서 열면 실시간 인식도 쓸 수 있어요.", "es": "La app de la pantalla de inicio del iPhone no puede reconocer voz automáticamente. Toca el cuadro de abajo, pulsa el botón 🎤 de dictado del teclado y di la frase en inglés. El texto aparece solo; luego toca «Enviar lo que dije» para puntuar. También puedes abrir el sitio en Safari para usar el reconocimiento en vivo.", "vi": "Ứng dụng màn hình chính trên iPhone không hỗ trợ nhận dạng giọng nói tự động. Hãy chạm vào ô bên dưới, bấm nút 🎤 đọc chính tả trên bàn phím iPhone rồi nói câu tiếng Anh. Chữ sẽ tự hiện ra — sau đó bấm “Gửi câu tôi vừa nói” để chấm điểm. Bạn cũng có thể mở trang này bằng Safari để dùng nhận dạng trực tiếp.", "th": "แอปบนหน้าจอโฮมของ iPhone ใช้การรู้จำเสียงอัตโนมัติไม่ได้ แตะช่องด้านล่าง แล้วกดปุ่ม 🎤 พิมพ์ด้วยเสียงบนคีย์บอร์ด iPhone แล้วพูดประโยคภาษาอังกฤษ ข้อความจะขึ้นเอง จากนั้นแตะ “ส่งประโยคที่ฉันพูด” เพื่อให้คะแนน หรือเปิดเว็บนี้ใน Safari เพื่อใช้การรู้จำแบบเรียลไทม์", "zh": "iPhone 主屏幕版不支持自动语音识别。请点下方输入框，再点 iPhone 键盘上的 🎤 听写按钮直接说英文，文字会自动出现，然后点「提交我说的这句话」打分。也可以用 Safari 打开本站使用实时识别。"}, "点这里，再点键盘上的 🎤 听写，把这句英文说出来（会自动变成文字，用于打分）": {"en": "Tap here, then tap 🎤 dictation on the keyboard and say this sentence in English (it turns into text and is used for scoring)", "ja": "ここをタップし、キーボードの 🎤 音声入力で英文を話してください（自動で文字になり、採点に使われます）", "ko": "여기를 누르고 키보드의 🎤 받아쓰기로 영어 문장을 말하세요 (자동으로 글자가 되어 채점에 쓰여요)", "es": "Toca aquí, pulsa 🎤 dictado en el teclado y di la frase en inglés (se convierte en texto y se usa para puntuar)", "vi": "Chạm vào đây, bấm 🎤 đọc chính tả trên bàn phím và nói câu tiếng Anh (sẽ tự thành chữ và dùng để chấm điểm)", "th": "แตะที่นี่ แล้วกด 🎤 พิมพ์ด้วยเสียงบนคีย์บอร์ดและพูดประโยคภาษาอังกฤษ (จะกลายเป็นข้อความและใช้ให้คะแนน)", "zh": "点这里，再点键盘上的 🎤 听写，把这句英文说出来（会自动变成文字，用于打分）"}, "请在下方输入框里用键盘 🎤 听写说出这句话，再点「提交我说的这句话」打分。": {"en": "Use the keyboard 🎤 dictation in the box below to say the sentence, then tap “Submit what I said” to be scored.", "ja": "下の入力欄でキーボードの 🎤 音声入力を使って文を話し、「話した文を提出」を押して採点してください。", "ko": "아래 입력칸에서 키보드 🎤 받아쓰기로 문장을 말한 뒤 “내가 말한 문장 제출”을 눌러 채점하세요.", "es": "Usa el dictado 🎤 del teclado en el cuadro de abajo para decir la frase y toca «Enviar lo que dije» para puntuar.", "vi": "Dùng 🎤 đọc chính tả của bàn phím trong ô bên dưới để nói câu, rồi bấm “Gửi câu tôi vừa nói” để chấm điểm.", "th": "ใช้ 🎤 พิมพ์ด้วยเสียงของคีย์บอร์ดในช่องด้านล่างเพื่อพูดประโยค แล้วแตะ “ส่งประโยคที่ฉันพูด” เพื่อให้คะแนน", "zh": "请在下方输入框里用键盘 🎤 听写说出这句话，再点「提交我说的这句话」打分。"}, "自动语音识别不可用。请点下方输入框，再点键盘上的 🎤 听写按钮说英文，文字出现后点「提交我说的这句话」打分。": {"en": "Automatic speech recognition isn't available. Tap the box below, tap the 🎤 dictation button on the keyboard and say the sentence, then tap “Submit what I said”.", "ja": "自動音声認識を使えません。下の入力欄をタップし、キーボードの 🎤 音声入力で英文を話してから「話した文を提出」を押してください。", "ko": "자동 음성 인식을 쓸 수 없어요. 아래 입력칸을 누르고 키보드의 🎤 받아쓰기로 문장을 말한 뒤 “내가 말한 문장 제출”을 누르세요.", "es": "El reconocimiento de voz automático no está disponible. Toca el cuadro de abajo, usa el dictado 🎤 del teclado para decir la frase y toca «Enviar lo que dije».", "vi": "Không dùng được nhận dạng giọng nói tự động. Chạm vào ô bên dưới, dùng 🎤 đọc chính tả của bàn phím để nói câu rồi bấm “Gửi câu tôi vừa nói”.", "th": "ใช้การรู้จำเสียงอัตโนมัติไม่ได้ แตะช่องด้านล่าง ใช้ 🎤 พิมพ์ด้วยเสียงของคีย์บอร์ดพูดประโยค แล้วแตะ “ส่งประโยคที่ฉันพูด”", "zh": "自动语音识别不可用。请点下方输入框，再点键盘上的 🎤 听写按钮说英文，文字出现后点「提交我说的这句话」打分。"}, "提交我说的这句话": {"en": "Submit what I said", "ja": "話した文を提出", "ko": "내가 말한 문장 제출", "es": "Enviar lo que dije", "vi": "Gửi câu tôi vừa nói", "th": "ส่งประโยคที่ฉันพูด", "zh": "提交我说的这句话"}, "请先输入你说的英文句子": {"en": "Please say the sentence into the box first (use keyboard dictation)", "ja": "先に入力欄で英文を話してください（キーボードの音声入力）", "ko": "먼저 입력칸에 영어 문장을 말해 주세요 (키보드 받아쓰기)", "es": "Primero di la frase en el cuadro (dictado del teclado)", "vi": "Hãy nói câu tiếng Anh vào ô trước (đọc chính tả bàn phím)", "th": "โปรดพูดประโยคลงในช่องก่อน (พิมพ์ด้วยเสียงของคีย์บอร์ด)", "zh": "请先输入你说的英文句子"}, "已提交你写下的句子，按它打分。": {"en": "Submitted your sentence. Scoring it now.", "ja": "文を提出しました。採点します。", "ko": "문장을 제출했어요. 채점할게요.", "es": "Frase enviada. Puntuándola.", "vi": "Đã gửi câu của bạn. Đang chấm điểm.", "th": "ส่งประโยคแล้ว กำลังให้คะแนน", "zh": "已提交你写下的句子，按它打分。"}};
+Object.keys(X).forEach(function(k){Object.keys(X[k]).forEach(function(l){var d=D[l]||(D[l]={});d[k]=X[k][l];});});}catch(e){}})();
 </script>
 </body></html>
