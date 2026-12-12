@@ -18322,8 +18322,11 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     var v = $('tl69MeView'); if (!v) return;
     var u = me(), L = lang(), pomo = txt('pomodoroLabel');
     var help = $('skillsHelpCard');
+    /* r114: never rebuild the 我的 page while the user is typing in it (the email box was being wiped by repeated renders) */
+    var r114a = document.activeElement;
+    if (r114a && v.contains(r114a) && /^(INPUT|TEXTAREA|SELECT)$/.test(r114a.tagName)) { if (!v.__r114fo) { v.__r114fo = 1; v.addEventListener('focusout', function () { setTimeout(schedule, 400); }); } return; }
     if (help && help.parentNode && help.parentNode.id === 'tl69HelpSlot') help.parentNode.removeChild(help); // re-attached below
-    v.innerHTML =
+    var r114h =
       '<div class="tl69-group" style="margin-top:0"><div class="tl69-prof">' + (u ? av(u.name) : '<div class="tl69-av" style="background:linear-gradient(180deg,#FEF3C7,#FDE68A);overflow:hidden">' + img(KIWI, '') + '</div>') +
         '<div style="min-width:0"><div class="nm">' + esc(u ? u.name : T('未登录')) + '</div><div class="lv">' + (u ? '<span class="tl69-chip">' + esc(txt('navUserLevel') || ('Lv.' + (u.level || 1))) + '</span><span class="tl69-lvpill">' + esc(txt('navUserTitleBadge')) + '</span>' : '') + '</div></div></div>' +
         (u ? '<div class="tl69-stats"><div><b>' + streak() + '</b><span>' + esc(T('连续学习')) + '</span></div><div><b>' + points() + '</b><span>' + esc(T('累计积分')) + '</span></div><div><b>' + solved() + '</b><span>' + esc(T('今日已练')) + '</span></div></div>'
@@ -18335,6 +18338,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       (window.tl76SupportHtml ? window.tl76SupportHtml() : '') +
       '<div class="tl69-group"><div class="gh">' + esc(T('其他')) + '</div><a class="tl69-item" href="/privacy/"><span class="ic">🔒</span><span data-i18n="隐私政策">' + esc(T('隐私政策')) + '</span><span class="rt">›</span></a>' +
         (u ? '<button type="button" class="tl69-item danger" data-tl69-act="logout">' + esc(T('退出登录')) + '</button>' : '') + '</div>';
+    /* r114: identical output and the account/invite cards are still there -> keep the DOM (no flash, no extra requests) */
+    if (v.__r114h === r114h && v.firstChild && (!u || v.querySelector('#r97Acct'))) { if (help && help.parentNode == null && document.body.classList.contains('tl69-help-open')) $('tl69HelpSlot') && $('tl69HelpSlot').appendChild(help); return; }
+    v.__r114h = r114h; v.innerHTML = r114h;
     if (help && document.body.classList.contains('tl69-help-open')) $('tl69HelpSlot').appendChild(help);
   }
   function syncChip() {
@@ -36416,11 +36422,13 @@ button.tlh2-wx.sm svg{width:15px;height:15px}
     });
   }
   function maskEmail(e) { var p = String(e || '').split('@'); if (p.length !== 2) return e; return p[0].slice(0, 2) + '***@' + p[1]; }
-  function fillEmail(edit) {
+  function fillEmail(edit, bg) {
     var box = document.getElementById('r97EmailBox'); if (!box) return;
     var c = client(); if (!c || !me()) { box.innerHTML = ''; return; }
     c.rpc('my_contact_email').then(function (r) {
       var e = r && r.data && r.data.email;
+      /* r114: don't replace an email box the user is typing in */
+      var r114i = document.getElementById('r97EmailIn'); if (bg && r114i && (document.activeElement === r114i || r114i.value)) return;
       if (e && !edit) {
         box.innerHTML = '<div class="r97-row"><span style="flex:1;font-size:12.5px;color:#3b2f1e">' + esc(T('bound', { e: maskEmail(e) })) + '</span><button type="button" class="r97-btn" id="r97EmailEdit" style="background:#E0E7FF;color:#3730A3">' + esc(T('change')) + '</button></div>';
       } else {
@@ -36435,7 +36443,7 @@ button.tlh2-wx.sm svg{width:15px;height:15px}
       if (r100anchor) r100anchor.insertAdjacentHTML('afterend', inviteGroupHtml()); else sup.insertAdjacentHTML('beforebegin', inviteGroupHtml());
       fillInvite();
     }
-    if (!document.getElementById('r97Acct')) { sup.insertAdjacentHTML('beforebegin', acctGroupHtml()); fillEmail(false); }
+    if (!document.getElementById('r97Acct')) { sup.insertAdjacentHTML('beforebegin', acctGroupHtml()); fillEmail(false, true); }
   }
 
   /* ---------- login modal: forgot password ---------- */
