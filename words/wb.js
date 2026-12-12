@@ -11,7 +11,7 @@
   /* ---------- i18n (zh source, en, ja) ---------- */
   var L = {
     '单词本': ['Word book', '単語帳'], '今日任务': ["Today's task", '今日のタスク'], '完成后 +{n} 积分': ['+{n} pts when done', '達成で +{n} pt'],
-    '今日已领 +{n} 积分': ['+{n} pts claimed today', '本日 +{n} pt 獲得済み'], '新词': ['New', '新出'], '复习': ['Review', '復習'],
+    '今日已领 +{n} 积分': ['+{n} pts claimed today', '本日 +{n} pt 獲得済み'], '新词': ['New', '新出'], '今日还剩：': ['Left today: ', '今日の残り：'], '复习': ['Review', '復習'],
     '今日进度': ["Today's progress", '今日の進み具合'], '开始背词': ['Start', '始める'], '继续背词': ['Keep going', '続ける'],
     '正在学：': ['Learning: ', '学習中：'], '换一本': ['Change', '変更'], '我的生词本': ['My word list', 'マイ単語帳'], '{n} 个': ['{n}', '{n} 件'],
     '最近加入': ['Recently added', '最近追加'], '还没有收藏的词。背词时点 ☆ 或在练习结果页点「加入单词本」。': ['No saved words yet. Tap ☆ on a card, or “Add to word book” on a practice result.', 'まだありません。カードの ☆ か練習結果の「単語帳に追加」で保存できます。'],
@@ -184,7 +184,7 @@
     if (!S.user) h += '<div class="login"><span>' + esc(T('登录后保存进度、领积分')) + '</span><a href="../" id="wbLogin">' + esc(T('去登录')) + '</a></div>';
     h += '<section class="card task" id="wbTask"><div class="kick"><span>' + esc(T('今日任务')) + '</span>' +
       '<span class="reward' + (p.claimed ? ' got' : '') + '">' + esc(p.claimed ? T('今日已领 +{n} 积分', { n: p.reward }) : T('完成后 +{n} 积分', { n: p.reward })) + '</span></div>' +
-      '<h2>' + esc(T('新词')) + ' <em>' + p.nw + '</em> · ' + esc(T('复习')) + ' <em>' + p.due + '</em></h2>' +
+      '<h2><small class="r110-left">' + esc(T('今日还剩：')) + '</small>' + esc(T('新词')) + ' <em>' + p.nw + '</em> · ' + esc(T('复习')) + ' <em>' + p.due + '</em></h2>' +
       '<div class="meta">' + esc(T('正在学：')) + esc(bookName(cur)) + ' · <button id="wbChange">' + esc(T('换一本')) + '</button></div>' +
       '<div class="prow"><span>' + esc(T('今日进度')) + '</span><b>' + p.reviewed + ' / ' + p.goal + '</b></div><div class="bar"><i style="width:' + pct + '%"></i></div>' +
       '<button class="btn" id="wbStart">' + esc(p.reviewed > 0 ? T('继续背词') : T('开始背词')) + '</button></section>';
@@ -328,6 +328,8 @@
     } else if (!S.user) {
       try { var tr = JSON.parse(sessionStorage.getItem(LS_TRY) || '{}'); tr[it.e.k] = 1; sessionStorage.setItem(LS_TRY, JSON.stringify(tr)); } catch (_) {}
     }
+    /* r110: 模糊 / 不认识 go into the word list (existing save path) */
+    if (S.user && g < 2 && it.e && !it.e.mine && !isSaved(it.e.k)) { try { toggleSave(it.e); } catch (_) {} }
     Q.i++;
     renderStudy();
   }
