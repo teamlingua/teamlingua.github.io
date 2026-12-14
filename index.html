@@ -10,7 +10,7 @@
       var l=null; try{l=localStorage.getItem('tl_lang');}catch(e){}
       if(!l){
         var n=String((navigator.language||navigator.userLanguage||'en')).toLowerCase();
-        l = n.indexOf('zh')===0 ? 'zh' : (['en','es','vi','ja','ko','th'].indexOf(n.slice(0,2))>=0 ? n.slice(0,2) : 'en');
+        l = 'zh'; /* rp-zh-first: was browser-language detection; restore by putting back the original line */
       }
       document.documentElement.lang = l==='zh' ? 'zh-CN' : l;
     })();
@@ -5531,11 +5531,7 @@ html.tl97-land-lock,html.tl97-land-lock body{overflow:hidden}
                 const saved = localStorage.getItem(TL_LANG_KEY);
                 if (tlSupportedLang(saved)) return saved;
             } catch (_) {}
-            const nav = String((typeof navigator !== 'undefined' && (navigator.language || navigator.userLanguage)) || 'en').toLowerCase();
-            if (nav.indexOf('zh') === 0) return 'zh';
-            const short = nav.slice(0, 2);
-            if (tlSupportedLang(short)) return short;
-            return 'en';
+            return 'zh'; /* rp-zh-first: was browser-language detection; restore by putting back the original lines */
         }
         let currentLang = detectLang();
         function getLang() { return currentLang; }
@@ -38335,4 +38331,204 @@ body.tl69-landing #tlTrialEntryApp,body.tl69-focus #tlTrialEntryApp{display:none
   document.addEventListener('DOMContentLoaded',place);window.addEventListener('load',function(){place();setTimeout(function(){place();if(mo)mo.disconnect();},8000);});
 })();
 </script>
+<!-- rp-reposition:begin (site repositioning draft; delete everything between rp-reposition:begin and rp-reposition:end to restore, and revert the two rp-zh-first default-language lines) -->
+<style id="rpRepositionCss">
+/* hide subscription / live-class entries (logged-in home, rail, landing) */
+.tl99-entry[data-tl99-entry="sub"],.tl99-entry[data-tl99-entry="course"]{display:none!important}
+/* hide membership purchase box on profile + subscribe buttons that open the CNY plans */
+#pw1Mem{display:none!important}
+[data-pw1="join"]{display:none!important}
+/* hide subscription / course overlays if opened by hash or old links */
+#tl99Root,.tl99-ov,#tl99Overlay{display:none!important}
+/* fake accounts hidden by front-end filter */
+.rp-hide-fake{display:none!important}
+/* landing hero: AI interview coach first */
+#rpIvHero{box-sizing:border-box;margin:0 0 clamp(12px,3vw,18px);padding:clamp(14px,3.6vw,22px);border-radius:20px;background:linear-gradient(180deg,#FFF7E0,#FFFBF2);border:1.5px solid #EFE6D5;text-align:left}
+#rpIvHero .rp-pill{display:inline-flex;align-items:center;gap:6px;padding:3px 11px;border-radius:999px;background:#FEF3C7;border:1.5px solid #FDE68A;font-size:12.5px;font-weight:800;color:#7C4A03}
+#rpIvHero h2{margin:10px 0 0;font-size:clamp(26px,6.4vw,42px);line-height:1.25;font-weight:900;color:#3F2F1E;letter-spacing:-.02em}
+#rpIvHero p{margin:8px 0 0;font-size:clamp(14px,3.6vw,16px);font-weight:700;color:#6B5536}
+#rpIvHero a.rp-cta{display:inline-flex;align-items:center;gap:8px;margin-top:14px;padding:12px clamp(16px,4vw,22px);border-radius:14px;background:#16A34A;color:#fff;font-size:16px;font-weight:900;text-decoration:none;box-shadow:0 3px 0 #15803D}
+#rpIvHero a.rp-cta:active{transform:translateY(2px);box-shadow:0 1px 0 #15803D}
+.rp-practice-label{display:flex;align-items:center;gap:8px;margin:clamp(6px,2vw,12px) 0 6px;font-size:14px;font-weight:900;color:#6B5536}
+.rp-practice-label::before,.rp-practice-label::after{content:"";flex:1;height:1.5px;background:#EFE6D5}
+.tl69-lc>h1.rp-small-h1{font-size:clamp(20px,5vw,30px)!important;margin-top:4px!important}
+</style>
+<script id="rpRepositionJs">
+(function () {
+  'use strict';
+  if (window.__rpReposition) return; window.__rpReposition = true;
+  var FLAG = true; /* rp: set to false to disable all repositioning behaviour below */
+  if (!FLAG) return;
+  document.documentElement.classList.add('rp-on');
+
+  /* ---- 1. landing hero ---- */
+  function hero() {
+    var L = document.getElementById('tl69Landing'); if (!L) return;
+    var lc = L.querySelector('.tl69-lc'); if (!lc) return;
+    if (!document.getElementById('rpIvHero')) {
+      var d = document.createElement('div'); d.id = 'rpIvHero';
+      d.innerHTML = '<span class="rp-pill">为在新西兰、澳洲找工作的华人准备</span><h2>AI 英文面试教练</h2>' +
+        '<p>AI 扮演新西兰招聘经理，语音模拟面试，按岗位出题，每题答完马上给中文点评。</p>' +
+        '<a class="rp-cta" href="https://teamlingua.app/interview/?src=homepage">了解早鸟预约 ›</a>';
+      lc.insertBefore(d, lc.firstChild);
+    }
+    var h1 = lc.querySelector('h1');
+    if (h1) {
+      h1.classList.add('rp-small-h1');
+      if (!lc.querySelector('.rp-practice-label')) {
+        var lab = document.createElement('div'); lab.className = 'rp-practice-label'; lab.textContent = '日常英语练习 · 免费入口';
+        h1.parentNode.insertBefore(lab, h1);
+      }
+    }
+  }
+
+  /* ---- 2. hide fake accounts (front-end only) ---- */
+  var FAKE = ['hannah_w', 'lena.trip', 'ryan_ielts', 'sunnyakl', 'kevin.lj'];
+  function isFake(t) {
+    t = String(t || '').trim().toLowerCase().replace(/\s*[（(](我|me|you)[)）]\s*$/, '');
+    return FAKE.indexOf(t) >= 0;
+  }
+  /* rp: also catch a fake name inside a longer feed sentence, e.g. 「Hannah_W 加入了…」 */
+  var FAKE_RE = new RegExp('(^|[^a-z0-9_.])(' + FAKE.map(function (x) { return x.replace(/\./g, '\\.'); }).join('|') + ')(?![a-z0-9_])', 'i');
+  function hasFake(t) {
+    t = String(t || '');
+    if (!t || t.length > 400) return false;
+    return isFake(t) || FAKE_RE.test(t);
+  }
+  function pickRow(el) {
+    var lb = el.closest('.tl51-row, .tlp-lbrow, .pet-board-row');
+    if (lb) return lb;
+    var par = el.parentElement;
+    if (par && par.querySelector('span.w-5') && /^\s*(🥇|🥈|🥉|#?\d+)\s*$/.test(par.querySelector('span.w-5').textContent)) {
+      var blk = par.parentElement && par.parentElement.classList.contains('p-3\.5') ? par.parentElement : par;
+      return blk;
+    }
+    var row = el.closest(ROW) || el;
+    /* don't hide a whole list/container: fall back to the nearest block holding just this text */
+    var multi = row !== el && [].some.call(row.children, function (c) { return !c.contains(el) && (c.textContent || '').trim(); });
+    if (multi) {
+      var c = el;
+      while (c.parentElement && c.parentElement !== row && c.parentElement.children.length === 1) c = c.parentElement;
+      row = c;
+    }
+    return row;
+  }
+  var ROW = 'li,tr,article,[class*="row"],[class*="item"],[class*="card"],[class*="msg"],[class*="comment"],[class*="feed"],[class*="visit"],[class*="member"],[class*="rank"],[class*="bud"]';
+  function hideFakes() {
+    if (!document.body) return;
+    var w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null), n;
+    while ((n = w.nextNode())) {
+      var v = n.nodeValue; if (!v || v.length > 400) continue;
+      if (!hasFake(v)) continue;
+      var el = n.parentElement; if (!el || el.closest('script,style')) continue;
+      var row = pickRow(el);
+      if (row === document.body || row.id === 'tl69Landing') continue;
+      if (!row.classList.contains('rp-hide-fake')) row.classList.add('rp-hide-fake');
+    }
+    /* names rendered as attributes (titles / aria-labels) */
+    document.querySelectorAll('[title],[aria-label],[data-name],[data-username]').forEach(function (el) {
+      var vals = [el.getAttribute('title'), el.getAttribute('aria-label'), el.getAttribute('data-name'), el.getAttribute('data-username')];
+      for (var i = 0; i < vals.length; i++) if (vals[i] && isFake(vals[i])) { var row = pickRow(el); row.classList.add('rp-hide-fake'); break; }
+    });
+  }
+  function hideFakesAndRank() { hideFakes(); try { renumber(); } catch (e) {} }
+
+  /* ---- 2b. renumber visible ranks after fake rows are hidden (rp) ---- */
+  var MEDALS = ['🥇', '🥈', '🥉'];
+  function rankElOf(row) {
+    var e = row.querySelector('.tl51-rank, .tlp-rank');
+    if (e) return e;
+    if (row.classList.contains('pet-board-row')) { var d = row.firstElementChild; if (d && /^\s*\d+\s*$/.test(d.textContent)) return d; }
+    var sp = row.querySelector('span.w-5');
+    if (sp && /^\s*(🥇|🥈|🥉|#?\d+)\s*$/.test(sp.textContent)) return sp;
+    return null;
+  }
+  function isRankRow(el) { return el && el.nodeType === 1 && !!(el.querySelector && (el.matches('.tl51-row, .tlp-lbrow, .pet-board-row') || rankElOf(el))); }
+  function setRank(row, el, n, useMedal, hash) {
+    if (!el.hasAttribute('data-rp-orig')) el.setAttribute('data-rp-orig', el.textContent);
+    var txt = (useMedal && n <= 3) ? MEDALS[n - 1] : (hash ? '#' : '') + n;
+    if (el.textContent !== txt) el.textContent = txt;
+    if (row.classList.contains('tlp-lbrow')) {
+      ['top1', 'top2', 'top3'].forEach(function (c) { row.classList.remove(c); });
+      if (n <= 3) row.classList.add('top' + n);
+    }
+  }
+  function renumber() {
+    var parents = [];
+    document.querySelectorAll('.rp-hide-fake').forEach(function (h) {
+      var p = h.parentElement; if (p && parents.indexOf(p) < 0) parents.push(p);
+    });
+    /* also revisit lists we renumbered before, in case rows were restored */
+    document.querySelectorAll('[data-rp-orig]').forEach(function (e) {
+      var r = e.closest('.tl51-row, .tlp-lbrow, .pet-board-row') || e.parentElement;
+      var p = r && r.parentElement; if (p && parents.indexOf(p) < 0) parents.push(p);
+    });
+    parents.forEach(function (p) {
+      var kids = [].slice.call(p.children).filter(isRankRow);
+      if (kids.length < 2) return;
+      var hiddenAny = kids.some(function (k) { return k.classList.contains('rp-hide-fake'); });
+      var n = 0, seen = [];
+      kids.forEach(function (k) {
+        var el = rankElOf(k); if (!el) return;
+        if (!hiddenAny) {
+          if (el.hasAttribute('data-rp-orig')) { el.textContent = el.getAttribute('data-rp-orig'); el.removeAttribute('data-rp-orig'); }
+          return;
+        }
+        if (k.classList.contains('rp-hide-fake')) return;
+        var sticky = k.classList.contains('tl51-sticky');
+        if (sticky) return;
+        n++;
+        var orig = el.hasAttribute('data-rp-orig') ? el.getAttribute('data-rp-orig') : el.textContent;
+        var useMedal = /🥇|🥈|🥉/.test(orig) || k.classList.contains('tl51-row') || k.classList.contains('tlp-lbrow') || !!k.querySelector('span.w-5');
+        var hash = /^\s*#/.test(orig);
+        setRank(k, el, n, useMedal, hash);
+      });
+    });
+  }
+
+  /* ---- 3. hide 「和 Qiqi 一对一」 style wording: drop 一对一 / one-on-one from Qiqi chat copy ---- */
+  var QI = [
+    ['会员专享 · 一对一文字聊天', '会员专享 · 文字聊天'],
+    ['奇奇一对一是会员功能', '和奇奇聊英语是会员功能'],
+    ['就能和奇奇一对一聊英语', '就能和奇奇聊英语'],
+    ['Members only · one-on-one text chat', 'Members only · text chat'],
+    ['One-on-one with Qiqi is for members', 'Chatting with Qiqi is for members'],
+    ['chat one-on-one with Qiqi', 'chat with Qiqi']
+  ];
+  function qiqiCopy() {
+    if (!document.body) return;
+    var w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null), n;
+    while ((n = w.nextNode())) {
+      var v = n.nodeValue; if (!v || (v.indexOf('一对一') < 0 && v.indexOf('one-on-one') < 0 && v.indexOf('One-on-one') < 0)) continue;
+      var el = n.parentElement; if (!el || el.closest('script,style')) continue;
+      if (!el.closest('[data-pw1-entry],#pw1Overlay,#pw1Page,.pw1-ov,[id^="pw1"],[class*="pw1"]')) continue;
+      var nv = v;
+      for (var i = 0; i < QI.length; i++) nv = nv.split(QI[i][0]).join(QI[i][1]);
+      if (nv !== v) n.nodeValue = nv;
+    }
+  }
+
+  /* ---- 4. block subscription / course overlays opened via hash ---- */
+  function blockHash() {
+    var h = location.hash;
+    if (h === '#subscribe' || h === '#course') {
+      try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+      document.querySelectorAll('.on').forEach(function (o) { if (o.id && /tl99/.test(o.id)) o.classList.remove('on'); });
+    }
+  }
+  window.addEventListener('hashchange', function () { setTimeout(blockHash, 0); });
+
+  var queued = false;
+  function run() { queued = false; try { hero(); hideFakesAndRank(); qiqiCopy(); } catch (e) {} }
+  function schedule() { if (queued) return; queued = true; setTimeout(run, 120); }
+  function start() {
+    run(); blockHash();
+    try { new MutationObserver(schedule).observe(document.documentElement, { childList: true, subtree: true, characterData: true }); } catch (e) {}
+    setTimeout(run, 1500); setTimeout(run, 4000);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+  window.addEventListener('load', schedule);
+})();
+</script>
+<!-- rp-reposition:end -->
 </body></html>
