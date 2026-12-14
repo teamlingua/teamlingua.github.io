@@ -38531,15 +38531,18 @@ body.tl69-landing #tlTrialEntryApp,body.tl69-focus #tlTrialEntryApp{display:none
 })();
 </script>
 <!-- rp-reposition:end -->
-<!-- ivmid:begin (move AI interview CTA from top to middle of landing; delete between ivmid:begin/end and restore the hero rp-cta line to revert) -->
+<!-- ivmid:begin (interview banner: logged-out below #rpIvHero, logged-in below .tlp-expr; delete between ivmid:begin/end and restore the hero rp-cta line to revert) -->
 <style id="ivMidCss">
 /* remove the prominent top banner on the logged-out landing */
 #tlTrialEntry{display:none!important}
-#ivMidCta{box-sizing:border-box;width:min(100% - clamp(32px,8vw,104px),560px);margin:clamp(6px,1.6vw,14px) auto clamp(12px,2.4vw,20px);padding:clamp(12px,2.4vw,18px) clamp(14px,3vw,24px);border-radius:18px;background:linear-gradient(135deg,#FFF3D6,#FFE8CC);border:1.5px solid #F6C76B;box-shadow:0 2px 0 #F0DDB8;text-align:center}
-#ivMidCta .iv-hook{margin:0 0 clamp(8px,1.8vw,11px);font-size:clamp(15px,3.8vw,17px);line-height:1.4;font-weight:900;color:#3F2F1E}
-#ivMidCta .iv-sub{margin:clamp(6px,1.4vw,9px) 0 0;font-size:12px;font-weight:700;color:#6B5536}
-#ivMidCta a.iv-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;box-sizing:border-box;width:auto;max-width:100%;padding:10px clamp(22px,5vw,30px);border-radius:999px;background:#EA580C;color:#fff;font-size:clamp(15px,3.8vw,16px);font-weight:900;text-decoration:none;box-shadow:0 3px 0 #C2410C}
-#ivMidCta a.iv-btn:active{transform:translateY(2px);box-shadow:0 1px 0 #C2410C}
+/* same look as the existing #tlTrialEntry / #tlTrialEntryApp banner */
+#ivMidBanner{display:flex;align-items:center;justify-content:center;gap:8px;flex:none;box-sizing:border-box;width:100%;margin:clamp(10px,2.4vw,16px) 0 clamp(4px,1.2vw,8px);padding:9px clamp(12px,3vw,20px);border-radius:14px;background:linear-gradient(90deg,#FEF3C7,#FFF3E8);border:1.5px solid #FCD9A6;box-shadow:0 3px 0 #F0E6D2;color:#3F2F1E;font-size:clamp(13.5px,3.6vw,15.5px);font-weight:800;line-height:1.35;text-align:center;text-decoration:none;cursor:pointer}
+#ivMidBanner .go{color:#EA580C;font-weight:900;white-space:nowrap}
+#ivMidBanner:active{transform:translateY(2px);box-shadow:0 1px 0 #F0E6D2}
+/* logged-in home: existing banner moved below the 地道表达 card */
+#tl69Home>#tlTrialEntryApp{width:100%;max-width:none;margin:0}
+#tl69Rail>#tlTrialEntryApp{width:100%;max-width:none;margin:0;flex:none}
+#tl69Rail>#tlTrialEntryApp{padding-left:8px;padding-right:8px;gap:4px;font-size:13px;white-space:nowrap}
 /* ivmid-small: landing kiwi illustration ~30% smaller */
 #tl69Landing .tl69-lk img{width:112px}
 @media (max-width:768px){#tl69Landing .tl69-lk img{width:64px!important}}
@@ -38547,20 +38550,34 @@ body.tl69-landing #tlTrialEntryApp,body.tl69-focus #tlTrialEntryApp{display:none
 </style>
 <script id="ivMidJs">
 (function(){
-  function place(){
-    try{
-      var L=document.getElementById('tl69Landing');
-      if(!L||document.getElementById('ivMidCta'))return;
-      var lm=L.querySelector('.tl69-lm'); if(!lm)return;
-      var d=document.createElement('div'); d.id='ivMidCta';
-      d.innerHTML='<p class="iv-hook">AI 英文面试教练 · 早鸟预约中</p>'+
-        '<a class="iv-btn" href="https://teamlingua.app/interview/?src=home_mid">了解早鸟预约 ›</a>'+
-        '<p class="iv-sub">预计 8 周内开放 · 未按时开放全额退款</p>';
-      lm.insertAdjacentElement('afterend',d);
-    }catch(e){}
+  function placeLanding(){
+    var L=document.getElementById('tl69Landing'); if(!L)return;
+    var hero=L.querySelector('#rpIvHero'); if(!hero)return;
+    var a=document.getElementById('ivMidBanner');
+    if(!a){
+      a=document.createElement('a'); a.id='ivMidBanner';
+      a.href='https://teamlingua.app/interview/?src=home_mid';
+      a.innerHTML='<span>AI 英文面试教练 · 早鸟预约中</span><span class="go" aria-hidden="true">›</span>';
+    }
+    if(hero.nextElementSibling!==a) hero.insertAdjacentElement('afterend',a);
   }
+  function placeApp(){
+    var H=document.getElementById('tl69Home'); if(!H)return;
+    var exs=[].slice.call(document.querySelectorAll('.tlp-expr'));
+    var ex=null;
+    for(var i=0;i<exs.length;i++){ if(exs[i].getClientRects().length && getComputedStyle(exs[i]).display!=='none'){ ex=exs[i]; break; } }
+    if(!ex)return;
+    var a=document.getElementById('tlTrialEntryApp');
+    if(!a){
+      a=document.createElement('a'); a.id='tlTrialEntryApp';
+      a.href='https://teamlingua.app/interview/?src=home_app_mid';
+      a.innerHTML='<span>AI 英文面试教练 · 早鸟预约中</span><span class="go" aria-hidden="true">›</span>';
+    }
+    if(ex.nextElementSibling!==a) ex.insertAdjacentElement('afterend',a);
+  }
+  function place(){ try{placeLanding();}catch(e){} try{placeApp();}catch(e){} }
   place();
-  try{if(window.MutationObserver){var mo=new MutationObserver(place);mo.observe(document.documentElement,{childList:true,subtree:true});setTimeout(function(){mo.disconnect();},15000);}}catch(e){}
+  try{if(window.MutationObserver){var mo=new MutationObserver(place);mo.observe(document.documentElement,{childList:true,subtree:true});}}catch(e){}
   document.addEventListener('DOMContentLoaded',place);window.addEventListener('load',function(){place();setTimeout(place,1500);setTimeout(place,4000);});
 })();
 </script>
