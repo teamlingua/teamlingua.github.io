@@ -38302,26 +38302,37 @@ document.addEventListener('keydown',function(e){
 </script>
 <!-- tl-trial-entry: homepage link to /trial -->
 <style id="tlTrialEntryCss">
-#tlTrialEntry{display:flex;align-items:center;justify-content:center;gap:8px;flex:none;box-sizing:border-box;width:calc(100% - clamp(32px,7vw,104px));margin:12px auto 0;padding:9px clamp(12px,3vw,20px);border-radius:14px;background:linear-gradient(90deg,#FEF3C7,#FFF3E8);border:1.5px solid #FCD9A6;box-shadow:0 3px 0 #F0E6D2;color:#3F2F1E;font-size:clamp(13.5px,3.6vw,15.5px);font-weight:800;line-height:1.35;text-align:center;text-decoration:none;cursor:pointer}
-#tlTrialEntry .go{color:#EA580C;font-weight:900;white-space:nowrap}
-#tlTrialEntry:active{transform:translateY(2px);box-shadow:0 1px 0 #F0E6D2}
+#tlTrialEntry,#tlTrialEntryApp{display:flex;align-items:center;justify-content:center;gap:8px;flex:none;box-sizing:border-box;width:calc(100% - clamp(32px,7vw,104px));margin:12px auto 0;padding:9px clamp(12px,3vw,20px);border-radius:14px;background:linear-gradient(90deg,#FEF3C7,#FFF3E8);border:1.5px solid #FCD9A6;box-shadow:0 3px 0 #F0E6D2;color:#3F2F1E;font-size:clamp(13.5px,3.6vw,15.5px);font-weight:800;line-height:1.35;text-align:center;text-decoration:none;cursor:pointer}
+#tlTrialEntry .go,#tlTrialEntryApp .go{color:#EA580C;font-weight:900;white-space:nowrap}
+#tlTrialEntry:active,#tlTrialEntryApp:active{transform:translateY(2px);box-shadow:0 1px 0 #F0E6D2}
+#tlTrialEntryApp{width:100%;max-width:680px;margin:0 auto 12px;padding:8px clamp(12px,3vw,20px)}
+body.tl69-landing #tlTrialEntryApp,body.tl69-focus #tlTrialEntryApp{display:none!important}
 </style>
 <script id="tlTrialEntryJs">
 (function(){
-  function place(){
-    var L=document.getElementById('tl69Landing');
-    if(!L||document.getElementById('tlTrialEntry'))return !!document.getElementById('tlTrialEntry');
+  function mk(id,src){
     var a=document.createElement('a');
-    a.id='tlTrialEntry';a.href='https://teamlingua.app/trial/?src=homepage';
+    a.id=id;a.href='https://teamlingua.app/trial/?src='+src;
     a.innerHTML='<span>零基础新西兰生活英语 · 免费体验课</span><span class="go" aria-hidden="true">›</span>';
+    return a;
+  }
+  function placeLanding(){
+    var L=document.getElementById('tl69Landing');
+    if(!L||document.getElementById('tlTrialEntry'))return;
+    var a=mk('tlTrialEntry','homepage');
     var top=L.querySelector('.tl69-lt');
     if(top&&top.parentNode===L)top.insertAdjacentElement('afterend',a);else L.insertBefore(a,L.firstChild);
-    return true;
   }
+  function placeApp(){
+    var H=document.getElementById('tl69Home');
+    if(!H||!H.parentNode||document.getElementById('tlTrialEntryApp'))return;
+    H.parentNode.insertBefore(mk('tlTrialEntryApp','homepage_app'),H);
+  }
+  function place(){placeLanding();placeApp();return !!(document.getElementById('tlTrialEntry')&&document.getElementById('tlTrialEntryApp'));}
   if(place())return;
   var mo=null;
-  try{if(window.MutationObserver){mo=new MutationObserver(function(){if(place()&&mo)mo.disconnect();});mo.observe(document.body||document.documentElement,{childList:true,subtree:true});}}catch(e){}
-  document.addEventListener('DOMContentLoaded',place);window.addEventListener('load',function(){place();if(mo)mo.disconnect();});
+  try{if(window.MutationObserver){mo=new MutationObserver(function(){if(place()&&mo)mo.disconnect();});mo.observe(document.documentElement,{childList:true,subtree:true});}}catch(e){}
+  document.addEventListener('DOMContentLoaded',place);window.addEventListener('load',function(){place();setTimeout(function(){place();if(mo)mo.disconnect();},8000);});
 })();
 </script>
 </body></html>
