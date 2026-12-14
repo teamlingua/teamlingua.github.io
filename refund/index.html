@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -177,7 +177,7 @@
                 </ul>
 
                 <h2>联系客服</h2>
-                <p>微信：TeamLingua　·　邮箱：<a href="mailto:aaronzmemo@gmail.com">aaronzmemo@gmail.com</a></p>
+                <p>微信：TeamLingua　·　<a href="https://wa.me/642040167768" target="_blank" rel="noopener noreferrer">WhatsApp</a></p>
                 <p><a href="/privacy/">隐私政策</a></p>
             </div>
 
@@ -210,7 +210,7 @@
                 </ul>
 
                 <h2>Contact support</h2>
-                <p>WeChat: TeamLingua　·　Email: <a href="mailto:aaronzmemo@gmail.com">aaronzmemo@gmail.com</a></p>
+                <p>WeChat: TeamLingua　·　<a href="https://wa.me/642040167768" target="_blank" rel="noopener noreferrer">WhatsApp</a></p>
                 <p><a href="/privacy/">Privacy Policy</a></p>
             </div>
         </article>
@@ -230,7 +230,7 @@
                 if (stored === 'zh' || stored === 'en') return stored;
             } catch (e) {}
             var nav = String((navigator.language || navigator.userLanguage || 'en')).toLowerCase();
-            return nav.indexOf('zh') === 0 ? 'zh' : 'en';
+            return 'zh'; /* fix1215: default Chinese */
         }
 
         function setLang(lang) {
