@@ -38535,11 +38535,15 @@ body.tl69-landing #tlTrialEntryApp,body.tl69-focus #tlTrialEntryApp{display:none
 <style id="ivMidCss">
 /* remove the prominent top banner on the logged-out landing */
 #tlTrialEntry{display:none!important}
-#ivMidCta{box-sizing:border-box;width:min(100% - clamp(32px,8vw,104px),clamp(320px,60vw,760px));margin:clamp(8px,2vw,18px) auto clamp(14px,3vw,26px);padding:clamp(18px,4vw,30px) clamp(16px,4vw,36px);border-radius:22px;background:linear-gradient(135deg,#FFF3D6,#FFE8CC);border:2px solid #F6C76B;box-shadow:0 4px 0 #F0DDB8;text-align:center}
-#ivMidCta .iv-hook{margin:0 0 clamp(12px,2.5vw,18px);font-size:clamp(17px,4.6vw,24px);line-height:1.4;font-weight:900;color:#3F2F1E}
-#ivMidCta .iv-sub{margin:clamp(8px,2vw,12px) 0 0;font-size:clamp(12.5px,3.2vw,14px);font-weight:700;color:#6B5536}
-#ivMidCta a.iv-btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;box-sizing:border-box;width:min(100%,clamp(260px,40vw,380px));padding:clamp(15px,3.4vw,19px) clamp(20px,4vw,32px);border-radius:16px;background:#EA580C;color:#fff;font-size:clamp(18px,4.6vw,22px);font-weight:900;text-decoration:none;box-shadow:0 4px 0 #C2410C}
-#ivMidCta a.iv-btn:active{transform:translateY(2px);box-shadow:0 2px 0 #C2410C}
+#ivMidCta{box-sizing:border-box;width:min(100% - clamp(32px,8vw,104px),560px);margin:clamp(6px,1.6vw,14px) auto clamp(12px,2.4vw,20px);padding:clamp(12px,2.4vw,18px) clamp(14px,3vw,24px);border-radius:18px;background:linear-gradient(135deg,#FFF3D6,#FFE8CC);border:1.5px solid #F6C76B;box-shadow:0 2px 0 #F0DDB8;text-align:center}
+#ivMidCta .iv-hook{margin:0 0 clamp(8px,1.8vw,11px);font-size:clamp(15px,3.8vw,17px);line-height:1.4;font-weight:900;color:#3F2F1E}
+#ivMidCta .iv-sub{margin:clamp(6px,1.4vw,9px) 0 0;font-size:12px;font-weight:700;color:#6B5536}
+#ivMidCta a.iv-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;box-sizing:border-box;width:auto;max-width:100%;padding:10px clamp(22px,5vw,30px);border-radius:999px;background:#EA580C;color:#fff;font-size:clamp(15px,3.8vw,16px);font-weight:900;text-decoration:none;box-shadow:0 3px 0 #C2410C}
+#ivMidCta a.iv-btn:active{transform:translateY(2px);box-shadow:0 1px 0 #C2410C}
+/* ivmid-small: landing kiwi illustration ~30% smaller */
+#tl69Landing .tl69-lk img{width:112px}
+@media (max-width:768px){#tl69Landing .tl69-lk img{width:64px!important}}
+@media (max-width:1100px) and (min-width:769px){#tl69Landing .tl69-lk{display:none}}
 </style>
 <script id="ivMidJs">
 (function(){
