@@ -3912,6 +3912,25 @@ html.tl97-land-lock,html.tl97-land-lock body{overflow:hidden}
 .tl99-toast{position:fixed;left:50%;bottom:calc(28px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);z-index:4000;max-width:90vw;padding:11px 16px;border-radius:14px;background:#3F2F1E;color:#fff;font:800 14px/1.4 var(--tlf,Nunito,"PingFang SC",sans-serif);box-shadow:0 6px 18px rgba(0,0,0,.25);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;text-align:center}
 .tl99-toast.on{opacity:1;transform:translate(-50%,0)}
 </style>
+<style id="tl-pay-css">
+/* tl-pay: 订阅弹层付款按钮 + 客服小入口 + 政策链接 */
+.tlpay-rows{margin:2px 0 8px}
+.tlpay-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 0;border-top:1px dashed #EFE6D5}
+.tlpay-row:first-child{border-top:0}
+.tlpay-pn{flex:none;font-size:12px;font-weight:800;color:#8A7460}
+.tlpay-pv{flex:1;min-width:0;font-size:clamp(17px,4.6vw,21px);font-weight:900;color:#15803D;line-height:1.2;white-space:nowrap}
+.tlpay-pv small{font-size:11px;font-weight:800;color:#8A7460;margin-left:2px}
+.tlpay-btn{flex:none;border:0;border-radius:12px;padding:8px 12px;font:inherit;font-size:13px;font-weight:900;color:#fff;background:#16A34A;box-shadow:0 3px 0 #15803D;cursor:pointer;white-space:nowrap}
+.tlpay-btn:active{transform:translateY(2px);box-shadow:0 1px 0 #15803D}
+.tlpay-btn[disabled]{opacity:.6;cursor:default}
+.tlpay-packbtn{margin-top:2px}
+.tlpay-cs{margin:8px 0 0;text-align:center;font-size:12px;font-weight:700;color:#8A7460}
+.tlpay-cs button{border:0;background:none;padding:0;font:inherit;color:#15803D;font-weight:800;text-decoration:underline;cursor:pointer}
+.tlpay-policy{margin:10px 0 0;font-size:12px;line-height:1.6}
+.tlpay-policy a{color:#15803D;font-weight:800}
+.tlpay-note{margin:0 0 4px;font-size:12px;font-weight:700;color:#8A7460}
+.tlpay-msg{position:fixed;left:50%;top:calc(18px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:4100;max-width:92vw;padding:11px 16px;border-radius:14px;background:#15803D;color:#fff;font:800 14px/1.4 var(--tlf,Nunito,"PingFang SC","Microsoft YaHei",sans-serif);box-shadow:0 8px 24px rgba(0,0,0,.2)}
+</style>
 <!-- tl99-simple:css:end -->
 </head>
 <body class="theme-b min-h-screen flex flex-col antialiased selection:bg-indigo-100 selection:text-indigo-700">
@@ -4923,6 +4942,7 @@ html.tl97-land-lock,html.tl97-land-lock body{overflow:hidden}
 
     <footer class="tl-site-footer">
         <a href="/privacy/">Privacy Policy · 隐私政策</a>
+        · <a href="/refund/">退款与取消政策 · Refund Policy</a>
     </footer>
 
     <!-- 5. 每日立 Flag 弹窗 -->
@@ -34687,8 +34707,8 @@ window.CR_ASSET_BASE = window.CR_ASSET_BASE || "cr/";
     '{name} 完成 5 道题后，你们各得 +50 积分 🎁': { zh: '{name} 完成第一天学习后，你们各得 +50 积分 🎁', en: 'When {name} finishes their first day of study, you both get +50 points 🎁', es: 'Cuando {name} complete su primer día de estudio, ambos recibís +50 puntos 🎁', vi: 'Khi {name} hoàn thành ngày học đầu tiên, cả hai được +50 điểm 🎁', ja: '{name} が初日の学習を終えると、ふたりとも +50 ポイント 🎁', ko: '{name}님이 첫날 학습을 마치면 둘 다 +50점 🎁', th: 'เมื่อ {name} เรียนครบวันแรก ทั้งคู่ได้ +50 คะแนน 🎁' },
     '先选标签，再把邀请发给对方。成为搭档后，对方第一次学习（做 5 道题），你们各得 +50 积分。': plus({ zh: '先选标签，再把邀请发给对方。', en: 'Pick a label, then send the invite. ', es: 'Elige una etiqueta y envía la invitación. ', vi: 'Chọn nhãn rồi gửi lời mời. ', ja: 'ラベルを選んで招待を送ろう。', ko: '라벨을 고른 뒤 초대를 보내세요. ', th: 'เลือกป้ายก่อน แล้วส่งคำชวน ' }, { zh: '。', en: '.', es: '.', vi: '.', ja: '。', ko: '.', th: '' }),
     '对方必须点「接受」才会绑定，邀请 7 天内有效。对方第一次学习（做 5 道题）后你们各得 +50 积分。本月邀请奖励有上限，也不会和原来的邀请奖励重复发放。': plus({ zh: '对方必须点「接受」才会绑定，邀请 7 天内有效。', en: 'You are linked only after they tap "Accept"; the invite is valid for 7 days. ', es: 'Solo os vinculáis cuando la otra persona pulse «Aceptar»; la invitación vale 7 días. ', vi: 'Chỉ liên kết khi đối phương bấm «Chấp nhận»; lời mời có hiệu lực 7 ngày. ', ja: '相手が「承認」すると連携されます。招待は 7 日間有効です。', ko: '상대가 「수락」해야 연결돼요. 초대는 7일간 유효해요. ', th: 'ต้องให้อีกฝ่ายกด «ยอมรับ» จึงจะผูกกัน คำชวนใช้ได้ 7 วัน ' }, CAP),
-    '我在用 TeamLingua 免费练职场英语，听说读写都有，每天 20 分钟，还能和朋友一起打卡比积分。用我的链接注册并完成首日 20 分钟学习，你我各得 +50 积分 🎁 {url}': { zh: '我在用 TeamLingua 免费练职场英语，听说读写都有，每天 20 分钟，还能和朋友一起打卡比积分。用我的链接注册并完成第一次练习，我们各得 +50 积分；你开通会员后，我们再各得 1 个月 AI 会员 🎁 {url}', en: 'I\'m practising workplace English for free on TeamLingua: listening, speaking, reading and writing, 20 minutes a day, with friends and points. Sign up with my link and finish a first practice, and we each get +50 points; when you subscribe, we each get 1 month of AI membership 🎁 {url}', es: 'I\'m practising workplace English for free on TeamLingua: listening, speaking, reading and writing, 20 minutes a day, with friends and points. Sign up with my link and finish a first practice, and we each get +50 points; when you subscribe, we each get 1 month of AI membership 🎁 {url}', vi: 'I\'m practising workplace English for free on TeamLingua: listening, speaking, reading and writing, 20 minutes a day, with friends and points. Sign up with my link and finish a first practice, and we each get +50 points; when you subscribe, we each get 1 month of AI membership 🎁 {url}', ja: 'I\'m practising workplace English for free on TeamLingua: listening, speaking, reading and writing, 20 minutes a day, with friends and points. Sign up with my link and finish a first practice, and we each get +50 points; when you subscribe, we each get 1 month of AI membership 🎁 {url}', ko: 'I\'m practising workplace English for free on TeamLingua: listening, speaking, reading and writing, 20 minutes a day, with friends and points. Sign up with my link and finish a first practice, and we each get +50 points; when you subscribe, we each get 1 month of AI membership 🎁 {url}', th: 'I\'m practising workplace English for free on TeamLingua: listening, speaking, reading and writing, 20 minutes a day, with friends and points. Sign up with my link and finish a first practice, and we each get +50 points; when you subscribe, we each get 1 month of AI membership 🎁 {url}' },
-    '我邀请你加入 TeamLingua 小组「{name}」，一起练职场英语、每天打卡比积分。用这个链接加入小组；注册并完成首日 20 分钟学习，你我各得 +50 积分 🎁 {url}': { zh: '我邀请你加入 TeamLingua 小组「{name}」，一起练职场英语、每天打卡比积分。用这个链接加入小组；注册并完成第一次练习，我们各得 +50 积分；你开通会员后，我们再各得 1 个月 AI 会员 🎁 {url}', en: 'Join my TeamLingua group "{name}" to practise workplace English and earn points together. Use this link to join; sign up and finish a first practice, and we each get +50 points; when you subscribe, we each get 1 month of AI membership 🎁 {url}', es: 'Join my TeamLingua group "{name}" to practise workplace English and earn points together. Use this link to join; sign up and finish a first practice, and we each get +50 points; when you subscribe, we each get 1 month of AI membership 🎁 {url}', vi: 'Join my TeamLingua group "{name}" to practise workplace English and earn points together. Use this link to join; sign up and finish a first practice, and we each get +50 points; when you subscribe, we each get 1 month of AI membership 🎁 {url}', ja: 'Join my TeamLingua group "{name}" to practise workplace English and earn points together. Use this link to join; sign up and finish a first practice, and we each get +50 points; when you subscribe, we each get 1 month of AI membership 🎁 {url}', ko: 'Join my TeamLingua group "{name}" to practise workplace English and earn points together. Use this link to join; sign up and finish a first practice, and we each get +50 points; when you subscribe, we each get 1 month of AI membership 🎁 {url}', th: 'Join my TeamLingua group "{name}" to practise workplace English and earn points together. Use this link to join; sign up and finish a first practice, and we each get +50 points; when you subscribe, we each get 1 month of AI membership 🎁 {url}' },
+    '我在用 TeamLingua 免费练职场英语，听说读写都有，每天 20 分钟，还能和朋友一起打卡比积分。用我的链接注册并完成首日 20 分钟学习，你我各得 +50 积分 🎁 {url}': { zh: '我在用 TeamLingua 免费练职场英语，听说读写都有，每天 20 分钟，还能和朋友一起打卡比积分。用我的链接注册并完成第一次练习，我们各得 +50 积分 🎁 {url}', en: 'I\'m practising workplace English for free on TeamLingua: listening, speaking, reading and writing, 20 minutes a day, with friends and points. Sign up with my link and finish a first practice, and we each get +50 points 🎁 {url}', es: 'I\'m practising workplace English for free on TeamLingua: listening, speaking, reading and writing, 20 minutes a day, with friends and points. Sign up with my link and finish a first practice, and we each get +50 points 🎁 {url}', vi: 'I\'m practising workplace English for free on TeamLingua: listening, speaking, reading and writing, 20 minutes a day, with friends and points. Sign up with my link and finish a first practice, and we each get +50 points 🎁 {url}', ja: 'I\'m practising workplace English for free on TeamLingua: listening, speaking, reading and writing, 20 minutes a day, with friends and points. Sign up with my link and finish a first practice, and we each get +50 points 🎁 {url}', ko: 'I\'m practising workplace English for free on TeamLingua: listening, speaking, reading and writing, 20 minutes a day, with friends and points. Sign up with my link and finish a first practice, and we each get +50 points 🎁 {url}', th: 'I\'m practising workplace English for free on TeamLingua: listening, speaking, reading and writing, 20 minutes a day, with friends and points. Sign up with my link and finish a first practice, and we each get +50 points 🎁 {url}' },
+    '我邀请你加入 TeamLingua 小组「{name}」，一起练职场英语、每天打卡比积分。用这个链接加入小组；注册并完成首日 20 分钟学习，你我各得 +50 积分 🎁 {url}': { zh: '我邀请你加入 TeamLingua 小组「{name}」，一起练职场英语、每天打卡比积分。用这个链接加入小组；注册并完成第一次练习，我们各得 +50 积分 🎁 {url}', en: 'Join my TeamLingua group "{name}" to practise workplace English and earn points together. Use this link to join; sign up and finish a first practice, and we each get +50 points 🎁 {url}', es: 'Join my TeamLingua group "{name}" to practise workplace English and earn points together. Use this link to join; sign up and finish a first practice, and we each get +50 points 🎁 {url}', vi: 'Join my TeamLingua group "{name}" to practise workplace English and earn points together. Use this link to join; sign up and finish a first practice, and we each get +50 points 🎁 {url}', ja: 'Join my TeamLingua group "{name}" to practise workplace English and earn points together. Use this link to join; sign up and finish a first practice, and we each get +50 points 🎁 {url}', ko: 'Join my TeamLingua group "{name}" to practise workplace English and earn points together. Use this link to join; sign up and finish a first practice, and we each get +50 points 🎁 {url}', th: 'Join my TeamLingua group "{name}" to practise workplace English and earn points together. Use this link to join; sign up and finish a first practice, and we each get +50 points 🎁 {url}' },
     '我在用 TeamLingua 免费练英语，还可以找学习搭档：双人火苗、PK排行榜、共养宠物。来一起学吧！成为学习搭档后，对方第一次学习（做 5 道题）我们各得 +50 积分。{url}': { zh: '我在用 TeamLingua 免费练英语，还可以找学习搭档：双人火苗、PK排行榜、共养宠物。来一起学吧！你完成第一天学习后，我们各得 +50 积分。{url}', en: "I'm learning English for free on TeamLingua, with study partners: duo streaks, PK rankings and a shared pet. Come learn with me! When you finish your first day of study, we both get +50 points. {url}", es: 'Aprendo inglés gratis en TeamLingua, con compañeros de estudio: rachas en pareja, rankings PK y mascota compartida. ¡Ven a aprender conmigo! Cuando completes tu primer día de estudio, ambos recibimos +50 puntos. {url}', vi: 'Mình đang học tiếng Anh miễn phí trên TeamLingua, có bạn học: ngọn lửa đôi, bảng xếp hạng PK, nuôi thú cưng chung. Cùng học nhé! Khi bạn hoàn thành ngày học đầu tiên, cả hai được +50 điểm. {url}', ja: 'TeamLingua で英語を無料で学んでいます。学習パートナー機能も：ふたりの炎、PK ランキング、ペットの共同飼育。一緒に学ぼう！初日の学習を終えると、ふたりとも +50 ポイント。{url}', ko: 'TeamLingua에서 무료로 영어 공부 중이에요. 학습 파트너 기능도 있어요: 듀오 불꽃, PK 랭킹, 펫 함께 키우기. 같이 공부해요! 첫날 학습을 마치면 우리 둘 다 +50점. {url}', th: 'ฉันเรียนภาษาอังกฤษฟรีบน TeamLingua มีคู่เรียนด้วย: สตรีคคู่ อันดับ PK เลี้ยงสัตว์ด้วยกัน มาเรียนด้วยกันนะ! เมื่อคุณเรียนครบวันแรก เราได้คนละ +50 คะแนน {url}' },
     '我邀请你加入 TeamLingua 小组「{name}」，一起免费练英语。还可以成为学习搭档：双人火苗、PK排行榜、共养宠物。用这个链接加入。成为学习搭档后，对方第一次学习我们各得 +50 积分；注册并完成首日 20 分钟学习，你还可以得 +20 新人积分 🎁 {url}': { zh: '我邀请你加入 TeamLingua 小组「{name}」，一起免费练英语。还可以成为学习搭档：双人火苗、PK排行榜、共养宠物。用这个链接加入。你完成第一天学习后，我们各得 +50 积分 🎁 {url}', en: 'Join my TeamLingua group "{name}" and learn English for free. We can be study partners too: duo streaks, PK rankings and a shared pet. Join with this link. When you finish your first day of study, we both get +50 points 🎁 {url}', es: 'Únete a mi grupo de TeamLingua «{name}» y aprende inglés gratis. También podemos ser compañeros de estudio: rachas en pareja, rankings PK y mascota compartida. Entra con este enlace. Cuando completes tu primer día de estudio, ambos recibimos +50 puntos 🎁 {url}', vi: 'Mời bạn vào nhóm TeamLingua «{name}» để học tiếng Anh miễn phí. Mình còn có thể làm bạn học: ngọn lửa đôi, bảng xếp hạng PK, nuôi thú cưng chung. Vào bằng liên kết này. Khi bạn hoàn thành ngày học đầu tiên, cả hai được +50 điểm 🎁 {url}', ja: 'TeamLingua のグループ「{name}」に参加して、無料で英語を学ぼう。学習パートナーにもなれます：ふたりの炎、PK ランキング、ペットの共同飼育。このリンクから参加してね。初日の学習を終えると、ふたりとも +50 ポイント 🎁 {url}', ko: 'TeamLingua 그룹 「{name}」에 들어와 무료로 영어 공부해요. 학습 파트너도 될 수 있어요: 듀오 불꽃, PK 랭킹, 펫 함께 키우기. 이 링크로 들어오세요. 첫날 학습을 마치면 우리 둘 다 +50점 🎁 {url}', th: 'มาเข้ากลุ่ม TeamLingua «{name}» เรียนภาษาอังกฤษฟรีด้วยกัน เป็นคู่เรียนได้ด้วย: สตรีคคู่ อันดับ PK เลี้ยงสัตว์ด้วยกัน เข้าผ่านลิงก์นี้ เมื่อคุณเรียนครบวันแรก เราได้คนละ +50 คะแนน 🎁 {url}' },
     '用上面的专属链接注册并完成首日 20 分钟学习，邀请人得 +50 积分，朋友得 +50 积分新人奖励（每月最多 10 人；自己的小号、在你设备上注册的账号不算）。': plus({}, { zh: '（每月最多 10 人；自己的小号、在你设备上注册的账号不算）。', en: ' (up to 10 people a month; your own extra accounts and accounts made on your device do not count).', es: ' (hasta 10 personas al mes; no cuentan tus cuentas secundarias ni las creadas en tu dispositivo).', vi: ' (tối đa 10 người mỗi tháng; tài khoản phụ của bạn và tài khoản tạo trên thiết bị của bạn không được tính).', ja: '（毎月最大 10 人。自分のサブアカウントや自分の端末で作ったアカウントは対象外）。', ko: ' (매달 최대 10명, 본인 부계정이나 내 기기에서 만든 계정은 제외).', th: ' (สูงสุด 10 คนต่อเดือน บัญชีสำรองของคุณหรือบัญชีที่สร้างบนอุปกรณ์ของคุณไม่นับ)' }),
@@ -34842,8 +34862,8 @@ window.CR_ASSET_BASE = window.CR_ASSET_BASE || "cr/";
   /* ================= A: invite modal ================= */
   var A = { built: false, data: null, loading: null };
   function r100Z(zh, en) { try { return (window.getLang ? window.getLang() : 'zh') === 'zh' ? zh : en; } catch (_) { return zh; } }
-  function r100Head() { return r100Z('邀请好友，各得 1 个月 AI 会员', 'Invite a friend, you both get 1 month of AI membership'); }
-  function r100Sub() { return r100Z('好友注册并练习，各 +50 积分；好友开通会员，各得 1 个月会员', 'When a friend signs up and practises, you each get +50 points; when they subscribe, you each get 1 month of membership.'); }
+  function r100Head() { return r100Z('邀请好友，好友完成首日学习后各得 +50 积分', 'Invite a friend: after their first day of practice, you each get +50 points'); }
+  function r100Sub() { return r100Z('好友用你的链接注册并完成首日学习，你们各得 +50 积分', "When a friend signs up with your link and finishes their first day of practice, you each get +50 points."); }
   function buildModal() {
     var modal = $('shareModal'); if (!modal) return null;
     var card = modal.firstElementChild; if (!card) return null;
@@ -35004,8 +35024,8 @@ window.CR_ASSET_BASE = window.CR_ASSET_BASE || "cr/";
     if (L.p && L.p.kind === 'partner') q('rew').textContent = '🎁 ' + (nm ? T('完成第一天学习，你和 {name} 各得 +50 积分', { name: nm }) : T('完成第一天学习，你和邀请你的朋友各得 +50 积分'));
     else { /* r100: referral (?ref=) landing shows the referral reward */
       var zhL = (function () { try { return (window.getLang ? window.getLang() : 'zh') === 'zh'; } catch (_) { return true; } })();
-      q('rew').textContent = '🎁 ' + (zhL ? '你的好友' + (nm ? '「' + nm + '」' : '') + '邀请你加入 TeamLingua · 注册练习各得 50 积分，开通会员再各送 1 个月'
-        : 'Your friend' + (nm ? ' \u201C' + nm + '\u201D' : '') + ' invited you to join TeamLingua · sign up and practise, you each get 50 points; subscribe and you each get 1 more month');
+      q('rew').textContent = '🎁 ' + (zhL ? '你的好友' + (nm ? '「' + nm + '」' : '') + '邀请你加入 TeamLingua · 完成首日学习后各得 50 积分'
+        : 'Your friend' + (nm ? ' \u201C' + nm + '\u201D' : '') + ' invited you to join TeamLingua · finish their first day of practice, and you each get 50 points');
       if (L.promo === 'open') q('rew').textContent = '🎁 ' + (zhL ? '用此链接注册，立即领取 1 个月 AI 会员' : 'Sign up with this link and get 1 month of AI membership instantly'); /* t138 */
       else if (L.promo === 'full') q('rew').textContent = (zhL ? '名额已满 · ' : 'All spots taken · ') + q('rew').textContent;
     }
@@ -35116,10 +35136,20 @@ window.CR_ASSET_BASE = window.CR_ASSET_BASE || "cr/";
     e2s: { zh: '60 分钟 · 小组课 / 一对一', en: '60 min · group / one-on-one' },
     close: { zh: '关闭', en: 'Close' },
     contact: { zh: '联系客服', en: 'Contact us' },
+    pay: { zh: '购买', en: 'Buy' },
+    csAsk: { zh: '有问题？', en: 'Questions?' },
+    csWx: { zh: '微信联系客服', en: 'Contact us on WeChat' },
+    policy: { zh: '退款与取消政策 · 交付说明', en: 'Refund & cancellation policy · Delivery' },
+    paying: { zh: '正在打开付款页…', en: 'Opening checkout…' },
+    needLogin: { zh: '请先登录，再购买会员。', en: 'Please log in before buying.' },
+    payErr: { zh: '暂时无法打开付款页，请稍后重试或联系客服。', en: 'Could not open checkout. Please try again later or contact support.' },
+    paidOk: { zh: '付款成功！会员正在开通，稍后刷新即可看到。', en: 'Payment successful! Your membership is being activated. Refresh shortly to see it.' },
+    paidOkPack: { zh: '付款成功！客服会联系你安排课程。', en: 'Payment successful! Support will contact you to arrange your classes.' },
+    paidCancel: { zh: '已取消付款，没有扣款。', en: 'Payment cancelled. You were not charged.' },
     detail: { zh: '详情请咨询客服', en: 'For details, please contact support' },
     toCourse: { zh: '看外教线上课 ›', en: 'Live online classes ›' },
     toSub: { zh: '看网站订阅 ›', en: 'Website subscription ›' },
-    subLead: { zh: '三档方案，可按月、按季或按年付款。', en: 'Three plans, paid monthly, quarterly or yearly.' },
+    subLead: { zh: '三档方案，可按月、按季或按年付款。价格单位：人民币（CNY）。一次性付款，不自动续费。', en: 'Three plans, paid monthly, quarterly or yearly. Prices are in Chinese yuan (CNY). One-time payment, no auto-renewal.' },
     pM: { zh: '月付', en: 'Monthly' }, pQ: { zh: '季付', en: 'Quarterly' }, pY: { zh: '年付', en: 'Yearly' },
     uM: { zh: '/月', en: '/month' }, uQ: { zh: '/季', en: '/quarter' }, uY: { zh: '/年', en: '/year' },
     /* 订阅 */
@@ -35134,7 +35164,7 @@ window.CR_ASSET_BASE = window.CR_ASSET_BASE || "cr/";
     p2l: { zh: '每月 1 节外教口语课：60 分钟小班或 30 分钟一对一，任选', en: '1 tutor class a month: 60-min group or 30-min 1-on-1, your choice' },
     p3l: { zh: '每月 4 节外教口语课：每节可选 60 分钟小班或 30 分钟一对一', en: '4 tutor classes a month: each 60-min group or 30-min 1-on-1, your choice' },
     /* 外教线上课 */
-    cLead: { zh: '每节 60 分钟，价格单位：人民币。', en: 'Every lesson is 60 minutes. Prices are in RMB (¥).' },
+    cLead: { zh: '每节 60 分钟，价格单位：人民币（CNY）。', en: 'Every lesson is 60 minutes. Prices are in Chinese yuan (CNY).' },
     spT: { zh: '口语课', en: 'Speaking Class' },
     nzT: { zh: '新西兰外教课', en: 'New Zealand Tutor Class' },
     gT: { zh: '小组课', en: 'Group class' },
@@ -35166,20 +35196,23 @@ window.CR_ASSET_BASE = window.CR_ASSET_BASE || "cr/";
   function btn() { return '<button type="button" class="tl99-cs" data-tl99="contact">' + T('contact') + '</button>'; }
 
   /* ---------- 两页的内容 ---------- */
-  function prices(p) {
-    var per = [['pM', 'uM'], ['pQ', 'uQ'], ['pY', 'uY']];
-    return '<div class="tl99-pr">' + per.map(function (pe, j) {
-      return '<div class="r"><span class="pn">' + T(pe[0]) + '</span><span class="pv">' + p[j] + '<small>' + T(pe[1]) + '</small></span></div>';
+  function prices(p, tier) {
+    var per = [['pM', 'uM', 'm'], ['pQ', 'uQ', 'q'], ['pY', 'uY', 'y']];
+    return '<div class="tlpay-rows">' + per.map(function (pe, j) {
+      return '<div class="tlpay-row"><span class="tlpay-pn">' + T(pe[0]) + '</span><span class="tlpay-pv">' + p[j] + '<small> CNY' + T(pe[1]) + '</small></span>' +
+        '<button type="button" class="tlpay-btn" data-tlpay-tier="' + tier + '" data-tlpay-period="' + pe[2] + '">' + T('pay') + '</button></div>';
     }).join('') + '</div>';
   }
+  function csSmall() { return '<p class="tlpay-cs">' + T('csAsk') + ' <button type="button" data-tl99="contact">' + T('csWx') + '</button></p>'; }
+  function packBuy(item) { return '<button type="button" class="tl99-cs tlpay-packbtn" data-tlpay-item="' + item + '">' + T('pay') + '</button>' + csSmall(); }
   function subPage() {
     var h = '<p class="tl99-lead">' + T('subLead') + '</p><div class="tl99-grid3">';
-    h += '<div class="tl99-card"><h4>' + T('p1n') + '</h4>' + prices(['¥19', '¥49', '¥129']) +
-      '<ul class="tl99-ul">' + li('<b>' + T('p1a') + '</b>') + li(T('p1b')) + li(T('p1c')) + li(T('p1d')) + '</ul>' + btn() + '</div>';
-    h += '<div class="tl99-card"><h4>' + T('p2n') + '</h4>' + prices(['¥59', '¥169', '¥599']) +
-      '<ul class="tl99-ul">' + li(T('pAi')) + li(T('p2l')) + '</ul>' + btn() + '</div>';
-    h += '<div class="tl99-card"><h4>' + T('p3n') + '</h4>' + prices(['¥198', '¥568', '¥1,988']) +
-      '<ul class="tl99-ul">' + li(T('pAi')) + li(T('p3l')) + '</ul>' + btn() + '</div>';
+    h += '<div class="tl99-card"><h4>' + T('p1n') + '</h4>' + prices(['¥19', '¥49', '¥129'], 'ai') +
+      '<ul class="tl99-ul">' + li('<b>' + T('p1a') + '</b>') + li(T('p1b')) + li(T('p1c')) + li(T('p1d')) + '</ul>' + csSmall() + '</div>';
+    h += '<div class="tl99-card"><h4>' + T('p2n') + '</h4>' + prices(['¥59', '¥169', '¥599'], 'ai_plus_1') +
+      '<ul class="tl99-ul">' + li(T('pAi')) + li(T('p2l')) + '</ul>' + csSmall() + '</div>';
+    h += '<div class="tl99-card"><h4>' + T('p3n') + '</h4>' + prices(['¥198', '¥568', '¥1,988'], 'ai_plus_4') +
+      '<ul class="tl99-ul">' + li(T('pAi')) + li(T('p3l')) + '</ul>' + csSmall() + '</div>';
     h += '</div>';
     return h;
   }
@@ -35190,13 +35223,13 @@ window.CR_ASSET_BASE = window.CR_ASSET_BASE || "cr/";
       '<div class="r"><span class="pn">' + T('oT') + '</span><span class="pv">' + pre + o + '<small>' + T('perL') + suf + '</small></span></div></div>' +
       '<ul class="tl99-ul">' + li(T('cl1')) + li(T('cl2')) + li(T('cl3')) + '</ul>' + btn() + '</div>';
   }
-  function packCard(n, a, price) {
-    return '<div class="tl99-card"><h4>' + T(n) + '</h4><div class="tl99-big">' + price + '</div><ul class="tl99-ul">' + li(T(a)) + li(T('cl1')) + '</ul>' + btn() + '</div>';
+  function packCard(n, a, price, item) {
+    return '<div class="tl99-card"><h4>' + T(n) + '</h4><div class="tl99-big">' + price + '<small style="font-size:12px;font-weight:800;color:#8A7460;margin-left:4px">CNY</small></div><ul class="tl99-ul">' + li(T(a)) + li(T('cl1')) + '</ul>' + packBuy(item) + '</div>';
   }
   function coursePage() {
     var h = '<p class="tl99-lead">' + T('cLead') + '</p><div class="tl99-grid2">' +
       lessonCard('spT', '¥49', '¥149') + '</div>';   /* r95：不显示新西兰外教课 */
-    h += '<h3 class="tl99-h">' + T('tpT') + '</h3><div class="tl99-grid2">' + packCard('tpMn', 'tpMa', '¥528') + packCard('tpAn', 'tpAa', '¥269') + '</div>';
+    h += '<h3 class="tl99-h">' + T('tpT') + '</h3><div class="tl99-grid2">' + packCard('tpMn', 'tpMa', '¥528', 'topic_pack_monthly') + packCard('tpAn', 'tpAa', '¥269', 'topic_addon_single') + '</div>';
     h += '<div class="tl99-topics"><div class="tt">' + T('tpTopics') + '</div>' + T('lv').map(function (x) { return '<p><b>' + x[0] + '</b>' + x[1] + '</p>'; }).join('') + '</div>';
     return h;
   }
@@ -35204,7 +35237,7 @@ window.CR_ASSET_BASE = window.CR_ASSET_BASE || "cr/";
     var isSub = page === 'sub';
     return '<div class="tl99-top"><h2>' + T(isSub ? 'e1t' : 'e2t') + '</h2><button type="button" class="tl99-x" data-tl99="close" aria-label="' + T('close') + '">✕</button></div>' +
       '<div class="tl99-scroll" id="tl99Scroll">' + (isSub ? subPage() : coursePage()) +
-      '<div class="tl99-foot"><p>' + T('detail') + '</p><button type="button" class="tl99-link" data-tl99-page="' + (isSub ? 'course' : 'sub') + '">' + T(isSub ? 'toCourse' : 'toSub') + '</button></div></div>';
+      '<div class="tl99-foot"><p class="tlpay-policy"><a href="/refund/" target="_blank" rel="noopener">' + T('policy') + '</a></p><p>' + T('detail') + '</p><button type="button" class="tl99-link" data-tl99-page="' + (isSub ? 'course' : 'sub') + '">' + T(isSub ? 'toCourse' : 'toSub') + '</button></div></div>';
   }
 
   /* tl99-contact:「联系客服」复制微信号 TeamLingua → 提示 → 手机端尝试打开微信（沿用 release_course 线上版逻辑）。不付款、不提交表单、不发请求。 */
@@ -35229,6 +35262,48 @@ window.CR_ASSET_BASE = window.CR_ASSET_BASE || "cr/";
     var mobile = /Android|iPhone|iPad|iPod|Mobile|HarmonyOS/i.test(navigator.userAgent || '');
     if (mobile) setTimeout(function () { try { window.location.href = 'weixin://'; } catch (e) {} }, 600);
   }
+  /* tl-pay: 调 create-checkout 创建 Stripe Checkout（一次性付款，CNY），跳转到 Stripe 托管付款页 */
+  var PAY_URL = 'https://abcwiryhsqenehhrvojs.supabase.co/functions/v1/create-checkout';
+  var PAY_KEY = 'sb_publishable_2AsdeQ-AiXXTCmBOIm8XMA_7X8THyv8';
+  function payMsg(msg) {
+    var t = document.getElementById('tlpayMsg');
+    if (!t) { t = document.createElement('div'); t.id = 'tlpayMsg'; t.className = 'tlpay-msg'; t.setAttribute('role', 'status'); document.body.appendChild(t); }
+    t.textContent = msg; clearTimeout(payMsg._h); payMsg._h = setTimeout(function () { if (t.parentNode) t.remove(); }, 6000);
+  }
+  function askLogin() {
+    payMsg(T('needLogin'));
+    try { close(); } catch (_) {}   /* 订阅弹层 z-index 3000 会盖住登录框（z-index 60），先关闭 */
+    var lb = document.getElementById('tl69LLogin');
+    if (lb) { try { lb.click(); return; } catch (_) {} }
+    var lm = document.getElementById('loginModal'); if (lm) lm.classList.remove('hidden');
+  }
+  async function startPay(btn) {
+    var c = window.sb; if (!c || !c.auth) { payMsg(T('payErr')); return; }
+    var sess = null; try { var r = await c.auth.getSession(); sess = r && r.data && r.data.session; } catch (_) {}
+    if (!sess || !sess.access_token) { askLogin(); return; }
+    var body = btn.hasAttribute('data-tlpay-item') ? { item: btn.getAttribute('data-tlpay-item') } : { tier: btn.getAttribute('data-tlpay-tier'), period: btn.getAttribute('data-tlpay-period') };
+    var old = btn.textContent; btn.disabled = true; btn.textContent = T('paying');
+    try {
+      var res = await fetch(PAY_URL, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + sess.access_token, 'apikey': PAY_KEY }, body: JSON.stringify(body) });
+      var j = await res.json().catch(function () { return {}; });
+      if (res.status === 401) { askLogin(); return; }
+      if (!res.ok || !j || !j.url) throw new Error('checkout');
+      window.location.href = j.url;
+    } catch (e) { payMsg(T('payErr')); }
+    finally { btn.disabled = false; btn.textContent = old; }
+  }
+  function checkPaidReturn() {
+    try {
+      var q = new URLSearchParams(location.search); var p = q.get('paid'); if (p == null) return;
+      var pack = location.hash === '#course';
+      payMsg(p === '1' ? T(pack ? 'paidOkPack' : 'paidOk') : T('paidCancel'));
+      q.delete('paid'); q.delete('session_id');
+      var qs = q.toString();
+      history.replaceState(null, '', location.pathname + (qs ? '?' + qs : '') + location.hash);
+      if (p === '1') { try { if (window.r99Refresh) window.r99Refresh(); } catch (_) {} }
+    } catch (_) {}
+  }
+  window.addEventListener('pageshow', function () { document.querySelectorAll('.tlpay-btn[disabled], .tlpay-packbtn[disabled]').forEach(function (b) { b.disabled = false; b.textContent = T('pay'); }); });
   function setHash(p) { try { history.replaceState(null, '', location.pathname + location.search + (p === 'sub' ? '#subscribe' : '#course')); } catch (_) {} }
   function ensure() {
     if (root && document.body.contains(root)) return root;
@@ -35236,6 +35311,7 @@ window.CR_ASSET_BASE = window.CR_ASSET_BASE || "cr/";
     root.innerHTML = '<div class="tl99-panel"></div>';
     root.addEventListener('click', function (e) {
       if (e.target === root) return close();
+      var pb = e.target.closest ? e.target.closest('[data-tlpay-tier],[data-tlpay-item]') : null; if (pb) { startPay(pb); return; }   /* tl-pay */
       var b = e.target.closest ? e.target.closest('[data-tl99],[data-tl99-page]') : null; if (!b) return;
       var a = b.getAttribute('data-tl99'), g = b.getAttribute('data-tl99-page');
       if (a === 'close') close();
@@ -35376,7 +35452,7 @@ window.CR_ASSET_BASE = window.CR_ASSET_BASE || "cr/";
       });
     });
   }
-  function boot() { applyFreeCopy(); try { window.applyI18n && window.applyI18n(); } catch (_) {} mount(); watch(); hookLang(); checkHash(); }
+  function boot() { applyFreeCopy(); try { checkPaidReturn(); } catch (_) {}  try { window.applyI18n && window.applyI18n(); } catch (_) {} mount(); watch(); hookLang(); checkHash(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
   window.addEventListener('load', function () { applyFreeCopy(); mount(); hookLang(); setTimeout(function () { applyFreeCopy(); mount(); hookLang(); }, 1500); setTimeout(applyFreeCopy, 3500); });
   window.TL99Simple = { version: '99.1', open: open, close: close, _freeKeys: FREE_KEYS, _applyFree: applyFreeCopy, _freeStats: function () { return freeStats; } };
@@ -36137,7 +36213,7 @@ button.tlh2-wx.sm svg{width:15px;height:15px}
     });
     document.querySelectorAll('[data-tl99="contact"]').forEach(function (b) {
       var p = b.parentNode; if (!p) return;
-      if (p.classList && p.classList.contains('tlh2-pair')) return;
+      if (p.classList && (p.classList.contains('tlh2-pair') || p.classList.contains('tlpay-cs'))) return;   /* tl-pay: 小字客服入口不加 WhatsApp */
       var w = document.createElement('div'); w.className = 'tlh2-pair';
       p.insertBefore(w, b); w.appendChild(b); w.appendChild(waLink(false));
     });
@@ -36305,14 +36381,14 @@ button.tlh2-wx.sm svg{width:15px;height:15px}
   if (window.__r97) return; window.__r97 = true;
   var C = {
     inviteTitle: { zh: '邀请好友', en: 'Invite friends' },
-    invHead: { zh: '邀请好友，各得 1 个月 AI 会员', en: 'Invite a friend, you both get 1 month of AI membership' },
-    invSub: { zh: '好友注册并练习，各 +50 积分；好友开通会员，各得 1 个月会员', en: 'When a friend signs up and practises, you each get +50 points; when they subscribe, you each get 1 month of membership.', es: 'Cuando un amigo se registra y practica, cada uno recibe +50 puntos; si se suscribe, cada uno recibe 1 mes de membresía.', vi: 'Khi bạn bè đăng ký và luyện tập, mỗi người được +50 điểm; khi bạn ấy mua hội viên, mỗi người được 1 tháng hội viên.', ja: '友達が登録して練習すると、2人とも +50 ポイント。友達がメンバーになると、2人とも 1 か月分のメンバーシップ。', ko: '친구가 가입하고 연습하면 둘 다 +50 포인트, 친구가 멤버십에 가입하면 둘 다 멤버십 1개월을 받아요.', th: 'เมื่อเพื่อนสมัครและฝึก คุณทั้งคู่ได้ +50 คะแนน เมื่อเพื่อนสมัครสมาชิก คุณทั้งคู่ได้สมาชิก 1 เดือน' },
+    invHead: { zh: '邀请好友，好友完成首日学习后各得 +50 积分', en: 'Invite a friend: after their first day of practice, you each get +50 points' },
+    invSub: { zh: '好友用你的链接注册并完成首日学习，你们各得 +50 积分', en: 'When a friend signs up with your link and finishes their first day of practice, you each get +50 points.', es: 'Cuando un amigo se registra con tu enlace y completa su primer día de práctica, cada uno recibe +50 puntos.', vi: 'Khi bạn bè đăng ký bằng liên kết của bạn và hoàn thành ngày học đầu tiên, mỗi người được +50 điểm.', ja: '友達があなたのリンクで登録して初日の学習を終えると、2人とも +50 ポイント。', ko: '친구가 내 링크로 가입하고 첫날 학습을 마치면 둘 다 +50 포인트를 받아요.', th: 'เมื่อเพื่อนสมัครผ่านลิงก์ของคุณและเรียนครบวันแรก คุณทั้งคู่ได้ +50 คะแนน' },
     invProg: { zh: '已邀请 {a} 人 · 已获得 {m} 个月会员', en: 'Invited {a} · {m} month(s) of membership earned' },
     invProgA: { zh: '已邀请 {a} 人', en: 'Invited {a}' },
     invBtn: { zh: '邀请好友', en: 'Invite a friend' },
     copy: { zh: '复制', en: 'Copy' },
     copied: { zh: '已复制', en: 'Copied' },
-    rule: { zh: '朋友用你的链接注册并完成第一次练习，你们各得 +50 积分（每月最多奖励 10 人）；朋友首次付费订阅满 7 天后，你们各得 1 个月 AI 会员。', en: 'When a friend signs up with your link and finishes a first practice, you each get +50 points (max 10 friends a month). When they first subscribe and 7 days pass, you each get 1 month of AI membership.', es: 'Cuando un amigo se registra con tu enlace y completa su primera práctica, cada uno recibe +50 puntos (máx. 10 amigos al mes). Cuando se suscribe por primera vez y pasan 7 días, cada uno recibe 1 mes de membresía de IA.', vi: 'Khi bạn bè đăng ký bằng liên kết của bạn và hoàn thành bài luyện đầu tiên, mỗi người được +50 điểm (tối đa 10 người mỗi tháng). Khi bạn ấy mua gói lần đầu và qua 7 ngày, mỗi người được 1 tháng hội viên AI.', ja: '友達があなたのリンクで登録して最初の練習を終えると、2人とも +50 ポイント（毎月最大 10 人）。友達が初めて有料登録して 7 日たつと、2人とも AI メンバーシップ 1 か月分。', ko: '친구가 내 링크로 가입하고 첫 연습을 마치면 둘 다 +50 포인트(매월 최대 10명). 친구가 처음 유료 구독하고 7일이 지나면 둘 다 AI 멤버십 1개월을 받아요.', th: 'เมื่อเพื่อนสมัครผ่านลิงก์ของคุณและฝึกครั้งแรกเสร็จ คุณทั้งคู่ได้ +50 คะแนน (สูงสุด 10 คนต่อเดือน) เมื่อเพื่อนสมัครสมาชิกแบบชำระเงินครั้งแรกครบ 7 วัน คุณทั้งคู่ได้สมาชิก AI 1 เดือน' },
+    rule: { zh: '朋友用你的链接注册并完成第一次练习，你们各得 +50 积分（每月最多奖励 10 人）。', en: 'When a friend signs up with your link and finishes a first practice, you each get +50 points (max 10 friends a month).', es: 'Cuando un amigo se registra con tu enlace y completa su primera práctica, cada uno recibe +50 puntos (máx. 10 amigos al mes).', vi: 'Khi bạn bè đăng ký bằng liên kết của bạn và hoàn thành bài luyện đầu tiên, mỗi người được +50 điểm (tối đa 10 người mỗi tháng).', ja: '友達があなたのリンクで登録して最初の練習を終えると、2人とも +50 ポイント（毎月最大 10 人）。', ko: '친구가 내 링크로 가입하고 첫 연습을 마치면 둘 다 +50 포인트(매월 최대 10명).', th: 'เมื่อเพื่อนสมัครผ่านลิงก์ของคุณและฝึกครั้งแรกเสร็จ คุณทั้งคู่ได้ +50 คะแนน (สูงสุด 10 คนต่อเดือน)' },
     counts: { zh: '已邀请 {a} 人 · 已获奖励 {b} 人 · 本月 {c}/10', en: 'Invited {a} · Rewarded {b} · This month {c}/10' },
     loginFirst: { zh: '登录后生成你的专属邀请链接。', en: 'Sign in to get your personal invite link.' },
     acctTitle: { zh: '账号安全', en: 'Account security' },
@@ -36365,8 +36441,8 @@ button.tlh2-wx.sm svg{width:15px;height:15px}
       ' 你也能得 +50 积分新人奖励。': ['', ''],
       '🎉 朋友完成首日学习后也能得 +50 积分新人奖励。': ['🎉 朋友完成第一次练习后，你们各得 +50 积分。', '🎉 When your friend finishes a first practice, you each get +50 points.'],
       '用上面的专属链接注册并完成首日 20 分钟学习，邀请人得 +50 积分，朋友得 +50 积分新人奖励（每月最多 10 人；自己的小号、在你设备上注册的账号不算）。': ['用上面的专属链接注册并完成第一次练习，你和朋友各得 +50 积分（每月最多奖励 10 人；自己的小号、在你设备上注册的账号不算）。', 'Sign up with the link above and finish a first practice: you and your friend each get +50 points (max 10 friends a month; your own extra accounts or accounts made on your device don\u2019t count).'],
-      '我在用 TeamLingua 免费练职场英语，听说读写都有，每天 20 分钟，还能和朋友一起打卡比积分。用我的链接注册并完成首日 20 分钟学习，你我各得 +50 积分 🎁 {url}': ['我在用 TeamLingua 免费练职场英语，听说读写都有，每天 20 分钟，还能和朋友一起打卡比积分。用我的链接注册并完成第一次练习，我们各得 +50 积分；你开通会员后，我们再各得 1 个月 AI 会员 🎁 {url}', 'I\u2019m practising workplace English for free on TeamLingua: listening, speaking, reading and writing, 20 minutes a day, with friends and points. Sign up with my link and finish a first practice, and we each get +50 points; when you subscribe, we each get 1 month of AI membership 🎁 {url}'],
-      '我邀请你加入 TeamLingua 小组「{name}」，一起练职场英语、每天打卡比积分。用这个链接加入小组；注册并完成首日 20 分钟学习，你我各得 +50 积分 🎁 {url}': ['我邀请你加入 TeamLingua 小组「{name}」，一起练职场英语、每天打卡比积分。用这个链接加入小组；注册并完成第一次练习，我们各得 +50 积分；你开通会员后，我们再各得 1 个月 AI 会员 🎁 {url}', 'Join my TeamLingua group \u201C{name}\u201D to practise workplace English and earn points together. Use this link to join; sign up and finish a first practice, and we each get +50 points; when you subscribe, we each get 1 month of AI membership 🎁 {url}']
+      '我在用 TeamLingua 免费练职场英语，听说读写都有，每天 20 分钟，还能和朋友一起打卡比积分。用我的链接注册并完成首日 20 分钟学习，你我各得 +50 积分 🎁 {url}': ['我在用 TeamLingua 免费练职场英语，听说读写都有，每天 20 分钟，还能和朋友一起打卡比积分。用我的链接注册并完成第一次练习，我们各得 +50 积分 🎁 {url}', 'I\u2019m practising workplace English for free on TeamLingua: listening, speaking, reading and writing, 20 minutes a day, with friends and points. Sign up with my link and finish a first practice, and we each get +50 points 🎁 {url}'],
+      '我邀请你加入 TeamLingua 小组「{name}」，一起练职场英语、每天打卡比积分。用这个链接加入小组；注册并完成首日 20 分钟学习，你我各得 +50 积分 🎁 {url}': ['我邀请你加入 TeamLingua 小组「{name}」，一起练职场英语、每天打卡比积分。用这个链接加入小组；注册并完成第一次练习，我们各得 +50 积分 🎁 {url}', 'Join my TeamLingua group \u201C{name}\u201D to practise workplace English and earn points together. Use this link to join; sign up and finish a first practice, and we each get +50 points 🎁 {url}']
     };
     Object.keys(D).forEach(function (l) {
       if (!D[l] || typeof D[l] !== 'object') return;
@@ -36632,7 +36708,7 @@ button.tlh2-wx.sm svg{width:15px;height:15px}
     goalNext: { zh: '🎉 今日目标达成！已连续 {x} 天，再坚持 {n} 天解锁 {y} 天奖励', en: '🎉 Daily goal done! {x}-day streak — {n} more days to unlock the {y}-day reward' },
     goalAll: { zh: '🎉 今日目标达成！已连续 {x} 天', en: '🎉 Daily goal done! {x}-day streak' },
     more: { zh: '再练一组', en: 'Practice more' },
-    shareInv: { zh: '把 TeamLingua 分享给朋友，各得 1 个月会员 →', en: 'Share TeamLingua with a friend, you both get 1 month of membership →' }
+    shareInv: { zh: '把 TeamLingua 分享给朋友，好友完成首日学习后各得 +50 积分 →', en: 'Share TeamLingua with a friend: after their first day of practice, you each get +50 points →' }
   };
   function lang() { try { return (window.getLang && window.getLang()) || localStorage.getItem('tl_lang') || 'zh'; } catch (_) { return 'zh'; } }
   function T(k, v) { var r = C[k] || {}; var s = r[lang()] || (lang() === 'zh' ? r.zh : r.en) || k; if (v) Object.keys(v).forEach(function (n) { s = s.split('{' + n + '}').join(String(v[n])); }); return s; }
@@ -37101,8 +37177,8 @@ button.tlh2-wx.sm svg{width:15px;height:15px}
     var M = { '用此链接注册，立即领取 1 个月 AI 会员': 'Sign up with this link and get 1 month of AI membership instantly', '名额已满': 'All spots taken', '🎁 已领取 1 个月 AI 会员！': '🎁 1 month of AI membership claimed!', '名额已满，已按普通邀请奖励处理': 'All spots are taken, so the normal invite reward applies' };
     Object.keys(D).forEach(function (l) { if (D[l] && typeof D[l] === 'object') Object.keys(M).forEach(function (k) { D[l][k] = l === 'zh' ? k : M[k]; }); });
   })();
-  var HEAD = function () { return L('邀请好友，各得 1 个月 AI 会员', 'Invite a friend, you both get 1 month of AI membership'); };
-  var SUB = function () { return L('好友注册并练习，各 +50 积分；好友开通会员，各得 1 个月会员', 'When a friend signs up and practises, you each get +50 points; when they subscribe, you each get 1 month of membership.'); };
+  var HEAD = function () { return L('邀请好友，好友完成首日学习后各得 +50 积分', 'Invite a friend: after their first day of practice, you each get +50 points'); };
+  var SUB = function () { return L('好友用你的链接注册并完成首日学习，你们各得 +50 积分', "When a friend signs up with your link and finishes their first day of practice, you each get +50 points."); };
   function banner(id, html) { var d = document.createElement('div'); d.id = id; d.className = 'r100-ban'; d.innerHTML = html; return d; }
   function lineHtml() { return '🎁 ' + esc(HEAD()) + '<small>' + esc(SUB()) + '</small>'; }
 
@@ -37142,8 +37218,8 @@ button.tlh2-wx.sm svg{width:15px;height:15px}
     if (promo === 'open') return L('用此链接注册，立即领取 1 个月 AI 会员', 'Sign up with this link and get 1 month of AI membership instantly');
     if (promo === 'full') return L('名额已满 · 注册练习仍各得 20 积分', 'All spots taken · sign up and practise, you each still get 20 points');
     var who = inviter ? L('「' + inviter + '」', ' \u201C' + inviter + '\u201D') : '';
-    return L('你的好友' + who + '邀请你加入 TeamLingua · 注册练习各得 50 积分，开通会员再各送 1 个月',
-      'Your friend' + who + ' invited you to join TeamLingua · sign up and practise, you each get 50 points; subscribe and you each get 1 more month');
+    return L('你的好友' + who + '邀请你加入 TeamLingua · 完成首日学习后各得 50 积分',
+      'Your friend' + who + ' invited you to join TeamLingua · finish their first day of practice, and you each get 50 points');
   }
   function landing() {
     var code = pendingCode();
@@ -37830,6 +37906,10 @@ body.r104-sheet-on #r104Dim,body.r104-sheet-on #r104Sheet{display:block}
     var u = document.getElementById('authUsernameInput'), p = document.getElementById('authPasswordInput');
     var bad = null;
     if (u && !u.value.trim()) bad = [u, T('needU')]; else if (p && !p.value) bad = [p, T('needP')];
+    /* tl-signup-min6: 仅注册时要求用户名、密码至少 6 位；登录不受影响 */
+    var isReg = false; try { isReg = !!(window.appState && window.appState.authMode === 'register'); } catch (_) {}
+    if (!bad && isReg && u && Array.from(u.value.trim()).length < 6) bad = [u, lg() === 'zh' ? '用户名至少需要 6 个字符 · Username must be at least 6 characters' : 'Username must be at least 6 characters · 用户名至少需要 6 个字符'];
+    if (!bad && isReg && p && p.value.length < 6) bad = [p, lg() === 'zh' ? '密码至少需要 6 位 · Password must be at least 6 characters' : 'Password must be at least 6 characters · 密码至少需要 6 位'];
     if (bad) { e.preventDefault(); e.stopImmediatePropagation(); window.r110Inline(bad[0], bad[1]); }
   }, true);
 
