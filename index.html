@@ -38543,6 +38543,8 @@ body.tl69-landing #tlTrialEntryApp,body.tl69-focus #tlTrialEntryApp{display:none
 #tl69Home>#tlTrialEntryApp{width:100%;max-width:none;margin:0}
 #tl69Rail>#tlTrialEntryApp{width:100%;max-width:none;margin:0;flex:none}
 #tl69Rail>#tlTrialEntryApp{padding-left:8px;padding-right:8px;gap:4px;font-size:13px;white-space:nowrap}
+/* fix1215: hide VIP member badge on the Qiqi entry card */
+[data-pw1-entry] .t1 .tl-member-badge{display:none!important}
 /* ivmid-small: landing kiwi illustration ~30% smaller */
 #tl69Landing .tl69-lk img{width:112px}
 @media (max-width:768px){#tl69Landing .tl69-lk img{width:64px!important}}
@@ -38575,7 +38577,24 @@ body.tl69-landing #tlTrialEntryApp,body.tl69-focus #tlTrialEntryApp{display:none
     }
     if(ex.nextElementSibling!==a) ex.insertAdjacentElement('afterend',a);
   }
-  function place(){ try{placeLanding();}catch(e){} try{placeApp();}catch(e){} }
+  /* fix1215: Qiqi entry subtitle without the members-only prefix (all languages) */
+  var QSUB = {
+    '会员专享 · 文字聊天': '文字聊天',
+    '会员专享 · 一对一文字聊天': '文字聊天',
+    'Members only · text chat': 'Text chat',
+    'Members only · one-on-one text chat': 'Text chat',
+    'Solo miembros · chat de texto uno a uno': 'Chat de texto',
+    'Solo miembros · chat de texto': 'Chat de texto',
+    'Dành cho hội viên · trò chuyện văn bản 1-1': 'Trò chuyện văn bản',
+    'Dành cho hội viên · trò chuyện văn bản': 'Trò chuyện văn bản'
+  };
+  function qiqiSub(){
+    document.querySelectorAll('[data-pw1-entry] .t2').forEach(function(c){
+      var t=(c.textContent||'').trim();
+      if(QSUB[t] && c.textContent!==QSUB[t]) c.textContent=QSUB[t];
+    });
+  }
+  function place(){ try{placeLanding();}catch(e){} try{placeApp();}catch(e){} try{qiqiSub();}catch(e){} }
   place();
   try{if(window.MutationObserver){var mo=new MutationObserver(place);mo.observe(document.documentElement,{childList:true,subtree:true});}}catch(e){}
   document.addEventListener('DOMContentLoaded',place);window.addEventListener('load',function(){place();setTimeout(place,1500);setTimeout(place,4000);});
