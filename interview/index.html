@@ -117,9 +117,9 @@
       <div class="hl"><span>早鸟价（前 50 名）</span><b>NZ$29</b></div>
       <div class="old"><span>正式价 / 30 天</span><b>NZ$49</b></div>
     </div>
-    <p class="promise">预计 8 周内开放使用，未按时开放全额退款。30 天使用期从开放日起算。开放前可随时申请全额退款。</p>
+    <p class="promise">预计 8 周内开放。30 天使用期从开放日起算。开放前可随时申请全额退款，未按时开放也全额退款。</p>
     <div class="prepay" id="prepayBlock" hidden>
-      <p>早鸟预付 <span data-price="early">NZ$29</span>（前 50 名），30 天使用权，开放后开始计算；预计 8 周内开放，未按时开放全额退款（退款经客服处理）</p>
+      <p>早鸟预付 <span data-price="early">NZ$29</span>（前 50 名）</p>
       <a class="prepay-btn" id="prepayBtn" href="#" rel="noopener">早鸟预付 <span data-price="early">NZ$29</span></a>
     </div>
   </section>
@@ -279,6 +279,33 @@
       err('提交失败，请稍后再试，或通过下方微信 / WhatsApp 联系我们');
     });
   });
+
+  /* iv-visit: one visit_events row per page load via the homepage's record_visit RPC (path /interview/).
+     Per-load random client key suffix keeps it off the daily (day, client_hash) unique key. Never blocks UI; errors swallowed. */
+  (function logVisit() {
+    try {
+      if (window.__ivVisitLogged) return;
+      window.__ivVisitLogged = true;
+      var sent = false;
+      function send() {
+        try {
+          if (sent) return true;
+          var c = client();
+          if (!c || typeof c.rpc !== 'function') return false;
+          sent = true;
+          var bytes = new Uint8Array(12);
+          try { crypto.getRandomValues(bytes); } catch (e) { for (var i = 0; i < bytes.length; i++) bytes[i] = Math.floor(Math.random() * 256); }
+          var key = Array.from(bytes, function (b) { return ('0' + b.toString(16)).slice(-2); }).join('') + '-iv' + Date.now().toString(36);
+          var src = String(SRC || 'direct').toLowerCase().replace(/[^a-z0-9_.:-]/g, '').slice(0, 64) || 'direct';
+          c.rpc('record_visit', { p_src: src, p_path: '/interview/', p_client_key: key }).then(function () {}, function () {});
+          return true;
+        } catch (e) { return true; }
+      }
+      if (!send()) {
+        var n = 0, t = setInterval(function () { n++; if (send() || n >= 25) clearInterval(t); }, 200);
+      }
+    } catch (e) {}
+  })();
 })();
 </script>
 </body>
