@@ -38894,6 +38894,16 @@ html[lang^="vi"] [data-pw1-entry] .t2::after{content:"Dành cho hội viên · t
 #pw1Qiqi .qq499-sum .e{display:block;color:#5C4A36}
 #pw1Qiqi .qq499-limit{margin:8px 12px;padding:9px 12px;border-radius:12px;background:#FFF4D6;color:#7A5410;font-size:13px;font-weight:800;text-align:center}
 .qq499-pvnote{display:block}
+/* qq499q2:begin 月/季/年三档选择 */
+.qq499-plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(6px,1.8vw,10px);margin:0 0 12px}
+.qq499-plan{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:0;padding:clamp(8px,2.4vw,12px) 2px;border:2px solid #F3D3DF;border-radius:14px;background:#fff;color:#5A4636;font:inherit;cursor:pointer;line-height:1.25}
+.qq499-plan[aria-checked="true"]{border-color:#FF6F9C;background:#FFF1F6;box-shadow:0 0 0 1px #FF6F9C inset}
+.qq499-plan .pl-n{font-size:clamp(12px,3.2vw,14px);font-weight:700}
+.qq499-plan .pl-p{font-size:clamp(15px,4.4vw,20px);font-weight:900;color:#E0457B;white-space:nowrap}
+.qq499-plan .pl-d{font-size:clamp(10px,2.8vw,12px);color:#8A7460;white-space:nowrap}
+.qq499-plan .pl-s{position:absolute;top:-9px;right:-2px;padding:1px 6px;border-radius:999px;background:#FFB23F;color:#fff;font-size:clamp(9px,2.5vw,11px);font-weight:800;white-space:nowrap}
+#qq499Box .qq499-plans{margin-top:4px}
+/* qq499q2:end */
 </style>
 <div id="qq499Ov" hidden role="dialog" aria-modal="true" aria-labelledby="qq499Title">
   <div id="qq499Box">
@@ -38902,7 +38912,7 @@ html[lang^="vi"] [data-pw1-entry] .t2::after{content:"Dành cho hội viên · t
     <p class="qq499-lead"></p>
     <div class="qq499-card">
       <h3 class="qq499-name"></h3>
-      <p class="qq499-price">NZ$4.99<small class="qq499-per"></small></p>
+      <p class="qq499-price" hidden>NZ$4.99<small class="qq499-per"></small></p><!-- qq499q2:begin --><div class="qq499-plans" role="radiogroup"></div><!-- qq499q2:end -->
       <ul class="qq499-ul"></ul>
       <button type="button" class="qq499-buy" data-qq499="buy"></button>
       <p class="qq499-note"><span class="qq499-pv"></span><br><a href="/refund/" target="_blank" rel="noopener" class="qq499-pol"></a></p>
@@ -38913,10 +38923,10 @@ html[lang^="vi"] [data-pw1-entry] .t2::after{content:"Dành cho hội viên · t
 (function () {
   /* 预览版：购买按钮禁用，未接入付款。上线时改为调用 create-checkout {item:'ai_qiqi_nzd_m'} */
   var C = {
-    zh: { title: '网站订阅', lead: '每月付款一次，不自动续费。', name: 'AI 会员（奇奇聊天）', per: '/月',
+    zh: { title: '网站订阅', lead: '一次性付款，不自动续费。', name: 'AI 会员（奇奇聊天）', per: '/月',
       li: ['和奇奇文字私聊，不限条数', '练完后的纠错小结（最多 5 句，附中文解释，仅供参考）', '会员专属家具、宠物和装扮（用积分兑换）'],
       buy: '购买', ibuy: '开通会员 NZ$4.99/月', login: '已有会员？请先登录', pv: '预览版：付款尚未开放', pol: '退款与取消政策 · 交付说明', close: '关闭', e1t: '网站订阅', e1s: 'AI 会员（奇奇聊天）· NZ$4.99/月' },
-    en: { title: 'Website subscription', lead: 'Paid monthly, one payment at a time. No auto-renewal.', name: 'AI Membership (Qiqi Chat)', per: '/month',
+    en: { title: 'Website subscription', lead: 'One-time payment. No auto-renewal.', name: 'AI Membership (Qiqi Chat)', per: '/month',
       li: ['Unlimited private text chat with Qiqi', 'Correction summary after practice (up to 5 sentences, with Chinese explanations, for reference only)', 'Member-only furniture, pets and outfits (redeem with points)'],
       buy: 'Buy', ibuy: 'Become a member NZ$4.99/month', login: 'Already a member? Log in first', pv: 'Preview: payment not open yet', pol: 'Refund & cancellation policy · Delivery', close: 'Close', e1t: 'Website subscription', e1s: 'AI Membership (Qiqi Chat) · NZ$4.99/month' }
   };
@@ -38930,7 +38940,7 @@ html[lang^="vi"] [data-pw1-entry] .t2::after{content:"Dành cho hội viên · t
     ov.querySelector('.qq499-name').textContent = t.name;
     ov.querySelector('.qq499-per').textContent = t.per;
     ov.querySelector('.qq499-ul').innerHTML = t.li.map(function (s) { var li = document.createElement('li'); li.textContent = s; return li.outerHTML; }).join('');
-    ov.querySelector('.qq499-buy').textContent = t.ibuy;
+    ov.querySelector('.qq499-buy').textContent = buyLabel(); paintPlans();
     ov.querySelector('.qq499-buy').classList.toggle('qq499-off', !QQ499_PAY_LIVE);
     ov.querySelector('.qq499-pv').textContent = QQ499_PAY_LIVE ? '' : t.pv;
     ov.querySelector('.qq499-pv').style.display = QQ499_PAY_LIVE ? 'none' : '';
@@ -38948,17 +38958,51 @@ html[lang^="vi"] [data-pw1-entry] .t2::after{content:"Dành cho hội viên · t
     });
   }
   function esc(s) { var d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
+  /* qq499q2:begin 月度 / 季度 / 年度 */
+  var PLANS = { m: { item: 'ai_qiqi_nzd_m', price: 'NZ$4.99' }, q: { item: 'ai_qiqi_nzd_q', price: 'NZ$11.99' }, y: { item: 'ai_qiqi_nzd_y', price: 'NZ$39.99' } };
+  var PC = {
+    zh: { m: '月度', q: '季度', y: '年度', dm: '1 个月', dq: '3 个月', dy: '12 个月', sq: '约省 20%', sy: '约省 33%', buy: '开通会员 ' },
+    en: { m: 'Monthly', q: 'Quarterly', y: 'Yearly', dm: '1 month', dq: '3 months', dy: '12 months', sq: 'Save ~20%', sy: 'Save ~33%', buy: 'Become a member ' }
+  };
+  var planSel = 'm';
+  try { var ps0 = sessionStorage.getItem('qq499_plan'); if (ps0 && PLANS[ps0]) planSel = ps0; } catch (_) {}
+  function setPlan(k) { if (!PLANS[k]) return; planSel = k; try { sessionStorage.setItem('qq499_plan', k); } catch (_) {} }
+  function plansHtml() {
+    var c = PC[lang()];
+    return '<div class="qq499-plans" role="radiogroup">' + ['m', 'q', 'y'].map(function (k) {
+      var on = k === planSel;
+      return '<button type="button" class="qq499-plan" role="radio" aria-checked="' + on + '" data-qq499-plan="' + k + '">' +
+        (k === 'm' ? '' : '<span class="pl-s">' + esc(k === 'q' ? c.sq : c.sy) + '</span>') +
+        '<span class="pl-n">' + esc(c[k]) + '</span><span class="pl-p">' + PLANS[k].price + '</span><span class="pl-d">' + esc(c['d' + k]) + '</span></button>';
+    }).join('') + '</div>';
+  }
+  function buyLabel() { return PC[lang()].buy + PLANS[planSel].price; }
+  function paintPlans() {
+    var c = PC[lang()];
+    var box = document.querySelector('#qq499Ov .qq499-plans');
+    if (box) { var h = plansHtml().replace(/^<div[^>]*>/, '').replace(/<\/div>$/, ''); if (box.innerHTML !== h) box.innerHTML = h; box.setAttribute('aria-label', T().name); }
+    document.querySelectorAll('[data-qq499="buy"]').forEach(function (b) { var l = buyLabel(); if (b.textContent !== l) b.textContent = l; });
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target && e.target.closest ? e.target.closest('[data-qq499-plan]') : null; if (!b) return;
+    e.preventDefault(); e.stopPropagation();
+    setPlan(b.getAttribute('data-qq499-plan'));
+    var g = document.querySelector('#pw1Qiqi .pw1-gate.qq499-inline'); if (g) g.removeAttribute('data-qq499-sig');
+    paint();
+  }, true);
+  /* qq499q2:end */
   function inline() {
     var g = document.querySelector('#pw1Qiqi .pw1-gate:not([aria-busy])'); if (!g) return;
     var t = T();
     var loggedOut = !!Array.prototype.find.call(g.querySelectorAll('p'), function (p) { return /已有会员|Already a member|miembro|hội viên/.test(p.textContent); }) || g.getAttribute('data-qq499-out') === '1';
     if (!g.classList.contains('qq499-inline')) { if (loggedOut) g.setAttribute('data-qq499-out', '1'); g.classList.add('qq499-inline'); }
     var out = g.getAttribute('data-qq499-out') === '1';
-    var html = '<h3 class="qq499-iname">' + esc(t.name) + '</h3><p class="qq499-iprice">NZ$4.99<small>' + esc(t.per) + '</small></p><ul>' +
+    var html = '<h3 class="qq499-iname">' + esc(t.name) + '</h3>' + plansHtml() + '<ul>' +
       t.li.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') + '</ul>' +
       '<button type="button" class="qq499-ibuy" data-qq499="buy">' + esc(t.ibuy) + '</button>' +
       (QQ499_PAY_LIVE ? '' : '<p class="qq499-inote">' + esc(t.pv) + '</p>') +
       (out ? '<button type="button" class="qq499-ilogin" data-qq499="login">' + esc(t.login) + '</button>' : '');
+    html += '<!--' + planSel + lang() + '-->';
     if (g.getAttribute('data-qq499-sig') !== html) { g.innerHTML = html; g.setAttribute('data-qq499-sig', html); }
   }
   function open() { paint(); var ov = document.getElementById('qq499Ov'); ov.hidden = false; document.documentElement.style.overflow = 'hidden'; }
@@ -39010,14 +39054,14 @@ html[lang^="vi"] [data-pw1-entry] .t2::after{content:"Dành cho hội viên · t
   var buying = false;
   async function buy() {
     if (buying) return;
-    if (!uid()) { try { sessionStorage.setItem('qq499_pending_buy', '1'); } catch (_) {} showLogin(); return; }
+    if (!uid()) { try { sessionStorage.setItem('qq499_pending_buy', '1'); sessionStorage.setItem('qq499_pending_plan', planSel); } catch (_) {} showLogin(); return; }
     if (!QQ499_PAY_LIVE) { toast(ST().pv); return; }
     buying = true;
     try {
       var sess = null; try { var r = await window.sb.auth.getSession(); sess = r && r.data && r.data.session; } catch (_) {}
       if (!sess || !sess.access_token) { showLogin(); return; }
       toast(ST().paying);
-      var res = await fetch(PAY_URL, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + sess.access_token, 'apikey': PAY_KEY }, body: JSON.stringify({ item: 'ai_qiqi_nzd_m' }) });
+      var res = await fetch(PAY_URL, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + sess.access_token, 'apikey': PAY_KEY }, body: JSON.stringify({ item: PLANS[planSel].item }) });
       var j = await res.json().catch(function () { return {}; });
       if (res.status === 401) { showLogin(); return; } /* launch: 已登录但会话失效时不再记待购买，避免反复请求 */
       if (!res.ok || !j || !j.url) throw new Error('checkout');
@@ -39033,12 +39077,12 @@ html[lang^="vi"] [data-pw1-entry] .t2::after{content:"Dành cho hội viên · t
     if (!pend) { pendLoginSeen = false; return; }
     if (uid()) { pendLoginSeen = false; return; }
     if (loginVisible()) { pendLoginSeen = true; return; }
-    if (pendLoginSeen) { pendLoginSeen = false; try { sessionStorage.removeItem('qq499_pending_buy'); } catch (_) {} }
+    if (pendLoginSeen) { pendLoginSeen = false; try { sessionStorage.removeItem('qq499_pending_buy'); sessionStorage.removeItem('qq499_pending_plan'); } catch (_) {} }
   }
   function resumePendingBuy() {
     var pend = null; try { pend = sessionStorage.getItem('qq499_pending_buy'); } catch (_) {}
     if (!pend || !uid()) return;
-    try { sessionStorage.removeItem('qq499_pending_buy'); } catch (_) {}
+    try { var pp = sessionStorage.getItem('qq499_pending_plan'); if (pp && PLANS[pp]) setPlan(pp); sessionStorage.removeItem('qq499_pending_buy'); sessionStorage.removeItem('qq499_pending_plan'); } catch (_) {}
     setTimeout(buy, 300);
   }
 
