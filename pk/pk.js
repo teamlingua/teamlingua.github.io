@@ -32,7 +32,9 @@ function tlEnsureDefs() {
 }
 function tlSpark(c) { return '<svg viewBox="0 0 24 24"><path d="M12 0l2.4 9.6L24 12l-9.6 2.4L12 24l-2.4-9.6L0 12l9.6-2.4z" fill="' + c + '"/></svg>'; }
 function tierKey(m) { return m === 'y' || m === 'q' ? m : (m ? 'm' : ''); }
+var PK_AUTHED = false; /* badges only for logged-in viewers, like the main site */
 function mb(m) {
+  if (!PK_AUTHED) return '';
   var t = tierKey(m); if (!TL_MET[t]) return '';
   tlEnsureDefs();
   var M = TL_MET[t];
@@ -92,7 +94,7 @@ function rpc(name, args) {
 function errMsg(e) { var m = (e && e.message) || ''; return { pk_boss_limit: '今天 3 次 Boss 战已用完，明天再来', pk_expired: '这张挑战卡已过期（24 小时）', pk_no_challenge: '挑战不存在', pk_no_box: '没有可开的盲盒', pk_rate_limit: '今天发起的挑战太多了，明天再来', pk_login: '登录后才能查看错词' }[m] || '网络开小差了，请重试'; }
 
 /* ---------- home ---------- */
-var curTab = 'pk';
+var curTab = /^#(boss|tower|cards)$/.test(location.hash) ? location.hash.slice(1) : 'pk'; /* pk-entry: /pk/#boss deep link */
 function setTab(t) {
   curTab = t; Array.prototype.forEach.call($('tabs').children, function (s) { s.classList.toggle('a', s.getAttribute('data-t') === t); });
   ['pk', 'tower', 'boss', 'cards'].forEach(function (k) { $('tab-' + k).classList.toggle('hide', k !== t); });
@@ -680,7 +682,7 @@ try { window.__pkDebug = localStorage.getItem('pk_debug') === '1'; } catch (e) {
 function boot() {
   var c = client();
   var sess = c ? c.auth.getSession().catch(function () { return null; }) : Promise.resolve(null);
-  sess.then(function () { return rpc('pk_me'); }).then(function (p) {
+  sess.then(function (r) { PK_AUTHED = !!(r && r.data && r.data.session); return rpc('pk_me'); }).then(function (p) {
     me = p; renderMe();
     (ls('pk_hp_open') || []).filter(function (x) { return x.exp > Date.now(); }).slice(0, 3).forEach(function (x) { listenOwn(x.id); });
     var cid = (params.get('c') || '').replace(/[^a-f0-9]/g, '').slice(0, 20);
