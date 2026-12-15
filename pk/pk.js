@@ -167,7 +167,7 @@ function renderCards() {
   Promise.all([rpc('pk_my_cards'), rpc('pk_me')]).then(function (res) {
     var mine = {}; (res[0] || []).forEach(function (c) { mine[c.w] = c; }); me = res[1]; renderMe();
     var h = '<div class="card tc"><div style="font-size:18px;font-weight:900">🎁 盲盒 × ' + me.boxes + '</div><div class="muted">赢下对战 / 挑战卡、爬到 10 层、单次 Boss 伤害 ≥100 可得盲盒</div>' +
-      '<button class="btn mt" id="openBox"' + (me.boxes ? '' : ' disabled') + '>开盲盒</button></div><div id="boxStage"></div>';
+      '<button class="btn mt" id="openBox"' + (me.boxes ? '' : ' disabled') + '>开盲盒</button>' + perkLine() + '</div><div id="boxStage"></div>';
     /* card-sets begin: collapsible sets; first set or the most recently drawn set starts open */
     var openSi = ls('pk_last_set'); if (typeof openSi !== 'number' || !SETS[openSi]) openSi = 0;
     SETS.forEach(function (s, si) {
@@ -205,12 +205,15 @@ function showCard(id) {
   speak(w[0]);
 }
 /* card-modal end */
+/* member-perk begin */
+function perkLine() { return me && me.m ? '<div class="perk on">👑 会员加成已生效</div>' : '<div class="perk"><span>👑 会员抽到稀有卡、传说卡的概率更高</span><a href="/?src=pk_cards#subscribe">开通会员</a></div>'; }
+/* member-perk end */
 function openBox() {
   var b = $('openBox'); b.disabled = true;
   rpc('pk_open_box').then(function (r) {
     var w = W[r.word_id - 1] || ['?', '?'];
     SETS.forEach(function (s, si) { if (s.ids.indexOf(r.word_id) >= 0) ls('pk_last_set', si); }); /* card-sets: remember last drawn set */
-    $('boxStage').innerHTML = '<div class="box"><div class="ray"></div><div class="wcard flip ' + (r.rarity === 'l' ? '' : r.rarity) + '"><span class="lv">★ ' + RN[r.rarity] + '</span><div class="en">' + esc(w[0]) + '</div><div class="zh">' + esc(w[1]) + '</div><div class="ex">' + (r.dup ? '重复卡 · 已收入图鉴' : '新卡！已收入图鉴') + '</div></div></div>';
+    $('boxStage').innerHTML = '<div class="box"><div class="ray"></div><div class="wcard flip ' + (r.rarity === 'l' ? '' : r.rarity) + '"><span class="lv">★ ' + RN[r.rarity] + '</span><div class="en">' + esc(w[0]) + '</div><div class="zh">' + esc(w[1]) + '</div><div class="ex">' + (r.dup ? '重复卡 · 已收入图鉴' : '新卡！已收入图鉴') + '</div></div></div>' + perkLine();
     r.rarity === 'l' ? SND.win() : SND.hit(); speak(w[0]);
     if (r.badge) { SND.win(); toast('🏅 集齐「' + (SETS[r.badge - 1] ? SETS[r.badge - 1].name : '') + '」，获得纪念徽章！'); }
     setTimeout(function () { var y = $('boxStage').getBoundingClientRect().top + scrollY - 10; window.scrollTo(0, y); }, 50);
@@ -246,9 +249,17 @@ function startGame(cfg) {
     start: 0, ghostIdx: 0, ghostDelay: 0, oppScore: 0, ended: false, raf: 0, frozenTill: 0, qShown: 0, lastTick: -1, timers: [] };
   var opp = cfg.opp || { kind: 'none' };
   var top = '<div class="top"><span class="' + (opp.kind === 'live' ? 'live' : 'pill') + '" id="gTag">' + (opp.kind === 'live' ? '实时对战中' : esc(cfg.tag || '')) + '</span><span class="pill" id="gCnt">第 1 题</span></div>';
-  $('game').innerHTML = top + (cfg.top || '') + '<div style="position:relative" id="gStage"><div class="timer" id="gTimer"><b id="gT">10</b></div><div class="q" id="gQ"></div><div class="opts" id="gOpts"></div><div id="gFx"></div></div>' +
-    (cfg.items ? '<div class="items" id="gItems"><div class="item' + (opp.kind === 'ghost' || opp.kind === 'live' ? '' : ' off') + '" data-it="freeze"><i>❄️</i>冻结对手3秒<small>积分价格待定</small></div><div class="item" data-it="cut"><i>✂️</i>去掉一个错误项<small>积分价格待定</small></div><div class="item" data-it="dbl"><i>✖️2</i>下题双倍<small>积分价格待定</small></div></div>' : '');
-  if (cfg.items) $('gItems').addEventListener('click', function (e) { var el = e.target.closest('.item'); if (el) useItem(el.getAttribute('data-it'), el); });
+  $('game').innerHTML = top + (cfg.top || '') + '<div style="position:relative" id="gStage"><div class="timer" id="gTimer"><b id="gT">10</b></div><div class="q" id="gQ"></div><div class="opts" id="gOpts"></div><div id="gFx"></div></div>';
+  /* items-v2 begin: in-match items only (no inventory, no points) */
+  G.items = cfg.items ? itemsFor(cfg) : []; G.slots = []; G.shield = false; G.oppShield = false; G.lowGiven = false; G.grants = 0;
+  G.chestAt = G.items.length ? 2 + Math.floor(Math.random() * 6) : -1;
+  if (window.__pkDebug && typeof window.__pkChestAt === 'number') G.chestAt = window.__pkChestAt;
+  if (G.items.length) {
+    $('gStage').insertAdjacentHTML('beforebegin', '<div class="islots" id="gSlots"></div>');
+    $('gSlots').addEventListener('click', function (e) { var b = e.target.closest('.islot.f'); if (b) useSlot(+b.getAttribute('data-s')); });
+    renderSlots();
+  }
+  /* items-v2 end */
   show('game');
   if (me && me.m) addNameBadge('L', me.m);
   if (opp.m) addNameBadge('R', opp.m);
@@ -277,6 +288,10 @@ function nextQ() {
   $('gOpts').onclick = function (e) { var b = e.target.closest('.opt'); if (b) answer(+b.getAttribute('data-k')); };
   if (window.__pkDebug) { window.__pkCur = { ans: q.ans, i: G.i, tier: q.tier }; (window.__pkTiers = window.__pkTiers || []).push(q.tier); }
   var exb = $('gEx'); if (exb) exb.remove();
+  /* items-v2: 宝箱题 */
+  var isChest = G.i === G.chestAt; $('gQ').classList.toggle('chest', isChest);
+  if (isChest) $('gQ').insertAdjacentHTML('afterbegin', '<div class="chestk">🎁 宝箱题 · 答对得 1 个道具</div>');
+  if (window.__pkDebug && window.__pkCur) window.__pkCur.chest = isChest;
   G.qShown = performance.now();
 }
 function loop(now) {
@@ -314,18 +329,25 @@ function answer(k) {
     G.correct++; G.combo++; G.maxCombo = Math.max(G.maxCombo, G.combo); if (!G.fastest || ms < G.fastest) G.fastest = ms;
     var speed = 1 - ms / G.limit, mult = G.dbl ? 2 : 1, crit = G.combo >= 3;
     var pts = Math.round(3 + 2 * speed) * mult; G.score = Math.min(100, G.score + pts);
-    var dmg = Math.round((6 + 6 * speed) * (crit ? 1.5 : 1) * mult); if (cfg.dmgCap) dmg = Math.min(dmg, cfg.dmgCap);
+    var dmg = Math.round((6 + 6 * speed) * (crit ? 1.5 : 1) * mult); if (cfg.dmgCap) dmg = Math.min(dmg, cfg.dmgCap * mult);
+    if (G.oppShield && cfg.mode === 'hp') { G.oppShield = false; ev.sh = 1; dmg = 0; fx('🛡️ 被对手护盾挡住', '40%', '-6px'); } /* items-v2 */
     G.dbl = false; ev.pts = pts; ev.d = dmg; ev.crit = crit; ev.s = G.score;
     G.dealt += dmg;
     crit ? SND.crit() : SND.hit();
     fx((crit ? '暴击 ' : '') + '-' + dmg + (mult > 1 ? ' ×2' : ''), '58%', '-6px', crit);
     if (G.combo >= 2) { var c = document.createElement('div'); c.className = 'combo'; c.style.top = '40px'; c.innerHTML = '<div class="n">x' + G.combo + '</div><div class="t">COMBO!</div>'; $('gFx').appendChild(c); setTimeout(function () { c.remove(); }, 900); }
     if (cfg.onHit) cfg.onHit(G, ev);
+    /* items-v2: 宝箱题 + 连对充能 */
+    if (G && !G.ended && G.items && G.items.length) {
+      if (G.i === G.chestAt) grant(randItem(), '🎁 宝箱题');
+      if (G.combo % 3 === 0) grant(randItem(), '⚡ 连对充能');
+    }
   } else {
     G.combo = 0; G.dbl = false; G.wrong.push(q.qid); ev.s = G.score; SND.bad(); $('gStage').classList.remove('shake'); void $('gStage').offsetWidth; $('gStage').classList.add('shake');
     if (cfg.onMiss) cfg.onMiss(G, ev);
   }
   G.run.push(ev);
+  if (G.items && G.items.length) renderSlots(); /* items-v2 */
   if (cfg.adapt) cfg.adapt(ok);
   var hasEx = !ok && q.word[3];
   if (hasEx) { var eb = document.createElement('div'); eb.className = 'exbox'; eb.id = 'gEx'; eb.innerHTML = '<b>' + esc(q.word[0]) + '</b> ' + esc(q.word[1]) + '<div>' + esc(q.word[3]) + '</div><div class="zh">' + esc(q.word[4]) + '</div>'; $('gStage').appendChild(eb); }
@@ -335,15 +357,61 @@ function answer(k) {
 }
 function onOpp(e) { if (G && G.cfg.onOpp) G.cfg.onOpp(G, e); }
 function finish(reason) { if (!G || G.ended) return; G.reason = reason; var g = G; setTimeout(function () { if (G === g) endGame(false); }, 600); G.answered = true; }
-function useItem(it, el) {
-  if (!G || G.itemUsed) { toast('每局最多使用 1 张道具卡'); return; }
-  if (it === 'cut') { if (G.answered) return; var wrongs = []; Array.prototype.forEach.call($('gOpts').children, function (b, k) { if (k !== G.q.ans && !b.classList.contains('gone')) wrongs.push(b); }); if (!wrongs.length) return; wrongs[Math.floor(Math.random() * wrongs.length)].classList.add('gone'); }
-  else if (it === 'dbl') { G.dbl = true; toast('下一题答对得分、伤害翻倍'); }
-  else if (it === 'freeze') { if (G.cfg.opp.kind === 'ghost') G.ghostDelay += 3000; if (G.cfg.freeze) G.cfg.freeze(); var o = $('gOpp'); if (o) { o.classList.add('oppfrz'); setTimeout(function () { o.classList.remove('oppfrz'); }, 3000); } toast('❄️ 对手被冻结 3 秒'); }
-  G.itemUsed = it; el.classList.add('sel');
-  Array.prototype.forEach.call($('gItems').children, function (x) { if (x !== el) x.classList.add('used'); });
-  el.querySelector('small').textContent = '本局已使用（预览不扣积分）';
+/* items-v2 begin */
+var IT = { shield: { i: '🛡️', n: '护盾', d: '挡下下一次伤害' }, dbl: { i: '⚔️', n: '双倍伤害', d: '下一题答对伤害 ×2' }, freeze: { i: '❄️', n: '冻结', d: '对手暂停 3 秒' }, cut: { i: '✂️', n: '去掉两个错误选项', d: '本题去掉 2 个错误选项' } };
+/* 对战：四种道具 + 逆风补给；挑战卡：双倍/冻结/去错项（没有血量，不用护盾）；Boss：双倍/去错项；爬塔：护盾（抵消一次答错）/去错项 */
+function itemsFor(cfg) { return cfg.mode === 'hp' ? ['shield', 'dbl', 'freeze', 'cut'] : cfg.mode === 'score' ? ['dbl', 'freeze', 'cut'] : cfg.mode === 'boss' ? ['dbl', 'cut'] : cfg.mode === 'tower' ? ['shield', 'cut'] : []; }
+var MAX_SLOTS = 2, MAX_GRANTS = 6;
+function renderSlots(pop) {
+  var el = $('gSlots'); if (!el || !G) return;
+  var h = '<div class="ichg" title="连对 3 题充能">' + [0, 1, 2].map(function (k) { return '<i class="' + (k < G.combo % 3 ? 'on' : '') + '"></i>'; }).join('') + '<span>充能</span></div>';
+  for (var k = 0; k < MAX_SLOTS; k++) {
+    var it = G.slots[k];
+    h += it ? '<button type="button" class="islot f' + (pop === k ? ' pop' : '') + '" data-s="' + k + '"><b>' + IT[it].i + '</b><span>' + IT[it].n + '</span></button>' : '<div class="islot e"><b>＋</b><span>空道具槽</span></div>';
+  }
+  var st = (G.shield ? '<em>🛡️ 护盾生效</em>' : '') + (G.dbl ? '<em>⚔️ 下题 ×2</em>' : '');
+  el.innerHTML = h + (st ? '<div class="ist">' + st + '</div>' : '');
 }
+function randItem() { return G.items[Math.floor(Math.random() * G.items.length)]; }
+function grant(it, why) {
+  if (!G || !G.items.length || G.items.indexOf(it) < 0) return false;
+  if (G.slots.length >= MAX_SLOTS) { toast('道具槽已满，先用掉一个'); return false; }
+  if (why !== '调试') { if (G.grants >= MAX_GRANTS) return false; G.grants++; }
+  G.slots.push(it); renderSlots(G.slots.length - 1); SND.win && SND.win();
+  toast((why ? why + '：' : '') + '获得 ' + IT[it].i + ' ' + IT[it].n);
+  return true;
+}
+function sendItem(it) { var o = G && G.cfg.opp; if (o && o.kind === 'live' && o.send) o.send('item', { it: it }); }
+function useSlot(k) {
+  if (!G || G.ended) return; var it = G.slots[k]; if (!it) return;
+  var o = G.cfg.opp || {};
+  if (it === 'shield') { if (G.shield) { toast('护盾已在生效中'); return; } G.shield = true; toast('🛡️ 护盾已生效：挡下下一次伤害'); }
+  else if (it === 'dbl') { if (G.dbl) { toast('双倍已在生效中'); return; } G.dbl = true; toast('⚔️ 下一题答对伤害 ×2'); }
+  else if (it === 'freeze') {
+    if (o.kind === 'ghost') G.ghostDelay += 3000;
+    if (o.kind === 'live' && o.send) o.send('freeze', {});
+    var oe = $('gOpp'); if (oe) { oe.classList.add('oppfrz'); setTimeout(function () { oe.classList.remove('oppfrz'); }, 3000); }
+    toast('❄️ 对手被冻结 3 秒');
+  } else if (it === 'cut') {
+    if (G.answered) { toast('等下一题出现再用'); return; }
+    var wrongs = []; Array.prototype.forEach.call($('gOpts').children, function (b, j) { if (j !== G.q.ans && !b.classList.contains('gone')) wrongs.push(b); });
+    shuffle(wrongs).slice(0, 2).forEach(function (b) { b.classList.add('gone'); b.disabled = true; });
+    toast('✂️ 去掉了两个错误选项');
+  }
+  G.slots.splice(k, 1); renderSlots(); sendItem(it);
+}
+function oppUsed(it) {
+  if (!G || !IT[it]) return;
+  if (it === 'shield') G.oppShield = true;
+  var oe = $('gOpp'); if (oe) { var b = document.createElement('div'); b.className = 'oitem'; b.textContent = IT[it].i; oe.appendChild(b); setTimeout(function () { b.remove(); }, 1600); }
+  toast('对手使用了 ' + IT[it].i + ' ' + IT[it].n);
+}
+if ((function () { try { return localStorage.getItem('pk_debug') === '1'; } catch (e) { return false; } })()) {
+  window.__pkGive = function (it) { return grant(it, '调试'); };
+  window.__pkUse = function (k) { useSlot(k || 0); };
+  window.__pkState = function () { return G ? { mode: G.cfg.mode, items: G.items, slots: G.slots.slice(), shield: G.shield, dbl: G.dbl, oppShield: G.oppShield, chestAt: G.chestAt, i: G.i, taken: G.taken, dealt: G.dealt, grants: G.grants, lowGiven: G.lowGiven, ghostDelay: G.ghostDelay, frozenMs: Math.round(G.frozenTill - performance.now()), gone: document.querySelectorAll('#gOpts .opt.gone').length, lastEv: G.run[G.run.length - 1] || null, ended: !!G.ended } : null; };
+}
+/* items-v2 end */
 function setHp(side, hp, label) { var el = $(side === 'L' ? 'gHpL' : 'gHpR'); if (!el) return; el.querySelector('i').style.width = Math.max(0, hp) + '%'; el.querySelector('em').textContent = label; }
 function frozeMe() { if (!G) return; G.frozenTill = performance.now() + 3000; var f = document.createElement('div'); f.className = 'frozen'; f.textContent = '❄️'; $('gStage').appendChild(f); setTimeout(function () { f.remove(); }, 3000); toast('你被对手冻结 3 秒！'); }
 
@@ -381,13 +449,16 @@ function hpCfg(opp, extra) {
     top: hpBarsHtml(me ? me.nickname : '我', tierOf(me ? me.rating : 0).name, opp.name, opp.sub || '', opp.kind === 'dummy' ? qiqiImg() : '🐶', '100 / 100', '100 / 100'),
     onHit: function (g, ev) {
       setHp('R', 100 - g.dealt, Math.max(0, 100 - g.dealt) + ' / 100');
-      if (opp.kind === 'live' && opp.send) opp.send('hit', { d: ev.d, crit: ev.crit, dealt: g.dealt, tier: g.q.tier });
+      if (opp.kind === 'live' && opp.send) opp.send('hit', { d: ev.d, crit: ev.crit, dealt: g.dealt, tier: g.q.tier, sh: ev.sh || 0 });
       if (g.dealt >= 100) { g.won = true; g.killMs = ev.t; if (opp.kind === 'live' && opp.send) opp.send('end', { dealt: g.dealt }); finish('ko'); }
     },
     onOpp: function (g, e) {
       if (g.ended || g.answered && g.reason) return;
       if (e.tier) { var sub = document.querySelector('#gOpp .muted'); if (sub) sub.textContent = '对手题目：' + TN[e.tier]; }
+      /* items-v2: 护盾挡伤害（实时对战以对方确认 sh 为准，避免两边血量不一致） */
+      if (e.sh || (g.shield && opp.kind !== 'live')) { if (g.shield) { g.shield = false; renderSlots(); } fx('🛡️ 护盾挡住', '6%', '-60px'); return; }
       g.taken += e.d; setHp('L', 100 - g.taken, Math.max(0, 100 - g.taken) + ' / 100');
+      if (!g.lowGiven && g.taken > 70 && g.taken < 100 && g.items.indexOf('shield') >= 0) { g.lowGiven = true; g.shield = true; renderSlots(); toast('🛡️ 逆风补给：护盾已自动生效'); sendItem('shield'); }
       var v = $('gVs'); v.classList.remove('shake'); void v.offsetWidth; v.classList.add('shake');
       fx((e.crit ? '暴击 ' : '') + '-' + e.d, '6%', '-60px', e.crit); SND.bad();
       if (g.taken >= 100 && !g.won) { g.won = false; finish('ko'); }
@@ -426,7 +497,7 @@ function chan(cid) {
   if (chans[cid]) return chans[cid];
   var ch = c.channel('pk-live-' + cid, { config: { broadcast: { self: false }, presence: { key: me.id } } });
   chans[cid] = { ch: ch, handlers: {}, ready: null };
-  ['invite', 'accept', 'decline', 'hit', 'freeze', 'end', 'bye'].forEach(function (ev) { ch.on('broadcast', { event: ev }, function (m) { var h = chans[cid].handlers[ev]; if (h) h(m.payload || {}); }); });
+  ['invite', 'accept', 'decline', 'hit', 'freeze', 'item', 'end', 'bye'].forEach(function (ev) { ch.on('broadcast', { event: ev }, function (m) { var h = chans[cid].handlers[ev]; if (h) h(m.payload || {}); }); });
   ch.on('presence', { event: 'sync' }, function () { var h = chans[cid].handlers.sync; if (h) h(ch.presenceState()); });
   chans[cid].ready = new Promise(function (res) { ch.subscribe(function (st) { if (st === 'SUBSCRIBED') res(true); else if (st === 'CHANNEL_ERROR' || st === 'TIMED_OUT') res(false); }); });
   return chans[cid];
@@ -451,6 +522,7 @@ function liveStart(cid, oppInfo, isCreator) {
     var cfg = hpCfg(opp, { onEnd: function (g) { liveDone(cid, g, oppInfo, isCreator); } });
     c.handlers.hit = function (p) { onOpp(p); };
     c.handlers.freeze = function () { frozeMe(); };
+    c.handlers.item = function (p) { oppUsed(p.it); }; /* items-v2 */
     c.handlers.end = function () { if (G && !G.won) { G.won = false; finish('ko'); } };
     c.handlers.bye = function () { if (G && !G.ended) { toast('对手已离开'); G.won = G.dealt >= G.taken; finish('left'); } };
     startGame(cfg);
@@ -606,7 +678,7 @@ function startTower() {
     limit: function (i) { return Math.max(6500, 10000 - i * 100); },
     counter: function (g) { return '第 ' + (g.i + 1) + ' 层 · ' + TN[ad.tier]; },
     top: '<div class="card tc" style="padding:10px"><div class="muted">最高纪录 ' + (me ? me.best_tower : 0) + ' 层 · 题库上限：' + TN[myCap()] + '</div><div style="font-size:26px;font-weight:900" id="gFloor">🧗 第 1 层</div></div>',
-    after: function (g, ev) { if (ev.ok) { $('gFloor').textContent = '🧗 第 ' + (g.i + 2) + ' 层'; } else { g.floor = g.i; finish('fall'); } },
+    after: function (g, ev) { if (ev.ok) { $('gFloor').textContent = '🧗 第 ' + (g.i + 2) + ' 层'; } else if (g.shield) { g.shield = false; renderSlots(); toast('🛡️ 护盾抵消了这次答错，继续爬！'); } else { g.floor = g.i; finish('fall'); } },
     onEnd: function (g) {
       var floor = g.correct; resultLoading();
       rpc('pk_submit_v2', { p_mode: 'tower', p_floor: floor, p_correct: g.correct, p_total: g.total, p_wrong: g.wrong, p_src: SRC }).then(function (p) {
