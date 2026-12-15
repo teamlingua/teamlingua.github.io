@@ -14,6 +14,18 @@ var SRC = (params.get('src') || 'direct').replace(/[^\w.\-]/g, '').slice(0, 60) 
 
 /* ---------- utils ---------- */
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+/* pk v3 begin: kiwi mascot + member badge helpers */
+var QIQI_SRC = '/pets3d/pet-kiwi-adult.webp?v=53';
+function qiqiImg() { return '<img class="qiqi" src="' + QIQI_SRC + '" alt="奇奇">'; }
+function mb(m) { return m ? '<span class="tl-member-badge tl-tier-m" role="img" aria-label="VIP"><svg class="body" viewBox="0 0 26 18" preserveAspectRatio="none"><path d="M2 1.5h22l-1.2 9.2c-.4 2.8-3.3 4.3-9.8 6.6C6.5 15 3.6 13.5 3.2 10.7z" fill="url(#pkmbGold)" stroke="#B8780A" stroke-width="1.1" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="M4 3h18" stroke="rgba(255,255,255,.8)" stroke-width="1" stroke-linecap="round"/></svg><span class="tx">VIP</span></span>' : ''; }
+function nm(name, m) { return esc(name) + mb(m); }
+function addNameBadge(side) { var v = $('gVs'); if (!v) return; var n = v.querySelectorAll('.nm')[side === 'L' ? 0 : 1]; if (n && !n.querySelector('.tl-member-badge')) n.insertAdjacentHTML('beforeend', mb(true)); }
+function boardHtml(rows, unit, key, empty) {
+  if (!rows || !rows.length) return '<div class="empty muted tc">' + empty + '</div>';
+  return '<div class="list">' + rows.map(function (r, i) { return '<div class="it ' + (['g', 's', 'b'][i] || '') + (me && r.id === me.id ? ' me' : '') + '"><span class="no">' + (i + 1) + '</span><span class="nm2">' + nm(r.name, r.m) + '</span><span class="sc">' + r[key] + unit + '</span></div>'; }).join('') + '</div>';
+}
+(function () { function ins() { if (document.getElementById('pkmbDefs')) return; document.body.insertAdjacentHTML('afterbegin', '<svg id="pkmbDefs" width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="pkmbGold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF1A8"/><stop offset=".5" stop-color="#FFD34D"/><stop offset="1" stop-color="#E39A0C"/></linearGradient></defs></svg>'); } if (document.body) ins(); else document.addEventListener('DOMContentLoaded', ins); })();
+/* pk v3 end */
 function ls(k, v) { try { if (v === undefined) return JSON.parse(localStorage.getItem(k) || 'null'); localStorage.setItem(k, JSON.stringify(v)); } catch (e) { return null; } }
 function uuid() { return (crypto.randomUUID ? crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx'.replace(/x/g, function () { return (Math.random() * 16 | 0).toString(16); })); }
 function toast(t) { var el = $('toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast._t); toast._t = setTimeout(function () { el.classList.remove('on'); }, 2400); }
@@ -53,7 +65,7 @@ function guest() { var g = ls('pk_guest'); if (!g || !g.id || !g.s) { g = { id: 
 function rpc(name, args) {
   var c = client(); if (!c) return Promise.reject(new Error('offline'));
   var g = guest(); args = args || {};
-  if (name !== 'pk_get_challenge' && name !== 'pk_leaderboard') { args.p_gid = g.id; args.p_secret = g.s; }
+  if (['pk_get_challenge', 'pk_leaderboard', 'pk_boss_board', 'pk_tower_board', 'pk_member_flags'].indexOf(name) < 0) { args.p_gid = g.id; args.p_secret = g.s; }
   return c.rpc(name, args).then(function (r) { if (r.error) throw r.error; return r.data; });
 }
 function errMsg(e) { var m = (e && e.message) || ''; return { pk_boss_limit: '今天 3 次 Boss 战已用完，明天再来', pk_expired: '这张挑战卡已过期（24 小时）', pk_no_challenge: '挑战不存在', pk_no_box: '没有可开的盲盒', pk_rate_limit: '今天发起的挑战太多了，明天再来', pk_login: '登录后才能查看错词' }[m] || '网络开小差了，请重试'; }
@@ -69,24 +81,30 @@ $('tabs').addEventListener('click', function (e) { var t = e.target.getAttribute
 function regCard() { if (!me || !me.is_guest) return ''; return '<div class="card reg"><div style="flex:1">游客战绩只存在这台设备。注册后可保存战绩、查看错词、保留段位</div><a href="' + SITE + '?src=pk_reg">注册 / 登录</a></div>'; }
 function renderMe() {
   if (!me) { $('mePill').textContent = '游客'; return; }
-  var t = tierOf(me.rating); $('mePill').textContent = t.icon + ' ' + t.name + ' ' + t.sub + ' · ' + me.nickname;
+  var t = tierOf(me.rating); $('mePill').innerHTML = esc(t.icon + ' ' + t.name + ' ' + t.sub + ' · ') + nm(me.nickname, me.m);
 }
 function renderPk() {
   var t = tierOf(me ? me.rating : 0), st = me ? me.streak : 0, days = '';
   for (var i = 1; i <= 7; i++) days += '<span class="' + (i <= Math.min(st, 7) ? 'on' : '') + '">' + i + '</span>';
   $('tab-pk').innerHTML =
-    '<div class="card"><div class="rank"><div class="badge">' + t.icon + '</div><div style="flex:1"><div class="muted">当前段位 · 战力 ' + (me ? me.rating : 0) + '</div><div style="font-size:22px;font-weight:900">' + t.name + ' ' + t.sub + '</div><div class="bar" style="margin-top:6px"><i style="width:' + Math.round(t.pct * 100) + '%"></i></div><div class="muted" style="margin-top:4px">' + (t.idx === 5 ? '已是最高段位' : '再得 ' + t.toNext + ' 战力升 ' + TIERS[t.idx + 1][0]) + (me ? ' · ' + me.wins + ' 胜 ' + me.losses + ' 负' : '') + '</div></div></div>' +
+    '<div class="card"><div class="rank"><div class="badge">' + t.icon + '</div><div style="flex:1"><div class="muted">当前段位 · 段位分 ' + (me ? me.rating : 0) + '</div><div style="font-size:22px;font-weight:900">' + t.name + ' ' + t.sub + '</div><div class="bar" style="margin-top:6px"><i style="width:' + Math.round(t.pct * 100) + '%"></i></div><div class="muted" style="margin-top:4px">' + (t.idx === 5 ? '已是最高段位' : '再得 ' + t.toNext + ' 段位分升 ' + TIERS[t.idx + 1][0]) + (me ? ' · ' + me.wins + ' 胜 ' + me.losses + ' 负' : '') + '</div><div class="muted">题库：' + ['', '简单词', '简单 + 面试词', '简单 + 面试 + 进阶词'][myCap()] + (myCap() < 3 ? '（升到' + (myCap() === 1 ? '黄金解锁面试词' : '钻石解锁进阶词') + '）' : '') + (me && me.badges && me.badges.length ? ' · 🏅 徽章 ' + me.badges.length : '') + '</div></div></div>' +
     '<div class="tiers">' + TIERS.map(function (x, k) { return k === t.idx ? '<b>' + x[0] + '</b>' : '<span>' + x[0] + '</span>'; }).join('') + '</div></div>' +
     '<div class="card"><div class="fire"><div class="flame" style="' + (st ? '' : 'filter:grayscale(1);opacity:.5') + '">🔥</div><div style="flex:1"><div style="font-size:20px;font-weight:900">连胜火焰 ' + st + ' 天</div><div class="muted">' + (me && me.played_today ? '今天已点燃，明天继续' : (st ? '今天再打 1 局，火焰不灭' : '每天打 1 局点燃火焰，断一天清零')) + '</div><div class="days">' + days + '</div></div></div></div>' +
     '<div class="modes mb"><div class="mode m1" id="goHp">血条对战<small>实时 PK · 打到对方归零</small><span class="e">🥊</span></div><div class="mode m2" id="goScore">发起挑战卡<small>20 题 · 24 小时等人应战</small><span class="e">📨</span></div><div class="mode m3" id="goBoss">奇奇 Boss 战<small>全站一起打 · 每天 3 次</small><span class="e">👾</span></div><div class="mode m4" id="goTower">生存爬塔<small>答错即止 · 最高 ' + (me ? me.best_tower : 0) + ' 层</small><span class="e">🗼</span></div></div>' +
+    '<div class="card lb"><h3>🎯 段位相近的对手</h3><div id="rivals"><div class="empty">加载中…</div></div></div>' +
     '<div class="card lb"><h3>🏅 本周擂主榜</h3><div id="lbList"><div class="empty">加载中…</div></div></div>' + regCard();
   $('goHp').onclick = function () { startHpCreate(); };
   $('goScore').onclick = function () { startScoreCreate(); };
   $('goBoss').onclick = function () { setTab('boss'); };
   $('goTower').onclick = function () { setTab('tower'); };
+  rpc('pk_find_rivals').then(function (rows) {
+    if (!rows || !rows.length) { $('rivals').innerHTML = '<div class="empty">暂时没有段位相近的挑战，发起一个吧</div>'; return; }
+    $('rivals').innerHTML = '<div class="list">' + rows.map(function (r) { var tt = tierOf(r.rating); return '<div class="it"><span class="no">' + (r.kind === 'hp' ? '🥊' : '📨') + '</span><span class="nm2">' + nm(r.name, r.m) + ' <span class="tag">' + tt.name + '</span>' + (r.diff && DIFF[r.diff] ? ' <span class="tag">' + DIFF[r.diff].name + '</span>' : '') + '</span><button class="btn sm" style="width:auto;padding:7px 14px;font-size:14px" data-c="' + esc(r.id) + '">应战</button></div>'; }).join('') + '</div>';
+    Array.prototype.forEach.call($('rivals').querySelectorAll('[data-c]'), function (b) { b.onclick = function () { loadChallenge(b.getAttribute('data-c')); }; });
+  }).catch(function () { $('rivals').innerHTML = '<div class="empty">加载失败</div>'; });
   rpc('pk_leaderboard').then(function (rows) {
     if (!rows || !rows.length) { $('lbList').innerHTML = '<div class="empty">本周还没有人上榜，打一局就能上榜</div>'; return; }
-    $('lbList').innerHTML = '<div class="list">' + rows.map(function (r, i) { var tt = tierOf(r.rating); return '<div class="it ' + (['g', 's', 'b'][i] || '') + (me && r.id === me.id ? ' me' : '') + '"><span class="no">' + (i + 1) + '</span><span class="nm2">' + esc(r.name) + (i === 0 ? ' 👑' : '') + ' <span class="tag">' + tt.name + '</span></span><span class="sc">' + r.pts + '</span></div>'; }).join('') + '</div><div class="muted tc mt">按本周获得的战力排名</div>';
+    $('lbList').innerHTML = '<div class="list">' + rows.map(function (r, i) { var tt = tierOf(r.rating); return '<div class="it ' + (['g', 's', 'b'][i] || '') + (me && r.id === me.id ? ' me' : '') + '"><span class="no">' + (i + 1) + '</span><span class="nm2">' + nm(r.name, r.m) + (i === 0 ? ' 👑' : '') + ' <span class="tag">' + tt.name + '</span></span><span class="sc">' + r.pts + '</span></div>'; }).join('') + '</div><div class="muted tc mt">按本周获得的段位分排名</div>';
   }).catch(function () { $('lbList').innerHTML = '<div class="empty">榜单加载失败</div>'; });
 }
 function renderTower() {
@@ -94,8 +112,9 @@ function renderTower() {
   for (var i = Math.max(1, best - 3); i <= best + 4; i++) fl = '<div class="fl ' + (i <= best ? 'done' : 'lock') + '">' + (i === best ? '👑 ' : '') + '第 ' + i + ' 层' + (i === 11 ? ' <small>难度 ↑ 中级</small>' : i === 26 ? ' <small>难度 ↑ 高级</small>' : '') + (i === best ? ' · 你的纪录' : '') + '</div>' + fl;
   $('tab-tower').innerHTML = '<div class="tower tw" style="flex-direction:column">' + fl + '</div>' +
     '<div class="card tc mt"><div style="font-size:18px;font-weight:900">最高纪录：第 ' + best + ' 层</div><div class="muted">答错一题即结束 · 越往上越难、限时越短 · 第 10 层起可得盲盒</div></div>' +
-    '<button class="btn p" id="goT">🧗 开始爬塔</button>' + '<div class="mt">' + regCard() + '</div>';
+    '<button class="btn p" id="goT">🧗 开始爬塔</button>' + '<div class="card mt"><h3>🏔️ 爬塔排行榜</h3><div id="towerBoard"><div class="muted tc">加载中…</div></div><div class="muted tc mt">按最高层数排名</div></div>' + '<div class="mt">' + regCard() + '</div>';
   $('goT').onclick = startTower;
+  rpc('pk_tower_board').then(function (rows) { var el = $('towerBoard'); if (el) el.innerHTML = boardHtml(rows, ' 层', 'floor', '还没有人上榜，来创造第一个纪录'); }).catch(function (e) { var el = $('towerBoard'); if (el) el.innerHTML = '<div class="muted tc">' + errMsg(e) + '</div>'; });
 }
 var bossState = null;
 function renderBoss() {
@@ -104,12 +123,14 @@ function renderBoss() {
     bossState = s; var left = Math.max(0, s.hp - s.dealt), pct = Math.round(left / s.hp * 100), tix = '';
     for (var i = 0; i < 3; i++) tix += '<span class="' + (i < 3 - s.my_today ? '' : 'off') + '">🎟️</span>';
     $('tab-boss').innerHTML =
-      '<div class="card tc"><div style="font-size:18px;font-weight:900">奇奇 · 词汇魔王</div><div class="boss"><div class="bossav">🦊</div></div>' +
+      '<div class="card tc"><div style="font-size:18px;font-weight:900">奇奇 · 词汇魔王</div><div class="boss"><div class="bossav">' + qiqiImg() + '</div></div>' +
       '<div class="bhp"><i style="width:' + pct + '%"></i><em>' + left.toLocaleString() + ' / ' + s.hp.toLocaleString() + ' HP</em></div>' +
       '<div class="muted" style="margin-top:6px">' + (s.fighters ? '本周 ' + s.fighters + ' 人参战，已打掉 ' + s.dealt.toLocaleString() + ' 血' : '本周还没有人出手，你来打第一刀') + (left === 0 ? ' · 奇奇已被击倒！' : '') + '</div><div class="muted">每周一重置 · 本周截止 ' + String(s.ends).slice(5).replace('-', '月') + '日</div></div>' +
+      '<div class="card"><h3>⚔️ 本周伤害榜</h3><div id="bossBoard"><div class="muted tc">加载中…</div></div></div>' +
       '<div class="card"><div class="row" style="align-items:center"><div><div class="muted">我本周伤害</div><div style="font-size:24px;font-weight:900;color:#FDE68A">' + s.my_week + '</div></div><div style="text-align:right"><div class="muted">今日入场券</div><div class="tix" style="justify-content:flex-end">' + tix + '</div></div></div></div>' +
       '<button class="btn p" id="goB"' + (s.my_today >= 3 ? ' disabled' : '') + '>' + (s.my_today >= 3 ? '今天 3 次已用完' : '⚔️ 进场挑战（20 题）') + '</button><div class="mt">' + regCard() + '</div>';
     var b = $('goB'); if (b) b.onclick = startBoss;
+    rpc('pk_boss_board').then(function (rows) { var el = $('bossBoard'); if (el) el.innerHTML = boardHtml(rows, ' 血', 'dmg', '本周还没有人对奇奇造成伤害'); }).catch(function (e) { var el = $('bossBoard'); if (el) el.innerHTML = '<div class="muted tc">' + errMsg(e) + '</div>'; });
   }).catch(function (e) { $('tab-boss').innerHTML = '<div class="card empty">' + errMsg(e) + '</div>'; });
 }
 var RN = { n: '普通', r: '稀有', l: '传说' };
@@ -119,11 +140,11 @@ function renderCards() {
     var mine = {}; (res[0] || []).forEach(function (c) { mine[c.w] = c; }); me = res[1]; renderMe();
     var h = '<div class="card tc"><div style="font-size:18px;font-weight:900">🎁 盲盒 × ' + me.boxes + '</div><div class="muted">赢下对战 / 挑战卡、爬到 10 层、单次 Boss 伤害 ≥100 可得盲盒</div>' +
       '<button class="btn mt" id="openBox"' + (me.boxes ? '' : ' disabled') + '>开盲盒</button></div><div id="boxStage"></div>';
-    SETS.forEach(function (s) {
+    SETS.forEach(function (s, si) {
       var got = s.ids.filter(function (id) { return mine[id]; }).length, full = got === s.ids.length;
       h += '<div class="card"><div class="prog"><span>📚 ' + esc(s.name) + '</span><span style="color:#FDE68A">' + got + ' / ' + s.ids.length + '</span></div><div class="bar" style="margin-bottom:10px"><i style="width:' + Math.round(got / s.ids.length * 100) + '%"></i></div><div class="album">' +
         s.ids.map(function (id) { var w = W[id - 1]; return mine[id] ? '<div class="mini ' + RAR[id] + '" title="' + esc(w[1]) + '">' + esc(w[0]) + (mine[id].n > 1 ? '<br>×' + mine[id].n : '') + '</div>' : '<div class="mini u">?</div>'; }).join('') +
-        '</div><div class="unlock">🏠 ' + (full ? '已集齐！可解锁小屋专属家具 / 宠物装扮（预览）' : '集齐整套可解锁小屋专属家具 / 宠物装扮（预览）') + '</div></div>';
+        '</div><div class="unlock">🏅 ' + ((me.badges || []).indexOf(si + 1) >= 0 ? '已获得「' + esc(s.name) + '」纪念徽章' : '集齐整套可获得纪念徽章') + '</div></div>';
     });
     h += '<div class="card"><h3>📕 我的错词</h3><div id="wrongBox">' + (me.is_guest ? '<div class="reg"><div style="flex:1;font-size:13px">注册登录后可查看对战中答错的词</div><a href="' + SITE + '?src=pk_reg">注册 / 登录</a></div>' : '<div class="empty">加载中…</div>') + '</div></div>';
     $('tab-cards').innerHTML = h;
@@ -137,6 +158,7 @@ function openBox() {
     var w = W[r.word_id - 1] || ['?', '?'];
     $('boxStage').innerHTML = '<div class="box"><div class="ray"></div><div class="wcard flip ' + (r.rarity === 'l' ? '' : r.rarity) + '"><span class="lv">★ ' + RN[r.rarity] + '</span><div class="en">' + esc(w[0]) + '</div><div class="zh">' + esc(w[1]) + '</div><div class="ex">' + (r.dup ? '重复卡 · 已收入图鉴' : '新卡！已收入图鉴') + '</div></div></div>';
     r.rarity === 'l' ? SND.win() : SND.hit(); speak(w[0]);
+    if (r.badge) { SND.win(); toast('🏅 集齐「' + (SETS[r.badge - 1] ? SETS[r.badge - 1].name : '') + '」，获得纪念徽章！'); }
     setTimeout(function () { var y = $('boxStage').getBoundingClientRect().top + scrollY - 10; window.scrollTo(0, y); }, 50);
     setTimeout(function () { var st = $('boxStage').innerHTML; renderCards(); setTimeout(function () { if ($('boxStage')) $('boxStage').innerHTML = st; }, 600); }, 2600);
   }).catch(function (e) { toast(errMsg(e)); b.disabled = false; });
@@ -154,7 +176,7 @@ function buildQ(qid, i, forceType) {
   while (opts.length < 4 && guard++ < 400) { var c = pool[Math.floor(r() * pool.length)]; if (opts.indexOf(c) < 0 && !opts.some(function (o) { return clash(W[o - 1], W[c - 1]); })) opts.push(c); }
   shuffle(opts, r);
   var type = forceType || (i % 3 === 2 ? 'listen' : 'zh2en');
-  return { qid: qid, type: type, word: w, opts: opts, ans: opts.indexOf(qid) };
+  return { qid: qid, type: type, word: w, opts: opts, ans: opts.indexOf(qid), tier: w[2] };
 }
 
 var G = null;
@@ -174,6 +196,8 @@ function startGame(cfg) {
     (cfg.items ? '<div class="items" id="gItems"><div class="item' + (opp.kind === 'ghost' || opp.kind === 'live' ? '' : ' off') + '" data-it="freeze"><i>❄️</i>冻结对手3秒<small>积分价格待定</small></div><div class="item" data-it="cut"><i>✂️</i>去掉一个错误项<small>积分价格待定</small></div><div class="item" data-it="dbl"><i>✖️2</i>下题双倍<small>积分价格待定</small></div></div>' : '');
   if (cfg.items) $('gItems').addEventListener('click', function (e) { var el = e.target.closest('.item'); if (el) useItem(el.getAttribute('data-it'), el); });
   show('game');
+  if (me && me.m) addNameBadge('L');
+  if (opp.m) addNameBadge('R');
   if (cfg.init) cfg.init();
   G.start = performance.now();
   nextQ();
@@ -192,11 +216,13 @@ function nextQ() {
   if (!q) return finish('out');
   G.q = q; G.limit = cfg.limit ? cfg.limit(G.i) : 6000; G.answered = false; G.lastTick = -1;
   $('gCnt').textContent = cfg.counter ? cfg.counter(G) : '第 ' + (G.i + 1) + ' 题';
-  $('gQ').innerHTML = q.type === 'listen' ? '<div class="k">听发音，选出正确单词</div><button class="listen" id="gSpk">🔊</button>' : '<div class="k">看中文选英文</div><div class="w">' + esc(q.word[1]) + '</div>';
+  var tt = '<span class="tag t' + q.tier + '">' + TN[q.tier] + '</span> ';
+  $('gQ').innerHTML = q.type === 'listen' ? '<div class="k">' + tt + '听发音，选出正确单词</div><button class="listen" id="gSpk">🔊</button>' : '<div class="k">' + tt + '看中文选英文</div><div class="w">' + esc(q.word[1]) + '</div>';
   $('gOpts').innerHTML = q.opts.map(function (id, k) { return '<button class="opt" data-k="' + k + '">' + esc(W[id - 1][0]) + '</button>'; }).join('');
   if (q.type === 'listen') { speak(q.word[0]); $('gSpk').onclick = function () { speak(q.word[0]); }; }
   $('gOpts').onclick = function (e) { var b = e.target.closest('.opt'); if (b) answer(+b.getAttribute('data-k')); };
-  if (window.__pkDebug) window.__pkCur = { ans: q.ans, i: G.i };
+  if (window.__pkDebug) { window.__pkCur = { ans: q.ans, i: G.i, tier: q.tier }; (window.__pkTiers = window.__pkTiers || []).push(q.tier); }
+  var exb = $('gEx'); if (exb) exb.remove();
   G.qShown = performance.now();
 }
 function loop(now) {
@@ -246,9 +272,12 @@ function answer(k) {
     if (cfg.onMiss) cfg.onMiss(G, ev);
   }
   G.run.push(ev);
+  if (cfg.adapt) cfg.adapt(ok);
+  var hasEx = !ok && q.word[3];
+  if (hasEx) { var eb = document.createElement('div'); eb.className = 'exbox'; eb.id = 'gEx'; eb.innerHTML = '<b>' + esc(q.word[0]) + '</b> ' + esc(q.word[1]) + '<div>' + esc(q.word[3]) + '</div><div class="zh">' + esc(q.word[4]) + '</div>'; $('gStage').appendChild(eb); }
   if (cfg.after) cfg.after(G, ev);
   if (!G || G.ended) return;
-  var tm = setTimeout(nextQ, ok ? 450 : 900); G.timers.push(tm);
+  var tm = setTimeout(nextQ, ok ? 450 : (hasEx ? 2000 : 900)); G.timers.push(tm);
 }
 function onOpp(e) { if (G && G.cfg.onOpp) G.cfg.onOpp(G, e); }
 function finish(reason) { if (!G || G.ended) return; G.reason = reason; var g = G; setTimeout(function () { if (G === g) endGame(false); }, 600); G.answered = true; }
@@ -264,18 +293,46 @@ function useItem(it, el) {
 function setHp(side, hp, label) { var el = $(side === 'L' ? 'gHpL' : 'gHpR'); if (!el) return; el.querySelector('i').style.width = Math.max(0, hp) + '%'; el.querySelector('em').textContent = label; }
 function frozeMe() { if (!G) return; G.frozenTill = performance.now() + 3000; var f = document.createElement('div'); f.className = 'frozen'; f.textContent = '❄️'; $('gStage').appendChild(f); setTimeout(function () { f.remove(); }, 3000); toast('你被对手冻结 3 秒！'); }
 
+/* ---------- adaptive difficulty (v2) ---------- */
+var TN = window.PK_TIER_NAMES || ['', '简单', '面试', '进阶'];
+var DIFF = { easy: { name: '简单', spec: [[1, 20]] }, normal: { name: '普通', spec: [[1, 12], [2, 8]] }, hard: { name: '困难', spec: [[2, 10], [3, 10]] } };
+/* 段位决定题库上限：青铜/白银 只出简单；黄金/铂金 加入面试；钻石/王者 加入进阶 */
+function capOf(rating) { var k = tierOf(rating || 0).idx; return k <= 1 ? 1 : k <= 3 ? 2 : 3; }
+function myCap() { return capOf(me ? me.rating : 0); }
+/* 从简单开始；连对 3 题升一档（不超过段位上限），答错降一档 */
+function adaptive(cap, forceType) {
+  var st = { tier: 1, run: 0, used: {}, tiers: [] };
+  st.gen = function (i) {
+    var pool = wordsByLevel(st.tier).filter(function (id) { return !st.used[id]; });
+    if (!pool.length) { st.used = {}; pool = wordsByLevel(st.tier); }
+    var id = pool[Math.floor(Math.random() * pool.length)]; st.used[id] = 1; st.tiers.push(st.tier);
+    return buildQ(id, i, forceType || (Math.random() < 0.3 ? 'listen' : 'zh2en'));
+  };
+  st.adapt = function (ok) {
+    var old = st.tier;
+    if (ok) { st.run++; if (st.run >= 3 && st.tier < cap) { st.tier++; st.run = 0; } }
+    else { st.run = 0; if (st.tier > 1) st.tier--; }
+    if (st.tier !== old) toast(st.tier > old ? '⬆ 升级到「' + TN[st.tier] + '」词' : '⬇ 回到「' + TN[st.tier] + '」词');
+  };
+  return st;
+}
+function randQids(n) { return shuffle(wordsByLevel(1)).slice(0, n); }
+
 /* ---------- HP battle ---------- */
-function hpCfg(qids, opp, extra) {
+/* 公平对战：双方各按自己的水平出题（自适应），伤害只看对错和速度 */
+function hpCfg(opp, extra) {
+  var ad = adaptive(myCap());
   var cfg = {
-    mode: 'hp', qids: qids, maxQ: qids.length, items: true, opp: opp, tag: opp.kind === 'dummy' ? '录制战斗' : '血条对战',
-    top: hpBarsHtml(me ? me.nickname : '我', tierOf(me ? me.rating : 0).name, opp.name, opp.sub || '', opp.kind === 'dummy' ? '🦊' : '🐶', '100 / 100', '100 / 100'),
+    mode: 'hp', gen: ad.gen, adapt: ad.adapt, ad: ad, maxQ: 80, items: true, opp: opp, tag: opp.kind === 'dummy' ? '录制战斗' : '血条对战',
+    top: hpBarsHtml(me ? me.nickname : '我', tierOf(me ? me.rating : 0).name, opp.name, opp.sub || '', opp.kind === 'dummy' ? qiqiImg() : '🐶', '100 / 100', '100 / 100'),
     onHit: function (g, ev) {
       setHp('R', 100 - g.dealt, Math.max(0, 100 - g.dealt) + ' / 100');
-      if (opp.kind === 'live' && opp.send) opp.send('hit', { d: ev.d, crit: ev.crit, dealt: g.dealt });
+      if (opp.kind === 'live' && opp.send) opp.send('hit', { d: ev.d, crit: ev.crit, dealt: g.dealt, tier: g.q.tier });
       if (g.dealt >= 100) { g.won = true; g.killMs = ev.t; if (opp.kind === 'live' && opp.send) opp.send('end', { dealt: g.dealt }); finish('ko'); }
     },
     onOpp: function (g, e) {
       if (g.ended || g.answered && g.reason) return;
+      if (e.tier) { var sub = document.querySelector('#gOpp .muted'); if (sub) sub.textContent = '对手题目：' + TN[e.tier]; }
       g.taken += e.d; setHp('L', 100 - g.taken, Math.max(0, 100 - g.taken) + ' / 100');
       var v = $('gVs'); v.classList.remove('shake'); void v.offsetWidth; v.classList.add('shake');
       fx((e.crit ? '暴击 ' : '') + '-' + e.d, '6%', '-60px', e.crit); SND.bad();
@@ -287,27 +344,26 @@ function hpCfg(qids, opp, extra) {
   return cfg;
 }
 function startHpCreate() {
-  var qids = pickIds([[1, 30], [2, 35], [3, 15]]);
-  modal('<h3>🥊 发起血条对战</h3><div class="muted" style="margin:6px 0 12px">先打一局「奇奇木桩」录下你的战斗。<br>好友打开链接时：你在线就实时对战，不在线就和你的录像对打。</div><button class="btn p" id="mGo">开始录制</button><button class="btn g mt" id="mX">取消</button>', function (box, close) {
+  modal('<h3>🥊 发起血条对战</h3><div class="muted" style="margin:6px 0 12px">先打一局「奇奇木桩」录下你的战斗。<br>好友打开链接时：你在线就实时对战，不在线就和你的录像对打。<br>双方各按自己的水平出题，只比对错和速度。</div><button class="btn p" id="mGo">开始录制</button><button class="btn g mt" id="mX">取消</button>', function (box, close) {
     box.querySelector('#mX').onclick = close;
-    box.querySelector('#mGo').onclick = function () { close(); startGame(hpCfg(qids, { kind: 'dummy', name: '奇奇木桩', sub: '不还手' }, { onEnd: function (g) { onHpCreated(g, qids); } })); };
+    box.querySelector('#mGo').onclick = function () { close(); startGame(hpCfg({ kind: 'dummy', name: '奇奇木桩', sub: '不还手' }, { onEnd: function (g) { onHpCreated(g); } })); };
   });
 }
-function onHpCreated(g, qids) {
+function onHpCreated(g) {
   var run = g.run.filter(function (e) { return e.ok; }).map(function (e) { return { t: e.t, d: e.d, crit: e.crit ? 1 : 0 }; });
   var kill = g.won ? g.killMs : null;
   resultLoading();
-  rpc('pk_create_challenge', { p_kind: 'hp', p_qids: qids, p_score: g.score, p_run: run, p_kill_ms: kill, p_src: SRC }).then(function (cid) {
+  rpc('pk_create_challenge_v2', { p_kind: 'hp', p_qids: randQids(30), p_score: g.score, p_run: run, p_diff: null, p_kill_ms: kill, p_src: SRC }).then(function (cid) {
     var open = (ls('pk_hp_open') || []).filter(function (x) { return x.exp > Date.now(); }); open.unshift({ id: cid, exp: Date.now() + 864e5 }); ls('pk_hp_open', open.slice(0, 5));
     listenOwn(cid);
-    return rpc('pk_submit', { p_mode: 'practice', p_score: g.score, p_correct: g.correct, p_total: g.total, p_wrong: g.wrong, p_src: SRC }).then(function (p) { me = p; renderMe(); showHpWait(cid, g, kill); });
+    return rpc('pk_submit_v2', { p_mode: 'practice', p_score: g.score, p_correct: g.correct, p_total: g.total, p_wrong: g.wrong, p_src: SRC }).then(function (p) { me = p; renderMe(); showHpWait(cid, g, kill); });
   }).catch(function (e) { resultErr(e); });
 }
 function showHpWait(cid, g, kill) {
   var url = link(cid), poster = drawPoster({ head: '血条对战', big: kill ? (kill / 1000).toFixed(1) : String(g.dealt), unit: kill ? '秒' : '伤害', line1: kill ? '我击倒了奇奇木桩' : '我对奇奇木桩打出', line2: '来和我对打吗？', stats: [[g.correct + '/' + g.total, '答对'], [g.fastest ? fmtMs(g.fastest) : '-', '最快一题'], ['x' + g.maxCombo, '最高连击']], url: url });
   $('result').innerHTML = '<div class="top"><div class="logo">🥊 对战<b>已发起</b></div><span class="pill">24 小时有效</span></div><img class="poster-img" src="' + poster + '" alt="战绩海报">' +
-    '<div class="card tc"><div id="waitTxt"><span class="wait">⏳</span> 等待对手应战… 保持此页打开就能实时对战</div><div class="linkbox">' + esc(url) + '</div></div>' + shareBtns() + '<button class="btn g mt" id="rHome">返回擂台</button>';
-  bindShare(url, poster, '我发起了单词血条对战，来和我对打！'); $('rHome').onclick = goHome; show('result');
+    '<div class="card tc"><div id="waitTxt"><span class="wait">⏳</span> 等待对手应战… 保持此页打开就能实时对战</div><div class="linkbox">' + esc(url) + '</div></div>' + shareBtns() + wrongBlock(g) + '<button class="btn g mt" id="rHome">返回擂台</button>';
+  bindShare(url, poster, '我发起了单词血条对战，来和我对打！'); bindWrong(g); $('rHome').onclick = goHome; show('result');
 }
 
 /* ---------- live channel ---------- */
@@ -324,33 +380,32 @@ function chan(cid) {
 function send(cid, ev, payload) { var c = chans[cid]; if (c) c.ch.send({ type: 'broadcast', event: ev, payload: payload }); }
 function listenOwn(cid) {
   var c = chan(cid); if (!c) return;
-  c.ready.then(function (ok) { if (ok) c.ch.track({ role: 'creator', name: me.nickname }); });
+  c.ready.then(function (ok) { if (ok) c.ch.track({ role: 'creator', name: me.nickname, rating: me.rating }); });
   c.handlers.invite = function (p) {
     if (inGame) { send(cid, 'decline', { to: p.from, busy: true }); return; }
     SND.win();
-    modal('<h3>⚔️ ' + esc(p.name) + ' 来应战了！</h3><div class="muted" style="margin:6px 0 12px">现在开始实时血条对战？</div><button class="btn p" id="mOk">开始实时对战</button><button class="btn g mt" id="mNo">稍后</button>', function (box, close) {
+    var t = tierOf(p.rating || 0);
+    modal('<h3>⚔️ ' + esc(p.name) + '（' + t.name + '）来应战了！</h3><div class="muted" style="margin:6px 0 12px">现在开始实时血条对战？双方各按自己的水平出题。</div><button class="btn p" id="mOk">开始实时对战</button><button class="btn g mt" id="mNo">稍后</button>', function (box, close) {
       box.querySelector('#mNo').onclick = function () { send(cid, 'decline', { to: p.from }); close(); };
-      box.querySelector('#mOk').onclick = function () { close(); send(cid, 'accept', { to: p.from, delay: 3000 }); liveStart(cid, p.qids || null, { id: p.from, name: p.name }, true); };
+      box.querySelector('#mOk').onclick = function () { close(); send(cid, 'accept', { to: p.from, delay: 3000 }); liveStart(cid, { id: p.from, name: p.name }, true); };
     });
   };
 }
-function liveStart(cid, qids, oppInfo, isCreator) {
-  var go = function (q) {
-    countdown(function () {
-      var c = chans[cid], opp = { kind: 'live', name: oppInfo.name, sub: '在线', send: function (ev, pl) { send(cid, ev, pl); } };
-      var cfg = hpCfg(q, opp, { onEnd: function (g) { liveDone(cid, g, oppInfo, isCreator); } });
-      c.handlers.hit = function (p) { onOpp(p); };
-      c.handlers.freeze = function () { frozeMe(); };
-      c.handlers.end = function () { if (G && !G.won) { G.won = false; finish('ko'); } };
-      c.handlers.bye = function () { if (G && !G.ended) { toast('对手已离开'); G.won = G.dealt >= G.taken; finish('left'); } };
-      startGame(cfg);
-    });
-  };
-  if (qids) go(qids); else rpc('pk_get_challenge', { p_id: cid }).then(function (ch) { go(ch.qids); });
+function liveStart(cid, oppInfo, isCreator) {
+  countdown(function () {
+    var c = chans[cid], opp = { kind: 'live', name: oppInfo.name, m: oppInfo.m, sub: '在线', send: function (ev, pl) { send(cid, ev, pl); } };
+    var cfg = hpCfg(opp, { onEnd: function (g) { liveDone(cid, g, oppInfo, isCreator); } });
+    c.handlers.hit = function (p) { onOpp(p); };
+    c.handlers.freeze = function () { frozeMe(); };
+    c.handlers.end = function () { if (G && !G.won) { G.won = false; finish('ko'); } };
+    c.handlers.bye = function () { if (G && !G.ended) { toast('对手已离开'); G.won = G.dealt >= G.taken; finish('left'); } };
+    startGame(cfg);
+    if (oppInfo.m === undefined && oppInfo.id) rpc('pk_member_flags', { p_ids: [oppInfo.id] }).then(function (f) { if (f && f[oppInfo.id]) addNameBadge('R'); }).catch(function () {});
+  });
 }
 function liveDone(cid, g, oppInfo, isCreator) {
   resultLoading();
-  rpc('pk_submit', { p_mode: 'hp_live', p_challenge: cid, p_won: !!g.won, p_correct: g.correct, p_total: g.total, p_score: g.score, p_damage: Math.min(400, g.dealt), p_ms: g.killMs || null, p_wrong: g.wrong, p_src: SRC })
+  rpc('pk_submit_v2', { p_mode: 'hp_live', p_challenge: cid, p_won: !!g.won, p_correct: g.correct, p_total: g.total, p_score: g.score, p_damage: Math.min(400, g.dealt), p_ms: g.killMs || null, p_wrong: g.wrong, p_src: SRC, p_opp: oppInfo.id || null })
     .then(function (p) { me = p; renderMe(); hpResult(cid, g, oppInfo.name, p, isCreator); }).catch(resultErr);
 }
 function countdown(cb) {
@@ -370,20 +425,21 @@ function loadChallenge(cid) {
 function rankHtml(ch, mineId) {
   var rows = ch.ranking || [];
   if (!rows.length) return '<div class="empty">还没有人应战</div>';
-  if (ch.kind === 'hp') return '<div class="list">' + rows.slice(0, 20).map(function (r) { return '<div class="it' + (r.id === mineId ? ' me' : '') + '"><span class="no">' + (r.is_creator ? '👑' : (r.won ? '胜' : '负')) + '</span><span class="nm2">' + esc(r.name) + (r.is_creator ? '（发起人）' : '') + (r.id === mineId ? '（我）' : '') + '</span><span class="sc">' + (r.is_creator ? '' : (r.won ? '击败擂主' : '被击败')) + '</span></div>'; }).join('') + '</div>';
-  return '<div class="list">' + rows.slice(0, 20).map(function (r, i) { return '<div class="it ' + (['g', 's', 'b'][i] || '') + (r.id === mineId ? ' me' : '') + '"><span class="no">' + (i + 1) + '</span><span class="nm2">' + esc(r.name) + (i === 0 ? ' 👑' : '') + (r.id === mineId ? '（我）' : '') + '</span><span class="sc">' + r.score + '</span></div>'; }).join('') + '</div>';
+  if (ch.kind === 'hp') return '<div class="list">' + rows.slice(0, 20).map(function (r) { return '<div class="it' + (r.id === mineId ? ' me' : '') + '"><span class="no">' + (r.is_creator ? '👑' : (r.won ? '胜' : '负')) + '</span><span class="nm2">' + nm(r.name, r.m) + (r.is_creator ? '（发起人）' : '') + (r.id === mineId ? '（我）' : '') + '</span><span class="sc">' + (r.is_creator ? '' : (r.won ? '击败擂主' : '被击败')) + '</span></div>'; }).join('') + '</div>';
+  return '<div class="list">' + rows.slice(0, 20).map(function (r, i) { return '<div class="it ' + (['g', 's', 'b'][i] || '') + (r.id === mineId ? ' me' : '') + '"><span class="no">' + (i + 1) + '</span><span class="nm2">' + nm(r.name, r.m) + (i === 0 ? ' 👑' : '') + (r.id === mineId ? '（我）' : '') + '</span><span class="sc">' + r.score + '</span></div>'; }).join('') + '</div>';
 }
 function leftTime(exp) { var s = Math.max(0, (new Date(exp).getTime() - Date.now()) / 1000 | 0); var h = s / 3600 | 0, m = (s % 3600) / 60 | 0, ss = s % 60; return (h < 10 ? '0' : '') + h + ':' + (m < 10 ? '0' : '') + m + ':' + (ss < 10 ? '0' : '') + ss; }
+function diffTag(d) { return d && DIFF[d] ? '<span class="tag">难度：' + DIFF[d].name + '</span>' : ''; }
 function renderLand(ch) {
-  var mine = me && ch.creator === me.id, champ = (ch.ranking || [])[0];
+  var mine = me && ch.creator === me.id, champ = (ch.ranking || [])[0], ct = tierOf(ch.creator_rating || 0);
   var head = '<div class="top"><div class="logo">' + (ch.kind === 'hp' ? '🥊 血条<b>对战</b>' : '📨 挑战<b>卡</b>') + '</div><span class="pill" id="lLeft">' + (ch.expired ? '已结束' : '⏳ 剩 ' + leftTime(ch.expires_at)) + '</span></div>';
   var top = ch.kind === 'score'
-    ? '<div class="card champ"><div class="crown">👑</div><div class="muted">当前擂主</div><div style="font-size:24px;font-weight:900">' + esc(champ ? champ.name : ch.creator_name) + ' · ' + (champ ? champ.score : ch.creator_score) + ' 分</div><div class="muted">' + (ch.challengers ? '已有 ' + ch.challengers + ' 人应战' : '还没有人应战') + ' · 20 题 · 每题 6 秒</div></div>'
-    : '<div class="card champ"><div class="crown">🥊</div><div style="font-size:22px;font-weight:900">' + esc(ch.creator_name) + ' 发起血条对战</div><div class="muted">' + (ch.kill_ms ? '录像：' + (ch.kill_ms / 1000).toFixed(1) + ' 秒击倒木桩' : '录像已就绪') + ' · 双方各 100 血</div><div class="muted" id="liveSt">' + (ch.expired ? '' : '正在查看对方是否在线…') + '</div></div>';
+    ? '<div class="card champ"><div class="crown">👑</div><div class="muted">当前擂主</div><div style="font-size:24px;font-weight:900">' + (champ ? nm(champ.name, champ.m) : nm(ch.creator_name, ch.creator_m)) + ' · ' + (champ ? champ.score : ch.creator_score) + ' 分</div><div class="muted">' + (ch.challengers ? '已有 ' + ch.challengers + ' 人应战' : '还没有人应战') + ' · 20 题 · 每题 6 秒</div><div class="mt">' + diffTag(ch.diff) + ' <span class="tag">发起人：' + ct.name + '</span></div></div>'
+    : '<div class="card champ"><div class="crown">🥊</div><div style="font-size:22px;font-weight:900">' + nm(ch.creator_name, ch.creator_m) + '（' + ct.name + '）发起血条对战</div><div class="muted">' + (ch.kill_ms ? '录像：' + (ch.kill_ms / 1000).toFixed(1) + ' 秒击倒木桩' : '录像已就绪') + ' · 双方各 100 血</div><div class="muted">双方各按自己的水平出题，只比对错和速度</div><div class="muted" id="liveSt">' + (ch.expired ? '' : '正在查看对方是否在线…') + '</div></div>';
   var btns = '';
   if (mine) btns = '<div class="card tc muted">这是你发起的挑战' + (ch.kind === 'hp' && !ch.expired ? '，保持此页打开，有人应战会提醒你' : '') + '<div class="linkbox">' + esc(link(ch.id)) + '</div></div>' + shareBtns();
   else if (ch.expired) btns = '<div class="card tc">这张挑战卡已过期（24 小时）</div><button class="btn p" id="lNew">我也发一张挑战卡</button>';
-  else btns = (ch.kind === 'hp' ? '<button class="btn p hide" id="lLive">⚡ 对方在线 · 实时对战</button><button class="btn ' + 'mt" id="lGo">⚔️ 和录像对打（免注册）</button>' : '<button class="btn p" id="lGo">⚔️ 应战（免注册）</button>') + '<div class="muted tc mt">同一套题、同样限时，打完直接看对比</div>';
+  else btns = (ch.kind === 'hp' ? '<button class="btn p hide" id="lLive">⚡ 对方在线 · 实时对战</button><button class="btn mt" id="lGo">⚔️ 和录像对打（免注册）</button>' : '<button class="btn p" id="lGo">⚔️ 应战（免注册）</button>') + '<div class="muted tc mt">' + (ch.kind === 'hp' ? '打完直接看结果' : '同一套题、同样限时，打完直接看对比') + '</div>';
   $('land').innerHTML = head + top + '<div class="card"><h3>' + (ch.kind === 'hp' ? '⚔️ 应战记录' : '🏆 挑战排名') + '</h3>' + rankHtml(ch, me && me.id) + '</div>' + btns + '<button class="btn g mt" id="lHome">逛逛单词擂台</button>';
   $('lHome').onclick = goHome;
   if (mine) bindShare(link(ch.id), null, ch.kind === 'hp' ? '来和我单词血条对战！' : '我在单词擂台等你应战！');
@@ -396,39 +452,46 @@ function renderLand(ch) {
       var online = Object.keys(state).some(function (k) { return k === ch.creator; });
       var b = $('lLive'), st = $('liveSt'); if (b) b.classList.toggle('hide', !online); if (st) st.innerHTML = online ? '<span class="live">对方在线</span>' : '对方不在线，可以和录像对打';
     };
-    c.ready.then(function (ok) { if (!ok) { var st = $('liveSt'); if (st) st.textContent = '实时连接失败，可以和录像对打'; } else c.ch.track({ role: 'challenger', name: me.nickname }); });
+    c.ready.then(function (ok) { if (!ok) { var st = $('liveSt'); if (st) st.textContent = '实时连接失败，可以和录像对打'; } else c.ch.track({ role: 'challenger', name: me.nickname, rating: me.rating }); });
     $('lLive').onclick = function () {
       var b = $('lLive'); b.disabled = true; b.textContent = '已邀请，等待对方接受…';
       var to = setTimeout(function () { c.handlers.accept = null; b.disabled = false; b.textContent = '⚡ 对方在线 · 实时对战'; toast('对方暂未接受，可以先和录像对打'); }, 15000);
-      c.handlers.accept = function (p) { if (p.to !== me.id) return; clearTimeout(to); c.handlers.accept = null; liveStart(ch.id, ch.qids, { id: ch.creator, name: ch.creator_name }, false); };
+      c.handlers.accept = function (p) { if (p.to !== me.id) return; clearTimeout(to); c.handlers.accept = null; liveStart(ch.id, { id: ch.creator, name: ch.creator_name, m: ch.creator_m }, false); };
       c.handlers.decline = function (p) { if (p.to !== me.id) return; clearTimeout(to); b.disabled = false; b.textContent = '⚡ 对方在线 · 实时对战'; toast(p.busy ? '对方正在对战中，可以先和录像对打' : '对方稍后再战，可以先和录像对打'); };
-      send(ch.id, 'invite', { from: me.id, name: me.nickname });
+      send(ch.id, 'invite', { from: me.id, name: me.nickname, rating: me.rating });
     };
   }
   clearInterval(renderLand._t); if (!ch.expired) renderLand._t = setInterval(function () { var el = $('lLeft'); if (el && $('land').classList.contains('on')) el.textContent = '⏳ 剩 ' + leftTime(ch.expires_at); }, 1000);
 }
 function startHpGhost(ch) {
-  var opp = { kind: 'ghost', name: ch.creator_name, sub: '录像', run: ch.creator_run || [] };
-  startGame(hpCfg(ch.qids, opp, { onEnd: function (g) {
+  var opp = { kind: 'ghost', name: ch.creator_name, m: ch.creator_m, sub: '录像', run: ch.creator_run || [] };
+  startGame(hpCfg(opp, { onEnd: function (g) {
     if (g.won === undefined) g.won = g.dealt > g.taken;
     resultLoading();
-    rpc('pk_submit', { p_mode: 'hp', p_challenge: ch.id, p_won: !!g.won, p_correct: g.correct, p_total: g.total, p_score: g.score, p_damage: Math.min(400, g.dealt), p_ms: g.killMs || null, p_wrong: g.wrong, p_src: SRC })
+    rpc('pk_submit_v2', { p_mode: 'hp', p_challenge: ch.id, p_won: !!g.won, p_correct: g.correct, p_total: g.total, p_score: g.score, p_damage: Math.min(400, g.dealt), p_ms: g.killMs || null, p_wrong: g.wrong, p_src: SRC })
       .then(function (p) { me = p; renderMe(); hpResult(ch.id, g, ch.creator_name, p, false); }).catch(resultErr);
   } }));
 }
+function eloLine(p) {
+  if (!p || p.opp_rating == null) return '';
+  return '<div class="card tc" style="font-size:13px">对手段位 <b>' + tierOf(p.opp_rating).name + '</b> · 我的段位 <b>' + tierOf(p.before).name + '</b> → 段位分 <b style="color:' + (p.delta >= 0 ? '#34D399' : '#FDA4AF') + '">' + (p.delta >= 0 ? '+' : '') + p.delta + '</b><div class="muted">强胜弱少加分，弱胜强多加分（Elo）</div></div>';
+}
+function upsetPoster(p, oppName, g) {
+  return drawPoster({ head: '以弱胜强', big: '胜', unit: '', line1: '我（' + tierOf(p.before).name + '）击败了', line2: oppName + '（' + tierOf(p.opp_rating).name + '）', stats: [[g.correct + '/' + g.total, '答对'], ['+' + p.delta, '段位分'], ['x' + g.maxCombo, '最高连击']], url: location.origin + location.pathname, upset: true });
+}
 function hpResult(cid, g, oppName, p, isCreator) {
   g.won ? SND.win() : SND.lose();
-  var poster = drawPoster({ head: '血条对战', big: g.won ? '胜' : '败', unit: '', line1: g.won ? '我击败了 ' + oppName : '惜败 ' + oppName, line2: g.won ? '还有谁敢来？' : '下次一定赢回来', stats: [[g.correct + '/' + g.total, '答对'], [String(Math.min(100, g.dealt)), '造成伤害'], ['x' + g.maxCombo, '最高连击']], url: location.origin + location.pathname });
-  $('result').innerHTML = '<div class="top"><div class="logo">' + (g.won ? '🎉 你<b>赢了</b>' : '💪 再接<b>再厉</b>') + '</div><span class="pill">战力 ' + (p.delta >= 0 ? '+' : '') + p.delta + '</span></div><img class="poster-img" src="' + poster + '" alt="战绩海报">' + boxLine(p) +
-    (isCreator ? '' : '<button class="btn p" id="rRev">🔥 复仇！发起我的血条对战</button>') + '<div class="row mt"><button class="btn c sm" id="rSave">💾 保存海报</button><button class="btn g sm" id="rRank">看应战记录</button></div>' + regCard() + '<button class="btn g mt" id="rHome">返回擂台</button>';
+  var poster = p.upset ? upsetPoster(p, oppName, g) : drawPoster({ head: '血条对战', big: g.won ? '胜' : '败', unit: '', line1: g.won ? '我击败了 ' + oppName : '惜败 ' + oppName, line2: g.won ? '还有谁敢来？' : '下次一定赢回来', stats: [[g.correct + '/' + g.total, '答对'], [String(Math.min(100, g.dealt)), '造成伤害'], ['x' + g.maxCombo, '最高连击']], url: location.origin + location.pathname });
+  $('result').innerHTML = '<div class="top"><div class="logo">' + (p.upset ? '🔥 以弱<b>胜强</b>' : g.won ? '🎉 你<b>赢了</b>' : '💪 再接<b>再厉</b>') + '</div><span class="pill">段位分 ' + (p.delta >= 0 ? '+' : '') + p.delta + '</span></div><img class="poster-img" src="' + poster + '" alt="战绩海报">' + eloLine(p) + boxLine(p) +
+    (isCreator ? '' : '<button class="btn p" id="rRev">🔥 复仇！发起我的血条对战</button>') + '<div class="row mt"><button class="btn c sm" id="rSave">💾 保存海报</button><button class="btn g sm" id="rRank">看应战记录</button></div>' + wrongBlock(g) + regCard() + '<button class="btn g mt" id="rHome">返回擂台</button>';
   if ($('rRev')) $('rRev').onclick = startHpCreate;
-  $('rSave').onclick = function () { savePng(poster); }; $('rRank').onclick = function () { loadChallenge(cid); }; $('rHome').onclick = goHome; bindBox(); show('result');
+  $('rSave').onclick = function () { savePng(poster); }; $('rRank').onclick = function () { loadChallenge(cid); }; $('rHome').onclick = goHome; bindBox(); bindWrong(g); show('result');
 }
 
-/* ---------- score challenge ---------- */
-function scoreCfg(qids, opp, onEnd) {
+/* ---------- score challenge (fixed set, creator picks difficulty) ---------- */
+function scoreCfg(qids, opp, onEnd, diff) {
   var labelR = opp.kind === 'none' ? '' : '0 分';
-  return { mode: 'score', qids: qids, maxQ: 20, items: true, opp: opp, tag: '挑战卡 20 题', counter: function (g) { return '第 ' + (g.i + 1) + ' / 20 题'; },
+  return { mode: 'score', qids: qids, maxQ: 20, items: true, opp: opp, tag: '挑战卡 · ' + (DIFF[diff] ? DIFF[diff].name : '20 题'), counter: function (g) { return '第 ' + (g.i + 1) + ' / 20 题'; },
     top: hpBarsHtml(me ? me.nickname : '我', '0 分', opp.name || '等待应战', opp.kind === 'ghost' ? '擂主录像' : '', '🐶', '0 分', labelR || '—'),
     init: function () { ['gHpL', 'gHpR'].forEach(function (k) { var el = $(k); if (el) el.querySelector('i').style.width = '0%'; }); },
     after: function (g) { var el = $('gHpL'); el.querySelector('i').style.width = g.score + '%'; el.querySelector('em').textContent = g.score + ' 分'; },
@@ -436,86 +499,107 @@ function scoreCfg(qids, opp, onEnd) {
     onEnd: onEnd };
 }
 function startScoreCreate() {
-  var qids = pickIds([[1, 8], [2, 8], [3, 4]]);
+  var def = myCap() >= 3 ? 'hard' : myCap() >= 2 ? 'normal' : 'easy';
+  modal('<h3>📨 发起挑战卡</h3><div class="muted" style="margin:6px 0 12px">选难度：好友会做同一套 20 题</div>' +
+    ['easy', 'normal', 'hard'].map(function (d) { return '<button class="btn ' + (d === def ? 'p' : 'g') + ' mt" data-d="' + d + '">' + DIFF[d].name + '<span style="font-size:12px;font-weight:700;opacity:.8">（' + (d === 'easy' ? '全部简单词' : d === 'normal' ? '简单 + 面试词' : '面试 + 进阶词') + '）</span></button>'; }).join('') +
+    '<button class="btn g mt" id="mX">取消</button>', function (box, close) {
+    box.querySelector('#mX').onclick = close;
+    Array.prototype.forEach.call(box.querySelectorAll('[data-d]'), function (b) { b.onclick = function () { close(); scoreCreateGo(b.getAttribute('data-d')); }; });
+  });
+}
+function scoreCreateGo(diff) {
+  var qids = pickIds(DIFF[diff].spec);
   var cfg = scoreCfg(qids, { kind: 'none', name: '等待应战' }, function (g) {
     resultLoading();
     var run = g.run.map(function (e) { return { t: e.t, s: e.s }; });
-    rpc('pk_create_challenge', { p_kind: 'score', p_qids: qids, p_score: g.score, p_run: run, p_src: SRC }).then(function (cid) {
-      return rpc('pk_submit', { p_mode: 'score', p_challenge: cid, p_score: g.score, p_correct: g.correct, p_total: g.total, p_ms: g.run.reduce(function (a, e) { return a + e.ms; }, 0), p_wrong: g.wrong, p_src: SRC }).then(function (p) { me = p; renderMe(); scoreCreated(cid, g, p); });
+    rpc('pk_create_challenge_v2', { p_kind: 'score', p_qids: qids, p_score: g.score, p_run: run, p_diff: diff, p_src: SRC }).then(function (cid) {
+      return rpc('pk_submit_v2', { p_mode: 'score', p_challenge: cid, p_score: g.score, p_correct: g.correct, p_total: g.total, p_ms: g.run.reduce(function (a, e) { return a + e.ms; }, 0), p_wrong: g.wrong, p_src: SRC }).then(function (p) { me = p; renderMe(); scoreCreated(cid, g, p, diff); });
     }).catch(resultErr);
-  });
+  }, diff);
   startGame(cfg);
 }
-function scoreCreated(cid, g, p) {
+function scoreCreated(cid, g, p, diff) {
   SND.win();
-  var url = link(cid), poster = drawPoster({ head: '单词擂台', big: String(g.score), unit: '分', line1: '我', line2: '敢来吗？', stats: [[g.correct + '/20', '答对'], [g.fastest ? fmtMs(g.fastest) : '-', '最快一题'], ['x' + g.maxCombo, '最高连击']], url: url, scoreStyle: true });
-  $('result').innerHTML = '<div class="top"><div class="logo">🎉 挑战<b>完成</b></div><span class="pill">战力 +' + p.delta + '</span></div><img class="poster-img" id="posterImg" src="' + poster + '" alt="挑战海报">' + shareBtns() +
-    '<div class="card tc mt" style="font-size:13px">好友不用注册就能应战，同一套 20 题、同样限时<div class="linkbox">' + esc(url) + '</div></div><button class="btn g mt" id="rRank">查看挑战排名</button><button class="btn g mt" id="rHome">返回擂台</button>';
-  bindShare(url, poster, '我在单词擂台拿了 ' + g.score + ' 分，敢来挑战吗？'); $('rRank').onclick = function () { loadChallenge(cid); }; $('rHome').onclick = goHome; show('result');
+  var url = link(cid), poster = drawPoster({ head: '单词擂台 · ' + DIFF[diff].name, big: String(g.score), unit: '分', line1: '我', line2: '敢来吗？', stats: [[g.correct + '/20', '答对'], [g.fastest ? fmtMs(g.fastest) : '-', '最快一题'], ['x' + g.maxCombo, '最高连击']], url: url, scoreStyle: true });
+  $('result').innerHTML = '<div class="top"><div class="logo">🎉 挑战<b>完成</b></div><span class="pill">' + DIFF[diff].name + ' · +' + p.delta + '</span></div><img class="poster-img" id="posterImg" src="' + poster + '" alt="挑战海报">' + shareBtns() +
+    '<div class="card tc mt" style="font-size:13px">好友不用注册就能应战，同一套 20 题、同样限时<div class="linkbox">' + esc(url) + '</div></div>' + wrongBlock(g) + '<button class="btn g mt" id="rRank">查看挑战排名</button><button class="btn g mt" id="rHome">返回擂台</button>';
+  bindShare(url, poster, '我在单词擂台（' + DIFF[diff].name + '）拿了 ' + g.score + ' 分，敢来挑战吗？'); bindWrong(g); $('rRank').onclick = function () { loadChallenge(cid); }; $('rHome').onclick = goHome; show('result');
 }
 function startScoreAccept(ch) {
-  var opp = { kind: 'ghost', name: ch.creator_name, run: ch.creator_run || [] };
+  var opp = { kind: 'ghost', name: ch.creator_name, m: ch.creator_m, run: ch.creator_run || [] };
   startGame(scoreCfg(ch.qids, opp, function (g) {
     resultLoading();
     var tot = g.run.reduce(function (a, e) { return a + e.ms; }, 0);
-    rpc('pk_submit', { p_mode: 'score', p_challenge: ch.id, p_score: g.score, p_correct: g.correct, p_total: g.total, p_ms: tot, p_wrong: g.wrong, p_src: SRC })
+    rpc('pk_submit_v2', { p_mode: 'score', p_challenge: ch.id, p_score: g.score, p_correct: g.correct, p_total: g.total, p_ms: tot, p_wrong: g.wrong, p_src: SRC })
       .then(function (p) { me = p; renderMe(); return rpc('pk_get_challenge', { p_id: ch.id }).then(function (ch2) { scoreAccepted(ch2, g, p, tot); }); }).catch(resultErr);
-  }));
+  }, ch.diff));
 }
 function scoreAccepted(ch, g, p, tot) {
-  var champ = (ch.ranking || [])[0], won = p.won;
+  var champ = (ch.ranking || [])[0], won = p.won, dn = DIFF[ch.diff] ? DIFF[ch.diff].name : '';
   won ? SND.win() : SND.lose();
-  var cr = ch.creator_run || [], cCorrect = 0, cMs = 0; for (var i = 0; i < cr.length; i++) { cMs = cr[i].t; }
-  var poster = drawPoster({ head: '单词擂台', big: String(g.score), unit: '分', line1: won ? '我赢了 ' + ch.creator_name : '我挑战了 ' + ch.creator_name, line2: champ && champ.id === me.id ? '现在我是擂主！' : '你敢来吗？', stats: [[g.correct + '/20', '答对'], [g.fastest ? fmtMs(g.fastest) : '-', '最快一题'], ['x' + g.maxCombo, '最高连击']], url: location.origin + location.pathname, scoreStyle: true });
-  $('result').innerHTML = '<div class="top"><div class="logo">' + (won ? '🎉 挑战<b>成功</b>' : '💪 差一点<b>点</b>') + '</div><span class="pill">战力 +' + p.delta + '</span></div>' +
-    '<div class="card"><h3>你 vs ' + esc(ch.creator_name) + '</h3><div class="cmp"><div><div class="muted">你</div><div class="big" style="color:#F9A8D4">' + g.score + '</div><div class="muted">' + g.correct + ' 对 · 均 ' + fmtMs(tot / Math.max(1, g.total)) + '</div></div><div class="vsx">VS</div><div><div class="muted">' + esc(ch.creator_name) + '</div><div class="big" style="color:#FDE68A">' + ch.creator_score + '</div><div class="muted">发起人成绩</div></div></div></div>' +
-    '<div class="card"><h3>🏆 挑战排名</h3>' + rankHtml(ch, me.id) + '</div>' + boxLine(p) +
+  var poster = p.upset ? upsetPoster(p, ch.creator_name, g) : drawPoster({ head: '单词擂台' + (dn ? ' · ' + dn : ''), big: String(g.score), unit: '分', line1: won ? '我赢了 ' + ch.creator_name : '我挑战了 ' + ch.creator_name, line2: champ && champ.id === me.id ? '现在我是擂主！' : '你敢来吗？', stats: [[g.correct + '/20', '答对'], [g.fastest ? fmtMs(g.fastest) : '-', '最快一题'], ['x' + g.maxCombo, '最高连击']], url: location.origin + location.pathname, scoreStyle: true });
+  $('result').innerHTML = '<div class="top"><div class="logo">' + (p.upset ? '🔥 以弱<b>胜强</b>' : won ? '🎉 挑战<b>成功</b>' : '💪 差一点<b>点</b>') + '</div><span class="pill">段位分 ' + (p.delta >= 0 ? '+' : '') + p.delta + '</span></div>' +
+    '<div class="card"><h3>你 vs ' + esc(ch.creator_name) + ' ' + diffTag(ch.diff) + '</h3><div class="cmp"><div><div class="muted">你</div><div class="big" style="color:#F9A8D4">' + g.score + '</div><div class="muted">' + g.correct + ' 对 · 均 ' + fmtMs(tot / Math.max(1, g.total)) + '</div></div><div class="vsx">VS</div><div><div class="muted">' + esc(ch.creator_name) + '</div><div class="big" style="color:#FDE68A">' + ch.creator_score + '</div><div class="muted">发起人成绩</div></div></div></div>' +
+    eloLine(p) + '<div class="card"><h3>🏆 挑战排名</h3>' + rankHtml(ch, me.id) + '</div>' + boxLine(p) + wrongBlock(g) +
     '<button class="btn p" id="rRev">🔥 复仇！换一套题发回去</button><img class="poster-img mt" src="' + poster + '" alt="战绩海报"><button class="btn c sm" id="rSave">💾 保存战绩海报</button>' + regCard() + '<button class="btn g mt" id="rHome">返回擂台</button>';
-  $('rRev').onclick = startScoreCreate; $('rSave').onclick = function () { savePng(poster); }; $('rHome').onclick = goHome; bindBox(); show('result');
+  $('rRev').onclick = startScoreCreate; $('rSave').onclick = function () { savePng(poster); }; $('rHome').onclick = goHome; bindBox(); bindWrong(g); show('result');
 }
 
-/* ---------- tower ---------- */
+/* ---------- tower (adaptive, capped by rank) ---------- */
 function startTower() {
-  var used = {};
-  var gen = function (i) {
-    var floor = i + 1, lv = floor <= 10 ? 1 : floor <= 25 ? (Math.random() < 0.7 ? 2 : 1) : (Math.random() < 0.6 ? 3 : 2);
-    var pool = wordsByLevel(lv).filter(function (id) { return !used[id]; }); if (!pool.length) { used = {}; pool = wordsByLevel(lv); }
-    var id = pool[Math.floor(Math.random() * pool.length)]; used[id] = 1;
-    return buildQ(id, i, Math.random() < 0.35 ? 'listen' : 'zh2en');
-  };
-  startGame({ mode: 'tower', gen: gen, items: true, opp: { kind: 'none' }, tag: '生存爬塔',
+  var ad = adaptive(myCap());
+  startGame({ mode: 'tower', gen: ad.gen, adapt: ad.adapt, ad: ad, items: true, opp: { kind: 'none' }, tag: '生存爬塔',
     limit: function (i) { return Math.max(4000, 6000 - i * 60); },
-    counter: function (g) { return '第 ' + (g.i + 1) + ' 层 · ' + (g.i < 10 ? '初级' : g.i < 25 ? '中级' : '高级'); },
-    top: '<div class="card tc" style="padding:10px"><div class="muted">最高纪录 ' + (me ? me.best_tower : 0) + ' 层</div><div style="font-size:26px;font-weight:900" id="gFloor">🧗 第 1 层</div></div>',
+    counter: function (g) { return '第 ' + (g.i + 1) + ' 层 · ' + TN[ad.tier]; },
+    top: '<div class="card tc" style="padding:10px"><div class="muted">最高纪录 ' + (me ? me.best_tower : 0) + ' 层 · 题库上限：' + TN[myCap()] + '</div><div style="font-size:26px;font-weight:900" id="gFloor">🧗 第 1 层</div></div>',
     after: function (g, ev) { if (ev.ok) { $('gFloor').textContent = '🧗 第 ' + (g.i + 2) + ' 层'; } else { g.floor = g.i; finish('fall'); } },
     onEnd: function (g) {
       var floor = g.correct; resultLoading();
-      rpc('pk_submit', { p_mode: 'tower', p_floor: floor, p_correct: g.correct, p_total: g.total, p_wrong: g.wrong, p_src: SRC }).then(function (p) {
+      rpc('pk_submit_v2', { p_mode: 'tower', p_floor: floor, p_correct: g.correct, p_total: g.total, p_wrong: g.wrong, p_src: SRC }).then(function (p) {
         var rec = floor > 0 && floor >= p.best_tower; me = p; renderMe(); SND.win();
         var poster = drawPoster({ head: '生存爬塔', big: String(floor), unit: '层', line1: '我爬到第', line2: rec ? '新纪录！你能超过我吗？' : '你能爬多高？', stats: [[String(p.best_tower), '最高纪录'], [g.fastest ? fmtMs(g.fastest) : '-', '最快一题'], ['x' + g.maxCombo, '最高连击']], url: location.origin + location.pathname });
-        $('result').innerHTML = '<div class="top"><div class="logo">🗼 爬塔<b>结束</b></div><span class="pill">战力 +' + p.delta + '</span></div><img class="poster-img" src="' + poster + '" alt="爬塔海报">' + boxLine(p) +
-          '<div class="row"><button class="btn sm" id="rAgain">再爬一次</button><button class="btn c sm" id="rSave">💾 保存海报</button></div>' + regCard() + '<button class="btn g mt" id="rHome">返回擂台</button>';
-        $('rAgain').onclick = startTower; $('rSave').onclick = function () { savePng(poster); }; $('rHome').onclick = function () { goHome('tower'); }; bindBox(); show('result');
+        $('result').innerHTML = '<div class="top"><div class="logo">🗼 爬塔<b>结束</b></div><span class="pill">段位分 +' + p.delta + '</span></div><img class="poster-img" src="' + poster + '" alt="爬塔海报">' + boxLine(p) +
+          '<div class="row"><button class="btn sm" id="rAgain">再爬一次</button><button class="btn c sm" id="rSave">💾 保存海报</button></div>' + wrongBlock(g) + regCard() + '<button class="btn g mt" id="rHome">返回擂台</button>';
+        $('rAgain').onclick = startTower; $('rSave').onclick = function () { savePng(poster); }; $('rHome').onclick = function () { goHome('tower'); }; bindBox(); bindWrong(g); show('result');
       }).catch(resultErr);
     } });
 }
 
-/* ---------- boss ---------- */
+/* ---------- boss (adaptive) ---------- */
 function startBoss() {
-  var qids = pickIds([[1, 7], [2, 9], [3, 4]]), s = bossState || { hp: 3000, dealt: 0 };
+  var ad = adaptive(myCap()), s = bossState || { hp: 3000, dealt: 0 };
   var left0 = Math.max(0, s.hp - s.dealt);
-  startGame({ mode: 'boss', qids: qids, maxQ: 20, items: true, opp: { kind: 'none' }, tag: '奇奇 Boss 战', dmgCap: 15, counter: function (g) { return '第 ' + (g.i + 1) + ' / 20 题'; },
-    top: '<div class="card tc" style="padding:10px"><div style="display:flex;align-items:center;gap:10px"><div class="bossav" id="gBoss" style="width:56px;height:56px;font-size:30px;animation:none">🦊</div><div style="flex:1;text-align:left"><div style="font-weight:900">奇奇 · 词汇魔王</div><div class="bhp" style="height:18px"><i id="gBhp" style="width:' + (left0 / s.hp * 100) + '%"></i><em id="gBtx">' + left0 + ' / ' + s.hp + '</em></div></div></div><div class="muted" style="margin-top:6px">本次伤害 <b id="gDmg" style="color:#FDE68A">0</b></div></div>',
+  startGame({ mode: 'boss', gen: ad.gen, adapt: ad.adapt, ad: ad, maxQ: 20, items: true, opp: { kind: 'none' }, tag: '奇奇 Boss 战', dmgCap: 15, counter: function (g) { return '第 ' + (g.i + 1) + ' / 20 题'; },
+    top: '<div class="card tc" style="padding:10px"><div style="display:flex;align-items:center;gap:10px"><div class="bossav" id="gBoss" style="width:56px;height:56px;font-size:30px;animation:none">' + qiqiImg() + '</div><div style="flex:1;text-align:left"><div style="font-weight:900">奇奇 · 词汇魔王</div><div class="bhp" style="height:18px"><i id="gBhp" style="width:' + (left0 / s.hp * 100) + '%"></i><em id="gBtx">' + left0 + ' / ' + s.hp + '</em></div></div></div><div class="muted" style="margin-top:6px">本次伤害 <b id="gDmg" style="color:#FDE68A">0</b></div></div>',
     onHit: function (g) { var l = Math.max(0, left0 - g.dealt); $('gBhp').style.width = (l / s.hp * 100) + '%'; $('gBtx').textContent = l + ' / ' + s.hp; $('gDmg').textContent = g.dealt; var b = $('gBoss'); b.classList.remove('hit'); void b.offsetWidth; b.classList.add('hit'); },
     onEnd: function (g) {
       resultLoading();
-      rpc('pk_submit', { p_mode: 'boss', p_damage: Math.min(300, g.dealt), p_correct: g.correct, p_total: g.total, p_wrong: g.wrong, p_src: SRC }).then(function (p) {
+      rpc('pk_submit_v2', { p_mode: 'boss', p_damage: Math.min(300, g.dealt), p_correct: g.correct, p_total: g.total, p_wrong: g.wrong, p_src: SRC }).then(function (p) {
         me = p; renderMe(); SND.win();
         var poster = drawPoster({ head: '奇奇 Boss 战', big: String(g.dealt), unit: '伤害', line1: '我对奇奇造成', line2: '全站一起来打 Boss！', stats: [[g.correct + '/20', '答对'], [g.fastest ? fmtMs(g.fastest) : '-', '最快一题'], ['x' + g.maxCombo, '最高连击']], url: location.origin + location.pathname });
-        $('result').innerHTML = '<div class="top"><div class="logo">👾 Boss <b>战报</b></div><span class="pill">战力 +' + p.delta + '</span></div><img class="poster-img" src="' + poster + '" alt="Boss 海报">' + boxLine(p) +
-          '<div class="row"><button class="btn c sm" id="rSave">💾 保存海报</button><button class="btn g sm" id="rBoss">看全站进度</button></div>' + regCard() + '<button class="btn g mt" id="rHome">返回擂台</button>';
-        $('rSave').onclick = function () { savePng(poster); }; $('rBoss').onclick = function () { goHome('boss'); }; $('rHome').onclick = goHome; bindBox(); show('result');
+        $('result').innerHTML = '<div class="top"><div class="logo">👾 Boss <b>战报</b></div><span class="pill">段位分 +' + p.delta + '</span></div><img class="poster-img" src="' + poster + '" alt="Boss 海报">' + boxLine(p) +
+          '<div class="row"><button class="btn c sm" id="rSave">💾 保存海报</button><button class="btn g sm" id="rBoss">看全站进度</button></div>' + wrongBlock(g) + regCard() + '<button class="btn g mt" id="rHome">返回擂台</button>';
+        $('rSave').onclick = function () { savePng(poster); }; $('rBoss').onclick = function () { goHome('boss'); }; $('rHome').onclick = goHome; bindBox(); bindWrong(g); show('result');
       }).catch(function (e) { resultErr(e); });
+    } });
+}
+
+/* ---------- wrong words + one-tap review ---------- */
+function uniq(a) { var o = [], s = {}; (a || []).forEach(function (x) { if (!s[x]) { s[x] = 1; o.push(x); } }); return o; }
+function wrongBlock(g) {
+  var ids = uniq(g.wrong); if (!ids.length) return '<div class="card tc" style="font-size:13px">🎯 本局全部答对，没有错词</div>';
+  return '<div class="card"><h3>📕 本局错词（' + ids.length + '）</h3><div class="wlist">' + ids.slice(0, 20).map(function (id) { var w = W[id - 1]; return '<div class="wi"><b>' + esc(w[0]) + '</b> <span>' + esc(w[1]) + '</span>' + (w[3] ? '<div class="ex">' + esc(w[3]) + '<br>' + esc(w[4]) + '</div>' : '') + '</div>'; }).join('') + '</div><button class="btn c sm mt" id="rRevw">🔁 一键复习错词</button></div>';
+}
+function bindWrong(g) { var b = $('rRevw'); if (b) b.onclick = function () { startReview(uniq(g.wrong)); }; }
+function startReview(ids) {
+  ids = shuffle(ids.slice(0, 20));
+  startGame({ mode: 'practice', qids: ids, maxQ: ids.length, items: false, opp: { kind: 'none' }, tag: '错词复习', limit: function () { return 10000; },
+    gen: function (i) { return ids[i] ? buildQ(ids[i], i, 'zh2en') : null; },
+    counter: function (g) { return '复习 ' + (g.i + 1) + ' / ' + ids.length; }, top: '',
+    onEnd: function (g) {
+      rpc('pk_submit_v2', { p_mode: 'practice', p_correct: g.correct, p_total: g.total, p_wrong: g.wrong, p_src: SRC }).then(function (p) { me = p; renderMe(); }).catch(function () {});
+      $('result').innerHTML = '<div class="top"><div class="logo">🔁 复习<b>完成</b></div><span class="pill">' + g.correct + ' / ' + g.total + '</span></div><div class="card tc"><div style="font-size:22px;font-weight:900">' + (g.correct === g.total ? '全部记住了！' : '还有 ' + (g.total - g.correct) + ' 个词要再看看') + '</div></div>' + wrongBlock(g) + '<button class="btn g mt" id="rHome">返回擂台</button>';
+      bindWrong(g); $('rHome').onclick = goHome; show('result');
     } });
 }
 
@@ -536,7 +620,7 @@ function bindShare(url, poster, text) {
 function savePng(data) { var a = document.createElement('a'); a.href = data; a.download = 'teamlingua-pk.png'; document.body.appendChild(a); a.click(); a.remove(); toast('海报已保存（手机可长按图片保存）'); }
 function drawPoster(o) {
   var c = document.createElement('canvas'), w = 1080, h = 1440; c.width = w; c.height = h; var x = c.getContext('2d');
-  var g = x.createLinearGradient(0, 0, w, h); g.addColorStop(0, '#FDE68A'); g.addColorStop(0.5, '#F9A8D4'); g.addColorStop(1, '#A78BFA'); x.fillStyle = g; x.fillRect(0, 0, w, h);
+  var g = x.createLinearGradient(0, 0, w, h); if (o.upset) { g.addColorStop(0, '#FEF08A'); g.addColorStop(0.5, '#FB923C'); g.addColorStop(1, '#E11D48'); } else { g.addColorStop(0, '#FDE68A'); g.addColorStop(0.5, '#F9A8D4'); g.addColorStop(1, '#A78BFA'); } x.fillStyle = g; x.fillRect(0, 0, w, h);
   x.fillStyle = 'rgba(255,255,255,.18)'; for (var i = 0; i < 14; i++) { x.beginPath(); x.arc((i * 211) % w, (i * 337) % h, 30 + (i * 37) % 90, 0, 7); x.fill(); }
   var F = '-apple-system,"PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif';
   x.textAlign = 'center'; x.fillStyle = '#2B1B6B';
@@ -549,9 +633,18 @@ function drawPoster(o) {
   var bx = 90, bwid = (w - 180 - 60) / 3;
   o.stats.forEach(function (s, k) { var px = bx + k * (bwid + 30); x.fillStyle = 'rgba(255,255,255,.7)'; rr(x, px, 870, bwid, 170, 32); x.fill(); x.fillStyle = '#2B1B6B'; x.font = '900 64px ' + F; x.fillText(s[0], px + bwid / 2, 960); x.font = '700 36px ' + F; x.fillText(s[1], px + bwid / 2, 1015); });
   x.fillStyle = 'rgba(43,27,107,.92)'; rr(x, 90, 1120, w - 180, 210, 40); x.fill();
-  x.fillStyle = '#FDE68A'; x.font = '900 54px ' + F; x.fillText('单词擂台 · 免注册直接应战', w / 2, 1205);
-  x.fillStyle = '#fff'; x.font = '600 30px ' + F; var u = String(o.url || '').replace(/^https?:\/\//, ''); x.fillText(u.length > 56 ? u.slice(0, 56) + '…' : u, w / 2, 1275);
+  var qrOk = drawQr(x, String(o.url || ''), 120, 1140, 170);
+  x.textAlign = qrOk ? 'left' : 'center'; var tx = qrOk ? 330 : w / 2;
+  x.fillStyle = '#FDE68A'; x.font = '900 54px ' + F; x.fillText(qrOk ? '扫码来应战' : '单词擂台 · 免注册直接应战', tx, 1215);
+  x.fillStyle = '#fff'; x.font = '700 34px ' + F; x.fillText('免注册 · 打开就能玩', tx, 1275);
+  x.textAlign = 'center';
   return c.toDataURL('image/png');
+}
+function drawQr(x, url, px, py, size) {
+  try { if (!window.qrcode || !url) return false; var q = window.qrcode(0, 'M'); q.addData(url); q.make(); var n = q.getModuleCount(), m = size / (n + 2);
+    x.fillStyle = '#fff'; rr(x, px, py, size, size, 14); x.fill(); x.fillStyle = '#1E1B4B';
+    for (var r = 0; r < n; r++) for (var c = 0; c < n; c++) if (q.isDark(r, c)) x.fillRect(px + (c + 1) * m, py + (r + 1) * m, Math.ceil(m), Math.ceil(m));
+    return true; } catch (e) { return false; }
 }
 function rr(x, a, b, w, h, r) { x.beginPath(); x.moveTo(a + r, b); x.arcTo(a + w, b, a + w, b + h, r); x.arcTo(a + w, b + h, a, b + h, r); x.arcTo(a, b + h, a, b, r); x.arcTo(a, b, a + w, b, r); x.closePath(); }
 function modal(inner, bind) {
