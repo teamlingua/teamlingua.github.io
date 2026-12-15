@@ -6,6 +6,11 @@ var SUPABASE_KEY = 'sb_publishable_2AsdeQ-AiXXTCmBOIm8XMA_7X8THyv8';
 var SITE = 'https://teamlingua.app/';
 var W = window.PK_WORDS || [], SETS = window.PK_SETS || [], RAR = window.PK_RARITY || {};
 var TIERS = [['青铜', 0, '🥉'], ['白银', 100, '🥈'], ['黄金', 250, '🏆'], ['铂金', 500, '💠'], ['钻石', 900, '💎'], ['王者', 1500, '👑']];
+/* rank-badge begin: set A metal shield badges (static SVGs in pk/badges/) */
+var RB_FILES = ['1_bronze', '2_silver', '3_gold', '4_plat', '5_diamond', '6_king'];
+function rb(idx, cls) { idx = Math.max(0, Math.min(5, idx | 0)); return '<img class="rb' + (cls ? ' ' + cls : '') + '" src="badges/' + RB_FILES[idx] + '.svg?v=1" alt="' + TIERS[idx][0] + '" width="200" height="200" decoding="async">'; }
+function rbTier(rating) { var t = tierOf(rating || 0); return rb(t.idx, 'in') + t.name; }
+/* rank-badge end */
 var ROMAN = ['Ⅲ', 'Ⅱ', 'Ⅰ'];
 var $ = function (id) { return document.getElementById(id); };
 var sb = null, me = null, chans = {}, inGame = false;
@@ -58,7 +63,7 @@ function tierOf(rating) {
   var k = 0; for (var i = 0; i < TIERS.length; i++) if (rating >= TIERS[i][1]) k = i;
   var lo = TIERS[k][1], hi = k < TIERS.length - 1 ? TIERS[k + 1][1] : lo + 900;
   var pct = Math.min(1, (rating - lo) / (hi - lo)), sub = Math.min(2, Math.floor(pct * 3));
-  return { name: TIERS[k][0], icon: TIERS[k][2], idx: k, sub: k === 5 ? '' : ROMAN[sub], pct: pct, toNext: k === 5 ? 0 : hi - rating };
+  return { name: TIERS[k][0], icon: rb(k), idx: k, sub: k === 5 ? '' : ROMAN[sub], pct: pct, toNext: k === 5 ? 0 : hi - rating };
 }
 function fmtMs(ms) { return (ms / 1000).toFixed(1) + 's'; }
 function show(id) { ['home', 'land', 'game', 'result'].forEach(function (s) { $(s).classList.toggle('on', s === id); }); window.scrollTo(0, 0); }
@@ -104,13 +109,13 @@ $('tabs').addEventListener('click', function (e) { var t = e.target.getAttribute
 function regCard() { if (!me || !me.is_guest) return ''; return '<div class="card reg"><div style="flex:1">游客战绩只存在这台设备。注册后可保存战绩、查看错词、保留段位</div><a href="' + SITE + '?src=pk_reg">注册 / 登录</a></div>'; }
 function renderMe() {
   if (!me) { $('mePill').textContent = '游客'; return; }
-  var t = tierOf(me.rating); $('mePill').innerHTML = esc(t.icon + ' ' + t.name + ' ' + t.sub + ' · ') + nm(me.nickname, me.m);
+  var t = tierOf(me.rating); $('mePill').innerHTML = rb(t.idx, 'in') + esc(t.name + ' ' + t.sub + ' · ') + nm(me.nickname, me.m);
 }
 function renderPk() {
   var t = tierOf(me ? me.rating : 0), st = me ? me.streak : 0, days = '';
   for (var i = 1; i <= 7; i++) days += '<span class="' + (i <= Math.min(st, 7) ? 'on' : '') + '">' + i + '</span>';
   $('tab-pk').innerHTML =
-    '<div class="card"><div class="rank"><div class="badge">' + t.icon + '</div><div style="flex:1"><div class="muted">当前段位 · 段位分 ' + (me ? me.rating : 0) + '</div><div style="font-size:22px;font-weight:900">' + t.name + ' ' + t.sub + '</div><div class="bar" style="margin-top:6px"><i style="width:' + Math.round(t.pct * 100) + '%"></i></div><div class="muted" style="margin-top:4px">' + (t.idx === 5 ? '已是最高段位' : '再得 ' + t.toNext + ' 段位分升 ' + TIERS[t.idx + 1][0]) + (me ? ' · ' + me.wins + ' 胜 ' + me.losses + ' 负' : '') + '</div><div class="muted">题库：' + ['', '简单词', '简单 + 面试词', '简单 + 面试 + 进阶词'][myCap()] + (myCap() < 3 ? '（升到' + (myCap() === 1 ? '黄金解锁面试词' : '钻石解锁进阶词') + '）' : '') + (me && me.badges && me.badges.length ? ' · 🏅 徽章 ' + me.badges.length : '') + '</div></div></div>' +
+    '<div class="card"><div class="rank"><div class="badge rbx">' + t.icon + '</div><div style="flex:1"><div class="muted">当前段位 · 段位分 ' + (me ? me.rating : 0) + '</div><div style="font-size:22px;font-weight:900">' + t.name + ' ' + t.sub + '</div><div class="bar" style="margin-top:6px"><i style="width:' + Math.round(t.pct * 100) + '%"></i></div><div class="muted" style="margin-top:4px">' + (t.idx === 5 ? '已是最高段位' : '再得 ' + t.toNext + ' 段位分升 ' + TIERS[t.idx + 1][0]) + (me ? ' · ' + me.wins + ' 胜 ' + me.losses + ' 负' : '') + '</div><div class="muted">题库：' + ['', '简单词', '简单 + 面试词', '简单 + 面试 + 进阶词'][myCap()] + (myCap() < 3 ? '（升到' + (myCap() === 1 ? '黄金解锁面试词' : '钻石解锁进阶词') + '）' : '') + (me && me.badges && me.badges.length ? ' · 🏅 徽章 ' + me.badges.length : '') + '</div></div></div>' +
     '<div class="tiers">' + TIERS.map(function (x, k) { return k === t.idx ? '<b>' + x[0] + '</b>' : '<span>' + x[0] + '</span>'; }).join('') + '</div></div>' +
     '<div class="card"><div class="fire"><div class="flame" style="' + (st ? '' : 'filter:grayscale(1);opacity:.5') + '">🔥</div><div style="flex:1"><div style="font-size:20px;font-weight:900">连胜火焰 ' + st + ' 天</div><div class="muted">' + (me && me.played_today ? '今天已点燃，明天继续' : (st ? '今天再打 1 局，火焰不灭' : '每天打 1 局点燃火焰，断一天清零')) + '</div><div class="days">' + days + '</div></div></div></div>' +
     '<div class="modes mb"><div class="mode m1" id="goHp">血条对战<small>实时 PK · 打到对方归零</small><span class="e">🥊</span></div><div class="mode m2" id="goScore">发起挑战卡<small>20 题 · 24 小时等人应战</small><span class="e">📨</span></div><div class="mode m3" id="goBoss">奇奇 Boss 战<small>全站一起打 · 每天 3 次</small><span class="e">👾</span></div><div class="mode m4" id="goTower">生存爬塔<small>答错即止 · 最高 ' + (me ? me.best_tower : 0) + ' 层</small><span class="e">🗼</span></div></div>' +
@@ -122,12 +127,12 @@ function renderPk() {
   $('goTower').onclick = function () { setTab('tower'); };
   rpc('pk_find_rivals').then(function (rows) {
     if (!rows || !rows.length) { $('rivals').innerHTML = '<div class="empty">暂时没有段位相近的挑战，发起一个吧</div>'; return; }
-    $('rivals').innerHTML = '<div class="list">' + rows.map(function (r) { var tt = tierOf(r.rating); return '<div class="it"><span class="no">' + (r.kind === 'hp' ? '🥊' : '📨') + '</span><span class="nm2">' + nm(r.name, r.m) + ' <span class="tag">' + tt.name + '</span>' + (r.diff && DIFF[r.diff] ? ' <span class="tag">' + DIFF[r.diff].name + '</span>' : '') + '</span><button class="btn sm" style="width:auto;padding:7px 14px;font-size:14px" data-c="' + esc(r.id) + '">应战</button></div>'; }).join('') + '</div>';
+    $('rivals').innerHTML = '<div class="list">' + rows.map(function (r) { var tt = tierOf(r.rating); return '<div class="it"><span class="no">' + (r.kind === 'hp' ? '🥊' : '📨') + '</span><span class="nm2">' + nm(r.name, r.m) + ' <span class="tag">' + rb(tt.idx, 'in') + tt.name + '</span>' + (r.diff && DIFF[r.diff] ? ' <span class="tag">' + DIFF[r.diff].name + '</span>' : '') + '</span><button class="btn sm" style="width:auto;padding:7px 14px;font-size:14px" data-c="' + esc(r.id) + '">应战</button></div>'; }).join('') + '</div>';
     Array.prototype.forEach.call($('rivals').querySelectorAll('[data-c]'), function (b) { b.onclick = function () { loadChallenge(b.getAttribute('data-c')); }; });
   }).catch(function () { $('rivals').innerHTML = '<div class="empty">加载失败</div>'; });
   rpc('pk_leaderboard').then(function (rows) {
     if (!rows || !rows.length) { $('lbList').innerHTML = '<div class="empty">本周还没有人上榜，打一局就能上榜</div>'; return; }
-    $('lbList').innerHTML = '<div class="list">' + rows.map(function (r, i) { var tt = tierOf(r.rating); return '<div class="it ' + (['g', 's', 'b'][i] || '') + (me && r.id === me.id ? ' me' : '') + '"><span class="no">' + (i + 1) + '</span><span class="nm2">' + nm(r.name, r.m) + (i === 0 ? ' 👑' : '') + ' <span class="tag">' + tt.name + '</span></span><span class="sc">' + r.pts + '</span></div>'; }).join('') + '</div><div class="muted tc mt">按本周获得的段位分排名</div>';
+    $('lbList').innerHTML = '<div class="list">' + rows.map(function (r, i) { var tt = tierOf(r.rating); return '<div class="it ' + (['g', 's', 'b'][i] || '') + (me && r.id === me.id ? ' me' : '') + '"><span class="no">' + (i + 1) + '</span><span class="nm2">' + nm(r.name, r.m) + (i === 0 ? ' 👑' : '') + ' <span class="tag">' + rb(tt.idx, 'in') + tt.name + '</span></span><span class="sc">' + r.pts + '</span></div>'; }).join('') + '</div><div class="muted tc mt">按本周获得的段位分排名</div>';
   }).catch(function () { $('lbList').innerHTML = '<div class="empty">榜单加载失败</div>'; });
 }
 function renderTower() {
@@ -163,22 +168,48 @@ function renderCards() {
     var mine = {}; (res[0] || []).forEach(function (c) { mine[c.w] = c; }); me = res[1]; renderMe();
     var h = '<div class="card tc"><div style="font-size:18px;font-weight:900">🎁 盲盒 × ' + me.boxes + '</div><div class="muted">赢下对战 / 挑战卡、爬到 10 层、单次 Boss 伤害 ≥100 可得盲盒</div>' +
       '<button class="btn mt" id="openBox"' + (me.boxes ? '' : ' disabled') + '>开盲盒</button></div><div id="boxStage"></div>';
+    /* card-sets begin: collapsible sets; first set or the most recently drawn set starts open */
+    var openSi = ls('pk_last_set'); if (typeof openSi !== 'number' || !SETS[openSi]) openSi = 0;
     SETS.forEach(function (s, si) {
-      var got = s.ids.filter(function (id) { return mine[id]; }).length, full = got === s.ids.length;
-      h += '<div class="card"><div class="prog"><span>📚 ' + esc(s.name) + '</span><span style="color:#FDE68A">' + got + ' / ' + s.ids.length + '</span></div><div class="bar" style="margin-bottom:10px"><i style="width:' + Math.round(got / s.ids.length * 100) + '%"></i></div><div class="album">' +
-        s.ids.map(function (id) { var w = W[id - 1]; return mine[id] ? '<div class="mini ' + RAR[id] + '" title="' + esc(w[1]) + '">' + esc(w[0]) + (mine[id].n > 1 ? '<br>×' + mine[id].n : '') + '</div>' : '<div class="mini u">?</div>'; }).join('') +
-        '</div><div class="unlock">🏅 ' + ((me.badges || []).indexOf(si + 1) >= 0 ? '已获得「' + esc(s.name) + '」纪念徽章' : '集齐整套可获得纪念徽章') + '</div></div>';
+      var got = s.ids.filter(function (id) { return mine[id]; }).length, full = got === s.ids.length, op = si === openSi;
+      h += '<div class="card cset' + (op ? ' open' : '') + '" data-si="' + si + '"><button type="button" class="csh" aria-expanded="' + op + '"><span class="nm">📚 ' + esc(s.name) + '</span><span class="ct">' + got + ' / ' + s.ids.length + '</span><span class="chev" aria-hidden="true">›</span></button>' +
+        '<div class="bar"><i style="width:' + Math.round(got / s.ids.length * 100) + '%"></i></div><div class="csb"><div class="csi"><div class="album">' +
+        s.ids.map(function (id) { var w = W[id - 1]; return mine[id] ? '<div class="mini ' + RAR[id] + '" data-w="' + id + '" role="button" tabindex="0" title="' + esc(w[1]) + '">' + esc(w[0]) + (mine[id].n > 1 ? '<br>×' + mine[id].n : '') + '</div>' : '<div class="mini u">?</div>'; }).join('') +
+        '</div><div class="unlock">🏅 ' + ((me.badges || []).indexOf(si + 1) >= 0 ? '已获得「' + esc(s.name) + '」纪念徽章' : '集齐整套可获得纪念徽章') + '</div></div></div></div>';
     });
+    /* card-sets end */
     h += '<div class="card"><h3>📕 我的错词</h3><div id="wrongBox">' + (me.is_guest ? '<div class="reg"><div style="flex:1;font-size:13px">注册登录后可查看对战中答错的词</div><a href="' + SITE + '?src=pk_reg">注册 / 登录</a></div>' : '<div class="empty">加载中…</div>') + '</div></div>';
     $('tab-cards').innerHTML = h;
     $('openBox').onclick = openBox;
+    /* card-modal begin: tap a collected card to see it enlarged */
+    $('tab-cards').onclick = function (e) {
+      var hd = e.target.closest && e.target.closest('.csh');
+      if (hd) { var cs = hd.parentNode, on = !cs.classList.contains('open'); cs.classList.toggle('open', on); hd.setAttribute('aria-expanded', on); return; }
+      var el = e.target.closest && e.target.closest('.mini[data-w]'); if (el) showCard(+el.getAttribute('data-w'));
+    };
+    $('tab-cards').onkeydown = function (e) { if (e.key === 'Enter') { var el = e.target.closest && e.target.closest('.mini[data-w]'); if (el) showCard(+el.getAttribute('data-w')); } };
+    /* card-modal end */
     if (!me.is_guest) rpc('pk_my_wrong').then(function (ids) { $('wrongBox').innerHTML = ids && ids.length ? '<div class="wrongs">' + ids.map(function (id) { var w = W[id - 1]; return w ? '<span><b>' + esc(w[0]) + '</b> ' + esc(w[1]) + '</span>' : ''; }).join('') + '</div>' : '<div class="empty">还没有错词，继续保持</div>'; }).catch(function () { $('wrongBox').innerHTML = '<div class="empty">加载失败</div>'; });
   }).catch(function (e) { $('tab-cards').innerHTML = '<div class="card empty">' + errMsg(e) + '</div>'; });
 }
+/* card-modal begin */
+function showCard(id) {
+  var w = W[id - 1]; if (!w) return;
+  var rar = RAR[id] || 'n', ex = w[3] || ('I learned the word "' + w[0] + '" today.'), exz = w[3] ? (w[4] || '') : ('我今天学了「' + w[1] + '」这个词。');
+  modal('<div class="cmodal"><div class="wcard big ' + (rar === 'l' ? '' : rar) + '"><span class="lv">★ ' + RN[rar] + '</span><div class="en">' + esc(w[0]) + '</div><div class="zh">' + esc(w[1]) + '</div></div>' +
+    '<button class="btn g sm mt" id="cSpk" style="width:auto;padding:8px 18px">🔊 听发音</button>' +
+    '<div class="cex"><div class="e">' + esc(ex) + '</div>' + (exz ? '<div class="z">' + esc(exz) + '</div>' : '') + '</div>' +
+    '<button class="btn p mt" id="cOk">收起</button></div>', function (box, close) {
+      box.querySelector('#cOk').onclick = close; box.querySelector('#cSpk').onclick = function () { speak(w[0]); };
+    });
+  speak(w[0]);
+}
+/* card-modal end */
 function openBox() {
   var b = $('openBox'); b.disabled = true;
   rpc('pk_open_box').then(function (r) {
     var w = W[r.word_id - 1] || ['?', '?'];
+    SETS.forEach(function (s, si) { if (s.ids.indexOf(r.word_id) >= 0) ls('pk_last_set', si); }); /* card-sets: remember last drawn set */
     $('boxStage').innerHTML = '<div class="box"><div class="ray"></div><div class="wcard flip ' + (r.rarity === 'l' ? '' : r.rarity) + '"><span class="lv">★ ' + RN[r.rarity] + '</span><div class="en">' + esc(w[0]) + '</div><div class="zh">' + esc(w[1]) + '</div><div class="ex">' + (r.dup ? '重复卡 · 已收入图鉴' : '新卡！已收入图鉴') + '</div></div></div>';
     r.rarity === 'l' ? SND.win() : SND.hit(); speak(w[0]);
     if (r.badge) { SND.win(); toast('🏅 集齐「' + (SETS[r.badge - 1] ? SETS[r.badge - 1].name : '') + '」，获得纪念徽章！'); }
@@ -408,7 +439,7 @@ function listenOwn(cid) {
     if (inGame) { send(cid, 'decline', { to: p.from, busy: true }); return; }
     SND.win();
     var t = tierOf(p.rating || 0);
-    modal('<h3>⚔️ ' + esc(p.name) + '（' + t.name + '）来应战了！</h3><div class="muted" style="margin:6px 0 12px">现在开始实时血条对战？双方各按自己的水平出题。</div><button class="btn p" id="mOk">开始实时对战</button><button class="btn g mt" id="mNo">稍后</button>', function (box, close) {
+    modal('<h3>⚔️ ' + esc(p.name) + '（' + rb(t.idx, 'in') + t.name + '）来应战了！</h3><div class="muted" style="margin:6px 0 12px">现在开始实时血条对战？双方各按自己的水平出题。</div><button class="btn p" id="mOk">开始实时对战</button><button class="btn g mt" id="mNo">稍后</button>', function (box, close) {
       box.querySelector('#mNo').onclick = function () { send(cid, 'decline', { to: p.from }); close(); };
       box.querySelector('#mOk').onclick = function () { close(); send(cid, 'accept', { to: p.from, delay: 3000 }); liveStart(cid, { id: p.from, name: p.name }, true); };
     });
@@ -457,8 +488,8 @@ function renderLand(ch) {
   var mine = me && ch.creator === me.id, champ = (ch.ranking || [])[0], ct = tierOf(ch.creator_rating || 0);
   var head = '<div class="top"><div class="logo">' + (ch.kind === 'hp' ? '🥊 血条<b>对战</b>' : '📨 挑战<b>卡</b>') + '</div><span class="pill" id="lLeft">' + (ch.expired ? '已结束' : '⏳ 剩 ' + leftTime(ch.expires_at)) + '</span></div>';
   var top = ch.kind === 'score'
-    ? '<div class="card champ"><div class="crown">👑</div><div class="muted">当前擂主</div><div style="font-size:24px;font-weight:900">' + (champ ? nm(champ.name, champ.m) : nm(ch.creator_name, ch.creator_m)) + ' · ' + (champ ? champ.score : ch.creator_score) + ' 分</div><div class="muted">' + (ch.challengers ? '已有 ' + ch.challengers + ' 人应战' : '还没有人应战') + ' · 20 题 · 每题 6 秒</div><div class="mt">' + diffTag(ch.diff) + ' <span class="tag">发起人：' + ct.name + '</span></div></div>'
-    : '<div class="card champ"><div class="crown">🥊</div><div style="font-size:22px;font-weight:900">' + nm(ch.creator_name, ch.creator_m) + '（' + ct.name + '）发起血条对战</div><div class="muted">' + (ch.kill_ms ? '录像：' + (ch.kill_ms / 1000).toFixed(1) + ' 秒击倒木桩' : '录像已就绪') + ' · 双方各 100 血</div><div class="muted">双方各按自己的水平出题，只比对错和速度</div><div class="muted" id="liveSt">' + (ch.expired ? '' : '正在查看对方是否在线…') + '</div></div>';
+    ? '<div class="card champ"><div class="crown">👑</div><div class="muted">当前擂主</div><div style="font-size:24px;font-weight:900">' + (champ ? nm(champ.name, champ.m) : nm(ch.creator_name, ch.creator_m)) + ' · ' + (champ ? champ.score : ch.creator_score) + ' 分</div><div class="muted">' + (ch.challengers ? '已有 ' + ch.challengers + ' 人应战' : '还没有人应战') + ' · 20 题 · 每题 6 秒</div><div class="mt">' + diffTag(ch.diff) + ' <span class="tag">发起人：' + rb(ct.idx, 'in') + ct.name + '</span></div></div>'
+    : '<div class="card champ"><div class="crown">🥊</div><div style="font-size:22px;font-weight:900">' + nm(ch.creator_name, ch.creator_m) + '（' + rb(ct.idx, 'in') + ct.name + '）发起血条对战</div><div class="muted">' + (ch.kill_ms ? '录像：' + (ch.kill_ms / 1000).toFixed(1) + ' 秒击倒木桩' : '录像已就绪') + ' · 双方各 100 血</div><div class="muted">双方各按自己的水平出题，只比对错和速度</div><div class="muted" id="liveSt">' + (ch.expired ? '' : '正在查看对方是否在线…') + '</div></div>';
   var btns = '';
   if (mine) btns = '<div class="card tc muted">这是你发起的挑战' + (ch.kind === 'hp' && !ch.expired ? '，保持此页打开，有人应战会提醒你' : '') + '<div class="linkbox">' + esc(link(ch.id)) + '</div></div>' + shareBtns();
   else if (ch.expired) btns = '<div class="card tc">这张挑战卡已过期（24 小时）</div><button class="btn p" id="lNew">我也发一张挑战卡</button>';
@@ -497,7 +528,7 @@ function startHpGhost(ch) {
 }
 function eloLine(p) {
   if (!p || p.opp_rating == null) return '';
-  return '<div class="card tc" style="font-size:13px">对手段位 <b>' + tierOf(p.opp_rating).name + '</b> · 我的段位 <b>' + tierOf(p.before).name + '</b> → 段位分 <b style="color:' + (p.delta >= 0 ? '#34D399' : '#FDA4AF') + '">' + (p.delta >= 0 ? '+' : '') + p.delta + '</b><div class="muted">强胜弱少加分，弱胜强多加分（Elo）</div></div>';
+  return '<div class="card tc" style="font-size:13px">对手段位 <b>' + rbTier(p.opp_rating) + '</b> · 我的段位 <b>' + rbTier(p.before) + '</b> → 段位分 <b style="color:' + (p.delta >= 0 ? '#34D399' : '#FDA4AF') + '">' + (p.delta >= 0 ? '+' : '') + p.delta + '</b><div class="muted">强胜弱少加分，弱胜强多加分（Elo）</div></div>';
 }
 function upsetPoster(p, oppName, g) {
   return drawPoster({ head: '以弱胜强', big: '胜', unit: '', line1: '我（' + tierOf(p.before).name + '）击败了', line2: oppName + '（' + tierOf(p.opp_rating).name + '）', stats: [[g.correct + '/' + g.total, '答对'], ['+' + p.delta, '段位分'], ['x' + g.maxCombo, '最高连击']], url: location.origin + location.pathname, upset: true });
