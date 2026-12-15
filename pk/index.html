@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<!-- ===== pk-page begin ===== -->
+<html lang="zh-CN"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="color-scheme" content="only dark">
+<title>单词擂台 · TeamLingua</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="pk.css?v=1">
+</head><body><div class="stars"></div>
+<div class="app" id="app">
+  <section class="scr on" id="home">
+    <div class="top"><div class="logo">⚔️ 单词<b>擂台</b></div><span class="pill" id="mePill">…</span></div>
+    <div class="tabs" id="tabs"><span data-t="pk" class="a">对战</span><span data-t="tower">爬塔</span><span data-t="boss">Boss</span><span data-t="cards">我的词卡</span></div>
+    <div id="tab-pk"></div><div id="tab-tower" class="hide"></div><div id="tab-boss" class="hide"></div><div id="tab-cards" class="hide"></div>
+  </section>
+  <section class="scr" id="land"></section>
+  <section class="scr game" id="game"></section>
+  <section class="scr" id="result"></section>
+</div>
+<div class="toast" id="toast"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.1/dist/umd/supabase.js" crossorigin="anonymous"></script>
+<script src="words.js?v=1"></script>
+<script src="pk.js?v=1"></script>
+</body></html>
+<!-- ===== pk-page end ===== -->
