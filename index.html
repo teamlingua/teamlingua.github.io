@@ -12343,7 +12343,7 @@ html.tl97-land-lock,html.tl97-land-lock body{overflow:hidden}
             const prog = loadZeroProgress();
             const stage = Number(q.stage) || 1;
             const before = zeroStageStats(stage, prog).passed;
-            const practicedSpeaking = false; /* r112: no-mic self-rated speaking does not count (Aaron 12-12) */
+            const practicedSpeaking = false; /* r112: no-mic self-rated speaking does not count ( 12-12) */
             if (isCorrect || practicedSpeaking) prog.done[q.id] = 1;
             saveZeroProgress(prog);
             const after = zeroStageStats(stage, prog);
@@ -20085,7 +20085,7 @@ body.tl69 #tl72PetSheet{z-index:90 !important}
   }
 
 
-  /* ================= UX package (approved by Aaron) ================= */
+  /* ================= UX package (approved by ) ================= */
   var ADOPT = function () { return window.TL_ADOPT_POINTS || 30; };
   window.TL_ADOPT_POINTS = window.TL_ADOPT_POINTS || 30;
   function todayStr() { try { return new Date().toLocaleDateString('en-CA', { timeZone: 'Pacific/Auckland' }); } catch (_) { return new Date().toISOString().slice(0, 10); } }
@@ -22227,7 +22227,7 @@ window.AR_PET_POSE_SPRITES={cat:{peace:"img/tl74/ar-cat-peace.webp",coffee:"img/
   };
 
   /* ================= #8 six-species growth preview ================= */
-  var SPECIES = [['cat', '小猫', 'Kitten'], ['dog', '柯基', 'Corgi'], ['rabbit', '兔子', 'Rabbit'], ['panda', '熊猫', 'Panda'], ['kiwi', '几维鸟', 'Kiwi'], ['fox', '小狐狸', 'Fox']];
+  var SPECIES = [['cat', '小猫', 'Kitten'], ['dog', '柯基', 'Corgi'], ['rabbit', '兔子', 'Rabbit'], ['panda', '熊猫', 'Panda'], ['kiwi', '几维鸟', 'Kiwi'], ['fox', '小狐狸', 'Fox'], ['penguin', '小企鹅', 'Penguin'], ['alpaca', '小羊驼', 'Alpaca'] /* memitems:begin */ /* memitems:end */];
   var STAGES = [['baby', '幼崽', 'Baby', 0], ['young', '少年', 'Young', 100], ['adult', '成年', 'Adult', 300]];
   function evoSrc(sp, st) { try { return window.petImageSrc ? window.petImageSrc(sp, st) : 'pets3d/pet-' + sp + '-' + st + '.webp'; } catch (_) { return ''; } }
   window.tlOpenEvolution = function (species, stage, growth) {
@@ -32261,7 +32261,7 @@ window.TL86_MANIFEST={"bed__wood":[371,341],"bed__cream":[371,331],"bed__mistblu
 /* 1) remove pet entry from home (display only; pet module code untouched) */
 body.tl69 #tl69CatRow,
 body.tl69 #tl69RPet{display:none !important}
-/* r91.2 (Aaron confirmed): Pets tab restored in sidebar + bottom bar (4 columns again); only the homepage pet card stays hidden */
+/* r91.2 ( confirmed): Pets tab restored in sidebar + bottom bar (4 columns again); only the homepage pet card stays hidden */
 /* 3) today's idiom block */
 .tlp-expr{position:relative;margin:0 0 14px;padding:12px 14px 12px 18px;border-radius:18px;border:1.5px solid #DCEBFA;overflow:hidden;
   background:linear-gradient(135deg,#EEF7FF 0%,#F6F3FF 55%,#FFF9EC 100%);box-shadow:0 1px 2px rgba(92,60,20,.05),0 6px 14px rgba(70,90,160,.08);font-family:var(--tlf)}
@@ -33277,7 +33277,7 @@ window.CR_ASSET_BASE = window.CR_ASSET_BASE || "cr/";
   }
   var EMOJI = ['😊', '👍', '🎉', '❤️', '🔥', '😄', '🙌', '⭐', '😂', '🤔', '👋', '🌟'];
   var PHRASES = ['I agree!', 'Nice one!', 'Could you say that again?', 'How do you say…?'];
-  var ITEMS = [["buzz","hair","清爽寸头","u",0],["bob","hair","波波头","f",0],["spiky","hair","蓬松短发","u",80],["pony","hair","高马尾","f",80],["curly","hair","棕色卷发","u",150],["bun","hair","丸子头","u",150],["side","hair","侧分油头","m",150],["twin","hair","双马尾","f",150],["wavy","hair","长卷发","f",150],["tee","top","白色T恤","u",0],["hoodie_mint","top","薄荷卫衣","u",80],["hoodie_pink","top","粉色卫衣","u",80],["stripe","top","条纹长袖","u",80],["knit_stripe","top","条纹针织衫","u",80],["knit_orange","top","橙色针织衫","u",150],["denim","top","牛仔外套","u",150],["varsity","top","薄荷棒球夹克","u",150],["blazer","top","校服西装","u",300],["khaki","bot","卡其短裤","u",0],["dshorts","bot","牛仔短裤","u",0],["jeans","bot","牛仔裤","u",80],["olive","bot","橄榄长裤","u",150],["grey","bot","灰色西裤","u",150],["plaid","bot","格纹百褶裙","f",150],["tennis","bot","白色网球裙","f",150],["yellow","bot","黄色A字裙","f",150],["none","shoe","光脚","u",0],["white","shoe","小白鞋","u",80],["mint","shoe","薄荷板鞋","u",80],["canvas","shoe","藏青帆布鞋","u",80],["red","shoe","红色帆布鞋","u",80],["orange","shoe","橙色运动鞋","u",150],["loafer","shoe","乐福鞋","u",150],["boots","shoe","棕色短靴","u",150],["mary","shoe","玛丽珍","f",150],["pink","shoe","粉色芭蕾鞋","f",150],["crop","hair","碎盖短发","m",80],["curtain","hair","中分刘海","m",150],["blond","hair","金色蓬松短发","m",150],["straight","hair","黑长直","f",150],["braid","hair","侧编麻花辫","f",150],["lowpony","hair","低马尾","f",80],["hoodie_grey","top","灰色卫衣","u",80],["cardigan","top","米白针织开衫","u",150],["tee_yellow","top","柠檬黄T恤","u",0],["navy","bot","藏青休闲裤","m",80],["cargo","bot","工装长裤","m",150],["sport","bot","运动短裤","m",0],["dskirt","bot","牛仔短裙","f",80],["tutu","bot","粉色蓬蓬纱裙","f",150],["culottes","bot","米色阔腿裤","f",150],["black","shoe","黑色帆布鞋","u",80],["rain","shoe","黄色雨靴","u",150],["dr_plaid","top","红绿格连衣裙","f",0],["dr_floral","top","碎花夏日裙","f",80],["dr_pinafore","top","牛仔背带裙","f",80],["dr_black","top","经典小黑裙","f",150],["dr_sweater","top","针织毛衣裙","f",150],["dr_resort","top","长款度假裙","f",150]];
+  var ITEMS = [["buzz","hair","清爽寸头","u",0],["bob","hair","波波头","f",0],["spiky","hair","蓬松短发","u",80],["pony","hair","高马尾","f",80],["curly","hair","棕色卷发","u",150],["bun","hair","丸子头","u",150],["side","hair","侧分油头","m",150],["twin","hair","双马尾","f",150],["wavy","hair","长卷发","f",150],["tee","top","白色T恤","u",0],["hoodie_mint","top","薄荷卫衣","u",80],["hoodie_pink","top","粉色卫衣","u",80],["stripe","top","条纹长袖","u",80],["knit_stripe","top","条纹针织衫","u",80],["knit_orange","top","橙色针织衫","u",150],["denim","top","牛仔外套","u",150],["varsity","top","薄荷棒球夹克","u",150],["blazer","top","校服西装","u",300],["khaki","bot","卡其短裤","u",0],["dshorts","bot","牛仔短裤","u",0],["jeans","bot","牛仔裤","u",80],["olive","bot","橄榄长裤","u",150],["grey","bot","灰色西裤","u",150],["plaid","bot","格纹百褶裙","f",150],["tennis","bot","白色网球裙","f",150],["yellow","bot","黄色A字裙","f",150],["none","shoe","光脚","u",0],["white","shoe","小白鞋","u",80],["mint","shoe","薄荷板鞋","u",80],["canvas","shoe","藏青帆布鞋","u",80],["red","shoe","红色帆布鞋","u",80],["orange","shoe","橙色运动鞋","u",150],["loafer","shoe","乐福鞋","u",150],["boots","shoe","棕色短靴","u",150],["mary","shoe","玛丽珍","f",150],["pink","shoe","粉色芭蕾鞋","f",150],["crop","hair","碎盖短发","m",80],["curtain","hair","中分刘海","m",150],["blond","hair","金色蓬松短发","m",150],["straight","hair","黑长直","f",150],["braid","hair","侧编麻花辫","f",150],["lowpony","hair","低马尾","f",80],["hoodie_grey","top","灰色卫衣","u",80],["cardigan","top","米白针织开衫","u",150],["tee_yellow","top","柠檬黄T恤","u",0],["navy","bot","藏青休闲裤","m",80],["cargo","bot","工装长裤","m",150],["sport","bot","运动短裤","m",0],["dskirt","bot","牛仔短裙","f",80],["tutu","bot","粉色蓬蓬纱裙","f",150],["culottes","bot","米色阔腿裤","f",150],["black","shoe","黑色帆布鞋","u",80],["rain","shoe","黄色雨靴","u",150],["dr_plaid","top","红绿格连衣裙","f",0],["dr_floral","top","碎花夏日裙","f",80],["dr_pinafore","top","牛仔背带裙","f",80],["dr_black","top","经典小黑裙","f",150],["dr_sweater","top","针织毛衣裙","f",150],["dr_resort","top","长款度假裙","f",150],["hoodie_starry","top","星空卫衣","u",200],["dr_velvet","top","丝绒小礼裙","f",300],["star_skirt","bot","星点短裙","f",200],["gold_boots","shoe","鎏金短靴","u",200]] /* memitems:begin */ /* memitems:end */;
   var DEF = { m: { gender: 'm', hair: 'buzz', top: 'tee', bot: 'khaki', shoe: 'none' }, f: { gender: 'f', hair: 'bob', top: 'tee', bot: 'dshorts', shoe: 'none' } };
   var SLOTS = [['hair', '发型'], ['top', '上衣'], ['bot', '下装'], ['shoe', '鞋子']];
   var GB = { u: '通用', f: '仅女生', m: '仅男生' };
@@ -34688,7 +34688,7 @@ window.CR_ASSET_BASE = window.CR_ASSET_BASE || "cr/";
     '登录': { en: 'Log in', es: 'Iniciar sesión', vi: 'Đăng nhập', ja: 'ログイン', ko: '로그인', th: 'เข้าสู่ระบบ' },
     '登录后会弹出确认，接受后就能成为 {name} 的学习搭档': { en: "After you log in you'll be asked to confirm, then you become {name}'s study partner", es: 'Al iniciar sesión verás una confirmación; acéptala y serás compañero de estudio de {name}', vi: 'Sau khi đăng nhập sẽ có xác nhận, chấp nhận là thành bạn học của {name}', ja: 'ログイン後に確認が表示され、承認すると {name} の学習パートナーになれます', ko: '로그인하면 확인 창이 떠요. 수락하면 {name}님의 학습 파트너가 돼요', th: 'หลังเข้าสู่ระบบจะมีให้ยืนยัน กดรับแล้วจะเป็นคู่เรียนของ {name}' }
   };
-  /* ---- unify existing invite-reward copy (Aaron 2026-12-09): old key -> new text in every language, zh included ---- */
+  /* ---- unify existing invite-reward copy ( 2026-12-09): old key -> new text in every language, zh included ---- */
   var S50 = NEW['朋友完成第一天学习后，你们各得 +50 积分'];
   function plus(pre, post) { var o = { zh: (pre.zh || '') + '朋友完成第一天学习后，你们各得 +50 积分' + (post.zh || '') }; ['en', 'es', 'vi', 'ja', 'ko', 'th'].forEach(function (l) { o[l] = (pre[l] || '') + S50[l] + (post[l] || ''); }); return o; }
   var CAP = { zh: '。本月邀请奖励有上限，也不会和原来的邀请奖励重复发放。', en: '. Monthly invite rewards are capped and are never paid twice.', es: '. Los premios por invitación tienen un límite mensual y no se pagan dos veces.', vi: '. Thưởng mời bạn có giới hạn mỗi tháng và không trả trùng.', ja: '。招待報酬には月ごとの上限があり、重複して付与されることはありません。', ko: '. 초대 보상은 월 한도가 있으며 중복 지급되지 않아요.', th: ' รางวัลการชวนมีเพดานต่อเดือน และไม่จ่ายซ้ำ' };
@@ -36328,7 +36328,7 @@ button.tlh2-wx.sm svg{width:15px;height:15px}
 </style>
 <!-- r97-features:begin (referral invite card, member badge hook, bind email, forgot password) -->
 <style id="r97-css">
-/* Member badge (方案 3, chosen by Aaron): .tl-member-badge / .tl-member-ring + .tl-tier-m (gold VIP) | .tl-tier-q (rose-gold VIP+) | .tl-tier-y (purple SVIP) */
+/* Member badge (方案 3, chosen by ): .tl-member-badge / .tl-member-ring + .tl-tier-m (gold VIP) | .tl-tier-q (rose-gold VIP+) | .tl-tier-y (purple SVIP) */
 .tl-member-ring{--r1:#F5B62A;--r2:#D99A12;--glow:rgba(245,182,42,.55);position:relative;overflow:visible!important;box-shadow:0 0 0 2px #fff,0 0 0 4px var(--r1),0 0 0 5px var(--r2),0 0 8px var(--glow)!important;border-color:transparent!important}
 .tl51-av.tl-member-ring{box-shadow:0 0 0 2px #FFFDF8,0 0 0 4px var(--r1),0 0 0 5px var(--r2),0 0 8px var(--glow)!important}
 .tl-member-ring.tl-tier-q{--r1:#F6BFAE;--r2:#C9785F;--glow:rgba(210,130,105,.55)}
@@ -36778,7 +36778,7 @@ button.tlh2-wx.sm svg{width:15px;height:15px}
   function goalCard() {
     var host = document.getElementById('tl69Goal'), card = document.getElementById('r98GoalDone');
     var u = me();
-    if (card) card.remove(); return; /* r101: Aaron removed the goal-completed card (streak/points logic unchanged) */
+    if (card) card.remove(); return; /* r101:  removed the goal-completed card (streak/points logic unchanged) */
     if (!host || !u || !goalDone()) { if (card) card.remove(); return; }
     var x = Math.max(1, streakOf(u)), html = '<div class="t">' + esc(goalText(x)) + '</div><button type="button" id="r98More">' + esc(T('more')) + '</button>' + '<button type="button" class="r100-ginv" id="r100GoalInv">' + esc(T('shareInv')) + '</button>';
     if (!card) { card = document.createElement('div'); card.id = 'r98GoalDone'; card.className = 'r98-goal'; host.insertAdjacentElement('afterend', card); }
@@ -38601,4 +38601,541 @@ body.tl69-landing #tlTrialEntryApp,body.tl69-focus #tlTrialEntryApp{display:none
 })();
 </script>
 <!-- ivmid:end -->
+
+<!-- memitems:begin （会员专属道具：家具 / 服装 / 宠物。非会员可见并带「会员专属」角标，但不能购买；会员用积分购买。服务端校验见 memitems_server.sql） -->
+<style id="memitems-css">
+.mi-card{position:relative}
+.mi-badge{position:absolute;z-index:3;top:6px;right:6px;padding:2px 7px;border-radius:999px;font-size:clamp(9px,2.4vw,11px);font-weight:900;line-height:1.5;color:#fff;background:linear-gradient(135deg,#F59E0B,#EC4899);box-shadow:0 1px 3px rgba(0,0,0,.18);pointer-events:none;white-space:nowrap}
+.cr-it .mi-badge{top:4px;right:4px;padding:1px 5px;font-size:9px}
+.pet-pick-grid button.mi-card .mi-badge{top:4px;right:4px}
+.mi-lock{background:#F3E8FF!important;color:#6D28D9!important;border-color:#DDD6FE!important;cursor:pointer!important}
+.mi-new::after{content:attr(data-mi-new);position:absolute;z-index:3;top:6px;left:6px;padding:1px 6px;border-radius:999px;font-size:clamp(9px,2.2vw,10.5px);font-weight:900;background:#10B981;color:#fff;pointer-events:none}
+</style>
+<script id="memitems-js">
+(function () {
+  'use strict';
+  if (window.__MEMITEMS) return;
+  /* ---------- 配置：members_only 名单（与服务端 memitems_server.sql 保持一致） ---------- */
+  var FURN_TAG = { vanity: 1, sofa: 1 };                       /* 现有家具 → 会员专属 */
+  var FURN_NEW = [                                            /* 新会员家具（价格为建议，待  确认） */
+    { key: 'star_nightstand', name_zh: '星月床头柜', category: 'bedroom', kind: 'floor', w: 1, h: 1, wall_side: false, stack_hosts: [], price: 60, colours: [{ colour: 'lavender', colour_zh: '薰衣紫' }], mi_new: 1 },
+    { key: 'velvet_chaise', name_zh: '丝绒贵妃椅', category: 'living', kind: 'floor', w: 2, h: 1, wall_side: false, stack_hosts: [], price: 150, colours: [{ colour: 'rose', colour_zh: '玫瑰粉' }], mi_new: 1 },
+    { key: 'tea_cart', name_zh: '下午茶推车', category: 'dining', kind: 'floor', w: 2, h: 1, wall_side: false, stack_hosts: [], price: 110, colours: [{ colour: 'cream', colour_zh: '奶白' }], mi_new: 1 },
+    { key: 'piano', name_zh: '奶油钢琴', category: 'living', kind: 'floor', w: 2, h: 1, wall_side: true, stack_hosts: [], price: 150, colours: [{ colour: 'cream', colour_zh: '奶白' }], mi_new: 1 }
+  ];
+  var DRESS_TAG = { 'top:blazer': 1, 'top:dr_black': 1 };      /* 现有服装 → 会员专属 */
+  var DRESS_NEW = [                                           /* 新会员服装 [id, slot, name_zh, gender, price] */
+    ['hoodie_starry', 'top', '星空卫衣', 'u', 200],
+    ['dr_velvet', 'top', '丝绒小礼裙', 'f', 300],
+    ['star_skirt', 'bot', '星点短裙', 'f', 200],
+    ['gold_boots', 'shoe', '鎏金短靴', 'u', 200]
+  ];
+  var PET_TAG = { panda: 1, kiwi: 1 };                         /* 现有宠物 → 会员专属 */
+  var PET_NEW = [{ id: 'penguin', key: '小企鹅' }, { id: 'alpaca', key: '小羊驼' }]; /* 2 只新会员宠物，建议 150 积分 */
+  var PET_NEW_PRICE = 150;
+  var TXT = { badge: '会员专属', lock: '🔒 会员专属', need: '这是会员专属，开通会员后可用积分购买', needPet: '这是会员专属宠物，开通会员后可领养', newLab: '新' };
+  function isZh() { try { return (window.getLang ? window.getLang() : 'zh') === 'zh'; } catch (_) { return true; } }
+  function T(k) { if (isZh()) return k; try { if (typeof window.t === 'function') { var v = window.t(k); if (v) return v; } } catch (_) {} return ({ '会员专属': 'Members only', '🔒 会员专属': '🔒 Members only', '这是会员专属，开通会员后可用积分购买': 'Members only — join membership to buy it with points', '这是会员专属宠物，开通会员后可领养': 'Members-only pet — join membership to adopt', '新': 'New' })[k] || k; }
+  function toast(m) { try { if (typeof window.showToast === 'function') return window.showToast(m, 'info'); } catch (_) {} }
+
+  /* ---------- 会员状态：本地 mock → __tlMemST 缓存 → is_member ---------- */
+  var mem = { v: null, at: 0, pending: null };
+  function mock() { return window.__TL_PW1_MEMBER_MOCK === true ? true : window.__TL_PW1_MEMBER_MOCK === false ? false : null; }
+  function cached() {
+    var m = mock(); if (m !== null) return m;
+    try { var u = (window.appState || {}).currentUser, st = window.__tlMemST; if (u && st && st.uid === u.id && st.data && typeof st.data.is_member === 'boolean') return st.data.is_member; } catch (_) {}
+    if (mem.v !== null && Date.now() - mem.at < 60000) return mem.v;
+    return null;
+  }
+  function isMember() {
+    var c = cached(); if (c !== null) return Promise.resolve(c);
+    var u = (window.appState || {}).currentUser;
+    if (!u || !window.sb || typeof window.sb.rpc !== 'function') return Promise.resolve(false);
+    if (mem.pending) return mem.pending;
+    mem.pending = Promise.resolve(window.sb.rpc('is_member')).then(function (r) { mem = { v: !!(r && !r.error && r.data === true), at: Date.now(), pending: null }; return mem.v; }, function () { mem.pending = null; return false; });
+    return mem.pending;
+  }
+  function locked() { return cached() !== true; }   /* 未知时按非会员处理（服务端仍会最终校验） */
+
+  function badge(el, isNew) {
+    if (!el || el.querySelector(':scope > .mi-badge')) return;
+    el.classList.add('mi-card'); if (isNew) { el.classList.add('mi-new'); el.setAttribute('data-mi-new', T(TXT.newLab)); }
+    var b = document.createElement('span'); b.className = 'mi-badge'; b.textContent = T(TXT.badge); el.appendChild(b);
+  }
+
+  /* ---------- 1. 家具店：目录合并 + 购买拦截（服务端 tl86_buy_furniture 再校验） ---------- */
+  function wrapSb() {
+    var sb = window.sb; if (!sb || sb.__miWrapped || typeof sb.rpc !== 'function') return;
+    var orig = sb.rpc.bind(sb);
+    sb.rpc = function (name, args) {
+      var p = orig(name, args);
+      if (name === 'tl86_catalog') {
+        return Promise.resolve(p).then(function (r) {
+          try {
+            var d = r && r.data; if (d && Array.isArray(d.items)) {
+              d.items.forEach(function (it) { if (FURN_TAG[it.key]) it.members_only = true; });
+              FURN_NEW.forEach(function (n) { if (!d.items.some(function (x) { return x.key === n.key; })) { var c = JSON.parse(JSON.stringify(n)); c.members_only = true; d.items.push(c); } });
+            }
+          } catch (_) {}
+          return r;
+        });
+      }
+      if (name === 'dress_get_state') {
+        return Promise.resolve(p).then(function (r) {
+          try {
+            var d = r && r.data;
+            if (d && Array.isArray(d.items) && d.items.length) { /* 空列表时前端退回内置 ITEMS（已含新款） */
+              DRESS_NEW.forEach(function (n) { if (!d.items.some(function (x) { return x.slot === n[1] && x.id === n[0]; })) d.items.push({ id: n[0], slot: n[1], name: n[2], gender: n[3], price: n[4], mi_new: 1 }); });
+            }
+          } catch (_) {}
+          return r;
+        });
+      }
+      return p;
+    };
+    sb.__miWrapped = true;
+  }
+  function furnMO(key) {
+    if (FURN_TAG[key]) return true;
+    for (var i = 0; i < FURN_NEW.length; i++) if (FURN_NEW[i].key === key) return true;
+    try { var S = window.TL86 && window.TL86._state; var it = S && S.catMap && S.catMap[key]; if (it && it.members_only) return true; } catch (_) {}
+    return false;
+  }
+  function decorateShop() {
+    var btns = document.querySelectorAll('.tl86-card [data-tl86-buy]');
+    for (var i = 0; i < btns.length; i++) {
+      var b = btns[i], key = (b.getAttribute('data-tl86-buy') || '').split('|')[0], card = b.closest('.tl86-card');
+      if (!furnMO(key)) continue;
+      var isNew = FURN_NEW.some(function (n) { return n.key === key; });
+      badge(card, isNew);
+      if (locked()) { b.classList.add('mi-lock'); b.setAttribute('data-mi-locked', '1'); if (b.textContent !== T(TXT.lock)) b.textContent = T(TXT.lock); b.removeAttribute('aria-disabled'); }
+      else if (b.hasAttribute('data-mi-locked')) { b.classList.remove('mi-lock'); b.removeAttribute('data-mi-locked'); }
+    }
+  }
+  /* 捕获阶段拦截：非会员点会员专属家具不进入购买流程 */
+  document.addEventListener('click', function (ev) {
+    var t = ev.target && ev.target.closest && ev.target.closest('[data-tl86-buy]'); if (!t) return;
+    var key = (t.getAttribute('data-tl86-buy') || '').split('|')[0];
+    if (furnMO(key) && locked()) { ev.preventDefault(); ev.stopPropagation(); if (ev.stopImmediatePropagation) ev.stopImmediatePropagation(); toast(T(TXT.need)); }
+  }, true);
+
+  /* ---------- 2. 服装（聊天室「我的形象」）：角标 + 非会员不能保存会员专属款 ---------- */
+  function dressMO(slot, id) { if (DRESS_TAG[slot + ':' + id]) return true; for (var i = 0; i < DRESS_NEW.length; i++) if (DRESS_NEW[i][1] === slot && DRESS_NEW[i][0] === id) return true; return false; }
+  function dressSlot() { var on = document.querySelector('#crDTabs button.on'); return on ? on.getAttribute('data-t') : null; }
+  function decorateDress() {
+    var slot = dressSlot(); if (!slot) return;
+    var list = document.querySelectorAll('#crDItems .cr-it[data-id]');
+    for (var i = 0; i < list.length; i++) {
+      var el = list[i], id = el.getAttribute('data-id');
+      if (!dressMO(slot, id)) continue;
+      badge(el, DRESS_NEW.some(function (n) { return n[1] === slot && n[0] === id; }));
+      if (locked()) el.setAttribute('data-mi-locked', '1'); else el.removeAttribute('data-mi-locked');
+    }
+    guardDressSave();
+  }
+  /* 当前试穿里是否有未拥有的会员专属款：看已选卡片。简化：记录最近一次试穿选择 */
+  var trySel = {};
+  document.addEventListener('click', function (ev) {
+    var it = ev.target && ev.target.closest && ev.target.closest('#crDItems .cr-it[data-id]'); if (!it) return;
+    var slot = dressSlot(); if (slot) trySel[slot] = it.getAttribute('data-id');
+    var g = document.querySelector('#crDress .cr-gseg button.on'); trySel.g = g ? (g.getAttribute('data-g') || '') : trySel.g;
+  }, true);
+  function tryingMemberOnly() {
+    var out = [];
+    document.querySelectorAll('#crDItems .cr-it.on[data-mi-locked]').forEach(function (el) { out.push(el.getAttribute('data-id')); });
+    Object.keys(trySel).forEach(function (s) { if (s !== 'g' && dressMO(s, trySel[s]) && locked()) out.push(trySel[s]); });
+    return out.length > 0;
+  }
+  function guardDressSave() {
+    var sv = document.getElementById('crSave'); if (!sv) return;
+    if (locked() && tryingMemberOnly()) { sv.setAttribute('data-mi-guard', '1'); }
+    else sv.removeAttribute('data-mi-guard');
+  }
+  document.addEventListener('click', function (ev) {
+    var sv = ev.target && ev.target.closest && ev.target.closest('#crSave'); if (!sv) return;
+    if (locked() && tryingMemberOnly()) { ev.preventDefault(); ev.stopPropagation(); if (ev.stopImmediatePropagation) ev.stopImmediatePropagation(); toast(T(TXT.need)); }
+  }, true);
+
+  /* ---------- 3. 宠物：新宠物图 + 领养选择角标 + 非会员不能领养会员专属宠物 ---------- */
+  function addPetAssets() {
+    try {
+      var P = window.PET_SPECIES; if (Array.isArray(P)) PET_NEW.concat(Object.keys(PET_TAG).map(function (k) { return { id: k }; })).forEach(function (n) {
+        if (PET_NEW.indexOf(n) >= 0 && !P.some(function (s) { return s.id === n.id; })) P.push({ id: n.id, key: n.key, art: 'staged' });
+      });
+    } catch (_) {}
+  }
+  var petMap = null;
+  function petImages() {
+    if (petMap) return petMap;
+    /* PET_IMAGES 在闭包内，借 petImageSrc 对已知物种的返回路径推出目录 */
+    var base = 'pets3d/';
+    try { var s = window.petImageSrc && window.petImageSrc('cat', 'baby'); if (s) base = s.replace(/pet-cat-baby\.webp.*$/, ''); } catch (_) {}
+    petMap = {};
+    PET_NEW.forEach(function (n) { ['baby', 'young', 'adult'].forEach(function (st) { petMap[n.id + '-' + st] = base + 'pet-' + n.id + '-' + st + '.webp?v=mi1'; }); });
+    return petMap;
+  }
+  function wrapPetSrc() {
+    var f = window.petImageSrc; if (typeof f !== 'function' || f.__mi) return;
+    var w = function (sp, st) { var m = petImages(); var k = sp + '-' + (st || 'baby'); if (m[k]) return m[k]; if (m[sp + '-baby']) return m[sp + '-baby']; return f(sp, st); };
+    w.__mi = 1; window.petImageSrc = w;
+  }
+  function petMO(id) { return !!PET_TAG[id] || PET_NEW.some(function (n) { return n.id === id; }); }
+  function decoratePets() {
+    addPetAssets();
+    var cards = document.querySelectorAll('[id^="petPick_"]');
+    for (var i = 0; i < cards.length; i++) {
+      var c = cards[i], id = c.getAttribute('data-pet-species');
+      c.style.position = c.style.position || 'relative';
+      if (!petMO(id)) continue;
+      badge(c, PET_NEW.some(function (n) { return n.id === id; }));
+      if (locked()) c.setAttribute('data-mi-locked', '1'); else c.removeAttribute('data-mi-locked');
+    }
+    /* 非会员选中了会员专属宠物：禁用领养按钮 */
+    var pick = null; try { pick = (window.appState || {}).petPick; } catch (_) {}
+    ['petAdoptBtn', 'petAdoptMoreBtn'].forEach(function (bid) {
+      var b = document.getElementById(bid); if (!b) return;
+      if (pick && petMO(pick) && locked()) { if (!b.hasAttribute('data-mi-guard')) { b.setAttribute('data-mi-guard', '1'); b.setAttribute('data-mi-label', b.textContent); } b.disabled = true; b.textContent = T(TXT.lock); }
+      else if (b.hasAttribute('data-mi-guard')) { b.removeAttribute('data-mi-guard'); b.disabled = false; b.textContent = b.getAttribute('data-mi-label') || b.textContent; }
+    });
+  }
+  function wrapAdopt() {
+    var f = window.adoptPet; if (typeof f !== 'function' || f.__mi) return;
+    var w = async function () {
+      var pick = null; try { pick = (window.appState || {}).petPick; } catch (_) {}
+      if (pick && petMO(pick)) { var m = await isMember(); if (!m) { toast(T(TXT.needPet)); return { ok: false, error: 'members_only' }; } }
+      return f.apply(this, arguments);
+    };
+    w.__mi = 1; window.adoptPet = w;
+  }
+  document.addEventListener('click', function (ev) {
+    var c = ev.target && ev.target.closest && ev.target.closest('[id^="petPick_"]');
+    if (c) { setTimeout(decoratePets, 0); return; }
+    var b = ev.target && ev.target.closest && ev.target.closest('#petAdoptBtn, #petAdoptMoreBtn');
+    if (b && b.hasAttribute('data-mi-guard')) { ev.preventDefault(); ev.stopPropagation(); if (ev.stopImmediatePropagation) ev.stopImmediatePropagation(); toast(T(TXT.needPet)); }
+  }, true);
+
+  /* ---------- 启动：包装 + 监听 DOM 变化后补角标 ---------- */
+  var queued = false;
+  function refresh() {
+    queued = false;
+    wrapSb(); wrapPetSrc(); wrapAdopt();
+    try { decorateShop(); } catch (_) {}
+    try { decorateDress(); } catch (_) {}
+    try { decoratePets(); } catch (_) {}
+  }
+  function schedule() { if (queued) return; queued = true; setTimeout(refresh, 30); }
+  function boot() {
+    refresh();
+    isMember().then(function () { schedule(); });
+    new MutationObserver(schedule).observe(document.body, { childList: true, subtree: true });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+  window.__MEMITEMS = { furnMO: furnMO, dressMO: dressMO, petMO: petMO, isMember: isMember, FURN_NEW: FURN_NEW, DRESS_NEW: DRESS_NEW, PET_NEW: PET_NEW, refresh: refresh };
+})();
+</script>
+<!-- memitems:end -->
+<!-- qq499:begin -->
+<style id="qq499-css">
+/* 12-15 预览：只恢复个人页会员框、奇奇「开通会员」按钮；课程入口与旧订阅弹窗仍隐藏 */
+/* 08:02：首页黄色「网站订阅」入口卡保持隐藏（沿用 12-14 的隐藏规则） */
+#pw1Mem{display:block!important}
+#pw1Qiqi [data-pw1="join"], #pw1Mem [data-pw1="join"]{display:inline-flex!important}
+#qq499Ov{position:fixed;inset:0;z-index:2147483000;background:rgba(40,25,10,.45);display:flex;align-items:center;justify-content:center;padding:clamp(8px,3vw,24px);box-sizing:border-box}
+#qq499Ov[hidden]{display:none}
+#qq499Box{position:relative;width:min(100%,440px);max-height:92vh;overflow:auto;background:#FFF9F0;border-radius:22px;padding:clamp(16px,4vw,26px);box-sizing:border-box;font-family:inherit;color:#3F2F1E}
+#qq499Box .qq499-x{position:absolute;top:10px;right:10px;width:36px;height:36px;border:0;border-radius:50%;background:#fff;font-size:18px;cursor:pointer;color:#6B5A45}
+#qq499Box h2{margin:0 0 4px;font-size:clamp(18px,4.5vw,22px);font-weight:900}
+#qq499Box .qq499-lead{margin:0 0 14px;font-size:clamp(12px,3.2vw,14px);color:#8A7460;font-weight:700;line-height:1.5}
+#qq499Box .qq499-card{background:#fff;border:2px solid #FF8FB1;border-radius:18px;padding:clamp(14px,3.5vw,20px)}
+#qq499Box h3{margin:0 0 8px;font-size:clamp(16px,4vw,19px);font-weight:900}
+#qq499Box .qq499-price{font-size:clamp(26px,7vw,34px);font-weight:900;color:#E0457B;margin:0 0 10px}
+#qq499Box .qq499-price small{font-size:.5em;color:#8A7460;margin-left:4px}
+#qq499Box ul{list-style:none;margin:0 0 14px;padding:0}
+#qq499Box li{position:relative;padding:5px 0 5px 24px;font-size:clamp(13px,3.4vw,15px);line-height:1.5;font-weight:700}
+#qq499Box li:before{content:"✓";position:absolute;left:2px;color:#E0457B;font-weight:900}
+#qq499Box .qq499-buy{display:block;width:100%;padding:13px;border:0;border-radius:999px;background:#FF6F9C;color:#fff;font:inherit;font-size:clamp(15px,3.8vw,17px);font-weight:900;cursor:pointer}
+#qq499Box .qq499-buy:disabled{opacity:.55;cursor:not-allowed}
+#qq499Box .qq499-note{margin:10px 0 0;font-size:12px;color:#8A7460;text-align:center;line-height:1.5}
+#qq499Box .qq499-note a{color:#8A7460}
+/* 入口卡副标题：用 CSS 覆盖，避免被原脚本反复改回旧文案（含「外教口语课套餐」） */
+.tl99-entry[data-tl99-entry="sub"] .t2{font-size:0!important}
+.tl99-entry[data-tl99-entry="sub"] .t2::after{content:"AI 会员（奇奇聊天）· NZ$4.99/月";font-size:12px}
+html:not([lang^="zh"]) .tl99-entry[data-tl99-entry="sub"] .t2::after{content:"AI Membership (Qiqi Chat) · NZ$4.99/month"}
+/* 奇奇入口副标题恢复「会员专享」（原 fix1215 脚本会去掉前缀，这里用 CSS 覆盖显示） */
+[data-pw1-entry] .t2{font-size:0!important}
+[data-pw1-entry] .t2::after{content:"会员专享 · 文字聊天";font-size:12px}
+html[lang^="en"] [data-pw1-entry] .t2::after{content:"Members only · text chat"}
+html[lang^="es"] [data-pw1-entry] .t2::after{content:"Solo miembros · chat de texto"}
+html[lang^="vi"] [data-pw1-entry] .t2::after{content:"Dành cho hội viên · trò chuyện văn bản"}
+/* 08:04：非会员/未登录打开奇奇聊天时，直接在聊天框内显示会员购买卡 */
+#pw1Qiqi .pw1-gate.qq499-inline{max-width:min(100%,420px);margin:clamp(8px,3vh,32px) auto 0;text-align:left;background:#fff;border:2px solid #FF8FB1;border-radius:20px;padding:clamp(14px,4vw,22px);box-sizing:border-box}
+#pw1Qiqi .qq499-inline .qq499-iname{margin:0 0 6px;font-size:clamp(17px,4.4vw,20px);font-weight:900;color:#3F2F1E;text-align:center}
+#pw1Qiqi .qq499-inline .qq499-iprice{margin:0 0 10px;font-size:clamp(26px,7vw,34px);font-weight:900;color:#E0457B;text-align:center}
+#pw1Qiqi .qq499-inline .qq499-iprice small{font-size:.5em;color:#8A7460;margin-left:4px}
+#pw1Qiqi .qq499-inline ul{list-style:none;margin:0 0 14px;padding:0}
+#pw1Qiqi .qq499-inline li{position:relative;margin:0;padding:5px 0 5px 24px;font-size:clamp(13px,3.4vw,15px);line-height:1.5;font-weight:700;color:#3F2F1E}
+#pw1Qiqi .qq499-inline li:before{content:"✓";position:absolute;left:2px;color:#E0457B;font-weight:900}
+#pw1Qiqi .qq499-inline .qq499-ibuy{display:block;width:100%;padding:14px;border:0;border-radius:999px;background:#FF6F9C;color:#fff;font:inherit;font-size:clamp(16px,4vw,18px);font-weight:900;cursor:pointer}
+#pw1Qiqi .qq499-inline .qq499-ibuy:disabled{opacity:.6;cursor:not-allowed}
+#pw1Qiqi .qq499-inline .qq499-inote{margin:8px 0 0;font-size:12px;color:#8A7460;text-align:center;font-weight:650}
+#pw1Qiqi .qq499-inline .qq499-ilogin{display:block;margin:10px auto 0;padding:4px 8px;border:0;background:none;font:inherit;font-size:12.5px;color:#6B5A45;text-decoration:underline;cursor:pointer}
+/* qq499 前端补齐：小结按钮、小结卡、限制提示、付款状态 */
+#pw1Qiqi .qq499-sumbtn{flex:none;margin-right:8px;padding:8px 12px;border:1.5px solid #FF8FB1;border-radius:999px;background:#FFF0F5;color:#C4316A;font:inherit;font-size:13px;font-weight:900;cursor:pointer;white-space:nowrap}
+#pw1Qiqi .qq499-sumbtn:disabled{opacity:.6;cursor:wait}
+#pw1Qiqi .pw1-compose:not([hidden]){display:flex;align-items:flex-end;gap:6px}
+#pw1Qiqi .pw1-compose textarea{flex:1;min-width:0}
+#pw1Qiqi .qq499-sum{margin:10px 0;padding:12px 14px;background:#fff;border:2px solid #FF8FB1;border-radius:16px;color:#3F2F1E}
+#pw1Qiqi .qq499-sum h4{margin:0 0 8px;font-size:15px;font-weight:900;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#pw1Qiqi .qq499-sum .lbl{font-size:11px;font-weight:800;color:#8A7460;background:#F5EFE3;border-radius:999px;padding:2px 8px}
+#pw1Qiqi .qq499-sum ol{margin:0;padding-left:20px}
+#pw1Qiqi .qq499-sum li{margin:0 0 8px;font-size:14px;line-height:1.5}
+#pw1Qiqi .qq499-sum .o{color:#8A7460;text-decoration:line-through}
+#pw1Qiqi .qq499-sum .c{color:#15803D;font-weight:800}
+#pw1Qiqi .qq499-sum .e{display:block;color:#5C4A36}
+#pw1Qiqi .qq499-limit{margin:8px 12px;padding:9px 12px;border-radius:12px;background:#FFF4D6;color:#7A5410;font-size:13px;font-weight:800;text-align:center}
+.qq499-pvnote{display:block}
+</style>
+<div id="qq499Ov" hidden role="dialog" aria-modal="true" aria-labelledby="qq499Title">
+  <div id="qq499Box">
+    <button type="button" class="qq499-x" data-qq499="close" aria-label="关闭">✕</button>
+    <h2 id="qq499Title"></h2>
+    <p class="qq499-lead"></p>
+    <div class="qq499-card">
+      <h3 class="qq499-name"></h3>
+      <p class="qq499-price">NZ$4.99<small class="qq499-per"></small></p>
+      <ul class="qq499-ul"></ul>
+      <button type="button" class="qq499-buy" data-qq499="buy"></button>
+      <p class="qq499-note"><span class="qq499-pv"></span><br><a href="/refund/" target="_blank" rel="noopener" class="qq499-pol"></a></p>
+    </div>
+  </div>
+</div>
+<script id="qq499-js">
+(function () {
+  /* 预览版：购买按钮禁用，未接入付款。上线时改为调用 create-checkout {item:'ai_qiqi_nzd_m'} */
+  var C = {
+    zh: { title: '网站订阅', lead: '每月付款一次，不自动续费。', name: 'AI 会员（奇奇聊天）', per: '/月',
+      li: ['和奇奇文字私聊，不限条数', '练完后的纠错小结（最多 5 句，附中文解释，仅供参考）', '会员专属家具、宠物和装扮（用积分兑换）'],
+      buy: '购买', ibuy: '开通会员 NZ$4.99/月', login: '已有会员？请先登录', pv: '预览版：付款尚未开放', pol: '退款与取消政策 · 交付说明', close: '关闭', e1t: '网站订阅', e1s: 'AI 会员（奇奇聊天）· NZ$4.99/月' },
+    en: { title: 'Website subscription', lead: 'Paid monthly, one payment at a time. No auto-renewal.', name: 'AI Membership (Qiqi Chat)', per: '/month',
+      li: ['Unlimited private text chat with Qiqi', 'Correction summary after practice (up to 5 sentences, with Chinese explanations, for reference only)', 'Member-only furniture, pets and outfits (redeem with points)'],
+      buy: 'Buy', ibuy: 'Become a member NZ$4.99/month', login: 'Already a member? Log in first', pv: 'Preview: payment not open yet', pol: 'Refund & cancellation policy · Delivery', close: 'Close', e1t: 'Website subscription', e1s: 'AI Membership (Qiqi Chat) · NZ$4.99/month' }
+  };
+  function lang() { var l = (document.documentElement.lang || 'zh').toLowerCase(); return l.indexOf('zh') === 0 ? 'zh' : 'en'; }
+  function T() { return C[lang()]; }
+  function paint() {
+    inline();
+    var t = T(), ov = document.getElementById('qq499Ov'); if (!ov) return;
+    ov.querySelector('#qq499Title').textContent = t.title;
+    ov.querySelector('.qq499-lead').textContent = t.lead;
+    ov.querySelector('.qq499-name').textContent = t.name;
+    ov.querySelector('.qq499-per').textContent = t.per;
+    ov.querySelector('.qq499-ul').innerHTML = t.li.map(function (s) { var li = document.createElement('li'); li.textContent = s; return li.outerHTML; }).join('');
+    ov.querySelector('.qq499-buy').textContent = t.ibuy;
+    ov.querySelector('.qq499-buy').classList.toggle('qq499-off', !QQ499_PAY_LIVE);
+    ov.querySelector('.qq499-pv').textContent = QQ499_PAY_LIVE ? '' : t.pv;
+    ov.querySelector('.qq499-pv').style.display = QQ499_PAY_LIVE ? 'none' : '';
+    ov.querySelector('.qq499-pol').textContent = t.pol;
+    ov.querySelector('.qq499-x').setAttribute('aria-label', t.close);
+    /* 奇奇非会员提示的「开通会员」按钮改为「开通会员 NZ$4.99/月」 */
+    document.querySelectorAll('#pw1Qiqi [data-pw1="join"]').forEach(function (b) {
+      var want = lang() === 'zh' ? '开通会员 NZ$4.99/月' : 'Become a member NZ$4.99/month';
+      if (b.textContent !== want) b.textContent = want;
+    });
+    document.querySelectorAll('.tl99-entry[data-tl99-entry="sub"]').forEach(function (b) {
+      var a = b.querySelector('.t1'), c = b.querySelector('.t2');
+      if (a && a.textContent !== t.e1t) a.textContent = t.e1t;
+      if (c && c.textContent !== t.e1s) c.textContent = t.e1s;
+    });
+  }
+  function esc(s) { var d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
+  function inline() {
+    var g = document.querySelector('#pw1Qiqi .pw1-gate:not([aria-busy])'); if (!g) return;
+    var t = T();
+    var loggedOut = !!Array.prototype.find.call(g.querySelectorAll('p'), function (p) { return /已有会员|Already a member|miembro|hội viên/.test(p.textContent); }) || g.getAttribute('data-qq499-out') === '1';
+    if (!g.classList.contains('qq499-inline')) { if (loggedOut) g.setAttribute('data-qq499-out', '1'); g.classList.add('qq499-inline'); }
+    var out = g.getAttribute('data-qq499-out') === '1';
+    var html = '<h3 class="qq499-iname">' + esc(t.name) + '</h3><p class="qq499-iprice">NZ$4.99<small>' + esc(t.per) + '</small></p><ul>' +
+      t.li.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') + '</ul>' +
+      '<button type="button" class="qq499-ibuy" data-qq499="buy">' + esc(t.ibuy) + '</button>' +
+      (QQ499_PAY_LIVE ? '' : '<p class="qq499-inote">' + esc(t.pv) + '</p>') +
+      (out ? '<button type="button" class="qq499-ilogin" data-qq499="login">' + esc(t.login) + '</button>' : '');
+    if (g.getAttribute('data-qq499-sig') !== html) { g.innerHTML = html; g.setAttribute('data-qq499-sig', html); }
+  }
+  function open() { paint(); var ov = document.getElementById('qq499Ov'); ov.hidden = false; document.documentElement.style.overflow = 'hidden'; }
+  function close() { var ov = document.getElementById('qq499Ov'); ov.hidden = true; document.documentElement.style.overflow = ''; if (location.hash === '#qiqi499') { try { history.replaceState(null, '', location.pathname + location.search); } catch (_) {} } }
+  window.qq499Open = open;
+  document.addEventListener('click', function (e) {
+    var el = e.target && e.target.closest ? e.target.closest('#pw1Qiqi [data-pw1="join"], #pw1Mem [data-pw1="join"], #pw1Mem [data-r99="sub"], #qq499Ov [data-qq499="close"]') : null;
+    if (el) { e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation(); if (el.hasAttribute('data-qq499')) close(); else { var x = document.getElementById('r99Exp'); if (x) x.remove(); open(); } return; }
+    if (e.target && e.target.id === 'qq499Ov') close();
+  }, true);
+  document.addEventListener('click', function (e) {
+    var l = e.target && e.target.closest ? e.target.closest('#pw1Qiqi [data-qq499="login"]') : null; if (!l) return;
+    e.preventDefault(); e.stopPropagation();
+    var q = document.getElementById('pw1Qiqi'); if (q) q.classList.remove('on'); document.body.style.overflow = '';
+    var m = document.getElementById('loginModal'); if (m) m.classList.remove('hidden');
+  }, true);
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
+  function hashCheck() { if (location.hash === '#qiqi499') open(); }
+  window.addEventListener('hashchange', function () { if (location.hash === '#qiqi499') setTimeout(open, 0); });
+  try { new MutationObserver(function () { paint(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] }); } catch (_) {}
+
+  /* ===== qq499 前端补齐（08:13）：session_id、限制提示、纠错小结、购买按钮、付款返回 ===== */
+  var QQ499_PAY_LIVE = true; /* 上线开关：改为 true 即开放 NZ$4.99 付款 */
+  var PAY_URL = 'https://abcwiryhsqenehhrvojs.supabase.co/functions/v1/create-checkout';
+  var PAY_KEY = 'sb_publishable_2AsdeQ-AiXXTCmBOIm8XMA_7X8THyv8';
+  var S = {
+    zh: { sum: '纠错小结', sumT: '纠错小结', lbl: '仅供参考', loading: '正在生成…', fail: '小结暂时生成不了，请稍后再试。', none: '这次没有发现需要修改的句子。', paying: '正在前往付款…', payErr: '暂时无法打开付款页面，请稍后再试。', pv: '预览版：付款尚未开放', closed: '付款暂未开放' },
+    en: { sum: 'Correction summary', sumT: 'Correction summary', lbl: 'For reference only', loading: 'Generating…', fail: "The summary isn't available right now. Please try again later.", none: 'No sentences needed correction this time.', paying: 'Opening checkout…', payErr: "Couldn't open the payment page. Please try again later.", pv: 'Preview: payment not open yet', closed: 'Payment not open yet' }
+  };
+  function ST() { return S[lang()]; }
+  function uid() { try { var u = (window.appState || {}).currentUser; return u && u.id ? u.id : null; } catch (_) { return null; } }
+  function session() {
+    try { var s = sessionStorage.getItem('qq499_sid'); if (!s) { s = (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2)); sessionStorage.setItem('qq499_sid', s); } return s; } catch (_) { return 'tab'; }
+  }
+  function toast(msg) {
+    var t = document.getElementById('tlpayMsg');
+    if (!t) { t = document.createElement('div'); t.id = 'tlpayMsg'; t.className = 'tlpay-msg'; t.setAttribute('role', 'status'); document.body.appendChild(t); }
+    t.textContent = msg; clearTimeout(toast._h); toast._h = setTimeout(function () { if (t.parentNode) t.remove(); }, 6000);
+  }
+  function showLogin() {
+    var q = document.getElementById('pw1Qiqi'); if (q && q.classList.contains('on')) { q.classList.remove('on'); document.body.style.overflow = ''; }
+    close();
+    var lb = document.getElementById('tl69LLogin');
+    if (lb) { try { lb.click(); return; } catch (_) {} }
+    var m = document.getElementById('loginModal'); if (m) m.classList.remove('hidden');
+  }
+
+  /* ---- 购买 ---- */
+  var buying = false;
+  async function buy() {
+    if (buying) return;
+    if (!uid()) { try { sessionStorage.setItem('qq499_pending_buy', '1'); } catch (_) {} showLogin(); return; }
+    if (!QQ499_PAY_LIVE) { toast(ST().pv); return; }
+    buying = true;
+    try {
+      var sess = null; try { var r = await window.sb.auth.getSession(); sess = r && r.data && r.data.session; } catch (_) {}
+      if (!sess || !sess.access_token) { showLogin(); return; }
+      toast(ST().paying);
+      var res = await fetch(PAY_URL, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + sess.access_token, 'apikey': PAY_KEY }, body: JSON.stringify({ item: 'ai_qiqi_nzd_m' }) });
+      var j = await res.json().catch(function () { return {}; });
+      if (res.status === 401) { showLogin(); return; } /* launch: 已登录但会话失效时不再记待购买，避免反复请求 */
+      if (!res.ok || !j || !j.url) throw new Error('checkout');
+      window.location.href = j.url;
+    } catch (_) { toast(ST().payErr); }
+    finally { buying = false; }
+  }
+  /* 登录框打开过又被关闭、仍未登录 → 清掉待购买标记，避免之后登录时意外跳去付款 */
+  var pendLoginSeen = false;
+  function loginVisible() { var m = document.getElementById('loginModal'); return !!(m && !m.classList.contains('hidden') && getComputedStyle(m).display !== 'none'); }
+  function watchPendingLogin() {
+    var pend = null; try { pend = sessionStorage.getItem('qq499_pending_buy'); } catch (_) {}
+    if (!pend) { pendLoginSeen = false; return; }
+    if (uid()) { pendLoginSeen = false; return; }
+    if (loginVisible()) { pendLoginSeen = true; return; }
+    if (pendLoginSeen) { pendLoginSeen = false; try { sessionStorage.removeItem('qq499_pending_buy'); } catch (_) {} }
+  }
+  function resumePendingBuy() {
+    var pend = null; try { pend = sessionStorage.getItem('qq499_pending_buy'); } catch (_) {}
+    if (!pend || !uid()) return;
+    try { sessionStorage.removeItem('qq499_pending_buy'); } catch (_) {}
+    setTimeout(buy, 300);
+  }
+
+  /* ---- 奇奇私聊：每个标签页一个 session_id；限制提示友好显示 ---- */
+  function limitBox(msg) {
+    var ov = document.getElementById('pw1Qiqi'); if (!ov) return;
+    var b = ov.querySelector('.qq499-limit');
+    if (!b) { b = document.createElement('div'); b.className = 'qq499-limit'; b.setAttribute('role', 'status'); var c = ov.querySelector('#pw1Compose'); if (c) c.parentNode.insertBefore(b, c); else ov.appendChild(b); }
+    b.textContent = msg; clearTimeout(limitBox._h); limitBox._h = setTimeout(function () { if (b.parentNode) b.remove(); }, 8000);
+  }
+  async function readErr(r) {
+    if (r && r.data && r.data.ok === false) return r.data;
+    try { var c = r && r.error && r.error.context; if (c && typeof c.json === 'function') return await c.clone().json(); } catch (_) {}
+    return null;
+  }
+  function hookInvoke() {
+    /* supabase-js 每次访问 sb.functions 都返回新实例，所以改原型 */
+    var f0 = window.sb && window.sb.functions; if (!f0) return;
+    var f = Object.getPrototypeOf(f0); if (!f || f.__qq499 || typeof f.invoke !== 'function') return;
+    var orig = f.invoke;
+    f.invoke = function (name, opts) {
+      var priv = name === 'qiqi-chat' && opts && opts.body && opts.body.mode === 'private';
+      if (priv) { opts.body.session_id = session(); opts.body.lang = lang(); }
+      return Promise.resolve(orig.call(this, name, opts)).then(async function (r) {
+        if (!priv) return r;
+        var d = await readErr(r);
+        if (d && d.ok === false && d.message && d.reason !== 'not_member') {
+          var msg = lang() === 'zh' ? (d.message_zh || d.message) : (d.message_en || d.message);
+          /* 以奇奇回复的形式显示同一句提示，避免再出现「奇奇去喝口水」的失败提示 */
+          return { data: { ok: true, reply: msg, qq499_limit: d.reason }, error: null };
+        }
+        return r;
+      });
+    };
+    f.__qq499 = true;
+  }
+
+  /* ---- 会员「纠错小结」按钮 ---- */
+  function summaryBtn() {
+    var ov = document.getElementById('pw1Qiqi'); if (!ov) return;
+    var comp = ov.querySelector('#pw1Compose');
+    var inChat = comp && !comp.hidden && ov.classList.contains('on');
+    var b = ov.querySelector('.qq499-sumbtn');
+    if (!inChat) { if (b) b.remove(); return; }
+    if (!b) {
+      b = document.createElement('button'); b.type = 'button'; b.className = 'qq499-sumbtn';
+      b.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); getSummary(b); });
+      comp.insertBefore(b, comp.firstChild);
+    }
+    if (!b.disabled) b.textContent = ST().sum;
+  }
+  function renderSummary(d) {
+    var body = document.querySelector('#pw1Qiqi #pw1Body'); if (!body) return;
+    var old = body.querySelector('.qq499-sum'); if (old) old.remove();
+    var box = document.createElement('div'); box.className = 'qq499-sum';
+    var h = '<h4>' + esc(ST().sumT) + '<span class="lbl">' + esc(lang() === 'zh' ? '仅供参考' : 'For reference only') + '</span></h4>';
+    if (!d || !d.ok) h += '<p>' + esc((d && d.message) || ST().fail) + '</p>';
+    else if (!d.items || !d.items.length) h += '<p>' + esc(ST().none) + '</p>';
+    else h += '<ol>' + d.items.slice(0, 5).map(function (it) {
+      return '<li><span class="o">' + esc(it.original || '') + '</span> → <span class="c">' + esc(it.corrected || '') + '</span><span class="e">' + esc(it.explain_zh || '') + '</span></li>';
+    }).join('') + '</ol>';
+    box.innerHTML = h; body.appendChild(box); body.scrollTop = body.scrollHeight;
+  }
+  async function getSummary(b) {
+    b.disabled = true; b.textContent = ST().loading;
+    try {
+      var r = await window.sb.functions.invoke('qiqi-chat', { body: { mode: 'summary', session_id: session(), lang: lang() } });
+      var d = await readErr(r); if (!d) d = r && r.data;
+      renderSummary(d);
+    } catch (_) { renderSummary(null); }
+    b.disabled = false; b.textContent = ST().sum;
+  }
+
+  /* ---- 付款返回：?paid=1 时显示原有 paidOk 提示并刷新会员状态（不依赖 #subscribe） ---- */
+  function paidReturn() {
+    try {
+      var q = new URLSearchParams(location.search); var p = q.get('paid'); if (p == null) return;
+      var t = document.getElementById('tlpayMsg');
+      if (!t) {
+        var zh = lang() === 'zh';
+        toast(p === '1' ? (zh ? '付款成功！会员正在开通，稍后刷新即可看到。' : 'Payment successful! Your membership is being activated. Refresh shortly to see it.') : (zh ? '付款已取消。' : 'Payment cancelled.'));
+      }
+      if (p === '1') {
+        try { if (window.r99Refresh) window.r99Refresh(); } catch (_) {}
+        setTimeout(function () { try { if (window.r99Refresh) window.r99Refresh(); } catch (_) {} }, 5000);
+      }
+    } catch (_) {}
+  }
+
+  document.addEventListener('click', function (e) {
+    var b = e.target && e.target.closest ? e.target.closest('[data-qq499="buy"]') : null; if (!b) return;
+    e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
+    buy();
+  }, true);
+  function boot() { paint(); hashCheck(); setInterval(paint, 400); hookInvoke(); summaryBtn(); paidReturn(); resumePendingBuy(); setInterval(function () { hookInvoke(); summaryBtn(); watchPendingLogin(); resumePendingBuy(); }, 500); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+})();
+</script>
+<!-- qq499:end -->
 </body></html>
