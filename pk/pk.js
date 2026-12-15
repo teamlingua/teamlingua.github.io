@@ -17,14 +17,35 @@ function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function
 /* pk v3 begin: kiwi mascot + member badge helpers */
 var QIQI_SRC = '/pets3d/pet-kiwi-adult.webp?v=53';
 function qiqiImg() { return '<img class="qiqi" src="' + QIQI_SRC + '" alt="奇奇">'; }
-function mb(m) { return m ? '<span class="tl-member-badge tl-tier-m" role="img" aria-label="VIP"><svg class="body" viewBox="0 0 26 18" preserveAspectRatio="none"><path d="M2 1.5h22l-1.2 9.2c-.4 2.8-3.3 4.3-9.8 6.6C6.5 15 3.6 13.5 3.2 10.7z" fill="url(#pkmbGold)" stroke="#B8780A" stroke-width="1.1" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="M4 3h18" stroke="rgba(255,255,255,.8)" stroke-width="1" stroke-linecap="round"/></svg><span class="tx">VIP</span></span>' : ''; }
+/* Member badge: exact copy of the main site's window.tlMemberBadgeFor (tiers m=VIP gold, q=VIP+ rose-gold, y=SVIP purple) */
+var TL_TOK = { m: 'VIP', q: 'VIP+', y: 'SVIP' };
+var TL_MET = { m: ['url(#tlmbGold)', '#B8780A', '#8A5200'], q: ['url(#tlmbRose)', '#B0644E', '#9A523E'], y: ['url(#tlmbPurp)', '#5B21B6', '#4C1D95'] };
+function tlEnsureDefs() {
+  if (document.getElementById('tlmbDefs') || !document.body) return;
+  var d = document.createElement('div'); d.id = 'tlmbDefs'; d.setAttribute('aria-hidden', 'true');
+  d.innerHTML = '<svg width="0" height="0" style="position:absolute"><defs>' +
+    '<linearGradient id="tlmbGold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF1A8"/><stop offset=".5" stop-color="#FFD34D"/><stop offset="1" stop-color="#E39A0C"/></linearGradient>' +
+    '<linearGradient id="tlmbRose" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFE6DD"/><stop offset=".5" stop-color="#F3B5A3"/><stop offset="1" stop-color="#C97A62"/></linearGradient>' +
+    '<linearGradient id="tlmbPurp" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F3E8FF"/><stop offset=".35" stop-color="#C4A1FF"/><stop offset=".7" stop-color="#8B5CF6"/><stop offset="1" stop-color="#5B21B6"/></linearGradient>' +
+    '</defs></svg>';
+  document.body.appendChild(d);
+}
+function tlSpark(c) { return '<svg viewBox="0 0 24 24"><path d="M12 0l2.4 9.6L24 12l-9.6 2.4L12 24l-2.4-9.6L0 12l9.6-2.4z" fill="' + c + '"/></svg>'; }
+function tierKey(m) { return m === 'y' || m === 'q' ? m : (m ? 'm' : ''); }
+function mb(m) {
+  var t = tierKey(m); if (!TL_MET[t]) return '';
+  tlEnsureDefs();
+  var M = TL_MET[t];
+  var body = '<svg class="body" viewBox="0 0 26 18" preserveAspectRatio="none"><path d="M2 1.5h22l-1.2 9.2c-.4 2.8-3.3 4.3-9.8 6.6C6.5 15 3.6 13.5 3.2 10.7z" fill="' + M[0] + '" stroke="' + M[1] + '" stroke-width="1.1" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="M4 3h18" stroke="rgba(255,255,255,.8)" stroke-width="1" stroke-linecap="round"/></svg>';
+  var spk = t === 'y' ? '<span class="spk" style="right:-5px;top:-4px;width:8px;height:8px">' + tlSpark('#fff') + '</span><span class="spk" style="left:-4px;bottom:-2px;width:5px;height:5px">' + tlSpark('#DFF4FF') + '</span>' : '';
+  return '<span class="tl-member-badge tl-tier-' + t + '" data-tier="' + t + '" role="img" aria-label="' + TL_TOK[t] + '">' + body + '<span class="tx">' + TL_TOK[t] + '</span>' + spk + '</span>';
+}
 function nm(name, m) { return esc(name) + mb(m); }
-function addNameBadge(side) { var v = $('gVs'); if (!v) return; var n = v.querySelectorAll('.nm')[side === 'L' ? 0 : 1]; if (n && !n.querySelector('.tl-member-badge')) n.insertAdjacentHTML('beforeend', mb(true)); }
+function addNameBadge(side, m) { var v = $('gVs'); if (!v) return; var n = v.querySelectorAll('.nm')[side === 'L' ? 0 : 1]; if (n && !n.querySelector('.tl-member-badge')) n.insertAdjacentHTML('beforeend', mb(m)); }
 function boardHtml(rows, unit, key, empty) {
   if (!rows || !rows.length) return '<div class="empty muted tc">' + empty + '</div>';
   return '<div class="list">' + rows.map(function (r, i) { return '<div class="it ' + (['g', 's', 'b'][i] || '') + (me && r.id === me.id ? ' me' : '') + '"><span class="no">' + (i + 1) + '</span><span class="nm2">' + nm(r.name, r.m) + '</span><span class="sc">' + r[key] + unit + '</span></div>'; }).join('') + '</div>';
 }
-(function () { function ins() { if (document.getElementById('pkmbDefs')) return; document.body.insertAdjacentHTML('afterbegin', '<svg id="pkmbDefs" width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="pkmbGold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF1A8"/><stop offset=".5" stop-color="#FFD34D"/><stop offset="1" stop-color="#E39A0C"/></linearGradient></defs></svg>'); } if (document.body) ins(); else document.addEventListener('DOMContentLoaded', ins); })();
 /* pk v3 end */
 function ls(k, v) { try { if (v === undefined) return JSON.parse(localStorage.getItem(k) || 'null'); localStorage.setItem(k, JSON.stringify(v)); } catch (e) { return null; } }
 function uuid() { return (crypto.randomUUID ? crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx'.replace(/x/g, function () { return (Math.random() * 16 | 0).toString(16); })); }
@@ -192,12 +213,12 @@ function startGame(cfg) {
     start: 0, ghostIdx: 0, ghostDelay: 0, oppScore: 0, ended: false, raf: 0, frozenTill: 0, qShown: 0, lastTick: -1, timers: [] };
   var opp = cfg.opp || { kind: 'none' };
   var top = '<div class="top"><span class="' + (opp.kind === 'live' ? 'live' : 'pill') + '" id="gTag">' + (opp.kind === 'live' ? '实时对战中' : esc(cfg.tag || '')) + '</span><span class="pill" id="gCnt">第 1 题</span></div>';
-  $('game').innerHTML = top + (cfg.top || '') + '<div style="position:relative" id="gStage"><div class="timer" id="gTimer"><b id="gT">6</b></div><div class="q" id="gQ"></div><div class="opts" id="gOpts"></div><div id="gFx"></div></div>' +
+  $('game').innerHTML = top + (cfg.top || '') + '<div style="position:relative" id="gStage"><div class="timer" id="gTimer"><b id="gT">10</b></div><div class="q" id="gQ"></div><div class="opts" id="gOpts"></div><div id="gFx"></div></div>' +
     (cfg.items ? '<div class="items" id="gItems"><div class="item' + (opp.kind === 'ghost' || opp.kind === 'live' ? '' : ' off') + '" data-it="freeze"><i>❄️</i>冻结对手3秒<small>积分价格待定</small></div><div class="item" data-it="cut"><i>✂️</i>去掉一个错误项<small>积分价格待定</small></div><div class="item" data-it="dbl"><i>✖️2</i>下题双倍<small>积分价格待定</small></div></div>' : '');
   if (cfg.items) $('gItems').addEventListener('click', function (e) { var el = e.target.closest('.item'); if (el) useItem(el.getAttribute('data-it'), el); });
   show('game');
-  if (me && me.m) addNameBadge('L');
-  if (opp.m) addNameBadge('R');
+  if (me && me.m) addNameBadge('L', me.m);
+  if (opp.m) addNameBadge('R', opp.m);
   if (cfg.init) cfg.init();
   G.start = performance.now();
   nextQ();
@@ -214,7 +235,7 @@ function nextQ() {
   if (cfg.maxQ && G.i >= cfg.maxQ) return finish('out');
   var q = cfg.gen ? cfg.gen(G.i) : buildQ(cfg.qids[G.i], G.i);
   if (!q) return finish('out');
-  G.q = q; G.limit = cfg.limit ? cfg.limit(G.i) : 6000; G.answered = false; G.lastTick = -1;
+  G.q = q; G.limit = cfg.limit ? cfg.limit(G.i) : 10000; /* pk v4: 10s per question (was 6s); speed bonus scales with G.limit */ G.answered = false; G.lastTick = -1;
   $('gCnt').textContent = cfg.counter ? cfg.counter(G) : '第 ' + (G.i + 1) + ' 题';
   var tt = '<span class="tag t' + q.tier + '">' + TN[q.tier] + '</span> ';
   $('gQ').innerHTML = q.type === 'listen' ? '<div class="k">' + tt + '听发音，选出正确单词</div><button class="listen" id="gSpk">🔊</button>' : '<div class="k">' + tt + '看中文选英文</div><div class="w">' + esc(q.word[1]) + '</div>';
@@ -400,7 +421,7 @@ function liveStart(cid, oppInfo, isCreator) {
     c.handlers.end = function () { if (G && !G.won) { G.won = false; finish('ko'); } };
     c.handlers.bye = function () { if (G && !G.ended) { toast('对手已离开'); G.won = G.dealt >= G.taken; finish('left'); } };
     startGame(cfg);
-    if (oppInfo.m === undefined && oppInfo.id) rpc('pk_member_flags', { p_ids: [oppInfo.id] }).then(function (f) { if (f && f[oppInfo.id]) addNameBadge('R'); }).catch(function () {});
+    if (oppInfo.m === undefined && oppInfo.id) rpc('pk_member_flags', { p_ids: [oppInfo.id] }).then(function (f) { if (f && f[oppInfo.id]) addNameBadge('R', f[oppInfo.id]); }).catch(function () {});
   });
 }
 function liveDone(cid, g, oppInfo, isCreator) {
@@ -549,7 +570,7 @@ function scoreAccepted(ch, g, p, tot) {
 function startTower() {
   var ad = adaptive(myCap());
   startGame({ mode: 'tower', gen: ad.gen, adapt: ad.adapt, ad: ad, items: true, opp: { kind: 'none' }, tag: '生存爬塔',
-    limit: function (i) { return Math.max(4000, 6000 - i * 60); },
+    limit: function (i) { return Math.max(6500, 10000 - i * 100); },
     counter: function (g) { return '第 ' + (g.i + 1) + ' 层 · ' + TN[ad.tier]; },
     top: '<div class="card tc" style="padding:10px"><div class="muted">最高纪录 ' + (me ? me.best_tower : 0) + ' 层 · 题库上限：' + TN[myCap()] + '</div><div style="font-size:26px;font-weight:900" id="gFloor">🧗 第 1 层</div></div>',
     after: function (g, ev) { if (ev.ok) { $('gFloor').textContent = '🧗 第 ' + (g.i + 2) + ' 层'; } else { g.floor = g.i; finish('fall'); } },
