@@ -5359,8 +5359,26 @@ html.tl97-land-lock,html.tl97-land-lock body{overflow:hidden}
                 return k;
             } catch (e) { return null; }
         }
+        /* vetest-1216 begin: skip visit_events writes from test pages (local preview, preview/test copies, test src) */
+        function tlIsTestTraffic() {
+            try {
+                const proto = String(location.protocol || '');
+                const host = String(location.hostname || '').toLowerCase();
+                const path = String(location.pathname || '/');
+                if (proto === 'file:') return true;
+                if (host !== 'teamlingua.app' && host !== 'www.teamlingua.app') return true;
+                if (/^\/(release|mock|workspace)/i.test(path)) return true;
+                if (/^\/(page_r\d+|base_r\d+|r\d+_index|index_before[^/]*|index_test)\.html$/i.test(path)) return true;
+                const q = new URLSearchParams(location.search);
+                const s = sanitizeSrcClient(q.get('src') || q.get('utm_source') || '');
+                if (/^(zt|smoke)/.test(s) || /^(r100test|r92live|yutong_test|yutong_shot|yutong_qa_r90|yutong_explore)$/.test(s)) return true;
+                return false;
+            } catch (e) { return false; }
+        }
+        /* vetest-1216 end */
         async function recordAnonVisit() {
             if (!sb) return;
+            if (tlIsTestTraffic()) return; /* vetest-1216 */
             try {
                 const ft = captureFirstTouch() || readFirstTouch() || {};
                 const key = visitClientKey();
@@ -5381,6 +5399,7 @@ html.tl97-land-lock,html.tl97-land-lock body{overflow:hidden}
             try {
                 const uid = String(userId || '').replace(/[^a-zA-Z0-9_-]/g, '');
                 if (!uid || !sb) return;
+                if (tlIsTestTraffic()) return; /* vetest-1216 */
                 const flag = 'tl925_signup_' + uid;
                 try { if (localStorage.getItem(flag)) return; } catch (e) {}
                 const key0 = visitClientKey();
@@ -25776,6 +25795,7 @@ html.tl82-trial:not(.tl81-sess){overflow:hidden}
           if (!k || !/^[a-zA-Z0-9_-]{16,80}$/.test(k) || !window.sb || typeof window.sb.rpc !== 'function') return false;
           sent[kind] = 1;
           localStorage.setItem(flag, '1');
+          if (window.tlIsTestTraffic && window.tlIsTestTraffic()) { sent[kind] = 1; return true; } /* vetest-1216 */
           var ft = {}; try { ft = JSON.parse(localStorage.getItem('tl_first_touch') || '{}') || {}; } catch (_) {}
           window.sb.rpc('record_visit', { p_src: san(ft.src) || SRC, p_path: '/trial-' + kind, p_client_key: k.slice(0, 64) + '-t' + EV[kind] })
             .then(function () {}, function () {});
