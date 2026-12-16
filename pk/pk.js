@@ -120,7 +120,7 @@ function renderPk() {
     '<div class="card"><div class="fire"><div class="flame" style="' + (st ? '' : 'filter:grayscale(1);opacity:.5') + '">🔥</div><div style="flex:1"><div style="font-size:20px;font-weight:900">连胜火焰 ' + st + ' 天</div><div class="muted">' + (me && me.played_today ? '今天已点燃，明天继续' : (st ? '今天再打 1 局，火焰不灭' : '每天打 1 局点燃火焰，断一天清零')) + '</div><div class="days">' + days + '</div></div></div></div>' +
     '<div class="modes mb"><div class="mode m1" id="goHp">闪电对决<small>实时 PK · 打到对方归零</small><span class="e">🥊</span></div><div class="mode m2" id="goScore">发起挑战卡<small>20 题 · 24 小时等人应战</small><span class="e">📨</span></div><div class="mode m3" id="goBoss">奇奇 Boss 战<small>全站一起打 · 每天 3 次</small><span class="e">👾</span></div><div class="mode m4" id="goTower">无尽之塔<small>答错即止 · 最高 ' + (me ? me.best_tower : 0) + ' 层</small><span class="e">🗼</span></div></div>' +
     '<div class="card lb"><h3>🎯 段位相近的对手</h3><div id="rivals"><div class="empty">加载中…</div></div></div>' +
-    /* pkinv-1216 begin */ '<div class="card invcard" id="invCard"><div class="invtx"><b>📨 邀请好友来擂台</b><div class="muted">好友注册并学满第一天，你们各得 +50 积分和 1 个词卡盲盒</div></div><button class="btn sm" id="invBtn">邀请</button></div>' + /* pkinv-1216 end */
+    /* pkinv-1216 begin */ '<div class="card invcard" id="invCard"><div class="invtx"><b>📨 邀请好友来擂台</b><div class="muted">好友注册并学满第一天，你们各得 +50 积分和 1 个词卡盲盒</div><div class="muted invnote">（「学满第一天」指注册后完成一次学习：打卡、答每日一题或复习单词本，任一即可）</div></div><button class="btn sm" id="invBtn">邀请</button></div>' + /* pkinv-1216 end */
     '<div class="card lb"><h3>🏅 本周擂主榜</h3><div id="lbList"><div class="empty">加载中…</div></div></div>' + regCard();
   $('goHp').onclick = function () { startHpCreate(); };
   $('invBtn').onclick = invShare; /* pkinv-1216 */
@@ -361,7 +361,7 @@ function answer(k) {
   if (G.items && G.items.length) renderSlots(); /* items-v2 */
   if (cfg.adapt) cfg.adapt(ok);
   var hasEx = !ok && q.word[3];
-  if (hasEx) { var eb = document.createElement('div'); eb.className = 'exbox'; eb.id = 'gEx'; eb.innerHTML = '<b>' + esc(q.word[0]) + '</b> ' + esc(q.word[1]) + '<div>' + esc(q.word[3]) + '</div><div class="zh">' + esc(q.word[4]) + '</div>'; $('gStage').appendChild(eb); }
+  if (hasEx) { var eb = document.createElement('div'); eb.className = 'exbox'; eb.id = 'gEx'; eb.innerHTML = '<b>' + esc(q.word[0]) + '</b> ' + esc(q.word[1]) + '<div>' + esc(q.word[3]) + '</div><div class="zh">' + esc(q.word[4]) + '</div>'; $('gStage').appendChild(eb); /* pkbug3-1216 begin: 例句自动滚入视野 */ try { var er = eb.getBoundingClientRect(), vh = window.innerHeight || document.documentElement.clientHeight; if (er.bottom > vh - 8) window.scrollTo({ top: window.scrollY + er.bottom - vh + 32, behavior: 'smooth' }); } catch (e) {} /* pkbug3-1216 end */ }
   if (cfg.after) cfg.after(G, ev);
   if (!G || G.ended) return;
   var tm = setTimeout(nextQ, ok ? 450 : (hasEx ? 2000 : 900)); G.timers.push(tm);
@@ -579,12 +579,12 @@ function renderLand(ch) {
   var mine = me && ch.creator === me.id, champ = (ch.ranking || [])[0], ct = tierOf(ch.creator_rating || 0);
   var head = '<div class="top"><div class="logo">' + (ch.kind === 'hp' ? '🥊 闪电<b>对决</b>' : '📨 挑战<b>卡</b>') + '</div><span class="pill" id="lLeft">' + (ch.expired ? '已结束' : '⏳ 剩 ' + leftTime(ch.expires_at)) + '</span></div>';
   var top = ch.kind === 'score'
-    ? '<div class="card champ"><div class="crown">👑</div><div class="muted">当前擂主</div><div style="font-size:24px;font-weight:900">' + (champ ? nm(champ.name, champ.m) : nm(ch.creator_name, ch.creator_m)) + ' · ' + (champ ? champ.score : ch.creator_score) + ' 分</div><div class="muted">' + (ch.challengers ? '已有 ' + ch.challengers + ' 人应战' : '还没有人应战') + ' · 20 题 · 每题 6 秒</div><div class="mt">' + diffTag(ch.diff) + ' <span class="tag">发起人：' + rb(ct.idx, 'in') + ct.name + '</span></div></div>'
+    ? '<div class="card champ"><div class="crown">👑</div><div class="muted">当前擂主</div><div style="font-size:24px;font-weight:900">' + (champ ? nm(champ.name, champ.m) : nm(ch.creator_name, ch.creator_m)) + ' · ' + (champ ? champ.score : ch.creator_score) + ' 分</div><div class="muted">' + (ch.challengers ? '已有 ' + ch.challengers + ' 人应战' : '还没有人应战') + ' · 20 题 · 每题 10 秒</div><div class="mt">' + diffTag(ch.diff) + ' <span class="tag">发起人：' + rb(ct.idx, 'in') + ct.name + '</span></div></div>'
     : '<div class="card champ"><div class="crown">🥊</div><div style="font-size:22px;font-weight:900">' + nm(ch.creator_name, ch.creator_m) + '（' + rb(ct.idx, 'in') + ct.name + '）发起闪电对决</div><div class="muted">' + (ch.kill_ms ? 'TA 的战绩：' + (ch.kill_ms / 1000).toFixed(1) + ' 秒击倒木桩' : 'TA 的战绩已就绪') + ' · 双方各 ' + HP_MAX + ' 血</div><div class="muted">双方各按自己的水平出题，只比对错和速度</div><div class="muted" id="liveSt">' + (ch.expired ? '' : '正在查看对方是否在线…') + '</div></div>';
   var btns = '';
   if (mine) btns = '<div class="card tc muted">这是你发起的挑战' + (ch.kind === 'hp' && !ch.expired ? '，保持此页打开，有人应战会提醒你' : '') + '<div class="linkbox">' + esc(link(ch.id)) + '</div></div>' + shareBtns();
   else if (ch.expired) btns = '<div class="card tc">这张挑战卡已过期（24 小时）</div><button class="btn p" id="lNew">我也发一张挑战卡</button>';
-  else btns = (ch.kind === 'hp' ? '<button class="btn p hide" id="lLive">⚡ 对方在线 · 实时对战</button><button class="btn mt" id="lGo">⚔️ 直接应战（免注册）</button>' : '<button class="btn p" id="lGo">⚔️ 应战（免注册）</button>') + '<div class="muted tc mt">' + (ch.kind === 'hp' ? '打完直接看结果' : '同一套题、同样限时，打完直接看对比') + '</div>';
+  else btns = (ch.kind === 'hp' ? '<button class="btn p hide" id="lLive">⚡ 对方在线 · 实时对战</button><button class="btn mt" id="lGo">⚔️ 直接应战（免注册）</button>' : '<button class="btn p" id="lGo">⚔️ 应战（免注册）</button>') + '<div class="noreg mt">✅ 不用注册，打开就能玩</div><div class="muted tc mt">' + (ch.kind === 'hp' ? '打完直接看结果' : '同一套题、同样限时，打完直接看对比') + '</div>' /* pkbug3-1216 */;
   $('land').innerHTML = head + top + '<div class="card"><h3>' + (ch.kind === 'hp' ? '⚔️ 应战记录' : '🏆 挑战排名') + '</h3>' + rankHtml(ch, me && me.id) + '</div>' + btns + '<button class="btn g mt" id="lHome">逛逛单词擂台</button>';
   $('lHome').onclick = goHome;
   if (mine) bindShare(link(ch.id), null, ch.kind === 'hp' ? '来和我单词闪电对决！' : '我在单词擂台等你应战！');
@@ -626,13 +626,13 @@ function eloLine(p) {
   if (!p || p.opp_rating == null) return '';
   return '<div class="card tc" style="font-size:13px">对手段位 <b>' + rbTier(p.opp_rating) + '</b> · 我的段位 <b>' + rbTier(p.before) + '</b> → 段位分 <b style="color:' + (p.delta >= 0 ? '#34D399' : '#FDA4AF') + '">' + (p.delta >= 0 ? '+' : '') + p.delta + '</b><div class="muted">强胜弱少加分，弱胜强多加分（Elo）</div></div>';
 }
-function upsetPoster(p, oppName, g) {
-  return drawPoster({ head: '以弱胜强', big: '胜', unit: '', line1: '我（' + tierOf(p.before).name + '）击败了', line2: oppName + '（' + tierOf(p.opp_rating).name + '）', stats: [[g.correct + '/' + g.total, '答对'], ['+' + p.delta, '段位分'], ['x' + g.maxCombo, '最高连击']], url: location.origin + location.pathname, upset: true });
+function upsetPoster(p, oppName, g, cid) { /* pkbug3-1216 */
+  return drawPoster({ head: '以弱胜强', big: '胜', unit: '', line1: '我（' + tierOf(p.before).name + '）击败了', line2: oppName + '（' + tierOf(p.opp_rating).name + '）', stats: [[g.correct + '/' + g.total, '答对'], ['+' + p.delta, '段位分'], ['x' + g.maxCombo, '最高连击']], url: cid ? link(cid) : posterFallbackUrl(), upset: true }); /* pkbug3-1216: 二维码指向本挑战 */
 }
 function hpResult(cid, g, oppName, p, isCreator) {
   if (INV_MATCH) { setTimeout(invAfter, 0); } /* pkinv-1216 */
   g.won ? SND.win() : SND.lose();
-  var poster = p.upset ? upsetPoster(p, oppName, g) : drawPoster({ head: '闪电对决', big: g.won ? '胜' : '败', unit: '', line1: g.won ? '我击败了 ' + oppName : '惜败 ' + oppName, line2: g.won ? '还有谁敢来？' : '下次一定赢回来', stats: [[g.correct + '/' + g.total, '答对'], [String(Math.min(100, g.dealt)), '造成伤害'], ['x' + g.maxCombo, '最高连击']], url: location.origin + location.pathname });
+  var poster = p.upset ? upsetPoster(p, oppName, g, cid) : drawPoster({ head: '闪电对决', big: g.won ? '胜' : '败', unit: '', line1: g.won ? '我击败了 ' + oppName : '惜败 ' + oppName, line2: g.won ? '还有谁敢来？' : '下次一定赢回来', stats: [[g.correct + '/' + g.total, '答对'], [String(Math.min(HP_MAX, g.dealt)), '造成伤害'], ['x' + g.maxCombo, '最高连击']], url: cid ? link(cid) : posterFallbackUrl() }); /* pkbug3-1216: 二维码指向本挑战，无挑战时用邀请链接 */
   $('result').innerHTML = '<div class="top"><div class="logo">' + (p.upset ? '🔥 以弱<b>胜强</b>' : g.won ? '🎉 你<b>赢了</b>' : '💪 再接<b>再厉</b>') + '</div><span class="pill">段位分 ' + (p.delta >= 0 ? '+' : '') + p.delta + '</span></div><img class="poster-img" src="' + poster + '" alt="战绩海报">' + eloLine(p) + boxLine(p) +
     (isCreator ? '' : '<button class="btn p" id="rRev">🔥 复仇！发起我的闪电对决</button>') + '<div class="row mt"><button class="btn c sm" id="rSave">💾 保存海报</button><button class="btn g sm" id="rRank">看应战记录</button></div>' + wrongBlock(g) + regCard() + '<button class="btn g mt" id="rHome">返回擂台</button>';
   if ($('rRev')) $('rRev').onclick = startHpCreate;
@@ -688,7 +688,7 @@ function startScoreAccept(ch) {
 function scoreAccepted(ch, g, p, tot) {
   var champ = (ch.ranking || [])[0], won = p.won, dn = DIFF[ch.diff] ? DIFF[ch.diff].name : '';
   won ? SND.win() : SND.lose();
-  var poster = p.upset ? upsetPoster(p, ch.creator_name, g) : drawPoster({ head: '单词擂台' + (dn ? ' · ' + dn : ''), big: String(g.score), unit: '分', line1: won ? '我赢了 ' + ch.creator_name : '我挑战了 ' + ch.creator_name, line2: champ && champ.id === me.id ? '现在我是擂主！' : '你敢来吗？', stats: [[g.correct + '/20', '答对'], [g.fastest ? fmtMs(g.fastest) : '-', '最快一题'], ['x' + g.maxCombo, '最高连击']], url: location.origin + location.pathname, scoreStyle: true });
+  var poster = p.upset ? upsetPoster(p, ch.creator_name, g, ch.id) : drawPoster({ head: '单词擂台' + (dn ? ' · ' + dn : ''), big: String(g.score), unit: '分', line1: won ? '我赢了 ' + ch.creator_name : '我挑战了 ' + ch.creator_name, line2: champ && champ.id === me.id ? '现在我是擂主！' : '你敢来吗？', stats: [[g.correct + '/20', '答对'], [g.fastest ? fmtMs(g.fastest) : '-', '最快一题'], ['x' + g.maxCombo, '最高连击']], url: ch && ch.id ? link(ch.id) : location.origin + location.pathname, scoreStyle: true }); /* pkbug3-1216: 二维码指向本挑战 */;
   $('result').innerHTML = '<div class="top"><div class="logo">' + (p.upset ? '🔥 以弱<b>胜强</b>' : won ? '🎉 挑战<b>成功</b>' : '💪 差一点<b>点</b>') + '</div><span class="pill">段位分 ' + (p.delta >= 0 ? '+' : '') + p.delta + '</span></div>' +
     '<div class="card"><h3>你 vs ' + esc(ch.creator_name) + ' ' + diffTag(ch.diff) + '</h3><div class="cmp"><div><div class="muted">你</div><div class="big" style="color:#F9A8D4">' + g.score + '</div><div class="muted">' + g.correct + ' 对 · 均 ' + fmtMs(tot / Math.max(1, g.total)) + '</div></div><div class="vsx">VS</div><div><div class="muted">' + esc(ch.creator_name) + '</div><div class="big" style="color:#FDE68A">' + ch.creator_score + '</div><div class="muted">发起人成绩</div></div></div></div>' +
     eloLine(p) + '<div class="card"><h3>🏆 挑战排名</h3>' + rankHtml(ch, me.id) + '</div>' + boxLine(p) + wrongBlock(g) +
@@ -813,6 +813,7 @@ function boot() {
   var sess = c ? c.auth.getSession().catch(function () { return null; }) : Promise.resolve(null);
   sess.then(function (r) { PK_AUTHED = !!(r && r.data && r.data.session); return rpc('pk_me'); }).then(function (p) {
     me = p; renderMe();
+    loadMyInv(); /* pkbug3-1216 */
     (ls('pk_hp_open') || []).filter(function (x) { return x.exp > Date.now(); }).slice(0, 3).forEach(function (x) { listenOwn(x.id); });
     var cid = (params.get('c') || '').replace(/[^a-f0-9]/g, '').slice(0, 20);
     if (cid) loadChallenge(cid); else if (INV_CODE) invLand(INV_CODE); else setTab(curTab); /* pkinv-1216 */
@@ -823,6 +824,11 @@ function boot() {
 var INV_CODE = (params.get('inv') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 12);
 if (INV_CODE.length < 6) INV_CODE = '';
 var INV_MATCH = false, INV_INFO = null;
+/* pkbug3-1216 begin: 没有挑战链接的闪电对决海报，二维码用本人永久邀请链接 */
+var MY_INV = null;
+function posterFallbackUrl() { return MY_INV ? invLink(MY_INV) : location.origin + location.pathname; }
+function loadMyInv() { if (MY_INV) return; rpc('pk_inv_my_code').then(function (r) { if (r && r.code) MY_INV = r.code; }).catch(function () {}); }
+/* pkbug3-1216 end */
 var INV_REWARD = '好友注册并学满第一天，你们各得 +50 积分和 1 个词卡盲盒';
 function invLink(code) { return location.origin + location.pathname + '?inv=' + encodeURIComponent(code) + '&src=pk_inv'; }
 function invShare() {
@@ -853,7 +859,8 @@ function invLand(code) {
       '<div class="muted">' + rb(t.idx, 'in') + esc(t.name) + '</div>' +
       (d.self ? '<div class="muted mt">这是你自己的邀请链接，发给好友吧</div><button class="btn p mt" id="invSelf">📨 邀请好友来擂台</button>'
         : '<button class="btn p mt" id="invGo">🥊 立即开始闪电对决</button><div class="muted" style="margin-top:8px">' + (d.challenge ? '对手：' + esc(d.name) + ' 的战绩' : '对手：奇奇木桩') + ' · 免注册直接玩</div>' +
-          (me && me.is_guest ? '<div class="invrw">🎁 注册后学满第一天，' + INV_REWARD.replace('好友注册并学满第一天，', '') + '</div>' : '')) +
+          /* pkbug3-1216 begin */ (!(me && !me.is_guest) ? '<a class="btn g mt" id="invReg" href="/?src=pk_inv&ref=' + encodeURIComponent(d.code) + '">📝 先注册，保存战绩和奖励</a>' : '') + /* pkbug3-1216 end */
+          (me && me.is_guest ? '<div class="invrw">🎁 注册后学满第一天，' + INV_REWARD.replace('好友注册并学满第一天，', '') + '<div class="invnote">（「学满第一天」指注册后完成一次学习：打卡、答每日一题或复习单词本，任一即可）</div></div>' /* pkbug3-1216 */ : '')) +
       '</div>';
     if ($('invGo')) $('invGo').onclick = function () { invPlay(d); };
     if ($('invSelf')) $('invSelf').onclick = invShare;
@@ -889,7 +896,7 @@ function invAfter() {
   if (!INV_MATCH || !me || !me.is_guest) return;
   var d = INV_INFO || {}, code = d.code || INV_CODE;
   var el = document.createElement('div'); el.className = 'card reg invreg';
-  el.innerHTML = '<div style="flex:1">注册保存战绩<div class="muted" style="font-size:12px">注册并学满第一天，' + INV_REWARD.replace('好友注册并学满第一天，', '') + '</div></div><a href="' + SITE + '?src=pk_inv' + (code ? '&ref=' + encodeURIComponent(code) : '') + '">注册 / 登录</a>';
+  el.innerHTML = '<div style="flex:1">注册保存战绩<div class="muted" style="font-size:12px">注册并学满第一天，' + INV_REWARD.replace('好友注册并学满第一天，', '') + '</div><div class="muted" style="font-size:12px">（「学满第一天」指注册后完成一次学习：打卡、答每日一题或复习单词本，任一即可）</div></div><a href="' + SITE + '?src=pk_inv' /* pkbug3-1216 */ + (code ? '&ref=' + encodeURIComponent(code) : '') + '">注册 / 登录</a>';
   var old = $('result').querySelector('.reg:not(.invreg)'); if (old) old.remove();
   $('result').appendChild(el);
 }

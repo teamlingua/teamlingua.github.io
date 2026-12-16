@@ -275,3 +275,9 @@ img.rb.in{width:1.6em;height:1.6em;vertical-align:-.45em;margin:0 .12em 0 -.15em
 /* pkfix2-1216 end */
 /* ===== pk-style end ===== */
 
+
+/* pkbug3-1216 begin */
+.noreg{display:block;width:fit-content;max-width:100%;margin-left:auto;margin-right:auto;padding:6px 14px;border-radius:999px;background:#FDE68A;color:#3B1D6E;font-weight:900;font-size:clamp(15px,4.2vw,18px);text-align:center}
+.invnote{font-size:12px;line-height:1.5;opacity:.85;margin-top:4px}
+#invReg{display:block;text-align:center;text-decoration:none}
+/* pkbug3-1216 end */
