@@ -310,10 +310,19 @@ function loop(now) {
     if (sec <= 3 && sec > 0 && sec !== G.lastTick && !frozen) { G.lastTick = sec; SND.tick(); }
     if (left <= 0) answer(-1);
   }
+  /* pkfix2-1216 begin: 对手出手按题目进度走：每题最多出手 1 次，出手前至少等 2 秒（按对方每题用时，最少 2 秒），冻结时暂停计时 */
   if (opp.kind === 'ghost' && opp.run) {
-    var el = now - G.start - G.ghostDelay;
-    while (G.ghostIdx < opp.run.length && opp.run[G.ghostIdx].t <= el) { onOpp(opp.run[G.ghostIdx]); G.ghostIdx++; if (!G) return; }
+    var fz = now < G.frozenTill;
+    if (G.gLast == null) { G.gLast = now; G.gAcc = 0; G.gQ = -1; G.gDelay = 0; }
+    if (G.ghostDelay > G.gDelay) { G.gAcc -= (G.ghostDelay - G.gDelay); G.gDelay = G.ghostDelay; } /* 被冻结：推迟出手 */
+    if (!fz) G.gAcc += now - G.gLast;
+    G.gLast = now;
+    if (G.ghostIdx < opp.run.length && G.i >= 0 && G.gQ !== G.i) {
+      var gap = G.ghostIdx === 0 ? opp.run[0].t : opp.run[G.ghostIdx].t - opp.run[G.ghostIdx - 1].t;
+      if (G.gAcc >= Math.max(2000, gap || 0)) { G.gQ = G.i; G.gAcc = 0; onOpp(opp.run[G.ghostIdx]); G.ghostIdx++; if (!G) return; }
+    }
   }
+  /* pkfix2-1216 end */
   if (G) G.raf = requestAnimationFrame(loop);
 }
 function fx(text, x, y, big) { var d = document.createElement('div'); d.className = 'float'; d.textContent = text; d.style.left = x; d.style.top = y; if (big) d.style.fontSize = '28px'; $('gFx').appendChild(d); setTimeout(function () { d.remove(); }, 1000); }
@@ -451,7 +460,7 @@ function hpPct(left) { return Math.max(0, left) / HP_MAX * 100; }
 function hpCfg(opp, extra) {
   var ad = adaptive(myCap());
   var cfg = {
-    mode: 'hp', gen: ad.gen, adapt: ad.adapt, ad: ad, maxQ: 80, items: true, opp: opp, tag: opp.kind === 'dummy' ? '录制战斗' : '闪电对决',
+    mode: 'hp', gen: ad.gen, adapt: ad.adapt, ad: ad, maxQ: 80, items: true, opp: opp, tag: '闪电对决',
     top: hpBarsHtml(me ? me.nickname : '我', tierOf(me ? me.rating : 0).name, opp.name, opp.sub || '', opp.kind === 'dummy' ? qiqiImg() : '🐶', '150 / 150', '150 / 150'),
     onHit: function (g, ev) {
       setHp('R', hpPct(HP_MAX - g.dealt), Math.max(0, HP_MAX - g.dealt) + ' / ' + HP_MAX); /* hp200 */
@@ -462,11 +471,15 @@ function hpCfg(opp, extra) {
       if (g.ended || g.answered && g.reason) return;
       if (e.tier) { var sub = document.querySelector('#gOpp .muted'); if (sub) sub.textContent = '对手题目：' + TN[e.tier]; }
       /* items-v2: 护盾挡伤害（实时对战以对方确认 sh 为准，避免两边血量不一致） */
+      /* pkfix2-1216 begin: 逆风补给在这一击生效之前判定：若这一击会让血量低于 30%（或致命），先给护盾并挡下这一击 */
+      if (!g.lowGiven && !g.shield && opp.kind !== 'dummy' && g.items && g.items.indexOf('shield') >= 0 && HP_MAX - g.taken > 0 && HP_MAX - (g.taken + e.d) < HP_MAX * 0.3 && !(opp.kind === 'live' && e.sh)) {
+        g.lowGiven = true; g.shield = true; renderSlots(); toast('🛡️ 逆风补给：护盾已自动生效，挡下这一击'); sendItem('shield');
+      }
+      /* pkfix2-1216 end */
       if (e.sh || (g.shield && opp.kind !== 'live')) { if (g.shield) { g.shield = false; renderSlots(); } fx('🛡️ 护盾挡住', '6%', '-60px'); return; }
       g.taken += e.d; setHp('L', hpPct(HP_MAX - g.taken), Math.max(0, HP_MAX - g.taken) + ' / ' + HP_MAX); /* hp200 */
-      if (!g.lowGiven && g.taken > HP_MAX * 0.7 && g.taken < HP_MAX /* hp200: 血量 < 30% */ && g.items.indexOf('shield') >= 0) { g.lowGiven = true; g.shield = true; renderSlots(); toast('🛡️ 逆风补给：护盾已自动生效'); sendItem('shield'); }
       var v = $('gVs'); v.classList.remove('shake'); void v.offsetWidth; v.classList.add('shake');
-      fx((e.crit ? '暴击 ' : '') + '-' + e.d, '6%', '-60px', e.crit); SND.bad();
+      fx((e.crit ? '暴击 ' : '') + '-' + e.d, '6%', '6px', e.crit); SND.bad();
       if (g.taken >= HP_MAX && !g.won) /* hp200 */ { g.won = false; finish('ko'); }
     },
     onEnd: extra.onEnd
@@ -475,7 +488,7 @@ function hpCfg(opp, extra) {
   return cfg;
 }
 function startHpCreate() {
-  modal('<h3>🥊 发起闪电对决</h3><div class="muted" style="margin:6px 0 12px">先打一局「奇奇木桩」录下你的战斗。<br>好友打开链接时：你在线就实时对战，不在线就和你的录像对打。<br>双方各按自己的水平出题，只比对错和速度。</div><button class="btn p" id="mGo">开始录制</button><button class="btn g mt" id="mX">取消</button>', function (box, close) {
+  modal('<h3>🥊 发起闪电对决</h3><div class="muted" style="margin:6px 0 12px">先和「奇奇木桩」打一局，留下你的战绩。<br>好友打开链接时：你在线就实时对战，不在线时好友也能直接挑战你。<br>双方各按自己的水平出题，只比对错和速度。</div><button class="btn p" id="mGo">开始挑战</button><button class="btn g mt" id="mX">取消</button>', function (box, close) {
     box.querySelector('#mX').onclick = close;
     box.querySelector('#mGo').onclick = function () { close(); startGame(hpCfg({ kind: 'dummy', name: '奇奇木桩', sub: '不还手' }, { onEnd: function (g) { onHpCreated(g); } })); };
   });
@@ -567,11 +580,11 @@ function renderLand(ch) {
   var head = '<div class="top"><div class="logo">' + (ch.kind === 'hp' ? '🥊 闪电<b>对决</b>' : '📨 挑战<b>卡</b>') + '</div><span class="pill" id="lLeft">' + (ch.expired ? '已结束' : '⏳ 剩 ' + leftTime(ch.expires_at)) + '</span></div>';
   var top = ch.kind === 'score'
     ? '<div class="card champ"><div class="crown">👑</div><div class="muted">当前擂主</div><div style="font-size:24px;font-weight:900">' + (champ ? nm(champ.name, champ.m) : nm(ch.creator_name, ch.creator_m)) + ' · ' + (champ ? champ.score : ch.creator_score) + ' 分</div><div class="muted">' + (ch.challengers ? '已有 ' + ch.challengers + ' 人应战' : '还没有人应战') + ' · 20 题 · 每题 6 秒</div><div class="mt">' + diffTag(ch.diff) + ' <span class="tag">发起人：' + rb(ct.idx, 'in') + ct.name + '</span></div></div>'
-    : '<div class="card champ"><div class="crown">🥊</div><div style="font-size:22px;font-weight:900">' + nm(ch.creator_name, ch.creator_m) + '（' + rb(ct.idx, 'in') + ct.name + '）发起闪电对决</div><div class="muted">' + (ch.kill_ms ? '录像：' + (ch.kill_ms / 1000).toFixed(1) + ' 秒击倒木桩' : '录像已就绪') + ' · 双方各 100 血</div><div class="muted">双方各按自己的水平出题，只比对错和速度</div><div class="muted" id="liveSt">' + (ch.expired ? '' : '正在查看对方是否在线…') + '</div></div>';
+    : '<div class="card champ"><div class="crown">🥊</div><div style="font-size:22px;font-weight:900">' + nm(ch.creator_name, ch.creator_m) + '（' + rb(ct.idx, 'in') + ct.name + '）发起闪电对决</div><div class="muted">' + (ch.kill_ms ? 'TA 的战绩：' + (ch.kill_ms / 1000).toFixed(1) + ' 秒击倒木桩' : 'TA 的战绩已就绪') + ' · 双方各 ' + HP_MAX + ' 血</div><div class="muted">双方各按自己的水平出题，只比对错和速度</div><div class="muted" id="liveSt">' + (ch.expired ? '' : '正在查看对方是否在线…') + '</div></div>';
   var btns = '';
   if (mine) btns = '<div class="card tc muted">这是你发起的挑战' + (ch.kind === 'hp' && !ch.expired ? '，保持此页打开，有人应战会提醒你' : '') + '<div class="linkbox">' + esc(link(ch.id)) + '</div></div>' + shareBtns();
   else if (ch.expired) btns = '<div class="card tc">这张挑战卡已过期（24 小时）</div><button class="btn p" id="lNew">我也发一张挑战卡</button>';
-  else btns = (ch.kind === 'hp' ? '<button class="btn p hide" id="lLive">⚡ 对方在线 · 实时对战</button><button class="btn mt" id="lGo">⚔️ 和录像对打（免注册）</button>' : '<button class="btn p" id="lGo">⚔️ 应战（免注册）</button>') + '<div class="muted tc mt">' + (ch.kind === 'hp' ? '打完直接看结果' : '同一套题、同样限时，打完直接看对比') + '</div>';
+  else btns = (ch.kind === 'hp' ? '<button class="btn p hide" id="lLive">⚡ 对方在线 · 实时对战</button><button class="btn mt" id="lGo">⚔️ 直接应战（免注册）</button>' : '<button class="btn p" id="lGo">⚔️ 应战（免注册）</button>') + '<div class="muted tc mt">' + (ch.kind === 'hp' ? '打完直接看结果' : '同一套题、同样限时，打完直接看对比') + '</div>';
   $('land').innerHTML = head + top + '<div class="card"><h3>' + (ch.kind === 'hp' ? '⚔️ 应战记录' : '🏆 挑战排名') + '</h3>' + rankHtml(ch, me && me.id) + '</div>' + btns + '<button class="btn g mt" id="lHome">逛逛单词擂台</button>';
   $('lHome').onclick = goHome;
   if (mine) bindShare(link(ch.id), null, ch.kind === 'hp' ? '来和我单词闪电对决！' : '我在单词擂台等你应战！');
@@ -582,14 +595,14 @@ function renderLand(ch) {
     var c = chan(ch.id); if (!c) return;
     c.handlers.sync = function (state) {
       var online = Object.keys(state).some(function (k) { return k === ch.creator; });
-      var b = $('lLive'), st = $('liveSt'); if (b) b.classList.toggle('hide', !online); if (st) st.innerHTML = online ? '<span class="live">对方在线</span>' : '对方不在线，可以和录像对打';
+      var b = $('lLive'), st = $('liveSt'); if (b) b.classList.toggle('hide', !online); if (st) st.innerHTML = online ? '<span class="live">对方在线</span>' : '对方不在线，也能直接挑战 TA';
     };
-    c.ready.then(function (ok) { if (!ok) { var st = $('liveSt'); if (st) st.textContent = '实时连接失败，可以和录像对打'; } else c.ch.track({ role: 'challenger', name: me.nickname, rating: me.rating }); });
+    c.ready.then(function (ok) { if (!ok) { var st = $('liveSt'); if (st) st.textContent = '实时连接失败，也可以直接挑战 TA'; } else c.ch.track({ role: 'challenger', name: me.nickname, rating: me.rating }); });
     $('lLive').onclick = function () {
       var b = $('lLive'); b.disabled = true; b.textContent = '已邀请，等待对方接受…';
-      var to = setTimeout(function () { c.handlers.accept = null; b.disabled = false; b.textContent = '⚡ 对方在线 · 实时对战'; toast('对方暂未接受，可以先和录像对打'); }, 15000);
+      var to = setTimeout(function () { c.handlers.accept = null; b.disabled = false; b.textContent = '⚡ 对方在线 · 实时对战'; toast('对方暂未接受，可以先直接挑战 TA'); }, 15000);
       c.handlers.accept = function (p) { if (p.to !== me.id) return; clearTimeout(to); c.handlers.accept = null; liveStart(ch.id, { id: ch.creator, name: ch.creator_name, m: ch.creator_m }, false); };
-      c.handlers.decline = function (p) { if (p.to !== me.id) return; clearTimeout(to); b.disabled = false; b.textContent = '⚡ 对方在线 · 实时对战'; toast(p.busy ? '对方正在对战中，可以先和录像对打' : '对方稍后再战，可以先和录像对打'); };
+      c.handlers.decline = function (p) { if (p.to !== me.id) return; clearTimeout(to); b.disabled = false; b.textContent = '⚡ 对方在线 · 实时对战'; toast(p.busy ? '对方正在对战中，可以先直接挑战 TA' : '对方稍后再战，可以先直接挑战 TA'); };
       send(ch.id, 'invite', { from: me.id, name: me.nickname, rating: me.rating });
     };
   }
@@ -601,7 +614,7 @@ function startHpGhost(ch) {
   var sum = run.reduce(function (a, e) { return a + e.d; }, 0);
   if (sum > 0 && sum < HP_MAX) run = run.map(function (e) { return { t: e.t, d: Math.round(e.d * HP_MAX / 100), crit: e.crit }; });
   /* hp200 end */
-  var opp = { kind: 'ghost', name: ch.creator_name, m: ch.creator_m, sub: '录像', run: run };
+  var opp = { kind: 'ghost', name: ch.creator_name, m: ch.creator_m, sub: tierOf(ch.creator_rating || 0).name, run: run };
   startGame(hpCfg(opp, { onEnd: function (g) {
     if (g.won === undefined) g.won = g.dealt > g.taken;
     resultLoading();
@@ -630,7 +643,7 @@ function hpResult(cid, g, oppName, p, isCreator) {
 function scoreCfg(qids, opp, onEnd, diff) {
   var labelR = opp.kind === 'none' ? '' : '0 分';
   return { mode: 'score', qids: qids, maxQ: 20, items: true, opp: opp, tag: '挑战卡 · ' + (DIFF[diff] ? DIFF[diff].name : '20 题'), counter: function (g) { return '第 ' + (g.i + 1) + ' / 20 题'; },
-    top: hpBarsHtml(me ? me.nickname : '我', '0 分', opp.name || '等待应战', opp.kind === 'ghost' ? '擂主录像' : '', '🐶', '0 分', labelR || '—'),
+    top: hpBarsHtml(me ? me.nickname : '我', '0 分', opp.name || '等待应战', opp.kind === 'ghost' ? '擂主' : '', '🐶', '0 分', labelR || '—'),
     init: function () { ['gHpL', 'gHpR'].forEach(function (k) { var el = $(k); if (el) el.querySelector('i').style.width = '0%'; }); },
     after: function (g) { var el = $('gHpL'); el.querySelector('i').style.width = g.score + '%'; el.querySelector('em').textContent = g.score + ' 分'; },
     onOpp: function (g, e) { g.oppScore = e.s; var el = $('gHpR'); if (el) { el.querySelector('i').style.width = e.s + '%'; el.querySelector('em').textContent = e.s + ' 分'; } },
@@ -725,7 +738,8 @@ function startBoss() {
 /* ---------- wrong words + one-tap review ---------- */
 function uniq(a) { var o = [], s = {}; (a || []).forEach(function (x) { if (!s[x]) { s[x] = 1; o.push(x); } }); return o; }
 function wrongBlock(g) {
-  var ids = uniq(g.wrong); if (!ids.length) return '<div class="card tc" style="font-size:13px">🎯 本局全部答对，没有错词</div>';
+  var ids = uniq(g.wrong); if (!g.total) return '<div class="card tc" style="font-size:13px">📝 本局还没答题</div>'; /* pkfix2-1216 */
+  if (!ids.length) return '<div class="card tc" style="font-size:13px">🎯 本局全部答对，没有错词</div>';
   return '<div class="card"><h3>📕 本局错词（' + ids.length + '）</h3><div class="wlist">' + ids.slice(0, 20).map(function (id) { var w = W[id - 1]; return '<div class="wi"><b>' + esc(w[0]) + '</b> <span>' + esc(w[1]) + '</span>' + (w[3] ? '<div class="ex">' + esc(w[3]) + '<br>' + esc(w[4]) + '</div>' : '') + '</div>'; }).join('') + '</div><button class="btn c sm mt" id="rRevw">🔁 一键复习错词</button></div>';
 }
 function bindWrong(g) { var b = $('rRevw'); if (b) b.onclick = function () { startReview(uniq(g.wrong)); }; }
@@ -750,8 +764,8 @@ function shareBtns() { return '<div class="row"><button class="btn sm" id="sShar
 function bindShare(url, poster, text) {
   var s = $('sShare'), v = $('sSave');
   if (s) s.onclick = function () {
-    if (navigator.share) { navigator.share({ title: '单词擂台', text: text, url: url }).catch(function () {}); return; }
-    var t = text + ' ' + url; (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { toast('链接已复制，发给好友吧'); }).catch(function () { prompt('复制链接发给好友', t); });
+    /* pkfix2-1216: 只复制一整段文字（文字+换行+链接），避免微信把链接拆成文件 */
+    var t = text + '\n' + url; (navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { toast('已复制，去微信粘贴给好友'); }).catch(function () { prompt('复制下面的文字发给好友', t); });
   };
   if (v) { if (poster) v.onclick = function () { savePng(poster); }; else v.classList.add('hide'); }
 }
@@ -815,8 +829,8 @@ function invShare() {
   rpc('pk_inv_my_code').then(function (r) {
     if (!r || !r.code) { toast('邀请链接暂时不可用，请稍后再试'); return; }
     var url = invLink(r.code), text = '我在单词擂台等你来战！' + INV_REWARD;
-    if (navigator.share) { navigator.share({ title: '单词擂台', text: text, url: url }).catch(function () {}); return; }
-    var t = text + ' ' + url; (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { toast('邀请链接已复制，发给好友吧'); }).catch(function () { prompt('复制邀请链接发给好友', t); });
+    /* pkfix2-1216: 只复制一整段文字（文字+换行+链接），避免微信把链接拆成文件 */
+    var t = text + '\n' + url; (navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { toast('已复制，去微信粘贴给好友'); }).catch(function () { prompt('复制下面的文字发给好友', t); });
   }).catch(function () { toast('邀请链接暂时不可用，请稍后再试'); });
 }
 function invRemember(code) {
@@ -838,7 +852,7 @@ function invLand(code) {
       '<div class="invwho">' + esc(d.name) + ' 邀请你来单词擂台</div>' +
       '<div class="muted">' + rb(t.idx, 'in') + esc(t.name) + '</div>' +
       (d.self ? '<div class="muted mt">这是你自己的邀请链接，发给好友吧</div><button class="btn p mt" id="invSelf">📨 邀请好友来擂台</button>'
-        : '<button class="btn p mt" id="invGo">🥊 立即开始闪电对决</button><div class="muted" style="margin-top:8px">' + (d.challenge ? '对手：' + esc(d.name) + ' 的录像' : '对手：奇奇木桩') + ' · 免注册直接玩</div>' +
+        : '<button class="btn p mt" id="invGo">🥊 立即开始闪电对决</button><div class="muted" style="margin-top:8px">' + (d.challenge ? '对手：' + esc(d.name) + ' 的战绩' : '对手：奇奇木桩') + ' · 免注册直接玩</div>' +
           (me && me.is_guest ? '<div class="invrw">🎁 注册后学满第一天，' + INV_REWARD.replace('好友注册并学满第一天，', '') + '</div>' : '')) +
       '</div>';
     if ($('invGo')) $('invGo').onclick = function () { invPlay(d); };
@@ -852,7 +866,7 @@ function invPlay(d) {
     var run = (ch.creator_run || []).map(function (e) { return { t: e.t, d: +e.d || 0, crit: e.crit }; });
     var sum = run.reduce(function (a, e) { return a + e.d; }, 0);
     if (sum > 0 && sum < HP_MAX) run = run.map(function (e) { return { t: e.t, d: Math.round(e.d * HP_MAX / 100), crit: e.crit }; });
-    var opp = { kind: 'ghost', name: d.name, sub: '录像', run: run };
+    var opp = { kind: 'ghost', name: d.name, sub: tierOf(d.rating || 0).name, run: run };
     startGame(hpCfg(opp, { onEnd: function (g) {
       if (g.won === undefined) g.won = g.dealt > g.taken;
       resultLoading();

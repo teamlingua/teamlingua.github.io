@@ -270,5 +270,8 @@ img.rb.in{width:1.6em;height:1.6em;vertical-align:-.45em;margin:0 .12em 0 -.15em
 .invrw{margin-top:10px;font-size:clamp(12px,3.2vw,13px);font-weight:700;color:#ffe08a}
 .invreg{margin-top:12px}
 /* pkinv-1216 end */
+/* pkfix2-1216 begin: 受击飘字不被屏幕边缘裁切 */
+.float{transform-origin:left center;max-width:92vw;white-space:nowrap}
+/* pkfix2-1216 end */
 /* ===== pk-style end ===== */
 
