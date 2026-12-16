@@ -118,7 +118,7 @@ function renderPk() {
     '<div class="card"><div class="rank"><div class="badge rbx">' + t.icon + '</div><div style="flex:1"><div class="muted">当前段位 · 段位分 ' + (me ? me.rating : 0) + '</div><div style="font-size:22px;font-weight:900">' + t.name + ' ' + t.sub + '</div><div class="bar" style="margin-top:6px"><i style="width:' + Math.round(t.pct * 100) + '%"></i></div><div class="muted" style="margin-top:4px">' + (t.idx === 5 ? '已是最高段位' : '再得 ' + t.toNext + ' 段位分升 ' + TIERS[t.idx + 1][0]) + (me ? ' · ' + me.wins + ' 胜 ' + me.losses + ' 负' : '') + '</div><div class="muted">题库：' + ['', '简单词', '简单 + 面试词', '简单 + 面试 + 进阶词'][myCap()] + (myCap() < 3 ? '（升到' + (myCap() === 1 ? '黄金解锁面试词' : '钻石解锁进阶词') + '）' : '') + (me && me.badges && me.badges.length ? ' · 🏅 徽章 ' + me.badges.length : '') + '</div></div></div>' +
     '<div class="tiers">' + TIERS.map(function (x, k) { return k === t.idx ? '<b>' + x[0] + '</b>' : '<span>' + x[0] + '</span>'; }).join('') + '</div></div>' +
     '<div class="card"><div class="fire"><div class="flame" style="' + (st ? '' : 'filter:grayscale(1);opacity:.5') + '">🔥</div><div style="flex:1"><div style="font-size:20px;font-weight:900">连胜火焰 ' + st + ' 天</div><div class="muted">' + (me && me.played_today ? '今天已点燃，明天继续' : (st ? '今天再打 1 局，火焰不灭' : '每天打 1 局点燃火焰，断一天清零')) + '</div><div class="days">' + days + '</div></div></div></div>' +
-    '<div class="modes mb"><div class="mode m1" id="goHp">血条对战<small>实时 PK · 打到对方归零</small><span class="e">🥊</span></div><div class="mode m2" id="goScore">发起挑战卡<small>20 题 · 24 小时等人应战</small><span class="e">📨</span></div><div class="mode m3" id="goBoss">奇奇 Boss 战<small>全站一起打 · 每天 3 次</small><span class="e">👾</span></div><div class="mode m4" id="goTower">生存爬塔<small>答错即止 · 最高 ' + (me ? me.best_tower : 0) + ' 层</small><span class="e">🗼</span></div></div>' +
+    '<div class="modes mb"><div class="mode m1" id="goHp">闪电对决<small>实时 PK · 打到对方归零</small><span class="e">🥊</span></div><div class="mode m2" id="goScore">发起挑战卡<small>20 题 · 24 小时等人应战</small><span class="e">📨</span></div><div class="mode m3" id="goBoss">奇奇 Boss 战<small>全站一起打 · 每天 3 次</small><span class="e">👾</span></div><div class="mode m4" id="goTower">无尽之塔<small>答错即止 · 最高 ' + (me ? me.best_tower : 0) + ' 层</small><span class="e">🗼</span></div></div>' +
     '<div class="card lb"><h3>🎯 段位相近的对手</h3><div id="rivals"><div class="empty">加载中…</div></div></div>' +
     '<div class="card lb"><h3>🏅 本周擂主榜</h3><div id="lbList"><div class="empty">加载中…</div></div></div>' + regCard();
   $('goHp').onclick = function () { startHpCreate(); };
@@ -140,7 +140,7 @@ function renderTower() {
   for (var i = Math.max(1, best - 3); i <= best + 4; i++) fl = '<div class="fl ' + (i <= best ? 'done' : 'lock') + '">' + (i === best ? '👑 ' : '') + '第 ' + i + ' 层' + (i === 11 ? ' <small>难度 ↑ 中级</small>' : i === 26 ? ' <small>难度 ↑ 高级</small>' : '') + (i === best ? ' · 你的纪录' : '') + '</div>' + fl;
   $('tab-tower').innerHTML = '<div class="tower tw" style="flex-direction:column">' + fl + '</div>' +
     '<div class="card tc mt"><div style="font-size:18px;font-weight:900">最高纪录：第 ' + best + ' 层</div><div class="muted">答错一题即结束 · 越往上越难、限时越短 · 第 10 层起可得盲盒</div></div>' +
-    '<button class="btn p" id="goT">🧗 开始爬塔</button>' + '<div class="card mt"><h3>🏔️ 爬塔排行榜</h3><div id="towerBoard"><div class="muted tc">加载中…</div></div><div class="muted tc mt">按最高层数排名</div></div>' + '<div class="mt">' + regCard() + '</div>';
+    '<button class="btn p" id="goT">🧗 开始闯塔</button>' + '<div class="card mt"><h3>🏔️ 无尽之塔排行榜</h3><div id="towerBoard"><div class="muted tc">加载中…</div></div><div class="muted tc mt">按最高层数排名</div></div>' + '<div class="mt">' + regCard() + '</div>';
   $('goT').onclick = startTower;
   rpc('pk_tower_board').then(function (rows) { var el = $('towerBoard'); if (el) el.innerHTML = boardHtml(rows, ' 层', 'floor', '还没有人上榜，来创造第一个纪录'); }).catch(function (e) { var el = $('towerBoard'); if (el) el.innerHTML = '<div class="muted tc">' + errMsg(e) + '</div>'; });
 }
@@ -442,26 +442,30 @@ function randQids(n) { return shuffle(wordsByLevel(1)).slice(0, n); }
 
 /* ---------- HP battle ---------- */
 /* 公平对战：双方各按自己的水平出题（自适应），伤害只看对错和速度 */
+/* hp200 begin: 闪电对决双方血量 150（原 100） */
+var HP_MAX = 150;
+function hpPct(left) { return Math.max(0, left) / HP_MAX * 100; }
+/* hp200 end */
 function hpCfg(opp, extra) {
   var ad = adaptive(myCap());
   var cfg = {
-    mode: 'hp', gen: ad.gen, adapt: ad.adapt, ad: ad, maxQ: 80, items: true, opp: opp, tag: opp.kind === 'dummy' ? '录制战斗' : '血条对战',
-    top: hpBarsHtml(me ? me.nickname : '我', tierOf(me ? me.rating : 0).name, opp.name, opp.sub || '', opp.kind === 'dummy' ? qiqiImg() : '🐶', '100 / 100', '100 / 100'),
+    mode: 'hp', gen: ad.gen, adapt: ad.adapt, ad: ad, maxQ: 80, items: true, opp: opp, tag: opp.kind === 'dummy' ? '录制战斗' : '闪电对决',
+    top: hpBarsHtml(me ? me.nickname : '我', tierOf(me ? me.rating : 0).name, opp.name, opp.sub || '', opp.kind === 'dummy' ? qiqiImg() : '🐶', '150 / 150', '150 / 150'),
     onHit: function (g, ev) {
-      setHp('R', 100 - g.dealt, Math.max(0, 100 - g.dealt) + ' / 100');
+      setHp('R', hpPct(HP_MAX - g.dealt), Math.max(0, HP_MAX - g.dealt) + ' / ' + HP_MAX); /* hp200 */
       if (opp.kind === 'live' && opp.send) opp.send('hit', { d: ev.d, crit: ev.crit, dealt: g.dealt, tier: g.q.tier, sh: ev.sh || 0 });
-      if (g.dealt >= 100) { g.won = true; g.killMs = ev.t; if (opp.kind === 'live' && opp.send) opp.send('end', { dealt: g.dealt }); finish('ko'); }
+      if (g.dealt >= HP_MAX) { g.won = true; /* hp200 */ g.killMs = ev.t; if (opp.kind === 'live' && opp.send) opp.send('end', { dealt: g.dealt }); finish('ko'); }
     },
     onOpp: function (g, e) {
       if (g.ended || g.answered && g.reason) return;
       if (e.tier) { var sub = document.querySelector('#gOpp .muted'); if (sub) sub.textContent = '对手题目：' + TN[e.tier]; }
       /* items-v2: 护盾挡伤害（实时对战以对方确认 sh 为准，避免两边血量不一致） */
       if (e.sh || (g.shield && opp.kind !== 'live')) { if (g.shield) { g.shield = false; renderSlots(); } fx('🛡️ 护盾挡住', '6%', '-60px'); return; }
-      g.taken += e.d; setHp('L', 100 - g.taken, Math.max(0, 100 - g.taken) + ' / 100');
-      if (!g.lowGiven && g.taken > 70 && g.taken < 100 && g.items.indexOf('shield') >= 0) { g.lowGiven = true; g.shield = true; renderSlots(); toast('🛡️ 逆风补给：护盾已自动生效'); sendItem('shield'); }
+      g.taken += e.d; setHp('L', hpPct(HP_MAX - g.taken), Math.max(0, HP_MAX - g.taken) + ' / ' + HP_MAX); /* hp200 */
+      if (!g.lowGiven && g.taken > HP_MAX * 0.7 && g.taken < HP_MAX /* hp200: 血量 < 30% */ && g.items.indexOf('shield') >= 0) { g.lowGiven = true; g.shield = true; renderSlots(); toast('🛡️ 逆风补给：护盾已自动生效'); sendItem('shield'); }
       var v = $('gVs'); v.classList.remove('shake'); void v.offsetWidth; v.classList.add('shake');
       fx((e.crit ? '暴击 ' : '') + '-' + e.d, '6%', '-60px', e.crit); SND.bad();
-      if (g.taken >= 100 && !g.won) { g.won = false; finish('ko'); }
+      if (g.taken >= HP_MAX && !g.won) /* hp200 */ { g.won = false; finish('ko'); }
     },
     onEnd: extra.onEnd
   };
@@ -469,7 +473,7 @@ function hpCfg(opp, extra) {
   return cfg;
 }
 function startHpCreate() {
-  modal('<h3>🥊 发起血条对战</h3><div class="muted" style="margin:6px 0 12px">先打一局「奇奇木桩」录下你的战斗。<br>好友打开链接时：你在线就实时对战，不在线就和你的录像对打。<br>双方各按自己的水平出题，只比对错和速度。</div><button class="btn p" id="mGo">开始录制</button><button class="btn g mt" id="mX">取消</button>', function (box, close) {
+  modal('<h3>🥊 发起闪电对决</h3><div class="muted" style="margin:6px 0 12px">先打一局「奇奇木桩」录下你的战斗。<br>好友打开链接时：你在线就实时对战，不在线就和你的录像对打。<br>双方各按自己的水平出题，只比对错和速度。</div><button class="btn p" id="mGo">开始录制</button><button class="btn g mt" id="mX">取消</button>', function (box, close) {
     box.querySelector('#mX').onclick = close;
     box.querySelector('#mGo').onclick = function () { close(); startGame(hpCfg({ kind: 'dummy', name: '奇奇木桩', sub: '不还手' }, { onEnd: function (g) { onHpCreated(g); } })); };
   });
@@ -485,10 +489,10 @@ function onHpCreated(g) {
   }).catch(function (e) { resultErr(e); });
 }
 function showHpWait(cid, g, kill) {
-  var url = link(cid), poster = drawPoster({ head: '血条对战', big: kill ? (kill / 1000).toFixed(1) : String(g.dealt), unit: kill ? '秒' : '伤害', line1: kill ? '我击倒了奇奇木桩' : '我对奇奇木桩打出', line2: '来和我对打吗？', stats: [[g.correct + '/' + g.total, '答对'], [g.fastest ? fmtMs(g.fastest) : '-', '最快一题'], ['x' + g.maxCombo, '最高连击']], url: url });
+  var url = link(cid), poster = drawPoster({ head: '闪电对决', big: kill ? (kill / 1000).toFixed(1) : String(g.dealt), unit: kill ? '秒' : '伤害', line1: kill ? '我击倒了奇奇木桩' : '我对奇奇木桩打出', line2: '来和我对打吗？', stats: [[g.correct + '/' + g.total, '答对'], [g.fastest ? fmtMs(g.fastest) : '-', '最快一题'], ['x' + g.maxCombo, '最高连击']], url: url });
   $('result').innerHTML = '<div class="top"><div class="logo">🥊 对战<b>已发起</b></div><span class="pill">24 小时有效</span></div><img class="poster-img" src="' + poster + '" alt="战绩海报">' +
     '<div class="card tc"><div id="waitTxt"><span class="wait">⏳</span> 等待对手应战… 保持此页打开就能实时对战</div><div class="linkbox">' + esc(url) + '</div></div>' + shareBtns() + wrongBlock(g) + '<button class="btn g mt" id="rHome">返回擂台</button>';
-  bindShare(url, poster, '我发起了单词血条对战，来和我对打！'); bindWrong(g); $('rHome').onclick = goHome; show('result');
+  bindShare(url, poster, '我发起了单词闪电对决，来和我对打！'); bindWrong(g); $('rHome').onclick = goHome; show('result');
 }
 
 /* ---------- live channel ---------- */
@@ -510,7 +514,7 @@ function listenOwn(cid) {
     if (inGame) { send(cid, 'decline', { to: p.from, busy: true }); return; }
     SND.win();
     var t = tierOf(p.rating || 0);
-    modal('<h3>⚔️ ' + esc(p.name) + '（' + rb(t.idx, 'in') + t.name + '）来应战了！</h3><div class="muted" style="margin:6px 0 12px">现在开始实时血条对战？双方各按自己的水平出题。</div><button class="btn p" id="mOk">开始实时对战</button><button class="btn g mt" id="mNo">稍后</button>', function (box, close) {
+    modal('<h3>⚔️ ' + esc(p.name) + '（' + rb(t.idx, 'in') + t.name + '）来应战了！</h3><div class="muted" style="margin:6px 0 12px">现在开始实时闪电对决？双方各按自己的水平出题。</div><button class="btn p" id="mOk">开始实时对战</button><button class="btn g mt" id="mNo">稍后</button>', function (box, close) {
       box.querySelector('#mNo').onclick = function () { send(cid, 'decline', { to: p.from }); close(); };
       box.querySelector('#mOk').onclick = function () { close(); send(cid, 'accept', { to: p.from, delay: 3000 }); liveStart(cid, { id: p.from, name: p.name }, true); };
     });
@@ -558,17 +562,17 @@ function leftTime(exp) { var s = Math.max(0, (new Date(exp).getTime() - Date.now
 function diffTag(d) { return d && DIFF[d] ? '<span class="tag">难度：' + DIFF[d].name + '</span>' : ''; }
 function renderLand(ch) {
   var mine = me && ch.creator === me.id, champ = (ch.ranking || [])[0], ct = tierOf(ch.creator_rating || 0);
-  var head = '<div class="top"><div class="logo">' + (ch.kind === 'hp' ? '🥊 血条<b>对战</b>' : '📨 挑战<b>卡</b>') + '</div><span class="pill" id="lLeft">' + (ch.expired ? '已结束' : '⏳ 剩 ' + leftTime(ch.expires_at)) + '</span></div>';
+  var head = '<div class="top"><div class="logo">' + (ch.kind === 'hp' ? '🥊 闪电<b>对决</b>' : '📨 挑战<b>卡</b>') + '</div><span class="pill" id="lLeft">' + (ch.expired ? '已结束' : '⏳ 剩 ' + leftTime(ch.expires_at)) + '</span></div>';
   var top = ch.kind === 'score'
     ? '<div class="card champ"><div class="crown">👑</div><div class="muted">当前擂主</div><div style="font-size:24px;font-weight:900">' + (champ ? nm(champ.name, champ.m) : nm(ch.creator_name, ch.creator_m)) + ' · ' + (champ ? champ.score : ch.creator_score) + ' 分</div><div class="muted">' + (ch.challengers ? '已有 ' + ch.challengers + ' 人应战' : '还没有人应战') + ' · 20 题 · 每题 6 秒</div><div class="mt">' + diffTag(ch.diff) + ' <span class="tag">发起人：' + rb(ct.idx, 'in') + ct.name + '</span></div></div>'
-    : '<div class="card champ"><div class="crown">🥊</div><div style="font-size:22px;font-weight:900">' + nm(ch.creator_name, ch.creator_m) + '（' + rb(ct.idx, 'in') + ct.name + '）发起血条对战</div><div class="muted">' + (ch.kill_ms ? '录像：' + (ch.kill_ms / 1000).toFixed(1) + ' 秒击倒木桩' : '录像已就绪') + ' · 双方各 100 血</div><div class="muted">双方各按自己的水平出题，只比对错和速度</div><div class="muted" id="liveSt">' + (ch.expired ? '' : '正在查看对方是否在线…') + '</div></div>';
+    : '<div class="card champ"><div class="crown">🥊</div><div style="font-size:22px;font-weight:900">' + nm(ch.creator_name, ch.creator_m) + '（' + rb(ct.idx, 'in') + ct.name + '）发起闪电对决</div><div class="muted">' + (ch.kill_ms ? '录像：' + (ch.kill_ms / 1000).toFixed(1) + ' 秒击倒木桩' : '录像已就绪') + ' · 双方各 100 血</div><div class="muted">双方各按自己的水平出题，只比对错和速度</div><div class="muted" id="liveSt">' + (ch.expired ? '' : '正在查看对方是否在线…') + '</div></div>';
   var btns = '';
   if (mine) btns = '<div class="card tc muted">这是你发起的挑战' + (ch.kind === 'hp' && !ch.expired ? '，保持此页打开，有人应战会提醒你' : '') + '<div class="linkbox">' + esc(link(ch.id)) + '</div></div>' + shareBtns();
   else if (ch.expired) btns = '<div class="card tc">这张挑战卡已过期（24 小时）</div><button class="btn p" id="lNew">我也发一张挑战卡</button>';
   else btns = (ch.kind === 'hp' ? '<button class="btn p hide" id="lLive">⚡ 对方在线 · 实时对战</button><button class="btn mt" id="lGo">⚔️ 和录像对打（免注册）</button>' : '<button class="btn p" id="lGo">⚔️ 应战（免注册）</button>') + '<div class="muted tc mt">' + (ch.kind === 'hp' ? '打完直接看结果' : '同一套题、同样限时，打完直接看对比') + '</div>';
   $('land').innerHTML = head + top + '<div class="card"><h3>' + (ch.kind === 'hp' ? '⚔️ 应战记录' : '🏆 挑战排名') + '</h3>' + rankHtml(ch, me && me.id) + '</div>' + btns + '<button class="btn g mt" id="lHome">逛逛单词擂台</button>';
   $('lHome').onclick = goHome;
-  if (mine) bindShare(link(ch.id), null, ch.kind === 'hp' ? '来和我单词血条对战！' : '我在单词擂台等你应战！');
+  if (mine) bindShare(link(ch.id), null, ch.kind === 'hp' ? '来和我单词闪电对决！' : '我在单词擂台等你应战！');
   if ($('lNew')) $('lNew').onclick = startScoreCreate;
   if ($('lGo')) $('lGo').onclick = function () { ch.kind === 'hp' ? startHpGhost(ch) : startScoreAccept(ch); };
   if (mine && ch.kind === 'hp' && !ch.expired) listenOwn(ch.id);
@@ -590,7 +594,12 @@ function renderLand(ch) {
   clearInterval(renderLand._t); if (!ch.expired) renderLand._t = setInterval(function () { var el = $('lLeft'); if (el && $('land').classList.contains('on')) el.textContent = '⏳ 剩 ' + leftTime(ch.expires_at); }, 1000);
 }
 function startHpGhost(ch) {
-  var opp = { kind: 'ghost', name: ch.creator_name, m: ch.creator_m, sub: '录像', run: ch.creator_run || [] };
+  /* hp200 begin: 旧录像（100 血时代，总伤害 < 150）按 1.5 倍放大，保持原来的威胁 */
+  var run = (ch.creator_run || []).map(function (e) { return { t: e.t, d: +e.d || 0, crit: e.crit }; });
+  var sum = run.reduce(function (a, e) { return a + e.d; }, 0);
+  if (sum > 0 && sum < HP_MAX) run = run.map(function (e) { return { t: e.t, d: Math.round(e.d * HP_MAX / 100), crit: e.crit }; });
+  /* hp200 end */
+  var opp = { kind: 'ghost', name: ch.creator_name, m: ch.creator_m, sub: '录像', run: run };
   startGame(hpCfg(opp, { onEnd: function (g) {
     if (g.won === undefined) g.won = g.dealt > g.taken;
     resultLoading();
@@ -607,9 +616,9 @@ function upsetPoster(p, oppName, g) {
 }
 function hpResult(cid, g, oppName, p, isCreator) {
   g.won ? SND.win() : SND.lose();
-  var poster = p.upset ? upsetPoster(p, oppName, g) : drawPoster({ head: '血条对战', big: g.won ? '胜' : '败', unit: '', line1: g.won ? '我击败了 ' + oppName : '惜败 ' + oppName, line2: g.won ? '还有谁敢来？' : '下次一定赢回来', stats: [[g.correct + '/' + g.total, '答对'], [String(Math.min(100, g.dealt)), '造成伤害'], ['x' + g.maxCombo, '最高连击']], url: location.origin + location.pathname });
+  var poster = p.upset ? upsetPoster(p, oppName, g) : drawPoster({ head: '闪电对决', big: g.won ? '胜' : '败', unit: '', line1: g.won ? '我击败了 ' + oppName : '惜败 ' + oppName, line2: g.won ? '还有谁敢来？' : '下次一定赢回来', stats: [[g.correct + '/' + g.total, '答对'], [String(Math.min(100, g.dealt)), '造成伤害'], ['x' + g.maxCombo, '最高连击']], url: location.origin + location.pathname });
   $('result').innerHTML = '<div class="top"><div class="logo">' + (p.upset ? '🔥 以弱<b>胜强</b>' : g.won ? '🎉 你<b>赢了</b>' : '💪 再接<b>再厉</b>') + '</div><span class="pill">段位分 ' + (p.delta >= 0 ? '+' : '') + p.delta + '</span></div><img class="poster-img" src="' + poster + '" alt="战绩海报">' + eloLine(p) + boxLine(p) +
-    (isCreator ? '' : '<button class="btn p" id="rRev">🔥 复仇！发起我的血条对战</button>') + '<div class="row mt"><button class="btn c sm" id="rSave">💾 保存海报</button><button class="btn g sm" id="rRank">看应战记录</button></div>' + wrongBlock(g) + regCard() + '<button class="btn g mt" id="rHome">返回擂台</button>';
+    (isCreator ? '' : '<button class="btn p" id="rRev">🔥 复仇！发起我的闪电对决</button>') + '<div class="row mt"><button class="btn c sm" id="rSave">💾 保存海报</button><button class="btn g sm" id="rRank">看应战记录</button></div>' + wrongBlock(g) + regCard() + '<button class="btn g mt" id="rHome">返回擂台</button>';
   if ($('rRev')) $('rRev').onclick = startHpCreate;
   $('rSave').onclick = function () { savePng(poster); }; $('rRank').onclick = function () { loadChallenge(cid); }; $('rHome').onclick = goHome; bindBox(); bindWrong(g); show('result');
 }
@@ -674,7 +683,7 @@ function scoreAccepted(ch, g, p, tot) {
 /* ---------- tower (adaptive, capped by rank) ---------- */
 function startTower() {
   var ad = adaptive(myCap());
-  startGame({ mode: 'tower', gen: ad.gen, adapt: ad.adapt, ad: ad, items: true, opp: { kind: 'none' }, tag: '生存爬塔',
+  startGame({ mode: 'tower', gen: ad.gen, adapt: ad.adapt, ad: ad, items: true, opp: { kind: 'none' }, tag: '无尽之塔',
     limit: function (i) { return Math.max(6500, 10000 - i * 100); },
     counter: function (g) { return '第 ' + (g.i + 1) + ' 层 · ' + TN[ad.tier]; },
     top: '<div class="card tc" style="padding:10px"><div class="muted">最高纪录 ' + (me ? me.best_tower : 0) + ' 层 · 题库上限：' + TN[myCap()] + '</div><div style="font-size:26px;font-weight:900" id="gFloor">🧗 第 1 层</div></div>',
@@ -683,8 +692,8 @@ function startTower() {
       var floor = g.correct; resultLoading();
       rpc('pk_submit_v2', { p_mode: 'tower', p_floor: floor, p_correct: g.correct, p_total: g.total, p_wrong: g.wrong, p_src: SRC }).then(function (p) {
         var rec = floor > 0 && floor >= p.best_tower; me = p; renderMe(); SND.win();
-        var poster = drawPoster({ head: '生存爬塔', big: String(floor), unit: '层', line1: '我爬到第', line2: rec ? '新纪录！你能超过我吗？' : '你能爬多高？', stats: [[String(p.best_tower), '最高纪录'], [g.fastest ? fmtMs(g.fastest) : '-', '最快一题'], ['x' + g.maxCombo, '最高连击']], url: location.origin + location.pathname });
-        $('result').innerHTML = '<div class="top"><div class="logo">🗼 爬塔<b>结束</b></div><span class="pill">段位分 +' + p.delta + '</span></div><img class="poster-img" src="' + poster + '" alt="爬塔海报">' + boxLine(p) +
+        var poster = drawPoster({ head: '无尽之塔', big: String(floor), unit: '层', line1: '我爬到第', line2: rec ? '新纪录！你能超过我吗？' : '你能爬多高？', stats: [[String(p.best_tower), '最高纪录'], [g.fastest ? fmtMs(g.fastest) : '-', '最快一题'], ['x' + g.maxCombo, '最高连击']], url: location.origin + location.pathname });
+        $('result').innerHTML = '<div class="top"><div class="logo">🗼 无尽之塔<b>结束</b></div><span class="pill">段位分 +' + p.delta + '</span></div><img class="poster-img" src="' + poster + '" alt="无尽之塔海报">' + boxLine(p) +
           '<div class="row"><button class="btn sm" id="rAgain">再爬一次</button><button class="btn c sm" id="rSave">💾 保存海报</button></div>' + wrongBlock(g) + regCard() + '<button class="btn g mt" id="rHome">返回擂台</button>';
         $('rAgain').onclick = startTower; $('rSave').onclick = function () { savePng(poster); }; $('rHome').onclick = function () { goHome('tower'); }; bindBox(); bindWrong(g); show('result');
       }).catch(resultErr);
