@@ -295,6 +295,14 @@
       function send() {
         try {
           if (sent) return true;
+          /* vetest-1216 begin */
+          try {
+            var vh = String(location.hostname || '').toLowerCase();
+            var vq = new URLSearchParams(location.search);
+            var vs = String(SRC || vq.get('src') || '').toLowerCase();
+            if (location.protocol === 'file:' || (vh !== 'teamlingua.app' && vh !== 'www.teamlingua.app') || vq.get('preview') === '1' || /^(zt|smoke)/.test(vs) || /(^|_)test/.test(vs)) { sent = true; return true; }
+          } catch (e) {}
+          /* vetest-1216 end */
           var c = client();
           if (!c || typeof c.rpc !== 'function') return false;
           sent = true;
