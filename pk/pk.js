@@ -120,8 +120,10 @@ function renderPk() {
     '<div class="card"><div class="fire"><div class="flame" style="' + (st ? '' : 'filter:grayscale(1);opacity:.5') + '">🔥</div><div style="flex:1"><div style="font-size:20px;font-weight:900">连胜火焰 ' + st + ' 天</div><div class="muted">' + (me && me.played_today ? '今天已点燃，明天继续' : (st ? '今天再打 1 局，火焰不灭' : '每天打 1 局点燃火焰，断一天清零')) + '</div><div class="days">' + days + '</div></div></div></div>' +
     '<div class="modes mb"><div class="mode m1" id="goHp">闪电对决<small>实时 PK · 打到对方归零</small><span class="e">🥊</span></div><div class="mode m2" id="goScore">发起挑战卡<small>20 题 · 24 小时等人应战</small><span class="e">📨</span></div><div class="mode m3" id="goBoss">奇奇 Boss 战<small>全站一起打 · 每天 3 次</small><span class="e">👾</span></div><div class="mode m4" id="goTower">无尽之塔<small>答错即止 · 最高 ' + (me ? me.best_tower : 0) + ' 层</small><span class="e">🗼</span></div></div>' +
     '<div class="card lb"><h3>🎯 段位相近的对手</h3><div id="rivals"><div class="empty">加载中…</div></div></div>' +
+    /* pkinv-1216 begin */ '<div class="card invcard" id="invCard"><div class="invtx"><b>📨 邀请好友来擂台</b><div class="muted">好友注册并学满第一天，你们各得 +50 积分和 1 个词卡盲盒</div></div><button class="btn sm" id="invBtn">邀请</button></div>' + /* pkinv-1216 end */
     '<div class="card lb"><h3>🏅 本周擂主榜</h3><div id="lbList"><div class="empty">加载中…</div></div></div>' + regCard();
   $('goHp').onclick = function () { startHpCreate(); };
+  $('invBtn').onclick = invShare; /* pkinv-1216 */
   $('goScore').onclick = function () { startScoreCreate(); };
   $('goBoss').onclick = function () { setTab('boss'); };
   $('goTower').onclick = function () { setTab('tower'); };
@@ -615,6 +617,7 @@ function upsetPoster(p, oppName, g) {
   return drawPoster({ head: '以弱胜强', big: '胜', unit: '', line1: '我（' + tierOf(p.before).name + '）击败了', line2: oppName + '（' + tierOf(p.opp_rating).name + '）', stats: [[g.correct + '/' + g.total, '答对'], ['+' + p.delta, '段位分'], ['x' + g.maxCombo, '最高连击']], url: location.origin + location.pathname, upset: true });
 }
 function hpResult(cid, g, oppName, p, isCreator) {
+  if (INV_MATCH) { setTimeout(invAfter, 0); } /* pkinv-1216 */
   g.won ? SND.win() : SND.lose();
   var poster = p.upset ? upsetPoster(p, oppName, g) : drawPoster({ head: '闪电对决', big: g.won ? '胜' : '败', unit: '', line1: g.won ? '我击败了 ' + oppName : '惜败 ' + oppName, line2: g.won ? '还有谁敢来？' : '下次一定赢回来', stats: [[g.correct + '/' + g.total, '答对'], [String(Math.min(100, g.dealt)), '造成伤害'], ['x' + g.maxCombo, '最高连击']], url: location.origin + location.pathname });
   $('result').innerHTML = '<div class="top"><div class="logo">' + (p.upset ? '🔥 以弱<b>胜强</b>' : g.won ? '🎉 你<b>赢了</b>' : '💪 再接<b>再厉</b>') + '</div><span class="pill">段位分 ' + (p.delta >= 0 ? '+' : '') + p.delta + '</span></div><img class="poster-img" src="' + poster + '" alt="战绩海报">' + eloLine(p) + boxLine(p) +
@@ -798,9 +801,91 @@ function boot() {
     me = p; renderMe();
     (ls('pk_hp_open') || []).filter(function (x) { return x.exp > Date.now(); }).slice(0, 3).forEach(function (x) { listenOwn(x.id); });
     var cid = (params.get('c') || '').replace(/[^a-f0-9]/g, '').slice(0, 20);
-    if (cid) loadChallenge(cid); else setTab(curTab);
+    if (cid) loadChallenge(cid); else if (INV_CODE) invLand(INV_CODE); else setTab(curTab); /* pkinv-1216 */
+    if (PK_AUTHED) invClaim(); /* pkinv-1216 */
   }).catch(function (e) { $('tab-pk').innerHTML = '<div class="card tc">' + errMsg(e) + '</div>'; });
 }
+/* pkinv-1216 begin: permanent personal invite link */
+var INV_CODE = (params.get('inv') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 12);
+if (INV_CODE.length < 6) INV_CODE = '';
+var INV_MATCH = false, INV_INFO = null;
+var INV_REWARD = '好友注册并学满第一天，你们各得 +50 积分和 1 个词卡盲盒';
+function invLink(code) { return location.origin + location.pathname + '?inv=' + encodeURIComponent(code) + '&src=pk_inv'; }
+function invShare() {
+  rpc('pk_inv_my_code').then(function (r) {
+    if (!r || !r.code) { toast('邀请链接暂时不可用，请稍后再试'); return; }
+    var url = invLink(r.code), text = '我在单词擂台等你来战！' + INV_REWARD;
+    if (navigator.share) { navigator.share({ title: '单词擂台', text: text, url: url }).catch(function () {}); return; }
+    var t = text + ' ' + url; (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { toast('邀请链接已复制，发给好友吧'); }).catch(function () { prompt('复制邀请链接发给好友', t); });
+  }).catch(function () { toast('邀请链接暂时不可用，请稍后再试'); });
+}
+function invRemember(code) {
+  try {
+    localStorage.setItem('pk_inv_from', JSON.stringify({ code: code, ts: Date.now() }));
+    var o = JSON.parse(localStorage.getItem('tl_pending_invite') || 'null');
+    if (!o || !o.code || (Date.now() - (o.ts || 0)) >= 30 * 86400000) localStorage.setItem('tl_pending_invite', JSON.stringify({ code: code, ts: Date.now() }));
+  } catch (e) {}
+}
+function invLand(code) {
+  $('land').innerHTML = '<div class="card empty mt">加载中…</div>'; show('land');
+  rpc('pk_inv_peek', { p_code: code }).then(function (d) {
+    if (!d || !d.ok) { toast('邀请链接无效'); setTab('pk'); return; }
+    INV_INFO = d;
+    if (!d.self && !(me && !me.is_guest)) invRemember(d.code);
+    var t = tierOf(d.rating || 0);
+    $('land').innerHTML = '<div class="top"><div class="logo">⚔️ 单词<b>擂台</b></div><a class="pill" href="/pk/">进入擂台</a></div>' +
+      '<div class="card tc invland"><div class="invbd">' + rb(t.idx, 'big') + '</div>' +
+      '<div class="invwho">' + esc(d.name) + ' 邀请你来单词擂台</div>' +
+      '<div class="muted">' + rb(t.idx, 'in') + esc(t.name) + '</div>' +
+      (d.self ? '<div class="muted mt">这是你自己的邀请链接，发给好友吧</div><button class="btn p mt" id="invSelf">📨 邀请好友来擂台</button>'
+        : '<button class="btn p mt" id="invGo">🥊 立即开始闪电对决</button><div class="muted" style="margin-top:8px">' + (d.challenge ? '对手：' + esc(d.name) + ' 的录像' : '对手：奇奇木桩') + ' · 免注册直接玩</div>' +
+          (me && me.is_guest ? '<div class="invrw">🎁 注册后学满第一天，' + INV_REWARD.replace('好友注册并学满第一天，', '') + '</div>' : '')) +
+      '</div>';
+    if ($('invGo')) $('invGo').onclick = function () { invPlay(d); };
+    if ($('invSelf')) $('invSelf').onclick = invShare;
+  }).catch(function (e) { $('land').innerHTML = '<div class="card tc mt">' + errMsg(e) + '</div>'; });
+}
+function invPlay(d) {
+  INV_MATCH = true;
+  if (d.challenge) {
+    var ch = d.challenge;
+    var run = (ch.creator_run || []).map(function (e) { return { t: e.t, d: +e.d || 0, crit: e.crit }; });
+    var sum = run.reduce(function (a, e) { return a + e.d; }, 0);
+    if (sum > 0 && sum < HP_MAX) run = run.map(function (e) { return { t: e.t, d: Math.round(e.d * HP_MAX / 100), crit: e.crit }; });
+    var opp = { kind: 'ghost', name: d.name, sub: '录像', run: run };
+    startGame(hpCfg(opp, { onEnd: function (g) {
+      if (g.won === undefined) g.won = g.dealt > g.taken;
+      resultLoading();
+      var sub = ch.expired ? { p_mode: 'practice', p_score: g.score, p_correct: g.correct, p_total: g.total, p_wrong: g.wrong, p_src: SRC }
+        : { p_mode: 'hp', p_challenge: ch.id, p_won: !!g.won, p_correct: g.correct, p_total: g.total, p_score: g.score, p_damage: Math.min(400, g.dealt), p_ms: g.killMs || null, p_wrong: g.wrong, p_src: SRC };
+      rpc('pk_submit_v2', sub).then(function (p) { me = p; renderMe(); hpResult(ch.id, g, d.name, p, false); }).catch(resultErr);
+    } }));
+  } else {
+    startGame(hpCfg({ kind: 'dummy', name: '奇奇木桩', sub: '不还手' }, { onEnd: function (g) {
+      resultLoading();
+      rpc('pk_submit_v2', { p_mode: 'practice', p_score: g.score, p_correct: g.correct, p_total: g.total, p_wrong: g.wrong, p_src: SRC }).then(function (p) {
+        me = p; renderMe();
+        $('result').innerHTML = '<div class="top"><div class="logo">🥊 闪电<b>对决</b></div></div><div class="card tc"><div style="font-size:22px;font-weight:900">对奇奇木桩打出 ' + g.dealt + ' 伤害</div><div class="muted">答对 ' + g.correct + ' / ' + g.total + ' 题</div></div><button class="btn g mt" id="rHome">逛逛单词擂台</button>';
+        $('rHome').onclick = function () { goHome(); }; show('result'); invAfter();
+      }).catch(resultErr);
+    } }));
+  }
+}
+function invAfter() {
+  if (!INV_MATCH || !me || !me.is_guest) return;
+  var d = INV_INFO || {}, code = d.code || INV_CODE;
+  var el = document.createElement('div'); el.className = 'card reg invreg';
+  el.innerHTML = '<div style="flex:1">注册保存战绩<div class="muted" style="font-size:12px">注册并学满第一天，' + INV_REWARD.replace('好友注册并学满第一天，', '') + '</div></div><a href="' + SITE + '?src=pk_inv' + (code ? '&ref=' + encodeURIComponent(code) : '') + '">注册 / 登录</a>';
+  var old = $('result').querySelector('.reg:not(.invreg)'); if (old) old.remove();
+  $('result').appendChild(el);
+}
+function invClaim() {
+  var o = null; try { o = JSON.parse(localStorage.getItem('pk_inv_from') || 'null'); } catch (e) {}
+  if (!o || !o.code) return;
+  rpc('pk_inv_claim', { p_code: o.code }).then(function () { try { localStorage.removeItem('pk_inv_from'); } catch (e) {} }).catch(function () {});
+}
+/* pkinv-1216 end */
+
 boot();
 })();
 /* ===== pk-app end ===== */

@@ -259,5 +259,16 @@ img.rb.in{width:1.6em;height:1.6em;vertical-align:-.45em;margin:0 .12em 0 -.15em
 .perk a{padding:clamp(4px,1.2vw,6px) clamp(10px,3vw,14px);border-radius:99px;background:linear-gradient(135deg,#f5b400,#ff8a00);color:#fff;text-decoration:none;font-weight:900;white-space:nowrap}
 .perk.on{color:#86efac}
 /* member-perk end */
+/* pkinv-1216 begin */
+.invcard{display:flex;align-items:center;gap:clamp(8px,2.4vw,14px)}
+.invcard .invtx{flex:1;min-width:0}
+.invcard b{font-size:clamp(15px,4vw,17px)}
+.invcard .muted{font-size:clamp(11px,3vw,13px);margin-top:2px}
+.invcard .btn{width:auto;padding:8px 16px;flex:none}
+.invland .invbd img.rb{width:clamp(64px,20vw,88px);height:auto}
+.invland .invwho{font-size:clamp(18px,5.2vw,22px);font-weight:900;margin:8px 0 4px}
+.invrw{margin-top:10px;font-size:clamp(12px,3.2vw,13px);font-weight:700;color:#ffe08a}
+.invreg{margin-top:12px}
+/* pkinv-1216 end */
 /* ===== pk-style end ===== */
 
