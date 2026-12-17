@@ -148,6 +148,11 @@
     back.innerHTML = '🌱 <span></span>';
     document.body.appendChild(back);
     root.addEventListener('click', onClick);
+    document.addEventListener('keydown', function (e) {
+      if (e.key !== 'Escape' && e.key !== 'Esc') return;
+      var sh = $('tfSheet'), r = $('tlFarm');
+      if (sh && !sh.hidden && r && !r.hidden) { closeSheet(); e.stopPropagation(); }
+    });
     back.addEventListener('click', onClick);
     $('tfArt').addEventListener('load', layout);
     window.addEventListener('resize', layout);
@@ -197,6 +202,16 @@
     if (p && p.pest && !p.locked) badge += '<i class="tf-bub tf-pest">🐛</i>';
     return '<button type="button" class="' + cls + '" data-tf="plot" data-i="' + i + '" style="left:' + c[0] + '%;top:' + c[1] + '%;width:' + c[2] + '%;height:' + c[3] + '%;--r:' + c[4] + 'deg;z-index:' + Math.round(c[1] * 10) + '" aria-label="plot ' + (i + 1) + '"><span class="tf-soil"></span><span class="tf-in">' + inner + '</span>' + badge + '</button>';
   }
+  /* r4: 好友还没开垦家园（has_farm:false / plots:[]）——不画成可点的空土，画成锁定态 */
+  function friendNoFarm() {
+    var f = S.friend; if (!f) return false;
+    if (f.owner && f.owner.has_farm === false) return true;
+    return !(f.plots && f.plots.length);
+  }
+  function unfarmedHtml(i, coords) {
+    var c = coords[i] || [50, 50, 10, 6, 0];
+    return '<span class="tf-plot tf-locked tf-unfarmed" aria-hidden="true" style="left:' + c[0] + '%;top:' + c[1] + '%;width:' + c[2] + '%;height:' + c[3] + '%;--r:' + c[4] + 'deg;z-index:' + Math.round(c[1] * 10) + '"><span class="tf-soil"></span><span class="tf-in"><span class="tf-sign">🔒</span></span></span>';
+  }
   function houseHtml(k) {
     var h = HOUSE[k]; if (!h || S.view === 'friend') return '';
     return '<button type="button" class="tf-house" data-tf="house" style="left:' + h[0] + '%;top:' + h[1] + '%;width:' + (h[2] - h[0]) + '%;height:' + (h[3] - h[1]) + '%" aria-label="' + esc(tr('进入小屋', 'Enter house')) + '"><span class="tf-door">🚪 ' + tr('进入小屋', 'Enter house') + '</span></button>';
@@ -241,7 +256,9 @@
     var a = $('tfArt'); if (a.getAttribute('data-k') !== k) { a.src = art(k); a.setAttribute('data-k', k); $('tfBg').style.backgroundImage = 'url(' + art(k) + ')'; }
     root.setAttribute('data-style', k); root.setAttribute('data-view', S.view);
     var plots = curPlots() || [], coords = PLOTS[k], html = '';
-    for (var i = 0; i < PLOT_COUNT; i++) html += plotHtml(plots[i], i, coords, mine);
+    var nofarm = !mine && friendNoFarm();
+    for (var i = 0; i < PLOT_COUNT; i++) html += nofarm ? unfarmedHtml(i, coords) : plotHtml(plots[i], i, coords, mine);
+    if (nofarm) html += '<div class="tf-nofarm" role="status">🔒 ' + esc(tr('TA 还没开垦家园', 'They haven’t started their home yet')) + '</div>';
     $('tfPlots').innerHTML = houseHtml(k) + html;
     paintPet();
     renderTop(); renderFabs(); renderBottom(); placeFabs();
@@ -452,9 +469,15 @@
     }, function (e) { closeSheet(); fail(e); });
   }
 
+  function guestTitle(friend) {
+    if (!friend) return tr('我的留言板', 'My guestbook');
+    var n = String((S.friend && S.friend.owner && S.friend.owner.name) || '').trim();
+    if (!n) return tr('好友留言板', 'Friend’s guestbook');
+    return zh() ? n + ' 的留言板' : n + '’s guestbook';
+  }
   function openGuestbook() {
     var friend = S.view === 'friend' && S.friend, owner = friend ? S.friend.owner.id : null;
-    sheet(tr('留言板', 'Guestbook'), '<div class="tf-empty">…</div>');
+    sheet(guestTitle(friend), '<div class="tf-empty">…</div>');
     rpc('farm_guestbook', { p_owner: owner }).then(function (r) {
       var items = (r && r.items) || [], html = '';
       if (friend && S.friend.interact) {
@@ -464,7 +487,7 @@
       html += items.length ? '<div class="tf-list">' + items.map(function (m) {
         return '<div class="tf-row"><span class="n"><b>' + esc(m.name) + '</b> ' + esc(PRESETS[m.preset] ? tr(PRESETS[m.preset][0], PRESETS[m.preset][1]) : '') + '<small>' + ago(m.at) + '</small></span></div>';
       }).join('') + '</div>' : '<div class="tf-empty">💬 ' + tr('还没有留言', 'No messages yet') + '</div>';
-      sheet(friend ? (zh() ? esc(S.friend.owner.name) + ' 的留言板' : esc(S.friend.owner.name) + '’s guestbook') : tr('我的留言板', 'My guestbook'), html);
+      sheet(guestTitle(friend), html);
     }, function (e) { closeSheet(); fail(e); });
   }
 
