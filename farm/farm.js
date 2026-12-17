@@ -1,5 +1,5 @@
 /* TeamLingua 家园 (home + farm) — farm/farm.js
- * Built 2026-12-17. Not deployed. Backend: farm_* RPCs in migrations/20261217_001_farm_home.sql (pending Aaron's OK).
+ * Built 2026-12-17. r3: 点小屋直接进小屋(TL86)、宠物悬浮按钮、宠物坐门口垫子. Backend: farm_* RPCs in migrations/20261217_001_farm_home.sql (pending Aaron's OK).
  * All limits are enforced server-side; this file only renders and calls RPCs.
  */
 (function () {
@@ -20,6 +20,8 @@
   var PLOTS = {"mushroom":[[21.5,42.4,25.6,10,0],[51.1,47,22.5,8.8,0],[81,48.8,22.2,8,0],[21.5,56.1,24.4,9.2,0],[51.4,58.8,22.5,8.9,0],[81.1,60,23.1,8.9,0],[20.4,69.1,23.3,9.4,0],[51.8,71,23.3,9.1,0],[82.2,72.1,23.6,9.1,0],[19.2,82.1,24.2,10.3,0],[51,83.6,23.9,9.5,0],[81.9,84.8,23.1,9.4,0]],"villa":[[25.1,44.8,13.9,7.3,0],[51.1,44.7,18.6,7.7,0],[78.9,44.8,18.1,7.7,0],[21.4,56.5,20.3,8.4,0],[50.7,56.6,20,8.1,0],[80.1,56.6,19.4,8.4,0],[20,69.5,21.4,9.4,0],[50.7,69.7,21.1,9.2,0],[81.1,69.5,21.4,9.2,0],[18.1,82.7,23.1,8.8,0],[50.7,83,22.2,8.9,0],[82.2,83.2,23.1,8.8,0]],"seaside":[[23.5,49.1,18.3,7.2,0],[49.7,49.1,18.1,7,0],[76.2,49.1,17.8,7.2,0],[22.2,60.9,19.2,7.5,0],[49.6,60.9,18.9,7.5,0],[77.2,60.9,18.6,7.5,0],[21.1,73,19.7,7.2,0],[49.6,73.2,19.4,7.2,0],[78.2,73.2,19.4,7.2,0],[19.7,85.8,20.8,8.3,0],[49.4,85.9,20.3,8.4,0],[79,85.9,20,8.3,0]],"japanese":[[23.2,55.2,19.4,6.6,0],[49.7,55.3,19.7,6.4,0],[76.1,55.3,19.2,6.4,0],[21.8,65.5,20.6,6.9,0],[49.7,65.5,20.3,6.9,0],[77.4,65.6,20,7,0],[20.6,76.4,21.4,7.3,0],[49.3,76.6,21.1,7.3,0],[78.2,76.6,21.1,7.3,0],[19.2,88.1,22.5,8,0],[49,88.1,22.2,8,0],[79.2,88.1,21.9,8,0]],"orchard":[[52.4,48.8,10.6,6.4,0],[67.6,50,13.9,7.3,0],[79,54.8,17.2,6.7,0],[83.5,62.2,16.7,5.5,0],[79.3,70.4,18.3,7.8,0],[67.8,75.2,15.3,9.2,0],[51.7,76.5,11.4,9.1,0],[35.4,75.1,15.6,9.1,0],[23.3,70.2,18.6,8,0],[19.4,61.7,17.5,5.5,0],[24.4,54.1,18.1,6.9,0],[36.7,49.7,14.2,7.3,0]],"windmill":[[23.3,51.2,20.3,6.4,0],[49.9,51.2,20.6,6.4,0],[76.7,51.2,19.7,6.4,0],[22.1,61.3,21.1,6.9,0],[49.9,61.3,21.1,6.9,0],[78.1,61.3,20.8,6.9,0],[20.8,72.3,21.9,7.7,0],[49.9,72.3,22.2,7.7,0],[79,72.3,21.7,7.7,0],[19.6,84.3,22.8,8.1,0],[49.7,84.2,23.1,8,0],[80.1,84.2,22.8,8,0]]};
   /* house hotspot per style: [left%, top%, right%, bottom%] — tap the house in the picture to enter the cottage */
   var HOUSE = {"mushroom":[42,2,90,28],"villa":[5,2,55,27],"seaside":[45,6,95,27],"japanese":[47,3,98,27],"orchard":[40,9,80,33],"windmill":[50,3,99,33]};
+  /* 宠物坐在小屋门口：[中心X%, 脚底Y%, 宽%]（蘑菇屋/别墅/风车/日式坐在薄荷色圆垫上；海边、果园站在门口台阶前） */
+  var PET = {"mushroom":[78.1,33.9,10],"villa":[48.3,33.6,9.5],"windmill":[72.3,41.4,9.5],"japanese":[69.3,32.4,9],"seaside":[59.6,30.9,8.5],"orchard":[54.2,37.4,9]};
   function cropImg(k, cls) { return '<img class="' + (cls || 'tf-sp') + '" src="farm/img/crops/' + k + '.webp?v=2" alt="" draggable="false">'; }
   var CROPS = [{"k":"carrot","zh":"胡萝卜","en":"carrot","ph":"/ˈkærət/","exEn":"I pull a carrot out of the soil.","exZh":"我从土里拔出一根胡萝卜。","tier":"quick","lv":1,"grow":180,"y":6,"v10":2,"mem":false,"seed":"seed","e":"🥕"},{"k":"lettuce","zh":"生菜","en":"lettuce","ph":"/ˈletɪs/","exEn":"Wash the lettuce before you eat it.","exZh":"吃之前把生菜洗干净。","tier":"quick","lv":1,"grow":180,"y":6,"v10":2,"mem":false,"seed":"seed","e":"🥬"},{"k":"strawberry","zh":"草莓","en":"strawberry","ph":"/ˈstrɔːbəri/","exEn":"This strawberry is sweet and red.","exZh":"这颗草莓又红又甜。","tier":"quick","lv":1,"grow":180,"y":6,"v10":2,"mem":false,"seed":"seed","e":"🍓"},{"k":"onion","zh":"洋葱","en":"onion","ph":"/ˈʌnjən/","exEn":"Cutting an onion makes me cry.","exZh":"切洋葱让我流眼泪。","tier":"quick","lv":1,"grow":180,"y":6,"v10":2,"mem":false,"seed":"seed","e":"🧅"},{"k":"tomato","zh":"番茄","en":"tomato","ph":"/təˈmɑːtəʊ/","exEn":"I picked a ripe tomato.","exZh":"我摘了一个熟透的番茄。","tier":"normal","lv":2,"grow":480,"y":8,"v10":3,"mem":false,"seed":"seed","e":"🍅"},{"k":"corn","zh":"玉米","en":"corn","ph":"/kɔːn/","exEn":"We grilled corn at the barbecue.","exZh":"我们烧烤时烤了玉米。","tier":"normal","lv":2,"grow":480,"y":8,"v10":3,"mem":false,"seed":"seed","e":"🌽"},{"k":"potato","zh":"土豆","en":"potato","ph":"/pəˈteɪtəʊ/","exEn":"She baked a potato for lunch.","exZh":"她午饭烤了一个土豆。","tier":"normal","lv":2,"grow":480,"y":8,"v10":3,"mem":false,"seed":"seed","e":"🥔"},{"k":"cucumber","zh":"黄瓜","en":"cucumber","ph":"/ˈkjuːkʌmbə/","exEn":"Cucumber makes the salad fresh.","exZh":"黄瓜让沙拉更清爽。","tier":"normal","lv":2,"grow":480,"y":8,"v10":3,"mem":false,"seed":"seed","e":"🥒"},{"k":"eggplant","zh":"茄子","en":"eggplant","ph":"/ˈeɡplɑːnt/","exEn":"My mum cooks eggplant with garlic.","exZh":"妈妈用蒜炒茄子。","tier":"normal","lv":2,"grow":480,"y":8,"v10":3,"mem":false,"seed":"seed","e":"🍆"},{"k":"pepper","zh":"甜椒","en":"pepper","ph":"/ˈpepə/","exEn":"Add some green pepper to the pizza.","exZh":"给披萨加点青椒。","tier":"normal","lv":2,"grow":480,"y":8,"v10":3,"mem":false,"seed":"seed","e":"🫑"},{"k":"pumpkin","zh":"南瓜","en":"pumpkin","ph":"/ˈpʌmpkɪn/","exEn":"The pumpkin grew bigger every day.","exZh":"南瓜一天比一天大。","tier":"slow","lv":3,"grow":1200,"y":10,"v10":4,"mem":false,"seed":"seed","e":"🎃"},{"k":"sunflower","zh":"向日葵","en":"sunflower","ph":"/ˈsʌnflaʊə/","exEn":"A sunflower always faces the sun.","exZh":"向日葵总是朝着太阳。","tier":"slow","lv":3,"grow":1200,"y":10,"v10":4,"mem":false,"seed":"seed","e":"🌻"},{"k":"grape","zh":"葡萄","en":"grape","ph":"/ɡreɪp/","exEn":"These grapes taste a little sour.","exZh":"这些葡萄有点酸。","tier":"slow","lv":3,"grow":1200,"y":10,"v10":4,"mem":false,"seed":"seed","e":"🍇"},{"k":"watermelon","zh":"西瓜","en":"watermelon","ph":"/ˈwɔːtəmelən/","exEn":"Watermelon is perfect on a hot day.","exZh":"大热天最适合吃西瓜。","tier":"slow","lv":3,"grow":1200,"y":10,"v10":4,"mem":false,"seed":"seed","e":"🍉"},{"k":"broccoli","zh":"西兰花","en":"broccoli","ph":"/ˈbrɒkəli/","exEn":"Broccoli is full of vitamins.","exZh":"西兰花富含维生素。","tier":"rare","lv":4,"grow":1440,"y":10,"v10":5,"mem":false,"seed":"rare_seed","e":"🥦"},{"k":"pineapple","zh":"菠萝","en":"pineapple","ph":"/ˈpaɪnæpl/","exEn":"Pineapple goes well with ham.","exZh":"菠萝和火腿很搭。","tier":"rare","lv":4,"grow":1440,"y":10,"v10":5,"mem":false,"seed":"rare_seed","e":"🍍"},{"k":"kiwifruit","zh":"奇异果","en":"kiwifruit","ph":"/ˈkiːwiːfruːt/","exEn":"New Zealand is famous for kiwifruit.","exZh":"新西兰以奇异果闻名。","tier":"member","lv":3,"grow":720,"y":10,"v10":3,"mem":true,"seed":"seed","e":"🥝"},{"k":"blueberry","zh":"蓝莓","en":"blueberry","ph":"/ˈbluːbəri/","exEn":"I put blueberries on my pancakes.","exZh":"我在松饼上放了蓝莓。","tier":"member","lv":3,"grow":720,"y":10,"v10":3,"mem":true,"seed":"seed","e":"🫐"},{"k":"cherry","zh":"樱桃","en":"cherry","ph":"/ˈtʃeri/","exEn":"The cherry tree blooms in spring.","exZh":"樱桃树在春天开花。","tier":"member","lv":3,"grow":720,"y":10,"v10":3,"mem":true,"seed":"seed","e":"🍒"},{"k":"mango","zh":"芒果","en":"mango","ph":"/ˈmæŋɡəʊ/","exEn":"A ripe mango smells amazing.","exZh":"熟芒果闻起来特别香。","tier":"member","lv":3,"grow":720,"y":10,"v10":3,"mem":true,"seed":"seed","e":"🥭"},{"k":"avocado","zh":"牛油果","en":"avocado","ph":"/ˌævəˈkɑːdəʊ/","exEn":"Avocado on toast is a popular breakfast.","exZh":"牛油果吐司是很受欢迎的早餐。","tier":"member","lv":4,"grow":720,"y":10,"v10":3,"mem":true,"seed":"seed","e":"🥑"},{"k":"tulip","zh":"郁金香","en":"tulip","ph":"/ˈtjuːlɪp/","exEn":"She planted tulips by the gate.","exZh":"她在门口种了郁金香。","tier":"member","lv":4,"grow":720,"y":10,"v10":3,"mem":true,"seed":"seed","e":"🌷"}];
   var CROP = {}; CROPS.forEach(function (c) { CROP[c.k] = c; });
@@ -200,6 +202,38 @@
     return '<button type="button" class="tf-house" data-tf="house" style="left:' + h[0] + '%;top:' + h[1] + '%;width:' + (h[2] - h[0]) + '%;height:' + (h[3] - h[1]) + '%" aria-label="' + esc(tr('进入小屋', 'Enter house')) + '"><span class="tf-door">🚪 ' + tr('进入小屋', 'Enter house') + '</span></button>';
   }
 
+  /* 自己的宠物：只用 appState.petStatus.pet 的真实数据，没有宠物就不画；好友家园不画（拿不到对方宠物） */
+  function myPet() {
+    if (S.view === 'friend' || !uid()) return null;
+    var st = (window.appState || {}).petStatus, pet = st && st.pet;
+    if (!pet || !pet.species || typeof window.petImageSrc !== 'function') return null;
+    var src = ''; try { src = window.petImageSrc(pet.species, pet.stage); } catch (_) {}
+    return src ? { src: src, name: pet.name || '' } : null;
+  }
+  function paintPet() {
+    var box = $('tfPlots'); if (!box) return;
+    var k = curStyle(), pos = PET[k], p = pos ? myPet() : null;
+    var sig = p ? k + '|' + p.src : '';
+    var el = box.querySelector('.tf-pet');
+    if (el && el.getAttribute('data-sig') === sig) return;
+    if (el) el.remove();
+    if (!p) return;
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'tf-pet'; b.setAttribute('data-tf', 'pet'); b.setAttribute('data-sig', sig);
+    b.setAttribute('aria-label', tr('我的宠物', 'My pet'));
+    b.style.left = pos[0] + '%'; b.style.top = pos[1] + '%'; b.style.width = pos[2] + '%';
+    b.innerHTML = '<i class="tf-pet-sh"></i><img src="' + esc(p.src) + '" alt="" draggable="false">';
+    box.appendChild(b);
+  }
+  /* 点画面里的小屋：直接打开小屋内部（TL86），未登录由小屋自己提示「请先登录」 */
+  function enterHouse() {
+    closeSheet();
+    setTimeout(function () {
+      try { if (window.TL86 && typeof window.TL86.open === 'function') { window.TL86.open(); return; } } catch (_) {}
+      house(true);
+    }, 0);
+  }
+
   function render() {
     var root = $('tlFarm'); if (!root) return;
     var k = curStyle(), mine = S.view !== 'friend';
@@ -209,6 +243,7 @@
     var plots = curPlots() || [], coords = PLOTS[k], html = '';
     for (var i = 0; i < PLOT_COUNT; i++) html += plotHtml(plots[i], i, coords, mine);
     $('tfPlots').innerHTML = houseHtml(k) + html;
+    paintPet();
     renderTop(); renderFabs(); renderBottom(); placeFabs();
     var back = $('tfBackHome'); if (back) back.querySelector('span').textContent = tr('回家园', 'Back home');
   }
@@ -260,7 +295,7 @@
         fab('friends', ICON.friends, tr('好友', 'Friends')) + fab('mine', '🏡', tr('回家', 'Home'));
       return;
     }
-    f.innerHTML = fab('style', ICON.style, tr('换风格', 'Style')) + fab('shop', ICON.shop, tr('种子店', 'Seeds')) +
+    f.innerHTML = fab('pet', '🐾', tr('宠物', 'Pet')) + fab('style', ICON.style, tr('换风格', 'Style')) + fab('shop', ICON.shop, tr('种子店', 'Seeds')) +
       fab('basket', ICON.basket, tr('菜篮', 'Basket'), basketCount() || '') + fab('friends', ICON.friends, tr('好友', 'Friends')) +
       fab('feed', ICON.feed, tr('动态', 'Activity'), S.unread || '') + fab('guest', ICON.guest, tr('留言板', 'Guestbook')) +
       fab('help', ICON.help, tr('玩法', 'How to'));
@@ -566,7 +601,8 @@
       case 'like': if (S.friend && S.friend.liked_today) { toast(errText('already_liked')); break; } act('farm_like', { p_owner: S.friend && S.friend.owner.id }, tr('点赞成功 ❤️', 'Liked ❤️')); break;
       case 'visit': visit(t.getAttribute('data-u')); break;
       case 'mine': goMine(); break;
-      case 'house': house(true); break;
+      case 'house': enterHouse(); break;
+      case 'pet': house(true); break;
       case 'unlock': unlockPlot(i); break;
       case 'home': house(false); break;
       case 'help': openHelp(); break;
@@ -593,6 +629,7 @@
   }
   var lastUid = null;
   function watch() {
+    setInterval(function () { var root = $('tlFarm'); if (root && !root.hidden) paintPet(); }, 2000);
     var mo = new MutationObserver(function () { sync(); });
     mo.observe(document.body, { attributes: true, attributeFilter: ['class'] });
     setInterval(function () {

@@ -166,3 +166,8 @@ button.tf-chip{font-family:inherit}
 /* r2: toast never covers an open sheet (style picker etc.) */
 #tlFarm.tf-sheet-open .tf-toast{bottom:auto;top:calc(env(safe-area-inset-top,0px) + 12px)}
 #tlFarm[data-style="orchard"] .tf-sp.s3{width:80%;bottom:26%}
+/* r3: 自己的宠物坐在小屋门口垫子上（小、贴垫子，不挡「进入小屋」） */
+.tf-pet{position:absolute;transform:translate(-50%,-100%);border:0;padding:0;margin:0;background:none;cursor:pointer;z-index:2;line-height:0;-webkit-tap-highlight-color:transparent}
+.tf-pet img{position:relative;display:block;width:100%;height:auto;max-height:12vh;object-fit:contain;filter:drop-shadow(0 2px 2px rgba(60,40,10,.28));animation:tfPetBob 3s ease-in-out infinite;transform-origin:50% 100%}
+.tf-pet-sh{position:absolute;left:12%;right:12%;bottom:-3px;height:7px;border-radius:50%;background:rgba(40,60,30,.25)}
+@keyframes tfPetBob{0%,100%{transform:scale(1,1)}50%{transform:scale(1.03,.97)}}
