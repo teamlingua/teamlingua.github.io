@@ -1,0 +1,168 @@
+/* TeamLingua 家园 — farm/farm.css */
+#tlFarm{position:fixed;top:0;left:0;right:0;bottom:0;z-index:36;overflow:hidden;background:#cfe3a6;font-family:inherit;color:#3b2f1e;-webkit-tap-highlight-color:transparent}
+#tlFarm[hidden]{display:none}
+body.tlfarm-on:not(.tlfarm-house){overflow:hidden}
+body.tlfarm-on:not(.tlfarm-house) #tl69Kiwi,body.tlfarm-on:not(.tlfarm-house) #firstQBanner{display:none !important}
+.tf-bg{position:absolute;inset:-40px;background-size:cover;background-position:center;filter:blur(26px) saturate(1.1) brightness(1.02);opacity:.85}
+.tf-stage{position:absolute;overflow:hidden;box-shadow:0 0 0 1px rgba(0,0,0,.04)}
+#tlFarm.tf-wide .tf-stage{border-radius:22px;box-shadow:0 10px 40px rgba(60,40,10,.22)}
+.tf-art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;user-select:none;-webkit-user-select:none;pointer-events:none}
+.tf-plots{position:absolute;inset:0;z-index:0}
+.tf-plot{position:absolute;transform:translate(-50%,-50%) rotate(var(--r,0deg));border:0;padding:0;margin:0;background:none;cursor:pointer;border-radius:14%;display:flex;align-items:center;justify-content:center;outline:none}
+.tf-plot .tf-soil{position:absolute;inset:7% 6%;border-radius:12%;transition:box-shadow .2s,background .2s}
+.tf-plot.tf-empty .tf-soil{border:2px dashed rgba(255,246,214,.75);background:rgba(255,246,214,.10)}
+.tf-plot:hover .tf-soil,.tf-plot:focus-visible .tf-soil{box-shadow:0 0 0 3px rgba(255,236,150,.9)}
+.tf-plot .tf-in{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;transform:rotate(calc(var(--r,0deg) * -1));pointer-events:none;line-height:1}
+.tf-plus{font-size:clamp(14px,4.2vmin,22px);color:rgba(255,250,232,.95);font-weight:800;text-shadow:0 1px 2px rgba(60,40,10,.45)}
+.tf-sprout{font-size:clamp(18px,5.2vmin,28px);filter:drop-shadow(0 2px 1px rgba(40,30,10,.35))}
+.tf-sprout.big{font-size:clamp(21px,6vmin,32px)}
+.tf-crop{font-size:clamp(18px,5.4vmin,30px);letter-spacing:-.28em;white-space:nowrap;filter:drop-shadow(0 2px 1px rgba(40,30,10,.35));animation:tfBob 2.6s ease-in-out infinite}
+.tf-spark{position:absolute;top:-55%;right:-30%;font-size:12px;animation:tfTw 1.8s ease-in-out infinite}
+.tf-bar{display:block;width:clamp(26px,8vmin,44px);height:5px;margin-top:3px;border-radius:4px;background:rgba(255,255,255,.65);overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.2)}
+.tf-bar i{display:block;height:100%;background:linear-gradient(90deg,#7cc35a,#3fa34d)}
+.tf-plot.tf-locked .tf-soil{background:rgba(60,45,25,.28)}
+.tf-sign{font-size:clamp(14px,4vmin,20px);background:#f4e2bb;border:2px solid #b98b52;border-radius:8px;padding:2px 5px;box-shadow:0 2px 0 #9c7342}
+.tf-bub{position:absolute;top:-42%;left:50%;transform:translateX(-50%) rotate(calc(var(--r,0deg) * -1));font-style:normal;font-size:13px;line-height:1;background:#fff;border-radius:12px;padding:3px 5px;box-shadow:0 2px 6px rgba(0,0,0,.18);animation:tfBob 1.8s ease-in-out infinite;pointer-events:none}
+.tf-bub.tf-pest{left:85%}
+.tf-bub.tf-hand{background:#ffe9d6}
+@keyframes tfBob{0%,100%{translate:0 0}50%{translate:0 -3px}}
+@keyframes tfTw{0%,100%{opacity:.2;scale:.8}50%{opacity:1;scale:1.1}}
+/* HUD */
+.tf-top{position:absolute;top:calc(8px + env(safe-area-inset-top));left:10px;right:76px;display:flex;flex-direction:column;gap:6px;pointer-events:none;z-index:2}
+#tlFarm.tf-wide .tf-top{left:calc(var(--tf-stage-l) + 12px);right:auto;max-width:calc(var(--tf-stage-w) - 90px)}
+.tf-top>*{pointer-events:auto}
+.tf-title{align-self:flex-start;background:rgba(255,251,240,.94);border:1.5px solid #ead9b5;border-radius:14px;padding:6px 11px;font-weight:800;font-size:14px;box-shadow:0 2px 8px rgba(80,60,20,.12)}
+.tf-title small{font-weight:700;color:#d2557a;margin-left:4px}
+.tf-pills{display:flex;flex-wrap:wrap;gap:5px}
+.tf-pill{display:inline-flex;align-items:center;gap:3px;background:rgba(255,251,240,.92);border:1.5px solid #ead9b5;border-radius:999px;padding:3px 8px;font-size:12px;box-shadow:0 1px 4px rgba(80,60,20,.1)}
+.tf-pill b{font-weight:800}
+.tf-chips{display:flex;flex-wrap:wrap;gap:5px}
+.tf-chip{background:rgba(232,247,226,.95);border:1.5px solid #b9dfae;border-radius:10px;padding:3px 8px;font-size:12px;font-weight:700;color:#2f6b2a}
+.tf-chip.warn{background:#fff3e0;border-color:#f3c98e;color:#8a5a12}
+.tf-visit{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.tf-backbtn{border:1.5px solid #ead9b5;background:#fffaf0;border-radius:12px;padding:6px 10px;font-weight:800;font-size:13px;cursor:pointer}
+/* floating buttons */
+.tf-fabs{position:absolute;top:calc(8px + env(safe-area-inset-top));right:8px;display:flex;flex-direction:column;gap:7px;z-index:2}
+#tlFarm.tf-wide .tf-fabs{right:auto;left:calc(var(--tf-stage-l) + var(--tf-stage-w) + 14px)}
+.tf-fab{display:flex;flex-direction:column;align-items:center;gap:2px;border:0;background:none;cursor:pointer;padding:0;width:58px}
+.tf-fab .i{position:relative;width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px;background:rgba(255,251,240,.96);border:2px solid #ead9b5;box-shadow:0 3px 0 #d9c39a,0 4px 10px rgba(70,50,10,.18);transition:transform .12s}
+.tf-fab:active .i{transform:translateY(2px);box-shadow:0 1px 0 #d9c39a}
+.tf-fab .i em{position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:#ef5b5b;color:#fff;font-size:11px;font-style:normal;font-weight:800;line-height:18px;text-align:center}
+.tf-fab .l{font-size:11px;font-weight:800;color:#4a3a20;text-shadow:0 0 3px #fff,0 0 3px #fff;white-space:nowrap}
+#tlFarm.tf-wide .tf-fab .l{text-shadow:none}
+.tf-bottom{position:absolute;left:10px;right:76px;bottom:12px;display:flex;flex-direction:column;align-items:flex-start;gap:6px;z-index:2}
+#tlFarm.tf-wide .tf-bottom{left:calc(var(--tf-stage-l) + 12px)}
+.tf-cta{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;border-radius:14px;padding:10px 14px;font-weight:800;font-size:14px;cursor:pointer;background:linear-gradient(180deg,#ffb54d,#f08c1a);color:#fff;box-shadow:0 3px 0 #c66f0c,0 6px 14px rgba(200,110,10,.25);margin:4px 0}
+.tf-cta.soft{background:#fffaf0;color:#5a4320;border:1.5px solid #ead9b5;box-shadow:0 2px 0 #e2cfa6}
+.tf-cta[disabled]{opacity:.5;cursor:not-allowed}
+.tf-link{display:block;border:0;background:none;color:#a0661a;font-weight:800;font-size:13px;padding:8px 0;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+/* gate */
+.tf-gate{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(255,250,236,.25);z-index:3}
+.tf-gate[hidden]{display:none}
+.tf-card{max-width:320px;background:rgba(255,251,240,.97);border:2px solid #ead9b5;border-radius:20px;padding:18px;text-align:center;box-shadow:0 10px 30px rgba(70,50,10,.2)}
+.tf-card b{font-size:17px}.tf-card p{font-size:13px;line-height:1.55;color:#6b5636;margin:8px 0 10px}
+/* sheet */
+.tf-mask{position:absolute;inset:0;background:rgba(40,30,10,.32);z-index:4}
+.tf-mask[hidden],.tf-sheet[hidden]{display:none}
+.tf-sheet{position:absolute;left:0;right:0;bottom:0;max-height:74%;display:flex;flex-direction:column;background:#fffaf0;border-radius:22px 22px 0 0;box-shadow:0 -8px 30px rgba(60,40,10,.25);z-index:5;animation:tfUp .22s ease-out}
+#tlFarm.tf-wide .tf-sheet{left:auto;right:24px;bottom:24px;top:24px;width:400px;max-height:none;border-radius:22px}
+@keyframes tfUp{from{transform:translateY(30px);opacity:.4}to{transform:none;opacity:1}}
+.tf-sheet-h{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 8px;border-bottom:1.5px solid #f0e3c6}
+.tf-sheet-h b{font-size:16px}
+.tf-x{border:0;background:#f3e7cc;width:32px;height:32px;border-radius:50%;font-size:20px;line-height:1;cursor:pointer;color:#6b5636}
+.tf-sheet-b{padding:10px 16px calc(16px + env(safe-area-inset-bottom));overflow-y:auto;-webkit-overflow-scrolling:touch}
+.tf-sheet-b h4{margin:14px 0 8px;font-size:14px;font-weight:800}
+.tf-note{font-size:12.5px;line-height:1.55;color:#6b5636;margin:4px 0 8px}
+.tf-note.soft{color:#8f7a58}
+.tf-res{display:inline-block;background:#f6ecd4;border-radius:10px;padding:5px 10px;font-size:13px;font-weight:700;margin:4px 0}
+.tf-res.big{font-size:16px;display:block;text-align:center;margin:10px 0}
+.tf-empty{padding:26px 8px;text-align:center;color:#8f7a58;font-size:14px}
+.tf-seeds{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+#tlFarm.tf-wide .tf-seeds{grid-template-columns:repeat(3,1fr)}
+.tf-seed{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;background:#fff;border:1.5px solid #efdfbd;border-radius:14px;padding:8px 4px 8px;gap:1px}
+.tf-seed .e{position:relative;font-size:28px;line-height:1.15}
+.tf-seed b{font-size:13px}.tf-seed .ph{font-size:10.5px;color:#8f7a58}.tf-seed .zh{font-size:12px;font-weight:700}
+.tf-seed .meta{font-size:10.5px;color:#8f7a58;margin:2px 0 4px}
+.tf-seed.mem{background:linear-gradient(180deg,#fff8e6,#fff);border-color:#f0cf7c}
+.tf-seed.locked{opacity:.78}
+.tf-seed.locked .e{filter:grayscale(.55)}
+.tf-seed .lock{position:absolute;right:-12px;bottom:-2px;font-size:14px;font-style:normal}
+.tf-seed .tag{font-size:10.5px;font-weight:800;color:#a3761b;background:#fdefc6;border-radius:8px;padding:2px 6px;margin-top:2px}
+.tf-mini{border:0;border-radius:10px;padding:5px 10px;font-size:12px;font-weight:800;background:#7cc35a;color:#fff;cursor:pointer;box-shadow:0 2px 0 #5b9a40}
+.tf-mini.ghost{background:#fff;color:#6b5636;border:1.5px solid #ead9b5;box-shadow:none}
+.tf-mini[disabled]{opacity:.45;cursor:not-allowed}
+.tf-list{display:flex;flex-direction:column;gap:6px}
+.tf-row{display:flex;align-items:center;gap:10px;background:#fff;border:1.5px solid #f0e3c6;border-radius:14px;padding:8px 10px;text-align:left;font-size:13px;width:100%;box-sizing:border-box}
+button.tf-row{cursor:pointer}
+.tf-row .e{font-size:24px}.tf-row .n{flex:1;min-width:0;line-height:1.4}.tf-row .n small{display:block;color:#8f7a58;font-size:11.5px}
+.tf-row .q{font-weight:800}
+.tf-row.new{border-color:#f5b26b;background:#fff7ec}
+.tf-friend img{width:40px;height:52px;object-fit:cover;border-radius:10px;flex:none}
+.tf-friend .tags{display:flex;flex-wrap:wrap;gap:3px;justify-content:flex-end;max-width:46%}
+.tf-friend .t{font-style:normal;font-size:11px;font-weight:800;border-radius:8px;padding:2px 6px}
+.t.red{background:#ffe3dc;color:#b6452c}.t.blue{background:#e1efff;color:#2c64b6}.t.green{background:#e4f5df;color:#2f7a2a}.t.gray{background:#eee;color:#666}.t.pink{background:#ffe6f0}
+.tf-friend .go{font-size:20px;color:#c3ab80}
+.tf-phr{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.tf-styles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.tf-style{border:2px solid #efdfbd;background:#fff;border-radius:14px;padding:4px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;font-weight:800;color:#4a3a20}
+.tf-style img{width:100%;aspect-ratio:9/16;object-fit:cover;border-radius:10px}
+.tf-style.on{border-color:#f08c1a;box-shadow:0 0 0 3px rgba(240,140,26,.2)}
+.tf-word{display:flex;gap:12px;align-items:flex-start;background:#fff;border:1.5px solid #efdfbd;border-radius:16px;padding:12px}
+.tf-word .e{font-size:44px;line-height:1}
+.tf-word .w{flex:1;min-width:0;font-size:14px;line-height:1.5}
+.tf-word .w b{font-size:20px}.tf-word .ph{color:#8f7a58;font-size:13px}
+.tf-word .zh{font-weight:700;margin:2px 0 4px}.tf-word .ex{color:#4a3a20;font-size:13px}.tf-word .ex span{color:#8f7a58}
+.tf-say{border:0;background:#f3e7cc;border-radius:50%;width:28px;height:28px;cursor:pointer;font-size:14px;vertical-align:middle}
+.tf-help p{font-size:13px;line-height:1.6;margin:0 0 10px}
+.tf-toast{position:absolute;left:50%;bottom:76px;transform:translate(-50%,20px);max-width:86%;background:rgba(50,38,18,.92);color:#fff;font-size:13px;font-weight:700;padding:9px 14px;border-radius:14px;opacity:0;pointer-events:none;transition:all .25s;z-index:6;text-align:center}
+.tf-toast.on{opacity:1;transform:translate(-50%,0)}
+/* back-to-home pill while in 小屋 */
+.tf-backhome{display:none}
+body.tlfarm-on.tlfarm-house .tf-backhome{display:inline-flex;align-items:center;gap:4px;position:fixed;right:14px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:41;border:0;border-radius:999px;padding:10px 14px;font-weight:800;font-size:14px;background:linear-gradient(180deg,#8fd16b,#58a83e);color:#fff;box-shadow:0 3px 0 #3f8a2b,0 6px 16px rgba(40,100,20,.3);cursor:pointer}
+@media (min-width:769px){body.tlfarm-on.tlfarm-house .tf-backhome{bottom:24px;right:24px}}
+@media (max-width:360px){.tf-fab{width:52px}.tf-fab .i{width:42px;height:42px;font-size:20px}.tf-seeds{grid-template-columns:repeat(2,1fr)}}
+
+/* mobile: HUD stacked at the top, floating buttons in one row under it so the beds stay clear */
+#tlFarm:not(.tf-wide) .tf-top{right:10px}
+#tlFarm:not(.tf-wide) .tf-fabs{top:auto;right:6px;left:6px;flex-direction:row;justify-content:space-between;gap:2px}
+#tlFarm:not(.tf-wide) .tf-fab{width:auto;flex:1 1 0;min-width:0}
+#tlFarm:not(.tf-wide) .tf-fab .i{width:40px;height:40px;font-size:19px;box-shadow:0 2px 0 #d9c39a,0 3px 8px rgba(70,50,10,.16)}
+#tlFarm:not(.tf-wide) .tf-fab .l{font-size:10.5px}
+#tlFarm[data-view="friend"]:not(.tf-wide) .tf-fabs{left:auto;gap:10px}
+#tlFarm[data-view="friend"]:not(.tf-wide) .tf-fab{flex:0 0 auto;width:52px}
+.tf-chip.cta{border:0;background:linear-gradient(180deg,#ffb54d,#f08c1a);color:#fff;cursor:pointer;box-shadow:0 2px 0 #c66f0c}
+.tf-chip.note{border-color:#f3c98e;background:#fff7ec;color:#8a5a12;cursor:pointer}
+button.tf-chip{font-family:inherit}
+
+/* r2: clay crop sprites sit on the bed (bottom-anchored, upright, depth-sorted via z-index) */
+#tlFarm[data-style="mushroom"] .tf-plot .tf-soil{border-radius:50%}
+#tlFarm[data-style="orchard"] .tf-plot .tf-soil{border-radius:30%}
+.tf-plot.tf-empty .tf-soil{border:2px dashed rgba(255,246,214,.6);background:rgba(255,246,214,.06)}
+.tf-sp{position:absolute;left:50%;bottom:30%;transform:translateX(-50%);height:auto;pointer-events:none;user-select:none;-webkit-user-drag:none;filter:drop-shadow(0 3px 2px rgba(50,30,10,.28))}
+.tf-sp.s1{width:44%;bottom:34%}
+.tf-sp.s2{width:62%;bottom:32%}
+.tf-sp.s3{width:92%;bottom:24%;transform-origin:50% 100%;animation:tfSway 3.2s ease-in-out infinite}
+@keyframes tfSway{0%,100%{transform:translateX(-50%) rotate(-1.5deg)}50%{transform:translateX(-50%) rotate(1.5deg)}}
+.tf-plot .tf-bar{position:absolute;left:50%;bottom:6%;transform:translateX(-50%);margin:0;width:56%}
+.tf-plot .tf-spark{top:-20%;right:2%}
+.tf-plot .tf-bub{top:-34%}
+.tf-plot.tf-locked .tf-soil{background:rgba(50,36,18,.42);box-shadow:inset 0 0 0 2px rgba(255,240,205,.25)}
+.tf-sign{display:inline-flex;align-items:center;gap:2px;font-size:clamp(10px,3.1vmin,15px);line-height:1.1;white-space:nowrap}
+.tf-sign b{font-weight:800;color:#6b4a12}
+.tf-sign.inv{background:#ffe3ef;border-color:#e58ab0;box-shadow:0 2px 0 #c46a91}
+.tf-sign.inv b{color:#a33a6a}
+.tf-plot.tf-next .tf-sign{background:#fff3c4;border-color:#e0a92e;animation:tfBob 1.6s ease-in-out infinite}
+.tf-house{position:absolute;border:0;padding:0;margin:0;background:none;cursor:pointer;z-index:1;border-radius:24px;outline:none}
+.tf-house:hover,.tf-house:focus-visible{background:rgba(255,236,150,.12);box-shadow:0 0 0 3px rgba(255,220,120,.55)}
+.tf-door{position:absolute;left:50%;top:58%;transform:translate(-50%,-50%);white-space:nowrap;font-size:clamp(11px,3.3vmin,14px);font-weight:800;color:#fff;background:#ff7eb3;border:2px solid #fff;border-radius:999px;padding:4px 10px;box-shadow:0 3px 8px rgba(160,40,90,.35);animation:tfDoor 2s ease-in-out infinite;pointer-events:none}
+@keyframes tfDoor{0%,100%{transform:translate(-50%,-50%)}50%{transform:translate(-50%,-62%)}}
+.tf-ci{width:44px;height:44px;object-fit:contain;display:block}
+.tf-word .e .tf-ci{width:64px;height:64px}
+.tf-row .e .tf-ci{width:34px;height:34px}
+.tf-lockcard{text-align:center;background:#fff;border:1.5px solid #efdfbd;border-radius:16px;padding:14px;margin-bottom:10px}
+.tf-lockcard .big{font-size:30px;font-weight:900;color:#b27a12}
+.tf-lockcard.inv{background:#fff6fa;border-color:#f3c3d8}
+.tf-lockcard p{margin:6px 0}
+/* r2: toast never covers an open sheet (style picker etc.) */
+#tlFarm.tf-sheet-open .tf-toast{bottom:auto;top:calc(env(safe-area-inset-top,0px) + 12px)}
+#tlFarm[data-style="orchard"] .tf-sp.s3{width:80%;bottom:26%}

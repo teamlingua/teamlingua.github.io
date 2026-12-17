@@ -1,0 +1,623 @@
+/* TeamLingua 家园 (home + farm) — farm/farm.js
+ * Built 2026-12-17. Not deployed. Backend: farm_* RPCs in migrations/20261217_001_farm_home.sql (pending Aaron's OK).
+ * All limits are enforced server-side; this file only renders and calls RPCs.
+ */
+(function () {
+  'use strict';
+  if (window.__tlFarmLoaded) return; window.__tlFarmLoaded = true;
+
+  var VER = 'f1';
+  var PLOT_COUNT = 12;
+  var STYLES = [
+    { k: 'mushroom', zh: '蘑菇屋', en: 'Mushroom House' },
+    { k: 'villa', zh: '两层乡间别墅', en: 'Country Villa' },
+    { k: 'seaside', zh: '海边小屋', en: 'Seaside Cottage' },
+    { k: 'windmill', zh: '风车农场', en: 'Windmill Farm' },
+    { k: 'orchard', zh: '果园小屋', en: 'Orchard Cottage' },
+    { k: 'japanese', zh: '日式庭院', en: 'Japanese Garden' }
+  ];
+  /* plot overlays: [centerX%, centerY%, width%, height%, rotateDeg] on the 720x1280 art — 12 beds per style, measured from the art (r2) */
+  var PLOTS = {"mushroom":[[21.5,42.4,25.6,10,0],[51.1,47,22.5,8.8,0],[81,48.8,22.2,8,0],[21.5,56.1,24.4,9.2,0],[51.4,58.8,22.5,8.9,0],[81.1,60,23.1,8.9,0],[20.4,69.1,23.3,9.4,0],[51.8,71,23.3,9.1,0],[82.2,72.1,23.6,9.1,0],[19.2,82.1,24.2,10.3,0],[51,83.6,23.9,9.5,0],[81.9,84.8,23.1,9.4,0]],"villa":[[25.1,44.8,13.9,7.3,0],[51.1,44.7,18.6,7.7,0],[78.9,44.8,18.1,7.7,0],[21.4,56.5,20.3,8.4,0],[50.7,56.6,20,8.1,0],[80.1,56.6,19.4,8.4,0],[20,69.5,21.4,9.4,0],[50.7,69.7,21.1,9.2,0],[81.1,69.5,21.4,9.2,0],[18.1,82.7,23.1,8.8,0],[50.7,83,22.2,8.9,0],[82.2,83.2,23.1,8.8,0]],"seaside":[[23.5,49.1,18.3,7.2,0],[49.7,49.1,18.1,7,0],[76.2,49.1,17.8,7.2,0],[22.2,60.9,19.2,7.5,0],[49.6,60.9,18.9,7.5,0],[77.2,60.9,18.6,7.5,0],[21.1,73,19.7,7.2,0],[49.6,73.2,19.4,7.2,0],[78.2,73.2,19.4,7.2,0],[19.7,85.8,20.8,8.3,0],[49.4,85.9,20.3,8.4,0],[79,85.9,20,8.3,0]],"japanese":[[23.2,55.2,19.4,6.6,0],[49.7,55.3,19.7,6.4,0],[76.1,55.3,19.2,6.4,0],[21.8,65.5,20.6,6.9,0],[49.7,65.5,20.3,6.9,0],[77.4,65.6,20,7,0],[20.6,76.4,21.4,7.3,0],[49.3,76.6,21.1,7.3,0],[78.2,76.6,21.1,7.3,0],[19.2,88.1,22.5,8,0],[49,88.1,22.2,8,0],[79.2,88.1,21.9,8,0]],"orchard":[[52.4,48.8,10.6,6.4,0],[67.6,50,13.9,7.3,0],[79,54.8,17.2,6.7,0],[83.5,62.2,16.7,5.5,0],[79.3,70.4,18.3,7.8,0],[67.8,75.2,15.3,9.2,0],[51.7,76.5,11.4,9.1,0],[35.4,75.1,15.6,9.1,0],[23.3,70.2,18.6,8,0],[19.4,61.7,17.5,5.5,0],[24.4,54.1,18.1,6.9,0],[36.7,49.7,14.2,7.3,0]],"windmill":[[23.3,51.2,20.3,6.4,0],[49.9,51.2,20.6,6.4,0],[76.7,51.2,19.7,6.4,0],[22.1,61.3,21.1,6.9,0],[49.9,61.3,21.1,6.9,0],[78.1,61.3,20.8,6.9,0],[20.8,72.3,21.9,7.7,0],[49.9,72.3,22.2,7.7,0],[79,72.3,21.7,7.7,0],[19.6,84.3,22.8,8.1,0],[49.7,84.2,23.1,8,0],[80.1,84.2,22.8,8,0]]};
+  /* house hotspot per style: [left%, top%, right%, bottom%] — tap the house in the picture to enter the cottage */
+  var HOUSE = {"mushroom":[42,2,90,28],"villa":[5,2,55,27],"seaside":[45,6,95,27],"japanese":[47,3,98,27],"orchard":[40,9,80,33],"windmill":[50,3,99,33]};
+  function cropImg(k, cls) { return '<img class="' + (cls || 'tf-sp') + '" src="farm/img/crops/' + k + '.webp?v=2" alt="" draggable="false">'; }
+  var CROPS = [{"k":"carrot","zh":"胡萝卜","en":"carrot","ph":"/ˈkærət/","exEn":"I pull a carrot out of the soil.","exZh":"我从土里拔出一根胡萝卜。","tier":"quick","lv":1,"grow":180,"y":6,"v10":2,"mem":false,"seed":"seed","e":"🥕"},{"k":"lettuce","zh":"生菜","en":"lettuce","ph":"/ˈletɪs/","exEn":"Wash the lettuce before you eat it.","exZh":"吃之前把生菜洗干净。","tier":"quick","lv":1,"grow":180,"y":6,"v10":2,"mem":false,"seed":"seed","e":"🥬"},{"k":"strawberry","zh":"草莓","en":"strawberry","ph":"/ˈstrɔːbəri/","exEn":"This strawberry is sweet and red.","exZh":"这颗草莓又红又甜。","tier":"quick","lv":1,"grow":180,"y":6,"v10":2,"mem":false,"seed":"seed","e":"🍓"},{"k":"onion","zh":"洋葱","en":"onion","ph":"/ˈʌnjən/","exEn":"Cutting an onion makes me cry.","exZh":"切洋葱让我流眼泪。","tier":"quick","lv":1,"grow":180,"y":6,"v10":2,"mem":false,"seed":"seed","e":"🧅"},{"k":"tomato","zh":"番茄","en":"tomato","ph":"/təˈmɑːtəʊ/","exEn":"I picked a ripe tomato.","exZh":"我摘了一个熟透的番茄。","tier":"normal","lv":2,"grow":480,"y":8,"v10":3,"mem":false,"seed":"seed","e":"🍅"},{"k":"corn","zh":"玉米","en":"corn","ph":"/kɔːn/","exEn":"We grilled corn at the barbecue.","exZh":"我们烧烤时烤了玉米。","tier":"normal","lv":2,"grow":480,"y":8,"v10":3,"mem":false,"seed":"seed","e":"🌽"},{"k":"potato","zh":"土豆","en":"potato","ph":"/pəˈteɪtəʊ/","exEn":"She baked a potato for lunch.","exZh":"她午饭烤了一个土豆。","tier":"normal","lv":2,"grow":480,"y":8,"v10":3,"mem":false,"seed":"seed","e":"🥔"},{"k":"cucumber","zh":"黄瓜","en":"cucumber","ph":"/ˈkjuːkʌmbə/","exEn":"Cucumber makes the salad fresh.","exZh":"黄瓜让沙拉更清爽。","tier":"normal","lv":2,"grow":480,"y":8,"v10":3,"mem":false,"seed":"seed","e":"🥒"},{"k":"eggplant","zh":"茄子","en":"eggplant","ph":"/ˈeɡplɑːnt/","exEn":"My mum cooks eggplant with garlic.","exZh":"妈妈用蒜炒茄子。","tier":"normal","lv":2,"grow":480,"y":8,"v10":3,"mem":false,"seed":"seed","e":"🍆"},{"k":"pepper","zh":"甜椒","en":"pepper","ph":"/ˈpepə/","exEn":"Add some green pepper to the pizza.","exZh":"给披萨加点青椒。","tier":"normal","lv":2,"grow":480,"y":8,"v10":3,"mem":false,"seed":"seed","e":"🫑"},{"k":"pumpkin","zh":"南瓜","en":"pumpkin","ph":"/ˈpʌmpkɪn/","exEn":"The pumpkin grew bigger every day.","exZh":"南瓜一天比一天大。","tier":"slow","lv":3,"grow":1200,"y":10,"v10":4,"mem":false,"seed":"seed","e":"🎃"},{"k":"sunflower","zh":"向日葵","en":"sunflower","ph":"/ˈsʌnflaʊə/","exEn":"A sunflower always faces the sun.","exZh":"向日葵总是朝着太阳。","tier":"slow","lv":3,"grow":1200,"y":10,"v10":4,"mem":false,"seed":"seed","e":"🌻"},{"k":"grape","zh":"葡萄","en":"grape","ph":"/ɡreɪp/","exEn":"These grapes taste a little sour.","exZh":"这些葡萄有点酸。","tier":"slow","lv":3,"grow":1200,"y":10,"v10":4,"mem":false,"seed":"seed","e":"🍇"},{"k":"watermelon","zh":"西瓜","en":"watermelon","ph":"/ˈwɔːtəmelən/","exEn":"Watermelon is perfect on a hot day.","exZh":"大热天最适合吃西瓜。","tier":"slow","lv":3,"grow":1200,"y":10,"v10":4,"mem":false,"seed":"seed","e":"🍉"},{"k":"broccoli","zh":"西兰花","en":"broccoli","ph":"/ˈbrɒkəli/","exEn":"Broccoli is full of vitamins.","exZh":"西兰花富含维生素。","tier":"rare","lv":4,"grow":1440,"y":10,"v10":5,"mem":false,"seed":"rare_seed","e":"🥦"},{"k":"pineapple","zh":"菠萝","en":"pineapple","ph":"/ˈpaɪnæpl/","exEn":"Pineapple goes well with ham.","exZh":"菠萝和火腿很搭。","tier":"rare","lv":4,"grow":1440,"y":10,"v10":5,"mem":false,"seed":"rare_seed","e":"🍍"},{"k":"kiwifruit","zh":"奇异果","en":"kiwifruit","ph":"/ˈkiːwiːfruːt/","exEn":"New Zealand is famous for kiwifruit.","exZh":"新西兰以奇异果闻名。","tier":"member","lv":3,"grow":720,"y":10,"v10":3,"mem":true,"seed":"seed","e":"🥝"},{"k":"blueberry","zh":"蓝莓","en":"blueberry","ph":"/ˈbluːbəri/","exEn":"I put blueberries on my pancakes.","exZh":"我在松饼上放了蓝莓。","tier":"member","lv":3,"grow":720,"y":10,"v10":3,"mem":true,"seed":"seed","e":"🫐"},{"k":"cherry","zh":"樱桃","en":"cherry","ph":"/ˈtʃeri/","exEn":"The cherry tree blooms in spring.","exZh":"樱桃树在春天开花。","tier":"member","lv":3,"grow":720,"y":10,"v10":3,"mem":true,"seed":"seed","e":"🍒"},{"k":"mango","zh":"芒果","en":"mango","ph":"/ˈmæŋɡəʊ/","exEn":"A ripe mango smells amazing.","exZh":"熟芒果闻起来特别香。","tier":"member","lv":3,"grow":720,"y":10,"v10":3,"mem":true,"seed":"seed","e":"🥭"},{"k":"avocado","zh":"牛油果","en":"avocado","ph":"/ˌævəˈkɑːdəʊ/","exEn":"Avocado on toast is a popular breakfast.","exZh":"牛油果吐司是很受欢迎的早餐。","tier":"member","lv":4,"grow":720,"y":10,"v10":3,"mem":true,"seed":"seed","e":"🥑"},{"k":"tulip","zh":"郁金香","en":"tulip","ph":"/ˈtjuːlɪp/","exEn":"She planted tulips by the gate.","exZh":"她在门口种了郁金香。","tier":"member","lv":4,"grow":720,"y":10,"v10":3,"mem":true,"seed":"seed","e":"🌷"}];
+  var CROP = {}; CROPS.forEach(function (c) { CROP[c.k] = c; });
+  var TIER = { quick: ['快熟', 'Quick'], normal: ['普通', 'Normal'], slow: ['慢熟', 'Slow'], rare: ['稀有', 'Rare'], member: ['会员专属', 'Members only'] };
+  var PRESETS = {
+    hi: ['你好呀，来串门啦 👋', 'Hi, just dropping by 👋'],
+    nice_farm: ['你的家园好漂亮！🌸', 'Your home looks lovely! 🌸'],
+    thanks_crop: ['谢谢你的菜，明天还你 🥕', 'Thanks for the veggies! 🥕'],
+    come_study: ['一起来学英语吧 📚', 'Let’s study English together 📚'],
+    watered: ['帮你浇过水啦 💧', 'I watered your crops 💧'],
+    sorry_steal: ['拿了一点点，别生气 🙈', 'Took just a little, sorry 🙈'],
+    good_job: ['今天也学得很棒 👍', 'Great studying today 👍'],
+    see_you: ['明天见 👋', 'See you tomorrow 👋']
+  };
+  var ERR = {
+    not_enough_points: ['积分不够，多学一会儿再来解锁吧', 'Not enough points yet — keep learning and come back'],
+    unlock_in_order: ['菜地要按顺序解锁，先解锁前一块哦', 'Unlock plots in order — open the previous one first'],
+    invite_only: ['这块地要邀请好友才能开', 'This plot opens with a friend invite'],
+    already_open: ['这块地已经开好了', 'This plot is already open'],
+    points_blocked: ['该账号积分受限，暂时不能解锁', 'Points are restricted on this account'],
+    points_failed: ['扣积分没成功，请稍后再试', 'Could not spend points, please try again'],
+    members_only: ['这是会员专属种子，开通 AI 会员后就能种 🌷', 'Members-only seed — available with AI membership 🌷'],
+    no_seed: ['种子包不够啦：打卡、学满 20 分钟都能领种子', 'Out of seed packs — check in or study 20 min to get more'],
+    no_rare_seed: ['稀有种子不够：连续学习 7 天可领 1 颗', 'No rare seeds — a 7-day study streak gives one'],
+    no_water: ['水滴不够：学满 10 / 20 分钟、打卡、帮好友都能得水滴', 'Out of water — study, check in or help friends to earn more'],
+    no_fertilizer: ['肥料不够：学满 20 分钟可领', 'No fertilizer — study 20 min to get one'],
+    plot_locked: ['这块地还没解锁', 'This plot is still locked'],
+    invite_lock: ['邀请 1 位好友注册并完成首日学习（新设备），就能开这块地', 'Invite a friend who signs up and finishes day 1 (on their own device) to open this plot'],
+    guarded: ['对方今天已学满 20 分钟，家园受学习守护 🛡', 'They studied 20 min today — protected 🛡'],
+    new_account_protected: ['新同学注册未满 3 天，家园受保护', 'New learners are protected for 3 days'],
+    daily_limit: ['今天的次数用完啦，明天再来', 'Daily limit reached — come back tomorrow'],
+    friend_limit: ['今天已经拿过 TA 的菜了，明天再来', 'You already took from this friend today'],
+    plot_protected: ['这块地已经被拿走 30%，剩下的要留给主人', 'This plot already lost 30% — the rest stays with the owner'],
+    window_closed: ['成熟超过 24 小时，已经收进仓库了', 'Ripe for over 24h — safely stored'],
+    not_ripe: ['还没成熟哦', 'Not ripe yet'],
+    same_device: ['同一台设备上的账号之间不能互动', 'Accounts on the same device can’t interact'],
+    not_friends: ['只能和学习搭档、同组好友互动', 'Only study buddies and group mates can interact'],
+    blocked: ['无法互动', 'Can’t interact'],
+    already_liked: ['今天已经点过赞啦', 'Already liked today'],
+    cap_reached: ['今日卖菜积分已满，菜先留在菜篮，明天再卖', 'Today’s farm points are maxed — sell the rest tomorrow'],
+    nothing_to_sell: ['菜篮是空的', 'Your basket is empty'],
+    nothing_to_claim: ['今天的学习奖励已经领过了，去学一会儿再来', 'Nothing to claim yet — study a bit more'],
+    no_help_needed: ['这块地现在不需要帮忙', 'This plot doesn’t need help now'],
+    already_fertilized: ['这块地已经施过肥', 'Already fertilized'],
+    already_active: ['稻草人已经在站岗', 'Scarecrow already on duty'],
+    farm_login_required: ['登录后才能使用家园', 'Please sign in to use your home'],
+    no_backend: ['家园马上开放，敬请期待', 'Home is opening soon']
+  };
+
+  /* ---------------- utils ---------------- */
+  function $(id) { return document.getElementById(id); }
+  function lang() { try { return (window.getLang ? window.getLang() : 'zh') || 'zh'; } catch (_) { return 'zh'; } }
+  function zh() { return lang() === 'zh'; }
+  function tr(z, e) { return zh() ? z : (e || z); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function styleOf(k) { for (var i = 0; i < STYLES.length; i++) if (STYLES[i].k === k) return STYLES[i]; return STYLES[0]; }
+  function styleName(k) { var s = styleOf(k); return tr(s.zh, s.en); }
+  function cropName(k) { var c = CROP[k]; return c ? tr(c.zh, c.en) : k; }
+  var BASE = (function () { try { var s = document.currentScript && document.currentScript.src; if (s) return s.replace(/farm\.js.*$/, ''); } catch (_) {} return 'farm/'; })();
+  function art(k) { return BASE + 'img/home-' + k + '.webp?v=' + VER; }
+  function thumb(k) { return BASE + 'img/thumb-' + k + '.webp?v=' + VER; }
+  function uid() { if (window.__FARM_TEST_UID) return window.__FARM_TEST_UID; var u = (window.appState || {}).currentUser; return (u && u.id) || null; }
+  function errText(code) { var m = ERR[code]; return m ? tr(m[0], m[1]) : tr('出了点小问题，请稍后再试', 'Something went wrong, please try again'); }
+  function fmtLeft(ms) {
+    if (ms <= 0) return tr('已成熟', 'Ripe');
+    var m = Math.ceil(ms / 60000), h = Math.floor(m / 60); m = m % 60;
+    return h > 0 ? (zh() ? h + ' 小时 ' + m + ' 分' : h + 'h ' + m + 'm') : (zh() ? m + ' 分钟' : m + ' min');
+  }
+  function growLabel(c) { var h = c.grow / 60; return zh() ? h + ' 小时' : h + 'h'; }
+  function speak(word) {
+    try { var u = new SpeechSynthesisUtterance(word); u.lang = 'en-GB'; u.rate = 0.9; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (_) {}
+  }
+  function toast(msg) {
+    var t = $('tfToast'); if (!t) return;
+    t.textContent = msg; t.classList.add('on');
+    clearTimeout(toast._t); toast._t = setTimeout(function () { t.classList.remove('on'); }, 2600);
+  }
+
+  /* ---------------- backend ---------------- */
+  function rpc(name, args) {
+    if (typeof window.__FARM_RPC === 'function') return Promise.resolve(window.__FARM_RPC(name, args || {}));
+    var sb = window.sb;
+    if (!sb || typeof sb.rpc !== 'function') return Promise.reject({ code: 'no_backend' });
+    return Promise.resolve(sb.rpc(name, args || {})).then(function (r) {
+      if (r && r.error) {
+        var m = String(r.error.message || '');
+        if (r.error.code === 'PGRST202' || /Could not find the function/i.test(m)) throw { code: 'no_backend' };
+        if (/farm_login_required/.test(m)) throw { code: 'farm_login_required' };
+        throw { code: 'error', message: m };
+      }
+      return r ? r.data : null;
+    });
+  }
+  function fail(e) { toast(errText(e && (e.code || e.error))); }
+
+  /* ---------------- state ---------------- */
+  var S = { me: null, plots: [], basket: [], claims: [], unread: 0, view: 'mine', friend: null, backend: true, loading: false, localStyle: null };
+  try { S.localStyle = localStorage.getItem('tl_farm_style'); } catch (_) {}
+  function curStyle() {
+    if (S.view === 'friend' && S.friend) return S.friend.owner.style || 'mushroom';
+    return (S.me && S.me.style) || S.localStyle || 'mushroom';
+  }
+  function curPlots() { return S.view === 'friend' && S.friend ? S.friend.plots : S.plots; }
+
+  /* ---------------- DOM ---------------- */
+  var ICON = { style: '🎨', shop: '🌱', basket: '🧺', friends: '👥', feed: '🔔', guest: '💬', house: '🏠', help: '❓', like: '❤️', back: '↩️', scare: '🎃' };
+  function build() {
+    if ($('tlFarm')) return;
+    var root = document.createElement('div');
+    root.id = 'tlFarm'; root.setAttribute('aria-label', '家园');
+    root.innerHTML =
+      '<div class="tf-bg" id="tfBg"></div>' +
+      '<div class="tf-stage" id="tfStage"><img class="tf-art" id="tfArt" alt="" draggable="false"><div class="tf-plots" id="tfPlots"></div></div>' +
+      '<div class="tf-top" id="tfTop"></div>' +
+      '<div class="tf-fabs" id="tfFabs"></div>' +
+      '<div class="tf-bottom" id="tfBottom"></div>' +
+      '<div class="tf-gate" id="tfGate" hidden></div>' +
+      '<div class="tf-mask" id="tfMask" hidden></div>' +
+      '<div class="tf-sheet" id="tfSheet" hidden role="dialog" aria-modal="true"><div class="tf-sheet-h"><b id="tfSheetT"></b><button type="button" class="tf-x" data-tf="close" aria-label="close">×</button></div><div class="tf-sheet-b" id="tfSheetB"></div></div>' +
+      '<div class="tf-toast" id="tfToast" role="status"></div>';
+    document.body.appendChild(root);
+    var back = document.createElement('button');
+    back.type = 'button'; back.id = 'tfBackHome'; back.className = 'tf-backhome'; back.setAttribute('data-tf', 'home');
+    back.innerHTML = '🌱 <span></span>';
+    document.body.appendChild(back);
+    root.addEventListener('click', onClick);
+    back.addEventListener('click', onClick);
+    $('tfArt').addEventListener('load', layout);
+    window.addEventListener('resize', layout);
+  }
+
+  function layout() {
+    var root = $('tlFarm'); if (!root || root.hidden) return;
+    var side = document.getElementById('tl69Side'), tabs = document.getElementById('tl69Tabs');
+    var left = 0, bottom = 0;
+    if (side && getComputedStyle(side).display !== 'none') left = Math.round(side.getBoundingClientRect().right);
+    if (tabs && getComputedStyle(tabs).display !== 'none') bottom = Math.round(tabs.getBoundingClientRect().height);
+    root.style.left = left + 'px'; root.style.bottom = bottom + 'px';
+    var W = window.innerWidth - left, H = window.innerHeight - bottom, R = 720 / 1280;
+    var w, h, x, y;
+    if (W / H <= R) { w = W; h = W / R; x = 0; y = Math.max(0, H - h); if (h > H) { y = H - h; } }
+    else { h = H; w = H * R; x = (W - w) / 2; y = 0; }
+    var st = $('tfStage');
+    st.style.width = w + 'px'; st.style.height = h + 'px'; st.style.left = x + 'px'; st.style.top = y + 'px';
+    root.classList.toggle('tf-wide', W / H > R + 0.05);
+    root.style.setProperty('--tf-stage-l', x + 'px'); root.style.setProperty('--tf-stage-w', w + 'px');
+    placeFabs();
+    root.setAttribute('data-cover', String(Math.round(w * h / (window.innerWidth * window.innerHeight) * 100)));
+  }
+
+  function plotHtml(p, i, coords, mine) {
+    var c = coords[i] || [50, 50, 10, 6, 0];
+    var st = p ? p.state : 'empty', cls = 'tf-plot tf-' + st, inner = '', badge = '';
+    var crop = p && p.crop ? CROP[p.crop] : null;
+    if (p && p.locked) {
+      cls = 'tf-plot tf-locked tf-lk-' + (p.lock || 'invite');
+      if (p.lock === 'points') {
+        var nxt = S.view !== 'friend' && S.me && S.me.unlock_next === i + 1;
+        if (nxt) cls += ' tf-next';
+        inner = '<span class="tf-sign">' + (nxt ? '🔓' : '🔒') + ' <b>⭐' + p.price + '</b></span>';
+      } else inner = '<span class="tf-sign inv">💌 <b>' + tr('邀请', 'Invite') + '</b></span>';
+    }
+    else if (st === 'empty') { inner = mine ? '<span class="tf-plus">＋</span>' : ''; }
+    else if (st === 'thirsty') { inner = cropImg('seedling', 'tf-sp s1'); badge = '<i class="tf-bub">💧</i>'; }
+    else if (st === 'growing') {
+      var tot = new Date(p.ready_at) - new Date(p.watered_at), done = Date.now() - new Date(p.watered_at);
+      var pct = Math.max(0, Math.min(1, tot > 0 ? done / tot : 1));
+      inner = cropImg(pct > 0.5 ? 'young' : 'seedling', 'tf-sp ' + (pct > 0.5 ? 's2' : 's1')) + '<span class="tf-bar"><i style="width:' + Math.round(pct * 100) + '%"></i></span>';
+    } else if (st === 'ripe' && crop) {
+      inner = cropImg(crop.k, 'tf-sp s3') + '<span class="tf-spark">✨</span>';
+      if (!mine && S.friend && S.friend.interact && p.stolen_units + Math.max(1, Math.floor(p.yield_units * 0.1)) <= p.steal_max && new Date(p.stealable_until) > Date.now()) badge = '<i class="tf-bub tf-hand">✋</i>';
+    }
+    if (p && p.pest && !p.locked) badge += '<i class="tf-bub tf-pest">🐛</i>';
+    return '<button type="button" class="' + cls + '" data-tf="plot" data-i="' + i + '" style="left:' + c[0] + '%;top:' + c[1] + '%;width:' + c[2] + '%;height:' + c[3] + '%;--r:' + c[4] + 'deg;z-index:' + Math.round(c[1] * 10) + '" aria-label="plot ' + (i + 1) + '"><span class="tf-soil"></span><span class="tf-in">' + inner + '</span>' + badge + '</button>';
+  }
+  function houseHtml(k) {
+    var h = HOUSE[k]; if (!h || S.view === 'friend') return '';
+    return '<button type="button" class="tf-house" data-tf="house" style="left:' + h[0] + '%;top:' + h[1] + '%;width:' + (h[2] - h[0]) + '%;height:' + (h[3] - h[1]) + '%" aria-label="' + esc(tr('进入小屋', 'Enter house')) + '"><span class="tf-door">🚪 ' + tr('进入小屋', 'Enter house') + '</span></button>';
+  }
+
+  function render() {
+    var root = $('tlFarm'); if (!root) return;
+    var k = curStyle(), mine = S.view !== 'friend';
+    root.scrollTop = 0; root.scrollLeft = 0;
+    var a = $('tfArt'); if (a.getAttribute('data-k') !== k) { a.src = art(k); a.setAttribute('data-k', k); $('tfBg').style.backgroundImage = 'url(' + art(k) + ')'; }
+    root.setAttribute('data-style', k); root.setAttribute('data-view', S.view);
+    var plots = curPlots() || [], coords = PLOTS[k], html = '';
+    for (var i = 0; i < PLOT_COUNT; i++) html += plotHtml(plots[i], i, coords, mine);
+    $('tfPlots').innerHTML = houseHtml(k) + html;
+    renderTop(); renderFabs(); renderBottom(); placeFabs();
+    var back = $('tfBackHome'); if (back) back.querySelector('span').textContent = tr('回家园', 'Back home');
+  }
+
+  function placeFabs() {
+    var root = $('tlFarm'), t = $('tfTop'), f = $('tfFabs'); if (!root || !t || !f) return;
+    if (root.classList.contains('tf-wide')) { f.style.top = ''; return; }
+    f.style.top = (t.offsetTop + t.offsetHeight + 6) + 'px';
+  }
+  function pill(icon, val, title) { return '<span class="tf-pill" title="' + esc(title) + '">' + icon + '<b>' + esc(val) + '</b></span>'; }
+  function renderTop() {
+    var t = $('tfTop'), me = S.me;
+    if (S.view === 'friend' && S.friend) {
+      var o = S.friend.owner, chips = '';
+      if (o.guarded) chips += '<span class="tf-chip">🛡 ' + tr('学习守护中', 'Study-protected') + '</span>';
+      if (o.new_account) chips += '<span class="tf-chip">🐣 ' + tr('新同学保护期', 'New learner') + '</span>';
+      if (o.has_dog) chips += '<span class="tf-chip">🐕 ' + tr('看门狗在家', 'Guard pet home') + '</span>';
+      if (o.scarecrow) chips += '<span class="tf-chip">🎃 ' + tr('稻草人站岗', 'Scarecrow on duty') + '</span>';
+      if (!S.friend.interact) chips += '<span class="tf-chip warn">👀 ' + errText(S.friend.reason) + '</span>';
+      t.innerHTML = '<div class="tf-visit"><button type="button" class="tf-backbtn" data-tf="mine">↩︎ ' + tr('回我的家园', 'My home') + '</button>' +
+        '<div class="tf-title">' + tr('参观中 · ', 'Visiting · ') + esc(o.name) + tr(' 的家园', '’s home') + ' <small>❤️ ' + (o.likes_total || 0) + '</small></div></div>' +
+        '<div class="tf-pills">' + pill('✋', (S.friend.steals_left != null ? S.friend.steals_left : '-') + '/5', tr('今日可偷次数', 'Steals left today')) + pill('🤝', (S.friend.helps_left != null ? S.friend.helps_left : '-') + '/3', tr('今日可帮忙次数', 'Helps left today')) + '</div>' +
+        (chips ? '<div class="tf-chips">' + chips + '</div>' : '');
+      return;
+    }
+    var title = '<div class="tf-title">🏡 ' + tr('我的家园', 'My home') + ' · ' + esc(styleName(curStyle())) + (me && me.likes_total ? ' <small>❤️ ' + me.likes_total + '</small>' : '') + '</div>';
+    if (!me) { t.innerHTML = title; return; }
+    t.innerHTML = title + '<div class="tf-pills">' +
+      pill('🌰', me.seeds, tr('种子包', 'Seed packs')) + pill('✨', me.rare_seeds, tr('稀有种子', 'Rare seeds')) +
+      pill('💧', me.water, tr('水滴', 'Water')) + pill('🧪', me.fertilizer, tr('肥料', 'Fertilizer')) +
+      pill('⭐', me.points != null ? me.points : '-', tr('我的积分', 'My points')) + pill('🧺', (me.farm_points_today || 0) + '/' + (me.farm_points_cap || 12), tr('今日卖菜积分', 'Farm points today')) + '</div>' +
+      chipsMine(me);
+  }
+
+  function chipsMine(me) {
+    var h = '';
+    if (S.claims && S.claims.length) h += '<button type="button" class="tf-chip cta" data-tf="claim">🎁 ' + tr('领取今日学习奖励', 'Claim study rewards') + '</button>';
+    if (S.unread) h += '<button type="button" class="tf-chip note" data-tf="feed">🔔 ' + (zh() ? '你不在时有 ' + S.unread + ' 条新动态' : S.unread + ' new while you were away') + '</button>';
+    if (me.guarded) h += '<span class="tf-chip">🛡 ' + tr('今天学满 20 分钟，家园受守护', 'Studied 20 min — protected today') + '</span>';
+    return h ? '<div class="tf-chips">' + h + '</div>' : '';
+  }
+  function fab(act, icon, label, badge) {
+    return '<button type="button" class="tf-fab" data-tf="' + act + '"><span class="i">' + icon + (badge ? '<em>' + badge + '</em>' : '') + '</span><span class="l">' + esc(label) + '</span></button>';
+  }
+  function renderFabs() {
+    var f = $('tfFabs');
+    if (S.view === 'friend') {
+      f.innerHTML = fab('like', S.friend && S.friend.liked_today ? '💖' : '❤️', tr('点赞', 'Like')) + fab('guest', ICON.guest, tr('留言', 'Message')) +
+        fab('friends', ICON.friends, tr('好友', 'Friends')) + fab('mine', '🏡', tr('回家', 'Home'));
+      return;
+    }
+    f.innerHTML = fab('style', ICON.style, tr('换风格', 'Style')) + fab('shop', ICON.shop, tr('种子店', 'Seeds')) +
+      fab('basket', ICON.basket, tr('菜篮', 'Basket'), basketCount() || '') + fab('friends', ICON.friends, tr('好友', 'Friends')) +
+      fab('feed', ICON.feed, tr('动态', 'Activity'), S.unread || '') + fab('guest', ICON.guest, tr('留言板', 'Guestbook')) +
+      fab('help', ICON.help, tr('玩法', 'How to'));
+  }
+  function basketCount() { var n = 0; (S.basket || []).forEach(function (b) { n += b.qty; }); return n; }
+  function renderBottom() {
+    var b = $('tfBottom'); b.innerHTML = ''; return;
+    /* eslint-disable no-unreachable */
+    if (S.view === 'friend' || !S.me) { b.innerHTML = ''; return; }
+    var h = '';
+    if (S.claims && S.claims.length) h += '<button type="button" class="tf-cta" data-tf="claim">🎁 ' + tr('领取今日学习奖励', 'Claim study rewards') + '</button>';
+    if (S.unread) h += '<button type="button" class="tf-cta soft" data-tf="feed">🔔 ' + (zh() ? '你不在时有 ' + S.unread + ' 条新动态' : S.unread + ' new while you were away') + '</button>';
+    b.innerHTML = h;
+  }
+
+  /* ---------------- gate (logged out / backend not ready) ---------------- */
+  function gate(kind) {
+    var g = $('tfGate');
+    if (!kind) { g.hidden = true; return; }
+    g.hidden = false;
+    if (kind === 'login') g.innerHTML = '<div class="tf-card"><b>🏡 ' + tr('登录后开垦你的家园', 'Sign in to start your home') + '</b><p>' + tr('学习得种子和水滴，种菜认单词，去好友家园串门、帮忙、偷菜。', 'Learn to earn seeds and water, grow word-crops, and visit friends.') + '</p><button type="button" class="tf-cta" data-tf="login">' + tr('登录 / 注册', 'Sign in / Sign up') + '</button><button type="button" class="tf-link" data-tf="style">🎨 ' + tr('先看看 6 种家园风格', 'Browse the 6 styles') + '</button></div>';
+    else g.innerHTML = '<div class="tf-card"><b>🌱 ' + tr('家园农场马上开放', 'The farm opens soon') + '</b><p>' + tr('现在可以先挑选喜欢的家园风格，宠物和小屋照常使用。', 'Pick a home style now — pets and your house work as usual.') + '</p><button type="button" class="tf-link" data-tf="style">🎨 ' + tr('挑选家园风格', 'Pick a style') + '</button><button type="button" class="tf-link" data-tf="house">🏠 ' + tr('去小屋', 'Go to house') + '</button></div>';
+  }
+
+  /* ---------------- data ---------------- */
+  function load() {
+    if (!uid()) { S.me = null; S.plots = []; render(); gate('login'); return Promise.resolve(); }
+    S.loading = true;
+    return rpc('farm_get').then(function (d) {
+      S.loading = false; S.backend = true;
+      if (!d) return;
+      S.me = d.me; S.plots = d.plots || []; S.basket = d.basket || []; S.claims = d.claims || []; S.unread = d.unread || 0;
+      if (S.me && S.me.style) { S.localStyle = S.me.style; try { localStorage.setItem('tl_farm_style', S.me.style); } catch (_) {} }
+      gate(null); render();
+    }, function (e) {
+      S.loading = false;
+      if (e && e.code === 'no_backend') { S.backend = false; gate('soon'); render(); return; }
+      if (e && e.code === 'farm_login_required') { gate('login'); render(); return; }
+      render(); fail(e);
+    });
+  }
+  function after(p, okMsg) {
+    return p.then(function (r) {
+      if (r && r.ok === false) { fail({ code: r.error }); return r; }
+      if (okMsg) toast(typeof okMsg === 'function' ? okMsg(r) : okMsg);
+      return (S.view === 'friend' && S.friend ? visit(S.friend.owner.id, true) : load()).then(function () { return r; });
+    }, function (e) { fail(e); });
+  }
+
+  /* ---------------- sheets ---------------- */
+  function sheet(title, html) {
+    $('tfSheetT').textContent = title; $('tfSheetB').innerHTML = html;
+    $('tfSheet').hidden = false; $('tfMask').hidden = false; $('tlFarm').classList.add('tf-sheet-open'); $('tfSheetB').scrollTop = 0; $('tlFarm').scrollTop = 0;
+  }
+  function closeSheet() { $('tfSheet').hidden = true; $('tfMask').hidden = true; var r = $('tlFarm'); if (r) { r.classList.remove('tf-sheet-open'); r.scrollTop = 0; r.scrollLeft = 0; } }
+
+  function wordCard(c, extra) {
+    return '<div class="tf-word"><div class="e">' + cropImg(c.k, 'tf-ci') + '</div><div class="w"><b>' + esc(c.en) + '</b> <span class="ph">' + esc(c.ph) + '</span> <button type="button" class="tf-say" data-tf="say" data-w="' + esc(c.en) + '" aria-label="speak">🔊</button>' +
+      '<div class="zh">' + esc(c.zh) + ' · ' + esc(tr(TIER[c.tier][0], TIER[c.tier][1])) + '</div><div class="ex">' + esc(c.exEn) + '<br><span>' + esc(c.exZh) + '</span></div></div></div>' + (extra || '');
+  }
+
+  function openShop(plotIdx) {
+    var me = S.me || {}, member = !!me.is_member, pick = plotIdx != null;
+    var head = '<div class="tf-res">🌰 ' + tr('种子包', 'Seed packs') + ' ×' + (me.seeds || 0) + ' · ✨ ' + tr('稀有种子', 'Rare') + ' ×' + (me.rare_seeds || 0) + '</div>' +
+      '<p class="tf-note">' + tr('种子靠学习获得：打卡 +2 包，学满 20 分钟 +1 包，连续学习 7 天 +1 颗稀有种子。每张种子卡都是一个单词。', 'Seeds come from learning: check-in +2, 20-min goal +1, 7-day streak +1 rare. Every crop is a word card.') + '</p>';
+    var groups = [['quick', 'normal', 'slow'], ['rare'], ['member']], html = head;
+    groups.forEach(function (g, gi) {
+      if (gi === 1) html += '<h4>✨ ' + tr('稀有种子（用稀有种子种）', 'Rare (needs a rare seed)') + '</h4>';
+      if (gi === 2) html += '<h4>👑 ' + tr('会员专属种子', 'Members-only seeds') + '</h4>' + (member ? '' : '<p class="tf-note soft">🌷 ' + tr('这些种子开通 AI 会员后就能种，普通种子同样能种满整片家园。', 'Available with AI membership. Regular seeds can fill your whole home too.') + '</p>');
+      if (gi === 0) html += '<h4>🌱 ' + tr('普通种子（用种子包种）', 'Regular (uses a seed pack)') + '</h4>';
+      html += '<div class="tf-seeds">';
+      CROPS.filter(function (c) { return g.indexOf(c.tier) >= 0; }).forEach(function (c) {
+        var locked = c.mem && !member, need = c.seed === 'rare_seed' ? (me.rare_seeds || 0) : (me.seeds || 0);
+        html += '<div class="tf-seed' + (locked ? ' locked' : '') + (c.mem ? ' mem' : '') + '">' +
+          '<div class="e">' + cropImg(c.k, 'tf-ci') + (locked ? '<i class="lock">🔒</i>' : '') + '</div>' +
+          '<b>' + esc(c.en) + '</b><span class="ph">' + esc(c.ph) + '</span><span class="zh">' + esc(c.zh) + '</span>' +
+          '<span class="meta">⏱ ' + growLabel(c) + ' · 🧺 ' + c.y + '</span>' +
+          (locked ? '<span class="tag">👑 ' + tr('会员专属', 'Members') + '</span>' :
+            pick ? '<button type="button" class="tf-mini" data-tf="plant" data-c="' + c.k + '" data-i="' + plotIdx + '"' + (need < 1 ? ' disabled' : '') + '>' + tr('种下', 'Plant') + '</button>' :
+              '<button type="button" class="tf-mini ghost" data-tf="card" data-c="' + c.k + '">' + tr('看单词', 'Word') + '</button>') +
+          '</div>';
+      });
+      html += '</div>';
+    });
+    sheet(pick ? tr('选一种种子 · 第 ', 'Pick a seed · Plot ') + (plotIdx + 1) + tr(' 块地', '') : tr('种子店', 'Seed shop'), html);
+  }
+
+  function openBasket() {
+    var me = S.me || {}, items = S.basket || [], html = '';
+    html += '<p class="tf-note">' + tr('收获和串门拿到的菜都在这里。卖给小摊换积分，积分可以在家具店买家具。', 'Harvests land here. Sell them for points to spend in the furniture shop.') + '</p>';
+    html += '<div class="tf-res">⭐ ' + tr('今日卖菜积分', 'Farm points today') + ' ' + (me.farm_points_today || 0) + '/' + (me.farm_points_cap || 12) + '</div>';
+    if (!items.length) html += '<div class="tf-empty">🧺 ' + tr('菜篮还是空的，先去种点菜吧', 'Empty — go plant something') + '</div>';
+    else {
+      html += '<div class="tf-list">' + items.map(function (b) { var c = CROP[b.crop] || { k: 'young', en: b.crop, zh: b.crop, v10: 0 }; return '<div class="tf-row"><span class="e">' + cropImg(c.k, 'tf-ci') + '</span><span class="n"><b>' + esc(c.en) + '</b> ' + esc(c.zh) + '</span><span class="q">×' + b.qty + '</span></div>'; }).join('') + '</div>';
+      html += '<button type="button" class="tf-cta" data-tf="sell">🏪 ' + tr('全部卖给小摊', 'Sell all at the stall') + '</button>';
+    }
+    html += '<button type="button" class="tf-link" data-tf="house">🛋 ' + tr('去小屋 / 家具店', 'Go to house & furniture shop') + '</button>';
+    sheet(tr('菜篮', 'Basket'), html);
+  }
+
+  function openStyles() {
+    var cur = curStyle(), html = '<p class="tf-note">' + tr('6 种家园随时可以换，菜地数量都一样（12 块），换风格不影响正在种的菜。', 'Switch any time — every style has the same 12 plots and your crops stay.') + '</p><div class="tf-styles">';
+    STYLES.forEach(function (s) {
+      html += '<button type="button" class="tf-style' + (s.k === cur ? ' on' : '') + '" data-tf="setstyle" data-k="' + s.k + '"><img src="' + thumb(s.k) + '" alt="" loading="lazy"><span>' + esc(tr(s.zh, s.en)) + (s.k === cur ? ' ✓' : '') + '</span></button>';
+    });
+    sheet(tr('换家园风格', 'Home style'), html + '</div>');
+  }
+
+  function openFriends() {
+    if (!uid()) { gate('login'); return; }
+    sheet(tr('好友家园', 'Friends’ homes'), '<div class="tf-empty">…</div>');
+    rpc('farm_friends').then(function (list) {
+      list = list || [];
+      var html = '<p class="tf-note">' + tr('学习搭档和同组好友都在这里。每天最多偷 5 次、同一好友 1 次；帮好友浇水或除虫，双方都有小奖励。', 'Buddies and group mates. Up to 5 steals a day (1 per friend); helping rewards both of you.') + '</p>';
+      if (!list.length) html += '<div class="tf-empty">👥 ' + tr('还没有好友，邀请朋友一起种菜吧', 'No friends yet — invite someone') + '</div>';
+      html += '<div class="tf-list">' + list.map(function (f) {
+        var tags = '';
+        if (f.same_device) tags += '<i class="t gray">' + tr('同设备', 'Same device') + '</i>';
+        else {
+          if (f.can_steal) tags += '<i class="t red">✋ ' + tr('可偷', 'Ripe') + '</i>';
+          if (f.can_help) tags += '<i class="t blue">💧 ' + tr('需帮忙', 'Needs help') + '</i>';
+          if (f.protected) tags += '<i class="t green">🛡 ' + tr('受保护', 'Protected') + '</i>';
+          if (f.liked_today) tags += '<i class="t pink">💖</i>';
+        }
+        return '<button type="button" class="tf-row tf-friend" data-tf="visit" data-u="' + esc(f.id) + '"><img src="' + thumb(f.style || 'mushroom') + '" alt=""><span class="n"><b>' + esc(f.name) + '</b><small>' + esc(styleName(f.style)) + (f.ripe ? ' · ' + (zh() ? f.ripe + ' 块成熟' : f.ripe + ' ripe') : '') + '</small></span><span class="tags">' + tags + '</span><span class="go">›</span></button>';
+      }).join('') + '</div>';
+      html += '<button type="button" class="tf-cta" data-tf="invite">💌 ' + tr('邀请好友一起种菜', 'Invite a friend') + '</button><p class="tf-note soft">' + tr('好友注册并完成首日学习，你多开 1 块地（最多 3 块）。', 'When they finish day 1 you open 1 extra plot (max 3).') + '</p>';
+      sheet(tr('好友家园', 'Friends’ homes'), html);
+    }, function (e) { closeSheet(); fail(e); });
+  }
+
+  function evText(e) {
+    var n = '<b>' + esc(e.name) + '</b>', c = e.crop ? cropName(e.crop) : '';
+    switch (e.kind) {
+      case 'visit': return n + tr(' 来你的家园串门了', ' visited your home');
+      case 'steal': return n + (zh() ? ' 拿走了 ' + e.amount + ' 个' + c : ' took ' + e.amount + ' ' + c);
+      case 'steal_caught': return n + tr(' 想拿你的' + c + '，被看门狗/稻草人吓跑了', ' tried to take your ' + c + ' but got scared off');
+      case 'help_water': return n + tr(' 帮你的' + c + '浇了水 💧', ' watered your ' + c + ' 💧');
+      case 'help_pest': return n + tr(' 帮你的' + c + '除了虫 🐛', ' removed pests from your ' + c + ' 🐛');
+      case 'like': return n + tr(' 给你的家园点了赞 ❤️', ' liked your home ❤️');
+      case 'message': return n + tr(' 留言：', ': ') + esc(PRESETS[e.preset] ? tr(PRESETS[e.preset][0], PRESETS[e.preset][1]) : '');
+    }
+    return n;
+  }
+  function ago(t) { var m = Math.round((Date.now() - new Date(t)) / 60000); if (m < 1) return tr('刚刚', 'now'); if (m < 60) return zh() ? m + ' 分钟前' : m + 'm ago'; var h = Math.round(m / 60); if (h < 24) return zh() ? h + ' 小时前' : h + 'h ago'; return zh() ? Math.round(h / 24) + ' 天前' : Math.round(h / 24) + 'd ago'; }
+  function openFeed() {
+    sheet(tr('家园动态', 'Activity'), '<div class="tf-empty">…</div>');
+    rpc('farm_events_feed', { p_limit: 40 }).then(function (list) {
+      list = list || []; S.unread = 0; renderFabs(); renderBottom();
+      var html = list.length ? '<div class="tf-list">' + list.map(function (e) {
+        return '<div class="tf-row tf-ev' + (e.seen ? '' : ' new') + '"><span class="n">' + evText(e) + '<small>' + ago(e.at) + '</small></span><button type="button" class="tf-mini ghost" data-tf="visit" data-u="' + esc(e.actor) + '">' + tr('回访', 'Visit back') + '</button></div>';
+      }).join('') + '</div>' : '<div class="tf-empty">🔔 ' + tr('还没有动态，去好友家园逛逛吧', 'Nothing yet — go visit a friend') + '</div>';
+      sheet(tr('家园动态', 'Activity'), html);
+    }, function (e) { closeSheet(); fail(e); });
+  }
+
+  function openGuestbook() {
+    var friend = S.view === 'friend' && S.friend, owner = friend ? S.friend.owner.id : null;
+    sheet(tr('留言板', 'Guestbook'), '<div class="tf-empty">…</div>');
+    rpc('farm_guestbook', { p_owner: owner }).then(function (r) {
+      var items = (r && r.items) || [], html = '';
+      if (friend && S.friend.interact) {
+        html += '<p class="tf-note">' + tr('选一句话留给 TA（每天最多 3 条）：', 'Pick a phrase to leave (3 per day):') + '</p><div class="tf-phr">' +
+          Object.keys(PRESETS).map(function (k) { return '<button type="button" class="tf-mini ghost" data-tf="msg" data-p="' + k + '">' + esc(tr(PRESETS[k][0], PRESETS[k][1])) + '</button>'; }).join('') + '</div>';
+      }
+      html += items.length ? '<div class="tf-list">' + items.map(function (m) {
+        return '<div class="tf-row"><span class="n"><b>' + esc(m.name) + '</b> ' + esc(PRESETS[m.preset] ? tr(PRESETS[m.preset][0], PRESETS[m.preset][1]) : '') + '<small>' + ago(m.at) + '</small></span></div>';
+      }).join('') + '</div>' : '<div class="tf-empty">💬 ' + tr('还没有留言', 'No messages yet') + '</div>';
+      sheet(friend ? (zh() ? esc(S.friend.owner.name) + ' 的留言板' : esc(S.friend.owner.name) + '’s guestbook') : tr('我的留言板', 'My guestbook'), html);
+    }, function (e) { closeSheet(); fail(e); });
+  }
+
+  function openHelp() {
+    var html = '<div class="tf-help">' +
+      '<p><b>🌱 ' + tr('学习 → 资源', 'Learning → resources') + '</b><br>' + tr('每天打卡：种子包 +2、水滴 +2；学满 10 分钟：水滴 +2；学满 20 分钟：种子包 +1、水滴 +2、肥料 +1；连续学习 7 天：稀有种子 +1。', 'Check-in: 2 seeds + 2 water · 10 min: 2 water · 20 min: 1 seed + 2 water + 1 fertilizer · 7-day streak: 1 rare seed.') + '</p>' +
+      '<p><b>🔓 ' + tr('开地', 'Opening plots') + '</b><br>' + tr('一共 12 块地：前 3 块直接能种；接下来 6 块用积分按顺序开（⭐30 / 50 / 80 / 120 / 160 / 200）；最后 3 块每成功邀请 1 位好友开 1 块。点房子可以进小屋。', '12 plots: the first 3 are open; the next 6 open in order with points (⭐30 / 50 / 80 / 120 / 160 / 200); the last 3 open with one successful invite each. Tap the house to go inside.') + '</p>' +
+      '<p><b>💧 ' + tr('种菜', 'Growing') + '</b><br>' + tr('种下后要浇 1 次水才开始长；施肥让剩余时间缩短 1/4；长虫记得除，不除会少收 1 份。每种菜都是一张单词卡。', 'Water once to start growing; fertilizer cuts the remaining time by 1/4; clear pests or lose 1 unit. Every crop is a word card.') + '</p>' +
+      '<p><b>🏪 ' + tr('卖菜', 'Selling') + '</b><br>' + tr('菜篮里的菜可以卖给小摊换积分，积分和学习积分是同一个账户，可以在家具店买家具。卖菜积分每天有上限。', 'Sell your basket for points (same balance as study points) to buy furniture. Daily cap applies.') + '</p>' +
+      '<p><b>✋ ' + tr('串门偷菜', 'Visiting & taking crops') + '</b><br>' + tr('只能去学习搭档和同组好友家；每天最多 5 次，同一好友每天 1 次；每次拿 1 份（约 10%），每块地最多被拿走 30%，主人至少留 70%。成熟超过 24 小时就收进仓库，不能再拿。', 'Only buddies and group mates; 5 a day, 1 per friend; each take is ~10%, max 30% per plot. After 24h ripe crops are safe.') + '</p>' +
+      '<p><b>🛡 ' + tr('保护', 'Protection') + '</b><br>' + tr('当天学满 20 分钟，家园自动受学习守护；注册未满 3 天的新同学受保护；有宠物的家有看门狗，还可以花 3 滴水放稻草人（24 小时）。被吓跑也不扣积分。', 'Study 20 min to be protected for the day; new learners are protected 3 days; pets guard the yard, and a scarecrow costs 3 water for 24h. Getting scared off never costs points.') + '</p>' +
+      '<p><b>🤝 ' + tr('帮忙', 'Helping') + '</b><br>' + tr('帮好友浇水或除虫：好友的菜长得更快，你得 1 滴水（每天 3 次）。', 'Water or de-bug a friend’s crop: theirs grows faster and you get 1 water (3 a day).') + '</p>' +
+      '<p><b>👑 ' + tr('会员', 'Members') + '</b><br>' + tr('会员可以种专属种子（奇异果、蓝莓、樱桃、芒果、牛油果、郁金香），卖菜积分上限和大家一样。', 'Members can plant exclusive seeds; farm-point cap is the same for everyone.') + '</p>' +
+      '<p class="tf-note soft">' + tr('同一台设备上的账号之间不能互动；游客需要先注册。', 'Accounts on one device can’t interact; guests need to sign up.') + '</p>' +
+      (S.me ? '<button type="button" class="tf-link" data-tf="scare">🎃 ' + tr('放稻草人（3 滴水 / 24 小时）', 'Place scarecrow (3 water / 24h)') + '</button>' : '') +
+      '</div>';
+    sheet(tr('家园玩法', 'How it works'), html);
+  }
+
+  function openLocked(i, p) {
+    var title = tr('第 ', 'Plot ') + (i + 1) + tr(' 块地 · 未解锁', ' · locked'), me = S.me || {};
+    if (p.lock !== 'points') {
+      sheet(title, '<div class="tf-lockcard inv"><div class="big">💌</div><p>' + errText('invite_lock') + '</p><p class="tf-note">' + tr('最后 3 块地靠邀请开：每成功邀请 1 位好友开 1 块。', 'The last 3 plots open with invites — one per successful invite.') + '</p></div><button type="button" class="tf-cta" data-tf="invite">💌 ' + tr('邀请好友', 'Invite a friend') + '</button>');
+      return;
+    }
+    var next = me.unlock_next, pts = me.points || 0, html = '<div class="tf-lockcard"><div class="big">⭐ ' + p.price + '</div><p>' + tr('用积分开这块地，开了就一直是你的。', 'Spend points to open this plot — it stays yours.') + '</p><p class="tf-note">' + tr('我的积分：', 'My points: ') + '<b>' + pts + '</b></p></div>';
+    if (next && next !== i + 1) {
+      var np = (curPlots() || [])[next - 1] || {};
+      html += '<p class="tf-note">' + tr('菜地按顺序开，请先开第 ' + next + ' 块（⭐' + (np.price || '') + '）。', 'Plots open in order — open plot ' + next + ' first (⭐' + (np.price || '') + ').') + '</p><button type="button" class="tf-cta" data-tf="plot" data-i="' + (next - 1) + '">' + tr('去第 ' + next + ' 块', 'Go to plot ' + next) + '</button>';
+    } else if (pts < p.price) {
+      html += '<p class="tf-note">' + tr('还差 ' + (p.price - pts) + ' 积分，学习、打卡都能攒积分。', (p.price - pts) + ' more points needed — learning and check-ins earn points.') + '</p><button type="button" class="tf-cta" disabled>⭐ ' + tr('用 ' + p.price + ' 积分解锁', 'Unlock for ' + p.price + ' points') + '</button>';
+    } else {
+      html += '<button type="button" class="tf-cta" data-tf="unlock" data-i="' + i + '">⭐ ' + tr('用 ' + p.price + ' 积分解锁', 'Unlock for ' + p.price + ' points') + '</button>';
+    }
+    sheet(title, html);
+  }
+  function unlockPlot(i) {
+    var b = document.querySelector('#tlFarm [data-tf="unlock"]'); if (b) b.disabled = true;
+    rpc('farm_unlock_plot', { p_plot: i + 1 }).then(function (r) {
+      if (!r || r.ok === false) { if (b) b.disabled = false; fail({ code: r && r.error }); return; }
+      closeSheet(); toast(tr('第 ' + (i + 1) + ' 块地开好啦！花了 ' + r.price + ' 积分', 'Plot ' + (i + 1) + ' is open! Spent ' + r.price + ' points')); load();
+    }, function (e) { if (b) b.disabled = false; fail(e); });
+  }
+  function openPlot(i) {
+    var mine = S.view !== 'friend', p = (curPlots() || [])[i];
+    if (!p) return;
+    if (mine) {
+      if (!S.me) { gate('login'); return; }
+      if (p.locked) { openLocked(i, p); return; }
+      if (p.state === 'empty') { openShop(i); return; }
+      var c = CROP[p.crop];
+      if (p.state === 'thirsty') { act('farm_water', { p_plot: i + 1 }, tr('浇水成功，开始生长 💧', 'Watered — growing 💧')); return; }
+      if (p.state === 'ripe') {
+        rpc('farm_harvest', { p_plot: i + 1 }).then(function (r) {
+          if (!r || r.ok === false) { fail({ code: r && r.error }); return; }
+          speak(c.en);
+          sheet(tr('收获啦！', 'Harvested!'), wordCard(c, '<div class="tf-res big">🧺 +' + r.units + ' ' + esc(c.en) + (r.stolen ? ' <small>(' + (zh() ? '被好友拿走 ' + r.stolen : r.stolen + ' taken by friends') + ')</small>' : '') + (r.pest_loss ? ' <small>🐛 -1</small>' : '') + '</div><button type="button" class="tf-cta" data-tf="basket">🧺 ' + tr('去菜篮', 'Open basket') + '</button>'));
+          load();
+        }, fail);
+        return;
+      }
+      var left = new Date(p.ready_at) - Date.now(), btns = '';
+      if (p.pest) btns += '<button type="button" class="tf-cta" data-tf="pest" data-i="' + i + '">🐛 ' + tr('除虫', 'Remove pests') + '</button>';
+      if (!p.fertilized) btns += '<button type="button" class="tf-cta soft" data-tf="fert" data-i="' + i + '"' + ((S.me.fertilizer || 0) < 1 ? ' disabled' : '') + '>🧪 ' + tr('施肥（剩余时间 -25%）', 'Fertilize (-25% time)') + '</button>';
+      sheet(cropName(p.crop) + ' · ' + tr('生长中', 'Growing'), wordCard(c, '<div class="tf-res">⏱ ' + tr('还要 ', '') + fmtLeft(left) + (p.helped ? ' · 🤝 ' + tr('好友帮过忙', 'friend helped') : '') + '</div>' + btns));
+      return;
+    }
+    /* friend's plot */
+    var f = S.friend; if (!f) return;
+    if (p.locked) { toast(errText('plot_locked')); return; }
+    var cc = p.crop ? CROP[p.crop] : null;
+    if (!f.interact) { toast(errText(f.reason)); return; }
+    if (p.state === 'ripe' && cc) {
+      rpc('farm_steal', { p_owner: f.owner.id, p_plot: i + 1 }).then(function (r) {
+        if (!r || r.ok === false) { fail({ code: r && r.error }); return; }
+        if (r.caught) sheet(tr('被发现啦！', 'Spotted!'), '<div class="tf-word"><div class="e">🐕</div><div class="w"><b>' + tr('看门狗/稻草人把你吓跑了', 'The guard scared you off') + '</b><div class="ex">' + tr('这次空手而归，不扣积分。留句话再走吧～', 'No crops this time and no points lost. Leave a message?') + '</div></div></div><button type="button" class="tf-cta soft" data-tf="guest">💬 ' + tr('留言', 'Message') + '</button>');
+        else { speak(cc.en); sheet(tr('拿到啦！', 'Got it!'), wordCard(cc, '<div class="tf-res big">🧺 +' + r.amount + ' ' + esc(cc.en) + '</div><button type="button" class="tf-cta soft" data-tf="msgp" data-p="sorry_steal">🙈 ' + tr('留言：拿了一点点，别生气', 'Leave: “Took just a little, sorry”') + '</button>')); }
+        visit(f.owner.id, true);
+      }, fail);
+      return;
+    }
+    if (p.state === 'thirsty' || p.pest) {
+      act('farm_help', { p_owner: f.owner.id, p_plot: i + 1 }, function (r) { return (r.kind === 'help_pest' ? tr('除虫成功 🐛', 'Pests removed 🐛') : tr('浇水成功 💧', 'Watered 💧')) + tr('，你得到 1 滴水', ' — you got 1 water'); });
+      return;
+    }
+    if (cc && p.state === 'growing') { sheet(cropName(p.crop) + ' · ' + tr('生长中', 'Growing'), wordCard(cc, '<div class="tf-res">⏱ ' + fmtLeft(new Date(p.ready_at) - Date.now()) + '</div>')); return; }
+    toast(tr('这块地空着', 'This plot is empty'));
+  }
+
+  function act(fn, args, okMsg) { return after(rpc(fn, args), okMsg); }
+
+  function visit(ownerId, quiet) {
+    if (!uid()) { gate('login'); return Promise.resolve(); }
+    return rpc('farm_visit', { p_owner: ownerId }).then(function (r) {
+      if (!r || r.ok === false) { fail({ code: r && r.error }); return; }
+      S.view = 'friend'; S.friend = r; if (!quiet) closeSheet(); render();
+    }, fail);
+  }
+  function goMine() { S.view = 'mine'; S.friend = null; closeSheet(); render(); load(); }
+
+  function setStyle(k) {
+    S.localStyle = k; try { localStorage.setItem('tl_farm_style', k); } catch (_) {}
+    if (S.me) { S.me.style = k; render(); after(rpc('farm_set_style', { p_style: k })); }  /* r2: no toast — the picker's ✓ shows the choice (toast used to cover a thumbnail) */
+    else render();
+    openStyles();
+  }
+
+  /* ---------------- house mode (pet / 小屋 / furniture stay reachable) ---------------- */
+  function setCls(c, on) { var b = document.body; if (b.classList.contains(c) !== !!on) b.classList.toggle(c, !!on); }
+  function house(on) {
+    setCls('tlfarm-house', !!on);
+    var root = $('tlFarm'); if (root) root.hidden = !!on || !document.body.classList.contains('tl69-tab-pet');
+    closeSheet(); if (!on) { layout(); render(); }
+    try { window.scrollTo(0, 0); } catch (_) {}
+  }
+
+  function onClick(e) {
+    var t = e.target.closest('[data-tf]'); if (!t) { if (e.target.id === 'tfMask') closeSheet(); return; }
+    var a = t.getAttribute('data-tf'), i = +t.getAttribute('data-i');
+    switch (a) {
+      case 'close': closeSheet(); break;
+      case 'plot': openPlot(i); break;
+      case 'style': openStyles(); break;
+      case 'setstyle': setStyle(t.getAttribute('data-k')); break;
+      case 'shop': if (!S.me) { gate('login'); break; } openShop(null); break;
+      case 'card': var c = CROP[t.getAttribute('data-c')]; sheet(c.en + ' · ' + c.zh, wordCard(c, '<button type="button" class="tf-link" data-tf="shop">‹ ' + tr('返回种子店', 'Back to seeds') + '</button>')); break;
+      case 'plant': var ck = t.getAttribute('data-c'); act('farm_plant', { p_plot: i + 1, p_crop: ck }, function () { return tr('种下了 ', 'Planted ') + cropName(ck) + tr('，记得浇水 💧', ' — now water it 💧'); }).then(function (r) { if (r && r.ok) closeSheet(); }); break;
+      case 'basket': if (!S.me) { gate('login'); break; } openBasket(); break;
+      case 'sell': act('farm_sell', {}, function (r) { return (zh() ? '卖出 ' + r.sold + ' 份，+' + r.points + ' 积分' : 'Sold ' + r.sold + ', +' + r.points + ' points') + ' (' + r.farm_points_today + '/' + r.cap + ')'; }).then(function (r) { if (r && r.ok) openBasket(); }); break;
+      case 'friends': openFriends(); break;
+      case 'feed': openFeed(); break;
+      case 'guest': if (!uid()) { gate('login'); break; } openGuestbook(); break;
+      case 'msg': case 'msgp': act('farm_message', { p_owner: S.friend && S.friend.owner.id, p_preset: t.getAttribute('data-p') }, tr('留言已送达 💬', 'Message sent 💬')).then(function (r) { if (r && r.ok && a === 'msg') openGuestbook(); else if (r && r.ok) closeSheet(); }); break;
+      case 'like': if (S.friend && S.friend.liked_today) { toast(errText('already_liked')); break; } act('farm_like', { p_owner: S.friend && S.friend.owner.id }, tr('点赞成功 ❤️', 'Liked ❤️')); break;
+      case 'visit': visit(t.getAttribute('data-u')); break;
+      case 'mine': goMine(); break;
+      case 'house': house(true); break;
+      case 'unlock': unlockPlot(i); break;
+      case 'home': house(false); break;
+      case 'help': openHelp(); break;
+      case 'claim': act('farm_claim', {}, function (r) { var s = []; if (r.seeds) s.push('🌰+' + r.seeds); if (r.rare_seeds) s.push('✨+' + r.rare_seeds); if (r.water) s.push('💧+' + r.water); if (r.fertilizer) s.push('🧪+' + r.fertilizer); return tr('学习奖励到账：', 'Study rewards: ') + s.join(' '); }); break;
+      case 'pest': act('farm_clear_pest', { p_plot: i + 1 }, tr('虫子赶跑啦 🐛', 'Pests gone 🐛')).then(closeSheet); break;
+      case 'fert': act('farm_fertilize', { p_plot: i + 1 }, tr('施肥成功 🧪', 'Fertilized 🧪')).then(closeSheet); break;
+      case 'scare': act('farm_scarecrow', {}, tr('稻草人开始站岗 24 小时 🎃', 'Scarecrow on duty for 24h 🎃')).then(closeSheet); break;
+      case 'say': speak(t.getAttribute('data-w')); break;
+      case 'invite': closeSheet(); try { if (typeof window.openShareModal === 'function') window.openShareModal(); } catch (_) {} break;
+      case 'login': try { if (typeof window.switchAuthMode === 'function') window.switchAuthMode('login'); var m = $('loginModal'); if (m) m.classList.remove('hidden'); } catch (_) {} break;
+    }
+  }
+
+  /* ---------------- tab integration ---------------- */
+  function sync() {
+    var on = document.body.classList.contains('tl69-tab-pet');
+    var root = $('tlFarm');
+    if (!on) { if (root && !root.hidden) root.hidden = true; setCls('tlfarm-on', false); setCls('tlfarm-house', false); return; }
+    build(); root = $('tlFarm');
+    setCls('tlfarm-on', true);
+    if (document.body.classList.contains('tlfarm-house')) { root.hidden = true; return; }
+    var wasHidden = root.hidden; if (wasHidden) root.hidden = false; if (wasHidden || !S._laid) { S._laid = true; layout(); }
+    if (wasHidden || !S.me) { S.view = 'mine'; S.friend = null; render(); load(); }
+  }
+  var lastUid = null;
+  function watch() {
+    var mo = new MutationObserver(function () { sync(); });
+    mo.observe(document.body, { attributes: true, attributeFilter: ['class'] });
+    setInterval(function () {
+      var u = uid(); if (u !== lastUid) { lastUid = u; S.me = null; if (document.body.classList.contains('tl69-tab-pet')) { render(); load(); } }
+      var root = $('tlFarm'); if (root && !root.hidden && S.view === 'mine' && S.plots.some(function (p) { return p.state === 'growing'; })) {
+        var due = S.plots.some(function (p) { return p.state === 'growing' && new Date(p.ready_at) <= Date.now(); });
+        if (due) load(); else render();
+      }
+    }, 30000);
+    sync();
+  }
+
+  /* header 家园 button: go straight to the home tab */
+  window.tlFarmOpen = function () {
+    setCls('tlfarm-house', false);
+    if (typeof window.tl69SetTab === 'function') { window.tl69SetTab('pet'); sync(); }
+    else if (typeof window.openPetFromNav === 'function') window.openPetFromNav();
+  };
+  window.tlFarm = { reload: load, visit: visit, house: house, styles: STYLES, plots: PLOTS, crops: CROPS, state: S, layout: layout, open: window.tlFarmOpen };
+
+  /* i18n for the renamed tab (zh: 家园) */
+  try {
+    var D = window.__TL_I18N_DATA, L = { zh: '家园', en: 'Home', es: 'Hogar', vi: 'Nhà', ja: 'ホーム', ko: '홈', th: 'บ้าน' };
+    if (D) Object.keys(L).forEach(function (k) { if (D[k] && !D[k]['家园']) D[k]['家园'] = L[k]; });
+  } catch (_) {}
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watch); else watch();
+})();
