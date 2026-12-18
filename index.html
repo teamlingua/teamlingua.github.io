@@ -16657,14 +16657,13 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       '<div class="tlp-check"><span class="tlp-tick' + (r.partner.studied_today ? '' : ' no') + '">' + (r.partner.studied_today ? '✓' : '·') + '</span>' + E(pn) + ' ' + E(r.partner.studied_today ? T('今日已打卡') : T('今日未打卡')) + '</div></div>' +
       '<div class="tlp-muted" style="color:rgba(255,255,255,.9);margin:-4px 0 8px">' + E(T('{name} 今天学了 {min} 分钟、做了 {n} 道题', { name: pn, min: r.partner.today_minutes, n: r.partner.today_count })) + '</div>' +
       '<button type="button" class="tlp-btn tlp-gold" data-tlp="poke" data-id="' + r.id + '">👋 ' + E(T('戳一下提醒')) + '</button>' +
-      '<div class="tlp-actions"><button type="button" class="tlp-btn tlp-glass" data-tlp="pet" data-id="' + r.id + '">🐾 ' + E(T('共养宠物')) + '</button>' +
-      '<button type="button" class="tlp-btn tlp-glass" data-tlp="share" data-id="' + r.id + '">📸 ' + E(T('分享图')) + '</button>' +
-      '<button type="button" class="tlp-btn tlp-glass" data-tlp="board">🏆 ' + E(T('排行榜')) + '</button></div>' +
+      '<div class="tlp-actions" style="grid-template-columns:repeat(2,1fr)"><button type="button" class="tlp-btn tlp-glass" data-tlp="pet" data-id="' + r.id + '">🐾 ' + E(T('共养宠物')) + '</button>' +
+      '<button type="button" class="tlp-btn tlp-glass" data-tlp="share" data-id="' + r.id + '">📸 ' + E(T('分享图')) + '</button></div>' +
       '</section>' + nudges(r);
   }
   function renderHome() {
     var ov = S.ov;
-    var h = bar(T('学习搭档'), '<span class="tlp-bar-actions"><button type="button" class="tlp-sub" data-tlp="board">🏆 ' + E(T('排行榜')) + '</button></span>');
+    var h = bar(T('学习搭档'));
     if (!ov) return h + helpCard() + '<div class="tlp-card" style="padding:18px;text-align:center"><div class="tlp-muted">' + E(T('加载中…')) + '</div></div>';
     var cp = couple(), fr = friends();
     if (S.relId && rel(S.relId) && rel(S.relId).kind === 'friend') {
@@ -16696,8 +16695,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     });
     var props = (ov.match && ov.match.proposals) || [];
     var incoming = props.filter(function (p) { return p.incoming && !p.me_ok; }).length;
-    h += '<div class="tlp-sec"><h2>' + E(T('更多玩法')) + '</h2></div><div class="tlp-tiles">' +
-      '<button type="button" class="tlp-card tlp-tile" data-tlp="board"><b>🏆 ' + E(T('排行榜')) + '</b><span>' + E(T('按做题数 · 情侣/好友分榜')) + '</span></button>' +
+    h += '<div class="tlp-sec"><h2>' + E(T('更多玩法')) + '</h2></div><div class="tlp-tiles" style="grid-template-columns:1fr">' +
       '<button type="button" class="tlp-card tlp-tile" data-tlp="match"><b>🎲 ' + E(T('随机匹配')) + (incoming ? ' <span style="color:#E11D48">●</span>' : '') + '</b><span>' + E(T('找不到搭档？系统帮你配一个')) + '</span></button></div>';
     if ((ov.badges || []).length) {
       h += '<div class="tlp-sec"><h2>' + E(T('我的搭档徽章')) + '</h2></div><div class="tlp-card tlp-badges">';
@@ -19214,7 +19212,7 @@ body.tl69-tab-pet .tl71-house.open #petHouse{display:block !important}
     root.innerHTML =
       '<div class="tl69-sech"><h2>' + esc(T('我的搭档')) + '</h2><div style="display:flex;gap:10px;align-items:center">'
       + '<button type="button" class="tl69-link" data-tl76="invite">' + esc(T('邀请搭档')) + '</button>'
-      + '<button type="button" class="tl69-link" data-tl76="board">🏆 ' + esc(T('排行榜')) + '</button></div></div>'
+      + '</div></div>'
       + '<div class="tl71-hub">'
       + [['interact', '搭档互动'], ['plaza', '广场']] /* r93-groups: 小组聊天 hidden */.map(function (s) {
         return '<button type="button" data-tl71-hub="' + s[0] + '" class="' + (hub === s[0] ? 'on' : '') + '">' + esc(T(s[1])) + '</button>';
@@ -22150,7 +22148,6 @@ window.AR_PET_POSE_SPRITES={cat:{peace:"img/tl74/ar-cat-peace.webp",coffee:"img/
     h += '<div class="tl76-card tl76-set"><div class="line"><span style="font-size:22px">🎲</span><div class="tx">' + esc(Z('接受系统匹配', 'Accept matching')) + '<small>' + esc(Z('允许系统把我推荐给水平相近的学习者（仅好友搭档）', 'Let us suggest you to similar learners (friends only)')) + '</small></div>' +
       (m.adult ? '<label class="tl76-sw"><input type="checkbox" data-tl76="optin"' + (m.opt_in ? ' checked' : '') + '><i></i></label>' : '<button type="button" class="tl76-b" data-tl76="gomatch">' + esc(Z('去设置', 'Set up')) + '</button>') + '</div>' +
       '<div class="line"><span style="font-size:22px">🔍</span><div class="tx">' + esc(Z('帮我找一个搭档', 'Find me a partner')) + '<small>' + esc(Z('注册满 3 天、累计学习 60 分钟后可用', 'After 3 days and 60 study minutes')) + '</small></div><button type="button" class="tl76-b" data-tl76="gomatch">' + esc(Z('去匹配', 'Match')) + '</button></div>' +
-      '<div class="line"><span style="font-size:22px">🏆</span><div class="tx">' + esc(Z('搭档排行榜', 'Partner leaderboard')) + '<small>' + esc(Z('情侣榜 / 好友榜，每一组搭档单独上榜', 'Couple & friend boards, every pair ranked')) + '</small></div><button type="button" class="tl76-b" data-tl76="board">' + esc(Z('查看', 'View')) + '</button></div>' +
       '<div class="line"><span style="font-size:22px">🔒</span><div class="tx">' + esc(Z('隐私', 'Privacy')) + '<small>' + esc(Z('搭档只能看到你的昵称、头像、等级、积分、学习与打卡数据，看不到邮箱等其他信息。', 'Partners only see your nickname, avatar, level, points and study/check-in data.')) + '</small></div></div></div>';
     return h;
   };
@@ -22209,8 +22206,7 @@ window.AR_PET_POSE_SPRITES={cat:{peace:"img/tl74/ar-cat-peace.webp",coffee:"img/
   /* ================= #6 plaza content (no duplicated topic wall) ================= */
   window.tl76PlazaExtra = function () {
     var row = function (em, t1, t2, btn, attr) { return '<div class="tl76-pz"><span class="em">' + em + '</span><div class="tx">' + esc(t1) + '<small>' + esc(t2) + '</small></div><button type="button" class="tl76-b or" ' + attr + '>' + esc(btn) + '</button></div>'; };
-    return row('🏆', Z('搭档排行榜', 'Partner leaderboard'), Z('情侣榜 / 好友榜 · 每一组搭档单独上榜', 'Couple & friend boards · every pair ranked'), Z('看榜', 'View'), 'data-tl76="board"') +
-      row('🎲', Z('找学习搭档', 'Find a study partner'), Z('系统帮你匹配水平相近的同学', 'We match you with a similar learner'), Z('去匹配', 'Match'), 'data-tl76="gomatch"'); /* r93-groups-plaza: 小组话题墙 row removed */
+    return row('🎲', Z('找学习搭档', 'Find a study partner'), Z('系统帮你匹配水平相近的同学', 'We match you with a similar learner'), Z('去匹配', 'Match'), 'data-tl76="gomatch"'); /* r93-groups-plaza: 小组话题墙 row removed */
   };
 
   /* ================= #7 group settings (rebuilt every render) ================= */
@@ -22630,8 +22626,7 @@ body.tl69-tab-partner #tl77PlazaLbHost #colLeaderboard,
     var row = function (em, t1, t2, btn, attr) {
       return '<div class="tl76-pz"><span class="em">' + em + '</span><div class="tx">' + esc(t1) + '<small>' + esc(t2) + '</small></div><button type="button" class="tl76-b or" ' + attr + '>' + esc(btn) + '</button></div>';
     };
-    return row('🏆', Z('搭档排行榜', 'Partner leaderboard'), Z('情侣榜 / 好友榜 · 每一组搭档单独上榜', 'Couple & friend boards · every pair ranked'), Z('看榜', 'View'), 'data-tl76="board"') +
-      row('🎲', Z('找学习搭档', 'Find a study partner'), Z('系统帮你匹配水平相近的同学', 'We match you with a similar learner'), Z('去匹配', 'Match'), 'data-tl76="gomatch"');
+    return row('🎲', Z('找学习搭档', 'Find a study partner'), Z('系统帮你匹配水平相近的同学', 'We match you with a similar learner'), Z('去匹配', 'Match'), 'data-tl76="gomatch"');
   };
 
   /* ================= #2 dock live #colLeaderboard into Plaza (Top 10 + pinned own rank) ================= */
