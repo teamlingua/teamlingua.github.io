@@ -34231,7 +34231,7 @@ window.CR_ASSET_BASE = window.CR_ASSET_BASE || "cr/";
       '<button type="button" class="cr-pill pri" data-cr-act="lbdress">' + esc(T('👕 我的形象')) + '</button></div>' +
       '<div class="cr-lpts" id="crLbPts"></div>' +
       '<div class="cr-lsec"><b>' + esc(LZ('选择房间', 'Choose a room')) + '</b><span>' + esc(LZ('共 4 个房间 · ' + total + ' 人在线', '4 rooms · ' + total + ' online')) + '</span></div>' +
-      cards + '<div class="cr-ltip">✨ ' + esc(LZ('用英文发言就能得积分，每天最多 20 分，会员双倍（上限 40）', 'Chat in English to earn points: up to 50 a day, double for members')) + '</div></div>';
+      cards + '<div class="cr-ltip">✨ ' + esc(LZ('用英文发言就能得积分，每天最多 20 分，会员双倍（上限 40）', 'Chat in English to earn points: up to 20 a day, double for members (cap 40)')) + '</div></div>';
     renderPts();
   }
   function openRules() {
@@ -34239,7 +34239,7 @@ window.CR_ASSET_BASE = window.CR_ASSET_BASE || "cr/";
     if (!el) { el = document.createElement('div'); el.id = 'crRules'; el.className = 'cr-rules'; $('crPage').appendChild(el); }
     var row = function (ic, h, s, n) { return '<div class="rr"><span class="ri">' + ic + '</span><div><b>' + esc(h) + '</b><small>' + esc(s) + '</small></div><span class="rn">' + n + '</span></div>'; };
     el.innerHTML = '<div class="sh" role="dialog" aria-modal="true"><i class="grab"></i><h3>💬 ' + esc(LZ('聊天积分规则', 'Chat points rules')) + '</h3><p class="lead">' + esc(LZ('用英文认真聊天就能得分，每天 0 点重置', 'Chat in English to earn points. Resets at midnight (NZ time).')) + '</p>' +
-      row('🗣️', LZ('英文发言', 'English messages'), LZ('每条 +1（≥5 个词）', '+1 each (5+ words, up to 50 a day)'), '+1') +
+      row('🗣️', LZ('英文发言', 'English messages'), LZ('每条 +1（≥5 个词）', '+1 each (5+ words, up to 20 a day)'), '+1') +
       row('🎯', LZ('回答每日话题', 'Answer the daily topic'), LZ('≥15 词，每天 1 次', '15+ words, once a day'), '+5') +
       row('👍', LZ('被点赞', 'Likes received'), LZ('每个 +1（每天最多 10）', '+1 each (up to 10 a day)'), '+1') +
       '<div class="cap">👑 ' + esc(LZ('每天上限 20 分 · 会员双倍，上限 40', 'Daily cap 20 · members earn double, cap 40')) + '</div>' +
