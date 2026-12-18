@@ -10825,6 +10825,7 @@ html.tl97-land-lock,html.tl97-land-lock body{overflow:hidden}
         }
 
         window.buyPetFood = async function(item) {
+            if (window.tlSharedCopetFeedTarget && window.tlSharedCopetFeedTarget()) return window.tlFeedSharedCopet(); /* t205: never charge personal food while the partner yard co-pet is shown */
             if (!sb || !appState.currentUser || !appState.currentRoomId) return null;
             const foodCost = item === 'meal' ? 15 : (item === 'snack' ? 5 : null);
             const ptsNow = appState.currentUser.points || 0;
@@ -20023,6 +20024,7 @@ body.tl69 #tl72PetSheet{z-index:90 !important}
       var pic = t.closest('.tl69-show');
       if (act === 'feed') {
         e.preventDefault(); e.stopImmediatePropagation();
+        if (window.tlSharedCopetFeedTarget && window.tlSharedCopetFeedTarget()) { window.tlFeedSharedCopet(); return; } /* t205: partner yard feeds the co-pet */
         if (!c.pet) return petToastNeed(c);
         openPetSheet(act); return;
       }
@@ -21526,7 +21528,7 @@ body.tl73-ar-open{overflow:hidden}
   /* ---------------- public API ---------------- */
   window.TLPetYard = {
     version: '1.0', MAX_VISITORS: MAX_VISITORS, DAILY_CAP: DAILY_CAP, REWARD: REWARD,
-    refresh: refresh, render: render, getState: function () { var cp = null; try { if (S.mode === 'shared') { var pl = partners(); var pp = findPartner(S.sharedRef) || pl[0]; cp = pp ? jointPet(pp) : null; } } catch (_) {} return { mode: S.mode, yard: yard(), remote: S.remote, copet: cp }; }, /* r115: copet = pet shown in the partner yard */
+    refresh: refresh, render: render, getState: function () { var cp = null, rl = null; try { if (S.mode === 'shared') { var pl = partners(); var pp = findPartner(S.sharedRef) || pl[0]; cp = pp ? jointPet(pp) : null; rl = pp ? (pp.__rel || null) : null; } } catch (_) {} return { mode: S.mode, yard: yard(), remote: S.remote, copet: cp, rel: rl }; }, /* r115: copet = pet shown in the partner yard */
     setMode: function (m) { S.mode = m === 'shared' ? 'shared' : 'personal'; render(); },
     openVisitPicker: openVisitPicker, sendVisit: sendVisit, recall: recall,
     openYard: openYardOf, openShared: openShared, sendHeart: sendHeart,
@@ -39279,4 +39281,40 @@ html[lang^="vi"] [data-pw1-entry] .t2::after{content:"Dành cho hội viên · t
 <!-- farm-home r2 -->
 <link rel="stylesheet" href="farm/farm.css?v=f9">
 <script src="farm/farm.js?v=f11" defer></script>
+<script id="t205-shared-feed">/* t205: 搭档共享院里「喂食」喂的是共养宠物（partner_feed_pet，不扣积分），原来误走个人宠物买食物 buy_pet_food（扣积分、只加个人宠物饱食度） */
+(function () {
+  window.tlSharedCopetFeedTarget = function () {
+    try {
+      var ys = window.TLPetYard && window.TLPetYard.getState && window.TLPetYard.getState();
+      if (ys && ys.mode === 'shared' && ys.copet && ys.copet.species && ys.rel) return ys;
+    } catch (_) {}
+    return null;
+  };
+  function tt(k) { try { return window.t ? window.t(k) : k; } catch (_) { return k; } }
+  function msg(m, type) { try { if (typeof window.showToast === 'function') window.showToast(m, type || 'info'); } catch (_) {} }
+  var REASONS = { study_first: '先完成一道题，才能喂养共养宠物', already_fed: '你今天已经喂过了', no_pet: '还没有共养宠物', not_found: '没有找到这条记录' };
+  window.tlFeedSharedCopet = async function () {
+    var ys = window.tlSharedCopetFeedTarget();
+    if (!ys) return null;
+    if (!window.sb) { msg(tt('云端不可用'), 'error'); return null; }
+    if (window.__tlSharedFeedBusy) return null;
+    window.__tlSharedFeedBusy = true;
+    try {
+      var res = await window.sb.rpc('partner_feed_pet', { p_relation_id: ys.rel });
+      if (res.error) throw res.error;
+      var d = res.data || {};
+      if (d.ok === false) { msg(tt(REASONS[d.reason] || '操作失败，请重试'), 'warning'); return d; }
+      msg(tt('喂好了！成长 +10 🍖'), 'success');
+      try { if (typeof window.tlPartnerReload === 'function') await window.tlPartnerReload(true, true); } catch (_) {}
+      try { if (typeof window.tl69Schedule === 'function') window.tl69Schedule(); } catch (_) {}
+      try { if (window.TLPetYard && typeof window.TLPetYard.render === 'function') window.TLPetYard.render(); } catch (_) {}
+      try { var k2 = document.querySelector('#tl72PetSheet.on [data-tl72="close-pet-sheet"]'); if (k2) k2.click(); } catch (_) {}
+      return d;
+    } catch (e) {
+      msg((e && e.message) || tt('操作失败，请重试'), 'error');
+      return null;
+    } finally { window.__tlSharedFeedBusy = false; }
+  };
+})();
+</script>
 </body></html>
