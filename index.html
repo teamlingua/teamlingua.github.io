@@ -26744,6 +26744,8 @@ html.tl86-lock-scroll,html.tl86-lock-scroll body{overflow:hidden}
 .tl86-tabs button,.tl86-floors button,.tl86-chips button{border:0;background:#fff;color:#7A4A5C;font-weight:800;font-size:13px;border-radius:999px;padding:7px 13px;box-shadow:0 1px 3px rgba(0,0,0,.08);white-space:nowrap;cursor:pointer}
 .tl86-tabs button.on,.tl86-floors button.on,.tl86-chips button.on{background:#FF7FA3;color:#fff}
 .tl86-body{flex:1 1 auto;min-height:0;overflow:hidden;padding:0 14px 10px;display:flex;flex-direction:column;-webkit-overflow-scrolling:touch}
+/* T-204: shop/market scroll on desktop too (tl86-scroll was only made scrollable under 760px) */
+.tl86-body.tl86-scroll{overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 .tl86-floors{flex:0 0 auto}
 .tl86-stage-wrap{flex:1 1 auto;min-height:0;min-width:0;width:100%;position:relative}
 .tl86-foot{flex:0 0 auto;padding-top:8px;background:#FFF7F9;position:relative;z-index:4}
