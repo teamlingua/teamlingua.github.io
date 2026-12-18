@@ -17,7 +17,7 @@
     { k: 'japanese', zh: '日式庭院', en: 'Japanese Garden' }
   ];
   /* plot overlays: [centerX%, centerY%, width%, height%, rotateDeg] on the 720x1280 art — 12 beds per style, measured from the art (r2) */
-  var PLOTS = {"mushroom":[[21.5,42.4,25.6,10,0],[51.1,47,22.5,8.8,0],[81,48.8,22.2,8,0],[21.5,56.1,24.4,9.2,0],[51.4,58.8,22.5,8.9,0],[81.1,60,23.1,8.9,0],[20.4,69.1,23.3,9.4,0],[51.8,71,23.3,9.1,0],[82.2,72.1,23.6,9.1,0],[19.2,82.1,24.2,10.3,0],[51,83.6,23.9,9.5,0],[81.9,84.8,23.1,9.4,0]],"villa":[[25.1,44.8,13.9,7.3,0],[51.1,44.7,18.6,7.7,0],[78.9,44.8,18.1,7.7,0],[21.4,56.5,20.3,8.4,0],[50.7,56.6,20,8.1,0],[80.1,56.6,19.4,8.4,0],[20,69.5,21.4,9.4,0],[50.7,69.7,21.1,9.2,0],[81.1,69.5,21.4,9.2,0],[18.1,82.7,23.1,8.8,0],[50.7,83,22.2,8.9,0],[82.2,83.2,23.1,8.8,0]],"seaside":[[23.5,49.1,18.3,7.2,0],[49.7,49.1,18.1,7,0],[76.2,49.1,17.8,7.2,0],[22.2,60.9,19.2,7.5,0],[49.6,60.9,18.9,7.5,0],[77.2,60.9,18.6,7.5,0],[21.1,73,19.7,7.2,0],[49.6,73.2,19.4,7.2,0],[78.2,73.2,19.4,7.2,0],[19.7,85.8,20.8,8.3,0],[49.4,85.9,20.3,8.4,0],[79,85.9,20,8.3,0]],"japanese":[[23.2,55.2,19.4,6.6,0],[49.7,55.3,19.7,6.4,0],[76.1,55.3,19.2,6.4,0],[21.8,65.5,20.6,6.9,0],[49.7,65.5,20.3,6.9,0],[77.4,65.6,20,7,0],[20.6,76.4,21.4,7.3,0],[49.3,76.6,21.1,7.3,0],[78.2,76.6,21.1,7.3,0],[19.2,88.1,22.5,8,0],[49,88.1,22.2,8,0],[79.2,88.1,21.9,8,0]],"orchard":[[52.4,48.8,10.6,6.4,0],[67.6,50,13.9,7.3,0],[79,54.8,17.2,6.7,0],[83.5,62.2,16.7,5.5,0],[79.3,70.4,18.3,7.8,0],[67.8,75.2,15.3,9.2,0],[51.7,76.5,11.4,9.1,0],[35.4,75.1,15.6,9.1,0],[23.3,70.2,18.6,8,0],[19.4,61.7,17.5,5.5,0],[24.4,54.1,18.1,6.9,0],[36.7,49.7,14.2,7.3,0]],"windmill":[[23.3,51.2,20.3,6.4,0],[49.9,51.2,20.6,6.4,0],[76.7,51.2,19.7,6.4,0],[22.1,61.3,21.1,6.9,0],[49.9,61.3,21.1,6.9,0],[78.1,61.3,20.8,6.9,0],[20.8,72.3,21.9,7.7,0],[49.9,72.3,22.2,7.7,0],[79,72.3,21.7,7.7,0],[19.6,84.3,22.8,8.1,0],[49.7,84.2,23.1,8,0],[80.1,84.2,22.8,8,0]]};
+  var PLOTS = {"mushroom":[[21.5,42.4,25.6,10,0],[51.1,47,22.5,8.8,0],[81,48.8,22.2,8,0],[21.5,56.1,24.4,9.2,0],[51.4,58.8,22.5,8.9,0],[81.1,60,23.1,8.9,0],[20.4,69.1,23.3,9.4,0],[51.8,71,23.3,9.1,0],[82.2,72.1,23.6,9.1,0],[19.2,82.1,24.2,10.3,0],[51,83.6,23.9,9.5,0],[81.9,84.8,23.1,9.4,0]],"villa":[[22.4,44.7,18.6,7.7,0],[51.1,44.7,18.6,7.7,0],[78.9,44.8,18.1,7.7,0],[21.4,56.5,20.3,8.4,0],[50.7,56.6,20,8.1,0],[80.1,56.6,19.4,8.4,0],[20,69.5,21.4,9.4,0],[50.7,69.7,21.1,9.2,0],[81.1,69.5,21.4,9.2,0],[18.1,82.7,23.1,8.8,0],[50.7,83,22.2,8.9,0],[82.2,83.2,23.1,8.8,0]],"seaside":[[23.5,49.1,18.3,7.2,0],[49.7,49.1,18.1,7,0],[76.2,49.1,17.8,7.2,0],[22.2,60.9,19.2,7.5,0],[49.6,60.9,18.9,7.5,0],[77.2,60.9,18.6,7.5,0],[21.1,73,19.7,7.2,0],[49.6,73.2,19.4,7.2,0],[78.2,73.2,19.4,7.2,0],[19.7,85.8,20.8,8.3,0],[49.4,85.9,20.3,8.4,0],[79,85.9,20,8.3,0]],"japanese":[[23.2,55.2,19.4,6.6,0],[49.7,55.3,19.7,6.4,0],[76.1,55.3,19.2,6.4,0],[21.8,65.5,20.6,6.9,0],[49.7,65.5,20.3,6.9,0],[77.4,65.6,20,7,0],[20.6,76.4,21.4,7.3,0],[49.3,76.6,21.1,7.3,0],[78.2,76.6,21.1,7.3,0],[19.2,88.1,22.5,8,0],[49,88.1,22.2,8,0],[79.2,88.1,21.9,8,0]],"orchard":[[52.4,48.8,10.4,6.5,0],[67.5,50.3,10.6,7.5,26.6],[78.8,55.3,15.0,5.4,-33],[83.6,62.3,16.7,5.5,0],[79.5,69.5,16.9,6.1,39.5],[67.6,74.9,12.6,8.9,-18.4],[51.7,76.6,11.2,8.9,0],[35.7,74.8,12.1,9.1,20.6],[23.5,69.3,16.8,6.5,-38.7],[19.6,61.8,17.2,5.5,0],[24.3,54.0,15.8,5.8,24],[36.8,50.6,12.9,9.1,-24.9]],"windmill":[[23.3,51.2,20.3,6.4,0],[49.9,51.2,20.6,6.4,0],[76.7,51.2,19.7,6.4,0],[22.1,61.3,21.1,6.9,0],[49.9,61.3,21.1,6.9,0],[78.1,61.3,20.8,6.9,0],[20.8,72.3,21.9,7.7,0],[49.9,72.3,22.2,7.7,0],[79,72.3,21.7,7.7,0],[19.6,84.3,22.8,8.1,0],[49.7,84.2,23.1,8,0],[80.1,84.2,22.8,8,0]]};
   /* house hotspot per style: [left%, top%, right%, bottom%] — tap the house in the picture to enter the cottage */
   var HOUSE = {"mushroom":[42,2,90,28],"villa":[5,2,55,27],"seaside":[45,6,95,27],"japanese":[47,3,98,27],"orchard":[40,9,80,33],"windmill":[50,3,99,33]};
   /* 宠物坐在小屋门口：[中心X%, 脚底Y%, 宽%]（蘑菇屋/别墅/风车/日式坐在薄荷色圆垫上；海边、果园站在门口台阶前） */
@@ -58,7 +58,7 @@
     window_closed: ['成熟超过 24 小时，已经收进仓库了', 'Ripe for over 24h — safely stored'],
     not_ripe: ['还没成熟哦', 'Not ripe yet'],
     same_device: ['同一台设备上的账号之间不能互动', 'Accounts on the same device can’t interact'],
-    not_friends: ['只能和学习搭档、同组好友互动', 'Only study buddies and group mates can interact'],
+    not_friends: ['加为好友后才能互动', 'Add them as a friend to interact'],
     blocked: ['无法互动', 'Can’t interact'],
     already_liked: ['今天已经点过赞啦', 'Already liked today'],
     cap_reached: ['今日卖菜积分已满，菜先留在菜篮，明天再卖', 'Today’s farm points are maxed — sell the rest tomorrow'],
@@ -280,8 +280,9 @@
       if (o.has_dog) chips += '<span class="tf-chip">🐕 ' + tr('看门狗在家', 'Guard pet home') + '</span>';
       if (o.scarecrow) chips += '<span class="tf-chip">🎃 ' + tr('稻草人站岗', 'Scarecrow on duty') + '</span>';
       if (!S.friend.interact) chips += '<span class="tf-chip warn">👀 ' + errText(S.friend.reason) + '</span>';
+      var addBtn = S.friend.is_friend === false ? '<button type="button" class="tf-mini tf-add" data-tf="addfriend" data-u="' + esc(o.id) + '">＋ ' + tr('加好友', 'Add friend') + '</button>' : (S.friend.is_friend === true ? '<span class="tf-chip">👥 ' + tr('已是好友', 'Friends') + '</span>' : '');
       t.innerHTML = '<div class="tf-visit"><button type="button" class="tf-backbtn" data-tf="mine">↩︎ ' + tr('回我的家园', 'My home') + '</button>' +
-        '<div class="tf-title">' + tr('参观中 · ', 'Visiting · ') + esc(o.name) + tr(' 的家园', '’s home') + ' <small>❤️ ' + (o.likes_total || 0) + '</small></div></div>' +
+        '<div class="tf-title">' + tr('参观中 · ', 'Visiting · ') + esc(o.name) + tr(' 的家园', '’s home') + ' <small>❤️ ' + (o.likes_total || 0) + '</small> ' + addBtn + '</div></div>' +
         '<div class="tf-pills">' + pill('✋', (S.friend.steals_left != null ? S.friend.steals_left : '-') + '/5', tr('今日可偷次数', 'Steals left today')) + pill('🤝', (S.friend.helps_left != null ? S.friend.helps_left : '-') + '/3', tr('今日可帮忙次数', 'Helps left today')) + '</div>' +
         (chips ? '<div class="tf-chips">' + chips + '</div>' : '');
       return;
@@ -421,27 +422,78 @@
     sheet(tr('换家园风格', 'Home style'), html + '</div>');
   }
 
+  /* r5: 好友家园分两栏 —— 好友（学习搭档 + 主动添加，上限 50）/ 可能认识的人（每次 10 人，可刷新） */
+  var FR = { friends: [], sugg: [], seen: [], loading: false, title: '' };
+  function friendRow(f, sugg) {
+    var tags = '', side = '';
+    if (f.same_device) tags += '<i class="t gray">' + tr('同设备', 'Same device') + '</i>';
+    else if (!sugg) {
+      if (f.can_steal) tags += '<i class="t red">✋ ' + tr('可偷', 'Ripe') + '</i>';
+      if (f.can_help) tags += '<i class="t blue">💧 ' + tr('需帮忙', 'Needs help') + '</i>';
+      if (f.protected) tags += '<i class="t green">🛡 ' + tr('受保护', 'Protected') + '</i>';
+      if (f.liked_today) tags += '<i class="t pink">💖</i>';
+    }
+    if (f.has_farm === false) tags += '<i class="t gray">' + tr('还没开垦家园', 'No home yet') + '</i>';
+    else if (sugg && f.fof) tags += '<i class="t pink">' + tr('朋友的朋友', 'Friend of friend') + '</i>';
+    if (sugg) side = '<button type="button" class="tf-mini tf-add" data-tf="addfriend" data-u="' + esc(f.id) + '">＋ ' + tr('加好友', 'Add') + '</button>';
+    else side = '<span class="go">›</span>';
+    return '<div class="tf-row tf-friend' + (sugg ? ' tf-sugg' : '') + '"><button type="button" class="tf-fmain" data-tf="visit" data-u="' + esc(f.id) + '"><img src="' + thumb(f.style || 'mushroom') + '" alt=""><span class="n"><b>' + esc(f.name) + '</b><small>' + esc(styleName(f.style)) + (!sugg && f.ripe ? ' · ' + (zh() ? f.ripe + ' 块成熟' : f.ripe + ' ripe') : '') + '</small></span><span class="tags">' + tags + '</span></button>' + side + '</div>';
+  }
+  function friendsHtml() {
+    var fl = FR.friends, sg = FR.sugg, html = '';
+    html += '<p class="tf-note">' + tr('好友可以互相偷菜、帮忙浇水除虫。加好友是单向的，由你决定；可能认识的人可以串门看看，加为好友后才能互动。', 'Steal and help only work between friends. Adding a friend is one-way and up to you; you can visit people you might know, and interact once you add them.') + '</p>';
+    html += '<div class="tf-sec"><b>👥 ' + tr('好友', 'Friends') + '</b><small>' + fl.length + '/50</small></div>';
+    if (!fl.length) html += '<div class="tf-empty">' + tr('还没有好友，从下面「可能认识的人」里加几个吧', 'No friends yet — add some from People you might know below') + '</div>';
+    else html += '<div class="tf-list">' + fl.map(function (f) { return friendRow(f, false); }).join('') + '</div>';
+    html += '<div class="tf-sec"><b>✨ ' + tr('可能认识的人', 'People you might know') + '</b><button type="button" class="tf-mini ghost" data-tf="refreshsugg">🔄 ' + tr('换一批', 'Refresh') + '</button></div>';
+    if (FR.loading) html += '<div class="tf-empty">…</div>';
+    else if (!sg.length) html += '<div class="tf-empty">' + tr('暂时没有推荐，稍后再来看看', 'No suggestions right now') + '</div>';
+    else html += '<div class="tf-list">' + sg.map(function (f) { return friendRow(f, true); }).join('') + '</div>';
+    html += '<button type="button" class="tf-cta" data-tf="invite">💌 ' + tr('邀请好友一起种菜', 'Invite a friend') + '</button><p class="tf-note soft">' + tr('好友注册并完成首日学习，你多开 1 块地（最多 3 块）。', 'When they finish day 1 you open 1 extra plot (max 3).') + '</p>';
+    return html;
+  }
+  function paintFriends() {
+    var sh = $('tfSheet'); if (!sh || sh.hidden || FR.title !== $('tfSheetT').textContent) return;
+    $('tfSheetB').innerHTML = friendsHtml();
+  }
+  function loadSugg(keepScroll) {
+    var y = keepScroll ? $('tfSheetB').scrollTop : 0;
+    return rpc('farm_suggestions', { p_exclude: FR.seen }).then(function (r) {
+      var items = (r && r.items) || [];
+      FR.sugg = items; FR.loading = false;
+      FR.seen = FR.seen.concat(items.map(function (f) { return f.id; })).slice(-40);
+      paintFriends(); if (keepScroll) $('tfSheetB').scrollTop = y;
+    }, function () { FR.loading = false; paintFriends(); });
+  }
   function openFriends() {
     if (!uid()) { gate('login'); return; }
-    sheet(tr('好友家园', 'Friends’ homes'), '<div class="tf-empty">…</div>');
-    rpc('farm_friends').then(function (list) {
-      list = list || [];
-      var html = '<p class="tf-note">' + tr('学习搭档和同组好友都在这里。每天最多偷 5 次、同一好友 1 次；帮好友浇水或除虫，双方都有小奖励。', 'Buddies and group mates. Up to 5 steals a day (1 per friend); helping rewards both of you.') + '</p>';
-      if (!list.length) html += '<div class="tf-empty">👥 ' + tr('还没有好友，邀请朋友一起种菜吧', 'No friends yet — invite someone') + '</div>';
-      html += '<div class="tf-list">' + list.map(function (f) {
-        var tags = '';
-        if (f.same_device) tags += '<i class="t gray">' + tr('同设备', 'Same device') + '</i>';
-        else {
-          if (f.can_steal) tags += '<i class="t red">✋ ' + tr('可偷', 'Ripe') + '</i>';
-          if (f.can_help) tags += '<i class="t blue">💧 ' + tr('需帮忙', 'Needs help') + '</i>';
-          if (f.protected) tags += '<i class="t green">🛡 ' + tr('受保护', 'Protected') + '</i>';
-          if (f.liked_today) tags += '<i class="t pink">💖</i>';
-        }
-        return '<button type="button" class="tf-row tf-friend" data-tf="visit" data-u="' + esc(f.id) + '"><img src="' + thumb(f.style || 'mushroom') + '" alt=""><span class="n"><b>' + esc(f.name) + '</b><small>' + esc(styleName(f.style)) + (f.ripe ? ' · ' + (zh() ? f.ripe + ' 块成熟' : f.ripe + ' ripe') : '') + '</small></span><span class="tags">' + tags + '</span><span class="go">›</span></button>';
-      }).join('') + '</div>';
-      html += '<button type="button" class="tf-cta" data-tf="invite">💌 ' + tr('邀请好友一起种菜', 'Invite a friend') + '</button><p class="tf-note soft">' + tr('好友注册并完成首日学习，你多开 1 块地（最多 3 块）。', 'When they finish day 1 you open 1 extra plot (max 3).') + '</p>';
-      sheet(tr('好友家园', 'Friends’ homes'), html);
+    FR.title = tr('好友家园', 'Friends’ homes');
+    FR.loading = true;
+    sheet(FR.title, '<div class="tf-empty">…</div>');
+    Promise.all([rpc('farm_friends'), rpc('farm_suggestions', { p_exclude: [] })]).then(function (rs) {
+      FR.friends = rs[0] || [];
+      var items = (rs[1] && rs[1].items) || [];
+      FR.sugg = items; FR.seen = items.map(function (f) { return f.id; }); FR.loading = false;
+      sheet(FR.title, friendsHtml());
     }, function (e) { closeSheet(); fail(e); });
+  }
+  function addFriend(id, btn) {
+    if (!id) return;
+    if (btn) btn.disabled = true;
+    rpc('farm_add_friend', { p_friend: id }).then(function (r) {
+      if (!r || r.ok === false) {
+        if (btn) btn.disabled = false;
+        toast(r && r.error === 'friend_limit' ? tr('好友已满 50 人', 'Friend limit reached (50)') : errText(r && r.error));
+        return;
+      }
+      toast(tr('已加为好友 👥', 'Added as friend 👥'));
+      if (S.view === 'friend' && S.friend && S.friend.owner && S.friend.owner.id === id) { visit(id, true); }
+      var sh = $('tfSheet');
+      if (sh && !sh.hidden && FR.title === $('tfSheetT').textContent) {
+        FR.sugg = FR.sugg.filter(function (f) { return f.id !== id; });
+        rpc('farm_friends').then(function (list) { FR.friends = list || []; paintFriends(); });
+      }
+    }, function (e) { if (btn) btn.disabled = false; fail(e); });
   }
 
   function evText(e) {
@@ -623,6 +675,8 @@
       case 'msg': case 'msgp': act('farm_message', { p_owner: S.friend && S.friend.owner.id, p_preset: t.getAttribute('data-p') }, tr('留言已送达 💬', 'Message sent 💬')).then(function (r) { if (r && r.ok && a === 'msg') openGuestbook(); else if (r && r.ok) closeSheet(); }); break;
       case 'like': if (S.friend && S.friend.liked_today) { toast(errText('already_liked')); break; } act('farm_like', { p_owner: S.friend && S.friend.owner.id }, tr('点赞成功 ❤️', 'Liked ❤️')); break;
       case 'visit': visit(t.getAttribute('data-u')); break;
+      case 'addfriend': addFriend(t.getAttribute('data-u'), t); break;
+      case 'refreshsugg': FR.loading = true; paintFriends(); loadSugg(true); break;
       case 'mine': goMine(); break;
       case 'house': enterHouse(); break;
       case 'pet': house(true); break;

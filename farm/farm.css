@@ -184,3 +184,10 @@ body.tlfarm-on #r117Prompt,body:has(.tl86-ov) #r117Prompt{display:none!important
 #tlFarm .tf-sheet-h #tfSheetT.rp-hide-fake{display:inline!important}
 /* r4: 陪跑号过滤只藏了名字 <b> 时，整行一起隐藏，避免空白名字 */
 #tlFarm .tf-row:has(.rp-hide-fake),#tlFarm .tf-friend:has(.rp-hide-fake){display:none!important}
+/* r5: 好友家园分栏（好友 / 可能认识的人）+ 加好友按钮 */
+.tf-sec{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:12px 2px 6px;font-size:14px;color:#5b4526}
+.tf-sec small{color:#8f7a58;font-weight:700}
+.tf-friend .tf-fmain{flex:1;min-width:0;display:flex;align-items:center;gap:10px;border:0;background:none;padding:0;margin:0;font:inherit;color:inherit;text-align:left;cursor:pointer}
+.tf-friend .tf-add{flex:none;white-space:nowrap;background:linear-gradient(180deg,#ff9fbe,#f06292);box-shadow:0 2px 0 #c9436f}
+.tf-title .tf-add{margin-left:4px;padding:3px 9px;font-size:12px;vertical-align:middle}
+.tf-title .tf-add{background:linear-gradient(180deg,#ff9fbe,#f06292);box-shadow:0 2px 0 #c9436f}
