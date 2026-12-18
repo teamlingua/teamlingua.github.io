@@ -196,3 +196,10 @@ body.tlfarm-on #r117Prompt,body:has(.tl86-ov) #r117Prompt{display:none!important
 .tf-chest-open{text-align:center;padding:8px 4px 4px}
 .tf-chest-open .big{font-size:56px;line-height:1.2}
 .tf-chest-open .got{font-size:16px;font-weight:800;margin:8px 0 12px;color:#2f6b2a}
+
+/* r9: 好友家园两个分页 */
+.tf-ftabs{display:flex;gap:4px;padding:4px;margin:2px 0 8px;background:#f3e7cc;border-radius:14px}
+.tf-ftab{flex:1;border:0;background:none;border-radius:11px;padding:8px 6px;font:inherit;font-size:13px;font-weight:800;color:#8f7a58;cursor:pointer;white-space:nowrap}
+.tf-ftab small{font-weight:700;opacity:.8}
+.tf-ftab.on{background:#fff;color:#5b4526;box-shadow:0 2px 0 #dcc79c}
+.tf-sec .tf-note{flex:1;margin:0}

@@ -459,8 +459,8 @@
     sheet(tr('换家园风格', 'Home style'), html + '</div>');
   }
 
-  /* r5: 好友家园分两栏 —— 好友（学习搭档 + 主动添加，上限 50）/ 可能认识的人（每次 10 人，可刷新） */
-  var FR = { friends: [], sugg: [], seen: [], loading: false, title: '' };
+  /* r9: 好友家园改成两个分页 —— 好友（学习搭档 + 主动添加，上限 50）/ 可能认识的人（每次 10 人，可刷新）；打开先看好友 */
+  var FR = { friends: [], sugg: [], seen: [], loading: false, title: '', tab: 'friends' };
   function friendRow(f, sugg) {
     var tags = '', side = '';
     if (f.same_device) tags += '<i class="t gray">' + tr('同设备', 'Same device') + '</i>';
@@ -477,15 +477,20 @@
     return '<div class="tf-row tf-friend' + (sugg ? ' tf-sugg' : '') + '"><button type="button" class="tf-fmain" data-tf="visit" data-u="' + esc(f.id) + '"><img src="' + thumb(f.style || 'mushroom') + '" alt=""><span class="n"><b>' + esc(f.name) + '</b><small>' + esc(styleName(f.style)) + (!sugg && f.ripe ? ' · ' + (zh() ? f.ripe + ' 块成熟' : f.ripe + ' ripe') : '') + '</small></span><span class="tags">' + tags + '</span></button>' + side + '</div>';
   }
   function friendsHtml() {
-    var fl = FR.friends, sg = FR.sugg, html = '';
-    html += '<p class="tf-note">' + tr('好友可以互相偷菜、帮忙浇水除虫。加好友是单向的，由你决定；可能认识的人可以串门看看，加为好友后才能互动。', 'Steal and help only work between friends. Adding a friend is one-way and up to you; you can visit people you might know, and interact once you add them.') + '</p>';
-    html += '<div class="tf-sec"><b>👥 ' + tr('好友', 'Friends') + '</b><small>' + fl.length + '/50</small></div>';
-    if (!fl.length) html += '<div class="tf-empty">' + tr('还没有好友，从下面「可能认识的人」里加几个吧', 'No friends yet — add some from People you might know below') + '</div>';
-    else html += '<div class="tf-list">' + fl.map(function (f) { return friendRow(f, false); }).join('') + '</div>';
-    html += '<div class="tf-sec"><b>✨ ' + tr('可能认识的人', 'People you might know') + '</b><button type="button" class="tf-mini ghost" data-tf="refreshsugg">🔄 ' + tr('换一批', 'Refresh') + '</button></div>';
-    if (FR.loading) html += '<div class="tf-empty">…</div>';
-    else if (!sg.length) html += '<div class="tf-empty">' + tr('暂时没有推荐，稍后再来看看', 'No suggestions right now') + '</div>';
-    else html += '<div class="tf-list">' + sg.map(function (f) { return friendRow(f, true); }).join('') + '</div>';
+    var fl = FR.friends, sg = FR.sugg, html = '', sgTab = FR.tab === 'sugg';
+    html += '<div class="tf-ftabs" role="tablist">' +
+      '<button type="button" role="tab" class="tf-ftab' + (sgTab ? '' : ' on') + '" aria-selected="' + (sgTab ? 'false' : 'true') + '" data-tf="ftab" data-k="friends">👥 ' + tr('好友', 'Friends') + ' <small>' + fl.length + '/50</small></button>' +
+      '<button type="button" role="tab" class="tf-ftab' + (sgTab ? ' on' : '') + '" aria-selected="' + (sgTab ? 'true' : 'false') + '" data-tf="ftab" data-k="sugg">✨ ' + tr('可能认识的人', 'People you might know') + '</button></div>';
+    if (!sgTab) {
+      html += '<p class="tf-note">' + tr('好友可以互相偷菜、帮忙浇水除虫。加好友是单向的，由你决定。', 'Steal and help only work between friends. Adding a friend is one-way and up to you.') + '</p>';
+      if (!fl.length) html += '<div class="tf-empty">' + tr('还没有好友，去「可能认识的人」里加几个吧', 'No friends yet — add some from People you might know') + '</div>';
+      else html += '<div class="tf-list">' + fl.map(function (f) { return friendRow(f, false); }).join('') + '</div>';
+    } else {
+      html += '<div class="tf-sec"><p class="tf-note">' + tr('可能认识的人可以串门看看，加为好友后才能互动。', 'You can visit people you might know, and interact once you add them.') + '</p><button type="button" class="tf-mini ghost" data-tf="refreshsugg">🔄 ' + tr('换一批', 'Refresh') + '</button></div>';
+      if (FR.loading) html += '<div class="tf-empty">…</div>';
+      else if (!sg.length) html += '<div class="tf-empty">' + tr('暂时没有推荐，稍后再来看看', 'No suggestions right now') + '</div>';
+      else html += '<div class="tf-list">' + sg.map(function (f) { return friendRow(f, true); }).join('') + '</div>';
+    }
     html += '<button type="button" class="tf-cta" data-tf="invite">💌 ' + tr('邀请好友一起种菜', 'Invite a friend') + '</button><p class="tf-note soft">' + tr('好友注册并完成首日学习，你多开 1 块地（最多 3 块）。', 'When they finish day 1 you open 1 extra plot (max 3).') + '</p>';
     return html;
   }
@@ -505,6 +510,7 @@
   function openFriends() {
     if (!uid()) { gate('login'); return; }
     FR.title = tr('好友家园', 'Friends’ homes');
+    FR.tab = 'friends';
     FR.loading = true;
     sheet(FR.title, '<div class="tf-empty">…</div>');
     Promise.all([rpc('farm_friends'), rpc('farm_suggestions', { p_exclude: [] })]).then(function (rs) {
@@ -714,6 +720,7 @@
       case 'like': if (S.friend && S.friend.liked_today) { toast(errText('already_liked')); break; } act('farm_like', { p_owner: S.friend && S.friend.owner.id }, tr('点赞成功 ❤️', 'Liked ❤️')); break;
       case 'visit': visit(t.getAttribute('data-u')); break;
       case 'addfriend': addFriend(t.getAttribute('data-u'), t); break;
+      case 'ftab': FR.tab = t.getAttribute('data-k') === 'sugg' ? 'sugg' : 'friends'; paintFriends(); $('tfSheetB').scrollTop = 0; break;
       case 'refreshsugg': FR.loading = true; paintFriends(); loadSugg(true); break;
       case 'mine': goMine(); break;
       case 'house': enterHouse(); break;
