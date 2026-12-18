@@ -14,7 +14,7 @@
     { k: 'seaside', zh: '海边小屋', en: 'Seaside Cottage' },
     { k: 'windmill', zh: '风车农场', en: 'Windmill Farm' },
     { k: 'orchard', zh: '果园小屋', en: 'Orchard Cottage' },
-    { k: 'japanese', zh: '日式庭院', en: 'Japanese Garden' }
+    { k: 'japanese', zh: '青苔庭院', en: 'Moss Garden', es: 'Jardín de musgo', vi: 'Vườn rêu', ja: '苔の庭', ko: '이끼 정원', th: 'สวนมอส' }
   ];
   /* plot overlays: [centerX%, centerY%, width%, height%, rotateDeg] on the 720x1280 art — 12 beds per style, measured from the art (r2) */
   var PLOTS = {"mushroom":[[21.5,42.4,25.6,10,0],[51.1,47,22.5,8.8,0],[81,48.8,22.2,8,0],[21.5,56.1,24.4,9.2,0],[51.4,58.8,22.5,8.9,0],[81.1,60,23.1,8.9,0],[20.4,69.1,23.3,9.4,0],[51.8,71,23.3,9.1,0],[82.2,72.1,23.6,9.1,0],[19.2,82.1,24.2,10.3,0],[51,83.6,23.9,9.5,0],[81.9,84.8,23.1,9.4,0]],"villa":[[22.4,44.7,18.6,7.7,0],[51.1,44.7,18.6,7.7,0],[78.9,44.8,18.1,7.7,0],[21.4,56.5,20.3,8.4,0],[50.7,56.6,20,8.1,0],[80.1,56.6,19.4,8.4,0],[20,69.5,21.4,9.4,0],[50.7,69.7,21.1,9.2,0],[81.1,69.5,21.4,9.2,0],[18.1,82.7,23.1,8.8,0],[50.7,83,22.2,8.9,0],[82.2,83.2,23.1,8.8,0]],"seaside":[[23.5,49.1,18.3,7.2,0],[49.7,49.1,18.1,7,0],[76.2,49.1,17.8,7.2,0],[22.2,60.9,19.2,7.5,0],[49.6,60.9,18.9,7.5,0],[77.2,60.9,18.6,7.5,0],[21.1,73,19.7,7.2,0],[49.6,73.2,19.4,7.2,0],[78.2,73.2,19.4,7.2,0],[19.7,85.8,20.8,8.3,0],[49.4,85.9,20.3,8.4,0],[79,85.9,20,8.3,0]],"japanese":[[23.2,55.2,19.4,6.6,0],[49.7,55.3,19.7,6.4,0],[76.1,55.3,19.2,6.4,0],[21.8,65.5,20.6,6.9,0],[49.7,65.5,20.3,6.9,0],[77.4,65.6,20,7,0],[20.6,76.4,21.4,7.3,0],[49.3,76.6,21.1,7.3,0],[78.2,76.6,21.1,7.3,0],[19.2,88.1,22.5,8,0],[49,88.1,22.2,8,0],[79.2,88.1,21.9,8,0]],"orchard":[[52.4,48.8,10.4,6.5,0],[67.5,50.3,10.6,7.5,26.6],[78.8,55.3,15.0,5.4,-33],[83.6,62.3,16.7,5.5,0],[79.5,69.5,16.9,6.1,39.5],[67.6,74.9,12.6,8.9,-18.4],[51.7,76.6,11.2,8.9,0],[35.7,74.8,12.1,9.1,20.6],[23.5,69.3,16.8,6.5,-38.7],[19.6,61.8,17.2,5.5,0],[24.3,54.0,15.8,5.8,24],[36.8,50.6,12.9,9.1,-24.9]],"windmill":[[23.3,51.2,20.3,6.4,0],[49.9,51.2,20.6,6.4,0],[76.7,51.2,19.7,6.4,0],[22.1,61.3,21.1,6.9,0],[49.9,61.3,21.1,6.9,0],[78.1,61.3,20.8,6.9,0],[20.8,72.3,21.9,7.7,0],[49.9,72.3,22.2,7.7,0],[79,72.3,21.7,7.7,0],[19.6,84.3,22.8,8.1,0],[49.7,84.2,23.1,8,0],[80.1,84.2,22.8,8,0]]};
@@ -82,7 +82,9 @@
   function tr(z, e) { return zh() ? z : (e || z); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function styleOf(k) { for (var i = 0; i < STYLES.length; i++) if (STYLES[i].k === k) return STYLES[i]; return STYLES[0]; }
-  function styleName(k) { var s = styleOf(k); return tr(s.zh, s.en); }
+  /* r10: 青苔庭院（key japanese）提供全部 7 种语言名称；其他风格仍 zh/en */
+  function styleLabel(s) { var L = lang(); return (L !== 'zh' && L !== 'en' && s[L]) ? s[L] : tr(s.zh, s.en); }
+  function styleName(k) { return styleLabel(styleOf(k)); }
   function cropName(k) { var c = CROP[k]; return c ? tr(c.zh, c.en) : k; }
   var BASE = (function () { try { var s = document.currentScript && document.currentScript.src; if (s) return s.replace(/farm\.js.*$/, ''); } catch (_) {} return 'farm/'; })();
   function art(k) { return BASE + 'img/home-' + k + '.webp?v=' + VER; }
@@ -454,7 +456,7 @@
   function openStyles() {
     var cur = curStyle(), html = '<p class="tf-note">' + tr('6 种家园随时可以换，菜地数量都一样（12 块），换风格不影响正在种的菜。', 'Switch any time — every style has the same 12 plots and your crops stay.') + '</p><div class="tf-styles">';
     STYLES.forEach(function (s) {
-      html += '<button type="button" class="tf-style' + (s.k === cur ? ' on' : '') + '" data-tf="setstyle" data-k="' + s.k + '"><img src="' + thumb(s.k) + '" alt="" loading="lazy"><span>' + esc(tr(s.zh, s.en)) + (s.k === cur ? ' ✓' : '') + '</span></button>';
+      html += '<button type="button" class="tf-style' + (s.k === cur ? ' on' : '') + '" data-tf="setstyle" data-k="' + s.k + '"><img src="' + thumb(s.k) + '" alt="" loading="lazy"><span>' + esc(styleLabel(s)) + (s.k === cur ? ' ✓' : '') + '</span></button>';
     });
     sheet(tr('换家园风格', 'Home style'), html + '</div>');
   }
