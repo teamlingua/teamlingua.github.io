@@ -120,7 +120,7 @@ function renderPk() {
     '<div class="card"><div class="fire"><div class="flame" style="' + (st ? '' : 'filter:grayscale(1);opacity:.5') + '">🔥</div><div style="flex:1"><div style="font-size:20px;font-weight:900">连胜火焰 ' + st + ' 天</div><div class="muted">' + (me && me.played_today ? '今天已点燃，明天继续' : (st ? '今天再打 1 局，火焰不灭' : '每天打 1 局点燃火焰，断一天清零')) + '</div><div class="days">' + days + '</div></div></div></div>' +
     '<div class="modes mb"><div class="mode m1" id="goHp">闪电对决<small>实时 PK · 打到对方归零</small><span class="e">🥊</span></div><div class="mode m2" id="goScore">发起挑战卡<small>20 题 · 24 小时等人应战</small><span class="e">📨</span></div><div class="mode m3" id="goBoss">奇奇 Boss 战<small>全站一起打 · 每天 3 次</small><span class="e">👾</span></div><div class="mode m4" id="goTower">无尽之塔<small>答错即止 · 最高 ' + (me ? me.best_tower : 0) + ' 层</small><span class="e">🗼</span></div></div>' +
     '<div class="card lb"><h3>🎯 段位相近的对手</h3><div id="rivals"><div class="empty">加载中…</div></div></div>' +
-    /* pkinv-1216 begin */ '<div class="card invcard" id="invCard"><div class="invtx"><b>📨 邀请好友来擂台</b><div class="muted">好友注册并学满第一天，你们各得 +50 积分和 1 个词卡盲盒</div><div class="muted invnote">（「学满第一天」指注册后完成一次学习：打卡、答每日一题或复习单词本，任一即可）</div></div><button class="btn sm" id="invBtn">邀请</button></div>' + /* pkinv-1216 end */
+    /* pkinv-1216 begin */ '<div class="card invcard" id="invCard"><div class="invtx"><b>📨 邀请好友来擂台</b><div class="muted">好友注册并完成第一次练习，你们各得 +50 积分和 1 个词卡盲盒</div><div class="muted invnote">（「第一次练习」指注册后完成一次学习：打卡、答每日一题或复习单词本，任一即可）</div></div><button class="btn sm" id="invBtn">邀请</button></div>' + /* pkinv-1216 end */
     '<div class="card lb"><h3>🏅 本周擂主榜</h3><div id="lbList"><div class="empty">加载中…</div></div></div>' + regCard();
   $('goHp').onclick = function () { startHpCreate(); };
   $('invBtn').onclick = invShare; /* pkinv-1216 */
@@ -834,7 +834,7 @@ var MY_INV = null;
 function posterFallbackUrl() { return MY_INV ? invLink(MY_INV) : location.origin + location.pathname; }
 function loadMyInv() { if (MY_INV) return; rpc('pk_inv_my_code').then(function (r) { if (r && r.code) MY_INV = r.code; }).catch(function () {}); }
 /* pkbug3-1216 end */
-var INV_REWARD = '好友注册并学满第一天，你们各得 +50 积分和 1 个词卡盲盒';
+var INV_REWARD = '好友注册并完成第一次练习，你们各得 +50 积分和 1 个词卡盲盒';
 function invLink(code) { return location.origin + location.pathname + '?inv=' + encodeURIComponent(code) + '&src=pk_inv'; }
 function invShare() {
   rpc('pk_inv_my_code').then(function (r) {
@@ -865,7 +865,7 @@ function invLand(code) {
       (d.self ? '<div class="muted mt">这是你自己的邀请链接，发给好友吧</div><button class="btn p mt" id="invSelf">📨 邀请好友来擂台</button>'
         : '<button class="btn p mt" id="invGo">🥊 立即开始闪电对决</button><div class="muted" style="margin-top:8px">' + (d.challenge ? '对手：' + esc(d.name) + ' 的战绩' : '对手：奇奇木桩') + ' · 免注册直接玩</div>' +
           /* pkbug3-1216 begin */ (!(me && !me.is_guest) ? '<a class="btn g mt" id="invReg" href="/?src=pk_inv&ref=' + encodeURIComponent(d.code) + '">📝 先注册，保存战绩和奖励</a>' : '') + /* pkbug3-1216 end */
-          (me && me.is_guest ? '<div class="invrw">🎁 注册后学满第一天，' + INV_REWARD.replace('好友注册并学满第一天，', '') + '<div class="invnote">（「学满第一天」指注册后完成一次学习：打卡、答每日一题或复习单词本，任一即可）</div></div>' /* pkbug3-1216 */ : '')) +
+          (me && me.is_guest ? '<div class="invrw">🎁 注册后完成第一次练习，' + INV_REWARD.replace('好友注册并完成第一次练习，', '') + '<div class="invnote">（「第一次练习」指注册后完成一次学习：打卡、答每日一题或复习单词本，任一即可）</div></div>' /* pkbug3-1216 */ : '')) +
       '</div>';
     if ($('invGo')) $('invGo').onclick = function () { invPlay(d); };
     if ($('invSelf')) $('invSelf').onclick = invShare;
@@ -901,7 +901,7 @@ function invAfter() {
   if (!INV_MATCH || !me || !me.is_guest) return;
   var d = INV_INFO || {}, code = d.code || INV_CODE;
   var el = document.createElement('div'); el.className = 'card reg invreg';
-  el.innerHTML = '<div style="flex:1">注册保存战绩<div class="muted" style="font-size:12px">注册并学满第一天，' + INV_REWARD.replace('好友注册并学满第一天，', '') + '</div><div class="muted" style="font-size:12px">（「学满第一天」指注册后完成一次学习：打卡、答每日一题或复习单词本，任一即可）</div></div><a href="' + SITE + '?src=pk_inv' /* pkbug3-1216 */ + (code ? '&ref=' + encodeURIComponent(code) : '') + '">注册 / 登录</a>';
+  el.innerHTML = '<div style="flex:1">注册保存战绩<div class="muted" style="font-size:12px">注册并完成第一次练习，' + INV_REWARD.replace('好友注册并完成第一次练习，', '') + '</div><div class="muted" style="font-size:12px">（「第一次练习」指注册后完成一次学习：打卡、答每日一题或复习单词本，任一即可）</div></div><a href="' + SITE + '?src=pk_inv' /* pkbug3-1216 */ + (code ? '&ref=' + encodeURIComponent(code) : '') + '">注册 / 登录</a>';
   var old = $('result').querySelector('.reg:not(.invreg)'); if (old) old.remove();
   $('result').appendChild(el);
 }
