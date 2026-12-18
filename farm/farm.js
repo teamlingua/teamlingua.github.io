@@ -44,7 +44,11 @@
     points_blocked: ['该账号积分受限，暂时不能解锁', 'Points are restricted on this account'],
     points_failed: ['扣积分没成功，请稍后再试', 'Could not spend points, please try again'],
     members_only: ['这是会员专属种子，开通 AI 会员后就能种 🌷', 'Members-only seed — available with AI membership 🌷'],
-    no_seed: ['种子包不够啦：打卡、学满 20 分钟都能领种子', 'Out of seed packs — check in or study 20 min to get more'],
+    no_seed: ['普通种子不够啦：每做满 5 题开普通宝箱、学满 20 分钟都能得普通种子', 'Out of ordinary seeds — open a chest every 5 questions or study 20 min'],
+    no_adv_seed: ['高级种子不够：做完每天第 20 题开高级宝箱、学满 20 分钟可得高级种子', 'Out of advanced seeds — finish the 20th question or study 20 min'],
+    seeds_full: ['种子袋满了，先去种几块地再开宝箱吧', 'Seed bag is full — plant some plots, then open the chest'],
+    no_chest: ['这个宝箱不存在', 'Chest not found'],
+    chest_opened: ['这个宝箱已经开过了', 'This chest is already open'],
     no_rare_seed: ['稀有种子不够：连续学习 7 天可领 1 颗', 'No rare seeds — a 7-day study streak gives one'],
     no_water: ['水滴不够：学满 10 / 20 分钟、打卡、帮好友都能得水滴', 'Out of water — study, check in or help friends to earn more'],
     no_fertilizer: ['肥料不够：学满 20 分钟可领', 'No fertilizer — study 20 min to get one'],
@@ -118,7 +122,7 @@
   function fail(e) { toast(errText(e && (e.code || e.error))); }
 
   /* ---------------- state ---------------- */
-  var S = { me: null, plots: [], basket: [], claims: [], unread: 0, view: 'mine', friend: null, backend: true, loading: false, localStyle: null };
+  var S = { me: null, plots: [], basket: [], claims: [], seedChests: [], unread: 0, view: 'mine', friend: null, backend: true, loading: false, localStyle: null };
   try { S.localStyle = localStorage.getItem('tl_farm_style'); } catch (_) {}
   function curStyle() {
     if (S.view === 'friend' && S.friend) return S.friend.owner.style || 'mushroom';
@@ -290,7 +294,7 @@
     var title = '<div class="tf-title">🏡 ' + tr('我的家园', 'My home') + ' · ' + esc(styleName(curStyle())) + (me && me.likes_total ? ' <small>❤️ ' + me.likes_total + '</small>' : '') + '</div>';
     if (!me) { t.innerHTML = title; return; }
     t.innerHTML = title + '<div class="tf-pills">' +
-      pill('🌰', me.seeds, tr('种子包', 'Seed packs')) + pill('✨', me.rare_seeds, tr('稀有种子', 'Rare seeds')) +
+      pill('🌰', me.seeds, tr('普通种子', 'Ordinary seeds')) + pill('🌟', me.advanced_seeds || 0, tr('高级种子', 'Advanced seeds')) + pill('✨', me.rare_seeds, tr('稀有种子', 'Rare seeds')) +
       pill('💧', me.water, tr('水滴', 'Water')) + pill('🧪', me.fertilizer, tr('肥料', 'Fertilizer')) +
       pill('⭐', me.points != null ? me.points : '-', tr('我的积分', 'My points')) + pill('🧺', (me.farm_points_today || 0), tr('今天卖菜获得的积分', 'Points from selling today')) + '</div>' +
       chipsMine(me);
@@ -299,6 +303,11 @@
   function chipsMine(me) {
     var h = '';
     if (S.claims && S.claims.length) h += '<button type="button" class="tf-chip cta" data-tf="claim">🎁 ' + tr('领取今日学习奖励', 'Claim study rewards') + '</button>';
+    (S.seedChests || []).forEach(function (c) {
+      var adv = c.kind === 'advanced';
+      h += '<button type="button" class="tf-chip cta' + (adv ? ' adv' : '') + '" data-tf="seedchest" data-id="' + esc(c.id) + '">' + (adv ? '👑 ' : '🎁 ') +
+        (adv ? tr('高级宝箱', 'Advanced chest') : tr('普通宝箱', 'Ordinary chest')) + '</button>';
+    });
     if (S.unread) h += '<button type="button" class="tf-chip note" data-tf="feed">🔔 ' + (zh() ? '你不在时有 ' + S.unread + ' 条新动态' : S.unread + ' new while you were away') + '</button>';
     if (me.guarded) h += '<span class="tf-chip">🛡 ' + tr('今天学满 20 分钟，家园受守护', 'Studied 20 min — protected today') + '</span>';
     return h ? '<div class="tf-chips">' + h + '</div>' : '';
@@ -345,7 +354,7 @@
     return rpc('farm_get').then(function (d) {
       S.loading = false; S.backend = true;
       if (!d) return;
-      S.me = d.me; S.plots = d.plots || []; S.basket = d.basket || []; S.claims = d.claims || []; S.unread = d.unread || 0;
+      S.me = d.me; S.plots = d.plots || []; S.basket = d.basket || []; S.claims = d.claims || []; S.seedChests = d.seed_chests || []; S.unread = d.unread || 0;
       if (S.me && S.me.style) { S.localStyle = S.me.style; try { localStorage.setItem('tl_farm_style', S.me.style); } catch (_) {} }
       gate(null); render();
     }, function (e) {
@@ -375,18 +384,45 @@
       '<div class="zh">' + esc(c.zh) + ' · ' + esc(tr(TIER[c.tier][0], TIER[c.tier][1])) + '</div><div class="ex">' + esc(c.exEn) + '<br><span>' + esc(c.exZh) + '</span></div></div></div>' + (extra || '');
   }
 
+  function seedAvail(c, me) {
+    me = me || {};
+    if (c.tier === 'rare' || c.seed === 'rare_seed') return me.rare_seeds || 0;
+    if (c.tier === 'slow' || c.tier === 'member' || c.mem) return me.advanced_seeds || 0;
+    return (me.seeds || 0) + (me.advanced_seeds || 0);
+  }
+
+  function seedText(o) {
+    var s = [];
+    if (o.ordinary) s.push('🌰 ' + tr('普通种子', 'ordinary seeds') + ' +' + o.ordinary);
+    if (o.advanced) s.push('🌟 ' + tr('高级种子', 'advanced seeds') + ' +' + o.advanced);
+    if (o.rare) s.push('✨ ' + tr('稀有种子', 'rare seeds') + ' +' + o.rare);
+    return s.join(' · ');
+  }
+
+  function openSeedChest(id) {
+    return rpc('farm_open_seed_chest', { p_id: Number(id) }).then(function (r) {
+      if (r && r.ok === false) { fail({ code: r.error }); return r; }
+      var adv = r.kind === 'advanced';
+      sheet(adv ? tr('高级宝箱', 'Advanced chest') : tr('普通宝箱', 'Ordinary chest'),
+        '<div class="tf-chest-open"><div class="big">' + (adv ? '👑' : '🎁') + '</div><b>' + tr('打开宝箱，获得：', 'Chest opened — you got:') + '</b><div class="got">' + (seedText(r) || tr('没有种子', 'No seeds')) + '</div>' +
+        '<button type="button" class="tf-cta" data-tf="close">' + tr('收下', 'OK') + '</button></div>');
+      return load();
+    }, function (e) { fail(e); });
+  }
+
   function openShop(plotIdx) {
     var me = S.me || {}, member = !!me.is_member, pick = plotIdx != null;
-    var head = '<div class="tf-res">🌰 ' + tr('种子包', 'Seed packs') + ' ×' + (me.seeds || 0) + ' · ✨ ' + tr('稀有种子', 'Rare') + ' ×' + (me.rare_seeds || 0) + '</div>' +
-      '<p class="tf-note">' + tr('种子靠学习获得：打卡 +2 包，学满 20 分钟 +1 包，连续学习 7 天 +1 颗稀有种子。每张种子卡都是一个单词。', 'Seeds come from learning: check-in +2, 20-min goal +1, 7-day streak +1 rare. Every crop is a word card.') + '</p>';
-    var groups = [['quick', 'normal', 'slow'], ['rare'], ['member']], html = head;
+    var head = '<div class="tf-res">🌰 ' + tr('普通种子', 'Ordinary') + ' ×' + (me.seeds || 0) + ' · 🌟 ' + tr('高级种子', 'Advanced') + ' ×' + (me.advanced_seeds || 0) + ' · ✨ ' + tr('稀有种子', 'Rare') + ' ×' + (me.rare_seeds || 0) + '</div>' +
+      '<p class="tf-note">' + tr('每做满 5 题送 1 个普通宝箱（2 颗普通种子）；每天做完第 20 题送 1 个高级宝箱（2 颗高级种子）；学满 20 分钟得 2 颗普通种子和 2 颗高级种子；连续学习 7 天得 1 颗稀有种子。每日任务宝箱和擂台开箱也有几率掉种子。每张种子卡都是一个单词。', 'Every 5 questions: an ordinary chest (2 ordinary seeds). The 20th question each day: an advanced chest (2 advanced seeds). Study 20 min: 2 ordinary + 2 advanced seeds. 7-day streak: 1 rare seed. Daily quest chests and arena chests may also drop seeds. Every crop is a word card.') + '</p>';
+    var groups = [['quick', 'normal'], ['slow'], ['member'], ['rare']], html = head;
     groups.forEach(function (g, gi) {
-      if (gi === 1) html += '<h4>✨ ' + tr('稀有种子（用稀有种子种）', 'Rare (needs a rare seed)') + '</h4>';
-      if (gi === 2) html += '<h4>👑 ' + tr('会员专属种子', 'Members-only seeds') + '</h4>' + (member ? '' : '<p class="tf-note soft">🌷 ' + tr('这些种子开通 AI 会员后就能种，普通种子同样能种满整片家园。', 'Available with AI membership. Regular seeds can fill your whole home too.') + '</p>');
-      if (gi === 0) html += '<h4>🌱 ' + tr('普通种子（用种子包种）', 'Regular (uses a seed pack)') + '</h4>';
+      if (gi === 0) html += '<h4>🌰 ' + tr('快速菜 · 普通菜（普通种子或高级种子）', 'Quick & normal (ordinary or advanced seed)') + '</h4>';
+      if (gi === 1) html += '<h4>🌟 ' + tr('慢熟菜（用高级种子种）', 'Slow crops (needs an advanced seed)') + '</h4>';
+      if (gi === 2) html += '<h4>👑 ' + tr('会员菜（会员专享，用高级种子种）', 'Member crops (members only, uses an advanced seed)') + '</h4>' + (member ? '' : '<p class="tf-note soft">🌷 ' + tr('会员菜只有会员能种。', 'Only members can plant member crops.') + '</p>');
+      if (gi === 3) html += '<h4>✨ ' + tr('稀有菜（用稀有种子种）', 'Rare crops (needs a rare seed)') + '</h4>';
       html += '<div class="tf-seeds">';
       CROPS.filter(function (c) { return g.indexOf(c.tier) >= 0; }).forEach(function (c) {
-        var locked = c.mem && !member, need = c.seed === 'rare_seed' ? (me.rare_seeds || 0) : (me.seeds || 0);
+        var locked = c.mem && !member, need = seedAvail(c, me);
         html += '<div class="tf-seed' + (locked ? ' locked' : '') + (c.mem ? ' mem' : '') + '">' +
           '<div class="e">' + cropImg(c.k, 'tf-ci') + (locked ? '<i class="lock">🔒</i>' : '') + '</div>' +
           '<b>' + esc(c.en) + '</b><span class="ph">' + esc(c.ph) + '</span><span class="zh">' + esc(c.zh) + '</span>' +
@@ -546,14 +582,15 @@
 
   function openHelp() {
     var html = '<div class="tf-help">' +
-      '<p><b>🌱 ' + tr('学习 → 资源', 'Learning → resources') + '</b><br>' + tr('每天打卡：种子包 +2、水滴 +2；学满 10 分钟：水滴 +2；学满 20 分钟：种子包 +1、水滴 +2、肥料 +1；连续学习 7 天：稀有种子 +1。', 'Check-in: 2 seeds + 2 water · 10 min: 2 water · 20 min: 1 seed + 2 water + 1 fertilizer · 7-day streak: 1 rare seed.') + '</p>' +
+      '<p><b>🌱 ' + tr('学习 → 资源', 'Learning → resources') + '</b><br>' + tr('每做满 5 题：1 个普通宝箱，开出 2 颗普通种子（20 题以后继续）；每天做完第 20 题：1 个高级宝箱，开出 2 颗高级种子；学满 20 分钟：普通种子 +2、高级种子 +2、水滴 +2、肥料 +1；学满 10 分钟：水滴 +2；打卡：水滴 +2；连续学习 7 天：稀有种子 +1。每日任务宝箱、擂台盲盒和擂台宝箱题也有几率掉普通、高级或稀有种子，种子等级越高几率越低。', 'Every 5 questions: 1 ordinary chest with 2 ordinary seeds (continues after 20) · 20th question each day: 1 advanced chest with 2 advanced seeds · 20 min: 2 ordinary + 2 advanced seeds, 2 water, 1 fertilizer · 10 min: 2 water · check-in: 2 water · 7-day streak: 1 rare seed. Daily quest chests, arena blind boxes and arena chest questions may also drop seeds — rarer seeds drop less often.') + '</p>' +
+      '<p><b>🌰 ' + tr('种子等级', 'Seed grades') + '</b><br>' + tr('普通种子只能种快速菜、普通菜；高级种子能种慢熟菜，也能种快速菜、普通菜；会员菜是会员专享，会员用高级种子种；稀有种子只能种稀有菜。每块地用 1 颗种子。', 'Ordinary seeds: quick and normal crops. Advanced seeds: slow crops, and also quick and normal crops. Member crops are members-only; members plant them with advanced seeds. Rare seeds: rare crops only. Each plot uses 1 seed.') + '</p>' +
       '<p><b>🔓 ' + tr('开地', 'Opening plots') + '</b><br>' + tr('一共 12 块地：前 3 块直接能种；接下来 6 块用积分按顺序开（⭐30 / 50 / 80 / 120 / 160 / 200）；最后 3 块每成功邀请 1 位好友开 1 块。点房子可以进小屋。', '12 plots: the first 3 are open; the next 6 open in order with points (⭐30 / 50 / 80 / 120 / 160 / 200); the last 3 open with one successful invite each. Tap the house to go inside.') + '</p>' +
       '<p><b>💧 ' + tr('种菜', 'Growing') + '</b><br>' + tr('种下后要浇 1 次水才开始长；施肥让剩余时间缩短 1/4；长虫记得除，不除会少收 1 份。每种菜都是一张单词卡。', 'Water once to start growing; fertilizer cuts the remaining time by 1/4; clear pests or lose 1 unit. Every crop is a word card.') + '</p>' +
       '<p><b>🏪 ' + tr('卖菜', 'Selling') + '</b><br>' + tr('菜篮里的菜可以卖给小摊换积分，积分和学习积分是同一个账户，可以在家具店买家具。不同等级的菜卖的积分不同，越高级越贵：一整块地完整收获，快速菜 3 分、普通菜 5 分、会员菜 8 分、慢熟菜 10 分、稀有菜 12 分；被偷走一部分时按剩下的份数算。卖菜没有每日上限。', 'Sell your basket for points (same balance as study points) to buy furniture. Higher tiers sell for more: a full plot harvest gives quick 3, normal 5, member 8, slow 10, rare 12. No daily limit.') + '</p>' +
       '<p><b>✋ ' + tr('串门偷菜', 'Visiting & taking crops') + '</b><br>' + tr('只能去学习搭档和同组好友家；每天最多 5 次，同一好友每天 1 次；每次拿 1 份（约 10%），每块地最多被拿走 30%，主人至少留 70%。成熟超过 24 小时就收进仓库，不能再拿。', 'Only buddies and group mates; 5 a day, 1 per friend; each take is ~10%, max 30% per plot. After 24h ripe crops are safe.') + '</p>' +
       '<p><b>🛡 ' + tr('保护', 'Protection') + '</b><br>' + tr('当天学满 20 分钟，家园自动受学习守护；注册未满 3 天的新同学受保护；有宠物的家有看门狗，还可以花 3 滴水放稻草人（24 小时）。被吓跑也不扣积分。', 'Study 20 min to be protected for the day; new learners are protected 3 days; pets guard the yard, and a scarecrow costs 3 water for 24h. Getting scared off never costs points.') + '</p>' +
       '<p><b>🤝 ' + tr('帮忙', 'Helping') + '</b><br>' + tr('帮好友浇水或除虫：好友的菜长得更快，你得 1 滴水（每天 3 次）。', 'Water or de-bug a friend’s crop: theirs grows faster and you get 1 water (3 a day).') + '</p>' +
-      '<p><b>👑 ' + tr('会员', 'Members') + '</b><br>' + tr('会员可以种专属种子（奇异果、蓝莓、樱桃、芒果、牛油果、郁金香），一整块地完整收获卖 8 积分。', 'Members can plant exclusive seeds; a full plot harvest sells for 8 points.') + '</p>' +
+      '<p><b>👑 ' + tr('会员', 'Members') + '</b><br>' + tr('会员菜（奇异果、蓝莓、樱桃、芒果、牛油果、郁金香）是会员专享，会员用高级种子种，一整块地完整收获卖 8 积分。', 'Member crops are members-only; members plant them with advanced seeds. A full plot harvest sells for 8 points.') + '</p>' +
       '<p class="tf-note soft">' + tr('同一台设备上的账号之间不能互动；游客需要先注册。', 'Accounts on one device can’t interact; guests need to sign up.') + '</p>' +
       (S.me ? '<button type="button" class="tf-link" data-tf="scare">🎃 ' + tr('放稻草人（3 滴水 / 24 小时）', 'Place scarecrow (3 water / 24h)') + '</button>' : '') +
       '</div>';
@@ -684,7 +721,8 @@
       case 'unlock': unlockPlot(i); break;
       case 'home': house(false); break;
       case 'help': openHelp(); break;
-      case 'claim': act('farm_claim', {}, function (r) { var s = []; if (r.seeds) s.push('🌰+' + r.seeds); if (r.rare_seeds) s.push('✨+' + r.rare_seeds); if (r.water) s.push('💧+' + r.water); if (r.fertilizer) s.push('🧪+' + r.fertilizer); return tr('学习奖励到账：', 'Study rewards: ') + s.join(' '); }); break;
+      case 'seedchest': openSeedChest(t.getAttribute('data-id')); break;
+      case 'claim': act('farm_claim', {}, function (r) { var s = []; if (r.seeds) s.push('🌰+' + r.seeds); if (r.advanced_seeds) s.push('🌟+' + r.advanced_seeds); if (r.seeds_stored === false) s.push(tr('（种子袋满了，种子已放进宝箱）', '(seed bag full — seeds saved in a chest)')); if (r.rare_seeds) s.push('✨+' + r.rare_seeds); if (r.water) s.push('💧+' + r.water); if (r.fertilizer) s.push('🧪+' + r.fertilizer); return tr('学习奖励到账：', 'Study rewards: ') + s.join(' '); }); break;
       case 'pest': act('farm_clear_pest', { p_plot: i + 1 }, tr('虫子赶跑啦 🐛', 'Pests gone 🐛')).then(closeSheet); break;
       case 'fert': act('farm_fertilize', { p_plot: i + 1 }, tr('施肥成功 🧪', 'Fertilized 🧪')).then(closeSheet); break;
       case 'scare': act('farm_scarecrow', {}, tr('稻草人开始站岗 24 小时 🎃', 'Scarecrow on duty for 24h 🎃')).then(closeSheet); break;
@@ -725,6 +763,10 @@
     setCls('tlfarm-house', false);
     if (typeof window.tl69SetTab === 'function') { window.tl69SetTab('pet'); sync(); }
     else if (typeof window.openPetFromNav === 'function') window.openPetFromNav();
+  };
+  /* r7: 每日任务宝箱开出的种子（index.html 开箱弹窗调用） */
+  window.__farmSeedDropHtml = function (d) {
+    try { var t = d ? seedText(d) : ''; if (!t) return ''; return '<div class="nm">' + esc(t) + (d.stored === false ? esc(tr('（种子袋满，已放进家园宝箱）', ' (seed bag full — saved in a home chest)')) : '') + '</div>'; } catch (_) { return ''; }
   };
   window.tlFarm = { reload: load, visit: visit, house: house, styles: STYLES, plots: PLOTS, crops: CROPS, state: S, layout: layout, open: window.tlFarmOpen };
 

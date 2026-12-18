@@ -191,3 +191,8 @@ body.tlfarm-on #r117Prompt,body:has(.tl86-ov) #r117Prompt{display:none!important
 .tf-friend .tf-add{flex:none;white-space:nowrap;background:linear-gradient(180deg,#ff9fbe,#f06292);box-shadow:0 2px 0 #c9436f}
 .tf-title .tf-add{margin-left:4px;padding:3px 9px;font-size:12px;vertical-align:middle}
 .tf-title .tf-add{background:linear-gradient(180deg,#ff9fbe,#f06292);box-shadow:0 2px 0 #c9436f}
+/* r7 seed chests */
+.tf-chip.cta.adv{background:linear-gradient(180deg,#b58cff,#7d4fe0);box-shadow:0 2px 0 #5d36b3}
+.tf-chest-open{text-align:center;padding:8px 4px 4px}
+.tf-chest-open .big{font-size:56px;line-height:1.2}
+.tf-chest-open .got{font-size:16px;font-weight:800;margin:8px 0 12px;color:#2f6b2a}

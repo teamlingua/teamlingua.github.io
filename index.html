@@ -36068,7 +36068,7 @@ window.CR_ASSET_BASE = window.CR_ASSET_BASE || "cr/";
       sfxMs(true); burst(34);
       var r115k = it && (it.item_key || it.key || it.item), r115c = it && (it.colour || it.color);
       var r115pic = (r115k && r115c) ? '<img class="tlq1-pic" alt="" src="' + esc((window.TL86_ASSET_BASE || '/furniture3d/') + r115k + '__' + r115c + '.webp?v=3') + '" onerror="this.outerHTML=\'🎁\'">' : '🎁'; /* r115: real item art, no fixed chair */
-      ov('<div class="tlq1-big burst">' + r115pic + '</div><h4>' + esc(T('ovT')) + '</h4><div class="nm">' + esc(name || '🎁') + '</div><p>' + esc(T('ovP')) + '</p><button type="button" class="tl69-btn" data-tlq1h="1">' + esc(T('toHouse')) + '</button><button type="button" class="tl69-btn ghost" data-tlq1c="1">' + esc(T('ok')) + '</button>');
+      ov('<div class="tlq1-big burst">' + r115pic + '</div><h4>' + esc(T('ovT')) + '</h4><div class="nm">' + esc(name || '🎁') + '</div>' + (window.__farmSeedDropHtml ? window.__farmSeedDropHtml(d && d.seed_drop) : '') + '<p>' + esc(T('ovP')) + '</p><button type="button" class="tl69-btn" data-tlq1h="1">' + esc(T('toHouse')) + '</button><button type="button" class="tl69-btn ghost" data-tlq1c="1">' + esc(T('ok')) + '</button>');
       var b = document.querySelector('#tlq1Ov [data-tlq1h]'); if (b) b.addEventListener('click', function () { var x = $('tlq1Ov'); if (x) x.remove(); try { if (window.TL86 && window.TL86.open) window.TL86.open(); } catch (_) {} });
       paintCard();
     });
@@ -39271,6 +39271,6 @@ html[lang^="vi"] [data-pw1-entry] .t2::after{content:"Dành cho hội viên · t
 </script>
 <!-- ===== pk-entry end ===== -->
 <!-- farm-home r2 -->
-<link rel="stylesheet" href="farm/farm.css?v=f6">
-<script src="farm/farm.js?v=f6" defer></script>
+<link rel="stylesheet" href="farm/farm.css?v=f7">
+<script src="farm/farm.js?v=f7" defer></script>
 </body></html>

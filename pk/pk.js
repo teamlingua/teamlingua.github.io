@@ -217,6 +217,7 @@ function openBox() {
     SETS.forEach(function (s, si) { if (s.ids.indexOf(r.word_id) >= 0) ls('pk_last_set', si); }); /* card-sets: remember last drawn set */
     $('boxStage').innerHTML = '<div class="box"><div class="ray"></div><div class="wcard flip ' + (r.rarity === 'l' ? '' : r.rarity) + '"><span class="lv">★ ' + RN[r.rarity] + '</span><div class="en">' + esc(w[0]) + '</div><div class="zh">' + esc(w[1]) + '</div><div class="ex">' + (r.dup ? '重复卡 · 已收入图鉴' : '新卡！已收入图鉴') + '</div></div></div>' + perkLine();
     r.rarity === 'l' ? SND.win() : SND.hit(); speak(w[0]);
+    var sdT = seedDropText(r.seed_drop); if (sdT) setTimeout(function () { toast('🎁 盲盒掉落：' + sdT); }, 900); /* farm r7 */
     if (r.badge) { SND.win(); toast('🏅 集齐「' + (SETS[r.badge - 1] ? SETS[r.badge - 1].name : '') + '」，获得纪念徽章！'); }
     setTimeout(function () { var y = $('boxStage').getBoundingClientRect().top + scrollY - 10; window.scrollTo(0, y); }, 50);
     setTimeout(function () { var st = $('boxStage').innerHTML; renderCards(); setTimeout(function () { if ($('boxStage')) $('boxStage').innerHTML = st; }, 600); }, 2600);
@@ -351,6 +352,7 @@ function answer(k) {
     /* items-v2: 宝箱题 + 连对充能 */
     if (G && !G.ended && G.items && G.items.length) {
       if (G.i === G.chestAt) grant(randItem(), '🎁 宝箱题');
+      seedDropChestQ(); /* farm r7: 宝箱题有几率掉家园种子 */
       if (G.combo % 3 === 0) grant(randItem(), '⚡ 连对充能');
     }
   } else {
@@ -384,6 +386,9 @@ function renderSlots(pop) {
   el.innerHTML = h + (st ? '<div class="ist">' + st + '</div>' : '');
 }
 function randItem() { return G.items[Math.floor(Math.random() * G.items.length)]; }
+/* farm r7: 擂台宝箱题答对后，服务器按几率掉普通/高级/稀有种子（仅登录账号） */
+function seedDropText(d) { if (!d) return ''; var t = []; if (d.ordinary) t.push('🌰 普通种子 +' + d.ordinary); if (d.advanced) t.push('🌟 高级种子 +' + d.advanced); if (d.rare) t.push('✨ 稀有种子 +' + d.rare); return t.length ? t.join(' · ') + (d.stored === false ? '（种子袋满，已放进家园宝箱）' : '') : ''; }
+function seedDropChestQ() { try { var c = client(); if (!c) return; c.rpc('farm_arena_chestq_seed', {}).then(function (r) { var t = r && !r.error && r.data && r.data.ok ? seedDropText(r.data.seed_drop) : ''; if (t) toast('🎁 宝箱题：' + t); }, function () {}); } catch (_) {} }
 function grant(it, why) {
   if (!G || !G.items.length || G.items.indexOf(it) < 0) return false;
   if (G.slots.length >= MAX_SLOTS) { toast('道具槽已满，先用掉一个'); return false; }
