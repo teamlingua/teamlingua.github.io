@@ -53,7 +53,7 @@
     no_water: ['水滴不够：学满 10 / 20 分钟、打卡、帮好友都能得水滴', 'Out of water — study, check in or help friends to earn more'],
     no_fertilizer: ['肥料不够：学满 20 分钟可领', 'No fertilizer — study 20 min to get one'],
     plot_locked: ['这块地还没解锁', 'This plot is still locked'],
-    invite_lock: ['邀请 1 位好友注册并完成首日学习（新设备），就能开这块地', 'Invite a friend who signs up and finishes day 1 (on their own device) to open this plot'],
+    invite_lock: ['邀请 1 位好友注册并完成第一次练习（新设备），就能开这块地', 'Invite a friend who signs up and finishes a first practice (on their own device) to open this plot'],
     guarded: ['对方今天已完成 20 题，家园受学习守护 🛡', 'They finished today’s 20 questions — protected 🛡'],
     new_account_protected: ['新同学注册未满 3 天，家园受保护', 'New learners are protected for 3 days'],
     daily_limit: ['今天的次数用完啦，明天再来', 'Daily limit reached — come back tomorrow'],
@@ -549,7 +549,7 @@
       else if (!sg.length) html += '<div class="tf-empty">' + tr('暂时没有推荐，稍后再来看看', 'No suggestions right now') + '</div>';
       else html += '<div class="tf-list">' + sg.map(function (f) { return friendRow(f, true); }).join('') + '</div>';
     }
-    html += '<button type="button" class="tf-cta" data-tf="invite">💌 ' + tr('邀请好友一起种菜', 'Invite a friend') + '</button><p class="tf-note soft">' + tr('好友注册并完成首日学习，你多开 1 块地（最多 3 块）。', 'When they finish day 1 you open 1 extra plot (max 3).') + '</p>';
+    html += '<button type="button" class="tf-cta" data-tf="invite">💌 ' + tr('邀请好友一起种菜', 'Invite a friend') + '</button><p class="tf-note soft">' + tr('好友注册并完成第一次练习，你多开 1 块地（最多 3 块）。', 'When they finish a first practice you open 1 extra plot (max 3).') + '</p>';
     return html;
   }
   function paintFriends() {

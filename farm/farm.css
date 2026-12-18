@@ -36,7 +36,9 @@ body.tlfarm-on:not(.tlfarm-house) #tl69Kiwi,body.tlfarm-on:not(.tlfarm-house) #f
 .tf-pills{display:flex;flex-wrap:wrap;gap:5px}
 .tf-pill{display:inline-flex;align-items:center;gap:3px;background:rgba(255,251,240,.92);border:1.5px solid #ead9b5;border-radius:999px;padding:3px 8px;font-size:12px;box-shadow:0 1px 4px rgba(80,60,20,.1)}
 .tf-pill b{font-weight:800}
-.tf-chips{display:flex;flex-wrap:wrap;gap:5px}
+.tf-chips{display:flex;flex-wrap:nowrap;gap:5px;overflow-x:auto;max-width:100%;min-width:0;pointer-events:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none} /* T-209: one row so reward chips never cover the cottage door (mobile: nor push the button row onto it) */
+.tf-chips::-webkit-scrollbar{display:none}
+.tf-chips>.tf-chip{flex:0 0 auto;white-space:nowrap}
 .tf-chip{background:rgba(232,247,226,.95);border:1.5px solid #b9dfae;border-radius:10px;padding:3px 8px;font-size:12px;font-weight:700;color:#2f6b2a}
 .tf-chip.warn{background:#fff3e0;border-color:#f3c98e;color:#8a5a12}
 .tf-visit{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
