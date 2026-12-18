@@ -353,9 +353,11 @@
   function load() {
     if (!uid()) { S.me = null; S.plots = []; render(); gate('login'); return Promise.resolve(); }
     S.loading = true;
+    var t0 = Date.now();
     return rpc('farm_get').then(function (d) {
       S.loading = false; S.backend = true;
       if (!d) return;
+      d = pendMerge(d, t0);
       S.me = d.me; S.plots = d.plots || []; S.basket = d.basket || []; S.claims = d.claims || []; S.seedChests = d.seed_chests || []; S.unread = d.unread || 0;
       if (S.me && S.me.style) { S.localStyle = S.me.style; try { localStorage.setItem('tl_farm_style', S.me.style); } catch (_) {} }
       gate(null); render();
@@ -365,6 +367,60 @@
       if (e && e.code === 'farm_login_required') { gate('login'); render(); return; }
       render(); fail(e);
     });
+  }
+  /* T-206: 种菜/浇水等操作先在本地立刻显示结果，服务器确认后在后台刷新；失败则恢复原样并提示 */
+  var PEND = { plots: {}, me: null, friend: {} };
+  function pendActive() { return Object.keys(PEND.plots).length + Object.keys(PEND.friend).length > 0; }
+  function pendMerge(d, t0) {
+    if (!pendActive() || !d) return d;
+    d = Object.assign({}, d);
+    if (d.plots) d.plots = d.plots.map(function (p, i) { var e = PEND.plots[i]; return e && !(e.done && e.done <= t0) ? Object.assign({}, p, e.p) : p; });
+    if (PEND.me && d.me && !(PEND.me.done && PEND.me.done <= t0)) d.me = Object.assign({}, d.me, PEND.me.v);
+    if (PEND.me && PEND.me.done && PEND.me.done <= t0) PEND.me = null;
+    Object.keys(PEND.plots).forEach(function (i) { var e = PEND.plots[i]; if (e.done && e.done <= t0) delete PEND.plots[i]; });
+    return d;
+  }
+  function pendFriend(r, t0) {
+    if (!r || !r.plots) return r;
+    r = Object.assign({}, r);
+    r.plots = r.plots.map(function (p, i) { var e = PEND.friend[i]; return e && !(e.done && e.done <= t0) ? Object.assign({}, p, e.p) : p; });
+    Object.keys(PEND.friend).forEach(function (i) { var e = PEND.friend[i]; if (e.done && e.done <= t0) delete PEND.friend[i]; });
+    return r;
+  }
+  /* 立刻提交：fn 为服务器操作，apply 改本地状态并登记覆盖，undo 在失败时撤回 */
+  function quick(fn, args, okMsg, apply, undo) {
+    var tok = apply();
+    render();
+    if (okMsg && typeof okMsg !== 'function') toast(okMsg);
+    return rpc(fn, args).then(function (r) {
+      if (r && r.ok === false) { undo(tok); render(); fail({ code: r.error }); return r; }
+      if (typeof okMsg === 'function') toast(okMsg(r));
+      var now = Date.now();
+      tok.forEach(function (t) { if (t.e && t.e.queued) return; if (t.e) t.e.done = now; if (t.m && !t.m.hold) t.m.done = now; });
+      (S.view === 'friend' && S.friend ? visit(S.friend.owner.id, true) : load());
+      r = r || {}; if (r.ok == null) r.ok = true;
+      return r;
+    }, function (e) { undo(tok); render(); fail(e); });
+  }
+  /* 同一次操作里，本地显示的几块地共用一个确认时间 */
+  function pendDone(es, now) { es.forEach(function (e) { if (e) e.done = now; }); }
+  function doWater(i) {
+        quick('farm_water', { p_plot: i + 1 }, tr('浇水成功，开始生长 💧', 'Watered — growing 💧'), function () {
+          var prev = snapPlot(i), mePrev = { water: S.me.water }, c = CROP[S.plots[i].crop], now = Date.now();
+          var np = { state: 'growing', watered_at: new Date(now).toISOString(), ready_at: new Date(now + ((c && c.grow) || 180) * 60000).toISOString() };
+          Object.assign(S.plots[i], np);
+          var e = { p: np, done: 0 }; PEND.plots[i] = e;
+          S.me.water = (S.me.water || 0) - 1;
+          var m = { v: { water: S.me.water }, done: 0 }; PEND.me = m;
+          return [{ e: e, m: m, i: i, prev: prev, mePrev: mePrev }];
+        }, function (tok) {
+          var t = tok[0]; if (t.prev) S.plots[t.i] = t.prev; if (PEND.plots[t.i] === t.e) delete PEND.plots[t.i];
+          if (S.me) S.me.water = t.mePrev.water; if (PEND.me === t.m) PEND.me = null;
+        });
+  }
+  function snapPlot(i, friend) {
+    var plots = friend ? (S.friend && S.friend.plots) : S.plots;
+    return plots && plots[i] ? Object.assign({}, plots[i]) : null;
   }
   function after(p, okMsg) {
     return p.then(function (r) {
@@ -637,7 +693,24 @@
       if (p.locked) { openLocked(i, p); return; }
       if (p.state === 'empty') { openShop(i); return; }
       var c = CROP[p.crop];
-      if (p.state === 'thirsty') { act('farm_water', { p_plot: i + 1 }, tr('浇水成功，开始生长 💧', 'Watered — growing 💧')); return; }
+      if (p.state === 'thirsty') {
+        var pe = PEND.plots[i];
+        if (!S.me || (S.me.water || 0) < 1) { if (pe) return; act('farm_water', { p_plot: i + 1 }, tr('浇水成功，开始生长 💧', 'Watered — growing 💧')); return; }
+        if (pe && !pe.done) {
+          /* 刚种下、服务器还没确认：先本地显示已浇水，等种下确认后再发浇水 */
+          if (pe.queued) return;
+          pe.queued = true;
+          var prevW = snapPlot(i), mePrevW = { water: S.me.water }, cw = CROP[p.crop], nw = Date.now();
+          var npw = { state: 'growing', watered_at: new Date(nw).toISOString(), ready_at: new Date(nw + ((cw && cw.grow) || 180) * 60000).toISOString() };
+          Object.assign(S.plots[i], npw); S.me.water = S.me.water - 1;
+          pe.p = Object.assign({}, pe.p, npw); if (PEND.me) PEND.me.v.water = S.me.water; else PEND.me = { v: { water: S.me.water }, done: 0 };
+          pe.waterBefore = mePrevW.water;
+          render(); toast(tr('浇水成功，开始生长 💧', 'Watered — growing 💧'));
+          return;
+        }
+        doWater(i);
+        return;
+      }
       if (p.state === 'ripe') {
         rpc('farm_harvest', { p_plot: i + 1 }).then(function (r) {
           if (!r || r.ok === false) { fail({ code: r && r.error }); return; }
@@ -668,7 +741,17 @@
       return;
     }
     if (p.state === 'thirsty' || p.pest) {
-      act('farm_help', { p_owner: f.owner.id, p_plot: i + 1 }, function (r) { return (r.kind === 'help_pest' ? tr('除虫成功 🐛', 'Pests removed 🐛') : tr('浇水成功 💧', 'Watered 💧')) + tr('，你得到 1 滴水', ' — you got 1 water'); });
+      var helpMsg = function (r) { return (r.kind === 'help_pest' ? tr('除虫成功 🐛', 'Pests removed 🐛') : tr('浇水成功 💧', 'Watered 💧')) + tr('，你得到 1 滴水', ' — you got 1 water'); };
+      if (PEND.friend[i] || (S.me && S.me.helps_left === 0)) { act('farm_help', { p_owner: f.owner.id, p_plot: i + 1 }, helpMsg); return; }
+      quick('farm_help', { p_owner: f.owner.id, p_plot: i + 1 }, helpMsg, function () {
+        var prev = snapPlot(i, true), np = {}, now = Date.now();
+        if (p.pest) np.pest = false;
+        if (p.state === 'thirsty') { var c = CROP[p.crop]; np.state = 'growing'; np.watered_at = new Date(now).toISOString(); np.ready_at = new Date(now + ((c && c.grow) || 180) * 60000).toISOString(); }
+        np.helped = true;
+        Object.assign(f.plots[i], np);
+        var e = { p: np, done: 0 }; PEND.friend[i] = e;
+        return [{ e: e, i: i, prev: prev }];
+      }, function (tok) { var t = tok[0]; if (t.prev && S.friend && S.friend.plots) S.friend.plots[t.i] = t.prev; if (PEND.friend[t.i] === t.e) delete PEND.friend[t.i]; });
       return;
     }
     if (cc && p.state === 'growing') { sheet(cropName(p.crop) + ' · ' + tr('生长中', 'Growing'), wordCard(cc, '<div class="tf-res">⏱ ' + fmtLeft(new Date(p.ready_at) - Date.now()) + '</div>')); return; }
@@ -679,8 +762,10 @@
 
   function visit(ownerId, quiet) {
     if (!uid()) { gate('login'); return Promise.resolve(); }
+    var t0 = Date.now();
     return rpc('farm_visit', { p_owner: ownerId }).then(function (r) {
       if (!r || r.ok === false) { fail({ code: r && r.error }); return; }
+      if (S.friend && S.friend.owner && r.owner && S.friend.owner.id === r.owner.id) r = pendFriend(r, t0);
       S.view = 'friend'; S.friend = r; if (!quiet) closeSheet(); render();
     }, fail);
   }
@@ -712,7 +797,35 @@
       case 'setstyle': setStyle(t.getAttribute('data-k')); break;
       case 'shop': if (!S.me) { gate('login'); break; } openShop(null); break;
       case 'card': var c = CROP[t.getAttribute('data-c')]; sheet(c.en + ' · ' + c.zh, wordCard(c, '<button type="button" class="tf-link" data-tf="shop">‹ ' + tr('返回种子店', 'Back to seeds') + '</button>')); break;
-      case 'plant': var ck = t.getAttribute('data-c'); act('farm_plant', { p_plot: i + 1, p_crop: ck }, function () { return tr('种下了 ', 'Planted ') + cropName(ck) + tr('，记得浇水 💧', ' — now water it 💧'); }).then(function (r) { if (r && r.ok) closeSheet(); }); break;
+      case 'plant': var ck = t.getAttribute('data-c');
+        var pmsg = function () { return tr('种下了 ', 'Planted ') + cropName(ck) + tr('，记得浇水 💧', ' — now water it 💧'); };
+        if (PEND.plots[i] || !S.me || !S.plots[i] || S.plots[i].state !== 'empty') { act('farm_plant', { p_plot: i + 1, p_crop: ck }, pmsg).then(function (r) { if (r && r.ok) closeSheet(); }); break; }
+        closeSheet();
+        quick('farm_plant', { p_plot: i + 1, p_crop: ck }, pmsg, function () {
+          var prev = snapPlot(i), c = CROP[ck] || {}, me = S.me, mePrev = { seeds: me.seeds, advanced_seeds: me.advanced_seeds, rare_seeds: me.rare_seeds };
+          if (c.tier === 'rare' || c.seed === 'rare_seed') me.rare_seeds = Math.max(0, (me.rare_seeds || 0) - 1);
+          else if (c.tier === 'slow' || c.tier === 'member' || c.mem) me.advanced_seeds = Math.max(0, (me.advanced_seeds || 0) - 1);
+          else if ((me.seeds || 0) >= 1) me.seeds = me.seeds - 1;
+          else me.advanced_seeds = Math.max(0, (me.advanced_seeds || 0) - 1);
+          var np = { state: 'thirsty', crop: ck, planted_at: new Date().toISOString(), watered_at: null, ready_at: null, pest: false, fertilized: false, helped: false };
+          Object.assign(S.plots[i], np);
+          var e = { p: np, p0: Object.assign({}, np), done: 0 }; PEND.plots[i] = e;
+          var m = { v: { seeds: me.seeds, advanced_seeds: me.advanced_seeds, rare_seeds: me.rare_seeds }, done: 0 }; PEND.me = m;
+          return [{ e: e, m: m, i: i, prev: prev, mePrev: mePrev }];
+        }, function (tok) {
+          var t = tok[0]; if (t.prev) S.plots[t.i] = t.prev; if (PEND.plots[t.i] === t.e) delete PEND.plots[t.i];
+          if (S.me) Object.assign(S.me, t.mePrev); if (PEND.me === t.m) PEND.me = null;
+          if (t.e.queued && S.me && t.e.waterBefore != null) { S.me.water = t.e.waterBefore; PEND.me = null; }
+        }).then(function (r) {
+          var e = PEND.plots[i];
+          if (!e || !e.queued || !r || r.ok === false) return;
+          rpc('farm_water', { p_plot: i + 1 }).then(function (w) {
+            if (w && w.ok === false) { S.plots[i] = Object.assign({}, S.plots[i], e.p0); if (S.me && e.waterBefore != null) S.me.water = e.waterBefore; if (PEND.plots[i] === e) delete PEND.plots[i]; PEND.me = null; render(); fail({ code: w.error }); load(); return; }
+            var now = Date.now(); e.done = now; if (PEND.me) PEND.me.done = now;
+            load();
+          }, function (err) { if (PEND.plots[i] === e) delete PEND.plots[i]; PEND.me = null; fail(err); load(); });
+        });
+        break;
       case 'basket': if (!S.me) { gate('login'); break; } openBasket(); break;
       case 'sell': act('farm_sell', {}, function (r) { return (zh() ? '卖出 ' + r.sold + ' 份，+' + r.points + ' 积分' : 'Sold ' + r.sold + ', +' + r.points + ' points'); }).then(function (r) { if (r && r.ok) openBasket(); }); break;
       case 'friends': openFriends(); break;
@@ -732,8 +845,24 @@
       case 'help': openHelp(); break;
       case 'seedchest': openSeedChest(t.getAttribute('data-id')); break;
       case 'claim': act('farm_claim', {}, function (r) { var s = []; if (r.seeds) s.push('🌰+' + r.seeds); if (r.advanced_seeds) s.push('🌟+' + r.advanced_seeds); if (r.seeds_stored === false) s.push(tr('（种子袋满了，种子已放进宝箱）', '(seed bag full — seeds saved in a chest)')); if (r.rare_seeds) s.push('✨+' + r.rare_seeds); if (r.water) s.push('💧+' + r.water); if (r.fertilizer) s.push('🧪+' + r.fertilizer); return tr('学习奖励到账：', 'Study rewards: ') + s.join(' '); }); break;
-      case 'pest': act('farm_clear_pest', { p_plot: i + 1 }, tr('虫子赶跑啦 🐛', 'Pests gone 🐛')).then(closeSheet); break;
-      case 'fert': act('farm_fertilize', { p_plot: i + 1 }, tr('施肥成功 🧪', 'Fertilized 🧪')).then(closeSheet); break;
+      case 'pest': closeSheet();
+        if (PEND.plots[i] || !S.plots[i]) { act('farm_clear_pest', { p_plot: i + 1 }, tr('虫子赶跑啦 🐛', 'Pests gone 🐛')); break; }
+        quick('farm_clear_pest', { p_plot: i + 1 }, tr('虫子赶跑啦 🐛', 'Pests gone 🐛'), function () {
+          var prev = snapPlot(i), np = { pest: false }; S.plots[i].pest = false;
+          var e = { p: np, done: 0 }; PEND.plots[i] = e; return [{ e: e, i: i, prev: prev }];
+        }, function (tok) { var t = tok[0]; if (t.prev) S.plots[t.i] = t.prev; if (PEND.plots[t.i] === t.e) delete PEND.plots[t.i]; });
+        break;
+      case 'fert': closeSheet();
+        if (PEND.plots[i] || !S.plots[i] || !S.me || (S.me.fertilizer || 0) < 1) { act('farm_fertilize', { p_plot: i + 1 }, tr('施肥成功 🧪', 'Fertilized 🧪')); break; }
+        quick('farm_fertilize', { p_plot: i + 1 }, tr('施肥成功 🧪', 'Fertilized 🧪'), function () {
+          var prev = snapPlot(i), pl = S.plots[i], mePrev = { fertilizer: S.me.fertilizer }, np = { fertilized: true };
+          if (pl.ready_at) { var ra = new Date(pl.ready_at).getTime(), now = Date.now(); if (ra > now) np.ready_at = new Date(now + (ra - now) * 0.75).toISOString(); }
+          Object.assign(pl, np); S.me.fertilizer = S.me.fertilizer - 1;
+          var e = { p: np, done: 0 }; PEND.plots[i] = e;
+          var m = { v: { fertilizer: S.me.fertilizer }, done: 0 }; PEND.me = m;
+          return [{ e: e, m: m, i: i, prev: prev, mePrev: mePrev }];
+        }, function (tok) { var t = tok[0]; if (t.prev) S.plots[t.i] = t.prev; if (PEND.plots[t.i] === t.e) delete PEND.plots[t.i]; if (S.me) S.me.fertilizer = t.mePrev.fertilizer; if (PEND.me === t.m) PEND.me = null; });
+        break;
       case 'scare': act('farm_scarecrow', {}, tr('稻草人开始站岗 24 小时 🎃', 'Scarecrow on duty for 24h 🎃')).then(closeSheet); break;
       case 'say': speak(t.getAttribute('data-w')); break;
       case 'invite': closeSheet(); try { if (typeof window.openShareModal === 'function') window.openShareModal(); } catch (_) {} break;
