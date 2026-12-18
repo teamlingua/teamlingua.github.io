@@ -54,7 +54,7 @@
     no_fertilizer: ['肥料不够：学满 20 分钟可领', 'No fertilizer — study 20 min to get one'],
     plot_locked: ['这块地还没解锁', 'This plot is still locked'],
     invite_lock: ['邀请 1 位好友注册并完成首日学习（新设备），就能开这块地', 'Invite a friend who signs up and finishes day 1 (on their own device) to open this plot'],
-    guarded: ['对方今天已学满 20 分钟，家园受学习守护 🛡', 'They studied 20 min today — protected 🛡'],
+    guarded: ['对方今天已完成 20 题，家园受学习守护 🛡', 'They finished today’s 20 questions — protected 🛡'],
     new_account_protected: ['新同学注册未满 3 天，家园受保护', 'New learners are protected for 3 days'],
     daily_limit: ['今天的次数用完啦，明天再来', 'Daily limit reached — come back tomorrow'],
     friend_limit: ['今天已经拿过 TA 的菜了，明天再来', 'You already took from this friend today'],
@@ -304,14 +304,14 @@
 
   function chipsMine(me) {
     var h = '';
-    if (S.claims && S.claims.length) h += '<button type="button" class="tf-chip cta" data-tf="claim">🎁 ' + tr('领取今日学习奖励', 'Claim study rewards') + '</button>';
+    if (S.claims && S.claims.length) h += '<button type="button" class="tf-chip cta" data-tf="claim">🎁 ' + tr('领取学习时长奖励', 'Claim study-time rewards') + '</button>';
     (S.seedChests || []).forEach(function (c) {
       var adv = c.kind === 'advanced';
       h += '<button type="button" class="tf-chip cta' + (adv ? ' adv' : '') + '" data-tf="seedchest" data-id="' + esc(c.id) + '">' + (adv ? '👑 ' : '🎁 ') +
         (adv ? tr('高级宝箱', 'Advanced chest') : tr('普通宝箱', 'Ordinary chest')) + '</button>';
     });
     if (S.unread) h += '<button type="button" class="tf-chip note" data-tf="feed">🔔 ' + (zh() ? '你不在时有 ' + S.unread + ' 条新动态' : S.unread + ' new while you were away') + '</button>';
-    if (me.guarded) h += '<span class="tf-chip">🛡 ' + tr('今天学满 20 分钟，家园受守护', 'Studied 20 min — protected today') + '</span>';
+    if (me.guarded) h += '<span class="tf-chip">🛡 ' + tr('今天完成 20 题，家园受守护', 'Finished 20 questions — protected today') + '</span>';
     return h ? '<div class="tf-chips">' + h + '</div>' : '';
   }
   function fab(act, icon, label, badge) {
@@ -335,7 +335,7 @@
     /* eslint-disable no-unreachable */
     if (S.view === 'friend' || !S.me) { b.innerHTML = ''; return; }
     var h = '';
-    if (S.claims && S.claims.length) h += '<button type="button" class="tf-cta" data-tf="claim">🎁 ' + tr('领取今日学习奖励', 'Claim study rewards') + '</button>';
+    if (S.claims && S.claims.length) h += '<button type="button" class="tf-cta" data-tf="claim">🎁 ' + tr('领取学习时长奖励', 'Claim study-time rewards') + '</button>';
     if (S.unread) h += '<button type="button" class="tf-cta soft" data-tf="feed">🔔 ' + (zh() ? '你不在时有 ' + S.unread + ' 条新动态' : S.unread + ' new while you were away') + '</button>';
     b.innerHTML = h;
   }
@@ -471,7 +471,7 @@
   function openShop(plotIdx) {
     var me = S.me || {}, member = !!me.is_member, pick = plotIdx != null;
     var head = '<div class="tf-res">🌰 ' + tr('普通种子', 'Ordinary') + ' ×' + (me.seeds || 0) + ' · 🌟 ' + tr('高级种子', 'Advanced') + ' ×' + (me.advanced_seeds || 0) + ' · ✨ ' + tr('稀有种子', 'Rare') + ' ×' + (me.rare_seeds || 0) + '</div>' +
-      '<p class="tf-note">' + tr('每做满 5 题送 1 个普通宝箱（2 颗普通种子）；每天做完第 20 题送 1 个高级宝箱（2 颗高级种子）；学满 20 分钟得 2 颗普通种子和 2 颗高级种子；连续学习 7 天得 1 颗稀有种子。每日任务宝箱和擂台开箱也有几率掉种子。每张种子卡都是一个单词。', 'Every 5 questions: an ordinary chest (2 ordinary seeds). The 20th question each day: an advanced chest (2 advanced seeds). Study 20 min: 2 ordinary + 2 advanced seeds. 7-day streak: 1 rare seed. Daily quest chests and arena chests may also drop seeds. Every crop is a word card.') + '</p>';
+      '<p class="tf-note">' + tr('每做满 5 题送 1 个普通宝箱（2 颗普通种子）；每天做完第 20 题送 1 个高级宝箱（2 颗高级种子）；学习时长奖励：学满 20 分钟得 2 颗普通种子和 2 颗高级种子；连续学习 7 天得 1 颗稀有种子。每日任务宝箱和擂台开箱也有几率掉种子。每张种子卡都是一个单词。', 'Every 5 questions: an ordinary chest (2 ordinary seeds). The 20th question each day: an advanced chest (2 advanced seeds). Study-time reward: study 20 min for 2 ordinary + 2 advanced seeds. 7-day streak: 1 rare seed. Daily quest chests and arena chests may also drop seeds. Every crop is a word card.') + '</p>';
     var groups = [['quick', 'normal'], ['slow'], ['member'], ['rare']], html = head;
     groups.forEach(function (g, gi) {
       if (gi === 0) html += '<h4>🌰 ' + tr('快速菜 · 普通菜（普通种子或高级种子）', 'Quick & normal (ordinary or advanced seed)') + '</h4>';
@@ -646,13 +646,13 @@
 
   function openHelp() {
     var html = '<div class="tf-help">' +
-      '<p><b>🌱 ' + tr('学习 → 资源', 'Learning → resources') + '</b><br>' + tr('每做满 5 题：1 个普通宝箱，开出 2 颗普通种子（20 题以后继续）；每天做完第 20 题：1 个高级宝箱，开出 2 颗高级种子；学满 20 分钟：普通种子 +2、高级种子 +2、水滴 +2、肥料 +1；学满 10 分钟：水滴 +2；打卡：水滴 +2；连续学习 7 天：稀有种子 +1。每日任务宝箱、擂台盲盒和擂台宝箱题也有几率掉普通、高级或稀有种子，种子等级越高几率越低。', 'Every 5 questions: 1 ordinary chest with 2 ordinary seeds (continues after 20) · 20th question each day: 1 advanced chest with 2 advanced seeds · 20 min: 2 ordinary + 2 advanced seeds, 2 water, 1 fertilizer · 10 min: 2 water · check-in: 2 water · 7-day streak: 1 rare seed. Daily quest chests, arena blind boxes and arena chest questions may also drop seeds — rarer seeds drop less often.') + '</p>' +
+      '<p><b>🌱 ' + tr('学习 → 资源', 'Learning → resources') + '</b><br>' + tr('每做满 5 题：1 个普通宝箱，开出 2 颗普通种子（20 题以后继续）；每天做完第 20 题：1 个高级宝箱，开出 2 颗高级种子；学习时长奖励：学满 20 分钟：普通种子 +2、高级种子 +2、水滴 +2、肥料 +1；学满 10 分钟：水滴 +2；打卡：水滴 +2；连续学习 7 天：稀有种子 +1。每日任务宝箱、擂台盲盒和擂台宝箱题也有几率掉普通、高级或稀有种子，种子等级越高几率越低。', 'Every 5 questions: 1 ordinary chest with 2 ordinary seeds (continues after 20) · 20th question each day: 1 advanced chest with 2 advanced seeds · study-time rewards: 20 min: 2 ordinary + 2 advanced seeds, 2 water, 1 fertilizer · 10 min: 2 water · check-in: 2 water · 7-day streak: 1 rare seed. Daily quest chests, arena blind boxes and arena chest questions may also drop seeds — rarer seeds drop less often.') + '</p>' +
       '<p><b>🌰 ' + tr('种子等级', 'Seed grades') + '</b><br>' + tr('普通种子只能种快速菜、普通菜；高级种子能种慢熟菜，也能种快速菜、普通菜；会员菜是会员专享，会员用高级种子种；稀有种子只能种稀有菜。每块地用 1 颗种子。', 'Ordinary seeds: quick and normal crops. Advanced seeds: slow crops, and also quick and normal crops. Member crops are members-only; members plant them with advanced seeds. Rare seeds: rare crops only. Each plot uses 1 seed.') + '</p>' +
       '<p><b>🔓 ' + tr('开地', 'Opening plots') + '</b><br>' + tr('一共 12 块地：前 3 块直接能种；接下来 6 块用积分按顺序开（⭐20 / 35 / 55 / 80 / 110 / 140）；最后 3 块每成功邀请 1 位好友开 1 块。点房子可以进小屋。', '12 plots: the first 3 are open; the next 6 open in order with points (⭐20 / 35 / 55 / 80 / 110 / 140); the last 3 open with one successful invite each. Tap the house to go inside.') + '</p>' +
       '<p><b>💧 ' + tr('种菜', 'Growing') + '</b><br>' + tr('种下后要浇 1 次水才开始长；施肥让剩余时间缩短 1/4；长虫记得除，不除会少收 1 份。每种菜都是一张单词卡。', 'Water once to start growing; fertilizer cuts the remaining time by 1/4; clear pests or lose 1 unit. Every crop is a word card.') + '</p>' +
       '<p><b>🏪 ' + tr('卖菜', 'Selling') + '</b><br>' + tr('菜篮里的菜可以卖给小摊换积分，积分和学习积分是同一个账户，可以在家具店买家具。不同等级的菜卖的积分不同，越高级越贵：一整块地完整收获，快速菜 3 分、普通菜 5 分、会员菜 8 分、慢熟菜 10 分、稀有菜 12 分；被偷走一部分时按剩下的份数算。卖菜没有每日上限。', 'Sell your basket for points (same balance as study points) to buy furniture. Higher tiers sell for more: a full plot harvest gives quick 3, normal 5, member 8, slow 10, rare 12. No daily limit.') + '</p>' +
       '<p><b>✋ ' + tr('串门偷菜', 'Visiting & taking crops') + '</b><br>' + tr('只能去学习搭档和同组好友家；每天最多 5 次，同一好友每天 1 次；每次拿 1 份（约 10%），每块地最多被拿走 30%，主人至少留 70%。成熟超过 24 小时就收进仓库，不能再拿。', 'Only buddies and group mates; 5 a day, 1 per friend; each take is ~10%, max 30% per plot. After 24h ripe crops are safe.') + '</p>' +
-      '<p><b>🛡 ' + tr('保护', 'Protection') + '</b><br>' + tr('当天学满 20 分钟，家园自动受学习守护；注册未满 3 天的新同学受保护；有宠物的家有看门狗，还可以花 3 滴水放稻草人（24 小时）。被吓跑也不扣积分。', 'Study 20 min to be protected for the day; new learners are protected 3 days; pets guard the yard, and a scarecrow costs 3 water for 24h. Getting scared off never costs points.') + '</p>' +
+      '<p><b>🛡 ' + tr('保护', 'Protection') + '</b><br>' + tr('当天完成 20 题，家园自动受学习守护；注册未满 3 天的新同学受保护；有宠物的家有看门狗，还可以花 3 滴水放稻草人（24 小时）。被吓跑也不扣积分。', 'Finish today’s 20 questions to be protected for the day; new learners are protected 3 days; pets guard the yard, and a scarecrow costs 3 water for 24h. Getting scared off never costs points.') + '</p>' +
       '<p><b>🤝 ' + tr('帮忙', 'Helping') + '</b><br>' + tr('帮好友浇水或除虫：好友的菜长得更快，你得 1 滴水（每天 3 次）。', 'Water or de-bug a friend’s crop: theirs grows faster and you get 1 water (3 a day).') + '</p>' +
       '<p><b>👑 ' + tr('会员', 'Members') + '</b><br>' + tr('会员菜（奇异果、蓝莓、樱桃、芒果、牛油果、郁金香）是会员专享，会员用高级种子种，一整块地完整收获卖 8 积分。', 'Member crops are members-only; members plant them with advanced seeds. A full plot harvest sells for 8 points.') + '</p>' +
       '<p class="tf-note soft">' + tr('同一台设备上的账号之间不能互动；游客需要先注册。', 'Accounts on one device can’t interact; guests need to sign up.') + '</p>' +
