@@ -1285,7 +1285,7 @@
     } catch (_) {
       if (noteEl) noteEl.textContent = '预览模式：需上线数据库函数 redeem_trial_membership 后生效。';
     } finally {
-      if (btn) { btn.disabled = false; btn.textContent = '300 金币兑换 3 天体验会员'; }
+      if (btn) { btn.disabled = false; btn.textContent = '立即兑换（当前 ' + getCoins() + ' 金币）'; }
     }
   }
 
@@ -1298,7 +1298,7 @@
       '<div class="th">🪙 300 金币兑换 3 天体验会员</div>' +
       '<div class="ts">每人每月限 1 次 · 仅 3 天体验（非整月，不自动续费）· 现有会员不可兑换</div>' +
       '<button type="button" class="tb"' + (isMem ? ' disabled' : '') + '>' +
-        (isMem ? '你已是会员，无需兑换' : '300 金币兑换 3 天体验会员（当前 ' + coins + ' 金币）') +
+        (isMem ? '你已是会员，无需兑换' : '立即兑换（当前 ' + coins + ' 金币）') +
       '</button>' +
       '<div class="ts tl212-trial-msg"></div>';
     var btn = wrap.querySelector('.tb');
