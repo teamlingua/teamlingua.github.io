@@ -35737,10 +35737,7 @@ window.CR_ASSET_BASE = window.CR_ASSET_BASE || "cr/";
     });
   }
   function mountEntries() {
-    document.querySelectorAll('.tl99-entries').forEach(function (w) {
-      if (w.querySelector('[data-pw1-entry]')) return;
-      w.insertBefore(entryCard(w.classList.contains('rail') ? 'rail' : 'home'), w.firstChild); /* r98: Qiqi chat sits before 订阅 */
-    });
+    /* T-212: 和奇奇聊英语 moved off homepage into Chat Room (mounted by life-pano.js) */
     entryTexts();
   }
 
@@ -39826,4 +39823,8 @@ html[lang^="th"] [data-pw1-entry] .t2::after{content:"สำหรับสม�
   window.addEventListener('load', function () { wrap(); setTimeout(wrap, 1500); setTimeout(function () { wrap(); try { if (typeof renderComments === 'function') renderComments(); } catch (_) {} }, 3500); });
 })();
 </script>
+
+<!-- t212-life-panorama -->
+<link rel="stylesheet" href="life-pano.css?v=t212">
+<script src="life-pano.js?v=t212" defer></script>
 </body></html>

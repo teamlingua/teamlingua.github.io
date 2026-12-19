@@ -1,0 +1,1284 @@
+/* TeamLingua T-212: Logged-in Homepage V2 + Life Panorama + Chat Qiqi + Trial Exchange */
+(function () {
+  'use strict';
+
+  var LS_STATE = 'tl212_life_state_v1';
+  var LS_LEVEL = 'tl212_en_level_v1';
+  var LS_LEVEL_DONE = 'tl212_level_done_v1';
+  var LS_TRIAL_MONTH = 'tl212_trial_redeemed_ym';
+
+  var LEVELS = [
+    { lv: 0, name: '入门', code: 'A0', desc: '零基础起步，常用词与短句' },
+    { lv: 1, name: '基础', code: 'A1', desc: '基础日常沟通与简单句' },
+    { lv: 2, name: '日常', code: 'A2', desc: '生活场景自由应对' },
+    { lv: 3, name: '进阶', code: 'B1', desc: '租房、求职与职场表达' },
+    { lv: 4, name: '熟练', code: 'B2', desc: '自然谈判、面试与讨论' },
+    { lv: 5, name: '流利', code: 'C1', desc: '地道细微表达与复杂沟通' }
+  ];
+
+  var DAILY_EXPRS = [
+    { en: "I'm running late.", zh: '我要迟到了' },
+    { en: "Let's agree to disagree.", zh: '求同存异；各持己见' },
+    { en: 'Could we meet halfway?', zh: '我们能各退一步吗？' },
+    { en: 'Just a quick heads-up.', zh: '提前给你说一声。' },
+    { en: 'That works for me.', zh: '我这边没问题。' },
+    { en: 'Let me sleep on it.', zh: '让我考虑一晚再答复。' }
+  ];
+
+  /* First-visit 3-line level exchange on Arrival scene (p2) */
+  var LEVEL_EXCHANGES = [
+    {
+      speaker: '奇奇 · 先聊 3 句',
+      quote: '司机问：“Where are you heading?”',
+      sub: '你怎么告诉他去哪？选一句最像你会说的。',
+      choices: [
+        { k: 'A', text: 'City, please.', score: 0 },
+        { k: 'B', text: 'To the city centre, please.', score: 1 },
+        { k: 'C', text: "Could you drop me at this address? I'm staying near the university.", score: 2 }
+      ]
+    },
+    {
+      speaker: '奇奇 · 先聊 3 句',
+      quote: '司机又问：“Is this your first time here?”',
+      sub: '他随口聊起来，你平时会怎么接？',
+      choices: [
+        { k: 'A', text: 'Yes, first time.', score: 0 },
+        { k: 'B', text: 'Yes, I just arrived this morning.', score: 1 },
+        { k: 'C', text: "Yes, I landed an hour ago and I'm still getting used to the time difference.", score: 2 }
+      ]
+    },
+    {
+      speaker: '奇奇 · 先聊 3 句',
+      quote: '快到住处了，司机说：“I can drop you by the side gate if you like.”',
+      sub: '最后一句，选最顺口的一句回他。',
+      choices: [
+        { k: 'A', text: 'Okay, thank you.', score: 0 },
+        { k: 'B', text: "That's great, right by the gate is fine.", score: 1 },
+        { k: 'C', text: 'That would be super helpful—I have two heavy suitcases, so closer to the gate is much easier.', score: 2 }
+      ]
+    }
+  ];
+
+  /* All 5 Life Panorama Stages — same stage keeps same place, events change people & state */
+  var STAGES = [
+    {
+      id: 'arrival',
+      name: '落地',
+      day: 1,
+      bg: 'img/life/life-arrival.jpg',
+      bgPos: 'center 25%',
+      cats: ['Travel Listening', 'Travel Reading', 'Civic Listening', 'Daily Listening'],
+      events: [
+        {
+          id: 'arr_taxi',
+          title: '机场外和司机对话',
+          cardSub: '落地章节 · 刚出机场',
+          who: '奇奇',
+          quote: '司机问：“Do you want the motorway or the scenic route?”',
+          zh: '刚落地坐上出租车，司机问走高速还是看风景的路线。你怎么回？',
+          cardCta: '帮 Qiqi 回司机',
+          choices: [
+            { k: 'A', text: 'The motorway is fine, whichever is faster.', ok: true, tip: '自然地道：说明走高速、怎么快怎么来。' },
+            { k: 'B', text: 'No motorway, I have no car.', ok: false, tip: '对方是在问路线选择，不是问你有没有车。' },
+            { k: 'C', text: 'What time is my flight?', ok: false, tip: '你已经落地了，这里是选路线。' }
+          ],
+          doneTag: '主线完成 · 顺利出发',
+          doneTitle: '司机笑着走了最快的高速。',
+          nextHint: '办张本地电话卡和公交卡'
+        },
+        {
+          id: 'arr_sim',
+          title: '机场柜台办电话卡',
+          cardSub: '落地章节 · 柜台排队',
+          who: '奇奇',
+          quote: '店员问：“How much data do you think you’ll need this month?”',
+          zh: '办手机卡，店员问你这个月大概要多少流量。你怎么回？',
+          cardCta: '帮 Qiqi 选套餐',
+          choices: [
+            { k: 'A', text: 'Around 10GB should be plenty for maps and messages.', ok: true, tip: '清晰说出流量需求和用途，非常实用。' },
+            { k: 'B', text: 'I need a big table for two.', ok: false, tip: '这是餐厅订位的说法，不适合办卡场景。' },
+            { k: 'C', text: 'My passport is expired.', ok: false, tip: '没有回答流量需求。' }
+          ],
+          doneTag: '主线完成 · 手机连上网了',
+          doneTitle: '电话卡装好，地图和消息都能用了。',
+          nextHint: '开始找房子，联系房东看房'
+        }
+      ]
+    },
+    {
+      id: 'rent',
+      name: '租房',
+      day: 3,
+      bg: 'img/life/life-scene.jpg',
+      bgPos: 'center 18%',
+      cats: ['NZ Life Listening', 'NZ Life Reading', 'Daily Listening', 'Daily Reading', 'Civic Reading'],
+      events: [
+        {
+          id: 'rent_bond',
+          title: '回房东押金',
+          cardSub: '租房章节 · 房东刚回消息',
+          who: '奇奇',
+          quote: '房东说：“Bond is 4 weeks. Take it or leave it.”',
+          zh: '押金要四周，还不让谈。你怎么回他？',
+          cardCta: '帮 Qiqi 回房东',
+          choices: [
+            { k: 'A', text: 'Could we do two weeks instead?', ok: true, tip: '礼貌又有商量余地，用 Could we... 缓和语气。' },
+            { k: 'B', text: "I'll think about it and let you know.", ok: true, tip: '先留出思考空间，不仓促答应，也很得体。' },
+            { k: 'C', text: 'Sorry, what does bond mean?', ok: false, tip: 'bond 在新西兰/澳洲租房里就是「押金」。' }
+          ],
+          doneTag: '主线完成 · 押金谈成了',
+          doneTitle: '房东同意押金改成两周。',
+          nextHint: '确认交房租方式和水电网'
+        },
+        {
+          id: 'rent_pay',
+          title: '确认交房租与账单',
+          cardSub: '租房章节 · 签合同前',
+          who: '奇奇',
+          quote: '房东说：“Rent is due every Monday. Power and internet are split.”',
+          zh: '房东说每周一交房租，水电网平摊。你想确认大概多少钱，怎么问？',
+          cardCta: '帮 Qiqi 问账单',
+          choices: [
+            { k: 'A', text: 'Roughly how much are the bills per week?', ok: true, tip: 'Roughly how much... 问大概费用最地道。' },
+            { k: 'B', text: 'I never use Monday.', ok: false, tip: '表达有误，没有问到账单费用。' },
+            { k: 'C', text: 'Can I buy your house?', ok: false, tip: '这里是租房确认账单。' }
+          ],
+          doneTag: '主线完成 · 账单问清楚了',
+          doneTitle: '房东发来了上个月的水电网明细。',
+          nextHint: '住进去后，热水器出了点小毛病'
+        },
+        {
+          id: 'rent_repair',
+          title: '联系房东报修热水器',
+          cardSub: '租房章节 · 报修',
+          who: '奇奇',
+          quote: '房东回：“Is it completely cold or just lukewarm?”',
+          zh: '浴室热水器不热了，房东问是完全凉的还是温吞的。你怎么回？',
+          cardCta: '帮 Qiqi 报修',
+          choices: [
+            { k: 'A', text: "It's completely cold since last night. Could someone take a look?", ok: true, tip: '说清现象、开始时间，并礼貌请求安排人来看。' },
+            { k: 'B', text: 'The weather is sunny today.', ok: false, tip: '答非所问啦，房东在问水温。' },
+            { k: 'C', text: 'I like cold soup.', ok: false, tip: '和热水器报修无关。' }
+          ],
+          doneTag: '主线完成 · 维修师傅约好了',
+          doneTitle: '房东约了明天上午的维修师傅。',
+          nextHint: '房东通知下周例行查房'
+        },
+        {
+          id: 'rent_inspect',
+          title: '应对房东例行检查',
+          cardSub: '租房章节 · 查房通知',
+          who: '奇奇',
+          quote: '物业发消息：“We’d like to do a routine inspection this Thursday at 2pm.”',
+          zh: '物业约周四下午两点例行查房，但你那会儿在外面，怎么礼貌回复？',
+          cardCta: '帮 Qiqi 回物业',
+          choices: [
+            { k: 'A', text: "Thursday at 2pm is fine—I'll be out, so feel free to use the spare key.", ok: true, tip: '清晰确认时间，并告知可以用备用钥匙。' },
+            { k: 'B', text: 'No inspection ever.', ok: false, tip: '合法提前通知的例行检查不能直接硬拒。' },
+            { k: 'C', text: 'Where is the supermarket?', ok: false, tip: '没有回应查房安排。' }
+          ],
+          doneTag: '主线完成 · 查房顺利通过',
+          doneTitle: '房子收拾得整整齐齐，查房一次通过。',
+          nextHint: '安顿好了，开始准备找工作'
+        },
+        {
+          id: 'rent_renew',
+          title: '和房东谈续租',
+          cardSub: '租房章节 · 租期快到',
+          who: '奇奇',
+          quote: '房东问：“Your fixed term ends next month. Would you like to renew?”',
+          zh: '合同下个月到期，房东问要不要续租，你想问房租涨不涨。',
+          cardCta: '帮 Qiqi 谈续租',
+          choices: [
+            { k: 'A', text: "I'd love to stay on—will the rent stay the same?", ok: true, tip: '先表达续租意愿，再自然确认房租。' },
+            { k: 'B', text: 'I forgot my birthday.', ok: false, tip: '和续租无关。' },
+            { k: 'C', text: 'Give me free rent.', ok: false, tip: '太生硬了，不符合正常沟通。' }
+          ],
+          doneTag: '主线完成 · 续租谈妥',
+          doneTitle: '房东答应维持原价再续半年。',
+          nextHint: '如果以后换城市，还要会礼貌退租搬走'
+        },
+        {
+          id: 'rent_moveout',
+          title: '准备退租搬走',
+          cardSub: '租房章节 · 退租交接',
+          who: '奇奇',
+          quote: '房东问：“When can we do the final walk-through for the bond refund?”',
+          zh: '准备搬走退租，房东问什么时候一起做最后检查好退押金。',
+          cardCta: '帮 Qiqi 约交接',
+          choices: [
+            { k: 'A', text: 'Friday morning after 10am works well—the place will be cleaned.', ok: true, tip: '给出明确时间并说明会打扫干净，退押金更顺利。' },
+            { k: 'B', text: 'Keep the keys forever.', ok: false, tip: '没有约交接时间。' },
+            { k: 'C', text: 'I just moved in.', ok: false, tip: '和退租场景矛盾。' }
+          ],
+          doneTag: '主线完成 · 租房全流程通关',
+          doneTitle: '押金顺利退回，租房这一课你拿捏住了。',
+          nextHint: '进入找工作阶段，投出第一份简历'
+        }
+      ]
+    },
+    {
+      id: 'job',
+      name: '找工作',
+      day: 8,
+      bg: 'img/life/life-job.jpg',
+      bgPos: 'center 22%',
+      cats: ['Business Listening', 'Business Reading', 'Workplace Listening', 'Workplace Reading'],
+      events: [
+        {
+          id: 'job_call',
+          title: '接到招聘方初筛电话',
+          cardSub: '找工作章节 · HR 来电',
+          who: '奇奇',
+          quote: 'HR 问：“Are you available for a quick 15-minute chat tomorrow?”',
+          zh: '投完简历，招聘方打来电话问明天能不能聊 15 分钟。你怎么回？',
+          cardCta: '帮 Qiqi 回 HR',
+          choices: [
+            { k: 'A', text: "Yes, I'm free after 10am tomorrow. Does 10:30 work for you?", ok: true, tip: '给出明确时段并反问确认，高效专业。' },
+            { k: 'B', text: "Don't call me.", ok: false, tip: '太生硬，会直接丢掉机会。' },
+            { k: 'C', text: 'I am eating lunch yesterday.', ok: false, tip: '时态和语义都不对。' }
+          ],
+          doneTag: '主线完成 · 约上初筛了',
+          doneTitle: 'HR 发来了明天 10:30 的日程邀请。',
+          nextHint: '去咖啡馆请教前辈内推建议'
+        },
+        {
+          id: 'job_coffee',
+          title: '咖啡馆聊行业与内推',
+          cardSub: '找工作章节 · 咖啡馆交流',
+          who: '奇奇',
+          quote: '前辈问：“What kind of role are you focusing on right now?”',
+          zh: '约了行业前辈喝咖啡，对方问你现在主要看什么岗位。',
+          cardCta: '帮 Qiqi 聊求职',
+          choices: [
+            { k: 'A', text: "I'm mainly looking at operations and project coordinator roles.", ok: true, tip: '直接说清目标方向，方便对方帮你留意机会。' },
+            { k: 'B', text: 'Anything, I do not know.', ok: false, tip: '太模糊，对方很难帮你推荐。' },
+            { k: 'C', text: 'This coffee is too small.', ok: false, tip: '偏题了。' }
+          ],
+          doneTag: '主线完成 · 拿到内推线索',
+          doneTitle: '前辈帮你把简历转给了团队负责人，很快收到面试通知！',
+          nextHint: '进入面试阶段，准备自我介绍'
+        }
+      ]
+    },
+    {
+      id: 'interview',
+      name: '面试',
+      day: 12,
+      bg: 'img/life/life-interview.jpg',
+      bgPos: 'center 20%',
+      cats: ['Workplace Listening', 'Workplace Reading', 'Business Listening', 'Business Reading'],
+      events: [
+        {
+          id: 'int_intro',
+          title: '面试开场自我介绍',
+          cardSub: '面试章节 · 会议室里',
+          who: '奇奇',
+          quote: '面试官说：“Tell me a bit about yourself and why this role interests you.”',
+          zh: '面试刚开始，面试官让你简单介绍自己和为什么想做这个岗位。',
+          cardCta: '帮 Qiqi 答面试官',
+          choices: [
+            { k: 'A', text: "I have three years in operations, and I'd love to bring that experience to your growing team.", ok: true, tip: '简明讲经历 + 结合对方团队需求，开头很加分。' },
+            { k: 'B', text: 'Everything is on my CV, please read it.', ok: false, tip: '面试官想听你的表达和重点提炼，不能这么顶回去。' },
+            { k: 'C', text: 'I only want a holiday.', ok: false, tip: '不适合面试场合。' }
+          ],
+          doneTag: '主线完成 · 开场稳住了',
+          doneTitle: '面试官频频点头，顺着你的经历继续往下聊。',
+          nextHint: '到了反问面试官环节'
+        },
+        {
+          id: 'int_ask',
+          title: '反问面试官与谈期待',
+          cardSub: '面试章节 · 最后一轮提问',
+          who: '奇奇',
+          quote: '面试官问：“Do you have any questions for us before we wrap up?”',
+          zh: '面试快结束了，面试官问你还有什么想问的。怎么问最显专业？',
+          cardCta: '帮 Qiqi 提问',
+          choices: [
+            { k: 'A', text: 'What does success look like in the first 90 days for this role?', ok: true, tip: '非常经典的加分问题，展示你关注产出与上手速度。' },
+            { k: 'B', text: 'No, can I leave now?', ok: false, tip: '显得缺乏兴趣。' },
+            { k: 'C', text: 'How long is the lunch break?', ok: false, tip: '首轮面试把重心放在午休不太加分。' }
+          ],
+          doneTag: '主线完成 · 拿到 Offer 了！',
+          doneTitle: '第二天就收到了录用邮件，准备入职上班！',
+          nextHint: '进入上班阶段，迎接第一天'
+        }
+      ]
+    },
+    {
+      id: 'work',
+      name: '上班',
+      day: 18,
+      bg: 'img/life/life-work.jpg',
+      bgPos: 'center 22%',
+      cats: ['Workplace Listening', 'Workplace Reading', 'Tech Listening', 'Tech Reading', 'Business Reading'],
+      events: [
+        {
+          id: 'work_standup',
+          title: '晨会同步今天进度',
+          cardSub: '上班章节 · 团队站会',
+          who: '奇奇',
+          quote: '主管问：“Could you give us a quick update on the client report?”',
+          zh: '早会轮到你发言，主管让你简短同步一下客户报告的进度。',
+          cardCta: '帮 Qiqi 做汇报',
+          choices: [
+            { k: 'A', text: "I've finished the data section and I'll share the full draft by 3pm.", ok: true, tip: '先说已完成，再给明确交付时间，职场最受用。' },
+            { k: 'B', text: 'Maybe next year.', ok: false, tip: '不够专业，没有给出清晰时间。' },
+            { k: 'C', text: 'I forgot what report.', ok: false, tip: '职场沟通要主动对齐上下文。' }
+          ],
+          doneTag: '主线完成 · 站会表现很稳',
+          doneTitle: '主管说很清楚，同事也在群里给你点了个赞。',
+          nextHint: '午休时，房东突然发来续租消息'
+        },
+        {
+          id: 'work_landlord_return',
+          title: '上班中途：房东发来续租消息',
+          cardSub: '上班章节 · 租房话题回来了',
+          who: '奇奇',
+          quote: '房东发来微信：“Hi, the lease is up next month—are you keen to extend another 6 months?”',
+          zh: '刚上班没多久，房东又找来了，问下个月要不要再续租半年。生活里的事总是连着的，你怎么回？',
+          cardCta: '帮 Qiqi 回房东',
+          choices: [
+            { k: 'A', text: "Yes, I'm keen! Could we keep the current rent and confirm by Friday?", ok: true, tip: '上班再忙也能干净利落回房东：表态 + 确认价格 + 给节点。' },
+            { k: 'B', text: 'I am at work, never message me.', ok: false, tip: '语气太冲，没必要和房东闹僵。' },
+            { k: 'C', text: 'Who is my boss?', ok: false, tip: '答非所问。' }
+          ],
+          doneTag: '主线完成 · 工作生活两不误',
+          doneTitle: '房东很快回了个赞。工作稳了，住处也稳了。',
+          nextHint: '继续在上班阶段练更多真实场景'
+        }
+      ]
+    }
+  ];
+
+  /* ---------------- Helpers ---------------- */
+  function $(id) { return document.getElementById(id); }
+  function esc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  function getApp() { return window.__TL_APP || {}; }
+  function getUser() {
+    var a = getApp();
+    return a.currentUser || a.user || null;
+  }
+  function isLoggedIn() {
+    return (document.body.classList.contains('tl69') && !document.body.classList.contains('tl69-landing')) || !!getUser();
+  }
+
+  function getLevel() {
+    var v = null;
+    try { v = localStorage.getItem(LS_LEVEL); } catch (_) {}
+    if (v != null && v !== '') {
+      var n = parseInt(v, 10);
+      if (!isNaN(n) && n >= 0 && n <= 5) return n;
+    }
+    var a = getApp();
+    if (typeof a.currentLevel === 'number' && a.currentLevel >= 0 && a.currentLevel <= 5) return a.currentLevel;
+    return 3; /* default 进阶 */
+  }
+  function setLevel(lv) {
+    lv = Math.max(0, Math.min(5, parseInt(lv, 10) || 0));
+    try { localStorage.setItem(LS_LEVEL, String(lv)); } catch (_) {}
+    var a = getApp();
+    if (a) a.currentLevel = lv;
+    renderAllHome();
+  }
+  function levelObj(lv) { return LEVELS[lv] || LEVELS[3]; }
+
+  function loadState() {
+    try {
+      var s = JSON.parse(localStorage.getItem(LS_STATE) || 'null');
+      if (s && typeof s.stageIdx === 'number' && typeof s.eventIdx === 'number') return s;
+    } catch (_) {}
+    return { stageIdx: 1, eventIdx: 0, completed: [] }; /* default to Rent/Bond matching approved visual; first-visit chat triggers before if not done */
+  }
+  function saveState(st) {
+    try { localStorage.setItem(LS_STATE, JSON.stringify(st)); } catch (_) {}
+  }
+  function getCurStageEvent() {
+    var st = loadState();
+    var s = STAGES[st.stageIdx] || STAGES[1];
+    var e = s.events[st.eventIdx] || s.events[0];
+    return { st: st, stage: s, event: e };
+  }
+
+  function getCoins() {
+    var a = getApp(), u = getUser();
+    if (u && typeof u.points === 'number') return u.points;
+    if (typeof a.userPoints === 'number') return a.userPoints;
+    var el = $('tl69Pts');
+    if (el) {
+      var m = (el.textContent || '').match(/d+/);
+      if (m) return parseInt(m[0], 10);
+    }
+    return 74;
+  }
+  function getStreak() {
+    var u = getUser(), a = getApp();
+    if (u && typeof u.streak === 'number') return u.streak;
+    if (typeof a.streak === 'number') return a.streak;
+    var el = $('tl69Streak');
+    if (el) {
+      var m = (el.textContent || '').match(/d+/);
+      if (m) return parseInt(m[0], 10);
+    }
+    return 15;
+  }
+  function getWrongCount() {
+    var b = $('wrongBookDueBadge');
+    if (b && !b.classList.contains('hidden')) {
+      var n = parseInt((b.textContent || '').trim(), 10);
+      if (!isNaN(n) && n > 0) return n;
+    }
+    var a = getApp();
+    if (Array.isArray(a.wrongBook)) return a.wrongBook.length;
+    return 2;
+  }
+  function getHarvestCount() {
+    try {
+      if (window.tlFarm && typeof window.tlFarm.readyCount === 'function') {
+        var c = window.tlFarm.readyCount();
+        if (typeof c === 'number' && c >= 0) return c;
+      }
+    } catch (_) {}
+    return 2;
+  }
+
+  function formatDateZh() {
+    var d = new Date();
+    return (d.getMonth() + 1) + ' 月 ' + d.getDate() + ' 日 · 星期' + '日一二三四五六'[d.getDay()];
+  }
+
+  function getTodayExpr() {
+    var idx = new Date().getDate() % DAILY_EXPRS.length;
+    return DAILY_EXPRS[idx];
+  }
+
+  /* ---------------- Reusable Question Bank Picker ---------------- */
+  function pickBankQuestions(stage, lv, count) {
+    try { if (typeof window.tlEnsureBanks === 'function') window.tlEnsureBanks(); } catch (_) {}
+    var banks = window.__TL_LAZY_BANKS_DATA;
+    if (!banks) return [];
+    var pool = [];
+    Object.keys(banks).forEach(function (k) {
+      var arr = banks[k];
+      if (!Array.isArray(arr)) return;
+      for (var i = 0; i < arr.length; i++) {
+        var q = arr[i];
+        if (!q || !Array.isArray(q.options) || q.options.length < 2 || typeof q.answerIndex !== 'number') continue;
+        pool.push(q);
+      }
+    });
+    if (!pool.length) return [];
+    /* Filter by level first (exact match, or lv===0 -> ZERO bank, else nearest) */
+    var lvPool = pool.filter(function (q) { return Number(q.level) === lv; });
+    if (lvPool.length < count) {
+      lvPool = pool.filter(function (q) { return Math.abs(Number(q.level) - lv) <= 1; });
+    }
+    if (!lvPool.length) lvPool = pool;
+
+    /* Prefer categories matching the stage */
+    var cats = stage.cats || [];
+    var catPool = lvPool.filter(function (q) {
+      var c = String(q.category || '');
+      for (var i = 0; i < cats.length; i++) {
+        if (c.indexOf(cats[i]) >= 0) return true;
+      }
+      return false;
+    });
+    var src = catPool.length >= count ? catPool : lvPool;
+
+    /* Deterministic-ish shuffle by day + stage so questions vary without jarring jumps */
+    var seed = (new Date().getDate() * 31 + stage.day * 7 + lv * 13) % src.length;
+    var out = [];
+    var step = Math.max(1, Math.floor(src.length / Math.max(count + 1, 3)));
+    for (var j = 0; j < src.length && out.length < count; j++) {
+      var cand = src[(seed + j * step) % src.length];
+      if (out.indexOf(cand) < 0) out.push(cand);
+    }
+    return out;
+  }
+
+  /* ---------------- 1. HOMEPAGE V2 RENDERER ---------------- */
+  function buildQiqiCardHTML(stage, ev) {
+    var lv = levelObj(getLevel());
+    return (
+      '<div class="tl212-qiqi-card" data-tl212="open-pano" role="button" tabindex="0">' +
+        '<div class="tl212-qiqi-head">' +
+          '<div class="tl212-qiqi-av"><img src="img/life/pet-kiwi.webp" alt="Qiqi"></div>' +
+          '<div class="tl212-qiqi-meta">' +
+            '<div class="tl212-qiqi-title">Qiqi 急找你</div>' +
+            '<div class="tl212-qiqi-sub">' + esc(ev.cardSub || (stage.name + '章节')) + '</div>' +
+          '</div>' +
+          '<span class="tl212-qiqi-badge">待处理</span>' +
+        '</div>' +
+        '<div class="tl212-qiqi-bubble">' +
+          '<div class="en">' + esc(ev.quote) + '</div>' +
+          '<div class="zh">' + esc(ev.zh) + '</div>' +
+        '</div>' +
+        '<button type="button" class="tl212-qiqi-cta" data-tl212="open-pano">' +
+          esc(ev.cardCta || ('帮 Qiqi 处理 · 进入大全景')) + ' ›' +
+        '</button>' +
+        '<div class="tl212-qiqi-foot">一局 3 分钟 · 英语 ' + esc(lv.name) + '（' + esc(lv.code) + '）· 进入我的人生大全景</div>' +
+      '</div>'
+    );
+  }
+
+  function buildTasksHTML(stage, ev) {
+    var harvest = getHarvestCount();
+    var wrong = getWrongCount();
+    return (
+      '<div class="tl212-sec">' +
+        '<div class="tl212-sec-h"><b>今天的任务</b><span>做完回到大全景</span></div>' +
+        '<button type="button" class="tl212-task" data-tl212="open-pano">' +
+          '<div class="tl212-ico">🏠</div>' +
+          '<div class="tl212-t"><b>' + esc(ev.title) + '</b><small>' + esc(stage.name) + '章节 · 主线</small></div>' +
+          '<span class="tl212-tag main">主线</span>' +
+        '</button>' +
+        '<button type="button" class="tl212-task" data-tl212="go-farm">' +
+          '<div class="tl212-ico">🌱</div>' +
+          '<div class="tl212-t"><b>' + (harvest > 0 ? ('菜地有 ' + harvest + ' 块可以收') : '去家园看看菜地') + '</b><small>去家园收菜、再种上</small></div>' +
+          '<span class="tl212-tag side">支线</span>' +
+        '</button>' +
+        '<button type="button" class="tl212-task" data-tl212="go-pet">' +
+          '<div class="tl212-ico"><img src="img/life/pet-kiwi.webp" alt="奇奇"></div>' +
+          '<div class="tl212-t"><b>去喂一下奇奇</b><small>家园 · 宠物</small></div>' +
+          '<span class="tl212-tag side">支线</span>' +
+        '</button>' +
+        '<button type="button" class="tl212-task" data-tl212="go-wrong">' +
+          '<div class="tl212-ico">📒</div>' +
+          '<div class="tl212-t"><b>复习 ' + wrong + ' 道错题</b><small>错题本</small></div>' +
+          '<span class="tl212-tag side">支线</span>' +
+        '</button>' +
+      '</div>'
+    );
+  }
+
+  function buildPillsHTML() {
+    var lv = levelObj(getLevel());
+    return (
+      '<div class="tl212-pills">' +
+        '<span class="tl212-pill">🔥 ' + getStreak() + '天</span>' +
+        '<span class="tl212-pill">🪙 ' + getCoins() + ' 金币</span>' +
+        '<button type="button" class="tl212-pill" data-tl212="pick-level">英语 · ' + esc(lv.name) + '</button>' +
+      '</div>'
+    );
+  }
+
+  function buildArenaHTML() {
+    return (
+      '<a class="tl212-arena" href="/pk/?src=home_card">' +
+        '<img src="img/life/pet-kiwi.webp" alt="奇奇 Boss">' +
+        '<div class="t"><b>单词擂台</b><small>本周奇奇 Boss 全站一起打</small></div>' +
+        '<span class="btn">进入</span>' +
+      '</a>'
+    );
+  }
+
+  function renderAllHome() {
+    var homeHost = $('tl69Home');
+    if (!homeHost) return;
+    var cur = getCurStageEvent();
+    var lv = levelObj(getLevel());
+    var wrong = getWrongCount();
+    var expr = getTodayExpr();
+
+    var box = $('tl212Home');
+    if (!box) {
+      box = document.createElement('div');
+      box.id = 'tl212Home';
+      homeHost.insertBefore(box, homeHost.firstChild);
+    }
+    box.innerHTML =
+      '<div class="tl212-top"><span>' + esc(formatDateZh()) + '</span>' + buildPillsHTML() + '</div>' +
+      buildQiqiCardHTML(cur.stage, cur.event) +
+      buildTasksHTML(cur.stage, cur.event) +
+      '<div class="tl212-mobile-only">' +
+        '<div class="tl212-two">' +
+          '<button type="button" class="tl212-mini" data-tl212="pick-level">' +
+            '<div class="k">我的等级</div><div class="v">' + esc(lv.name) + ' · 题目按等级出</div>' +
+          '</button>' +
+          '<button type="button" class="tl212-mini" data-tl212="go-wrong">' +
+            '<div class="k">错题本</div><div class="v">' + wrong + ' 道待复习</div>' +
+          '</button>' +
+        '</div>' +
+        '<div class="tl212-expr"><div class="k">今日一句地道表达</div><div class="en">' + esc(expr.en) + '</div><div class="zh">' + esc(expr.zh) + '</div></div>' +
+        buildArenaHTML() +
+      '</div>';
+
+    var railHost = $('tl69Rail');
+    if (railHost) {
+      var rail = $('tl212Rail');
+      if (!rail) {
+        rail = document.createElement('div');
+        rail.id = 'tl212Rail';
+        railHost.insertBefore(rail, railHost.firstChild);
+      }
+      rail.innerHTML =
+        buildPillsHTML() +
+        '<div class="tl212-expr"><div class="k">今日一句地道表达</div><div class="en">' + esc(expr.en) + '</div><div class="zh">' + esc(expr.zh) + '</div></div>' +
+        '<button type="button" class="tl212-mini" data-tl212="pick-level">' +
+          '<div class="k">我的等级</div><div class="v">' + esc(lv.name) + ' · 题目按等级出</div>' +
+        '</button>' +
+        '<button type="button" class="tl212-mini" data-tl212="go-wrong">' +
+          '<div class="k">错题本</div><div class="v">' + wrong + ' 道待复习</div>' +
+        '</button>' +
+        buildArenaHTML();
+    }
+  }
+
+  /* ---------------- Level Picker Modal ---------------- */
+  function openLevelModal() {
+    var m = $('tl212LevelModal');
+    if (!m) {
+      m = document.createElement('div');
+      m.id = 'tl212LevelModal';
+      m.hidden = true;
+      document.body.appendChild(m);
+      m.addEventListener('click', function (e) {
+        if (e.target === m) { m.hidden = true; return; }
+        var b = e.target.closest && e.target.closest('[data-lv]');
+        if (b) { setLevel(b.getAttribute('data-lv')); m.hidden = true; return; }
+        if (e.target.closest && e.target.closest('[data-lv-act="retest"]')) {
+          m.hidden = true;
+          openPanorama({ mode: 'level_exchange' });
+          return;
+        }
+        if (e.target.closest && e.target.closest('[data-lv-act="close"]')) {
+          m.hidden = true;
+        }
+      });
+    }
+    var cur = getLevel();
+    m.innerHTML =
+      '<div class="tl212-lvbox" role="dialog" aria-modal="true">' +
+        '<h3>英语等级 · 题目按等级出</h3>' +
+        '<p>不管什么英语基础，人生大全景都会为你匹配合适的题。</p>' +
+        '<div class="tl212-lvlist">' +
+          LEVELS.map(function (x) {
+            return '<button type="button" class="tl212-lvopt' + (x.lv === cur ? ' on' : '') + '" data-lv="' + x.lv + '">' +
+              '<div><b>' + esc(x.name) + '（' + esc(x.code) + '）</b><br><small>' + esc(x.desc) + '</small></div>' +
+              '<span>' + (x.lv === cur ? '✓' : '') + '</span>' +
+            '</button>';
+          }).join('') +
+        '</div>' +
+        '<div class="tl212-lvfoot">' +
+          '<button type="button" class="retest" data-lv-act="retest">重新聊 3 句测等级</button>' +
+          '<button type="button" class="close" data-lv-act="close">完成</button>' +
+        '</div>' +
+      '</div>';
+    m.hidden = false;
+  }
+
+  /* ---------------- 2. LIFE PANORAMA ENGINE ---------------- */
+  var P = {
+    open: false,
+    mode: 'scene', /* 'level_exchange' | 'scene' | 'done' */
+    stageIdx: 1,
+    eventIdx: 0,
+    exchangeStep: 0,
+    exchangeScore: 0,
+    roundQuestions: [],
+    qIdx: 0,
+    answered: false,
+    lastChoiceOk: false,
+    lastTip: '',
+    wrongNotes: [],
+    returnAfterFarm: false
+  };
+
+  function ensurePanoEl() {
+    var el = $('tlLifePano');
+    if (el) return el;
+    el = document.createElement('div');
+    el.id = 'tlLifePano';
+    el.hidden = true;
+    el.setAttribute('role', 'dialog');
+    el.setAttribute('aria-modal', 'true');
+    el.innerHTML =
+      '<div class="tlp-screen">' +
+        '<img class="tlp-bg" id="tlpBg" alt="">' +
+        '<div class="tlp-topshade"></div>' +
+        '<div class="tlp-shade"></div>' +
+        '<button type="button" class="tlp-back" data-pano="home"><i>‹</i>主页</button>' +
+        '<div class="tlp-stage" id="tlpStage"></div>' +
+        '<div class="tlp-panel" id="tlpPanel"></div>' +
+      '</div>';
+    document.body.appendChild(el);
+
+    el.addEventListener('click', function (e) {
+      var actEl = e.target.closest && e.target.closest('[data-pano]');
+      if (!actEl) return;
+      var act = actEl.getAttribute('data-pano');
+      if (act === 'home') { closePanorama(); return; }
+      if (act === 'ex-choice') {
+        var sc = parseInt(actEl.getAttribute('data-score') || '0', 10);
+        handleExchangeChoice(sc);
+        return;
+      }
+      if (act === 'q-choice') {
+        var idx = parseInt(actEl.getAttribute('data-idx') || '0', 10);
+        handleQuestionChoice(idx);
+        return;
+      }
+      if (act === 'next-q') {
+        advanceRound();
+        return;
+      }
+      if (act === 'go-farm') {
+        goFarmFromPano('farm');
+        return;
+      }
+      if (act === 'go-pet') {
+        goFarmFromPano('pet');
+        return;
+      }
+      if (act === 'continue-main') {
+        advanceNextEvent();
+        return;
+      }
+      if (act === 'open-mem') {
+        closePanorama();
+        openSubscribeModal();
+        return;
+      }
+    });
+    return el;
+  }
+
+  function ensureReturnBar() {
+    var bar = $('tlPanoReturnBar');
+    if (bar) return bar;
+    bar = document.createElement('div');
+    bar.id = 'tlPanoReturnBar';
+    bar.hidden = true;
+    bar.innerHTML =
+      '<span>处理完家里的事，随时回去继续主线</span>' +
+      '<button type="button" data-ret="back">‹ 回到大全景</button>' +
+      '<button type="button" class="x" data-ret="dismiss" aria-label="关闭">✕</button>';
+    document.body.appendChild(bar);
+    bar.addEventListener('click', function (e) {
+      var b = e.target.closest && e.target.closest('[data-ret]');
+      if (!b) return;
+      var r = b.getAttribute('data-ret');
+      bar.hidden = true;
+      if (r === 'back') {
+        openPanorama({ resume: true });
+      }
+    });
+    return bar;
+  }
+
+  function goFarmFromPano(kind) {
+    closePanorama(true);
+    var bar = ensureReturnBar();
+    bar.hidden = false;
+    if (typeof window.tl69SetTab === 'function') window.tl69SetTab('pet');
+    if (kind === 'pet') {
+      setTimeout(function () {
+        var feedBtn = document.querySelector('[data-farm-act="feed"], .tf-pet-btn, #petPanelSlot');
+        if (feedBtn && feedBtn.scrollIntoView) { try { feedBtn.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (_) {} }
+      }, 250);
+    }
+  }
+
+  function buildRoundQuestions(stage, ev) {
+    var qs = [];
+    /* Question 1: the iconic stage event prompt */
+    qs.push({
+      isStory: true,
+      who: ev.who || '奇奇',
+      quote: ev.quote,
+      sub: ev.zh,
+      choices: ev.choices.map(function (c) { return { k: c.k, text: c.text, ok: !!c.ok, tip: c.tip }; })
+    });
+    /* Questions 2-3: reused from existing qbank-data.js matching stage + user English level */
+    var lv = getLevel();
+    var bankQs = pickBankQuestions(stage, lv, 2);
+    var letters = ['A', 'B', 'C', 'D'];
+    bankQs.forEach(function (bq) {
+      var opts = bq.options.slice(0, 3);
+      var ansIdx = bq.answerIndex;
+      if (ansIdx >= opts.length) {
+        opts[opts.length - 1] = bq.options[ansIdx];
+        ansIdx = opts.length - 1;
+      }
+      var title = bq.context ? ('场景对话：“' + String(bq.context).slice(0, 95) + '”') : (bq.audioText ? ('听/读一句：“' + String(bq.audioText).slice(0, 95) + '”') : bq.prompt);
+      qs.push({
+        isStory: false,
+        who: '奇奇 · ' + stage.name + '实战',
+        quote: title,
+        sub: bq.prompt || '选出最合适的一项：',
+        choices: opts.map(function (txt, idx) {
+          return {
+            k: letters[idx],
+            text: txt,
+            ok: idx === ansIdx,
+            tip: bq.explanation || (idx === ansIdx ? '答对了，表达很准确！' : '正确选项是 ' + letters[ansIdx] + '：' + opts[ansIdx])
+          };
+        })
+      });
+    });
+    return qs;
+  }
+
+  function openPanorama(opts) {
+    opts = opts || {};
+    var el = ensurePanoEl();
+    var retBar = $('tlPanoReturnBar');
+    if (retBar) retBar.hidden = true;
+
+    var levelDone = false;
+    try { levelDone = localStorage.getItem(LS_LEVEL_DONE) === '1'; } catch (_) {}
+
+    if (opts.stage) {
+      var found = STAGES.findIndex(function (s) { return s.id === opts.stage; });
+      if (found >= 0) {
+        P.stageIdx = found;
+        P.eventIdx = typeof opts.eventIdx === 'number' ? opts.eventIdx : 0;
+        var st = loadState();
+        st.stageIdx = P.stageIdx; st.eventIdx = P.eventIdx;
+        saveState(st);
+      }
+    } else if (!opts.resume) {
+      var curSt = loadState();
+      P.stageIdx = curSt.stageIdx;
+      P.eventIdx = curSt.eventIdx;
+    }
+
+    if (opts.mode === 'level_exchange' || (!opts.stage && !opts.mode && !opts.resume && !levelDone)) {
+      P.mode = 'level_exchange';
+      P.exchangeStep = 0;
+      P.exchangeScore = 0;
+    } else if (opts.mode === 'done') {
+      P.mode = 'done';
+    } else if (!opts.resume) {
+      var stage = STAGES[P.stageIdx] || STAGES[1];
+      var ev = stage.events[P.eventIdx] || stage.events[0];
+      P.mode = 'scene';
+      P.roundQuestions = buildRoundQuestions(stage, ev);
+      P.qIdx = 0;
+      P.answered = false;
+      P.wrongNotes = [];
+    }
+
+    P.open = true;
+    el.hidden = false;
+    renderPanorama();
+  }
+
+  function closePanorama(keepState) {
+    var el = $('tlLifePano');
+    if (el) el.hidden = true;
+    P.open = false;
+    if (!keepState) renderAllHome();
+  }
+
+  function handleExchangeChoice(score) {
+    P.exchangeScore += score;
+    P.exchangeStep += 1;
+    if (P.exchangeStep >= LEVEL_EXCHANGES.length) {
+      /* Map score 0..6 -> English level 0..5 */
+      var mapped = Math.min(5, Math.max(0, Math.round(P.exchangeScore * 5 / 6)));
+      try { localStorage.setItem(LS_LEVEL_DONE, '1'); } catch (_) {}
+      setLevel(mapped);
+      /* Enter arrival stage scene right away */
+      P.stageIdx = 0;
+      P.eventIdx = 0;
+      saveState({ stageIdx: 0, eventIdx: 0, completed: [] });
+      var stage = STAGES[0], ev = stage.events[0];
+      P.mode = 'scene';
+      P.roundQuestions = buildRoundQuestions(stage, ev);
+      P.qIdx = 0;
+      P.answered = false;
+      P.wrongNotes = [];
+      renderPanorama();
+      return;
+    }
+    renderPanorama();
+  }
+
+  function handleQuestionChoice(idx) {
+    if (P.answered) return;
+    var q = P.roundQuestions[P.qIdx];
+    if (!q) return;
+    var ch = q.choices[idx];
+    if (!ch) return;
+    P.answered = true;
+    P.lastChoiceIdx = idx;
+    P.lastChoiceOk = !!ch.ok;
+    P.lastTip = ch.tip || '';
+    if (!ch.ok) {
+      P.wrongNotes.push({ quote: q.quote, chosen: ch.text, tip: ch.tip });
+    }
+    renderPanorama();
+  }
+
+  function advanceRound() {
+    P.answered = false;
+    if (P.qIdx + 1 < P.roundQuestions.length) {
+      P.qIdx += 1;
+      renderPanorama();
+    } else {
+      P.mode = 'done';
+      renderPanorama();
+    }
+  }
+
+  function advanceNextEvent() {
+    var s = STAGES[P.stageIdx] || STAGES[0];
+    var nextEv = P.eventIdx + 1;
+    var nextSt = P.stageIdx;
+    if (nextEv >= s.events.length) {
+      nextSt = (P.stageIdx + 1) % STAGES.length;
+      nextEv = 0;
+    }
+    P.stageIdx = nextSt;
+    P.eventIdx = nextEv;
+    var st = loadState();
+    st.stageIdx = nextSt; st.eventIdx = nextEv;
+    saveState(st);
+    var ns = STAGES[nextSt], ne = ns.events[nextEv];
+    P.mode = 'scene';
+    P.roundQuestions = buildRoundQuestions(ns, ne);
+    P.qIdx = 0;
+    P.answered = false;
+    P.wrongNotes = [];
+    renderAllHome();
+    renderPanorama();
+  }
+
+  function isUserMemberCached() {
+    try {
+      if (window.__MEMITEMS && typeof window.__MEMITEMS.isMember === 'function') {
+        var st = window.__tlMemST;
+        if (st && st.data && typeof st.data.is_member === 'boolean') return st.data.is_member;
+      }
+      if (window.__TL_PW1_MEMBER_MOCK === true) return true;
+    } catch (_) {}
+    return false;
+  }
+
+  function renderPanorama() {
+    var bg = $('tlpBg'), stgEl = $('tlpStage'), panel = $('tlpPanel');
+    if (!bg || !stgEl || !panel) return;
+
+    if (P.mode === 'level_exchange') {
+      var arrStage = STAGES[0];
+      var ex = LEVEL_EXCHANGES[P.exchangeStep] || LEVEL_EXCHANGES[0];
+      bg.src = arrStage.bg;
+      bg.style.objectPosition = arrStage.bgPos;
+      stgEl.textContent = '第 1 天 · 落地';
+      var bars = LEVEL_EXCHANGES.map(function (_, i) { return '<i class="' + (i <= P.exchangeStep ? 'on' : '') + '"></i>'; }).join('');
+      panel.innerHTML =
+        '<div class="tlp-who">' + esc(ex.speaker) + '</div>' +
+        '<div class="tlp-prog">' + bars + '</div>' +
+        '<div class="tlp-say" style="margin-top:8px">' + esc(ex.quote) + '<small>' + esc(ex.sub) + '</small></div>' +
+        '<div class="tlp-choices">' +
+          ex.choices.map(function (c) {
+            return '<button type="button" class="tlp-choice" data-pano="ex-choice" data-score="' + c.score + '"><b>' + esc(c.k) + '</b><span>' + esc(c.text) + '</span></button>';
+          }).join('') +
+        '</div>' +
+        '<div class="tl212-pnote">3 句从易到难，按回答定起始等级，之后题目跟着等级变。</div>';
+      return;
+    }
+
+    var stage = STAGES[P.stageIdx] || STAGES[1];
+    var ev = stage.events[P.eventIdx] || stage.events[0];
+    bg.src = stage.bg;
+    bg.style.objectPosition = stage.bgPos || 'center 20%';
+    stgEl.textContent = '第 ' + stage.day + ' 天 · ' + stage.name;
+
+    var harvest = getHarvestCount();
+
+    if (P.mode === 'done') {
+      var mem = isUserMemberCached();
+      var memRow = mem
+        ? '<div class="tlp-mem-note"><span>✨ 会员纠错小结：本段 ' + (P.wrongNotes.length ? (P.wrongNotes.length + ' 处可更地道') : '表达全部过关！') + '</span></div>'
+        : '<div class="tlp-mem-note"><span>✨ 完整奇奇追问与练后纠错小结为会员专享</span><button type="button" data-pano="open-mem">查看会员 ›</button></div>';
+
+      panel.innerHTML =
+        '<div class="tlp-who">' + esc(ev.doneTag || ('主线完成 · ' + ev.title)) + '</div>' +
+        '<div class="tlp-say">' + esc(ev.doneTitle) + '<small>趁下一件事来之前，家里还有两件事。</small></div>' +
+        '<div class="tlp-rows">' +
+          '<button type="button" class="tlp-row" data-pano="go-farm">' +
+            '<img src="img/life/farm-crop.png" style="object-position:center 80%" alt="菜地">' +
+            '<div class="t"><b>去家园收菜</b><small>' + (harvest > 0 ? (harvest + ' 块地可以收，收完再种上') : '去家园看看菜地，收完再种上') + '</small></div>' +
+            '<div class="go">去 ›</div>' +
+          '</button>' +
+          '<button type="button" class="tlp-row" data-pano="go-pet">' +
+            '<img src="img/life/pet-kiwi.webp" style="object-fit:contain;background:rgba(255,255,255,.14)" alt="奇奇">' +
+            '<div class="t"><b>去喂奇奇</b><small>喂完回到这里</small></div>' +
+            '<div class="go">去 ›</div>' +
+          '</button>' +
+          '<button type="button" class="tlp-row" data-pano="continue-main">' +
+            '<div class="em">🏠</div>' +
+            '<div class="t"><b>继续主线</b><small>' + esc(ev.nextHint || '进入下一件事') + '</small></div>' +
+            '<div class="go">继续 ›</div>' +
+          '</button>' +
+        '</div>' +
+        memRow;
+      return;
+    }
+
+    /* Scene question mode (p1) */
+    var q = P.roundQuestions[P.qIdx] || P.roundQuestions[0];
+    var fbHtml = '';
+    if (P.answered) {
+      fbHtml =
+        '<div class="tlp-fb">' +
+          '<div>' + (P.lastChoiceOk ? '✓ ' : '• ') + esc(P.lastTip) + '</div>' +
+          '<div class="tlp-fb-act">' +
+            '<span style="font-size:12px;color:#e6d8e8">第 ' + (P.qIdx + 1) + ' / ' + P.roundQuestions.length + ' 句</span>' +
+            '<button type="button" class="tlp-next-btn" data-pano="next-q">' + (P.qIdx + 1 < P.roundQuestions.length ? '继续下一句 ›' : '完成本段主线 ›') + '</button>' +
+          '</div>' +
+        '</div>';
+    }
+
+    panel.innerHTML =
+      '<div class="tlp-who">' + esc(q.who) + '</div>' +
+      '<div class="tlp-say">' + esc(q.quote) + '<small>' + esc(q.sub) + '</small></div>' +
+      '<div class="tlp-choices">' +
+        q.choices.map(function (c, i) {
+          var cls = 'tlp-choice';
+          if (P.answered) {
+            if (c.ok) cls += ' ok';
+            else if (i === P.lastChoiceIdx) cls += ' no';
+          }
+          return '<button type="button" class="' + cls + '" data-pano="q-choice" data-idx="' + i + '"><b>' + esc(c.k) + '</b><span>' + esc(c.text) + '</span></button>';
+        }).join('') +
+      '</div>' +
+      fbHtml +
+      '<div class="tlp-quest">' +
+        '<button type="button" data-pano="go-farm"><b>支线</b>' + (harvest > 0 ? ('菜地有 ' + harvest + ' 块可以收 ›') : '去家园收菜 ›') + '</button>' +
+        '<button type="button" data-pano="go-pet"><b>支线</b>奇奇在等你喂 ›</button>' +
+      '</div>';
+  }
+
+  /* ---------------- 3. CHAT ROOM: MOVE 「和奇奇聊英语」 HERE ---------------- */
+  function openQiqiChat() {
+    if (window.TLPW1 && typeof window.TLPW1.open === 'function') {
+      window.TLPW1.open();
+      return;
+    }
+    location.hash = '#qiqi';
+  }
+
+  function mountQiqiInChatRoom() {
+    var lobby = $('crLobby');
+    if (lobby) {
+      var lin = lobby.querySelector('.cr-lin');
+      if (lin && !lin.querySelector('.cr-qiqi-card')) {
+        var card = document.createElement('div');
+        card.className = 'cr-qiqi-card';
+        card.innerHTML =
+          '<div class="ic"><img src="img/life/pet-kiwi.webp" alt="奇奇"></div>' +
+          '<div class="tx">' +
+            '<div class="nm">和奇奇聊英语 <span class="vb">会员</span></div>' +
+            '<div class="sb">一对一英文私聊，随时纠错与追问（保持现有会员规则）</div>' +
+          '</div>' +
+          '<button type="button" class="go" data-cr-qiqi="open">开始聊 ›</button>';
+        card.addEventListener('click', function (e) {
+          e.preventDefault(); e.stopPropagation();
+          openQiqiChat();
+        });
+        var sec = lin.querySelector('.cr-lsec');
+        if (sec) lin.insertBefore(card, sec);
+        else lin.appendChild(card);
+      }
+    }
+    var hbtns = document.querySelector('#crPage .cr-hbtns');
+    if (hbtns && !hbtns.querySelector('[data-cr-qiqi]')) {
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'cr-pill';
+      btn.setAttribute('data-cr-qiqi', 'open');
+      btn.textContent = '🥝 和奇奇聊英语';
+      btn.addEventListener('click', function (e) {
+        e.preventDefault(); e.stopPropagation();
+        openQiqiChat();
+      });
+      hbtns.insertBefore(btn, hbtns.firstChild);
+    }
+  }
+
+  /* ---------------- 4. 300 金币 -> 3-DAY TRIAL MEMBERSHIP ---------------- */
+  function openSubscribeModal() {
+    var ov = $('qq499Ov');
+    if (ov) { ov.hidden = false; mountTrialExchange(); return; }
+    location.hash = '#subscribe';
+  }
+
+  function currentYM() {
+    var d = new Date();
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+  }
+
+  async function redeemTrialMembership(btn, noteEl) {
+    var isMem = isUserMemberCached();
+    if (window.TLPW1 && typeof window.TLPW1.checkMember === 'function') {
+      try { isMem = await window.TLPW1.checkMember(); } catch (_) {}
+    }
+    if (isMem) {
+      if (noteEl) noteEl.textContent = '你已是会员，无需兑换 3 天体验会员。';
+      return;
+    }
+    var coins = getCoins();
+    if (coins < 300) {
+      if (noteEl) noteEl.textContent = '当前 ' + coins + ' 金币，还差 ' + (300 - coins) + ' 金币即可兑换。';
+      return;
+    }
+    var ym = currentYM();
+    var localDone = null;
+    try { localDone = localStorage.getItem(LS_TRIAL_MONTH); } catch (_) {}
+    if (localDone === ym) {
+      if (noteEl) noteEl.textContent = '本月已兑换过 1 次，下个月 1 号可再次兑换。';
+      return;
+    }
+
+    if (btn) { btn.disabled = true; btn.textContent = '兑换中…'; }
+    try {
+      if (!window.sb || !window.sb.rpc) throw new Error('no_sb');
+      var res = await window.sb.rpc('redeem_trial_membership');
+      if (res && res.error) {
+        var msg = String(res.error.message || '');
+        if (msg.indexOf('already_member') >= 0) {
+          if (noteEl) noteEl.textContent = '你已是会员，无法兑换体验会员。';
+        } else if (msg.indexOf('already_redeemed_this_month') >= 0) {
+          if (noteEl) noteEl.textContent = '每人每月限兑换 1 次，本月已兑换过。';
+        } else if (msg.indexOf('insufficient_coins') >= 0) {
+          if (noteEl) noteEl.textContent = '金币不足 300，暂无法兑换。';
+        } else {
+          if (noteEl) noteEl.textContent = '预览分支提示：正式上线应用数据库迁移后即可实时扣除 300 金币并开通 3 天体验会员。';
+        }
+        return;
+      }
+      try { localStorage.setItem(LS_TRIAL_MONTH, ym); } catch (_) {}
+      if (noteEl) noteEl.textContent = '🎉 兑换成功！已开通 3 天体验会员（不自动续费）。';
+    } catch (_) {
+      if (noteEl) noteEl.textContent = '预览模式：需上线数据库函数 redeem_trial_membership 后生效。';
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = '300 金币兑换 3 天体验会员'; }
+    }
+  }
+
+  function buildTrialBox() {
+    var isMem = isUserMemberCached();
+    var coins = getCoins();
+    var wrap = document.createElement('div');
+    wrap.className = 'tl212-trial-box';
+    wrap.innerHTML =
+      '<div class="th">🪙 300 金币兑换 3 天体验会员</div>' +
+      '<div class="ts">每人每月限 1 次 · 仅 3 天体验（非整月，不自动续费）· 现有会员不可兑换</div>' +
+      '<button type="button" class="tb"' + (isMem ? ' disabled' : '') + '>' +
+        (isMem ? '你已是会员，无需兑换' : '300 金币兑换 3 天体验会员（当前 ' + coins + ' 金币）') +
+      '</button>' +
+      '<div class="ts tl212-trial-msg"></div>';
+    var btn = wrap.querySelector('.tb');
+    var msg = wrap.querySelector('.tl212-trial-msg');
+    if (btn && !isMem) {
+      btn.addEventListener('click', function (e) {
+        e.preventDefault(); e.stopPropagation();
+        redeemTrialMembership(btn, msg);
+      });
+    }
+    return wrap;
+  }
+
+  function mountTrialExchange() {
+    var subCard = document.querySelector('#qq499Ov .qq499-card');
+    if (subCard && !subCard.querySelector('.tl212-trial-box')) {
+      subCard.appendChild(buildTrialBox());
+    }
+    var pw1Mem = $('pw1Mem');
+    if (pw1Mem && !pw1Mem.querySelector('.tl212-trial-box')) {
+      pw1Mem.appendChild(buildTrialBox());
+    }
+  }
+
+  /* ---------------- 5. COINS TERMINOLOGY: 积分 -> 金币 (SAFE USER-FACING ONLY) ---------------- */
+  function replaceCoinsText(root) {
+    if (!root) return;
+    var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
+    var node;
+    while ((node = walker.nextNode())) {
+      var v = node.nodeValue;
+      if (!v || v.indexOf('积分') < 0) continue;
+      /* Keep 偷积分 intact per rules */
+      if (v.indexOf('偷积分') >= 0) continue;
+      node.nodeValue = v.replace(/积分/g, '金币');
+    }
+  }
+
+  function syncCoinLabels() {
+    ['tl69Pts', 'crPtsPill', 'crLbPts', 'crLobby', 'crRules', 'qq499Ov', 'pw1Mem', 'tl69MeView'].forEach(function (id) {
+      var el = $(id);
+      if (el) replaceCoinsText(el);
+    });
+  }
+
+  /* ---------------- Global Click Delegation ---------------- */
+  document.addEventListener('click', function (e) {
+    var actEl = e.target.closest && e.target.closest('[data-tl212]');
+    if (!actEl) return;
+    var act = actEl.getAttribute('data-tl212');
+    if (act === 'open-pano') {
+      e.preventDefault();
+      openPanorama();
+    } else if (act === 'go-farm') {
+      e.preventDefault();
+      if (typeof window.tl69SetTab === 'function') window.tl69SetTab('pet');
+    } else if (act === 'go-pet') {
+      e.preventDefault();
+      if (typeof window.tl69SetTab === 'function') window.tl69SetTab('pet');
+    } else if (act === 'go-wrong') {
+      e.preventDefault();
+      if (typeof window.tl69SetFocus === 'function') window.tl69SetFocus(true);
+      if (typeof window.openWrongBook === 'function') window.openWrongBook();
+      else if (typeof window.setPracticeTab === 'function') window.setPracticeTab('wrongbook');
+    } else if (act === 'pick-level') {
+      e.preventDefault();
+      openLevelModal();
+    }
+  });
+
+  /* ---------------- Boot & Sync ---------------- */
+  function syncAll() {
+    if (isLoggedIn()) {
+      renderAllHome();
+      mountQiqiInChatRoom();
+      mountTrialExchange();
+      syncCoinLabels();
+    }
+  }
+
+  var tmr = 0;
+  function scheduleSync() {
+    if (tmr) return;
+    tmr = setTimeout(function () { tmr = 0; syncAll(); }, 180);
+  }
+
+  function boot() {
+    syncAll();
+    if (window.MutationObserver) {
+      new MutationObserver(scheduleSync).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+    }
+    setInterval(syncAll, 4000);
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+  window.addEventListener('load', function () { setTimeout(syncAll, 400); });
+
+  window.tlLifePano = {
+    open: openPanorama,
+    close: closePanorama,
+    stages: STAGES,
+    setLevel: setLevel,
+    getLevel: getLevel,
+    sync: syncAll,
+    openLevelModal: openLevelModal
+  };
+})();
