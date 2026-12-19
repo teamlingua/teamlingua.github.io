@@ -26,22 +26,7 @@ body.tl69.tl69-tab-learn:not(.tl69-focus) #tl69Kiwi {
   display: none !important;
 }
 
-/* Sidebar & Bottom Tabs harmonized to cream/plum palette when on Learn home */
-body.tl69.tl69-tab-learn:not(.tl69-focus) #tl69Side {
-  background: #fffdf8 !important;
-  border-right: 1px solid #eadfcb !important;
-}
-body.tl69.tl69-tab-learn:not(.tl69-focus) #tl69Side nav button.on {
-  background: #f3eadb !important;
-  color: #4a2f52 !important;
-}
-body.tl69.tl69-tab-learn:not(.tl69-focus) #tl69Tabs {
-  background: #fffdf8 !important;
-  border-top: 1px solid #eadfcb !important;
-}
-body.tl69.tl69-tab-learn:not(.tl69-focus) #tl69Tabs button.on {
-  color: #4a2f52 !important;
-}
+/* Sidebar & Bottom Tabs: plum/cream overrides removed (rejected palette); see purple accent section at end */
 
 /* Show #tl212Home only on Learn home (not focus/practice mode) */
 #tl212Home { display: none; font-family: "Noto Sans CJK SC", "PingFang SC", system-ui, -apple-system, sans-serif; color: #3b2a3f; }
@@ -442,3 +427,85 @@ body.tl69.tl69-tab-learn:not(.tl69-focus) .tl-iv-banner {
 body.tl69.tl69-tab-learn:not(.tl69-focus):not(.tl69-landing) #tlq1Card {
   display: none !important;
 }
+
+/* ==================== T-212 color version 2: original warm white + purple accents ==================== */
+/* Logged-in Learn home: page background back to the platform warm white */
+body.tl69.tl69-tab-learn:not(.tl69-focus):not(.tl69-landing) {
+  background: #fffbf3 !important;
+  color: #3f2f1e;
+}
+body.tl69.tl69-tab-learn:not(.tl69-focus):not(.tl69-landing) #tl212Home,
+body.tl69.tl69-tab-learn:not(.tl69-focus):not(.tl69-landing) #tl212Rail { color: #3f2f1e; }
+
+/* Undo plum/cream overrides on sidebar & bottom tabs; purple active state on every logged-in page */
+body.tl69:not(.tl69-landing) #tl69Side { background: rgba(255,255,255,.45) !important; border-right: 1.5px solid #efe6d5 !important; }
+body.tl69:not(.tl69-landing) #tl69Side nav button.on,
+body.tl69:not(.tl69-landing) #tl69Side .nav button.on {
+  background: #ede9fe !important; color: #6d28d9 !important; box-shadow: none !important;
+}
+body.tl69:not(.tl69-landing) #tl69Side .nav button.on svg { color: #6d28d9 !important; }
+body.tl69:not(.tl69-landing) #tl69Tabs { background: rgba(255,251,243,.96) !important; border-top: 1px solid #efe6d5 !important; }
+body.tl69:not(.tl69-landing) #tl69Tabs button.on { color: #7c3aed !important; }
+body.tl69:not(.tl69-landing) #tl69Tabs button.on svg { color: #7c3aed !important; }
+
+/* Pills */
+.tl212-pill { background: #fff; border-color: #efe6d5; color: #3f2f1e; }
+button.tl212-pill:hover { background: #f5f3ff; border-color: #ddd6fe; }
+.tl212-top { color: #8a7460; }
+
+/* Cards: white with original light border (Qiqi card untouched) */
+.tl212-sec, .tl212-mini, .tl212-expr { background: #fff; border-color: #efe6d5; }
+.tl212-mini:hover { border-color: #c4b5fd; }
+.tl212-sec-h b { color: #3f2f1e; }
+.tl212-sec-h span { color: #8a7460; }
+.tl212-task { border-top-color: #f1ece1; }
+.tl212-ico { background: #f5f3ff; }
+.tl212-t b { color: #3f2f1e; }
+.tl212-t small { color: #8a7460; }
+.tl212-tag.main { background: linear-gradient(105deg, #7c3aed, #c026d3); color: #fff; }
+.tl212-tag.side { background: #f5f3ff; color: #7c3aed; }
+.tl212-mini .k { color: #8a7460; }
+.tl212-mini .v { color: #3f2f1e; }
+
+/* 今日一句 */
+.tl212-expr { border-left: 4px solid #a78bfa; }
+.tl212-expr .k { color: #7c3aed; }
+.tl212-expr .en { color: #3f2f1e; }
+.tl212-expr .zh { color: #5c4a36; }
+
+/* 单词擂台: original purple-to-pink gradient, white pill, purple text */
+.tl212-arena { background: linear-gradient(105deg, #7c3aed 0%, #c026d3 50%, #f43f5e 100%); }
+.tl212-arena .t small { color: rgba(255,255,255,.88); }
+.tl212-arena .btn { background: #fff; color: #7c3aed; }
+
+/* Level picker */
+.tl212-lvbox { background: #fff; border-color: #efe6d5; color: #3f2f1e; }
+.tl212-lvbox h3 { color: #3f2f1e; }
+.tl212-lvopt { border-color: #efe6d5; color: #3f2f1e; }
+.tl212-lvopt.on { border-color: #7c3aed; background: #f5f3ff; }
+.tl212-lvfoot .retest { background: #f5f3ff; color: #6d28d9; }
+.tl212-lvfoot .close { background: linear-gradient(105deg, #7c3aed, #c026d3); color: #fff; }
+
+/* Subscribe dialog: 300-coin trial box */
+.tl212-trial-box { background: #faf8ff; border-color: #ddd6fe; color: #3f2f1e; }
+.tl212-trial-box .th { color: #6d28d9; }
+.tl212-trial-box .ts { color: #5c4a36; }
+.tl212-trial-box .tb { background: linear-gradient(105deg, #7c3aed, #c026d3); color: #fff; }
+.tl212-trial-box .tb:disabled { background: #ede9fe; color: #8b7bb8; }
+
+/* Life panorama: gold accents -> light purple (readable on the dark scene) */
+.tlp-who { color: #c4b5fd; }
+.tlp-prog i.on { background: #a78bfa; }
+.tlp-choice b { color: #c4b5fd; }
+.tlp-fb { border-top-color: rgba(167,139,250,.5); color: #ede9fe; }
+.tlp-next-btn { color: #c4b5fd; }
+.tlp-quest { border-top-color: rgba(167,139,250,.55); color: #ede9fe; }
+.tlp-quest button { color: #ede9fe; }
+.tlp-quest button b { color: #c4b5fd; }
+.tlp-row .go { color: #c4b5fd; }
+.tlp-mem-note button { color: #c4b5fd; }
+
+/* Return-to-panorama bar on 家园 / pet */
+#tlPanoReturnBar { background: #6d28d9; border-color: rgba(196,181,253,.6); }
+#tlPanoReturnBar button { background: #fff; color: #6d28d9; }
+#tlPanoReturnBar .x { color: #ddd6fe; }
