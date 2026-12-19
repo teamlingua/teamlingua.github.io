@@ -436,3 +436,9 @@ body.tl69.tl69-tab-learn:not(.tl69-focus) .tl-iv-banner {
 @media (min-aspect-ratio: 1/1) {
   .tlp-fg { width: auto; height: 100%; left: 50%; right: auto; transform: translateX(-50%); }
 }
+
+/* T-212 review: hide the old 「每日任务」 card (daily 20 questions + chest) on the logged-in Learn home only.
+   The card and its daily-task/chest logic stay intact; it still renders elsewhere. */
+body.tl69.tl69-tab-learn:not(.tl69-focus):not(.tl69-landing) #tlq1Card {
+  display: none !important;
+}
