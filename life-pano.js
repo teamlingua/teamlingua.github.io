@@ -79,8 +79,8 @@
           cardCta: '帮 Qiqi 回司机',
           choices: [
             { k: 'A', text: 'The motorway is fine, whichever is faster.', ok: true, tip: '自然地道：说明走高速、怎么快怎么来。' },
-            { k: 'B', text: 'No motorway, I have no car.', ok: false, tip: '对方是在问路线选择，不是问你有没有车。' },
-            { k: 'C', text: 'What time is my flight?', ok: false, tip: '你已经落地了，这里是选路线。' }
+            { k: 'B', text: 'I\'m not sure. Which way do you recommend?', ok: false, tip: '能接上话，但没说清想走哪条；直接说走高速更干脆。' },
+            { k: 'C', text: 'Either is fine. Is it far from here?', ok: false, tip: '礼貌，但没有回答走哪条路线；先选一条再问距离更好。' }
           ],
           doneTag: '主线完成 · 顺利出发',
           doneTitle: '司机笑着走了最快的高速。',
@@ -96,8 +96,8 @@
           cardCta: '帮 Qiqi 选套餐',
           choices: [
             { k: 'A', text: 'Around 10GB should be plenty for maps and messages.', ok: true, tip: '清晰说出流量需求和用途，非常实用。' },
-            { k: 'B', text: 'I need a big table for two.', ok: false, tip: '这是餐厅订位的说法，不适合办卡场景。' },
-            { k: 'C', text: 'My passport is expired.', ok: false, tip: '没有回答流量需求。' }
+            { k: 'B', text: 'I\'m not sure. What do most people get?', ok: false, tip: '可以这样问，但没有说出自己的需求；A 更清楚。' },
+            { k: 'C', text: 'Do you have a plan with unlimited calls?', ok: false, tip: '问的是通话，没有回答店员问的流量。' }
           ],
           doneTag: '主线完成 · 手机连上网了',
           doneTitle: '电话卡装好，地图和消息都能用了。',
@@ -124,7 +124,7 @@
           choices: [
             { k: 'A', text: 'Could we do two weeks instead?', ok: true, tip: '礼貌又有商量余地，用 Could we... 缓和语气。' },
             { k: 'B', text: "I'll think about it and let you know.", ok: true, tip: '先留出思考空间，不仓促答应，也很得体。' },
-            { k: 'C', text: 'Sorry, what does bond mean?', ok: false, tip: 'bond 在新西兰/澳洲租房里就是「押金」。' }
+            { k: 'C', text: 'That\'s a lot. Could I pay two weeks now and the rest later?', ok: false, tip: '押金一般要一次付清，这样谈不太容易被接受；A 或 B 更合适。' }
           ],
           doneTag: '主线完成 · 押金谈成了',
           doneTitle: '房东同意押金改成两周。',
@@ -140,8 +140,8 @@
           cardCta: '帮 Qiqi 问账单',
           choices: [
             { k: 'A', text: 'Roughly how much are the bills per week?', ok: true, tip: 'Roughly how much... 问大概费用最地道。' },
-            { k: 'B', text: 'I never use Monday.', ok: false, tip: '表达有误，没有问到账单费用。' },
-            { k: 'C', text: 'Can I buy your house?', ok: false, tip: '这里是租房确认账单。' }
+            { k: 'B', text: 'Okay, Monday is fine.', ok: false, tip: '只答应了交租日，没有问到你想确认的账单费用。' },
+            { k: 'C', text: 'Does the rent include power and internet?', ok: false, tip: '相关，但房东已经说了要平摊，问每周大概多少更直接。' }
           ],
           doneTag: '主线完成 · 账单问清楚了',
           doneTitle: '房东发来了上个月的水电网明细。',
@@ -157,8 +157,8 @@
           cardCta: '帮 Qiqi 报修',
           choices: [
             { k: 'A', text: "It's completely cold since last night. Could someone take a look?", ok: true, tip: '说清现象、开始时间，并礼貌请求安排人来看。' },
-            { k: 'B', text: 'The weather is sunny today.', ok: false, tip: '答非所问啦，房东在问水温。' },
-            { k: 'C', text: 'I like cold soup.', ok: false, tip: '和热水器报修无关。' }
+            { k: 'B', text: 'It\'s just lukewarm, but it never gets properly hot.', ok: false, tip: '能接上话，但前后说法矛盾；说清楚“完全是凉的”房东才好判断。' },
+            { k: 'C', text: 'I\'m not sure, I haven\'t tried it yet.', ok: false, tip: '是你报修的，这样回答会让房东没法判断问题。' }
           ],
           doneTag: '主线完成 · 维修师傅约好了',
           doneTitle: '房东约了明天上午的维修师傅。',
@@ -174,8 +174,8 @@
           cardCta: '帮 Qiqi 回物业',
           choices: [
             { k: 'A', text: "Thursday at 2pm is fine—I'll be out, so feel free to use the spare key.", ok: true, tip: '清晰确认时间，并告知可以用备用钥匙。' },
-            { k: 'B', text: 'No inspection ever.', ok: false, tip: '合法提前通知的例行检查不能直接硬拒。' },
-            { k: 'C', text: 'Where is the supermarket?', ok: false, tip: '没有回应查房安排。' }
+            { k: 'B', text: 'Thursday doesn\'t work for me. Can we do another day?', ok: false, tip: '可以，但你周四不在家其实正好方便查房，A 更省事也更礼貌。' },
+            { k: 'C', text: 'Okay, thanks for letting me know.', ok: false, tip: '礼貌，但没说明你不在家、可以用备用钥匙，物业可能进不去。' }
           ],
           doneTag: '主线完成 · 查房顺利通过',
           doneTitle: '房子收拾得整整齐齐，查房一次通过。',
@@ -191,8 +191,8 @@
           cardCta: '帮 Qiqi 谈续租',
           choices: [
             { k: 'A', text: "I'd love to stay on—will the rent stay the same?", ok: true, tip: '先表达续租意愿，再自然确认房租。' },
-            { k: 'B', text: 'I forgot my birthday.', ok: false, tip: '和续租无关。' },
-            { k: 'C', text: 'Give me free rent.', ok: false, tip: '太生硬了，不符合正常沟通。' }
+            { k: 'B', text: 'I\'m not sure yet. Can I let you know next week?', ok: false, tip: '可以，但没有问到你关心的房租会不会变。' },
+            { k: 'C', text: 'Yes, I will renew. Thank you.', ok: false, tip: '直接答应了，但没问房租是否保持不变。' }
           ],
           doneTag: '主线完成 · 续租谈妥',
           doneTitle: '房东答应维持原价再续半年。',
@@ -208,8 +208,8 @@
           cardCta: '帮 Qiqi 约交接',
           choices: [
             { k: 'A', text: 'Friday morning after 10am works well—the place will be cleaned.', ok: true, tip: '给出明确时间并说明会打扫干净，退押金更顺利。' },
-            { k: 'B', text: 'Keep the keys forever.', ok: false, tip: '没有约交接时间。' },
-            { k: 'C', text: 'I just moved in.', ok: false, tip: '和退租场景矛盾。' }
+            { k: 'B', text: 'I\'m not sure yet. Can I confirm the day tomorrow?', ok: false, tip: '可以，但直接给一个时间会更快约好。' },
+            { k: 'C', text: 'Any time is fine, you can go in without me.', ok: false, tip: '退租检查最好双方在场，方便当场确认押金。' }
           ],
           doneTag: '主线完成 · 租房全流程通关',
           doneTitle: '押金顺利退回，租房这一课你拿捏住了。',
@@ -235,8 +235,8 @@
           cardCta: '帮 Qiqi 回 HR',
           choices: [
             { k: 'A', text: "Yes, I'm free after 10am tomorrow. Does 10:30 work for you?", ok: true, tip: '给出明确时段并反问确认，高效专业。' },
-            { k: 'B', text: "Don't call me.", ok: false, tip: '太生硬，会直接丢掉机会。' },
-            { k: 'C', text: 'I am eating lunch yesterday.', ok: false, tip: '时态和语义都不对。' }
+            { k: 'B', text: 'Sorry, tomorrow is a bit busy. Would later this week work?', ok: false, tip: '礼貌，但对方约的是明天，能约就尽量答应，免得错过机会。' },
+            { k: 'C', text: 'Yes, sure. What is the chat about?', ok: false, tip: '可以，但没有给出明天方便的时间，A 更具体。' }
           ],
           doneTag: '主线完成 · 约上初筛了',
           doneTitle: 'HR 发来了明天 10:30 的日程邀请。',
@@ -252,8 +252,8 @@
           cardCta: '帮 Qiqi 聊求职',
           choices: [
             { k: 'A', text: "I'm mainly looking at operations and project coordinator roles.", ok: true, tip: '直接说清目标方向，方便对方帮你留意机会。' },
-            { k: 'B', text: 'Anything, I do not know.', ok: false, tip: '太模糊，对方很难帮你推荐。' },
-            { k: 'C', text: 'This coffee is too small.', ok: false, tip: '偏题了。' }
+            { k: 'B', text: 'I\'m still exploring, so I\'m open to a few different roles.', ok: false, tip: '诚实，但比较笼统；说出具体方向更容易得到有用建议。' },
+            { k: 'C', text: 'I\'m looking for something with good growth opportunities.', ok: false, tip: '说的是期望，没有回答你在看哪类岗位。' }
           ],
           doneTag: '主线完成 · 拿到内推线索',
           doneTitle: '前辈帮你把简历转给了团队负责人，很快收到面试通知！',
@@ -279,8 +279,8 @@
           cardCta: '帮 Qiqi 答面试官',
           choices: [
             { k: 'A', text: "I have three years in operations, and I'd love to bring that experience to your growing team.", ok: true, tip: '简明讲经历 + 结合对方团队需求，开头很加分。' },
-            { k: 'B', text: 'Everything is on my CV, please read it.', ok: false, tip: '面试官想听你的表达和重点提炼，不能这么顶回去。' },
-            { k: 'C', text: 'I only want a holiday.', ok: false, tip: '不适合面试场合。' }
+            { k: 'B', text: 'I\'ve worked in a few different jobs, and this one seems interesting.', ok: false, tip: '没错，但太笼统；说出年限和相关经验更有说服力。' },
+            { k: 'C', text: 'I\'m interested because I\'m looking for a new job.', ok: false, tip: '只说了自己的需要，没有说明为什么是这个岗位。' }
           ],
           doneTag: '主线完成 · 开场稳住了',
           doneTitle: '面试官频频点头，顺着你的经历继续往下聊。',
@@ -296,8 +296,8 @@
           cardCta: '帮 Qiqi 提问',
           choices: [
             { k: 'A', text: 'What does success look like in the first 90 days for this role?', ok: true, tip: '非常经典的加分问题，展示你关注产出与上手速度。' },
-            { k: 'B', text: 'No, can I leave now?', ok: false, tip: '显得缺乏兴趣。' },
-            { k: 'C', text: 'How long is the lunch break?', ok: false, tip: '首轮面试把重心放在午休不太加分。' }
+            { k: 'B', text: 'No, I think you have covered everything. Thank you.', ok: false, tip: '礼貌，但错过了展示主动性的机会；问一个有深度的问题更好。' },
+            { k: 'C', text: 'When will I hear back from you?', ok: false, tip: '可以问，但偏流程；问岗位本身的问题更能体现专业度。' }
           ],
           doneTag: '主线完成 · 拿到 Offer 了！',
           doneTitle: '第二天就收到了录用邮件，准备入职上班！',
@@ -323,8 +323,8 @@
           cardCta: '帮 Qiqi 做汇报',
           choices: [
             { k: 'A', text: "I've finished the data section and I'll share the full draft by 3pm.", ok: true, tip: '先说已完成，再给明确交付时间，职场最受用。' },
-            { k: 'B', text: 'Maybe next year.', ok: false, tip: '不够专业，没有给出清晰时间。' },
-            { k: 'C', text: 'I forgot what report.', ok: false, tip: '职场沟通要主动对齐上下文。' }
+            { k: 'B', text: 'It\'s going okay. I\'ll send it when it\'s done.', ok: false, tip: '太笼统，没有说进度和交付时间。' },
+            { k: 'C', text: 'I haven\'t finished it yet, but I\'m working on it.', ok: false, tip: '诚实，但没说完成了哪部分、什么时候能交。' }
           ],
           doneTag: '主线完成 · 站会表现很稳',
           doneTitle: '主管说很清楚，同事也在群里给你点了个赞。',
@@ -340,8 +340,8 @@
           cardCta: '帮 Qiqi 回房东',
           choices: [
             { k: 'A', text: "Yes, I'm keen! Could we keep the current rent and confirm by Friday?", ok: true, tip: '上班再忙也能干净利落回房东：表态 + 确认价格 + 给节点。' },
-            { k: 'B', text: 'I am at work, never message me.', ok: false, tip: '语气太冲，没必要和房东闹僵。' },
-            { k: 'C', text: 'Who is my boss?', ok: false, tip: '答非所问。' }
+            { k: 'B', text: 'Thanks for asking. Can I get back to you by the weekend?', ok: false, tip: '礼貌，但没有表明态度；A 更明确。' },
+            { k: 'C', text: 'Maybe. I need to think about where I want to live.', ok: false, tip: '含糊，房东不知道你是否愿意续租。' }
           ],
           doneTag: '主线完成 · 工作生活两不误',
           doneTitle: '房东很快回了个赞。工作稳了，住处也稳了。',
@@ -507,7 +507,7 @@
     return (
       '<div class="tl212-qiqi-card" data-tl212="open-pano" role="button" tabindex="0">' +
         '<div class="tl212-qiqi-head">' +
-          '<div class="tl212-qiqi-av"><img src="img/life/pet-kiwi.webp" alt="Qiqi"></div>' +
+          '<div class="tl212-qiqi-av"><img src="img/life/qiqi-avatar.png" alt="Qiqi"></div>' +
           '<div class="tl212-qiqi-meta">' +
             '<div class="tl212-qiqi-title">Qiqi 急找你</div>' +
             '<div class="tl212-qiqi-sub">' + esc(ev.cardSub || (stage.name + '章节')) + '</div>' +
@@ -700,6 +700,7 @@
     el.innerHTML =
       '<div class="tlp-screen">' +
         '<img class="tlp-bg" id="tlpBg" alt="">' +
+        '<img class="tlp-fg" id="tlpFg" alt="" hidden>' +
         '<div class="tlp-topshade"></div>' +
         '<div class="tlp-shade"></div>' +
         '<button type="button" class="tlp-back" data-pano="home"><i>‹</i>主页</button>' +
@@ -784,6 +785,135 @@
     }
   }
 
+  /* T-212 review: follow-up lines are scene replies written per event.
+     qbank-data.js items are listening/reading comprehension questions, so their options are
+     answers about a text, not replies to the person in the scene. The bank itself is unchanged.
+     Each follow-up has a short version for 入门/基础 (lv <= 1) and a fuller version otherwise. */
+  var FOLLOWUPS = {
+    arr_taxi: [
+      { who: '司机', q: 'Great. It should take about 25 minutes. Where are you staying?', zh: '司机确认走高速，问你住在哪里。',
+        lo: [['A', "I'm staying near the university.", 1], ['B', 'Yes, 25 minutes is fine.', 0], ['C', 'I am staying for three months.', 0]],
+        hi: [['A', "I'm staying at a place near the university. Here's the address.", 1], ['B', "That's fine, I'm not in a hurry.", 0], ['C', 'Could you tell me where the airport is?', 0]] },
+      { who: '司机', q: 'Would you like me to help with your bags when we arrive?', zh: '快到了，司机问要不要帮你拿行李。',
+        lo: [['A', 'Yes, please. Thank you!', 1], ['B', 'No, the bags are heavy.', 0], ['C', 'Yes, please help me with the taxi.', 0]],
+        hi: [['A', "That would be great, thank you. I've got two heavy suitcases.", 1], ['B', "No thanks, I'll manage. Could you open the boot?", 1], ['C', 'Yes, I have arrived already.', 0]] }
+    ],
+    arr_sim: [
+      { who: '店员', q: 'Would you like a prepaid plan or a monthly plan?', zh: '店员问你要预付费还是月付套餐。',
+        lo: [['A', 'Prepaid, please.', 1], ['B', 'A monthly plan has more data.', 0], ['C', 'I need about 10GB this month.', 0]],
+        hi: [['A', "Prepaid, please. I'd rather not sign up for a contract.", 1], ['B', "What's the difference between the two?", 1], ['C', 'Monthly is fine, but I only need a map.', 0]] },
+      { who: '店员', q: 'Can I see your passport, please?', zh: '店员要看你的护照。',
+        lo: [['A', 'Sure, here you are.', 1], ['B', 'Sure, I need a SIM card.', 0], ['C', 'Sorry, I left my passport at home.', 0]],
+        hi: [['A', 'Of course, here it is.', 1], ['B', 'Is a photo of my passport okay, or do you need the original?', 1], ['C', 'Sure. Can I have a bigger data plan?', 0]] }
+    ],
+    rent_bond: [
+      { who: '房东', q: 'The bond is held by Tenancy Services, not by me.', zh: '房东解释押金由租赁服务机构保管。',
+        lo: [['A', 'Okay, I understand. Thank you.', 1], ['B', 'Okay, so I pay the bond to you directly?', 0], ['C', 'Okay, and when do I get the bond back?', 0]],
+        hi: [['A', "Okay, that makes sense. Will I get a receipt when I pay it?", 1], ['B', "Good to know. I'll transfer it before I move in.", 1], ['C', 'Okay, so the bond is part of the rent?', 0]] },
+      { who: '房东', q: 'When would you like to move in?', zh: '房东问你想什么时候搬进来。',
+        lo: [['A', 'This Saturday, if possible.', 1], ['B', 'Yes, the room is nice.', 0], ['C', 'I moved out last Saturday.', 0]],
+        hi: [['A', 'This Saturday would be ideal, if that works for you.', 1], ['B', 'Could I move in at the start of next month?', 1], ['C', 'I would like to move out soon.', 0]] }
+    ],
+    rent_pay: [
+      { who: '房东', q: 'Bills are usually about $30 a week, depending on usage.', zh: '房东说账单每周大约 30 纽币，看用量。',
+        lo: [['A', 'Okay, thanks. How do I pay?', 1], ['B', 'Okay, I will pay on Monday.', 0], ['C', 'Okay, that is less than the rent.', 0]],
+        hi: [['A', "Thanks. Should I pay the bills to you, or set up my own accounts?", 1], ['B', 'Got it. Is internet included in that, or separate?', 1], ['C', 'Okay, so the bond is $30?', 0]] },
+      { who: '房东', q: 'You can pay the rent by bank transfer.', zh: '房东说房租可以银行转账。',
+        lo: [['A', 'Okay. Can I have your bank account number?', 1], ['B', 'Okay, I can pay by card.', 0], ['C', 'No, I pay the bond by transfer.', 0]],
+        hi: [['A', 'Sounds good. Could you send me the account details?', 1], ['B', 'Sure. Should I use my name as the reference?', 1], ['C', 'Okay, I will pay the bond to the bank.', 0]] }
+    ],
+    rent_repair: [
+      { who: '房东', q: 'Thanks for letting me know. A plumber can come on Wednesday morning.', zh: '房东说周三上午可以请水管工来修。',
+        lo: [['A', 'Wednesday morning is fine. Thank you.', 1], ['B', 'Yes, the water is still cold.', 0], ['C', 'No, Wednesday is too soon for me.', 0]],
+        hi: [['A', "Wednesday morning works. I'll be home to let them in.", 1], ['B', 'Could someone come sooner? Cold showers are pretty tough.', 1], ['C', 'Wednesday is fine, but the water is hot now.', 0]] },
+      { who: '房东', q: 'Will someone be home to let the plumber in?', zh: '房东问到时候有没有人在家给水管工开门。',
+        lo: [['A', 'Yes, I will be home.', 1], ['B', 'Yes, the plumber can come.', 0], ['C', 'No, the plumber can let himself in.', 0]],
+        hi: [['A', "Yes, I'll be home all morning.", 1], ['B', "I'll be at work, but I can leave a key with my flatmate.", 1], ['C', 'Yes, the plumber can fix it himself.', 0]] }
+    ],
+    rent_inspect: [
+      { who: '物业', q: 'Great. Please make sure the smoke alarms are working.', zh: '物业请你确认烟雾报警器能正常工作。',
+        lo: [['A', 'Okay, I will check them.', 1], ['B', 'Okay, I will be out on Thursday.', 0], ['C', 'Okay, please use the spare key.', 0]],
+        hi: [['A', "Will do. I'll test them before Thursday.", 1], ['B', 'Sure. Is there anything else I should prepare?', 1], ['C', 'Okay, I will use the spare key.', 0]] },
+      { who: '物业', q: 'Would you like us to send the inspection report afterwards?', zh: '物业问查房后要不要把检查报告发给你。',
+        lo: [['A', 'Yes, please send it to me.', 1], ['B', 'Yes, please come on Thursday.', 0], ['C', 'No, thank you. I will be there.', 0]],
+        hi: [['A', 'Yes, please. Email is best for me.', 1], ['B', "That would be helpful, thank you.", 1], ['C', 'Yes, please inspect on Friday.', 0]] }
+    ],
+    rent_renew: [
+      { who: '房东', q: 'The rent will go up by $15 a week if you renew.', zh: '房东说续租的话每周涨 15 纽币。',
+        lo: [['A', 'Okay. Can I think about it?', 1], ['B', 'Okay, I will renew.', 0], ['C', 'Okay, $15 is fine for the bond.', 0]],
+        hi: [['A', 'I see. Is there any room to keep it closer to the current rent?', 1], ['B', "Thanks for letting me know. I'll think it over and reply by Friday.", 1], ['C', 'Okay, so my bond will go up?', 0]] },
+      { who: '房东', q: 'Let me know by the end of the month.', zh: '房东请你月底前答复。',
+        lo: [['A', 'Okay, I will tell you before then.', 1], ['B', 'Okay, I will renew next month.', 0], ['C', 'Yes, I will move out at the end of the month.', 0]],
+        hi: [['A', "Sure, I'll let you know well before the end of the month.", 1], ['B', 'No problem. Could you send me the new agreement to look over?', 1], ['C', 'Sure, I will move out next month.', 0]] }
+    ],
+    rent_moveout: [
+      { who: '房东', q: 'Friday at 10 works. Please leave the place clean.', zh: '房东同意周五 10 点，请你把房子打扫干净。',
+        lo: [['A', 'Okay, I will clean it before Friday.', 1], ['B', 'Okay, I will clean it next month.', 0], ['C', 'Okay, I will leave the keys on Friday.', 0]],
+        hi: [['A', "Will do. I'll have everything cleaned and cleared out by then.", 1], ['B', 'Sure. Should I leave the keys with you at the inspection?', 1], ['C', 'Okay, I will clean it after I move in.', 0]] },
+      { who: '房东', q: 'Which account should we refund the bond to?', zh: '房东问押金退到哪个账户。',
+        lo: [['A', 'To my bank account, please.', 1], ['B', 'Yes, Friday at 10 is good.', 0], ['C', 'To the landlord, please.', 0]],
+        hi: [['A', "Please refund it to my bank account. I'll send you the details.", 1], ['B', 'The same account I paid the bond from, please.', 1], ['C', 'Please refund it on Friday at 10.', 0]] }
+    ],
+    job_call: [
+      { who: 'HR', q: 'Great, 10:30 tomorrow works. Is this number the best way to reach you?', zh: 'HR 确认明天 10:30，问这个号码是不是联系你的最佳方式。',
+        lo: [['A', 'Yes, this number is fine.', 1], ['B', 'Yes, 10:30 tomorrow is fine.', 0], ['C', 'No, please call me in the morning.', 0]],
+        hi: [['A', 'Yes, this number is best. Feel free to call me then.', 1], ['B', 'Yes, or you can email me if you need to reschedule.', 1], ['C', 'Yes, I sent my CV yesterday.', 0]] },
+      { who: 'HR', q: 'Perfect. Do you have any questions before tomorrow?', zh: 'HR 问你明天之前有没有什么想问的。',
+        lo: [['A', 'No, thank you. See you tomorrow.', 1], ['B', 'Yes, I am free at 10:30.', 0], ['C', 'No, I will call you tomorrow.', 0]],
+        hi: [['A', 'Will it be a phone call or a video call?', 1], ['B', "No, that's all clear. Thanks for calling.", 1], ['C', 'Yes, what time is it now?', 0]] }
+    ],
+    job_coffee: [
+      { who: '前辈', q: 'Operations is a good area. Have you applied anywhere yet?', zh: '前辈说运营方向不错，问你有没有投过简历。',
+        lo: [['A', 'Yes, I applied to two companies.', 1], ['B', 'Yes, I am looking at operations.', 0], ['C', 'No, I have not decided on a role yet.', 0]],
+        hi: [['A', "Yes, I've applied to a couple of coordinator roles this week.", 1], ['B', "Not yet. I'm still polishing my CV.", 1], ['C', 'Yes, I am focusing on operations.', 0]] },
+      { who: '前辈', q: 'Would you like me to look over your CV?', zh: '前辈问要不要帮你看看简历。',
+        lo: [['A', 'Yes, please. That would help a lot.', 1], ['B', 'Yes, I have a CV.', 0], ['C', 'No, thank you. I already sent it.', 0]],
+        hi: [['A', "That would be really helpful, thank you. I'll email it to you.", 1], ['B', 'Yes, please. Any feedback on the experience section would be great.', 1], ['C', 'Yes, I have applied already.', 0]] }
+    ],
+    int_intro: [
+      { who: '面试官', q: 'Thanks. What would you say is your biggest strength?', zh: '面试官接着问你最大的优势是什么。',
+        lo: [['A', 'I am good at planning and working with people.', 1], ['B', 'I have three years of experience.', 0], ['C', 'My biggest strength is this company.', 0]],
+        hi: [['A', "I'm very organised, and I stay calm when priorities change.", 1], ['B', "I'm a strong communicator and I work well across teams.", 1], ['C', 'My biggest strength is that I want this job.', 0]] },
+      { who: '面试官', q: 'Why are you leaving your current job?', zh: '面试官问你为什么离开现在的工作。',
+        lo: [['A', 'I want to learn new things and grow.', 1], ['B', 'I want to leave because this job is new.', 0], ['C', 'I am leaving my current job next year.', 0]],
+        hi: [['A', "I've learned a lot there, and I'm ready for a bigger challenge.", 1], ['B', "I'm looking for a role where I can take on more responsibility.", 1], ['C', 'Because this role interests me and I have three years.', 0]] }
+    ],
+    int_ask: [
+      { who: '面试官', q: "Success means settling in quickly and owning a project by month three.", zh: '面试官回答了前 90 天怎样算成功。',
+        lo: [['A', 'That sounds great. Thank you.', 1], ['B', 'Yes, that is what success means.', 0], ['C', 'That sounds great, but I have no questions.', 0]],
+        hi: [['A', "That's helpful, thank you. I'd enjoy taking ownership of a project early.", 1], ['B', 'Good to know. What support do new team members usually get?', 1], ['C', 'Thank you. I have no projects.', 0]] },
+      { who: '面试官', q: "We'll be in touch by the end of next week.", zh: '面试官说下周末前会联系你。',
+        lo: [['A', 'Thank you. I look forward to hearing from you.', 1], ['B', 'Thank you. See you next week for the job.', 0], ['C', 'Yes, I will be in touch next week.', 0]],
+        hi: [['A', 'Thank you for your time. I look forward to hearing from you.', 1], ['B', 'Great, thanks. Should I follow up by email if I have more questions?', 1], ['C', 'Thank you, I will contact you for the interview.', 0]] }
+    ],
+    work_standup: [
+      { who: '主管', q: 'Thanks. Is anything blocking you?', zh: '主管问有没有什么卡住你的地方。',
+        lo: [['A', 'No, everything is on track.', 1], ['B', 'Yes, I will share the draft by 3pm.', 0], ['C', 'No, I am blocked by the meeting.', 0]],
+        hi: [['A', "No blockers at the moment. I'm on track for 3pm.", 1], ['B', "I'm waiting on the sales numbers, but I've followed up.", 1], ['C', 'Yes, I finished the data section.', 0]] },
+      { who: '主管', q: 'Could you share the draft with the team as well?', zh: '主管问能不能也把草稿发给团队。',
+        lo: [['A', 'Sure, I will send it to everyone.', 1], ['B', 'Sure, I will send the draft by 3pm.', 0], ['C', 'No, I will share it with the client.', 0]],
+        hi: [['A', "Of course. I'll copy the team in when I send it.", 1], ['B', 'Sure. Would you like their feedback before the final version?', 1], ['C', 'Sure, I will share it with the client.', 0]] }
+    ],
+    work_landlord_return: [
+      { who: '房东', q: 'Yes, the rent can stay the same. Can you confirm by Friday?', zh: '房东同意房租不变，问你能不能周五前确认。',
+        lo: [['A', 'Yes, I will confirm by Friday.', 1], ['B', 'Yes, the rent can stay the same.', 0], ['C', 'No, I cannot confirm the rent.', 0]],
+        hi: [['A', "Great, thanks. I'll confirm by Friday.", 1], ['B', 'Perfect. Could you send me the renewal agreement to check?', 1], ['C', 'Yes, I will extend for six weeks.', 0]] },
+      { who: '房东', q: 'Do you need anything fixed before you decide?', zh: '房东问你决定之前有没有需要修的东西。',
+        lo: [['A', 'No, everything is fine. Thanks.', 1], ['B', 'Yes, I will confirm by Friday.', 0], ['C', 'No, the rent is fine.', 0]],
+        hi: [['A', 'Thanks for asking. The kitchen tap has been dripping a little.', 1], ['B', "Nothing urgent, thanks. I'll let you know about the lease by Friday.", 1], ['C', 'Yes, please fix the rent.', 0]] }
+    ]
+  };
+
+  function followupChoices(f, lv) {
+    var arr = lv <= 1 ? f.lo : f.hi;
+    return arr.map(function (c) {
+      return {
+        k: c[0], text: c[1], ok: !!c[2],
+        tip: c[2] ? '很自然，接住了对方的话。' : '语法没问题，但没有很好回应' + f.who + '刚才说的话，换成更贴合的回答更好。'
+      };
+    });
+  }
+
   function buildRoundQuestions(stage, ev) {
     var qs = [];
     /* Question 1: the iconic stage event prompt */
@@ -794,31 +924,15 @@
       sub: ev.zh,
       choices: ev.choices.map(function (c) { return { k: c.k, text: c.text, ok: !!c.ok, tip: c.tip }; })
     });
-    /* Questions 2-3: reused from existing qbank-data.js matching stage + user English level */
+    /* Questions 2-3: scene follow-ups for this event, worded for the user's level */
     var lv = getLevel();
-    var bankQs = pickBankQuestions(stage, lv, 2);
-    var letters = ['A', 'B', 'C', 'D'];
-    bankQs.forEach(function (bq) {
-      var opts = bq.options.slice(0, 3);
-      var ansIdx = bq.answerIndex;
-      if (ansIdx >= opts.length) {
-        opts[opts.length - 1] = bq.options[ansIdx];
-        ansIdx = opts.length - 1;
-      }
-      var title = bq.context ? ('场景对话：“' + String(bq.context).slice(0, 95) + '”') : (bq.audioText ? ('听/读一句：“' + String(bq.audioText).slice(0, 95) + '”') : bq.prompt);
+    (FOLLOWUPS[ev.id] || []).slice(0, 2).forEach(function (f) {
       qs.push({
-        isStory: false,
-        who: '奇奇 · ' + stage.name + '实战',
-        quote: title,
-        sub: bq.prompt || '选出最合适的一项：',
-        choices: opts.map(function (txt, idx) {
-          return {
-            k: letters[idx],
-            text: txt,
-            ok: idx === ansIdx,
-            tip: bq.explanation || (idx === ansIdx ? '答对了，表达很准确！' : '正确选项是 ' + letters[ansIdx] + '：' + opts[ansIdx])
-          };
-        })
+        isStory: true,
+        who: '奇奇',
+        quote: f.who + (f.who === '物业' || f.who === '房东' ? '回复' : '说') + '：“' + f.q + '”',
+        sub: f.zh + '你怎么回？',
+        choices: followupChoices(f, lv)
       });
     });
     return qs;
@@ -961,6 +1075,19 @@
     return false;
   }
 
+  /* T-212 review: letterboxed scenes (interview, work) are cropped to the picture area.
+     Those are shown whole (width-fit, top area) over a blurred fill so no character is cut off. */
+  var LETTERBOX_FIXED = { interview: 1, work: 1 };
+  function setPanoBg(stage) {
+    var bg = $('tlpBg'), fg = $('tlpFg');
+    if (!bg) return;
+    bg.src = stage.bg;
+    bg.style.objectPosition = stage.bgPos || 'center 20%';
+    var fill = !!LETTERBOX_FIXED[stage.id];
+    bg.classList.toggle('tlp-bg-blur', fill);
+    if (fg) { fg.hidden = !fill; if (fill) fg.src = stage.bg; }
+  }
+
   function renderPanorama() {
     var bg = $('tlpBg'), stgEl = $('tlpStage'), panel = $('tlpPanel');
     if (!bg || !stgEl || !panel) return;
@@ -968,8 +1095,7 @@
     if (P.mode === 'level_exchange') {
       var arrStage = STAGES[0];
       var ex = LEVEL_EXCHANGES[P.exchangeStep] || LEVEL_EXCHANGES[0];
-      bg.src = arrStage.bg;
-      bg.style.objectPosition = arrStage.bgPos;
+      setPanoBg(arrStage);
       stgEl.textContent = '第 1 天 · 落地';
       var bars = LEVEL_EXCHANGES.map(function (_, i) { return '<i class="' + (i <= P.exchangeStep ? 'on' : '') + '"></i>'; }).join('');
       panel.innerHTML =
@@ -987,8 +1113,7 @@
 
     var stage = STAGES[P.stageIdx] || STAGES[1];
     var ev = stage.events[P.eventIdx] || stage.events[0];
-    bg.src = stage.bg;
-    bg.style.objectPosition = stage.bgPos || 'center 20%';
+    setPanoBg(stage);
     stgEl.textContent = '第 ' + stage.day + ' 天 · ' + stage.name;
 
     var harvest = getHarvestCount();
@@ -1074,7 +1199,7 @@
         var card = document.createElement('div');
         card.className = 'cr-qiqi-card';
         card.innerHTML =
-          '<div class="ic"><img src="img/life/pet-kiwi.webp" alt="奇奇"></div>' +
+          '<div class="ic"><img src="img/life/qiqi-avatar.png" alt="奇奇"></div>' +
           '<div class="tx">' +
             '<div class="nm">和奇奇聊英语 <span class="vb">会员</span></div>' +
             '<div class="sb">一对一英文私聊，随时纠错与追问（保持现有会员规则）</div>' +

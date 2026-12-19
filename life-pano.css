@@ -83,7 +83,7 @@ button.tl212-pill:hover { background: #f3eadb; border-color: #d9c8ae; }
   display: flex; align-items: center; justify-content: center;
   overflow: hidden; box-shadow: 0 3px 10px rgba(0,0,0,0.2);
 }
-.tl212-qiqi-av img { width: 42px; height: 42px; object-fit: contain; }
+.tl212-qiqi-av img { width: 42px; height: 42px; object-fit: cover; border-radius: 50%; }
 .tl212-qiqi-meta { flex: 1; min-width: 0; }
 .tl212-qiqi-title { font-size: 17px; font-weight: 800; color: #fff; line-height: 1.25; }
 .tl212-qiqi-sub { font-size: 12.5px; color: #f6d594; margin-top: 3px; font-weight: 600; }
@@ -418,4 +418,21 @@ body.tl69.tl69-tab-learn:not(.tl69-focus) #practiceChrome,
 body.tl69.tl69-tab-learn:not(.tl69-focus) #tlIvBanner,
 body.tl69.tl69-tab-learn:not(.tl69-focus) .tl-iv-banner {
   display: none !important;
+}
+
+/* T-212 review: cropped letterbox scenes fill the screen without cutting characters */
+.tlp-bg.tlp-bg-blur {
+  object-fit: cover; object-position: center center;
+  filter: blur(26px) brightness(0.82);
+  transform: scale(1.18);
+}
+.tlp-fg {
+  position: absolute; left: 0; right: 0; top: 0; width: 100%; height: auto;
+  display: block; pointer-events: none;
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 72%, rgba(0,0,0,0) 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 72%, rgba(0,0,0,0) 100%);
+}
+.tlp-fg[hidden] { display: none !important; }
+@media (min-aspect-ratio: 1/1) {
+  .tlp-fg { width: auto; height: 100%; left: 50%; right: auto; transform: translateX(-50%); }
 }
