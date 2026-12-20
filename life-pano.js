@@ -999,11 +999,19 @@
     } else if (typeof window.tl69SetTab === 'function') {
       window.tl69SetTab('pet');
     }
+    /* T-212c: 「喂宠物」 opens the pet house (house view with 喂食); the farm task stays on the garden. */
+    function petHouse(on) {
+      try {
+        if (window.tlFarm && typeof window.tlFarm.house === 'function') { window.tlFarm.house(!!on); return true; }
+      } catch (_) {}
+      return false;
+    }
     if (kind === 'pet') {
-      setTimeout(function () {
-        var feedBtn = document.querySelector('[data-farm-act="feed"], .tf-pet-btn, #petPanelSlot');
-        if (feedBtn && feedBtn.scrollIntoView) { try { feedBtn.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (_) {} }
-      }, 220);
+      if (!petHouse(true)) {
+        setTimeout(function () { petHouse(true); }, 250);
+      }
+    } else {
+      petHouse(false);
     }
   }
 
