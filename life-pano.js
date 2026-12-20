@@ -6,6 +6,7 @@
   var LS_LEVEL = 'tl212_en_level_v1';
   var LS_LEVEL_DONE = 'tl212_level_done_v1';
   var LS_TRIAL_MONTH = 'tl212_trial_redeemed_ym';
+  var LS_DAILY_TASKS = 'tl212_daily_tasks_v1';
 
   var LEVELS = [
     { lv: 0, name: '入门', code: 'A0', desc: '零基础起步，常用词与短句' },
@@ -358,7 +359,7 @@
       .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   }
 
-  function getApp() { return window.__TL_APP || {}; }
+  function getApp() { return window.appState || window.__TL_APP || {}; }
   function getUser() {
     var a = getApp();
     return a.currentUser || a.user || null;
@@ -368,14 +369,14 @@
   }
 
   function getLevel() {
+    var a = getApp();
+    if (typeof a.currentLevel === 'number' && a.currentLevel >= 0 && a.currentLevel <= 5) return a.currentLevel;
     var v = null;
     try { v = localStorage.getItem(LS_LEVEL); } catch (_) {}
     if (v != null && v !== '') {
       var n = parseInt(v, 10);
       if (!isNaN(n) && n >= 0 && n <= 5) return n;
     }
-    var a = getApp();
-    if (typeof a.currentLevel === 'number' && a.currentLevel >= 0 && a.currentLevel <= 5) return a.currentLevel;
     return 3; /* default 进阶 */
   }
   function setLevel(lv) {
@@ -410,10 +411,10 @@
     if (typeof a.userPoints === 'number') return a.userPoints;
     var el = $('tl69Pts');
     if (el) {
-      var m = (el.textContent || '').match(/d+/);
+      var m = (el.textContent || '').match(/\d+/);
       if (m) return parseInt(m[0], 10);
     }
-    return 74;
+    return 0;
   }
   function getStreak() {
     var u = getUser(), a = getApp();
@@ -421,20 +422,20 @@
     if (typeof a.streak === 'number') return a.streak;
     var el = $('tl69Streak');
     if (el) {
-      var m = (el.textContent || '').match(/d+/);
+      var m = (el.textContent || '').match(/\d+/);
       if (m) return parseInt(m[0], 10);
     }
-    return 15;
+    return 0;
   }
   function getWrongCount() {
     var b = $('wrongBookDueBadge');
     if (b && !b.classList.contains('hidden')) {
       var n = parseInt((b.textContent || '').trim(), 10);
-      if (!isNaN(n) && n > 0) return n;
+      if (!isNaN(n) && n >= 0) return n;
     }
     var a = getApp();
     if (Array.isArray(a.wrongBook)) return a.wrongBook.length;
-    return 2;
+    return 0;
   }
   function getHarvestCount() {
     try {
@@ -442,8 +443,162 @@
         var c = window.tlFarm.readyCount();
         if (typeof c === 'number' && c >= 0) return c;
       }
+      if (window.tlFarm && window.tlFarm.state && Array.isArray(window.tlFarm.state.plots)) {
+        return window.tlFarm.state.plots.filter(function (p) { return p && p.state === 'ready'; }).length;
+      }
     } catch (_) {}
-    return 2;
+    return 0;
+  }
+
+  /* ---------------- Daily Tasks Tracking & +50 Coins Bonus (1x/day NZ time) ---------------- */
+  function aucklandTodayStr() {
+    try {
+      var parts = new Intl.DateTimeFormat('en-CA', {
+        timeZone: 'Pacific/Auckland',
+        year: 'numeric', month: '2-digit', day: '2-digit'
+      }).formatToParts(new Date());
+      var y = '', m = '', d = '';
+      parts.forEach(function (p) {
+        if (p.type === 'year') y = p.value;
+        if (p.type === 'month') m = p.value;
+        if (p.type === 'day') d = p.value;
+      });
+      if (y && m && d) return y + '-' + m + '-' + d;
+    } catch (_) {}
+    var dt = new Date();
+    return dt.getFullYear() + '-' + String(dt.getMonth() + 1).padStart(2, '0') + '-' + String(dt.getDate()).padStart(2, '0');
+  }
+
+  function dailyTaskStorageKey() {
+    var u = getUser();
+    var uid = (u && u.id) ? String(u.id) : 'anon';
+    return LS_DAILY_TASKS + ':' + uid;
+  }
+
+  function loadDailyTasks() {
+    var day = aucklandTodayStr();
+    try {
+      var raw = JSON.parse(localStorage.getItem(dailyTaskStorageKey()) || 'null');
+      if (raw && raw.day === day && raw.done) {
+        return {
+          day: day,
+          done: {
+            main: !!raw.done.main,
+            farm: !!raw.done.farm,
+            pet: !!raw.done.pet,
+            wrong: !!raw.done.wrong
+          },
+          bonusClaimed: !!raw.bonusClaimed,
+          bonusError: ''
+        };
+      }
+    } catch (_) {}
+    return {
+      day: day,
+      done: { main: false, farm: false, pet: false, wrong: false },
+      bonusClaimed: false,
+      bonusError: ''
+    };
+  }
+
+  function saveDailyTasks(dt) {
+    try {
+      localStorage.setItem(dailyTaskStorageKey(), JSON.stringify({
+        day: dt.day,
+        done: dt.done,
+        bonusClaimed: !!dt.bonusClaimed
+      }));
+    } catch (_) {}
+  }
+
+  var bonusClaimInFlight = false;
+  var bonusLastErr = '';
+  var serverDailyState = null;
+  var serverDailyFetchedAt = 0;
+  var serverDailyInFlight = false;
+
+  function getEffectiveDailyState() {
+    var wrong = getWrongCount();
+    if (serverDailyState && serverDailyState.day === aucklandTodayStr()) {
+      var eff = {
+        main: !!serverDailyState.main,
+        farm: !!serverDailyState.farm,
+        pet: !!serverDailyState.pet,
+        wrong: !!serverDailyState.wrong
+      };
+      var count = (eff.main ? 1 : 0) + (eff.farm ? 1 : 0) + (eff.pet ? 1 : 0) + (eff.wrong ? 1 : 0);
+      return {
+        eff: eff,
+        count: count,
+        allDone: !!serverDailyState.all_done,
+        claimed: !!serverDailyState.claimed
+      };
+    }
+    var eff0 = { main: false, farm: false, pet: false, wrong: wrong === 0 };
+    var count0 = eff0.wrong ? 1 : 0;
+    return {
+      eff: eff0,
+      count: count0,
+      allDone: false,
+      claimed: false
+    };
+  }
+
+  async function refreshServerDailyStatus(force) {
+    if (!window.sb || !window.sb.rpc || !getUser()) return;
+    var now = Date.now();
+    if (!force && (serverDailyInFlight || now - serverDailyFetchedAt < 8000)) return;
+    serverDailyInFlight = true;
+    try {
+      var res = await window.sb.rpc('get_daily_tasks_status');
+      if (res && !res.error && res.data && res.data.ok) {
+        serverDailyState = res.data;
+        serverDailyFetchedAt = Date.now();
+        bonusLastErr = '';
+        renderAllHome();
+      }
+    } catch (_) {
+    } finally {
+      serverDailyInFlight = false;
+    }
+  }
+
+  async function claimDailyTasksBonus() {
+    var st = getEffectiveDailyState();
+    if (!st.allDone || st.claimed || bonusClaimInFlight) return;
+    bonusClaimInFlight = true;
+    bonusLastErr = '';
+    renderAllHome();
+    try {
+      if (!window.sb || !window.sb.rpc) throw new Error('no_sb');
+      var res = await window.sb.rpc('claim_daily_tasks_all_bonus');
+      if (res && res.error) {
+        bonusLastErr = '领取失败，请稍后重试';
+        return;
+      }
+      var data = (res && res.data) || {};
+      if (data.ok || data.already_claimed) {
+        if (serverDailyState) serverDailyState.claimed = true;
+        if (typeof data.points === 'number') {
+          var u = getUser(), a = getApp();
+          if (u) u.points = data.points;
+          if (a) a.userPoints = data.points;
+        }
+        if (data.ok && typeof window.showToast === 'function') {
+          window.showToast('🎉 今日任务全部完成，额外奖励 +50 金币！', 'success');
+        }
+      } else if (data.reason === 'tasks_incomplete') {
+        bonusLastErr = '请先实际完成全部 4 项今日任务后再领取';
+        refreshServerDailyStatus(true);
+      } else {
+        bonusLastErr = '领取失败，请稍后重试';
+      }
+    } catch (_) {
+      bonusLastErr = '领取失败，请稍后重试';
+    } finally {
+      bonusClaimInFlight = false;
+      renderAllHome();
+    }
   }
 
   function formatDateZh() {
@@ -502,8 +657,34 @@
   }
 
   /* ---------------- 1. HOMEPAGE V2 RENDERER ---------------- */
+  function buildBrandBarHTML() {
+    var u = getUser();
+    var uname = (u && u.name) ? String(u.name) : '学习者';
+    var uid = (u && u.id) ? String(u.id) : '';
+    var initial = uname.trim().charAt(0).toUpperCase() || 'T';
+    var badges = '';
+    try {
+      if (uid && typeof window.tlMemberBadge === 'function') badges += window.tlMemberBadge(uid) || '';
+    } catch (_) {}
+    try {
+      if (u && typeof window.tlRankBadge === 'function') badges += window.tlRankBadge(u) || '';
+    } catch (_) {}
+    return (
+      '<div class="tl212-brandbar">' +
+        '<div class="tl212-brand">' +
+          '<span class="m"><img src="img/life/pet-kiwi.webp" alt=""></span>' +
+          '<span class="w">Team<em>Lingua</em></span>' +
+        '</div>' +
+        '<div class="tl212-user">' +
+          '<span class="av">' + esc(initial) + '</span>' +
+          '<span class="un">' + esc(uname) + '</span>' +
+          badges +
+        '</div>' +
+      '</div>'
+    );
+  }
+
   function buildQiqiCardHTML(stage, ev) {
-    var lv = levelObj(getLevel());
     return (
       '<div class="tl212-qiqi-card" data-tl212="open-pano" role="button" tabindex="0">' +
         '<div class="tl212-qiqi-head">' +
@@ -519,9 +700,9 @@
           '<div class="zh">' + esc(ev.zh) + '</div>' +
         '</div>' +
         '<button type="button" class="tl212-qiqi-cta" data-tl212="open-pano">' +
-          esc(ev.cardCta || ('帮 Qiqi 处理 · 进入大全景')) + ' ›' +
+          esc(ev.cardCta || '帮 Qiqi 处理 · 进入我的人生') + ' ›' +
         '</button>' +
-        '<div class="tl212-qiqi-foot">一局 3 分钟 · 英语 ' + esc(lv.name) + '（' + esc(lv.code) + '）· 进入我的人生大全景</div>' +
+        '<div class="tl212-qiqi-foot">一局 3 分钟 · 进入我的人生</div>' +
       '</div>'
     );
   }
@@ -529,40 +710,71 @@
   function buildTasksHTML(stage, ev) {
     var harvest = getHarvestCount();
     var wrong = getWrongCount();
+    var ds = getEffectiveDailyState();
+    var bonusHtml = '';
+    if (ds.claimed) {
+      bonusHtml = '<div class="tl212-bonus-bar claimed"><span>🎉 今日任务全部完成，已额外奖励 <b>+50 金币</b></span></div>';
+    } else if (ds.allDone) {
+      bonusHtml =
+        '<div class="tl212-bonus-bar">' +
+          '<span>' + esc(bonusClaimInFlight ? '正在发放 +50 金币…' : (bonusLastErr || '今日任务已全部完成，额外奖励 +50 金币')) + '</span>' +
+          '<button type="button" class="tl212-bonus-btn" data-tl212="claim-daily-bonus"' + (bonusClaimInFlight ? ' disabled' : '') + '>' +
+            (bonusClaimInFlight ? '发放中…' : '领取 +50 金币') +
+          '</button>' +
+        '</div>';
+    } else {
+      bonusHtml =
+        '<div class="tl212-bonus-bar">' +
+          '<span>🪙 全部完成额外奖励 <b>+50 金币</b>（每日 1 次）</span>' +
+          '<span>' + ds.count + '/4</span>' +
+        '</div>';
+    }
     return (
       '<div class="tl212-sec">' +
-        '<div class="tl212-sec-h"><b>今天的任务</b><span>做完回到大全景</span></div>' +
-        '<button type="button" class="tl212-task" data-tl212="open-pano">' +
+        '<div class="tl212-sec-h"><b>今天的任务</b></div>' +
+        '<button type="button" class="tl212-task' + (ds.eff.main ? ' done' : '') + '" data-tl212="open-pano">' +
           '<div class="tl212-ico">🏠</div>' +
           '<div class="tl212-t"><b>' + esc(ev.title) + '</b><small>' + esc(stage.name) + '章节 · 主线</small></div>' +
-          '<span class="tl212-tag main">主线</span>' +
+          (ds.eff.main ? '<span class="tl212-tag done">✓ 已完成</span>' : '<span class="tl212-tag main">主线</span>') +
         '</button>' +
-        '<button type="button" class="tl212-task" data-tl212="go-farm">' +
+        '<button type="button" class="tl212-task' + (ds.eff.farm ? ' done' : '') + '" data-tl212="go-farm">' +
           '<div class="tl212-ico">🌱</div>' +
           '<div class="tl212-t"><b>' + (harvest > 0 ? ('菜地有 ' + harvest + ' 块可以收') : '去家园看看菜地') + '</b><small>去家园收菜、再种上</small></div>' +
-          '<span class="tl212-tag side">支线</span>' +
+          (ds.eff.farm ? '<span class="tl212-tag done">✓ 已完成</span>' : '<span class="tl212-tag side">支线</span>') +
         '</button>' +
-        '<button type="button" class="tl212-task" data-tl212="go-pet">' +
+        '<button type="button" class="tl212-task' + (ds.eff.pet ? ' done' : '') + '" data-tl212="go-pet">' +
           '<div class="tl212-ico"><img src="img/life/pet-kiwi.webp" alt="奇奇"></div>' +
           '<div class="tl212-t"><b>去喂一下奇奇</b><small>家园 · 宠物</small></div>' +
-          '<span class="tl212-tag side">支线</span>' +
+          (ds.eff.pet ? '<span class="tl212-tag done">✓ 已完成</span>' : '<span class="tl212-tag side">支线</span>') +
         '</button>' +
-        '<button type="button" class="tl212-task" data-tl212="go-wrong">' +
+        '<button type="button" class="tl212-task' + (ds.eff.wrong ? ' done' : '') + '" data-tl212="go-wrong">' +
           '<div class="tl212-ico">📒</div>' +
-          '<div class="tl212-t"><b>复习 ' + wrong + ' 道错题</b><small>错题本</small></div>' +
-          '<span class="tl212-tag side">支线</span>' +
+          '<div class="tl212-t"><b>' + (wrong > 0 ? ('复习 ' + wrong + ' 道错题') : '今日暂无待复习错题') + '</b><small>错题复习</small></div>' +
+          (ds.eff.wrong ? '<span class="tl212-tag done">✓ 已完成</span>' : '<span class="tl212-tag side">支线</span>') +
         '</button>' +
+        bonusHtml +
+      '</div>'
+    );
+  }
+
+  function buildInterviewHTML() {
+    return (
+      '<div class="tl212-sec tl212-iv-sec">' +
+        '<div class="tl212-sec-h"><b>AI 面试预约</b><span>早鸟预约中</span></div>' +
+        '<a class="tl212-task tl212-iv-link" href="https://teamlingua.app/interview/?src=home_app_mid">' +
+          '<div class="tl212-ico">🎙️</div>' +
+          '<div class="tl212-t"><b>AI 英文面试教练 · 早鸟预约中</b><small>真实英文面试模拟 · 抢先锁定早鸟名额</small></div>' +
+          '<span class="tl212-tag main">去预约 ›</span>' +
+        '</a>' +
       '</div>'
     );
   }
 
   function buildPillsHTML() {
-    var lv = levelObj(getLevel());
     return (
       '<div class="tl212-pills">' +
         '<span class="tl212-pill">🔥 ' + getStreak() + '天</span>' +
         '<span class="tl212-pill">🪙 ' + getCoins() + ' 金币</span>' +
-        '<button type="button" class="tl212-pill" data-tl212="pick-level">英语 · ' + esc(lv.name) + '</button>' +
       '</div>'
     );
   }
@@ -577,36 +789,42 @@
     );
   }
 
+  var lastHomeHtml = '';
+  var lastRailHtml = '';
+  var preloadedBg = '';
+
   function renderAllHome() {
     var homeHost = $('tl69Home');
     if (!homeHost) return;
     var cur = getCurStageEvent();
-    var lv = levelObj(getLevel());
-    var wrong = getWrongCount();
     var expr = getTodayExpr();
+
+    if (cur.stage && cur.stage.bg && preloadedBg !== cur.stage.bg) {
+      preloadedBg = cur.stage.bg;
+      try { var img = new Image(); img.src = cur.stage.bg; } catch (_) {}
+    }
 
     var box = $('tl212Home');
     if (!box) {
       box = document.createElement('div');
       box.id = 'tl212Home';
       homeHost.insertBefore(box, homeHost.firstChild);
+      lastHomeHtml = '';
     }
-    box.innerHTML =
+    var homeHtml =
+      buildBrandBarHTML() +
       '<div class="tl212-top"><span>' + esc(formatDateZh()) + '</span>' + buildPillsHTML() + '</div>' +
       buildQiqiCardHTML(cur.stage, cur.event) +
       buildTasksHTML(cur.stage, cur.event) +
+      buildInterviewHTML() +
       '<div class="tl212-mobile-only">' +
-        '<div class="tl212-two">' +
-          '<button type="button" class="tl212-mini" data-tl212="pick-level">' +
-            '<div class="k">我的等级</div><div class="v">' + esc(lv.name) + ' · 题目按等级出</div>' +
-          '</button>' +
-          '<button type="button" class="tl212-mini" data-tl212="go-wrong">' +
-            '<div class="k">错题本</div><div class="v">' + wrong + ' 道待复习</div>' +
-          '</button>' +
-        '</div>' +
         '<div class="tl212-expr"><div class="k">今日一句地道表达</div><div class="en">' + esc(expr.en) + '</div><div class="zh">' + esc(expr.zh) + '</div></div>' +
         buildArenaHTML() +
       '</div>';
+    if (homeHtml !== lastHomeHtml) {
+      lastHomeHtml = homeHtml;
+      box.innerHTML = homeHtml;
+    }
 
     var railHost = $('tl69Rail');
     if (railHost) {
@@ -615,17 +833,16 @@
         rail = document.createElement('div');
         rail.id = 'tl212Rail';
         railHost.insertBefore(rail, railHost.firstChild);
+        lastRailHtml = '';
       }
-      rail.innerHTML =
+      var railHtml =
         buildPillsHTML() +
         '<div class="tl212-expr"><div class="k">今日一句地道表达</div><div class="en">' + esc(expr.en) + '</div><div class="zh">' + esc(expr.zh) + '</div></div>' +
-        '<button type="button" class="tl212-mini" data-tl212="pick-level">' +
-          '<div class="k">我的等级</div><div class="v">' + esc(lv.name) + ' · 题目按等级出</div>' +
-        '</button>' +
-        '<button type="button" class="tl212-mini" data-tl212="go-wrong">' +
-          '<div class="k">错题本</div><div class="v">' + wrong + ' 道待复习</div>' +
-        '</button>' +
         buildArenaHTML();
+      if (railHtml !== lastRailHtml) {
+        lastRailHtml = railHtml;
+        rail.innerHTML = railHtml;
+      }
     }
   }
 
@@ -655,7 +872,7 @@
     m.innerHTML =
       '<div class="tl212-lvbox" role="dialog" aria-modal="true">' +
         '<h3>英语等级 · 题目按等级出</h3>' +
-        '<p>不管什么英语基础，人生大全景都会为你匹配合适的题。</p>' +
+        '<p>不管什么英语基础，我的人生都会为你匹配合适的题。</p>' +
         '<div class="tl212-lvlist">' +
           LEVELS.map(function (x) {
             return '<button type="button" class="tl212-lvopt' + (x.lv === cur ? ' on' : '') + '" data-lv="' + x.lv + '">' +
@@ -686,6 +903,8 @@
     lastChoiceOk: false,
     lastTip: '',
     wrongNotes: [],
+    roundId: null,
+    roundChoices: [],
     returnAfterFarm: false
   };
 
@@ -757,7 +976,7 @@
     bar.hidden = true;
     bar.innerHTML =
       '<span>处理完家里的事，随时回去继续主线</span>' +
-      '<button type="button" data-ret="back">‹ 回到大全景</button>' +
+      '<button type="button" data-ret="back">‹ 回到我的人生</button>' +
       '<button type="button" class="x" data-ret="dismiss" aria-label="关闭">✕</button>';
     document.body.appendChild(bar);
     bar.addEventListener('click', function (e) {
@@ -772,17 +991,27 @@
     return bar;
   }
 
-  function goFarmFromPano(kind) {
-    closePanorama(true);
-    var bar = ensureReturnBar();
-    bar.hidden = false;
-    if (typeof window.tl69SetTab === 'function') window.tl69SetTab('pet');
+  function openHomeFarm(kind) {
+    if (typeof window.tlFarmOpen === 'function') {
+      try { window.tlFarmOpen(); } catch (_) {
+        if (typeof window.tl69SetTab === 'function') window.tl69SetTab('pet');
+      }
+    } else if (typeof window.tl69SetTab === 'function') {
+      window.tl69SetTab('pet');
+    }
     if (kind === 'pet') {
       setTimeout(function () {
         var feedBtn = document.querySelector('[data-farm-act="feed"], .tf-pet-btn, #petPanelSlot');
         if (feedBtn && feedBtn.scrollIntoView) { try { feedBtn.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (_) {} }
-      }, 250);
+      }, 220);
     }
+  }
+
+  function goFarmFromPano(kind) {
+    closePanorama(true);
+    var bar = ensureReturnBar();
+    bar.hidden = false;
+    openHomeFarm(kind);
   }
 
   /* T-212 review: follow-up lines are scene replies written per event.
@@ -938,6 +1167,29 @@
     return qs;
   }
 
+  function startServerMainRound(eventId) {
+    P.roundId = null;
+    if (!window.sb || !window.sb.rpc || !eventId) return;
+    window.sb.rpc('start_life_main_round', { p_event_id: eventId }).then(function (res) {
+      if (res && !res.error && res.data && res.data.round_id) {
+        P.roundId = res.data.round_id;
+      }
+    }).catch(function () {});
+  }
+
+  function completeServerMainRound() {
+    if (!window.sb || !window.sb.rpc || !P.roundId) return;
+    var rid = P.roundId;
+    var choices = Array.isArray(P.roundChoices) ? P.roundChoices.slice(0, 3) : [];
+    P.roundId = null;
+    if (choices.length !== 3) return;
+    window.sb.rpc('complete_life_main_round', { p_round_id: rid, p_choices: choices }).then(function (res) {
+      if (res && !res.error && res.data && res.data.ok) {
+        refreshServerDailyStatus(true);
+      }
+    }).catch(function () {});
+  }
+
   function openPanorama(opts) {
     opts = opts || {};
     var el = ensurePanoEl();
@@ -976,6 +1228,8 @@
       P.qIdx = 0;
       P.answered = false;
       P.wrongNotes = [];
+      P.roundChoices = [];
+      startServerMainRound(ev.id);
     }
 
     P.open = true;
@@ -1008,6 +1262,8 @@
       P.qIdx = 0;
       P.answered = false;
       P.wrongNotes = [];
+      P.roundChoices = [];
+      startServerMainRound(ev.id);
       renderPanorama();
       return;
     }
@@ -1022,6 +1278,8 @@
     if (!ch) return;
     P.answered = true;
     P.lastChoiceIdx = idx;
+    if (!Array.isArray(P.roundChoices)) P.roundChoices = [];
+    P.roundChoices[P.qIdx] = idx;
     P.lastChoiceOk = !!ch.ok;
     P.lastTip = ch.tip || '';
     if (!ch.ok) {
@@ -1037,6 +1295,7 @@
       renderPanorama();
     } else {
       P.mode = 'done';
+      completeServerMainRound();
       renderPanorama();
     }
   }
@@ -1060,6 +1319,8 @@
     P.qIdx = 0;
     P.answered = false;
     P.wrongNotes = [];
+    P.roundChoices = [];
+    startServerMainRound(ne.id);
     renderAllHome();
     renderPanorama();
   }
@@ -1275,15 +1536,28 @@
           if (noteEl) noteEl.textContent = '每人每月限兑换 1 次，本月已兑换过。';
         } else if (msg.indexOf('insufficient_coins') >= 0) {
           if (noteEl) noteEl.textContent = '金币不足 300，暂无法兑换。';
+        } else if (msg.indexOf('not_authenticated') >= 0) {
+          if (noteEl) noteEl.textContent = '请先登录后再兑换。';
         } else {
-          if (noteEl) noteEl.textContent = '兑换功能暂未开放，金币未扣除。';
+          if (noteEl) noteEl.textContent = '兑换失败，请稍后重试（金币未扣除）。';
         }
         return;
       }
+      var data = (res && res.data) || {};
+      if (typeof data.points === 'number') {
+        var u = getUser(), a = getApp();
+        if (u) u.points = data.points;
+        if (a) a.userPoints = data.points;
+      }
       try { localStorage.setItem(LS_TRIAL_MONTH, ym); } catch (_) {}
+      if (window.TLPW1 && typeof window.TLPW1.checkMember === 'function') {
+        try { await window.TLPW1.checkMember(true); } catch (_) {}
+      }
+      renderAllHome();
       if (noteEl) noteEl.textContent = '🎉 兑换成功！已开通 3 天体验会员（不自动续费）。';
+      if (btn) { btn.disabled = true; btn.textContent = '本月已兑换'; return; }
     } catch (_) {
-      if (noteEl) noteEl.textContent = '兑换功能暂未开放，金币未扣除。';
+      if (noteEl) noteEl.textContent = '兑换失败，请稍后重试（金币未扣除）。';
     } finally {
       if (btn) { btn.disabled = false; btn.textContent = '立即兑换（当前 ' + getCoins() + ' 金币）'; }
     }
@@ -1354,18 +1628,22 @@
       openPanorama();
     } else if (act === 'go-farm') {
       e.preventDefault();
-      if (typeof window.tl69SetTab === 'function') window.tl69SetTab('pet');
+      openHomeFarm('farm');
     } else if (act === 'go-pet') {
       e.preventDefault();
-      if (typeof window.tl69SetTab === 'function') window.tl69SetTab('pet');
+      openHomeFarm('pet');
     } else if (act === 'go-wrong') {
       e.preventDefault();
       if (typeof window.tl69SetFocus === 'function') window.tl69SetFocus(true);
       if (typeof window.openWrongBook === 'function') window.openWrongBook();
       else if (typeof window.setPracticeTab === 'function') window.setPracticeTab('wrongbook');
+    } else if (act === 'claim-daily-bonus') {
+      e.preventDefault();
+      claimDailyTasksBonus();
     } else if (act === 'pick-level') {
       e.preventDefault();
-      openLevelModal();
+      if (typeof window.r105OpenLevelPage === 'function') window.r105OpenLevelPage();
+      else openLevelModal();
     }
   });
 
@@ -1376,6 +1654,7 @@
       mountQiqiInChatRoom();
       mountTrialExchange();
       syncCoinLabels();
+      refreshServerDailyStatus(false);
     }
   }
 
@@ -1385,10 +1664,28 @@
     tmr = setTimeout(function () { tmr = 0; syncAll(); }, 180);
   }
 
+  function isOwnMutation(muts) {
+    if (!muts || !muts.length) return false;
+    for (var i = 0; i < muts.length; i++) {
+      var t = muts[i].target;
+      if (!t) continue;
+      var el = t.nodeType === 1 ? t : t.parentElement;
+      if (!el) continue;
+      if (el.closest && el.closest('#tl212Home, #tl212Rail, #tlLifePano, #tl212LevelModal, #tlPanoReturnBar')) {
+        continue;
+      }
+      return false;
+    }
+    return true;
+  }
+
   function boot() {
     syncAll();
     if (window.MutationObserver) {
-      new MutationObserver(scheduleSync).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+      new MutationObserver(function (muts) {
+        if (isOwnMutation(muts)) return;
+        scheduleSync();
+      }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
     }
     setInterval(syncAll, 4000);
   }
