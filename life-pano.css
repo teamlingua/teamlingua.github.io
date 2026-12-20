@@ -284,6 +284,7 @@ button.tl212-pill:hover { background: #f3eadb; border-color: #d9c8ae; }
 .tlp-choice:hover { background: rgba(255,255,255,0.06); }
 .tlp-choice b { width: 18px; flex: none; color: #f2c35b; font-weight: 800; }
 .tlp-choice.ok { color: #86efac; }
+.tlp-choice.soft { color: #fcd88a; }
 .tlp-choice.no { color: #fca5a5; opacity: 0.8; }
 
 .tlp-fb {

@@ -74,8 +74,21 @@
     var ev = (stage.events || [])[p.eventIdx] || (stage.events || [])[0] || {};
     return { stage: stage, ev: ev };
   }
-  function speak(text) {
-    if (!text) return;
+  /* T-214: 我的人生 plays pre-generated neural voice clips (audio/life/, Microsoft Ava neural voice,
+     same voice family as the main-site listening audio). Not a human recording.
+     Falls back to the previous path (speakEnglishText / speechSynthesis) if a clip is missing or fails. */
+  var VOICE = {"Where are you heading?":"audio/life/d2317759ab.mp3","Is this your first time here?":"audio/life/c3b06229aa.mp3","I can drop you by the side gate if you like.":"audio/life/fcbb0241e3.mp3","Do you want the motorway or the scenic route?":"audio/life/8389d33775.mp3","How much data do you think you’ll need this month?":"audio/life/cc85b9dd0c.mp3","Bond is 4 weeks. Take it or leave it.":"audio/life/55e9aace98.mp3","Rent is due every Monday. Power and internet are split.":"audio/life/10a41b989c.mp3","Is it completely cold or just lukewarm?":"audio/life/6f5f1d09c6.mp3","We’d like to do a routine inspection this Thursday at 2pm.":"audio/life/b2b78d4290.mp3","Your fixed term ends next month. Would you like to renew?":"audio/life/f4b53e92d4.mp3","When can we do the final walk-through for the bond refund?":"audio/life/c2d3cf2590.mp3","Are you available for a quick 15-minute chat tomorrow?":"audio/life/a845990c55.mp3","What kind of role are you focusing on right now?":"audio/life/6c5710e32d.mp3","Tell me a bit about yourself and why this role interests you.":"audio/life/1c61820701.mp3","Do you have any questions for us before we wrap up?":"audio/life/95662ef2e4.mp3","Could you give us a quick update on the client report?":"audio/life/6dbceea519.mp3","Hi, the lease is up next month—are you keen to extend another 6 months?":"audio/life/6e06ff1641.mp3","Great. It should take about 25 minutes. Where are you staying?":"audio/life/9b50cf7417.mp3","Would you like me to help with your bags when we arrive?":"audio/life/f3e9a47221.mp3","I'm staying near the university.":"audio/life/ff5fd86f70.mp3","I'm staying at a place near the university. Here's the address.":"audio/life/0dd9256cb0.mp3","Would you like a prepaid plan or a monthly plan?":"audio/life/28855eb717.mp3","Can I see your passport, please?":"audio/life/e2fa698886.mp3","Prepaid, please.":"audio/life/58a9193ed0.mp3","Prepaid, please. I'd rather not sign up for a contract.":"audio/life/f6141589d5.mp3","The bond is held by Tenancy Services, not by me.":"audio/life/33a162844e.mp3","When would you like to move in?":"audio/life/ba34ba7e31.mp3","Okay, I understand. Thank you.":"audio/life/bd2411aadd.mp3","Okay, that makes sense. Will I get a receipt when I pay it?":"audio/life/43533d0917.mp3","Bills are usually about $30 a week, depending on usage.":"audio/life/ea00b9a5cd.mp3","You can pay the rent by bank transfer.":"audio/life/502b20355b.mp3","Okay, thanks. How do I pay?":"audio/life/5e8546a800.mp3","Thanks. Should I pay the bills to you, or set up my own accounts?":"audio/life/92329424bb.mp3","Thanks for letting me know. A plumber can come on Wednesday morning.":"audio/life/33039dde06.mp3","Will someone be home to let the plumber in?":"audio/life/aad4208486.mp3","Wednesday morning is fine. Thank you.":"audio/life/b7488e73ba.mp3","Wednesday morning works. I'll be home to let them in.":"audio/life/080c4f7953.mp3","Great. Please make sure the smoke alarms are working.":"audio/life/b0b4e4e136.mp3","Would you like us to send the inspection report afterwards?":"audio/life/70abb642ef.mp3","Okay, I will check them.":"audio/life/76b63f6ef5.mp3","Will do. I'll test them before Thursday.":"audio/life/630ef0f382.mp3","The rent will go up by $15 a week if you renew.":"audio/life/3957b62bbb.mp3","Let me know by the end of the month.":"audio/life/ca2c733f0c.mp3","Okay. Can I think about it?":"audio/life/e27e063226.mp3","I see. Is there any room to keep it closer to the current rent?":"audio/life/4f85832e0b.mp3","Friday at 10 works. Please leave the place clean.":"audio/life/ed90f5db19.mp3","Which account should we refund the bond to?":"audio/life/94de812810.mp3","Okay, I will clean it before Friday.":"audio/life/582b0c0138.mp3","Will do. I'll have everything cleaned and cleared out by then.":"audio/life/0713485e9c.mp3","Great, 10:30 tomorrow works. Is this number the best way to reach you?":"audio/life/74fe2c3ad4.mp3","Perfect. Do you have any questions before tomorrow?":"audio/life/37d5961a60.mp3","Yes, this number is fine.":"audio/life/27fe5e38ab.mp3","Yes, this number is best. Feel free to call me then.":"audio/life/fa97f0a743.mp3","Operations is a good area. Have you applied anywhere yet?":"audio/life/8036a9c9ef.mp3","Would you like me to look over your CV?":"audio/life/84ad6803cd.mp3","Yes, I applied to two companies.":"audio/life/491cb8d91c.mp3","Yes, I've applied to a couple of coordinator roles this week.":"audio/life/3c4c49b9b7.mp3","Thanks. What would you say is your biggest strength?":"audio/life/157cfa2291.mp3","Why are you leaving your current job?":"audio/life/163679ed32.mp3","I am good at planning and working with people.":"audio/life/d2e91f1a27.mp3","I'm very organised, and I stay calm when priorities change.":"audio/life/6ba94f87fc.mp3","Success means settling in quickly and owning a project by month three.":"audio/life/dbf83762dc.mp3","We'll be in touch by the end of next week.":"audio/life/fb4a641b58.mp3","That sounds great. Thank you.":"audio/life/225e69f6d5.mp3","That's helpful, thank you. I'd enjoy taking ownership of a project early.":"audio/life/1f5c06f9e4.mp3","Thanks. Is anything blocking you?":"audio/life/a1ca10f3fe.mp3","Could you share the draft with the team as well?":"audio/life/80e6db053d.mp3","No, everything is on track.":"audio/life/54a6cde690.mp3","No blockers at the moment. I'm on track for 3pm.":"audio/life/0ef1a177a6.mp3","Yes, the rent can stay the same. Can you confirm by Friday?":"audio/life/63e0c66463.mp3","Do you need anything fixed before you decide?":"audio/life/b01f9ddaff.mp3","Yes, I will confirm by Friday.":"audio/life/84909bb0fc.mp3","Great, thanks. I'll confirm by Friday.":"audio/life/3d2c8dc793.mp3","You can catch the airport shuttle bus directly outside the domestic arrivals terminal door.":"audio/life/5f98a50d12.mp3","In the morning traffic, the taxi to the airport usually takes about forty-five minutes, so leave home before seven.":"audio/life/a85eaeabaa.mp3","This is Maria from the front desk. Your taxi has arrived outside the main door.":"audio/life/06aff0957f.mp3","Could you take me to the ferry terminal, please? I need to be there before half past nine.":"audio/life/489f7d6492.mp3","You can top up your bus card at the machine inside the train station before boarding.":"audio/life/02e6974c11.mp3","Remember to tag your bus card when you get on the bus and again when you get off.":"audio/life/2328f7e26a.mp3","Does this phone plan include free calls to Australia, or would those cost extra?":"audio/life/cab43cf0cb.mp3","The rental market is busy, so the agent suggests applying for the flat today. You will need two references and proof of income, but a credit check can be done after the viewing.":"audio/life/fd7fe0708a.mp3","Before I apply, could you tell me whether pets are allowed, and whether the rent includes water? I would also like to know when the flat is available.":"audio/life/fa93adc111.mp3","Our flatmate is paying the electricity bill this week, so please transfer your share to her account.":"audio/life/c2756d5f32.mp3","My flatmate and I are going to split the electricity bill. It's one hundred and twenty dollars this month.":"audio/life/d20a8e8a1b.mp3","Hey, the winter power bill just arrived and it is two hundred and forty dollars in total. Since there are four of us in the flat, that works out to sixty dollars each, though you already paid twenty dollars towards the internet, so just transfer forty dollars when you can.":"audio/life/cda3da81d3.mp3","The power bill was much higher this month because of the cold weather. Would you mind if we split it based on who uses the heater more?":"audio/life/3e1e417504.mp3","Our hot water cylinder is leaking, and the plumber cannot come until Wednesday. Until then, keep showers short and turn the cylinder off at night to reduce the leak.":"audio/life/1c28e438e2.mp3","The plumber will arrive sometime between one and three. Someone needs to be at home for the whole window, and please call before midday if you need to change the time.":"audio/life/b0ea58348d.mp3","Thanks for calling the property management office. If you are reporting an urgent plumbing leak, please press one to reach our after hours maintenance team.":"audio/life/19fa3f8255.mp3","The kitchen tap has been dripping for a week. Could someone please come and have a look at it?":"audio/life/f09369479b.mp3","The kitchen tap has been dripping steadily since yesterday evening, even when we turn the handle tightly. Could you please organise a plumber to take a look before the water bill goes up?":"audio/life/0c55c60c13.mp3","The landlord is coming on Friday morning to inspect the smoke alarms in every bedroom.":"audio/life/fa4cf6314e.mp3","Our flat inspection is on Tuesday, and the property manager wants to see the inside of the oven.":"audio/life/1e2a0b56c0.mp3","Hi there, this is your property manager calling about the routine flat inspection. We normally inspect on the first Monday of the month, but because I am out of town next week, I have scheduled yours for Thursday the twelfth between ten and eleven in the morning. You do not need to be home as I have the spare key.":"audio/life/7681741347.mp3","The bathroom fan stopped working last week, and now there is mould on the ceiling. Could someone come and fix it before it gets worse?":"audio/life/5150e8b99b.mp3","If you're a renter, your landlord must give you at least twenty-one days' notice before raising the rent, and it must be in writing.":"audio/life/5a18b73c8d.mp3","Our landlord has agreed to install a heat pump before winter. Workers will come on Thursday, and they need access to the outside wall, so please move the bikes from the side of the house.":"audio/life/9051426a92.mp3","We would love to renew the lease for another twelve months, provided the broken heat pump in the lounge is repaired before winter sets in.":"audio/life/3b39a8d7fb.mp3","Before we lodge your tenancy bond refund form, we need to complete a final walk through inspection to confirm the carpets have been professionally cleaned.":"audio/life/b350ca4024.mp3","There's a damp patch on the bedroom ceiling that seems to be spreading. Could you arrange for someone to inspect it this week before it gets worse?":"audio/life/bbc17b411c.mp3","We're not hiring anyone full-time right now, but we do have a three-month contract available if you're interested in getting some experience.":"audio/life/748f65890e.mp3","Early in my previous role, I rushed a weekly stock order and missed an item, which taught me to always use a final verification checklist before submitting urgent tasks.":"audio/life/a81f1d1a9b.mp3","We are opening a second shop in the city in April. Staff from this shop can apply to move there, but we will also hire four new people for the opening.":"audio/life/a6b4d5181d.mp3","There's a strong case for hiring externally, given the skills gap, but we shouldn't overlook the benefits of promoting from within, particularly for morale and retention.":"audio/life/f8b88275ff.mp3","Meeting room B is already booked until four, so let us use the small room next to the kitchen.":"audio/life/c3fae5319c.mp3","Good morning, my name is Sam Chen and I am here for a ten o'clock interview with the operations manager.":"audio/life/f829c84326.mp3","Tomorrow's stand-up has been moved from nine to half past nine, because the client call overran today and a few people need to finish follow-up emails first.":"audio/life/5c98f9292f.mp3","Yesterday I finished the first version of the dashboard, and today I'm testing it. I don't have any blockers at the moment.":"audio/life/6da16ae608.mp3","Around 10GB should be plenty for maps and messages.":"audio/life/ac5d035cf3.mp3","Could I move in at the start of next month?":"audio/life/97013f43c1.mp3","Could someone come sooner? Cold showers are pretty tough.":"audio/life/07f88ff9d6.mp3","Could we do two weeks instead?":"audio/life/b8a172fd19.mp3","Friday morning after 10am works well—the place will be cleaned.":"audio/life/23419a9e2a.mp3","Good to know. What support do new team members usually get?":"audio/life/12d2ae9418.mp3","Got it. Is internet included in that, or separate?":"audio/life/20e04ec7b1.mp3","Great, thanks. Should I follow up by email if I have more questions?":"audio/life/9738cc6c90.mp3","I want to learn new things and grow.":"audio/life/c6e95b44bc.mp3","Is a photo of my passport okay, or do you need the original?":"audio/life/cf997b4ce1.mp3","No problem. Could you send me the new agreement to look over?":"audio/life/23188f08e6.mp3","No, everything is fine. Thanks.":"audio/life/79e2872790.mp3","No, thank you. See you tomorrow.":"audio/life/cfc36d701e.mp3","Of course, here it is.":"audio/life/f39a0a5359.mp3","Okay, I will tell you before then.":"audio/life/c407f3f435.mp3","Okay. Can I have your bank account number?":"audio/life/05f81364c1.mp3","Perfect. Could you send me the renewal agreement to check?":"audio/life/61a31a36df.mp3","Roughly how much are the bills per week?":"audio/life/adb9057a68.mp3","Sounds good. Could you send me the account details?":"audio/life/bce87c1b28.mp3","Sure, I will send it to everyone.":"audio/life/350801f0c2.mp3","Sure, here you are.":"audio/life/69dc162611.mp3","Sure. Is there anything else I should prepare?":"audio/life/11b80c53f4.mp3","Sure. Should I leave the keys with you at the inspection?":"audio/life/352f9d26a7.mp3","Sure. Should I use my name as the reference?":"audio/life/4eabeea6d9.mp3","Sure. Would you like their feedback before the final version?":"audio/life/0876482f64.mp3","Thank you for your time. I look forward to hearing from you.":"audio/life/54963d0932.mp3","Thank you. I look forward to hearing from you.":"audio/life/a7f0cd4f4e.mp3","Thanks for asking. The kitchen tap has been dripping a little.":"audio/life/7c4cf94959.mp3","The motorway is fine, whichever is faster.":"audio/life/5c3d1e1ed9.mp3","The same account I paid the bond from, please.":"audio/life/4a9defeaef.mp3","This Saturday would be ideal, if that works for you.":"audio/life/72d1e8c98f.mp3","This Saturday, if possible.":"audio/life/1067f57788.mp3","To my bank account, please.":"audio/life/099f9fb1c1.mp3","What does success look like in the first 90 days for this role?":"audio/life/77403c4069.mp3","Will it be a phone call or a video call?":"audio/life/99ab03a21e.mp3","Yes, I will be home.":"audio/life/6a3f23f0a3.mp3","Yes, or you can email me if you need to reschedule.":"audio/life/711df13a56.mp3","Yes, please send it to me.":"audio/life/73148c667c.mp3","Yes, please. Any feedback on the experience section would be great.":"audio/life/fa1e382f76.mp3","Yes, please. Email is best for me.":"audio/life/3d694db713.mp3","Yes, please. Thank you!":"audio/life/663a7ad11f.mp3","Yes, please. That would help a lot.":"audio/life/41226f11f1.mp3"};
+  var voiceEl = null, voiceSeq = 0;
+  window.__tl214Voice = { last: null, map: VOICE };
+  function normVoiceKey(t) { return String(t || '').replace(/\s+/g, ' ').trim(); }
+  function voiceSrc(text) {
+    var k = normVoiceKey(text);
+    if (VOICE[k]) return VOICE[k];
+    var alt = k.replace(/[’‘]/g, "'");
+    for (var key in VOICE) { if (key.replace(/[’‘]/g, "'") === alt) return VOICE[key]; }
+    return null;
+  }
+  function speakFallback(text) {
     try {
       if (typeof window.speakEnglishText === 'function') { window.speakEnglishText(text, 0.92); return; }
       if ('speechSynthesis' in window) {
@@ -85,6 +98,36 @@
         window.speechSynthesis.speak(u);
       }
     } catch (_) {}
+  }
+  function speak(text) {
+    if (!text) return;
+    var src = null;
+    try { src = voiceSrc(text); } catch (_) {}
+    if (!src) { window.__tl214Voice.last = { source: 'fallback', text: text }; speakFallback(text); return; }
+    var seq = ++voiceSeq;
+    try {
+      if (!voiceEl) { voiceEl = new Audio(); voiceEl.preload = 'auto'; voiceEl.setAttribute('playsinline', ''); }
+      try { voiceEl.pause(); } catch (_) {}
+      try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (_) {}
+      try { if (typeof window.stopPracticeSprite === 'function') window.stopPracticeSprite(); } catch (_) {}
+      voiceEl.src = src;
+      voiceEl.playbackRate = 1;
+      window.__tl214Voice.last = { source: 'clip', src: src, text: text };
+      var pr = voiceEl.play();
+      if (pr && pr.catch) pr.catch(function () {
+        if (seq !== voiceSeq) return;
+        window.__tl214Voice.last = { source: 'fallback', text: text };
+        speakFallback(text);
+      });
+      voiceEl.onerror = function () {
+        if (seq !== voiceSeq) return;
+        window.__tl214Voice.last = { source: 'fallback', text: text };
+        speakFallback(text);
+      };
+    } catch (_) {
+      window.__tl214Voice.last = { source: 'fallback', text: text };
+      speakFallback(text);
+    }
   }
   function normWords(s) {
     return String(s || '').toLowerCase().replace(/[’']/g, '').replace(/[^a-z0-9 ]+/g, ' ').split(/\s+/).filter(Boolean);
@@ -136,7 +179,10 @@
       choices: q1.choices || []
     });
     var f = base[1] || base[0] || {};
-    var best = (f.choices || []).filter(function (c) { return c.ok; })[0] || (f.choices || [])[0] || { text: '' };
+    /* T-214: choices are shuffled for display; the示范 sentence stays the original best (first ok in original order). */
+    var okList = (f.choices || []).filter(function (c) { return c.ok; });
+    okList.sort(function (a, b) { return (typeof a.oi === 'number' ? a.oi : 0) - (typeof b.oi === 'number' ? b.oi : 0); });
+    var best = okList[0] || (f.choices || [])[0] || { text: '' };
     steps.push({
       kind: 'speak', choices: [],
       situation: f.sub || '',
@@ -197,7 +243,7 @@
       var cls = 'tlp-choice';
       if (answered) {
         if (c.ok) cls += ' ok';
-        else if (i === chosen) cls += ' no';
+        else if (i === chosen) cls += (q.scene && c.soft) ? ' soft' : ' no';
       }
       return '<button type="button" class="' + cls + '" ' + attr + '="' + i + '"><b>' + esc(c.k) + '</b><span>' + esc(c.text) + '</span></button>';
     }).join('') + '</div>';
@@ -256,7 +302,7 @@
   function feedbackHTML(nextLabel, counter) {
     var r = X.result || {};
     return '<div class="tlp-fb">' +
-      '<div>' + (r.ok ? '✓ ' : '• ') + esc(r.msg || '') + '</div>' +
+      '<div>' + (r.ok ? '✓ ' : (r.soft ? '△ ' : '• ')) + esc(r.msg || '') + '</div>' +
       (r.detail ? '<div class="tlx-detail">' + esc(r.detail) + '</div>' : '') +
       '<div class="tlp-fb-act"><span style="font-size:12px;color:#e6d8e8">' + esc(counter) + '</span>' +
       '<button type="button" class="tlp-next-btn" data-tlx="next">' + esc(nextLabel) + '</button></div>' +
@@ -352,14 +398,14 @@
     var c = q.choices[i];
     X.answered = true;
     var msg;
-    if (q.kind === 'listen' && q.scene) msg = c.tip || (c.ok ? '很自然，接住了对方的话。' : '');
+    if (q.kind === 'listen' && q.scene) msg = (!c.ok && c.soft ? '可以，但还有更好的说法。' : '') + (c.tip || (c.ok ? '很自然，接住了对方的话。' : ''));
     else msg = (c.ok ? '答对了。' : '正确答案：' + (q.choices.filter(function (x) { return x.ok; })[0] || {}).text) + (q.explain ? ' ' + q.explain : '');
-    X.result = { ok: !!c.ok, chosen: i, msg: msg };
+    X.result = { ok: !!c.ok, soft: !c.ok && !!q.scene && !!c.soft, chosen: i, msg: msg };
     var p = P();
     if (p.mode === 'extra') { X.n++; if (c.ok) X.correct++; }
     else {
       recordMain(i);
-      if (!c.ok && q.scene) p.wrongNotes.push({ quote: q.lead, chosen: c.text, tip: c.tip });
+      if (!c.ok && !c.soft && q.scene) p.wrongNotes.push({ quote: q.lead, chosen: c.text, tip: c.tip });
     }
     rerender();
   }

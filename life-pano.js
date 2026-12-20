@@ -80,8 +80,8 @@
           cardCta: '帮 Qiqi 回司机',
           choices: [
             { k: 'A', text: 'The motorway is fine, whichever is faster.', ok: true, tip: '自然地道：说明走高速、怎么快怎么来。' },
-            { k: 'B', text: 'I\'m not sure. Which way do you recommend?', ok: false, tip: '能接上话，但没说清想走哪条；直接说走高速更干脆。' },
-            { k: 'C', text: 'Either is fine. Is it far from here?', ok: false, tip: '礼貌，但没有回答走哪条路线；先选一条再问距离更好。' }
+            { k: 'B', text: 'I\'m not sure. Which way do you recommend?', ok: false, soft: true, tip: '能接上话，但没说清想走哪条；直接说走高速更干脆。' },
+            { k: 'C', text: 'Either is fine. Is it far from here?', ok: false, soft: true, tip: '礼貌，但没有回答走哪条路线；先选一条再问距离更好。' }
           ],
           doneTag: '主线完成 · 顺利出发',
           doneTitle: '司机笑着走了最快的高速。',
@@ -97,7 +97,7 @@
           cardCta: '帮 Qiqi 选套餐',
           choices: [
             { k: 'A', text: 'Around 10GB should be plenty for maps and messages.', ok: true, tip: '清晰说出流量需求和用途，非常实用。' },
-            { k: 'B', text: 'I\'m not sure. What do most people get?', ok: false, tip: '可以这样问，但没有说出自己的需求；A 更清楚。' },
+            { k: 'B', text: 'I\'m not sure. What do most people get?', ok: false, soft: true, tip: '可以这样问，但没有说出自己的需求；直接说出流量需求更清楚。' },
             { k: 'C', text: 'Do you have a plan with unlimited calls?', ok: false, tip: '问的是通话，没有回答店员问的流量。' }
           ],
           doneTag: '主线完成 · 手机连上网了',
@@ -125,7 +125,7 @@
           choices: [
             { k: 'A', text: 'Could we do two weeks instead?', ok: true, tip: '礼貌又有商量余地，用 Could we... 缓和语气。' },
             { k: 'B', text: "I'll think about it and let you know.", ok: true, tip: '先留出思考空间，不仓促答应，也很得体。' },
-            { k: 'C', text: 'That\'s a lot. Could I pay two weeks now and the rest later?', ok: false, tip: '押金一般要一次付清，这样谈不太容易被接受；A 或 B 更合适。' }
+            { k: 'C', text: 'That\'s a lot. Could I pay two weeks now and the rest later?', ok: false, soft: true, tip: '押金一般要一次付清，这样谈不太容易被接受；商量少押几周或先考虑一下更合适。' }
           ],
           doneTag: '主线完成 · 押金谈成了',
           doneTitle: '房东同意押金改成两周。',
@@ -141,8 +141,8 @@
           cardCta: '帮 Qiqi 问账单',
           choices: [
             { k: 'A', text: 'Roughly how much are the bills per week?', ok: true, tip: 'Roughly how much... 问大概费用最地道。' },
-            { k: 'B', text: 'Okay, Monday is fine.', ok: false, tip: '只答应了交租日，没有问到你想确认的账单费用。' },
-            { k: 'C', text: 'Does the rent include power and internet?', ok: false, tip: '相关，但房东已经说了要平摊，问每周大概多少更直接。' }
+            { k: 'B', text: 'Okay, Monday is fine.', ok: false, soft: true, tip: '只答应了交租日，没有问到你想确认的账单费用。' },
+            { k: 'C', text: 'Does the rent include power and internet?', ok: false, soft: true, tip: '相关，但房东已经说了要平摊，问每周大概多少更直接。' }
           ],
           doneTag: '主线完成 · 账单问清楚了',
           doneTitle: '房东发来了上个月的水电网明细。',
@@ -158,7 +158,7 @@
           cardCta: '帮 Qiqi 报修',
           choices: [
             { k: 'A', text: "It's completely cold since last night. Could someone take a look?", ok: true, tip: '说清现象、开始时间，并礼貌请求安排人来看。' },
-            { k: 'B', text: 'It\'s just lukewarm, but it never gets properly hot.', ok: false, tip: '能接上话，但前后说法矛盾；说清楚“完全是凉的”房东才好判断。' },
+            { k: 'B', text: 'It\'s just lukewarm, but it never gets properly hot.', ok: false, soft: true, tip: '能接上话，但前后说法矛盾；说清楚“完全是凉的”房东才好判断。' },
             { k: 'C', text: 'I\'m not sure, I haven\'t tried it yet.', ok: false, tip: '是你报修的，这样回答会让房东没法判断问题。' }
           ],
           doneTag: '主线完成 · 维修师傅约好了',
@@ -175,8 +175,8 @@
           cardCta: '帮 Qiqi 回物业',
           choices: [
             { k: 'A', text: "Thursday at 2pm is fine—I'll be out, so feel free to use the spare key.", ok: true, tip: '清晰确认时间，并告知可以用备用钥匙。' },
-            { k: 'B', text: 'Thursday doesn\'t work for me. Can we do another day?', ok: false, tip: '可以，但你周四不在家其实正好方便查房，A 更省事也更礼貌。' },
-            { k: 'C', text: 'Okay, thanks for letting me know.', ok: false, tip: '礼貌，但没说明你不在家、可以用备用钥匙，物业可能进不去。' }
+            { k: 'B', text: 'Thursday doesn\'t work for me. Can we do another day?', ok: false, soft: true, tip: '可以，但你周四不在家其实正好方便查房，直接确认时间并说明可以用备用钥匙更省事也更礼貌。' },
+            { k: 'C', text: 'Okay, thanks for letting me know.', ok: false, soft: true, tip: '礼貌，但没说明你不在家、可以用备用钥匙，物业可能进不去。' }
           ],
           doneTag: '主线完成 · 查房顺利通过',
           doneTitle: '房子收拾得整整齐齐，查房一次通过。',
@@ -192,8 +192,8 @@
           cardCta: '帮 Qiqi 谈续租',
           choices: [
             { k: 'A', text: "I'd love to stay on—will the rent stay the same?", ok: true, tip: '先表达续租意愿，再自然确认房租。' },
-            { k: 'B', text: 'I\'m not sure yet. Can I let you know next week?', ok: false, tip: '可以，但没有问到你关心的房租会不会变。' },
-            { k: 'C', text: 'Yes, I will renew. Thank you.', ok: false, tip: '直接答应了，但没问房租是否保持不变。' }
+            { k: 'B', text: 'I\'m not sure yet. Can I let you know next week?', ok: false, soft: true, tip: '可以，但没有问到你关心的房租会不会变。' },
+            { k: 'C', text: 'Yes, I will renew. Thank you.', ok: false, soft: true, tip: '直接答应了，但没问房租是否保持不变。' }
           ],
           doneTag: '主线完成 · 续租谈妥',
           doneTitle: '房东答应维持原价再续半年。',
@@ -209,8 +209,8 @@
           cardCta: '帮 Qiqi 约交接',
           choices: [
             { k: 'A', text: 'Friday morning after 10am works well—the place will be cleaned.', ok: true, tip: '给出明确时间并说明会打扫干净，退押金更顺利。' },
-            { k: 'B', text: 'I\'m not sure yet. Can I confirm the day tomorrow?', ok: false, tip: '可以，但直接给一个时间会更快约好。' },
-            { k: 'C', text: 'Any time is fine, you can go in without me.', ok: false, tip: '退租检查最好双方在场，方便当场确认押金。' }
+            { k: 'B', text: 'I\'m not sure yet. Can I confirm the day tomorrow?', ok: false, soft: true, tip: '可以，但直接给一个时间会更快约好。' },
+            { k: 'C', text: 'Any time is fine, you can go in without me.', ok: false, soft: true, tip: '退租检查最好双方在场，方便当场确认押金。' }
           ],
           doneTag: '主线完成 · 租房全流程通关',
           doneTitle: '押金顺利退回，租房这一课你拿捏住了。',
@@ -236,8 +236,8 @@
           cardCta: '帮 Qiqi 回 HR',
           choices: [
             { k: 'A', text: "Yes, I'm free after 10am tomorrow. Does 10:30 work for you?", ok: true, tip: '给出明确时段并反问确认，高效专业。' },
-            { k: 'B', text: 'Sorry, tomorrow is a bit busy. Would later this week work?', ok: false, tip: '礼貌，但对方约的是明天，能约就尽量答应，免得错过机会。' },
-            { k: 'C', text: 'Yes, sure. What is the chat about?', ok: false, tip: '可以，但没有给出明天方便的时间，A 更具体。' }
+            { k: 'B', text: 'Sorry, tomorrow is a bit busy. Would later this week work?', ok: false, soft: true, tip: '礼貌，但对方约的是明天，能约就尽量答应，免得错过机会。' },
+            { k: 'C', text: 'Yes, sure. What is the chat about?', ok: false, soft: true, tip: '可以，但没有给出明天方便的时间，给出具体时间更清楚。' }
           ],
           doneTag: '主线完成 · 约上初筛了',
           doneTitle: 'HR 发来了明天 10:30 的日程邀请。',
@@ -253,7 +253,7 @@
           cardCta: '帮 Qiqi 聊求职',
           choices: [
             { k: 'A', text: "I'm mainly looking at operations and project coordinator roles.", ok: true, tip: '直接说清目标方向，方便对方帮你留意机会。' },
-            { k: 'B', text: 'I\'m still exploring, so I\'m open to a few different roles.', ok: false, tip: '诚实，但比较笼统；说出具体方向更容易得到有用建议。' },
+            { k: 'B', text: 'I\'m still exploring, so I\'m open to a few different roles.', ok: false, soft: true, tip: '诚实，但比较笼统；说出具体方向更容易得到有用建议。' },
             { k: 'C', text: 'I\'m looking for something with good growth opportunities.', ok: false, tip: '说的是期望，没有回答你在看哪类岗位。' }
           ],
           doneTag: '主线完成 · 拿到内推线索',
@@ -280,8 +280,8 @@
           cardCta: '帮 Qiqi 答面试官',
           choices: [
             { k: 'A', text: "I have three years in operations, and I'd love to bring that experience to your growing team.", ok: true, tip: '简明讲经历 + 结合对方团队需求，开头很加分。' },
-            { k: 'B', text: 'I\'ve worked in a few different jobs, and this one seems interesting.', ok: false, tip: '没错，但太笼统；说出年限和相关经验更有说服力。' },
-            { k: 'C', text: 'I\'m interested because I\'m looking for a new job.', ok: false, tip: '只说了自己的需要，没有说明为什么是这个岗位。' }
+            { k: 'B', text: 'I\'ve worked in a few different jobs, and this one seems interesting.', ok: false, soft: true, tip: '没错，但太笼统；说出年限和相关经验更有说服力。' },
+            { k: 'C', text: 'I\'m interested because I\'m looking for a new job.', ok: false, soft: true, tip: '只说了自己的需要，没有说明为什么是这个岗位。' }
           ],
           doneTag: '主线完成 · 开场稳住了',
           doneTitle: '面试官频频点头，顺着你的经历继续往下聊。',
@@ -297,8 +297,8 @@
           cardCta: '帮 Qiqi 提问',
           choices: [
             { k: 'A', text: 'What does success look like in the first 90 days for this role?', ok: true, tip: '非常经典的加分问题，展示你关注产出与上手速度。' },
-            { k: 'B', text: 'No, I think you have covered everything. Thank you.', ok: false, tip: '礼貌，但错过了展示主动性的机会；问一个有深度的问题更好。' },
-            { k: 'C', text: 'When will I hear back from you?', ok: false, tip: '可以问，但偏流程；问岗位本身的问题更能体现专业度。' }
+            { k: 'B', text: 'No, I think you have covered everything. Thank you.', ok: false, soft: true, tip: '礼貌，但错过了展示主动性的机会；问一个有深度的问题更好。' },
+            { k: 'C', text: 'When will I hear back from you?', ok: false, soft: true, tip: '可以问，但偏流程；问岗位本身的问题更能体现专业度。' }
           ],
           doneTag: '主线完成 · 拿到 Offer 了！',
           doneTitle: '第二天就收到了录用邮件，准备入职上班！',
@@ -324,8 +324,8 @@
           cardCta: '帮 Qiqi 做汇报',
           choices: [
             { k: 'A', text: "I've finished the data section and I'll share the full draft by 3pm.", ok: true, tip: '先说已完成，再给明确交付时间，职场最受用。' },
-            { k: 'B', text: 'It\'s going okay. I\'ll send it when it\'s done.', ok: false, tip: '太笼统，没有说进度和交付时间。' },
-            { k: 'C', text: 'I haven\'t finished it yet, but I\'m working on it.', ok: false, tip: '诚实，但没说完成了哪部分、什么时候能交。' }
+            { k: 'B', text: 'It\'s going okay. I\'ll send it when it\'s done.', ok: false, soft: true, tip: '太笼统，没有说进度和交付时间。' },
+            { k: 'C', text: 'I haven\'t finished it yet, but I\'m working on it.', ok: false, soft: true, tip: '诚实，但没说完成了哪部分、什么时候能交。' }
           ],
           doneTag: '主线完成 · 站会表现很稳',
           doneTitle: '主管说很清楚，同事也在群里给你点了个赞。',
@@ -341,8 +341,8 @@
           cardCta: '帮 Qiqi 回房东',
           choices: [
             { k: 'A', text: "Yes, I'm keen! Could we keep the current rent and confirm by Friday?", ok: true, tip: '上班再忙也能干净利落回房东：表态 + 确认价格 + 给节点。' },
-            { k: 'B', text: 'Thanks for asking. Can I get back to you by the weekend?', ok: false, tip: '礼貌，但没有表明态度；A 更明确。' },
-            { k: 'C', text: 'Maybe. I need to think about where I want to live.', ok: false, tip: '含糊，房东不知道你是否愿意续租。' }
+            { k: 'B', text: 'Thanks for asking. Can I get back to you by the weekend?', ok: false, soft: true, tip: '礼貌，但没有表明态度；直接表明态度更明确。' },
+            { k: 'C', text: 'Maybe. I need to think about where I want to live.', ok: false, soft: true, tip: '含糊，房东不知道你是否愿意续租。' }
           ],
           doneTag: '主线完成 · 工作生活两不误',
           doneTitle: '房东很快回了个赞。工作稳了，住处也稳了。',
@@ -393,14 +393,14 @@
       var s = JSON.parse(localStorage.getItem(LS_STATE) || 'null');
       if (s && typeof s.stageIdx === 'number' && typeof s.eventIdx === 'number') return s;
     } catch (_) {}
-    return { stageIdx: 1, eventIdx: 0, completed: [] }; /* default to Rent/Bond matching approved visual; first-visit chat triggers before if not done */
+    return { stageIdx: 0, eventIdx: 0, completed: [] }; /* T-214: no saved progress starts at 落地 (was 租房, which skipped 落地) */
   }
   function saveState(st) {
     try { localStorage.setItem(LS_STATE, JSON.stringify(st)); } catch (_) {}
   }
   function getCurStageEvent() {
     var st = loadState();
-    var s = STAGES[st.stageIdx] || STAGES[1];
+    var s = STAGES[st.stageIdx] || STAGES[0];
     var e = s.events[st.eventIdx] || s.events[0];
     return { st: st, stage: s, event: e };
   }
@@ -893,7 +893,7 @@
   var P = {
     open: false,
     mode: 'scene', /* 'level_exchange' | 'scene' | 'done' */
-    stageIdx: 1,
+    stageIdx: 0,
     eventIdx: 0,
     exchangeStep: 0,
     exchangeScore: 0,
@@ -1161,10 +1161,20 @@
     var arr = lv <= 1 ? f.lo : f.hi;
     return arr.map(function (c) {
       return {
-        k: c[0], text: c[1], ok: !!c[2],
+        k: c[0], text: c[1], ok: !!c[2], oi: arr.indexOf(c),
         tip: c[2] ? '很自然，接住了对方的话。' : '语法没问题，但没有很好回应' + f.who + '刚才说的话，换成更贴合的回答更好。'
       };
     });
+  }
+
+  /* T-214: story reply choices are shuffled once per round; grading stays on the choice itself (ok / soft). */
+  function shuffleChoices(list) {
+    var a = list.slice();
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a.map(function (c, i) { var n = {}; for (var k in c) n[k] = c[k]; n.k = 'ABCD'[i] || String(i + 1); return n; });
   }
 
   function buildRoundQuestions(stage, ev) {
@@ -1175,7 +1185,7 @@
       who: ev.who || '奇奇',
       quote: ev.quote,
       sub: ev.zh,
-      choices: ev.choices.map(function (c) { return { k: c.k, text: c.text, ok: !!c.ok, tip: c.tip }; })
+      choices: shuffleChoices(ev.choices.map(function (c, i) { return { k: c.k, text: c.text, ok: !!c.ok, soft: !!c.soft, oi: i, tip: c.tip }; }))
     });
     /* Questions 2-3: scene follow-ups for this event, worded for the user's level */
     var lv = getLevel();
@@ -1185,7 +1195,7 @@
         who: '奇奇',
         quote: f.who + (f.who === '物业' || f.who === '房东' ? '回复' : '说') + '：“' + f.q + '”',
         sub: f.zh + '你怎么回？',
-        choices: followupChoices(f, lv)
+        choices: shuffleChoices(followupChoices(f, lv))
       });
     });
     return qs;
@@ -1245,7 +1255,7 @@
     } else if (opts.mode === 'done') {
       P.mode = 'done';
     } else if (!opts.resume) {
-      var stage = STAGES[P.stageIdx] || STAGES[1];
+      var stage = STAGES[P.stageIdx] || STAGES[0];
       var ev = stage.events[P.eventIdx] || stage.events[0];
       P.mode = 'scene';
       P.roundQuestions = buildRoundQuestions(stage, ev);
@@ -1305,8 +1315,9 @@
     if (!Array.isArray(P.roundChoices)) P.roundChoices = [];
     P.roundChoices[P.qIdx] = idx;
     P.lastChoiceOk = !!ch.ok;
+    P.lastChoiceSoft = !ch.ok && !!ch.soft;
     P.lastTip = ch.tip || '';
-    if (!ch.ok) {
+    if (!ch.ok && !ch.soft) {
       P.wrongNotes.push({ quote: q.quote, chosen: ch.text, tip: ch.tip });
     }
     renderPanorama();
@@ -1381,7 +1392,7 @@
       var arrStage = STAGES[0];
       var ex = LEVEL_EXCHANGES[P.exchangeStep] || LEVEL_EXCHANGES[0];
       setPanoBg(arrStage);
-      stgEl.textContent = '第 1 天 · 落地';
+      stgEl.textContent = '落地 · 先聊 3 句';
       var bars = LEVEL_EXCHANGES.map(function (_, i) { return '<i class="' + (i <= P.exchangeStep ? 'on' : '') + '"></i>'; }).join('');
       panel.innerHTML =
         '<div class="tlp-who">' + esc(ex.speaker) + '</div>' +
@@ -1399,7 +1410,8 @@
     var stage = STAGES[P.stageIdx] || STAGES[1];
     var ev = stage.events[P.eventIdx] || stage.events[0];
     setPanoBg(stage);
-    stgEl.textContent = '第 ' + stage.day + ' 天 · ' + stage.name;
+    /* T-214: show stage + event progress instead of the fixed, jumping 「第几天」 */
+    stgEl.textContent = stage.name + ' · 第 ' + ((stage.events.indexOf(ev) >= 0 ? stage.events.indexOf(ev) : P.eventIdx) + 1) + ' 件 / 共 ' + stage.events.length + ' 件';
 
     var harvest = getHarvestCount();
 
@@ -1439,7 +1451,7 @@
     if (P.answered) {
       fbHtml =
         '<div class="tlp-fb">' +
-          '<div>' + (P.lastChoiceOk ? '✓ ' : '• ') + esc(P.lastTip) + '</div>' +
+          '<div>' + (P.lastChoiceOk ? '✓ ' : (P.lastChoiceSoft ? '△ 可以，但还有更好的说法。' : '• ')) + esc(P.lastTip) + '</div>' +
           '<div class="tlp-fb-act">' +
             '<span style="font-size:12px;color:#e6d8e8">第 ' + (P.qIdx + 1) + ' / ' + P.roundQuestions.length + ' 句</span>' +
             '<button type="button" class="tlp-next-btn" data-pano="next-q">' + (P.qIdx + 1 < P.roundQuestions.length ? '继续下一句 ›' : '完成本段主线 ›') + '</button>' +
@@ -1455,7 +1467,7 @@
           var cls = 'tlp-choice';
           if (P.answered) {
             if (c.ok) cls += ' ok';
-            else if (i === P.lastChoiceIdx) cls += ' no';
+            else if (i === P.lastChoiceIdx) cls += c.soft ? ' soft' : ' no';
           }
           return '<button type="button" class="' + cls + '" data-pano="q-choice" data-idx="' + i + '"><b>' + esc(c.k) + '</b><span>' + esc(c.text) + '</span></button>';
         }).join('') +
