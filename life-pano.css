@@ -22,7 +22,9 @@ body.tl69.tl69-tab-learn:not(.tl69-focus) .tlp-expr,
 body.tl69.tl69-tab-learn:not(.tl69-focus) #tl69RGoal,
 body.tl69.tl69-tab-learn:not(.tl69-focus) #tl69RPet,
 body.tl69.tl69-tab-learn:not(.tl69-focus) #tl69RBud,
-body.tl69.tl69-tab-learn:not(.tl69-focus) #tl69Kiwi {
+body.tl69.tl69-tab-learn:not(.tl69-focus) #tl69Kiwi,
+body.tl69.tl69-tab-learn:not(.tl69-focus) #r104Overall,
+body.tl69.tl69-tab-learn:not(.tl69-focus) #tlTrialEntryApp {
   display: none !important;
 }
 
@@ -509,3 +511,76 @@ button.tl212-pill:hover { background: #f5f3ff; border-color: #ddd6fe; }
 #tlPanoReturnBar { background: #6d28d9; border-color: rgba(196,181,253,.6); }
 #tlPanoReturnBar button { background: #fff; color: #6d28d9; }
 #tlPanoReturnBar .x { color: #ddd6fe; }
+
+
+/* ==================== T-212b: Top Brand Bar, Bonus Bar, AI Interview Card, Touch Responsiveness ==================== */
+.tl212-brandbar {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 8px; flex-wrap: wrap;
+  margin-bottom: 10px; padding-bottom: 10px;
+  border-bottom: 1px solid #efe6d5;
+}
+.tl212-brand {
+  display: inline-flex; align-items: center; gap: 8px; flex: none; user-select: none;
+}
+.tl212-brand .m {
+  width: 30px; height: 30px; border-radius: 50%; overflow: hidden;
+  background: linear-gradient(180deg, #f5f3ff, #ede9fe);
+  border: 1.5px solid #ddd6fe;
+  display: inline-flex; align-items: center; justify-content: center; flex: none;
+}
+.tl212-brand .m img { width: 26px; height: 26px; object-fit: contain; }
+.tl212-brand .w {
+  font-size: 16.5px; font-weight: 900; letter-spacing: -0.02em; color: #3f2f1e; line-height: 1;
+}
+.tl212-brand .w em { font-style: normal; color: #7c3aed; }
+
+.tl212-user {
+  display: inline-flex; align-items: center; gap: 5px; flex-wrap: wrap;
+  justify-content: flex-end; min-width: 0; max-width: 100%;
+}
+.tl212-user .av {
+  width: 24px; height: 24px; border-radius: 50%;
+  background: linear-gradient(135deg, #7c3aed, #c026d3);
+  color: #fff; font-size: 11.5px; font-weight: 800;
+  display: inline-flex; align-items: center; justify-content: center; flex: none;
+}
+.tl212-user .un {
+  font-size: 13px; font-weight: 800; color: #3f2f1e;
+  max-width: 110px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.tl212-user .tl-member-badge { margin-left: 0; zoom: 0.9; }
+.tl212-user .tl-rank-badge { margin-left: 0; }
+
+/* Task completion & +50 coins bonus bar */
+.tl212-task.done .tl212-t b { color: #6d28d9; }
+.tl212-tag.done { background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; }
+.tl212-bonus-bar {
+  margin-top: 8px; padding: 9px 12px; border-radius: 12px;
+  background: #faf8ff; border: 1px solid #e9d5ff;
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  font-size: 12px; font-weight: 700; color: #5b21b6; line-height: 1.4;
+}
+.tl212-bonus-bar.claimed {
+  background: #ecfdf5; border-color: #a7f3d0; color: #065f46;
+}
+.tl212-bonus-bar b { font-weight: 900; }
+.tl212-bonus-btn {
+  flex: none; border: 0; border-radius: 999px;
+  background: linear-gradient(105deg, #7c3aed, #c026d3); color: #fff;
+  padding: 5px 11px; font-size: 11.5px; font-weight: 800; cursor: pointer;
+  white-space: nowrap;
+}
+.tl212-bonus-btn:disabled { opacity: 0.65; cursor: default; }
+
+/* AI Interview booking card styled like 今日任务 */
+.tl212-iv-link { text-decoration: none; color: inherit; }
+.tl212-iv-link:hover { opacity: 0.92; }
+
+/* Fast tap response on mobile */
+.tl212-qiqi-card, .tl212-qiqi-cta, .tl212-task, .tl212-arena, .tl212-bonus-btn,
+.tlp-back, .tlp-choice, .tlp-next-btn, .tlp-quest button, .tlp-row,
+#tlPanoReturnBar button, .tl212-trial-box .tb {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
