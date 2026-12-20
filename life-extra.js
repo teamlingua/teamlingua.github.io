@@ -571,7 +571,7 @@
     bar = document.createElement('div');
     bar.id = 'tl213MoreBar';
     bar.innerHTML =
-      '<div class="tl213-more-top"><button type="button" data-tl213="more-back">‹ 返回主页</button><b>想多练</b><span>答对 1 题 +1 金币</span></div>' +
+      '<div class="tl213-more-top"><button type="button" data-tl213="more-back">‹ 返回主页</button><b>想多练</b></div>' +
       '<div class="tl213-more-bonus" id="tl213MoreBonus"></div>' +
       '<div class="tl213-more-skills">' + SKILLS.map(function (s) {
         return '<button type="button" data-tl213-skill="' + s[0] + '">' + esc(s[1]) + '</button>';
@@ -634,8 +634,9 @@
     btn.innerHTML =
       '<div class="tl212-ico">📚</div>' +
       '<div class="tl212-t"><b>想多练</b><small>听力、口语、阅读、写作、听写 · 不限题数</small><small class="tl213-bonus-line">每答满 5 题掉落 1 个金币宝箱</small></div>' +
-      '<span class="tl212-tag side">答对 +1 金币 ›</span>';
+      '<span class="tl212-tag side">›</span>';
     tasks.appendChild(btn);
+    ensureTierBar();
   }
 
   document.addEventListener('click', function (e) {
@@ -651,6 +652,69 @@
   }, true);
 
 
+  /* ---------------- T-213 chest tier (display only): tier by which set of 5 the chest comes from ---------------- */
+  /* Chest no. 1 (1st set of 5) = 铁, 2 = 铜, 3 = 银, 4 = 金, 5 and later = 铂金. No rewards are tied to tiers; every chest stays 3–10 coins. */
+  var TIERS = [
+    { name: '铁', color: '#8d8f96' },
+    { name: '铜', color: '#c47a3d' },
+    { name: '银', color: '#a9b4c2' },
+    { name: '金', color: '#e0a526' },
+    { name: '铂金', color: '#5fb8c9' }
+  ];
+  var SET_SIZE = 5;
+  var tierLoaded = false;
+  function tierOfChest(no) {
+    var k = Math.max(1, no || 1);
+    return TIERS[Math.min(TIERS.length - 1, k - 1)];
+  }
+  function chestName(no) { return tierOfChest(no).name + '宝箱'; }
+  function openedCount(st) {
+    if (!st) return 0;
+    if (typeof st.chests_opened === 'number') return st.chests_opened;
+    if (typeof st.chests_total === 'number' && typeof st.chests_unopened === 'number') return Math.max(0, st.chests_total - st.chests_unopened);
+    return 0;
+  }
+  /* Chests open oldest first, so the oldest unopened chest is opened_count + 1. */
+  function nextUnopenedNo(st) { return openedCount(st) + 1; }
+  /* Current tier = tier of the set of 5 in progress (the chest that set will drop). */
+  function currentSetNo(st) {
+    if (!st) return 1;
+    if (typeof st.chests_total === 'number') return st.chests_total + 1;
+    if (typeof st.answered === 'number') return Math.floor(st.answered / SET_SIZE) + 1;
+    return 1;
+  }
+  function ensureTierBar() {
+    var entry = document.querySelector('#tl212Home .tl212-sec [data-tl212="more-practice"]');
+    if (!entry) return;
+    var el = $('tl213TierBar');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'tl213TierBar';
+      el.className = 'tl213-tier';
+      el.setAttribute('aria-label', '宝箱等级进度');
+    }
+    if (el.previousElementSibling !== entry) entry.insertAdjacentElement('afterend', el);
+    paintTier();
+    if (!tierLoaded) { tierLoaded = true; refreshBonus(); }
+  }
+  function paintTier() {
+    var el = $('tl213TierBar');
+    if (!el) return;
+    var st = bonusState;
+    var setNo = currentSetNo(st);
+    var tier = tierOfChest(setNo);
+    var prog = st && typeof st.progress === 'number' ? Math.max(0, Math.min(SET_SIZE, st.progress)) : 0;
+    var pct = Math.round(prog / SET_SIZE * 100);
+    var unopened = st && st.chests_unopened > 0 ? st.chests_unopened : 0;
+    var html =
+      '<span class="tl213-tier-mark" style="--tc:' + tier.color + '" aria-hidden="true"></span>' +
+      '<span class="tl213-tier-name">' + esc(chestName(setNo)) + '</span>' +
+      '<span class="tl213-tier-track"><i style="width:' + pct + '%;background:' + tier.color + '"></i></span>' +
+      '<span class="tl213-tier-count">' + prog + '/' + SET_SIZE + ' 题</span>' +
+      (unopened ? '<span class="tl213-tier-unopened">待开 ' + unopened + '</span>' : '');
+    if (el.innerHTML !== html) el.innerHTML = html;
+  }
+
   /* ---------------- T-213 chest: 在「想多练」每答满 5 题掉落 1 个金币宝箱，打开得 3–10 金币 (server-checked) ---------------- */
   var bonusState = null;
   var chestBusy = false;
@@ -663,10 +727,13 @@
     var line = CHEST_TEXT;
     if (st && typeof st.answered === 'number') line += ' · 已答 ' + (st.progress || 0) + '/5 题';
     var unopened = st && st.chests_unopened > 0 ? st.chests_unopened : 0;
+    var waitName = unopened ? chestName(nextUnopenedNo(st)) : '';
+    if (unopened) line += ' · 待开：' + waitName + (unopened > 1 ? ' 等 ' + unopened + ' 个' : '');
+    try { paintTier(); } catch (_) {}
     el.innerHTML =
       '<div class="tl213-chest-line"><span>🎁 ' + esc(line) + '</span>' +
       (unopened
-        ? '<button type="button" class="tl213-chest-btn" data-tl213="open-chest"' + (chestBusy ? ' disabled' : '') + '>🎁 打开宝箱' + (unopened > 1 ? '（' + unopened + ' 个）' : '') + '</button>'
+        ? '<button type="button" class="tl213-chest-btn" data-tl213="open-chest"' + (chestBusy ? ' disabled' : '') + '>🎁 打开' + esc(waitName) + (unopened > 1 ? '（' + unopened + ' 个）' : '') + '</button>'
         : '') +
       '</div>' +
       (chestResult ? '<div class="tl213-chest-result">' + esc(chestResult) + '</div>' : '');
@@ -675,7 +742,7 @@
     try {
       if (!window.sb || !window.sb.rpc) return;
       window.sb.rpc('tl213_more_practice_bonus_status').then(function (res) {
-        if (res && !res.error && res.data) { bonusState = res.data; paintBonus(); }
+        if (res && !res.error && res.data) { bonusState = res.data; paintBonus(); paintTier(); }
       }).catch(function () {});
     } catch (_) {}
   }
@@ -689,7 +756,8 @@
       var d = res && !res.error && res.data;
       if (d && d.ok) {
         bonusState = d;
-        chestResult = d.awarded > 0 ? ('🎉 宝箱打开了，获得 ' + d.amount + ' 金币！') : ('宝箱打开了，但这次没有发放金币。');
+        var openedName = chestName(d.chest_no);
+        chestResult = d.awarded > 0 ? ('🎉 ' + openedName + '打开了，获得 ' + d.amount + ' 金币！') : (openedName + '打开了，但这次没有发放金币。');
         if (typeof d.points === 'number') {
           var u = window.appState && window.appState.currentUser;
           if (u) u.points = d.points;
@@ -732,7 +800,9 @@
           if (mp) {
             var before = bonusState && bonusState.chests_total || 0;
             bonusState = mp;
-            if ((mp.chests_total || 0) > before && mp.chests_unopened > 0) chestResult = '🎁 答满 5 题，掉落了 1 个金币宝箱！点「打开宝箱」看看有多少金币。';
+            if ((mp.chests_total || 0) > before && mp.chests_unopened > 0) var dropped = mp.chests_total - before;
+            var dropName = chestName(mp.chests_total);
+            chestResult = '🎁 答满 5 题，掉落了 1 个' + dropName + '！点「打开' + chestName(nextUnopenedNo(mp)) + '」看看有多少金币。';
             paintBonus();
           }
         } catch (_) {}
@@ -752,6 +822,7 @@
   function tick() {
     pending = false;
     try { ensureMoreEntry(); } catch (_) {}
+    try { ensureTierBar(); } catch (_) {}
     try {
       var p = P();
       if (p && p.open) {
