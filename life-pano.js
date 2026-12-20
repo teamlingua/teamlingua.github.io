@@ -1276,14 +1276,14 @@
         } else if (msg.indexOf('insufficient_coins') >= 0) {
           if (noteEl) noteEl.textContent = '金币不足 300，暂无法兑换。';
         } else {
-          if (noteEl) noteEl.textContent = '预览分支提示：正式上线应用数据库迁移后即可实时扣除 300 金币并开通 3 天体验会员。';
+          if (noteEl) noteEl.textContent = '兑换功能暂未开放，金币未扣除。';
         }
         return;
       }
       try { localStorage.setItem(LS_TRIAL_MONTH, ym); } catch (_) {}
       if (noteEl) noteEl.textContent = '🎉 兑换成功！已开通 3 天体验会员（不自动续费）。';
     } catch (_) {
-      if (noteEl) noteEl.textContent = '预览模式：需上线数据库函数 redeem_trial_membership 后生效。';
+      if (noteEl) noteEl.textContent = '兑换功能暂未开放，金币未扣除。';
     } finally {
       if (btn) { btn.disabled = false; btn.textContent = '立即兑换（当前 ' + getCoins() + ' 金币）'; }
     }
