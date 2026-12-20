@@ -513,37 +513,53 @@
 
   var bonusClaimInFlight = false;
   var bonusLastErr = '';
+  var serverDailyState = null;
+  var serverDailyFetchedAt = 0;
+  var serverDailyInFlight = false;
 
   function getEffectiveDailyState() {
-    var dt = loadDailyTasks();
     var wrong = getWrongCount();
-    var eff = {
-      main: !!dt.done.main,
-      farm: !!dt.done.farm,
-      pet: !!dt.done.pet,
-      wrong: !!dt.done.wrong || wrong === 0
-    };
-    var count = (eff.main ? 1 : 0) + (eff.farm ? 1 : 0) + (eff.pet ? 1 : 0) + (eff.wrong ? 1 : 0);
+    if (serverDailyState && serverDailyState.day === aucklandTodayStr()) {
+      var eff = {
+        main: !!serverDailyState.main,
+        farm: !!serverDailyState.farm,
+        pet: !!serverDailyState.pet,
+        wrong: !!serverDailyState.wrong
+      };
+      var count = (eff.main ? 1 : 0) + (eff.farm ? 1 : 0) + (eff.pet ? 1 : 0) + (eff.wrong ? 1 : 0);
+      return {
+        eff: eff,
+        count: count,
+        allDone: !!serverDailyState.all_done,
+        claimed: !!serverDailyState.claimed
+      };
+    }
+    var eff0 = { main: false, farm: false, pet: false, wrong: wrong === 0 };
+    var count0 = eff0.wrong ? 1 : 0;
     return {
-      raw: dt,
-      eff: eff,
-      count: count,
-      allDone: count === 4,
-      claimed: !!dt.bonusClaimed
+      eff: eff0,
+      count: count0,
+      allDone: false,
+      claimed: false
     };
   }
 
-  function markDailyTaskDone(key) {
-    var dt = loadDailyTasks();
-    if (!dt.done[key]) {
-      dt.done[key] = true;
-      saveDailyTasks(dt);
-    }
-    var st = getEffectiveDailyState();
-    if (st.allDone && !st.claimed) {
-      claimDailyTasksBonus();
-    } else {
-      renderAllHome();
+  async function refreshServerDailyStatus(force) {
+    if (!window.sb || !window.sb.rpc || !getUser()) return;
+    var now = Date.now();
+    if (!force && (serverDailyInFlight || now - serverDailyFetchedAt < 8000)) return;
+    serverDailyInFlight = true;
+    try {
+      var res = await window.sb.rpc('get_daily_tasks_status');
+      if (res && !res.error && res.data && res.data.ok) {
+        serverDailyState = res.data;
+        serverDailyFetchedAt = Date.now();
+        bonusLastErr = '';
+        renderAllHome();
+      }
+    } catch (_) {
+    } finally {
+      serverDailyInFlight = false;
     }
   }
 
@@ -557,14 +573,12 @@
       if (!window.sb || !window.sb.rpc) throw new Error('no_sb');
       var res = await window.sb.rpc('claim_daily_tasks_all_bonus');
       if (res && res.error) {
-        bonusLastErr = '奖励发放服务准备中，稍后可点此领取';
+        bonusLastErr = '领取失败，请稍后重试';
         return;
       }
       var data = (res && res.data) || {};
-      var dt = loadDailyTasks();
       if (data.ok || data.already_claimed) {
-        dt.bonusClaimed = true;
-        saveDailyTasks(dt);
+        if (serverDailyState) serverDailyState.claimed = true;
         if (typeof data.points === 'number') {
           var u = getUser(), a = getApp();
           if (u) u.points = data.points;
@@ -573,9 +587,14 @@
         if (data.ok && typeof window.showToast === 'function') {
           window.showToast('🎉 今日任务全部完成，额外奖励 +50 金币！', 'success');
         }
+      } else if (data.reason === 'tasks_incomplete') {
+        bonusLastErr = '请先实际完成全部 4 项今日任务后再领取';
+        refreshServerDailyStatus(true);
+      } else {
+        bonusLastErr = '领取失败，请稍后重试';
       }
     } catch (_) {
-      bonusLastErr = '奖励发放暂未连通，稍后可重试领取';
+      bonusLastErr = '领取失败，请稍后重试';
     } finally {
       bonusClaimInFlight = false;
       renderAllHome();
@@ -884,6 +903,8 @@
     lastChoiceOk: false,
     lastTip: '',
     wrongNotes: [],
+    roundId: null,
+    roundChoices: [],
     returnAfterFarm: false
   };
 
@@ -971,8 +992,6 @@
   }
 
   function openHomeFarm(kind) {
-    if (kind === 'farm') markDailyTaskDone('farm');
-    if (kind === 'pet') markDailyTaskDone('pet');
     if (typeof window.tlFarmOpen === 'function') {
       try { window.tlFarmOpen(); } catch (_) {
         if (typeof window.tl69SetTab === 'function') window.tl69SetTab('pet');
@@ -1148,6 +1167,29 @@
     return qs;
   }
 
+  function startServerMainRound(eventId) {
+    P.roundId = null;
+    if (!window.sb || !window.sb.rpc || !eventId) return;
+    window.sb.rpc('start_life_main_round', { p_event_id: eventId }).then(function (res) {
+      if (res && !res.error && res.data && res.data.round_id) {
+        P.roundId = res.data.round_id;
+      }
+    }).catch(function () {});
+  }
+
+  function completeServerMainRound() {
+    if (!window.sb || !window.sb.rpc || !P.roundId) return;
+    var rid = P.roundId;
+    var choices = Array.isArray(P.roundChoices) ? P.roundChoices.slice(0, 3) : [];
+    P.roundId = null;
+    if (choices.length !== 3) return;
+    window.sb.rpc('complete_life_main_round', { p_round_id: rid, p_choices: choices }).then(function (res) {
+      if (res && !res.error && res.data && res.data.ok) {
+        refreshServerDailyStatus(true);
+      }
+    }).catch(function () {});
+  }
+
   function openPanorama(opts) {
     opts = opts || {};
     var el = ensurePanoEl();
@@ -1186,6 +1228,8 @@
       P.qIdx = 0;
       P.answered = false;
       P.wrongNotes = [];
+      P.roundChoices = [];
+      startServerMainRound(ev.id);
     }
 
     P.open = true;
@@ -1218,6 +1262,8 @@
       P.qIdx = 0;
       P.answered = false;
       P.wrongNotes = [];
+      P.roundChoices = [];
+      startServerMainRound(ev.id);
       renderPanorama();
       return;
     }
@@ -1232,6 +1278,8 @@
     if (!ch) return;
     P.answered = true;
     P.lastChoiceIdx = idx;
+    if (!Array.isArray(P.roundChoices)) P.roundChoices = [];
+    P.roundChoices[P.qIdx] = idx;
     P.lastChoiceOk = !!ch.ok;
     P.lastTip = ch.tip || '';
     if (!ch.ok) {
@@ -1247,7 +1295,7 @@
       renderPanorama();
     } else {
       P.mode = 'done';
-      markDailyTaskDone('main');
+      completeServerMainRound();
       renderPanorama();
     }
   }
@@ -1271,6 +1319,8 @@
     P.qIdx = 0;
     P.answered = false;
     P.wrongNotes = [];
+    P.roundChoices = [];
+    startServerMainRound(ne.id);
     renderAllHome();
     renderPanorama();
   }
@@ -1584,7 +1634,6 @@
       openHomeFarm('pet');
     } else if (act === 'go-wrong') {
       e.preventDefault();
-      markDailyTaskDone('wrong');
       if (typeof window.tl69SetFocus === 'function') window.tl69SetFocus(true);
       if (typeof window.openWrongBook === 'function') window.openWrongBook();
       else if (typeof window.setPracticeTab === 'function') window.setPracticeTab('wrongbook');
@@ -1605,6 +1654,7 @@
       mountQiqiInChatRoom();
       mountTrialExchange();
       syncCoinLabels();
+      refreshServerDailyStatus(false);
     }
   }
 
