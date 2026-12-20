@@ -999,11 +999,35 @@
     } else if (typeof window.tl69SetTab === 'function') {
       window.tl69SetTab('pet');
     }
+    /* T-212c: 「喂宠物」 opens the pet house (house view with 喂食); the farm task stays on the garden. */
+    function petHouse(on) {
+      try {
+        if (window.tlFarm && typeof window.tlFarm.house === 'function') { window.tlFarm.house(!!on); return true; }
+      } catch (_) {}
+      return false;
+    }
     if (kind === 'pet') {
-      setTimeout(function () {
-        var feedBtn = document.querySelector('[data-farm-act="feed"], .tf-pet-btn, #petPanelSlot');
-        if (feedBtn && feedBtn.scrollIntoView) { try { feedBtn.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (_) {} }
-      }, 220);
+      if (!petHouse(true)) {
+        setTimeout(function () { petHouse(true); }, 250);
+      }
+      /* 喂食 sits below the yard on phones: bring it into view once the pet house has loaded. */
+      var tries = 0;
+      (function showFeed() {
+        tries++;
+        var btn = document.querySelector('#tl69PetView [data-tl69-act="feed"]');
+        var loading = !!document.querySelector('#tl69PetView .bf91-wait');
+        if (btn && btn.offsetParent !== null && !loading) {
+          var rc = btn.getBoundingClientRect();
+          if (rc.top < 0 || rc.bottom > window.innerHeight) {
+            try { btn.scrollIntoView({ block: 'center' }); } catch (_) {}
+          }
+          /* the yard finishes rendering after the first paint and can push 喂食 down: keep checking briefly */
+          if (tries >= 15) return;
+        }
+        if (tries < 25) setTimeout(showFeed, 200);
+      })();
+    } else {
+      petHouse(false);
     }
   }
 
