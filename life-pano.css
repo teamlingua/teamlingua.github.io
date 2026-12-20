@@ -584,3 +584,44 @@ button.tl212-pill:hover { background: #f5f3ff; border-color: #ddd6fe; }
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
 }
+
+/* ==================== T-213 preview: 想多练 + mixed main-line steps + 再练一会 ==================== */
+.tl213-more-entry { border-top: 1px solid #f1e8d8 !important; }
+#tl213MoreBar { display: none; }
+body.tl213-more #tl213MoreBar { display: block; position: sticky; top: 0; z-index: 31; background: rgba(255,251,243,.97); margin: 0 -4px 10px; padding: 6px 4px 8px; }
+.tl213-more-top { display: flex; align-items: center; gap: 10px; min-height: 40px; }
+.tl213-more-top button { background: none; border: 0; color: #6d28d9; font-weight: 800; font-size: 14px; cursor: pointer; padding: 6px 0; }
+.tl213-more-top b { flex: 1; font-size: 16px; color: #3b2a3f; }
+.tl213-more-top span { font-size: 12px; color: #8a6a2a; font-weight: 700; }
+.tl213-more-skills { display: flex; flex-wrap: wrap; gap: 6px; padding-bottom: 2px; }
+.tl213-more-skills button { flex: none; border: 1px solid #e4d8f7; background: #fff; color: #4a2f52; border-radius: 999px; padding: 6px 12px; font-size: 13px; font-weight: 700; cursor: pointer; }
+.tl213-more-skills button.on { background: #7c3aed; border-color: #7c3aed; color: #fff; }
+body.tl69.tl213-more #tl212Home, body.tl69.tl213-more #tl212Rail { display: none !important; }
+body.tl69.tl69-tab-learn.tl213-more #quizCard { display: block !important; }
+body.tl69.tl213-more #tl69FocusTop { display: none !important; }
+body.tl69.tl213-more #gameMain { padding-bottom: 110px !important; }
+
+.tlp-panel.tlx-scroll { max-height: calc(100dvh - 90px); overflow-y: auto; -webkit-overflow-scrolling: touch; padding-right: 2px; }
+.tlx-prog { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+.tlx-prog span { font-size: 12px; font-weight: 800; color: rgba(255,255,255,.6); border: 1px solid rgba(255,255,255,.25); border-radius: 999px; padding: 2px 9px; }
+.tlx-prog span.on { color: #3b2a12; background: #f2c35b; border-color: #f2c35b; }
+.tlx-prog span.done { color: #f2c35b; border-color: rgba(242,195,91,.6); }
+.tlx-listen { margin-top: 10px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.tlx-play, .tlx-mic { border: 0; border-radius: 999px; background: #f2c35b; color: #3b2a12; font-weight: 800; font-size: 14.5px; padding: 10px 16px; cursor: pointer; min-height: 42px; }
+.tlx-mic.on { background: #fca5a5; }
+.tlx-link { background: none; border: 0; color: #f6e7c1; font-size: 12.5px; font-weight: 700; text-decoration: underline; cursor: pointer; padding: 4px 0; }
+.tlx-script { width: 100%; font-size: 16.5px; font-weight: 800; line-height: 1.45; color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,.4); }
+.tlx-sub { font-size: 15px; }
+.tlx-note { margin-top: 10px; font-size: 13px; color: #f6e7c1; }
+.tlx-target { margin-top: 10px; padding: 10px 12px; border-radius: 12px; background: rgba(255,255,255,.12); }
+.tlx-target .k { display: block; font-size: 12px; color: #f2c35b; font-weight: 800; }
+.tlx-target .en { margin-top: 3px; font-size: 16.5px; font-weight: 800; color: #fff; line-height: 1.4; }
+.tlx-speak-act { margin-top: 10px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.tlx-type { margin-top: 8px; display: flex; gap: 6px; }
+.tlx-type input, .tlx-write-prompt + textarea, #tlxWriteInput { flex: 1; min-width: 0; border-radius: 10px; border: 1px solid rgba(255,255,255,.35); background: rgba(255,255,255,.94); color: #2b1f2e; font-size: 15px; padding: 9px 10px; }
+.tlx-type button { border: 0; border-radius: 10px; background: #f2c35b; color: #3b2a12; font-weight: 800; padding: 0 14px; }
+#tlxWriteInput { display: block; width: 100%; margin-top: 10px; box-sizing: border-box; resize: vertical; }
+.tlx-write-prompt { margin-top: 10px; font-size: 15.5px; font-weight: 800; color: #fff; line-height: 1.45; }
+.tlx-read { margin-top: 10px; padding: 10px 12px; border-radius: 12px; background: rgba(255,255,255,.92); color: #2b1f2e; font-size: 14.5px; line-height: 1.5; max-height: 34dvh; overflow-y: auto; }
+.tlx-detail { margin-top: 4px; font-size: 12.5px; opacity: .9; }
+.tlx-extra-foot { margin-top: 8px; }

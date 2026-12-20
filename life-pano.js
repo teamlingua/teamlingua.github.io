@@ -1724,6 +1724,12 @@
     stages: STAGES,
     setLevel: setLevel,
     getLevel: getLevel,
+    /* T-213: hooks for life-extra.js (mixed main-line steps + 再练一会) */
+    _p: P,
+    _buildRound: buildRoundQuestions,
+    _render: renderPanorama,
+    _followups: FOLLOWUPS,
+    _followupChoices: followupChoices,
     sync: syncAll,
     openLevelModal: openLevelModal
   };
