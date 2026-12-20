@@ -243,8 +243,11 @@
     return '<span class="tf-plot tf-locked tf-unfarmed" aria-hidden="true" style="left:' + c[0] + '%;top:' + c[1] + '%;width:' + c[2] + '%;height:' + c[3] + '%;--r:' + c[4] + 'deg;z-index:' + Math.round(c[1] * 10) + '"><span class="tf-soil"></span><span class="tf-in"><span class="tf-sign">🔒</span></span></span>';
   }
   function houseHtml(k) {
-    var h = HOUSE[k]; if (!h || S.view === 'friend') return '';
-    return '<button type="button" class="tf-house" data-tf="house" style="left:' + h[0] + '%;top:' + h[1] + '%;width:' + (h[2] - h[0]) + '%;height:' + (h[3] - h[1]) + '%" aria-label="' + esc(tr('进入小屋', 'Enter house')) + '"><span class="tf-door">🚪 ' + tr('进入小屋', 'Enter house') + '</span></button>';
+    var h = HOUSE[k]; if (!h) return '';
+    /* t215: a friend's home also shows the house hotspot; tapping it opens TA's house (view only) */
+    var fr = S.view === 'friend' && S.friend && S.friend.owner && S.friend.owner.id;
+    var lab = fr ? tr('参观小屋', 'Visit house') : tr('进入小屋', 'Enter house');
+    return '<button type="button" class="tf-house" data-tf="house"' + (fr ? ' data-owner="' + esc(fr) + '" data-owner-name="' + esc(S.friend.owner.name || S.friend.owner.username || '') + '"' : '') + ' style="left:' + h[0] + '%;top:' + h[1] + '%;width:' + (h[2] - h[0]) + '%;height:' + (h[3] - h[1]) + '%" aria-label="' + esc(lab) + '"><span class="tf-door">🚪 ' + lab + '</span></button>';
   }
 
   /* 自己的宠物：只用 appState.petStatus.pet 的真实数据，没有宠物就不画；好友家园不画（拿不到对方宠物） */
@@ -274,7 +277,12 @@
   function enterHouse() {
     closeSheet();
     setTimeout(function () {
-      try { if (window.TL86 && typeof window.TL86.open === 'function') { window.TL86.open(); return; } } catch (_) {}
+      try {
+        if (window.TL86 && typeof window.TL86.open === 'function') {
+          if (S.view === 'friend' && S.friend && S.friend.owner && S.friend.owner.id) { window.TL86.open({ owner: S.friend.owner.id, name: S.friend.owner.name || S.friend.owner.username || '' }); return; }
+          window.TL86.open(); return;
+        }
+      } catch (_) {}
       house(true);
     }, 0);
   }

@@ -239,7 +239,7 @@ button.tl212-pill:hover { background: #f3eadb; border-color: #d9c8ae; }
   position: absolute; left: 0; right: 0; bottom: 0; height: 60%; min-height: 430px; pointer-events: none;
   background: linear-gradient(to bottom, rgba(40,24,46,0) 0%, rgba(40,24,46,0.74) 36%, rgba(36,20,42,0.95) 100%);
 }
-.tlp-back {
+#tlLifePano .tlp-back {
   position: absolute; top: calc(14px + env(safe-area-inset-top)); left: 14px; z-index: 5;
   display: inline-flex !important; align-items: center; gap: 4px;
   white-space: nowrap !important; width: auto !important; min-width: 0 !important;
@@ -247,7 +247,7 @@ button.tl212-pill:hover { background: #f3eadb; border-color: #d9c8ae; }
   text-shadow: 0 1px 4px rgba(0,0,0,0.55);
   background: transparent !important; border: 0 !important; padding: 6px 8px; cursor: pointer;
 }
-.tlp-back i { font-style: normal; font-size: 22px; line-height: 1; }
+#tlLifePano .tlp-back i { font-style: normal; font-size: 22px; line-height: 1; }
 .tlp-stage {
   position: absolute; top: calc(18px + env(safe-area-inset-top)); right: 16px; z-index: 5;
   font-size: 13.5px; font-weight: 700; color: #fff;

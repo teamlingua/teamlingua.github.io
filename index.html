@@ -18438,10 +18438,10 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         '<div style="min-width:0"><div class="nm">' + esc(u ? u.name : T('未登录')) + '</div><div class="lv">' + (u ? '<span class="tl69-chip">' + esc(txt('navUserLevel') || ('Lv.' + (u.level || 1))) + '</span><span class="tl69-lvpill">' + esc(txt('navUserTitleBadge')) + '</span>' : '') + '</div></div></div>' +
         (u ? '<div class="tl69-stats"><div><b>' + streak() + '</b><span>' + esc(T('连续学习')) + '</span></div><div><b>' + points() + '</b><span>' + esc(T('累计积分')) + '</span></div><div><b>' + solved() + '</b><span>' + esc(T('今日已练')) + '</span></div></div>'
            : '<div style="padding:0 16px 16px"><button type="button" class="tl69-btn" style="width:100%;height:46px" data-tl69-act="login">' + esc(T('登录 / 注册')) + '</button></div>') + '</div>' +
-      '<div class="tl69-group"><div class="gh">' + esc(T('学习与进度')) + '</div>' + item('help', '📘', '使用说明') + '<div id="tl69HelpSlot"></div>' + item('points', '🪙', '积分说明') + item('wrong', '📕', '错题本') + item('flag', '🚩', '立下今日学习 Flag') + '</div>' +
+      '<div class="tl69-group"><div class="gh">' + esc(T('学习与进度')) + '</div>' + item('help', '📘', '使用说明与金币说明') + '<div id="tl69HelpSlot"></div>' + item('wrong', '📕', '错题本') + '</div>' +
       '<div class="tl69-group"><div class="gh">' + esc(T('设置')) + '</div><div class="tl69-item" style="cursor:default"><span class="ic">🌐</span><span>' + esc(T('界面语言')) + '</span><span class="rt">' + esc(langLabel(L)) + '</span></div>' +
         '<div class="tl69-langs">' + LANGS.map(function (x) { return '<button type="button" class="tl69-pill' + (x[0] === L ? ' on' : '') + '" data-tl69-lang="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div>' +
-        item('pomo', '⏱️', '番茄钟', esc(pomo)) + item('install', '📲', '添加到手机桌面') + item('notify', '🔔', '开启练习提醒') + item('share', '🔗', '分享网址') + item('refresh', '🔄', '刷新到最新版本') + '</div>' +
+        item('install', '📲', '添加到手机桌面') + item('notify', '🔔', '开启练习提醒') + item('share', '🔗', '分享网址') + item('refresh', '🔄', '刷新到最新版本') + '</div>' +
       (window.tl76SupportHtml ? window.tl76SupportHtml() : '') +
       '<div class="tl69-group"><div class="gh">' + esc(T('其他')) + '</div><a class="tl69-item" href="/privacy/"><span class="ic">🔒</span><span data-i18n="隐私政策">' + esc(T('隐私政策')) + '</span><span class="rt">›</span></a>' +
         (u ? '<button type="button" class="tl69-item danger" data-tl69-act="logout">' + esc(T('退出登录')) + '</button>' : '') + '</div>';
@@ -21644,6 +21644,9 @@ body.tl73-ar-open{overflow:hidden}
   }
   function decorateMe() {
     var mv = $('tl69MeView'); if (!mv || !me()) return;
+    /* t215: 「我的宠物」button removed from the 我的 page (pet feature itself stays) */
+    var gone = mv.querySelector('[data-tl73m="open"]'); if (gone) gone.remove();
+    return;
     var row = mv.querySelector('[data-tl73m="open"]');
     if (row) { var lb = row.querySelector('[data-tl73m-lab]'); if (lb && lb.textContent !== countLabel()) lb.textContent = countLabel(); return; }
     var wrong = mv.querySelector('[data-tl69-act="wrong"]'); if (!wrong) return;
@@ -22158,9 +22161,8 @@ window.AR_PET_POSE_SPRITES={cat:{peace:"img/tl74/ar-cat-peace.webp",coffee:"img/
       '<button type="button" class="tl76-b or" data-tl76="invite" data-kind="friend"' + (fr >= 3 ? ' disabled' : '') + '>🤝 ' + esc(Z('邀请好友', 'Invite friend')) + '</button></div>' +
       '<div class="tl76-codein"><input id="tl76CodeInput" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="' + esc(Z('收到搭档码？输入 6 位数字', 'Got a code? Enter 6 digits')) + '" aria-label="code"><button type="button" class="tl76-b gr" data-tl76="usecode">' + esc(Z('绑定', 'Bind')) + '</button></div></div>';
     var m = (o && o.match) || {};
-    h += '<div class="tl76-card tl76-set"><div class="line"><span style="font-size:22px">🎲</span><div class="tx">' + esc(Z('接受系统匹配', 'Accept matching')) + '<small>' + esc(Z('允许系统把我推荐给水平相近的学习者（仅好友搭档）', 'Let us suggest you to similar learners (friends only)')) + '</small></div>' +
-      (m.adult ? '<label class="tl76-sw"><input type="checkbox" data-tl76="optin"' + (m.opt_in ? ' checked' : '') + '><i></i></label>' : '<button type="button" class="tl76-b" data-tl76="gomatch">' + esc(Z('去设置', 'Set up')) + '</button>') + '</div>' +
-      '<div class="line"><span style="font-size:22px">🔍</span><div class="tx">' + esc(Z('帮我找一个搭档', 'Find me a partner')) + '<small>' + esc(Z('注册满 3 天、累计学习 60 分钟后可用', 'After 3 days and 60 study minutes')) + '</small></div><button type="button" class="tl76-b" data-tl76="gomatch">' + esc(Z('去匹配', 'Match')) + '</button></div>' +
+    /* t215: matching rows (接受系统匹配 / 帮我找一个搭档) removed; privacy row kept */
+    h += '<div class="tl76-card tl76-set">' +
       '<div class="line"><span style="font-size:22px">🔒</span><div class="tx">' + esc(Z('隐私', 'Privacy')) + '<small>' + esc(Z('搭档只能看到你的昵称、头像、等级、积分、学习与打卡数据，看不到邮箱等其他信息。', 'Partners only see your nickname, avatar, level, points and study/check-in data.')) + '</small></div></div></div>';
     return h;
   };
@@ -22218,6 +22220,7 @@ window.AR_PET_POSE_SPRITES={cat:{peace:"img/tl74/ar-cat-peace.webp",coffee:"img/
 
   /* ================= #6 plaza content (no duplicated topic wall) ================= */
   window.tl76PlazaExtra = function () {
+    return ''; /* t215: 「找学习搭档」matching entry removed */
     var row = function (em, t1, t2, btn, attr) { return '<div class="tl76-pz"><span class="em">' + em + '</span><div class="tx">' + esc(t1) + '<small>' + esc(t2) + '</small></div><button type="button" class="tl76-b or" ' + attr + '>' + esc(btn) + '</button></div>'; };
     return row('🎲', Z('找学习搭档', 'Find a study partner'), Z('系统帮你匹配水平相近的同学', 'We match you with a similar learner'), Z('去匹配', 'Match'), 'data-tl76="gomatch"'); /* r93-groups-plaza: 小组话题墙 row removed */
   };
@@ -22648,6 +22651,7 @@ body.tl69-tab-partner #tl77PlazaLbHost #colLeaderboard,
 
   /* ================= #1 drop duplicate 小组话题墙 from Plaza ================= */
   window.tl76PlazaExtra = function () {
+    return ''; /* t215: 「找学习搭档」matching entry removed */
     var row = function (em, t1, t2, btn, attr) {
       return '<div class="tl76-pz"><span class="em">' + em + '</span><div class="tx">' + esc(t1) + '<small>' + esc(t2) + '</small></div><button type="button" class="tl76-b or" ' + attr + '>' + esc(btn) + '</button></div>';
     };
@@ -24103,7 +24107,8 @@ body.tl69-tab-partner #tl77PlazaLbHost #colLeaderboard,
         if (h && !h.querySelector('[data-tl79="official"]')) h.insertAdjacentHTML('afterbegin', officialCardHtml());
       });
     }
-    ensureMatchButton();
+    /* t215: 「帮我匹配搭档」removed */
+    document.querySelectorAll('[data-tl79="matchwrap"]').forEach(function (w) { w.remove(); });
   }
   function ensureMatchButton() {
     var mount = $('tl69Buds') || $('tl69PartnerView') || document.querySelector('#tl76PartnerHome, #tl71Plaza') || $('tl69RBud');
@@ -38339,6 +38344,7 @@ document.addEventListener('keydown',function(e){
 
   /* ---------- 我的 entry ---------- */
   function meEntry() {
+    return; /* t215: 「分享我的学习成果」entry removed from the 我的 page */
     var v = document.getElementById('tl69MeView'); if (!v || !me() || document.getElementById('r117MeEntry')) return;
     var b = document.createElement('button'); b.type = 'button'; b.id = 'r117MeEntry'; b.className = 'tl69-group r117-me';
     b.innerHTML = '<span class="r117-mi" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><path d="M16 6l-4-4-4 4"/><path d="M12 2v13"/></svg></span><span class="r117-mt"><b>' + esc(T('meEntry')) + '</b><small>' + esc(T('meEntrySub')) + '</small></span><span class="r117-ma">›</span>';
@@ -39306,7 +39312,7 @@ html[lang^="th"] [data-pw1-entry] .t2::after{content:"สำหรับสม�
 <!-- ===== pk-entry end ===== -->
 <!-- farm-home r2 -->
 <link rel="stylesheet" href="farm/farm.css?v=f14">
-<script src="farm/farm.js?v=f15" defer></script>
+<script src="farm/farm.js?v=t214215" defer></script>
 <script id="t205-shared-feed">/* t205: 搭档共享院里「喂食」喂的是共养宠物（partner_feed_pet，不扣积分），原来误走个人宠物买食物 buy_pet_food（扣积分、只加个人宠物饱食度） */
 (function () {
   window.tlSharedCopetFeedTarget = function () {
@@ -39825,7 +39831,8 @@ html[lang^="th"] [data-pw1-entry] .t2::after{content:"สำหรับสม�
 </script>
 
 <!-- t212-life-panorama -->
-<link rel="stylesheet" href="life-pano.css?v=t214p">
-<script src="life-pano.js?v=t214p" defer></script>
-<script src="life-extra.js?v=t214p" defer></script>
+<link rel="stylesheet" href="life-pano.css?v=t214215">
+<script src="life-pano.js?v=t214215" defer></script>
+<script src="life-extra.js?v=t214215" defer></script>
+<script src="t215.js?v=t214215" defer></script>
 </body></html>
