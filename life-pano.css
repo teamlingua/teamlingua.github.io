@@ -625,3 +625,9 @@ body.tl69.tl213-more #gameMain { padding-bottom: 110px !important; }
 .tlx-read { margin-top: 10px; padding: 10px 12px; border-radius: 12px; background: rgba(255,255,255,.92); color: #2b1f2e; font-size: 14.5px; line-height: 1.5; max-height: 34dvh; overflow-y: auto; }
 .tlx-detail { margin-top: 4px; font-size: 12.5px; opacity: .9; }
 .tlx-extra-foot { margin-top: 8px; }
+.tl213-bonus-line { color: #8a6a2a !important; font-weight: 700; }
+.tl213-more-bonus { margin-top: 2px; font-size: 12.5px; font-weight: 700; color: #8a6a2a; }
+.tl213-chest-line { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.tl213-chest-btn { border: 0; border-radius: 999px; background: #7c3aed; color: #fff; font-weight: 800; font-size: 13px; padding: 7px 12px; cursor: pointer; }
+.tl213-chest-btn:disabled { opacity: .6; }
+.tl213-chest-result { margin-top: 4px; font-size: 13px; font-weight: 800; color: #6d28d9; }

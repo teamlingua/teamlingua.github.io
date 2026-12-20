@@ -572,6 +572,7 @@
     bar.id = 'tl213MoreBar';
     bar.innerHTML =
       '<div class="tl213-more-top"><button type="button" data-tl213="more-back">‹ 返回主页</button><b>想多练</b><span>答对 1 题 +1 金币</span></div>' +
+      '<div class="tl213-more-bonus" id="tl213MoreBonus"></div>' +
       '<div class="tl213-more-skills">' + SKILLS.map(function (s) {
         return '<button type="button" data-tl213-skill="' + s[0] + '">' + esc(s[1]) + '</button>';
       }).join('') + '</div>';
@@ -581,6 +582,7 @@
       var b = e.target.closest && e.target.closest('button');
       if (!b) return;
       if (b.getAttribute('data-tl213') === 'more-back') { closeMorePractice(); return; }
+      if (b.getAttribute('data-tl213') === 'open-chest') { openChest(); return; }
       var sk = b.getAttribute('data-tl213-skill');
       if (sk) {
         try {
@@ -610,6 +612,8 @@
     try { if (typeof window.tl69SetFocus === 'function') window.tl69SetFocus(true); } catch (_) {}
     ensureMoreBar();
     paintSkill('all');
+    paintBonus();
+    refreshBonus();
     try { window.scrollTo(0, 0); } catch (_) {}
   }
   function closeMorePractice() {
@@ -629,7 +633,7 @@
     btn.setAttribute('data-tl212', 'more-practice');
     btn.innerHTML =
       '<div class="tl212-ico">📚</div>' +
-      '<div class="tl212-t"><b>想多练</b><small>听力、口语、阅读、写作、听写 · 不限题数</small></div>' +
+      '<div class="tl212-t"><b>想多练</b><small>听力、口语、阅读、写作、听写 · 不限题数</small><small class="tl213-bonus-line">每答满 5 题掉落 1 个金币宝箱</small></div>' +
       '<span class="tl212-tag side">答对 +1 金币 ›</span>';
     tasks.appendChild(btn);
   }
@@ -645,6 +649,103 @@
       document.body.classList.remove('tl213-more');
     }
   }, true);
+
+
+  /* ---------------- T-213 chest: 在「想多练」每答满 5 题掉落 1 个金币宝箱，打开得 3–10 金币 (server-checked) ---------------- */
+  var bonusState = null;
+  var chestBusy = false;
+  var chestResult = '';
+  var CHEST_TEXT = '每答满 5 题，掉落 1 个金币宝箱（打开得 3–10 金币）';
+  function paintBonus() {
+    var el = $('tl213MoreBonus');
+    if (!el) return;
+    var st = bonusState;
+    var line = CHEST_TEXT;
+    if (st && typeof st.answered === 'number') line += ' · 已答 ' + (st.progress || 0) + '/5 题';
+    var unopened = st && st.chests_unopened > 0 ? st.chests_unopened : 0;
+    el.innerHTML =
+      '<div class="tl213-chest-line"><span>🎁 ' + esc(line) + '</span>' +
+      (unopened
+        ? '<button type="button" class="tl213-chest-btn" data-tl213="open-chest"' + (chestBusy ? ' disabled' : '') + '>🎁 打开宝箱' + (unopened > 1 ? '（' + unopened + ' 个）' : '') + '</button>'
+        : '') +
+      '</div>' +
+      (chestResult ? '<div class="tl213-chest-result">' + esc(chestResult) + '</div>' : '');
+  }
+  function refreshBonus() {
+    try {
+      if (!window.sb || !window.sb.rpc) return;
+      window.sb.rpc('tl213_more_practice_bonus_status').then(function (res) {
+        if (res && !res.error && res.data) { bonusState = res.data; paintBonus(); }
+      }).catch(function () {});
+    } catch (_) {}
+  }
+  function openChest() {
+    if (chestBusy || !window.sb || !window.sb.rpc) return;
+    chestBusy = true;
+    chestResult = '';
+    paintBonus();
+    window.sb.rpc('tl213_more_practice_open_chest').then(function (res) {
+      chestBusy = false;
+      var d = res && !res.error && res.data;
+      if (d && d.ok) {
+        bonusState = d;
+        chestResult = d.awarded > 0 ? ('🎉 宝箱打开了，获得 ' + d.amount + ' 金币！') : ('宝箱打开了，但这次没有发放金币。');
+        if (typeof d.points === 'number') {
+          var u = window.appState && window.appState.currentUser;
+          if (u) u.points = d.points;
+          var a = window.appState;
+          if (a && typeof a.userPoints === 'number') a.userPoints = d.points;
+        }
+      } else if (d && d.reason === 'no_chest') {
+        bonusState = d;
+        chestResult = '现在没有可以打开的宝箱。';
+      } else {
+        chestResult = '宝箱暂时打不开，请稍后再试。';
+      }
+      paintBonus();
+    }).catch(function () {
+      chestBusy = false;
+      chestResult = '宝箱暂时打不开，请稍后再试。';
+      paintBonus();
+    });
+  }
+  function installRpcHook() {
+    var sb = window.sb;
+    if (!sb || typeof sb.rpc !== 'function' || sb.__tl213Hooked) return !!sb;
+    var orig = sb.rpc;
+    sb.rpc = function (fn, args, opts) {
+      var tagged = false;
+      try {
+        if (fn === 'tl85_answer_question' && args && typeof args === 'object' && morePracticeOpen() && !args.p_is_review) {
+          args = Object.assign({}, args, { p_source: 'more_practice' });
+          tagged = true;
+        }
+      } catch (_) {}
+      var out = orig.call(this, fn, args, opts);
+      if (!tagged || !out || typeof out.then !== 'function') return out;
+      /* If the server does not know p_source yet (migration not applied), resend the original call so scoring is unchanged. */
+      var plain = function () { var a = Object.assign({}, args); delete a.p_source; return orig.call(sb, fn, a, opts); };
+      return out.then(function (res) {
+        if (res && res.error && /p_source|Could not find the function/i.test(String(res.error.message || '') + String(res.error.details || ''))) return plain();
+        try {
+          var mp = res && res.data && res.data.more_practice;
+          if (mp) {
+            var before = bonusState && bonusState.chests_total || 0;
+            bonusState = mp;
+            if ((mp.chests_total || 0) > before && mp.chests_unopened > 0) chestResult = '🎁 答满 5 题，掉落了 1 个金币宝箱！点「打开宝箱」看看有多少金币。';
+            paintBonus();
+          }
+        } catch (_) {}
+        return res;
+      });
+    };
+    sb.__tl213Hooked = true;
+    return true;
+  }
+  if (!installRpcHook()) {
+    var hookTries = 0;
+    var hookIv = setInterval(function () { hookTries++; if (installRpcHook() || hookTries > 150) clearInterval(hookIv); }, 200);
+  }
 
   /* Keep the entry and custom panels in place after homepage/panorama re-renders. */
   var pending = false;
