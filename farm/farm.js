@@ -903,10 +903,19 @@
   }
 
   /* ---------------- tab integration ---------------- */
+  function townStreet() {
+    try { return window.tlTown && window.tlTown.ownsHomeTab && window.tlTown.ownsHomeTab() && !(window.tlTown.inYard && window.tlTown.inYard()); } catch (_) { return false; }
+  }
   function sync() {
     var on = document.body.classList.contains('tl69-tab-pet');
     var root = $('tlFarm');
     if (!on) { if (root && !root.hidden) root.hidden = true; setCls('tlfarm-on', false); setCls('tlfarm-house', false); return; }
+    if (townStreet()) { if (root && !root.hidden) root.hidden = true; setCls('tlfarm-on', false); return; }
+    try {
+      if (window.tlTown && window.tlTown.inYard && window.tlTown.inYard() && !uid()) {
+        if (root && !root.hidden) root.hidden = true; setCls('tlfarm-on', false); return;
+      }
+    } catch (_) {}
     build(); root = $('tlFarm');
     setCls('tlfarm-on', true);
     if (document.body.classList.contains('tlfarm-house')) { root.hidden = true; return; }
@@ -931,6 +940,7 @@
   /* header 家园 button: go straight to the home tab */
   window.tlFarmOpen = function () {
     setCls('tlfarm-house', false);
+    if (typeof window.tlTownOpen === 'function') { window.tlTownOpen(); return; }
     if (typeof window.tl69SetTab === 'function') { window.tl69SetTab('pet'); sync(); }
     else if (typeof window.openPetFromNav === 'function') window.openPetFromNav();
   };

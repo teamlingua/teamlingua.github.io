@@ -1,0 +1,103 @@
+/* TeamLingua 模拟人生小镇 — Liquid Glass HUD + 2.5D walkable street */
+#tlTown{position:fixed;inset:0;z-index:50;overflow:hidden;background:#7eb7d8;color:#1f2937;font-family:inherit;-webkit-tap-highlight-color:transparent;touch-action:none}
+body.tltown-on #tl69Tabs,body.tltown-on #tl69Kiwi,body.tltown-on #firstQBanner{display:none!important}
+body.tltown-on #loginModal{display:none!important}
+#tlTown[hidden]{display:none!important}
+body.tltown-on{overflow:hidden}
+body.tltown-on #tl69Kiwi,body.tltown-on #firstQBanner,body.tltown-yard #tlTown .tt-street{visibility:hidden}
+body.tltown-yard #tlFarm{z-index:39}
+.tt-stage{position:absolute;overflow:hidden;background:#8ec4e0;transform-origin:50% 64%;transition:transform .35s ease,filter .35s ease}
+.tt-stage.tt-zoom{transform:scale(1.18);filter:saturate(1.06)}
+#tlTown.tt-wide .tt-stage{border-radius:22px;box-shadow:0 16px 50px rgba(20,40,60,.28)}
+.tt-world{position:absolute;left:0;top:0;will-change:transform}
+.tt-zone{position:absolute;left:0;width:100%;background:#000 center/cover no-repeat;z-index:1}
+.tt-zone img.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;user-select:none}
+.tt-zone.blend{-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 200px,#000 100%);mask-image:linear-gradient(to bottom,transparent 0,#000 200px,#000 100%)}
+.tt-road-join{position:absolute;left:18%;width:64%;height:240px;z-index:2;pointer-events:none;background:url(img/path-cobble.webp) center/190px auto repeat;opacity:.78;-webkit-mask-image:linear-gradient(180deg,transparent,#000 16%,#000 84%,transparent),linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(180deg,transparent,#000 16%,#000 84%,transparent),linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-composite:intersect}
+.tt-join-veil{position:absolute;left:0;width:100%;height:220px;z-index:3;pointer-events:none;background:linear-gradient(180deg,transparent,rgba(255,232,196,.18) 46%,transparent)}
+.tt-landmark{position:absolute;left:50%;width:92%;max-width:420px;transform:translate(-50%,-78%);z-index:10;pointer-events:none;filter:drop-shadow(0 10px 16px rgba(40,28,12,.28))}
+.tt-landmark.under{z-index:6}
+.tt-landmark img{display:block;width:100%;height:auto}
+.tt-sign{position:absolute;right:4%;bottom:18%;padding:5px 8px;border-radius:8px;background:linear-gradient(180deg,#c9955a,#8a5a2b);color:#fff8e8;font-size:10px;font-weight:800;letter-spacing:.02em;box-shadow:0 4px 10px rgba(40,24,8,.28),inset 0 1px 0 rgba(255,255,255,.35);white-space:nowrap}
+.tt-sky,.tt-sunlight{position:absolute;inset:0;pointer-events:none;z-index:11}
+.tt-sky{background:url(img/sky-clouds.webp) center/140% auto repeat-x;opacity:.2;mix-blend-mode:screen;animation:ttDrift 52s linear infinite}
+.tt-sunlight{background:linear-gradient(180deg,rgba(255,214,140,.2),transparent 38%,rgba(255,186,110,.1)),linear-gradient(118deg,transparent 28%,rgba(255,236,190,.16) 48%,transparent 64%)}
+.tt-cross{position:absolute;inset:0;z-index:16;opacity:0;pointer-events:none;background:rgba(255,244,220,.2);backdrop-filter:blur(16px) saturate(1.35);-webkit-backdrop-filter:blur(16px) saturate(1.35);transition:opacity .35s ease}
+.tt-cross.on{opacity:1}
+@keyframes ttDrift{from{background-position:0 0}to{background-position:140% 0}}
+.tt-hot{position:absolute;border:0;padding:0;background:transparent;cursor:pointer;z-index:3}
+.tt-gate{position:absolute;z-index:410;min-width:64px;max-width:92px;transform:translate(-50%,-100%);border:0;background:rgba(255,255,255,.28);backdrop-filter:blur(16px) saturate(1.4);-webkit-backdrop-filter:blur(16px) saturate(1.4);border-radius:14px;padding:3px 7px 4px;box-shadow:0 0 0 1px rgba(255,255,255,.55),0 8px 18px rgba(20,40,70,.18),inset 0 1px 0 rgba(255,255,255,.75);color:#1f2937;font-weight:800;font-size:10px;line-height:1.15;text-align:center}
+.tt-gate.vip{box-shadow:0 0 0 1.5px #f5c451,0 0 16px rgba(245,196,81,.55),inset 0 1px 0 rgba(255,255,255,.8);color:#8a5a00}
+.tt-gate small{display:block;font-weight:700;opacity:.75;font-size:10px}
+.tt-slot{position:absolute;z-index:420;transform:translate(-50%,-100%);border:0;background:rgba(255,248,230,.72);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-radius:12px;padding:5px 8px;font-weight:800;font-size:11px;box-shadow:0 0 0 1px rgba(255,255,255,.7),0 6px 16px rgba(40,30,10,.16);color:#3b2f1e}
+.tt-slot.soon{opacity:.9}
+.tt-person{position:absolute;z-index:7;width:72px;height:96px;transform:translate(-50%,-100%);pointer-events:auto;cursor:pointer;transform-origin:50% 100%}
+.tt-person .fig{position:relative;width:72px;height:96px;z-index:1}
+.tt-person .fig img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
+.tt-person .shadow{position:absolute;left:50%;bottom:-1px;width:40px;height:12px;margin-left:-20px;border-radius:50%;background:radial-gradient(ellipse,rgba(42,28,12,.46),rgba(42,28,12,.14) 62%,transparent 74%);pointer-events:none;z-index:0}
+.tt-person.me .fig{filter:drop-shadow(0 0 6px rgba(255,255,255,.7))}
+.tt-navdbg{position:absolute;left:0;top:0;z-index:4;pointer-events:none;opacity:.42}
+.tt-person .nm{position:absolute;left:50%;bottom:100%;transform:translateX(-50%);white-space:nowrap;font-size:10px;font-weight:800;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.55);margin-bottom:2px}
+.tt-person.vip .nm{color:#ffe08a;text-shadow:0 0 8px rgba(245,196,81,.9),0 1px 3px rgba(0,0,0,.5)}
+.tt-bub{position:absolute;left:50%;bottom:calc(100% + 14px);transform:translateX(-50%);max-width:160px;padding:6px 9px;border-radius:14px;background:rgba(255,255,255,.55);backdrop-filter:blur(16px) saturate(1.5);-webkit-backdrop-filter:blur(16px) saturate(1.5);box-shadow:0 0 0 1px rgba(255,255,255,.7),0 8px 18px rgba(20,40,70,.16);font-size:11px;font-weight:700;color:#1f2937;animation:ttFade 4.8s ease forwards;pointer-events:none}
+@keyframes ttFade{0%{opacity:0;transform:translateX(-50%) translateY(6px)}12%{opacity:1;transform:translateX(-50%) translateY(0)}78%{opacity:1}100%{opacity:0}}
+.tt-ripple{position:absolute;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;border:2px solid rgba(186,230,253,.95);box-shadow:0 0 16px rgba(125,211,252,.9),inset 0 0 10px rgba(255,255,255,.8);animation:ttRip 0.9s ease-out forwards;pointer-events:none;z-index:5}
+.tt-ripple:after,.tt-ripple:before{content:"";position:absolute;inset:-8px;border-radius:50%;border:2px solid rgba(255,255,255,.7);animation:ttRip 0.9s ease-out forwards}
+.tt-ripple:before{inset:-16px;animation-delay:.08s;border-color:rgba(125,211,252,.55)}
+@keyframes ttRip{to{transform:scale(2.6);opacity:0}}
+.tt-glass{background:rgba(255,255,255,.28);backdrop-filter:blur(22px) saturate(1.55);-webkit-backdrop-filter:blur(22px) saturate(1.55);border:1px solid rgba(255,255,255,.55);box-shadow:0 10px 28px rgba(20,40,70,.16),inset 0 1px 0 rgba(255,255,255,.78),inset 0 -1px 0 rgba(255,255,255,.18)}
+.tt-top{position:absolute;top:calc(10px + env(safe-area-inset-top));left:10px;right:10px;display:flex;gap:8px;align-items:center;z-index:12;pointer-events:none}
+.tt-top>*{pointer-events:auto}
+.tt-pill{display:flex;align-items:center;gap:8px;padding:7px 12px;border-radius:999px;font-weight:800;font-size:13px}
+.tt-pill button{border:0;background:transparent;font:inherit;color:inherit;cursor:pointer}
+.tt-ico{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;border:0;cursor:pointer;font-size:16px}
+.tt-vip{padding:6px 10px;border-radius:999px;font-weight:800;font-size:12px;color:#8a5a00;background:linear-gradient(180deg,rgba(255,236,170,.85),rgba(245,196,81,.7))}
+.tt-coin{margin-left:auto;padding:6px 10px;border-radius:999px;font-weight:800;font-size:13px}
+.tt-dock{position:absolute;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));display:flex;justify-content:space-around;padding:8px 6px;border-radius:28px;z-index:12}
+.tt-dock button{flex:1;border:0;background:transparent;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;font-weight:800;color:#334155;cursor:pointer;padding:4px 0}
+.tt-dock button span{font-size:18px;line-height:1}
+.tt-near{position:absolute;left:50%;bottom:calc(86px + env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;gap:6px;padding:7px 8px;border-radius:999px;z-index:13}
+.tt-near[hidden]{display:none}
+.tt-near button{border:0;border-radius:999px;padding:7px 10px;font-weight:800;font-size:12px;background:rgba(255,255,255,.45);cursor:pointer}
+.tt-sheet{position:absolute;left:10px;right:10px;bottom:calc(86px + env(safe-area-inset-bottom));max-height:68%;overflow:auto;border-radius:22px;padding:14px 14px 72px;z-index:18}
+.tt-mask{z-index:17}
+.tt-sheet .sticky{position:sticky;bottom:-72px;margin:10px -14px -72px;padding:10px 14px 12px;background:rgba(255,251,245,.94);display:flex;gap:8px;flex-wrap:wrap;box-shadow:0 -8px 16px rgba(255,255,255,.7)}
+.tt-sheet[hidden],.tt-mask[hidden],.tt-cafe[hidden],.tt-yard[hidden],.tt-joy[hidden]{display:none!important}
+.tt-sheet h3{margin:0 0 8px;font-size:16px}
+.tt-sheet .row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.tt-btn{border:0;border-radius:14px;padding:9px 12px;font-weight:800;cursor:pointer;background:rgba(255,255,255,.55)}
+.tt-btn.pri{background:linear-gradient(180deg,#34d399,#16a34a);color:#fff}
+.tt-btn.gold{background:linear-gradient(180deg,#fde68a,#f59e0b);color:#7c4a03}
+.tt-lots{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.tt-lot{border:0;border-radius:14px;padding:10px 6px;font-weight:800;font-size:12px;cursor:pointer;background:rgba(255,255,255,.4)}
+.tt-lot.open{background:rgba(187,247,208,.7)}
+.tt-lot.vip{background:rgba(253,230,138,.75);color:#8a5a00}
+.tt-lot.taken{opacity:.7}
+.tt-mask{position:absolute;inset:0;background:rgba(15,23,42,.28);z-index:13}
+.tt-cafe,.tt-yard{position:absolute;inset:0;z-index:15;background:#000 center/cover no-repeat;opacity:1;transition:opacity .35s ease,filter .35s ease}
+.tt-cafe.tt-in,.tt-yard.tt-in{animation:ttSceneIn .35s ease}
+@keyframes ttSceneIn{from{opacity:0;filter:blur(10px)}to{opacity:1;filter:none}}
+.tt-cafe img.bg,.tt-yard img.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.tt-cafe .cast{position:absolute;left:0;right:0;bottom:22%;display:flex;justify-content:center;gap:8px;pointer-events:none}
+.tt-cafe .cast .tt-person{position:relative;transform:none;pointer-events:auto}
+.tt-dialog{position:absolute;left:12px;right:12px;bottom:calc(18px + env(safe-area-inset-bottom));padding:12px;border-radius:20px;z-index:16;background:rgba(255,255,255,.78)!important;color:#1f2937}
+.tt-dialog p{margin:0 0 8px;font-weight:700;color:#1f2937}
+.tt-dialog input,.tt-sheet input,.tt-yard input{width:100%;box-sizing:border-box;border:1px solid rgba(255,255,255,.7);border-radius:12px;padding:8px 10px;font:inherit;margin:6px 0;background:rgba(255,255,255,.8)}
+.tt-timer{font-size:12px;font-weight:800;color:#0f766e}
+.tt-yard-hud{position:absolute;left:10px;right:10px;top:calc(10px + env(safe-area-inset-top));display:flex;gap:8px;z-index:16}
+.tt-yard-acts{position:absolute;left:10px;right:10px;bottom:calc(12px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(4,1fr);gap:8px;z-index:16}
+.tt-yard-acts button{border:0;border-radius:18px;padding:10px 4px;background:rgba(255,255,255,.78);font-weight:800;font-size:11px;cursor:pointer}
+.tt-backyard{position:absolute;top:calc(10px + env(safe-area-inset-top));right:12px;left:auto;z-index:19;border:0;border-radius:999px;padding:8px 12px;font-weight:800;background:rgba(255,255,255,.82);box-shadow:0 6px 16px rgba(0,0,0,.15);cursor:pointer}
+.tt-backyard[hidden]{display:none}
+.tt-joy{position:absolute;left:18px;bottom:calc(96px + env(safe-area-inset-bottom));width:92px;height:92px;border-radius:50%;z-index:12;opacity:.35}
+.tt-toast{position:absolute;left:50%;top:22%;transform:translateX(-50%);padding:8px 12px;border-radius:14px;z-index:20;font-weight:800;opacity:0;transition:opacity .2s;pointer-events:none}
+.tt-toast.on{opacity:1}
+.tt-mini{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tt-mini button{min-height:54px}
+.tt-mapviz{position:relative;height:168px;border-radius:16px;overflow:hidden;margin:8px 0;background:#8ec4e0}
+.tt-mapviz i{position:absolute;width:10px;height:10px;border-radius:50%;background:#fff;box-shadow:0 0 0 2px #38bdf8;transform:translate(-50%,-50%)}
+.tt-mapviz b{position:absolute;font-size:10px;color:#fff;text-shadow:0 1px 2px #000;transform:translate(-50%,-120%)}
+@media (min-width:900px){
+  .tt-person{width:84px;height:112px}
+  .tt-person .fig{width:84px;height:112px}
+}
