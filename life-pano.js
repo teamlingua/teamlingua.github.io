@@ -1006,6 +1006,11 @@
       } catch (_) {}
       return false;
     }
+    if (kind === 'farm') {
+      setTimeout(function () {
+        try { if (window.tlTown && window.tlTown.enterYard) window.tlTown.enterYard(null, { zone: 'bay', owner_name: '' }); } catch (_) {}
+      }, 280);
+    }
     if (kind === 'pet') {
       if (!petHouse(true)) {
         setTimeout(function () { petHouse(true); }, 250);

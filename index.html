@@ -4288,7 +4288,7 @@ html.tl97-land-lock,html.tl97-land-lock body{overflow:hidden}
                 </div>
                 <button type="button" id="petNavBtn" onclick="(window.tlFarmOpen||openPetFromNav)()" class="header-action-btn inline-flex items-center gap-1 px-1.5 sm:px-2.5 py-1 sm:py-1.5 rounded-xl bg-orange-50 hover:bg-orange-100 text-orange-900 border border-orange-200/90 text-xs font-semibold transition shadow-2xs cursor-pointer shrink-0" title="打开我的家园" data-i18n-title="打开我的家园">
                     <span id="petNavThumb" class="w-5 h-5 flex items-center justify-center shrink-0 text-sm leading-none">🐾</span>
-                    <span id="petNavLabel" data-i18n="家园">家园</span>
+                    <span id="petNavLabel" data-i18n="小镇">小镇</span>
                 </button>
                 <button type="button" id="installAppBtn" onclick="handleInstallAppClick()" class="header-action-btn inline-flex items-center gap-1 px-1.5 sm:px-2.5 py-1 sm:py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 text-xs font-semibold transition shadow-2xs cursor-pointer shrink-0" title="把 TeamLingua 添加到手机桌面" data-i18n-title="把 TeamLingua 添加到手机桌面">
                     <span aria-hidden="true">📲</span>
@@ -18285,7 +18285,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   function petImg(p) { try { if (p && window.petImageSrc) return window.petImageSrc(p.species, p.stage) || CAT; } catch (_) {} return CAT; }
 
   /* ---------------- builders ---------------- */
-  function navBtns(tag) { return [['learn', '学习'], ['pet', '家园'], ['chat', '聊天室'], ['partner', '搭档'], ['me', '我的']] /* cr93-chatroom: 5 tabs */.map(function (x) { return '<button type="button" data-tl69-tab="' + x[0] + '">' + I[x[0]] + '<span data-i18n="' + x[1] + '">' + esc(T(x[1])) + '</span></button>'; }).join(''); }
+  function navBtns(tag) { return [['learn', '学习'], ['pet', '小镇'], ['chat', '聊天室'], ['partner', '搭档'], ['me', '我的']] /* town: Home tab opens the walkable town */.map(function (x) { return '<button type="button" data-tl69-tab="' + x[0] + '">' + I[x[0]] + '<span data-i18n="' + x[1] + '">' + esc(T(x[1])) + '</span></button>'; }).join(''); }
   function langMenu() { var L = lang(); return '<div class="tl69-langmenu">' + LANGS.map(function (x) { return '<button type="button" data-tl69-lang="' + x[0] + '" class="' + (x[0] === L ? 'on' : '') + '">' + x[1] + '</button>'; }).join('') + '</div>'; }
 
   function buildShell() {
@@ -39313,6 +39313,9 @@ html[lang^="th"] [data-pw1-entry] .t2::after{content:"สำหรับสม�
 <!-- farm-home r2 -->
 <link rel="stylesheet" href="farm/farm.css?v=f14">
 <script src="farm/farm.js?v=t214215" defer></script>
+<!-- town-home: walkable Sims-style town replaces the Home street; yards still use farm -->
+<link rel="stylesheet" href="town/town.css?v=town4">
+<script src="town/town.js?v=town4" defer></script>
 <script id="t205-shared-feed">/* t205: 搭档共享院里「喂食」喂的是共养宠物（partner_feed_pet，不扣积分），原来误走个人宠物买食物 buy_pet_food（扣积分、只加个人宠物饱食度） */
 (function () {
   window.tlSharedCopetFeedTarget = function () {
