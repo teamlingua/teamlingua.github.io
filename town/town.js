@@ -1,4 +1,4 @@
-/* TeamLingua 模拟人生小镇 — walkable multi-district town that replaces the Home tab.
+/* TeamLingua 模拟人生小镇 — 45° isometric modular town.
  * Positions and street bubbles stay on Realtime Presence/Broadcast (or local fallback).
  * Never writes coordinates to Postgres.
  */
@@ -7,73 +7,25 @@
   if (window.__tlTownLoaded) return;
   window.__tlTownLoaded = true;
 
+  var Iso = window.TLIso;
   var ZONES = [
-    { k: 'bay', zh: '海景湾', en: 'Ocean Bay', street: '海滨主街', img: 'town/img/street-bay.webp', yard: 'town/img/yard-ocean.webp', vipYard: 'town/img/yard-ocean.webp', vip: true },
-    { k: 'market', zh: '中心商业街', en: 'Market Street', street: '中心商业街', img: 'town/img/street-market.webp', yard: 'town/img/yard-market.webp', vip: false },
-    { k: 'forest', zh: '森林溪谷', en: 'Forest Valley', street: '森林溪谷', img: 'town/img/street-forest.webp', yard: 'town/img/yard-forest.webp', vip: false },
-    { k: 'hill', zh: '山顶花园', en: 'Hill Garden', street: '山顶花园', img: 'town/img/street-hill.webp', yard: 'town/img/yard-hill.webp', vipYard: 'town/img/yard-hill.webp', vip: true }
+    { k: 'bay', zh: '海景湾', en: 'Ocean Bay', street: '海景湾', yard: 'town/img/yard-ocean.webp', vipYard: 'town/img/yard-ocean.webp', vip: true },
+    { k: 'market', zh: '中心商业街', en: 'Market Street', street: '中心商业街', yard: 'town/img/yard-market.webp', vip: false },
+    { k: 'forest', zh: '森林溪谷', en: 'Forest Valley', street: '森林溪谷', yard: 'town/img/yard-forest.webp', vip: false },
+    { k: 'hill', zh: '山顶花园', en: 'Hill Garden', street: '山顶花园', yard: 'town/img/yard-hill.webp', vipYard: 'town/img/yard-hill.webp', vip: true }
   ];
-
-  var SLOTS = [
-    { k: 'cafe', zh: 'Qiqi 咖啡馆', x: 0.20, y: 0.40 },
-    { k: 'shop', zh: '小镇商店', x: 0.78, y: 0.42 },
-    { k: 'learn', zh: '职业学习中心', x: 0.50, y: 0.28 },
-    { k: 'arena', zh: '英语擂台', x: 0.28, y: 0.30 },
-    { k: 'park', zh: '宠物公园', x: 0.74, y: 0.62 },
-    { k: 'reserve_a', zh: '建设中', x: 0.22, y: 0.78, soon: true },
-    { k: 'reserve_b', zh: '建设中', x: 0.78, y: 0.80, soon: true }
-  ];
-
-  var HOUSES = {
-    bay: [
-      { plot: 1, x: 0.20, y: 0.34, vip: true }, { plot: 2, x: 0.80, y: 0.32, vip: true },
-      { plot: 3, x: 0.18, y: 0.50 }, { plot: 4, x: 0.82, y: 0.48 },
-      { plot: 5, x: 0.20, y: 0.66 }, { plot: 6, x: 0.80, y: 0.64 }
-    ],
-    market: [
-      { plot: 7, x: 0.18, y: 0.38 }, { plot: 8, x: 0.82, y: 0.36 },
-      { plot: 9, x: 0.16, y: 0.54 }, { plot: 10, x: 0.84, y: 0.52 },
-      { plot: 11, x: 0.20, y: 0.70 }, { plot: 12, x: 0.80, y: 0.68 }
-    ],
-    forest: [
-      { plot: 13, x: 0.20, y: 0.34 }, { plot: 14, x: 0.80, y: 0.32 },
-      { plot: 15, x: 0.18, y: 0.52 }, { plot: 16, x: 0.82, y: 0.50 },
-      { plot: 17, x: 0.22, y: 0.70 }, { plot: 18, x: 0.78, y: 0.68 }
-    ],
-    hill: [
-      { plot: 19, x: 0.20, y: 0.36 }, { plot: 20, x: 0.80, y: 0.34 },
-      { plot: 21, x: 0.18, y: 0.54 }, { plot: 22, x: 0.82, y: 0.52 },
-      { plot: 23, x: 0.22, y: 0.72, vip: true }, { plot: 24, x: 0.78, y: 0.70, vip: true }
-    ]
-  };
-  var GATES = {};
-  Object.keys(HOUSES).forEach(function (zk) {
-    GATES[zk] = HOUSES[zk].map(function (h) { return [h.x, Math.min(0.86, h.y + 0.08)]; });
-  });
-  var PORTALS = {
-    bay: [{ x: 0.50, y: 0.80, to: 'market', ax: 0.50, ay: 0.28, zh: '前往 中心商业街', en: 'To Market Street' }],
-    market: [
-      { x: 0.50, y: 0.18, to: 'bay', ax: 0.50, ay: 0.68, zh: '前往 海景湾', en: 'To Ocean Bay' },
-      { x: 0.50, y: 0.80, to: 'forest', ax: 0.50, ay: 0.28, zh: '前往 森林溪谷', en: 'To Forest Valley' }
-    ],
-    forest: [
-      { x: 0.50, y: 0.18, to: 'market', ax: 0.50, ay: 0.68, zh: '前往 中心商业街', en: 'To Market Street' },
-      { x: 0.46, y: 0.80, to: 'hill', ax: 0.50, ay: 0.28, zh: '前往 山顶花园', en: 'To Hill Garden' }
-    ],
-    hill: [{ x: 0.50, y: 0.80, to: 'forest', ax: 0.46, ay: 0.68, zh: '前往 森林溪谷', en: 'To Forest Valley' }]
-  };
 
   var AI = [
-    { id: 'ai-qiqi', name: 'Qiqi', role: 'cafe', zone: 'market', x: 0.28, y: 0.60, outfit: { gender: 'f', hair: 'bun', top: 'blazer', bot: 'grey', shoe: 'loafer' } },
-    { id: 'ai-barista', name: 'Mia', role: 'barista', zone: 'market', x: 0.34, y: 0.62, outfit: { gender: 'f', hair: 'bob', top: 'cardigan', bot: 'jeans', shoe: 'white' } },
-    { id: 'ai-clerk', name: 'Sam', role: 'clerk', zone: 'market', x: 0.56, y: 0.48, outfit: { gender: 'm', hair: 'crop', top: 'tee', bot: 'khaki', shoe: 'canvas' } },
-    { id: 'ai-nurse', name: 'Ana', role: 'nurse', zone: 'bay', x: 0.64, y: 0.74, outfit: { gender: 'f', hair: 'lowpony', top: 'knit_stripe', bot: 'jeans', shoe: 'white' } }
+    { id: 'ai-qiqi', name: 'Qiqi', role: 'cafe', zone: 'market', gx: 9.4, gy: 11.4, outfit: { gender: 'f', hair: 'bun', top: 'blazer', bot: 'grey', shoe: 'loafer' } },
+    { id: 'ai-barista', name: 'Mia', role: 'barista', zone: 'market', gx: 10.2, gy: 12.2, outfit: { gender: 'f', hair: 'bob', top: 'cardigan', bot: 'jeans', shoe: 'white' } },
+    { id: 'ai-clerk', name: 'Sam', role: 'clerk', zone: 'market', gx: 16.2, gy: 11.4, outfit: { gender: 'm', hair: 'crop', top: 'tee', bot: 'khaki', shoe: 'canvas' } },
+    { id: 'ai-nurse', name: 'Ana', role: 'nurse', zone: 'bay', gx: 13.4, gy: 16.2, outfit: { gender: 'f', hair: 'lowpony', top: 'knit_stripe', bot: 'jeans', shoe: 'white' } }
   ];
 
   var SIM = [
-    { id: 'sim-leo', name: 'Leo', zone: 'bay', x: 0.56, y: 0.70, vip: true, outfit: { gender: 'm', hair: 'curtain', top: 'hoodie_mint', bot: 'jeans', shoe: 'white' }, line: 'Hey! Want coffee?' },
-    { id: 'sim-wei', name: 'WeiWei', zone: 'market', x: 0.58, y: 0.66, outfit: { gender: 'm', hair: 'spiky', top: 'denim', bot: 'jeans', shoe: 'black' }, line: '一起逛街吗？' },
-    { id: 'sim-mei', name: 'Mei', zone: 'forest', x: 0.52, y: 0.62, outfit: { gender: 'f', hair: 'pony', top: 'hoodie_pink', bot: 'dskirt', shoe: 'pink' }, line: 'Nice garden!' }
+    { id: 'sim-leo', name: 'Leo', zone: 'bay', gx: 12.4, gy: 14.2, vip: true, outfit: { gender: 'm', hair: 'curtain', top: 'hoodie_mint', bot: 'jeans', shoe: 'white' }, line: 'Hey! Want coffee?' },
+    { id: 'sim-wei', name: 'WeiWei', zone: 'market', gx: 13.2, gy: 17.4, outfit: { gender: 'm', hair: 'spiky', top: 'denim', bot: 'jeans', shoe: 'black' }, line: '一起逛街吗？' },
+    { id: 'sim-mei', name: 'Mei', zone: 'forest', gx: 12.6, gy: 10.2, outfit: { gender: 'f', hair: 'pony', top: 'hoodie_pink', bot: 'dskirt', shoe: 'pink' }, line: 'Nice garden!' }
   ];
 
   var DIALOGS = {
@@ -104,20 +56,44 @@
     { k: 'vip_pack', zh: 'VIP 家具包', price: 120, vip: true }
   ];
 
-  var ZONE_H = 920;
-  var BLEND = 0;
   var OPEN_DISTRICT_NOS = [1];
   var S = {
     open: false, yard: false, cafe: false, district: 1, districts: [1], transitioning: false,
-    x: 0.50, y: 0.62, tx: 0.50, ty: 0.62, zone: 'bay', facing: 1,
+    gx: 12.5, gy: 18.5, zone: 'bay', facing: 1,
     people: {}, near: null, nearKey: '', sheet: null, keys: {}, joy: false, joyOn: false, drag: null,
     backend: true, cafeLeft: 60, cafeTick: null, guestBook: [],
     myPlot: null, plots: [], coins: 74, vip: false, previewVip: false,
     vouchers: 0, aiLeft: 2, walkTarget: null, path: null, ch: null, bc: null, raf: 0,
-    lastBroadcast: 0, camY: 0, stage: { x: 0, y: 0, w: 390, h: 844 },
+    lastBroadcast: 0, camX: 0, camY: 0, stage: { x: 0, y: 0, w: 390, h: 844 },
     dialog: null, polishLeft: true, moving: false, bootReady: false, portalLockUntil: 0,
-    seeds: 0, friends: []
+    seeds: 0, friends: [], ripple: null, yardOwner: null, returnGate: null,
+    tier: '', dress: null
   };
+
+  var DRESS_ITEMS = [
+    ['buzz', 'hair', '清爽寸头', 'u', 0], ['bob', 'hair', '波波头', 'f', 0], ['spiky', 'hair', '蓬松短发', 'u', 80],
+    ['pony', 'hair', '高马尾', 'f', 80], ['curly', 'hair', '棕色卷发', 'u', 150], ['bun', 'hair', '丸子头', 'u', 150],
+    ['side', 'hair', '侧分油头', 'm', 150], ['twin', 'hair', '双马尾', 'f', 150], ['wavy', 'hair', '长卷发', 'f', 150],
+    ['crop', 'hair', '碎盖短发', 'm', 80], ['curtain', 'hair', '中分刘海', 'm', 150], ['blond', 'hair', '金色蓬松短发', 'm', 150],
+    ['straight', 'hair', '黑长直', 'f', 150], ['braid', 'hair', '侧编麻花辫', 'f', 150], ['lowpony', 'hair', '低马尾', 'f', 80],
+    ['tee', 'top', '白色T恤', 'u', 0], ['hoodie_mint', 'top', '薄荷卫衣', 'u', 80], ['hoodie_pink', 'top', '粉色卫衣', 'u', 80],
+    ['stripe', 'top', '条纹长袖', 'u', 80], ['knit_stripe', 'top', '条纹针织衫', 'u', 80], ['denim', 'top', '牛仔外套', 'u', 150],
+    ['varsity', 'top', '薄荷棒球夹克', 'u', 150], ['blazer', 'top', '校服西装', 'u', 300], ['hoodie_grey', 'top', '灰色卫衣', 'u', 80],
+    ['cardigan', 'top', '米白针织开衫', 'u', 150], ['tee_yellow', 'top', '柠檬黄T恤', 'u', 0],
+    ['hoodie_starry', 'top', '星空卫衣', 'u', 200, 1], ['dr_plaid', 'top', '红绿格连衣裙', 'f', 0],
+    ['dr_floral', 'top', '碎花夏日裙', 'f', 80], ['dr_velvet', 'top', '丝绒小礼裙', 'f', 300, 1],
+    ['khaki', 'bot', '卡其短裤', 'u', 0], ['dshorts', 'bot', '牛仔短裤', 'u', 0], ['jeans', 'bot', '牛仔裤', 'u', 80],
+    ['olive', 'bot', '橄榄长裤', 'u', 150], ['grey', 'bot', '灰色西裤', 'u', 150], ['dskirt', 'bot', '牛仔短裙', 'f', 80],
+    ['star_skirt', 'bot', '星点短裙', 'f', 200, 1], ['navy', 'bot', '藏青休闲裤', 'm', 80],
+    ['none', 'shoe', '光脚', 'u', 0], ['white', 'shoe', '小白鞋', 'u', 80], ['canvas', 'shoe', '藏青帆布鞋', 'u', 80],
+    ['loafer', 'shoe', '乐福鞋', 'u', 150], ['gold_boots', 'shoe', '鎏金短靴', 'u', 200, 1], ['pink', 'shoe', '粉色芭蕾鞋', 'f', 150]
+  ];
+  var DRESS_PRESETS = [
+    { k: 'street', zh: '街头日常', outfit: { gender: 'f', hair: 'pony', top: 'hoodie_pink', bot: 'dskirt', shoe: 'pink' } },
+    { k: 'campus', zh: '校园西装', outfit: { gender: 'f', hair: 'bun', top: 'blazer', bot: 'grey', shoe: 'loafer' } },
+    { k: 'vip', zh: 'VIP 星空', vip: true, outfit: { gender: 'm', hair: 'curtain', top: 'hoodie_starry', bot: 'jeans', shoe: 'gold_boots' } },
+    { k: 'svip', zh: 'SVIP 礼裙', vip: true, outfit: { gender: 'f', hair: 'wavy', top: 'dr_velvet', bot: 'star_skirt', shoe: 'gold_boots' } }
+  ];
 
   function $(id) { return document.getElementById(id); }
   function lang() { try { return (window.getLang ? window.getLang() : 'zh') || 'zh'; } catch (_) { return 'zh'; } }
@@ -141,25 +117,45 @@
     try { var st = window.__tlMemST; if (st && st.data && st.data.is_member) return true; } catch (_) {}
     return !!S.vip;
   }
+  function myTier() {
+    if (S.previewVip) return S.tier || 'm';
+    try {
+      var st = window.__tlMemST;
+      if (st && st.data && st.data.is_member) return st.data.period === 'y' || st.data.period === 'q' ? st.data.period : 'm';
+    } catch (_) {}
+    try { if (uid() && window.tlMemberTier) { var t = window.tlMemberTier(uid()); if (t) return t; } } catch (_) {}
+    return S.vip ? (S.tier || 'm') : '';
+  }
+  function tierTok(tier) { return tier === 'y' ? 'SVIP' : tier === 'q' ? 'VIP+' : tier === 'm' ? 'VIP' : ''; }
+  function badgeHtml(tier) {
+    if (!tier) return '';
+    try { if (window.tlMemberBadgeFor) return window.tlMemberBadgeFor(tier); } catch (_) {}
+    return '<span class="tt-badge ' + tier + '">' + tierTok(tier) + '</span>';
+  }
+  function nameWithBadge(name, tier) {
+    return esc(name || '') + badgeHtml(tier);
+  }
+  function plotTier(p) {
+    if (!p) return '';
+    if (p.owner_id && uid() && String(p.owner_id) === String(uid())) return myTier();
+    if (p.owner_id && window.tlMemberTier) {
+      try { var t = window.tlMemberTier(p.owner_id); if (t) return t; } catch (_) {}
+    }
+    if (p.vip_prime && p.owner_id) return 'm';
+    return '';
+  }
   function zoneIndex(k) { for (var i = 0; i < ZONES.length; i++) if (ZONES[i].k === k) return i; return 0; }
   function zoneOfPlot(n) { return n <= 6 ? 'bay' : n <= 12 ? 'market' : n <= 18 ? 'forest' : 'hill'; }
   function vipPrime(n) { n = +n; return n === 1 || n === 2 || n === 23 || n === 24; }
-  function zoneWorldH() { return Math.max(ZONE_H, S.stage.h || ZONE_H); }
-  function worldY(zone, y) { return y * zoneWorldH(); }
-  function fromWorld(wy) {
-    var h = zoneWorldH();
-    return { zone: S.zone, y: Math.max(0, Math.min(1, wy / h)) };
-  }
-  function houseArt(plot, zone) {
-    if (plot && plot.vip_prime) return zone === 'hill' || (plot.plot_no >= 23) ? 'town/img/house-villa-summit.webp' : 'town/img/house-villa-ocean.webp';
-    if (!plot || !plot.owner_id) return 'town/img/house-cottage-empty.webp';
-    if (zone === 'forest') return 'town/img/house-cottage-forest.webp';
-    if (zone === 'market') return 'town/img/house-cottage-market.webp';
-    if (zone === 'hill') return 'town/img/house-cottage-hill.webp';
-    return 'town/img/house-cottage-bay.webp';
+  function map() { return Iso.mapOf(S.zone); }
+  function toNorm(gx, gy) { return { x: gx / Iso.MAP_W, y: gy / Iso.MAP_H }; }
+  function fromNorm(x, y) { return { gx: x * Iso.MAP_W, gy: y * Iso.MAP_H }; }
+  function syncNorm() {
+    var n = toNorm(S.gx, S.gy);
+    S.x = n.x; S.y = n.y;
   }
   function claimErrorText(code) {
-    var map = {
+    var mapErr = {
       already_has_plot: t('你已经有小屋了，正在带你回家', 'You already have a home — taking you there'),
       plot_taken: t('这栋小屋刚刚被邻居选走了，换一块吧', 'That cottage was just taken — pick another'),
       vip_required: t('这是 VIP 专属豪宅，开通会员后才能入住', 'This VIP estate needs a membership'),
@@ -169,7 +165,7 @@
       district_full: t('第1区暂时住满了，请稍后再来看看空宅', 'District 1 is full for now'),
       network: t('网络不太稳，入住没有保存成功，请再试一次', 'Network issue — the claim was not saved. Please try again')
     };
-    return map[code] || t('入住没有成功，请再试一次', 'Could not move in. Please try again');
+    return mapErr[code] || t('入住没有成功，请再试一次', 'Could not move in. Please try again');
   }
   function persistMyPlot(plot) {
     S.myPlot = plot || null;
@@ -194,6 +190,22 @@
       if (raw) return JSON.parse(raw);
     } catch (_) {}
     return { gender: 'f', hair: 'pony', top: 'hoodie_pink', bot: 'dskirt', shoe: 'pink' };
+  }
+  function persistOutfit(o) {
+    try { localStorage.setItem('tl_cr_outfit', JSON.stringify(o)); } catch (_) {}
+    try { if (window.TLChat && window.TLChat.state && window.TLChat.state.me) window.TLChat.state.me.outfit = o; } catch (_) {}
+  }
+  function applyOutfit(o, saveRemote) {
+    persistOutfit(o);
+    paintCanvas();
+    var n = toNorm(S.gx, S.gy);
+    broadcastMove(S.zone, n.x, n.y);
+    try {
+      if (S.ch) S.ch.track({ id: uid(), name: meName(), zone: S.zone, x: S.x, y: S.y, gx: S.gx, gy: S.gy, outfit: o, vip: isVip(), tier: myTier() });
+    } catch (_) {}
+    if (saveRemote && uid()) {
+      rpc('dress_save', { p_gender: o.gender, p_hair: o.hair, p_top: o.top, p_bot: o.bot, p_shoe: o.shoe, p_request_id: String(Date.now()), p_expected_cost: 0 }).catch(function () {});
+    }
   }
   function fig(o) {
     o = o || myOutfit();
@@ -298,7 +310,10 @@
       maybeOpenFirstPicker();
     }).then(function () {
       rpc('my_membership_status').then(function (d) {
-        if (d && d.is_member) S.vip = true;
+        if (d && d.is_member) {
+          S.vip = true;
+          S.tier = d.period === 'y' || d.period === 'q' ? d.period : 'm';
+        }
         paintHud();
       }).catch(function () {});
       rpc('town_vip_grace').catch(function () {});
@@ -329,6 +344,13 @@
     try { return new Date().toLocaleDateString('en-CA', { timeZone: 'Pacific/Auckland' }); } catch (_) { return new Date().toISOString().slice(0, 10); }
   }
 
+  var ICO = {
+    street: '<svg viewBox="0 0 32 32" width="22" height="22" aria-hidden="true"><ellipse cx="16" cy="22" rx="11" ry="5" fill="#7dd3fc"/><path d="M8 20c2-8 6-12 8-13 2 1 6 5 8 13" fill="#86efac"/><circle cx="16" cy="12" r="3" fill="#fde68a"/></svg>',
+    home: '<svg viewBox="0 0 32 32" width="22" height="22" aria-hidden="true"><rect x="7" y="14" width="18" height="12" rx="2" fill="#fbbf24"/><path d="M6 15 L16 7 L26 15" fill="#f59e0b"/><rect x="14" y="19" width="4" height="7" fill="#92400e"/></svg>',
+    friends: '<svg viewBox="0 0 32 32" width="22" height="22" aria-hidden="true"><rect x="6" y="12" width="20" height="13" rx="2" fill="#d6b48a"/><rect x="12" y="8" width="8" height="5" rx="1" fill="#a16207"/><circle cx="16" cy="18" r="2.2" fill="#fff7ed"/></svg>',
+    learn: '<svg viewBox="0 0 32 32" width="22" height="22" aria-hidden="true"><path d="M8 12 h16 l-1.5 13 h-13 z" fill="#f8fafc" stroke="#94a3b8"/><path d="M12 12 v-2 a4 4 0 0 1 8 0 v2" fill="none" stroke="#64748b" stroke-width="1.6"/></svg>'
+  };
+
   function build() {
     if ($('tlTown')) return;
     var root = document.createElement('div');
@@ -336,22 +358,22 @@
     root.hidden = true;
     root.innerHTML =
       '<div class="tt-stage" id="ttStage">' +
+        '<canvas id="ttCanvas" class="tt-canvas"></canvas>' +
         '<div class="tt-world" id="ttWorld"></div>' +
-        '<div class="tt-sky" aria-hidden="true"></div>' +
-        '<div class="tt-sunlight" aria-hidden="true"></div>' +
         '<div class="tt-cross" id="ttCross" aria-hidden="true"></div>' +
         '<div class="tt-top">' +
-          '<div class="tt-pill tt-glass" id="ttDistrictPill"><button type="button" id="ttDistrictBtn">第1区 · 海滨主街</button></div>' +
+          '<div class="tt-pill tt-glass" id="ttDistrictPill"><button type="button" id="ttDistrictBtn">第1区 · 海景湾</button></div>' +
           '<button type="button" class="tt-ico tt-glass" id="ttMapBtn" aria-label="mini-map">🗺️</button>' +
-          '<div class="tt-vip tt-glass" id="ttVipBadge" hidden>★ VIP</div>' +
+          '<button type="button" class="tt-ico tt-glass" id="ttDressBtn" data-tt="dress" aria-label="dress">👗</button>' +
+          '<div class="tt-vip tt-glass" id="ttVipBadge" hidden>VIP</div>' +
           '<div class="tt-coin tt-glass" id="ttCoins">🪙 74</div>' +
         '</div>' +
         '<div class="tt-near tt-glass" id="ttNear" hidden></div>' +
         '<div class="tt-dock tt-glass" id="ttDock">' +
-          '<button type="button" data-tt="street"><span>🗺️</span>街区</button>' +
-          '<button type="button" data-tt="home"><span>🏠</span>我家</button>' +
-          '<button type="button" data-tt="friends"><span>👥</span>好友</button>' +
-          '<button type="button" data-tt="learn"><span>📚</span>学习</button>' +
+          '<button type="button" data-tt="street"><span>' + ICO.street + '</span>街区</button>' +
+          '<button type="button" data-tt="home"><span>' + ICO.home + '</span>我家</button>' +
+          '<button type="button" data-tt="friends"><span>' + ICO.friends + '</span>好友</button>' +
+          '<button type="button" data-tt="learn"><span>' + ICO.learn + '</span>学习</button>' +
         '</div>' +
         '<div class="tt-joy tt-glass" id="ttJoy" hidden></div>' +
         '<div class="tt-mask" id="ttMask" hidden></div>' +
@@ -362,9 +384,16 @@
       '</div>';
     document.body.appendChild(root);
     var back = document.createElement('button');
-    back.type = 'button'; back.id = 'ttBackStreet'; back.className = 'tt-backyard'; back.hidden = true;
-    back.textContent = '↩ 回小镇';
-    ($('ttStage') || root).appendChild(back);
+    back.type = 'button'; back.id = 'ttBackStreet'; back.className = 'tt-backyard tt-glass'; back.hidden = true;
+    back.textContent = '← 返回小镇';
+    document.body.appendChild(back);
+    var dressYard = document.createElement('button');
+    dressYard.type = 'button'; dressYard.id = 'ttYardDress'; dressYard.className = 'tt-yard-dress tt-glass'; dressYard.hidden = true;
+    dressYard.textContent = '换装 / 形象';
+    document.body.appendChild(dressYard);
+    var dressSheet = document.createElement('div');
+    dressSheet.id = 'ttYardDressSheet'; dressSheet.className = 'tt-glass'; dressSheet.hidden = true;
+    document.body.appendChild(dressSheet);
 
     root.addEventListener('pointerdown', onPointer);
     root.addEventListener('pointermove', onPointerMove);
@@ -372,6 +401,8 @@
     root.addEventListener('pointercancel', onPointerUp);
     root.addEventListener('click', onClick);
     back.addEventListener('click', function () { leaveYard(); });
+    dressYard.addEventListener('click', function () { openDressSheet(true); });
+    dressSheet.addEventListener('click', onClick);
     window.addEventListener('resize', layout);
     window.addEventListener('keydown', function (e) {
       if (!S.open || S.yard || S.cafe) return;
@@ -397,64 +428,117 @@
     var st = $('ttStage');
     st.style.width = w + 'px'; st.style.height = h + 'px'; st.style.left = x + 'px'; st.style.top = y + 'px';
     root.classList.toggle('tt-wide', W / H > R + 0.05);
-    var prevW = S.stage.w;
     S.stage = { x: x, y: y, w: w, h: h };
-    if (!NAV || prevW !== w) { NAV = null; buildNav(); }
     paintWorld();
   }
 
+  function peopleList() {
+    var list = [{ id: 'me', name: meName(), zone: S.zone, gx: S.gx, gy: S.gy, facing: S.facing, outfit: myOutfit(), me: true, vip: isVip(), tier: myTier() }];
+    Object.keys(S.people).forEach(function (id) {
+      var p = S.people[id];
+      if (p.zone === S.zone) list.push(p);
+    });
+    return list;
+  }
+
+  function paintCanvas() {
+    var cv = $('ttCanvas'); if (!cv) return;
+    Iso.render(cv, {
+      zone: S.zone, w: S.stage.w, h: S.stage.h,
+      camX: S.camX, camY: S.camY,
+      plots: S.plots, people: peopleList(),
+      time: performance.now() / 1000, timeMs: performance.now(),
+      ripple: S.ripple
+    });
+  }
+
   function paintWorld() {
-    var world = $('ttWorld'); if (!world) return;
-    var z = ZONES[zoneIndex(S.zone)];
-    var h = zoneWorldH();
-    world.innerHTML = '<div class="tt-zone" data-zone="' + z.k + '" style="top:0;height:' + h + 'px"><img class="bg" src="' + z.img + '" alt=""></div>';
-    world.style.width = S.stage.w + 'px';
-    world.style.height = h + 'px';
-    paintNavDebug();
+    paintCanvas();
     paintGates();
-    paintPeople();
     followCam(true);
   }
 
+  function screenOf(gx, gy) {
+    var p = Iso.gridToWorld(gx, gy);
+    return { x: p.x - S.camX, y: p.y - S.camY };
+  }
+
+  function overlayKey() {
+    var plots = S.plots && S.plots.length ? S.plots : localPlots(S.district);
+    return S.zone + '|' + plots.map(function (p) { return p.plot_no + ':' + (p.owner_id || '') + ':' + (p.owner_name || ''); }).join(',') + '|' + (S.myPlot && S.myPlot.plot_no) + '|' + myTier();
+  }
+  function placeOverlays() {
+    var world = $('ttWorld'); if (!world) return;
+    (map().lots || []).forEach(function (L) {
+      var btn = world.querySelector('.tt-house[data-plot="' + L.plot + '"]');
+      if (!btn) return;
+      var pos = screenOf(L.gateGx, L.gateGy);
+      btn.style.left = pos.x + 'px';
+      btn.style.top = (pos.y - 8) + 'px';
+    });
+    (map().slots || []).forEach(function (s) {
+      var btn = world.querySelector('.tt-slot[data-k="' + s.k + '"]');
+      if (!btn) return;
+      var pos = screenOf(s.gx, s.gy);
+      btn.style.left = pos.x + 'px';
+      btn.style.top = (pos.y - 28) + 'px';
+    });
+    (map().portals || []).forEach(function (pt, i) {
+      var btn = world.querySelector('.tt-portal[data-i="' + i + '"]');
+      if (!btn) return;
+      var pos = screenOf(pt.gx, pt.gy);
+      btn.style.left = pos.x + 'px';
+      btn.style.top = (pos.y - 10) + 'px';
+    });
+  }
   function paintGates() {
     var world = $('ttWorld'); if (!world) return;
+    var key = overlayKey();
+    if (world.getAttribute('data-ov') === key && world.querySelector('.tt-house')) {
+      placeOverlays();
+      return;
+    }
     world.querySelectorAll('.tt-gate,.tt-slot,.tt-house,.tt-portal').forEach(function (n) { n.remove(); });
+    world.setAttribute('data-ov', key);
     var plots = S.plots && S.plots.length ? S.plots : localPlots(S.district);
-    var houses = HOUSES[S.zone] || [];
-    houses.forEach(function (h) {
-      var p = plots.filter(function (x) { return x.plot_no === h.plot; })[0] || { plot_no: h.plot, zone: S.zone, vip_prime: vipPrime(h.plot) };
+    (map().lots || []).forEach(function (L) {
+      var p = plots.filter(function (x) { return x.plot_no === L.plot; })[0] || { plot_no: L.plot, zone: S.zone, vip_prime: vipPrime(L.plot) };
       p.vip_prime = vipPrime(p.plot_no);
       var mine = S.myPlot && S.myPlot.plot_no === p.plot_no && S.myPlot.district === S.district;
       var btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'tt-house' + (p.vip_prime ? ' vip' : '') + (!p.owner_id && !mine ? ' empty' : '') + (mine ? ' mine' : '');
-      btn.style.left = (h.x * 100) + '%';
-      btn.style.top = (h.y * zoneWorldH()) + 'px';
-      var label = mine ? t('我家', 'Mine') : (p.owner_name || (p.owner_id ? t('邻居', 'Neighbor') : t('空宅', 'Empty')));
-      btn.innerHTML = '<img src="' + houseArt(p, S.zone) + '" alt=""><span class="tt-plate">' + (p.vip_prime ? '👑 ' : '') + esc(label) + '<small>' + (p.vip_prime ? 'VIP · ' : '') + p.plot_no + '</small></span>';
+      var pos = screenOf(L.gateGx, L.gateGy);
+      btn.style.left = pos.x + 'px';
+      btn.style.top = (pos.y - 8) + 'px';
+      var label;
+      if (mine) label = t('我家', 'Mine');
+      else if (!p.owner_id) label = '#' + p.plot_no + ' ' + t('空地待入住', 'Open lot');
+      else label = '#' + p.plot_no + ' ' + (p.owner_name || t('邻居', 'Neighbor'));
+      btn.innerHTML = '<span class="tt-plate">' + (p.vip_prime ? '👑 ' : '') + (p.owner_id || mine ? nameWithBadge(label, plotTier(p) || (mine ? myTier() : '')) : esc(label)) + '</span>';
       btn.setAttribute('data-tt', 'gate');
       btn.setAttribute('data-plot', String(p.plot_no));
       world.appendChild(btn);
     });
-    if (S.zone === 'market') {
-      SLOTS.forEach(function (s) {
-        var btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'tt-slot' + (s.soon ? ' soon' : '');
-        btn.style.left = (s.x * 100) + '%';
-        btn.style.top = (s.y * zoneWorldH()) + 'px';
-        btn.textContent = s.soon ? '建设中 · 敬请期待' : s.zh;
-        btn.setAttribute('data-tt', 'slot');
-        btn.setAttribute('data-k', s.k);
-        world.appendChild(btn);
-      });
-    }
-    (PORTALS[S.zone] || []).forEach(function (pt, i) {
+    (map().slots || []).forEach(function (s) {
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'tt-slot' + (s.soon ? ' soon' : '');
+      var pos = screenOf(s.gx, s.gy);
+      btn.style.left = pos.x + 'px';
+      btn.style.top = (pos.y - 28) + 'px';
+      btn.textContent = s.soon ? '建设中 · 敬请期待' : s.zh;
+      btn.setAttribute('data-tt', 'slot');
+      btn.setAttribute('data-k', s.k);
+      world.appendChild(btn);
+    });
+    (map().portals || []).forEach(function (pt, i) {
       var btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'tt-portal';
-      btn.style.left = (pt.x * 100) + '%';
-      btn.style.top = (pt.y * zoneWorldH()) + 'px';
+      var pos = screenOf(pt.gx, pt.gy);
+      btn.style.left = pos.x + 'px';
+      btn.style.top = (pos.y - 10) + 'px';
       btn.innerHTML = '<span class="pad"></span><span class="sign">✨ ' + esc(t(pt.zh, pt.en)) + '</span>';
       btn.setAttribute('data-tt', 'portal');
       btn.setAttribute('data-i', String(i));
@@ -462,53 +546,20 @@
     });
   }
 
-  function personEl(p) {
-    var el = document.createElement('div');
-    el.className = 'tt-person' + (p.me ? ' me' : '') + (p.vip ? ' vip' : '');
-    el.setAttribute('data-id', p.id);
-    el.innerHTML = '<div class="nm">' + esc(p.name) + '</div><div class="shadow" aria-hidden="true"></div><div class="fig">' + fig(p.outfit) + '</div>';
-    return el;
-  }
-  function placePerson(p) {
-    var world = $('ttWorld'); if (!world) return;
-    var el = world.querySelector('.tt-person[data-id="' + p.id + '"]');
-    if (!el) { el = personEl(p); world.appendChild(el); p.el = el; }
-    var x = p.x * S.stage.w;
-    var y = worldY(p.zone, p.y);
-    var depth = 0.80 + 0.26 * Math.max(0, Math.min(1, p.y));
-    el.style.left = x + 'px';
-    el.style.top = y + 'px';
-    el.style.zIndex = String(7 + Math.round(y / 10));
-    el.style.transform = 'translate(-50%,-100%) scale(' + depth.toFixed(3) + ') scaleX(' + (p.facing < 0 ? -1 : 1) + ')';
-    var nm = el.querySelector('.nm'); if (nm) nm.style.transform = 'translateX(-50%) scaleX(' + (p.facing < 0 ? -1 : 1) + ')';
-  }
-  function paintPeople() {
-    var world = $('ttWorld');
-    if (world) {
-      world.querySelectorAll('.tt-person').forEach(function (el) {
-        var id = el.getAttribute('data-id');
-        if (id === 'me') return;
-        var p = S.people[id];
-        if (!p || p.zone !== S.zone) el.remove();
-      });
-    }
-    var me = { id: 'me', name: meName(), zone: S.zone, x: S.x, y: S.y, facing: S.facing, outfit: myOutfit(), me: true, vip: isVip() };
-    placePerson(me);
-    Object.keys(S.people).forEach(function (id) {
-      if (S.people[id].zone === S.zone) placePerson(S.people[id]);
-    });
-  }
-
   function followCam(hard) {
-    var world = $('ttWorld'); if (!world) return;
-    var worldH = zoneWorldH();
-    var py = worldY(S.zone, S.y);
-    var maxCam = Math.max(0, worldH - S.stage.h);
-    var target = Math.max(0, Math.min(maxCam, py - S.stage.h * 0.62));
-    S.camY = hard ? target : S.camY + (target - S.camY) * 0.12;
-    if (S.camY < 0) S.camY = 0;
-    if (S.camY > maxCam) S.camY = maxCam;
-    world.style.transform = 'translateY(' + (-S.camY) + 'px)';
+    var ws = Iso.worldSize();
+    var p = Iso.gridToWorld(S.gx, S.gy);
+    var tx = p.x - S.stage.w * 0.5;
+    var ty = p.y - S.stage.h * 0.58;
+    var maxX = Math.max(0, ws.w - S.stage.w);
+    var maxY = Math.max(0, ws.h - S.stage.h);
+    tx = Math.max(0, Math.min(maxX, tx));
+    ty = Math.max(0, Math.min(maxY, ty));
+    if (hard) { S.camX = tx; S.camY = ty; }
+    else {
+      S.camX += (tx - S.camX) * 0.12;
+      S.camY += (ty - S.camY) * 0.12;
+    }
     paintHud();
   }
 
@@ -516,8 +567,8 @@
     var z = ZONES[zoneIndex(S.zone)];
     if (!districtIsOpen(S.district)) S.district = visibleDistricts()[0] || 1;
     var pill = $('ttDistrictBtn');
-    if (pill) pill.textContent = '第' + S.district + '区 · ' + (S.zone === 'bay' ? '海滨主街' : z.street);
-    var vip = $('ttVipBadge'); if (vip) vip.hidden = !isVip();
+    if (pill) pill.textContent = '第' + S.district + '区 · ' + z.zh;
+    var vip = $('ttVipBadge'); if (vip) { vip.hidden = !isVip(); vip.textContent = tierTok(myTier()) || 'VIP'; }
     var c = $('ttCoins'); if (c) c.textContent = '🪙 ' + coinsNow() + (S.seeds ? ' · 🌰 ' + S.seeds : '');
     var dailyDone = false;
     try { dailyDone = lsGet('tl_town_daily_done_' + aucklandDay(), false) === true; } catch (_) {}
@@ -525,529 +576,128 @@
     var joy = $('ttJoy'); if (joy) joy.hidden = !S.joyOn;
   }
 
-  function spawnRipple(wx, wy) {
-    var world = $('ttWorld'); if (!world) return;
-    var r = document.createElement('div');
-    r.className = 'tt-ripple';
-    r.style.left = wx + 'px';
-    r.style.top = wy + 'px';
-    world.appendChild(r);
-    setTimeout(function () { r.remove(); }, 900);
+  function spawnRipple(gx, gy) {
+    S.ripple = { gx: gx, gy: gy, t: performance.now() };
   }
 
-  function clampWorldY(wy) {
-    var h = zoneWorldH();
-    return Math.max(0.05 * h, Math.min(h - 0.05 * h, wy));
-  }
-
-  var NAV_C = 56;
-  var NAV_R = 64;
-  var NAV = null;
-  var SPAN_CACHE = {};
-  /* Road polygons and obstacle disks are traced in 720×1280 street-art UV space.
-   * Runtime walk tests convert stage coordinates through object-fit:cover so the
-   * navmesh stays glued to the visible cobblestones at every viewport. */
-  var ROAD = {
-    bay: [[
-      [0.418, 0.398], [0.582, 0.398], [0.612, 0.430], [0.648, 0.470],
-      [0.688, 0.515], [0.724, 0.560], [0.748, 0.620], [0.742, 0.700],
-      [0.748, 0.780], [0.768, 0.860], [0.792, 0.940], [0.812, 1.000],
-      [0.168, 1.000], [0.188, 0.940], [0.208, 0.860], [0.228, 0.780],
-      [0.248, 0.700], [0.268, 0.620], [0.292, 0.560], [0.328, 0.515],
-      [0.362, 0.470], [0.392, 0.430]
-    ]],
-    market: [
-      [[0.300, 0.332], [0.700, 0.332], [0.688, 0.368], [0.640, 0.400],
-        [0.590, 0.430], [0.582, 0.470], [0.590, 0.510], [0.612, 0.545],
-        [0.628, 0.590], [0.642, 0.640], [0.658, 0.700], [0.700, 0.760],
-        [0.748, 0.820], [0.792, 0.880], [0.828, 0.940], [0.852, 1.000],
-        [0.070, 1.000], [0.078, 0.940], [0.092, 0.880], [0.108, 0.820],
-        [0.128, 0.760], [0.175, 0.700], [0.162, 0.650], [0.145, 0.610],
-        [0.155, 0.575], [0.195, 0.540], [0.250, 0.522], [0.310, 0.505],
-        [0.392, 0.500], [0.408, 0.460], [0.412, 0.420], [0.360, 0.390],
-        [0.318, 0.360]]
-    ],
-    forest: [
-      [[0.455, 0.300], [0.575, 0.300], [0.610, 0.340], [0.655, 0.385],
-        [0.700, 0.430], [0.735, 0.470], [0.700, 0.505], [0.640, 0.530],
-        [0.560, 0.545], [0.500, 0.575], [0.470, 0.620], [0.455, 0.670],
-        [0.470, 0.730], [0.500, 0.790], [0.545, 0.860], [0.590, 0.930],
-        [0.625, 1.000],
-        [0.250, 1.000], [0.255, 0.930], [0.270, 0.860], [0.285, 0.790],
-        [0.275, 0.730], [0.230, 0.670], [0.195, 0.620], [0.175, 0.575],
-        [0.195, 0.535], [0.250, 0.510], [0.310, 0.490], [0.280, 0.455],
-        [0.340, 0.420], [0.400, 0.385], [0.440, 0.345]],
-      [[0.250, 0.455], [0.620, 0.445], [0.640, 0.545], [0.265, 0.560]],
-      [[0.620, 0.430], [0.780, 0.445], [0.790, 0.530], [0.640, 0.520]]
-    ],
-    hill: [[
-      [0.115, 0.328], [0.400, 0.318], [0.430, 0.350], [0.415, 0.385],
-      [0.455, 0.420], [0.500, 0.460], [0.545, 0.505], [0.585, 0.550],
-      [0.625, 0.600], [0.665, 0.655], [0.700, 0.720], [0.725, 0.790],
-      [0.740, 0.860], [0.735, 0.930], [0.720, 1.000],
-      [0.275, 1.000], [0.295, 0.930], [0.315, 0.860], [0.340, 0.790],
-      [0.370, 0.720], [0.400, 0.655], [0.385, 0.600], [0.355, 0.550],
-      [0.330, 0.505], [0.300, 0.460], [0.270, 0.420], [0.200, 0.385],
-      [0.130, 0.360], [0.108, 0.342]
-    ]]
-  };
-  var OBSTACLES = {
-    bay: [
-      { x: 0.512, y: 0.578, r: 0.086 },
-      { x: 0.512, y: 0.518, r: 0.032 },
-      { x: 0.255, y: 0.640, r: 0.026 },
-      { x: 0.755, y: 0.640, r: 0.026 },
-      { x: 0.215, y: 0.790, r: 0.030 },
-      { x: 0.775, y: 0.790, r: 0.030 },
-      { x: 0.230, y: 0.970, r: 0.034 },
-      { x: 0.760, y: 0.970, r: 0.034 }
-    ],
-    market: [
-      { x: 0.155, y: 0.775, r: 0.058 },
-      { x: 0.175, y: 0.575, r: 0.030 },
-      { x: 0.455, y: 0.355, r: 0.022 },
-      { x: 0.545, y: 0.355, r: 0.022 },
-      { x: 0.090, y: 0.965, r: 0.040 },
-      { x: 0.860, y: 0.955, r: 0.042 },
-      { x: 0.300, y: 0.345, r: 0.024 },
-      { x: 0.690, y: 0.345, r: 0.024 },
-      { x: 0.785, y: 0.625, r: 0.046 }
-    ],
-    forest: [
-      { x: 0.285, y: 0.500, r: 0.022 },
-      { x: 0.300, y: 0.545, r: 0.022 },
-      { x: 0.575, y: 0.490, r: 0.022 },
-      { x: 0.590, y: 0.540, r: 0.022 },
-      { x: 0.230, y: 0.700, r: 0.024 },
-      { x: 0.620, y: 0.760, r: 0.024 },
-      { x: 0.270, y: 0.970, r: 0.024 },
-      { x: 0.610, y: 0.970, r: 0.024 }
-    ],
-    hill: [
-      { x: 0.155, y: 0.355, r: 0.026 },
-      { x: 0.230, y: 0.338, r: 0.024 },
-      { x: 0.310, y: 0.338, r: 0.024 },
-      { x: 0.385, y: 0.355, r: 0.026 },
-      { x: 0.300, y: 0.970, r: 0.024 },
-      { x: 0.700, y: 0.970, r: 0.024 }
-    ]
-  };
-
-  function pip(x, y, poly) {
-    var inside = false;
-    for (var i = 0, j = poly.length - 1; i < poly.length; j = i++) {
-      var xi = poly[i][0], yi = poly[i][1], xj = poly[j][0], yj = poly[j][1];
-      if (((yi > y) !== (yj > y)) && (x < (xj - xi) * (y - yi) / ((yj - yi) || 1e-9) + xi)) inside = !inside;
-    }
-    return inside;
-  }
-  function zoneMetrics(zone) {
-    var zoneH = zoneWorldH();
-    var logicalTop = 0;
-    var stageW = Math.max(1, S.stage.w);
-    var scale = Math.max(stageW / 720, zoneH / 1280);
-    var dispW = 720 * scale;
-    var dispH = 1280 * scale;
-    return {
-      zoneH: zoneH, logicalTop: logicalTop, stageW: stageW,
-      dispW: dispW, dispH: dispH,
-      cropX: (dispW - stageW) / 2,
-      cropY: (dispH - zoneH) / 2
-    };
-  }
-  function stageToImage(zone, x, y) {
-    var m = zoneMetrics(zone);
-    return {
-      x: (x * m.stageW + m.cropX) / m.dispW,
-      y: (m.logicalTop + y * m.zoneH + m.cropY) / m.dispH
-    };
-  }
-  function imageOnRoad(zone, ix, iy) {
-    if (ix < 0 || ix > 1 || iy < 0 || iy > 1) return false;
-    var yy = Math.max(0.002, Math.min(0.998, iy));
-    var polys = ROAD[zone] || [];
-    for (var i = 0; i < polys.length; i++) if (pip(ix, yy, polys[i])) return true;
-    return false;
-  }
-  function roadStageSpan(zone, y) {
-    var key = zone + ':' + Math.round(S.stage.w) + ':' + y.toFixed(3);
-    if (Object.prototype.hasOwnProperty.call(SPAN_CACHE, key)) return SPAN_CACHE[key];
-    var lo = 1, hi = 0, found = false;
-    for (var i = 0; i <= 48; i++) {
-      var x = i / 48;
-      var img = stageToImage(zone, x, y);
-      if (!imageOnRoad(zone, img.x, img.y)) continue;
-      found = true;
-      if (x < lo) lo = x;
-      if (x > hi) hi = x;
-    }
-    var span = found ? { lo: Math.max(0.04, lo - 0.01), hi: Math.min(0.96, hi + 0.01) } : null;
-    SPAN_CACHE[key] = span;
-    return span;
-  }
-  function inRoad(zone, x, y) {
-    var img = stageToImage(zone, x, y);
-    if (imageOnRoad(zone, img.x, img.y)) return true;
-    if (y > 0.90 || y < 0.14) {
-      var spanB = roadStageSpan(zone, y > 0.90 ? 0.86 : 0.16);
-      if (spanB && x >= spanB.lo && x <= spanB.hi) return true;
-    }
-    return false;
-  }
-  function inObstacle(zone, x, y) {
-    var img = stageToImage(zone, x, y);
-    var list = OBSTACLES[zone] || [];
-    for (var i = 0; i < list.length; i++) {
-      var o = list[i];
-      var dx = (img.x - o.x) * 720;
-      var dy = (img.y - o.y) * 1280;
-      var rr = o.r * 720 + 8;
-      if (dx * dx + dy * dy <= rr * rr) return true;
-    }
-    return false;
-  }
-  function cellIndex(c, r) { return r * NAV_C + c; }
-  function buildNav() {
-    var rows = NAV_R;
-    var grid = new Uint8Array(NAV_C * rows);
-    var z = S.zone || 'bay';
-    for (var r = 0; r < NAV_R; r++) {
-      for (var c = 0; c < NAV_C; c++) {
-        var x = (c + 0.5) / NAV_C;
-        var y = (r + 0.5) / NAV_R;
-        if (inRoad(z, x, y) && !inObstacle(z, x, y)) grid[cellIndex(c, r)] = 1;
-      }
-    }
-    NAV = { grid: grid, rows: rows, zone: z };
-    SPAN_CACHE = {};
-    return NAV;
-  }
-  function ensureNav() { if (!NAV || NAV.zone !== S.zone) return buildNav(); return NAV; }
-  function cellOfWorld(wx, wy) {
-    ensureNav();
-    var c = Math.max(0, Math.min(NAV_C - 1, Math.floor((wx / Math.max(1, S.stage.w)) * NAV_C)));
-    var r = Math.max(0, Math.min(NAV.rows - 1, Math.floor(wy / zoneWorldH() * NAV_R)));
-    return { c: c, r: r };
-  }
-  function walkableCell(c, r) {
-    ensureNav();
-    if (c < 0 || r < 0 || c >= NAV_C || r >= NAV.rows) return false;
-    return !!NAV.grid[cellIndex(c, r)];
-  }
-  function walkablePoint(zone, x, y) {
-    return inRoad(zone, x, y) && !inObstacle(zone, x, y);
-  }
   function walkableAt(zone, x, y) {
-    return walkablePoint(zone, x, y);
-  }
-  function walkableSegment(x0, y0, x1, y1) {
-    var dist = Math.hypot(x1 - x0, y1 - y0);
-    var steps = Math.max(2, Math.ceil(dist / 4));
-    for (var i = 0; i <= steps; i++) {
-      var t = i / steps;
-      var z = fromWorld(y0 + (y1 - y0) * t);
-      var x = (x0 + (x1 - x0) * t) / Math.max(1, S.stage.w);
-      if (!walkableAt(z.zone, x, z.y)) return false;
-    }
-    return true;
-  }
-  function cellCenter(c, r) {
-    var wy = (r + 0.5) / NAV_R * zoneWorldH();
-    var z = fromWorld(wy);
-    return { zone: z.zone, x: (c + 0.5) / NAV_C, y: z.y, wx: (c + 0.5) / NAV_C * S.stage.w, wy: wy };
-  }
-  function nearestWalkableCell(c, r) {
-    ensureNav();
-    if (walkableCell(c, r)) return { c: c, r: r };
-    var best = null, bestD = 1e9;
-    var maxRad = Math.max(NAV_C, NAV_R);
-    for (var rad = 1; rad <= maxRad && !best; rad++) {
-      for (var dr = -rad; dr <= rad; dr++) {
-        for (var dc = -rad; dc <= rad; dc++) {
-          if (Math.max(Math.abs(dc), Math.abs(dr)) !== rad) continue;
-          var nc = c + dc, nr = r + dr;
-          if (!walkableCell(nc, nr)) continue;
-          var d = dc * dc + dr * dr;
-          if (d < bestD) { bestD = d; best = { c: nc, r: nr }; }
-        }
-      }
-    }
-    return best;
+    var g = (x > 1 || y > 1) ? { gx: x, gy: y } : fromNorm(x, y);
+    return Iso.isWalkable(zone, g.gx, g.gy);
   }
   function nearestWalkable(zone, x, y) {
-    ensureNav();
-    x = Math.max(0.04, Math.min(0.96, x));
-    var wy = clampWorldY(worldY(zone, y));
-    var start = cellOfWorld(x * S.stage.w, wy);
-    var here0 = fromWorld(wy);
-    if (walkableAt(here0.zone, x, here0.y)) {
-      return { zone: here0.zone, x: x, y: here0.y };
-    }
-    var best = nearestWalkableCell(start.c, start.r);
-    if (!best) return { zone: 'bay', x: 0.50, y: 0.78 };
-    return cellCenter(best.c, best.r);
-  }
-  function los(a, b) {
-    return walkableSegment(a.wx, a.wy, b.wx, b.wy);
-  }
-  function astar(sc, sr, gc, gr) {
-    ensureNav();
-    var key = function (c, r) { return r * NAV_C + c; };
-    var open = [{ c: sc, r: sr, g: 0, f: 0 }];
-    var came = {};
-    var gScore = {};
-    gScore[key(sc, sr)] = 0;
-    var dirs = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]];
-    var guard = 0;
-    while (open.length && guard++ < 24000) {
-      var bi = 0;
-      for (var i = 1; i < open.length; i++) if (open[i].f < open[bi].f) bi = i;
-      var cur = open.splice(bi, 1)[0];
-      if (cur.c === gc && cur.r === gr) {
-        var path = [{ c: gc, r: gr }];
-        var k = key(gc, gr);
-        while (came[k]) {
-          path.push(came[k]);
-          k = key(came[k].c, came[k].r);
-        }
-        return path.reverse();
-      }
-      for (var d = 0; d < dirs.length; d++) {
-        var nc = cur.c + dirs[d][0], nr = cur.r + dirs[d][1];
-        if (!walkableCell(nc, nr)) continue;
-        if (dirs[d][0] && dirs[d][1] && (!walkableCell(cur.c + dirs[d][0], cur.r) || !walkableCell(cur.c, cur.r + dirs[d][1]))) continue;
-        var step = (dirs[d][0] && dirs[d][1]) ? 1.414 : 1;
-        var nk = key(nc, nr);
-        var ng = cur.g + step;
-        if (gScore[nk] != null && ng >= gScore[nk]) continue;
-        gScore[nk] = ng;
-        came[nk] = { c: cur.c, r: cur.r };
-        open.push({ c: nc, r: nr, g: ng, f: ng + Math.hypot(gc - nc, gr - nr) });
-      }
-    }
-    return null;
-  }
-  function smoothPath(cells) {
-    if (!cells || !cells.length) return [];
-    var pts = cells.map(function (p) { return cellCenter(p.c, p.r); });
-    var out = [pts[0]];
-    var i = 0;
-    while (i < pts.length - 1) {
-      var j = pts.length - 1;
-      while (j > i + 1 && !los(pts[i], pts[j])) j--;
-      out.push(pts[j]);
-      i = j;
-    }
-    return out;
-  }
-  function planPath(zone, x, y) {
-    var dest = nearestWalkable(zone, x, y);
-    var start = nearestWalkable(S.zone, S.x, S.y);
-    S.zone = start.zone; S.x = start.x; S.y = start.y;
-    var a0 = cellOfWorld(start.x * S.stage.w, worldY(start.zone, start.y));
-    var b0 = cellOfWorld(dest.x * S.stage.w, worldY(dest.zone, dest.y));
-    var a = nearestWalkableCell(a0.c, a0.r) || a0;
-    var b = nearestWalkableCell(b0.c, b0.r) || b0;
-    var cells = astar(a.c, a.r, b.c, b.r);
-    if (!cells) return { dest: start, path: [] };
-    var pts = smoothPath(cells);
-    if (!pts.length) pts = [dest];
-    pts[pts.length - 1] = dest;
-    if (pts.length > 1) pts.shift();
-    return { dest: dest, path: pts };
-  }
-  function tryStep(nx, ny) {
-    var z = fromWorld(clampWorldY(ny));
-    nx = Math.max(0.04, Math.min(0.96, nx));
-    if (!walkableAt(z.zone, nx, z.y)) return false;
-    if (!walkableSegment(S.x * S.stage.w, worldY(S.zone, S.y), nx * S.stage.w, worldY(z.zone, z.y))) return false;
-    S.x = nx; S.zone = z.zone; S.y = z.y;
-    return true;
-  }
-  function tryStepSlide(nx, ny) {
-    if (tryStep(nx, ny)) return true;
-    var cw = worldY(S.zone, S.y);
-    if (tryStep(nx, cw) || tryStep(S.x, ny)) return true;
-    var slides = [-0.018, 0.018, -0.036, 0.036, -0.054, 0.054, -0.078, 0.078, -0.11, 0.11];
-    for (var i = 0; i < slides.length; i++) {
-      if (tryStep(S.x + slides[i], ny) || tryStep(nx + slides[i], cw)) return true;
-    }
-    return false;
-  }
-  function movedFrom(x, zone, y) {
-    return S.zone !== zone || Math.abs(S.x - x) > 0.0008 || Math.abs(S.y - y) > 0.0008;
-  }
-  function stepToward(tx, twy, distPx) {
-    var ox = S.x, oz = S.zone, oy = S.y;
-    var cw = worldY(S.zone, S.y);
-    var ddx = tx - S.x, ddy = twy - cw;
-    var len = Math.sqrt(ddx * ddx * S.stage.w * S.stage.w + ddy * ddy);
-    if (len < 1.2) return false;
-    var nx = S.x + (ddx * S.stage.w / len) * (distPx / S.stage.w);
-    var ny = cw + (ddy / len) * distPx;
-    return tryStepSlide(nx, ny) && movedFrom(ox, oz, oy);
-  }
-  function avoidOrStep(nx, wy) {
-    var ox = S.x, oz = S.zone, oy = S.y;
-    if (tryStepSlide(nx, wy) && movedFrom(ox, oz, oy)) return true;
-    var z = fromWorld(clampWorldY(wy));
-    var dest = nearestWalkable(z.zone, nx, z.y);
-    if (stepToward(dest.x, worldY(dest.zone, dest.y), 8)) return true;
-    var side = wy >= worldY(S.zone, S.y) ? 0.05 : -0.05;
-    var left = nearestWalkable(S.zone, Math.max(0.06, S.x - 0.12), Math.max(0.06, Math.min(0.94, S.y + side)));
-    var right = nearestWalkable(S.zone, Math.min(0.94, S.x + 0.12), Math.max(0.06, Math.min(0.94, S.y + side)));
-    var leftD = Math.hypot((left.x - S.x) * S.stage.w, worldY(left.zone, left.y) - worldY(S.zone, S.y));
-    var rightD = Math.hypot((right.x - S.x) * S.stage.w, worldY(right.zone, right.y) - worldY(S.zone, S.y));
-    var pick = leftD <= rightD ? left : right;
-    if (stepToward(pick.x, worldY(pick.zone, pick.y), 8)) return true;
-    pick = pick === left ? right : left;
-    return stepToward(pick.x, worldY(pick.zone, pick.y), 8);
-  }
-  function separateFromPeople(nx, wy) {
-    var pushX = 0, pushY = 0;
-    Object.keys(S.people).forEach(function (id) {
-      var p = S.people[id];
-      var px = p.x * S.stage.w, py = worldY(p.zone, p.y);
-      var dx = nx * S.stage.w - px, dy = wy - py;
-      var d = Math.hypot(dx, dy);
-      if (d > 0.1 && d < 28) {
-        pushX += dx / d;
-        pushY += dy / d;
-      }
-    });
-    if (!pushX && !pushY) return { x: nx, wy: wy };
-    return { x: nx + pushX * 0.012, wy: wy + pushY * 4 };
-  }
-  function paintNavDebug() {
-    if (!/[?&]town_nav=1/.test(location.search)) return;
-    var world = $('ttWorld'); if (!world) return;
-    ensureNav();
-    var cv = document.createElement('canvas');
-    cv.className = 'tt-navdbg';
-    cv.width = S.stage.w;
-    cv.height = zoneWorldH();
-    var ctx = cv.getContext('2d');
-    var cw = S.stage.w / NAV_C, ch = zoneWorldH() / NAV_R;
-    for (var r = 0; r < NAV.rows; r++) {
-      for (var c = 0; c < NAV_C; c++) {
-        if (!walkableCell(c, r)) continue;
-        ctx.fillStyle = 'rgba(40, 220, 90, 0.55)';
-        ctx.fillRect(c * cw, r * ch, cw, ch);
-      }
-    }
-    world.appendChild(cv);
+    var g = (x > 1.5 || y > 1.5) ? { gx: x, gy: y } : fromNorm(x == null ? S.gx / Iso.MAP_W : x, y == null ? S.gy / Iso.MAP_H : y);
+    if (x != null && x <= 1.5 && y != null && y <= 1.5) g = fromNorm(x, y);
+    var n = Iso.nearestWalkable(zone, g.gx, g.gy);
+    var nm = toNorm(n.gx, n.gy);
+    return { zone: zone, gx: n.gx, gy: n.gy, x: nm.x, y: nm.y };
   }
   function snapSelfToRoad() {
-    var p = nearestWalkable(S.zone, S.x, S.y);
-    S.zone = p.zone; S.x = p.x; S.y = p.y;
+    var n = Iso.nearestWalkable(S.zone, S.gx, S.gy);
+    S.gx = n.gx; S.gy = n.gy; syncNorm();
+  }
+
+  function planPath(zone, gx, gy) {
+    var dest = Iso.nearestWalkable(zone, gx, gy);
+    var start = Iso.nearestWalkable(S.zone, S.gx, S.gy);
+    S.gx = start.gx; S.gy = start.gy;
+    var cells = Iso.astar(zone, start.gx, start.gy, dest.gx, dest.gy) || [];
+    var path = cells.map(function (c) {
+      var n = toNorm(c.gx, c.gy);
+      return { zone: zone, gx: c.gx, gy: c.gy, x: n.x, y: n.y };
+    });
+    if (path.length > 1) path.shift();
+    var dn = toNorm(dest.gx, dest.gy);
+    return { dest: { zone: zone, gx: dest.gx, gy: dest.gy, x: dn.x, y: dn.y }, path: path };
   }
 
   function walkTo(zone, x, y, silent) {
-    var planned = planPath(zone, x, y);
-    S.tx = planned.dest.x; S.ty = planned.dest.y;
+    var g = (x > 1.5 || y > 1.5) ? { gx: x, gy: y } : fromNorm(x, y);
+    if (zone !== S.zone) {
+      teleport(zone, false, function () { walkTo(zone, g.gx, g.gy, silent); });
+      return;
+    }
+    var hit = Iso.hitTest(S.zone, g.gx, g.gy);
+    if (hit.type === 'lot') { g = { gx: hit.approachGx, gy: hit.approachGy }; }
+    else if (hit.type === 'slot') { g = { gx: hit.approachGx, gy: hit.approachGy }; }
+    else if (hit.type === 'portal') { g = { gx: hit.approachGx, gy: hit.approachGy }; }
+    var planned = planPath(S.zone, g.gx, g.gy);
     S.walkTarget = planned.dest;
     S.path = planned.path;
     S.moving = !!(planned.path && planned.path.length);
     if (!S.moving) arrive();
     if (!silent) {
-      spawnRipple(planned.dest.x * S.stage.w, worldY(planned.dest.zone, planned.dest.y));
-      broadcastMove(planned.dest.zone, planned.dest.x, planned.dest.y);
+      spawnRipple(planned.dest.gx, planned.dest.gy);
+      broadcastMove(S.zone, planned.dest.x, planned.dest.y);
     }
+  }
+
+  function tryStepGrid(ngx, ngy) {
+    if (!Iso.isWalkable(S.zone, ngx, ngy)) return false;
+    S.gx = ngx; S.gy = ngy; syncNorm();
+    return true;
   }
 
   function tick() {
     if (!S.open) return;
-    if (S.transitioning) { S.raf = requestAnimationFrame(tick); return; }
-    var speed = 0.012;
+    if (S.yard) { S.raf = requestAnimationFrame(tick); return; }
+    if (S.transitioning) { paintCanvas(); S.raf = requestAnimationFrame(tick); return; }
     var dx = 0, dy = 0;
-    if (S.keys.a || S.keys.arrowleft) dx -= 1;
-    if (S.keys.d || S.keys.arrowright) dx += 1;
-    if (S.keys.w || S.keys.arrowup) dy -= 1;
-    if (S.keys.s || S.keys.arrowdown) dy += 1;
+    if (S.keys.a || S.keys.arrowleft) { dx -= 1; dy += 1; }
+    if (S.keys.d || S.keys.arrowright) { dx += 1; dy -= 1; }
+    if (S.keys.w || S.keys.arrowup) { dx -= 1; dy -= 1; }
+    if (S.keys.s || S.keys.arrowdown) { dx += 1; dy += 1; }
     if (dx || dy) {
-      var wy = worldY(S.zone, S.y) + dy * 8;
-      var nx = S.x + dx * speed;
-      if (!avoidOrStep(nx, wy)) {
-        if (!tryStep(nx, worldY(S.zone, S.y))) tryStep(S.x, wy);
+      var ngx = Math.round(S.gx + Math.sign(dx) * 0.18);
+      var ngy = Math.round(S.gy + Math.sign(dy) * 0.18);
+      if (!tryStepGrid(ngx, ngy)) {
+        if (!tryStepGrid(Math.round(S.gx + Math.sign(dx)), Math.round(S.gy))) tryStepGrid(Math.round(S.gx), Math.round(S.gy + Math.sign(dy)));
       }
       S.facing = dx < 0 ? -1 : dx > 0 ? 1 : S.facing;
       S.moving = true; S.walkTarget = null; S.path = null; S.drag = null;
       throttleBroadcast();
     } else if (S.drag && S.drag.active) {
-      var dest = nearestWalkable(S.drag.zone, S.drag.x, S.drag.y);
-      var dtw = worldY(dest.zone, dest.y);
-      var dcw = worldY(S.zone, S.y);
-      var ddx0 = dest.x - S.x, ddy0 = dtw - dcw;
-      var ddist = Math.sqrt(ddx0 * ddx0 * S.stage.w * S.stage.w + ddy0 * ddy0);
-      if (ddist > 6) {
-        var dlen = ddist || 1;
-        var dnx = S.x + (ddx0 * S.stage.w / dlen) * 0.018;
-        var dny = dcw + (ddy0 / dlen) * 8;
-        var dsep = separateFromPeople(dnx, dny);
-        if (!avoidOrStep(dnx, dny) && !avoidOrStep(dsep.x, dsep.wy)) {
-          if (!tryStep(dnx, dcw)) tryStep(S.x, dny);
-        }
-        S.facing = ddx0 < 0 ? -1 : ddx0 > 0 ? 1 : S.facing;
+      var dest = Iso.nearestWalkable(S.zone, S.drag.gx, S.drag.gy);
+      var ddx = dest.gx - S.gx, ddy = dest.gy - S.gy;
+      var dist = Math.hypot(ddx, ddy);
+      if (dist > 0.2) {
+        var step = 0.12;
+        var nx = S.gx + (ddx / dist) * step;
+        var ny = S.gy + (ddy / dist) * step;
+        if (Iso.isWalkable(S.zone, nx, ny)) { S.gx = nx; S.gy = ny; syncNorm(); }
+        else snapSelfToRoad();
+        S.facing = ddx < 0 ? -1 : 1;
         S.moving = true; S.walkTarget = null; S.path = null;
         throttleBroadcast();
       } else S.moving = false;
     } else if (S.path && S.path.length) {
       var wp = S.path[0];
-      var tw = worldY(wp.zone, wp.y);
-      var cw = worldY(S.zone, S.y);
-      var ddx = wp.x - S.x;
-      var ddy = tw - cw;
-      var dist = Math.sqrt(ddx * ddx * S.stage.w * S.stage.w + ddy * ddy);
+      var ddx2 = wp.gx - S.gx, ddy2 = wp.gy - S.gy;
+      var dist2 = Math.hypot(ddx2, ddy2);
       var dt = Math.min(0.05, ((tick._t ? (performance.now() - tick._t) : 16) / 1000));
       tick._t = performance.now();
-      if (dist < 10) {
-        S.x = wp.x; S.zone = wp.zone; S.y = wp.y;
+      if (dist2 < 0.12) {
+        S.gx = wp.gx; S.gy = wp.gy; syncNorm();
         S.path.shift();
-        S._stall = 0;
-        if (!S.path.length) {
-          S.walkTarget = null; S.moving = false;
-          arrive();
-        }
+        if (!S.path.length) { S.walkTarget = null; S.moving = false; arrive(); }
       } else {
-        S.facing = ddx < 0 ? -1 : 1;
-        var px = 220 * dt;
-        var nx2 = ddx * S.stage.w, ny2 = ddy;
-        var len = Math.sqrt(nx2 * nx2 + ny2 * ny2) || 1;
-        var nextX = S.x + (nx2 / len) * (px / S.stage.w);
-        var nextWY = cw + (ny2 / len) * px;
-        var sep = separateFromPeople(nextX, nextWY);
-        var beforeX = S.x, beforeZ = S.zone, beforeY = S.y;
-        var stepped = avoidOrStep(nextX, nextWY) || avoidOrStep(sep.x, sep.wy);
-        if (!walkableAt(S.zone, S.x, S.y)) snapSelfToRoad();
-        if (!stepped) {
-          var side = nextX + (ddx < 0 ? 0.03 : -0.03);
-          stepped = tryStepSlide(side, nextWY) || tryStepSlide(S.x + (ddx < 0 ? -0.03 : 0.03), cw);
-        }
-        if (stepped && movedFrom(beforeX, beforeZ, beforeY)) S._stall = 0;
-        else {
-          S._stall = (S._stall || 0) + 1;
-          if (dist < 36 && walkableAt(wp.zone, wp.x, wp.y) && walkableSegment(S.x * S.stage.w, cw, wp.x * S.stage.w, tw)) {
-            S.x = wp.x; S.zone = wp.zone; S.y = wp.y;
-            S.path.shift();
-            S._stall = 0;
-            if (!S.path.length) { S.walkTarget = null; S.moving = false; arrive(); }
-          } else if (S._stall > 6) {
-            if (S.path.length > 1) S.path.shift();
-            var goal = S.walkTarget || wp;
-            var replanned = planPath(goal.zone, goal.x, goal.y);
-            S.path = replanned.path;
-            S._stall = 0;
-            if (!S.path.length) { S.walkTarget = null; S.moving = false; arrive(); }
-          }
+        S.facing = ddx2 < 0 ? -1 : 1;
+        var spd = 3.4 * dt;
+        var nx2 = S.gx + (ddx2 / dist2) * spd;
+        var ny2 = S.gy + (ddy2 / dist2) * spd;
+        if (Iso.isWalkable(S.zone, nx2, ny2) || Iso.isWalkable(S.zone, Math.round(nx2), Math.round(ny2))) {
+          S.gx = nx2; S.gy = ny2; syncNorm();
+        } else {
+          S.path.shift();
         }
       }
     } else if (S.moving && !(S.drag && S.drag.active)) {
       S.moving = false;
     }
-    if (!walkableAt(S.zone, S.x, S.y)) snapSelfToRoad();
+    if (!Iso.isWalkable(S.zone, S.gx, S.gy) && !Iso.isWalkable(S.zone, Math.round(S.gx), Math.round(S.gy))) snapSelfToRoad();
     wanderAI();
-    paintPeople();
     followCam(false);
+    paintCanvas();
+    placeOverlays();
     updateNear();
     checkPortal();
     S.raf = requestAnimationFrame(tick);
@@ -1057,12 +707,14 @@
     var tnow = Date.now() / 1000;
     AI.concat(guestSims()).forEach(function (a, i) {
       if (!S.people[a.id]) {
-        S.people[a.id] = { id: a.id, name: a.name, zone: a.zone, x: a.x, y: a.y, facing: 1, outfit: a.outfit, vip: !!a.vip, ai: a.id.indexOf('ai-') === 0, role: a.role, line: a.line };
+        S.people[a.id] = { id: a.id, name: a.name, zone: a.zone, gx: a.gx, gy: a.gy, facing: 1, outfit: a.outfit, vip: !!a.vip, tier: a.vip ? 'm' : '', ai: a.id.indexOf('ai-') === 0, role: a.role, line: a.line };
       }
       var p = S.people[a.id];
+      if (p.zone !== S.zone) return;
       if (p.ai || p.id.indexOf('sim-') === 0) {
-        var snapped = nearestWalkable(a.zone, a.x + Math.sin(tnow * 0.4 + i) * 0.03, a.y + Math.cos(tnow * 0.35 + i) * 0.02);
-        p.zone = snapped.zone; p.x = snapped.x; p.y = snapped.y;
+        var snapped = Iso.nearestWalkable(a.zone, a.gx + Math.sin(tnow * 0.4 + i) * 0.4, a.gy + Math.cos(tnow * 0.35 + i) * 0.3);
+        p.gx = snapped.gx; p.gy = snapped.gy;
+        var n = toNorm(p.gx, p.gy); p.x = n.x; p.y = n.y;
       }
     });
   }
@@ -1079,17 +731,17 @@
   }
 
   function updateNear() {
-    var best = null, bestD = 0.12;
+    var best = null, bestD = 1.6;
     Object.keys(S.people).forEach(function (id) {
       var p = S.people[id];
       if (p.zone !== S.zone) return;
-      var d = Math.hypot(p.x - S.x, p.y - S.y);
+      var d = Math.hypot((p.gx || 0) - S.gx, (p.gy || 0) - S.gy);
       if (d < bestD) { bestD = d; best = p; }
     });
     S.near = best;
-    var nearHouse = null, houseD = 0.16;
-    (HOUSES[S.zone] || []).forEach(function (h) {
-      var d = Math.hypot(h.x - S.x, h.y - S.y);
+    var nearHouse = null, houseD = 2.2;
+    (map().lots || []).forEach(function (h) {
+      var d = Math.hypot(h.approachGx - S.gx, h.approachGy - S.gy);
       if (d < houseD) { houseD = d; nearHouse = h; }
     });
     var box = $('ttNear');
@@ -1106,8 +758,8 @@
     }
     if (nearHouse) html += '<button type="button" data-tt="gate" data-plot="' + nearHouse.plot + '">🚪 进院</button>';
     var nearPortal = null;
-    (PORTALS[S.zone] || []).forEach(function (pt, i) {
-      if (Math.hypot(pt.x - S.x, pt.y - S.y) < 0.12) nearPortal = i;
+    (map().portals || []).forEach(function (pt, i) {
+      if (Math.hypot(pt.gx - S.gx, pt.gy - S.gy) < 1.4) nearPortal = i;
     });
     if (nearPortal != null) html += '<button type="button" data-tt="portal" data-i="' + nearPortal + '">✨ 传送</button>';
     box.innerHTML = html;
@@ -1117,14 +769,7 @@
 
   function say(text, who) {
     who = who || 'me';
-    var world = $('ttWorld'); if (!world) return;
-    var host = who === 'me' ? world.querySelector('.tt-person.me') : world.querySelector('.tt-person[data-id="' + who + '"]');
-    if (!host) return;
-    var b = document.createElement('div');
-    b.className = 'tt-bub';
-    b.textContent = text;
-    host.appendChild(b);
-    setTimeout(function () { b.remove(); }, 4800);
+    toast((who === 'me' ? meName() : ((S.people[who] && S.people[who].name) || '')) + '：' + text);
     if (who === 'me') broadcastSay(text);
   }
 
@@ -1134,8 +779,8 @@
     s = s.replace(/\bi\b/g, 'I').replace(/\s+/g, ' ');
     s = s.charAt(0).toUpperCase() + s.slice(1);
     if (!/[.!?]$/.test(s)) s += '.';
-    var map = { 'i want coffee': 'Could I get a coffee, please?', 'give me water': 'Could I have some water, please?', 'where toilet': 'Excuse me, where is the toilet?' };
-    return map[s.toLowerCase().replace(/[.!?]$/, '')] || s;
+    var mapP = { 'i want coffee': 'Could I get a coffee, please?', 'give me water': 'Could I have some water, please?', 'where toilet': 'Excuse me, where is the toilet?' };
+    return mapP[s.toLowerCase().replace(/[.!?]$/, '')] || s;
   }
 
   function openSheet(html) {
@@ -1145,6 +790,70 @@
   function closeSheet() {
     var sh = $('ttSheet'), mk = $('ttMask');
     if (sh) sh.hidden = true; if (mk) mk.hidden = true;
+    var ys = $('ttYardDressSheet'); if (ys) ys.hidden = true;
+  }
+  function dressList(g, slot) {
+    return DRESS_ITEMS.filter(function (it) { return it[1] === slot && (it[2 + 1] === 'u' || it[3] === g); });
+  }
+  function dressFigHtml(o) {
+    return '<div class="tt-dress-fig">' + fig(o) + '</div>';
+  }
+  function openDressSheet(fromYard) {
+    var sel = Object.assign({}, myOutfit());
+    S.dress = { sel: sel, tab: (S.dress && S.dress.tab) || 'hair', fromYard: !!fromYard };
+    renderDressSheet();
+  }
+  function renderDressSheet() {
+    var d = S.dress; if (!d) return;
+    var g = d.sel.gender === 'm' ? 'm' : 'f';
+    var html = '<h3>' + t('换装 / 形象', 'Outfit') + '</h3>';
+    html += '<div class="row"><button type="button" class="tt-btn' + (g === 'f' ? ' pri' : '') + '" data-tt="dg" data-g="f">♀ 女生</button><button type="button" class="tt-btn' + (g === 'm' ? ' pri' : '') + '" data-tt="dg" data-g="m">♂ 男生</button></div>';
+    html += dressFigHtml(d.sel);
+    html += '<div class="tt-presets">' + DRESS_PRESETS.map(function (p) {
+      return '<button type="button" data-tt="dpreset" data-k="' + p.k + '"' + (p.vip && !isVip() ? ' class="lock"' : '') + '>' + p.zh + (p.vip ? ' · VIP' : '') + '</button>';
+    }).join('') + '</div>';
+    html += '<div class="tt-dress-tabs">' + [['hair', '发型'], ['top', '上衣'], ['bot', '下装'], ['shoe', '鞋子']].map(function (s) {
+      return '<button type="button" data-tt="dtab" data-t="' + s[0] + '" class="' + (d.tab === s[0] ? 'on' : '') + '">' + s[1] + '</button>';
+    }).join('') + '</div>';
+    html += '<div class="tt-dress-items">' + DRESS_ITEMS.filter(function (it) { return it[1] === d.tab && (it[3] === 'u' || it[3] === g); }).map(function (it) {
+      var vipLock = !!it[5] && !isVip();
+      return '<button type="button" class="' + (d.sel[d.tab] === it[0] ? 'on' : '') + (vipLock ? ' lock' : '') + '" data-tt="ditem" data-id="' + it[0] + '">' + it[2] + (it[5] ? ' · VIP' : '') + '</button>';
+    }).join('') + '</div>';
+    html += '<div class="sticky"><button type="button" class="tt-btn pri" data-tt="dsave">保存形象</button><button type="button" class="tt-btn" data-tt="close">关闭</button></div>';
+    if (d.fromYard) {
+      var ys = $('ttYardDressSheet');
+      if (ys) { ys.hidden = false; ys.innerHTML = html; }
+    } else openSheet(html);
+  }
+  function dressPick(id) {
+    var d = S.dress; if (!d) return;
+    var it = DRESS_ITEMS.filter(function (x) { return x[1] === d.tab && x[0] === id; })[0];
+    if (it && it[5] && !isVip()) { toast(t('这是 VIP 专属造型', 'This look is VIP only')); return; }
+    d.sel[d.tab] = id;
+    applyOutfit(d.sel, false);
+    renderDressSheet();
+  }
+  function dressGender(g) {
+    var d = S.dress; if (!d) return;
+    d.sel.gender = g;
+    if (g === 'm' && d.sel.hair === 'bob') d.sel.hair = 'buzz';
+    if (g === 'f' && d.sel.hair === 'buzz') d.sel.hair = 'bob';
+    applyOutfit(d.sel, false);
+    renderDressSheet();
+  }
+  function dressPreset(k) {
+    var p = DRESS_PRESETS.filter(function (x) { return x.k === k; })[0];
+    if (!p) return;
+    if (p.vip && !isVip()) { toast(t('VIP 专属套装，开通会员后可穿', 'VIP preset — join membership to wear it')); return; }
+    S.dress.sel = Object.assign({}, p.outfit);
+    applyOutfit(S.dress.sel, false);
+    renderDressSheet();
+  }
+  function dressSave() {
+    if (!S.dress) return;
+    applyOutfit(S.dress.sel, true);
+    toast(t('形象已保存，街上的你已经换好啦', 'Outfit saved — your street look is updated'));
+    closeSheet();
   }
 
   function lotPicker(moving) {
@@ -1231,17 +940,20 @@
     } else done();
   }
 
+  function homeLot() {
+    if (!S.myPlot) return null;
+    var zone = S.myPlot.zone || zoneOfPlot(S.myPlot.plot_no);
+    return { zone: zone, lot: Iso.lotByPlot(zone, S.myPlot.plot_no) };
+  }
   function goHomeStreet() {
     if (!S.myPlot) { lotPicker(false); return; }
-    var zone = S.myPlot.zone || zoneOfPlot(S.myPlot.plot_no);
-    var homeGate = (GATES[zone] || GATES.bay)[(S.myPlot.plot_no - 1) % 6];
+    var home = homeLot();
     function walkHomeGate() {
-      if (!homeGate) return;
-      var approach = nearestWalkable(zone, homeGate[0] < 0.5 ? Math.max(homeGate[0] + 0.10, 0.28) : Math.min(homeGate[0] - 0.10, 0.72), Math.min(0.84, homeGate[1] + 0.08));
-      walkTo(approach.zone, approach.x, approach.y, true);
+      if (!home || !home.lot) return;
+      walkTo(home.zone, home.lot.approachGx, home.lot.approachGy, true);
     }
-    if (S.zone === zone) walkHomeGate();
-    else teleport(zone, false, walkHomeGate);
+    if (S.zone === home.zone) walkHomeGate();
+    else teleport(home.zone, false, walkHomeGate);
   }
   function goHomeYard() {
     if (!S.myPlot) { lotPicker(false); return; }
@@ -1277,15 +989,12 @@
     else claim(open[0].plot_no, false);
   }
 
-  function withSceneTransition(done, originX) {
+  function withSceneTransition(done) {
     if (S.transitioning) return;
     S.transitioning = true;
     var stage = $('ttStage');
     var cross = $('ttCross');
-    if (stage) {
-      stage.style.transformOrigin = ((originX == null ? S.x : originX) * 100) + '% 64%';
-      stage.classList.add('tt-zoom');
-    }
+    if (stage) stage.classList.add('tt-zoom');
     if (cross) cross.classList.add('on');
     setTimeout(function () {
       try { done(); } catch (_) {}
@@ -1293,6 +1002,7 @@
         if (stage) stage.classList.remove('tt-zoom');
         if (cross) cross.classList.remove('on');
         S.transitioning = false;
+        paintWorld();
       }, 250);
     }, 250);
   }
@@ -1300,47 +1010,45 @@
   function teleport(zone, instant, after, spawn) {
     function go() {
       S.zone = zone;
-      S.x = spawn && spawn.x != null ? spawn.x : 0.5;
-      S.y = spawn && spawn.y != null ? spawn.y : 0.62;
+      var sp = spawn || Iso.mapOf(zone).spawn;
+      var n = Iso.nearestWalkable(zone, sp.gx, sp.gy);
+      S.gx = n.gx; S.gy = n.gy; syncNorm();
       S.portalLockUntil = Date.now() + 1600;
-      S.tx = S.x; S.ty = S.y; S.walkTarget = null; S.path = null;
-      NAV = null; buildNav();
+      S.walkTarget = null; S.path = null;
       paintWorld();
       snapSelfToRoad();
-      paintPeople(); followCam(true); closeSheet();
+      followCam(true); closeSheet();
       if (typeof after === 'function') after();
     }
     if (instant) go();
-    else withSceneTransition(go, 0.5);
+    else withSceneTransition(go);
   }
 
   function travelPortal(i) {
-    var list = PORTALS[S.zone] || [];
+    var list = map().portals || [];
     var pt = list[+i];
     if (!pt) return;
     S.portalLockUntil = Date.now() + 1800;
-    teleport(pt.to, false, null, { x: pt.ax, y: pt.ay });
+    teleport(pt.to, false, null, { gx: pt.ax, gy: pt.ay });
   }
 
   function checkPortal() {
     if (S.yard || S.cafe || S.transitioning) return;
     if (Date.now() < (S.portalLockUntil || 0)) return;
-    var list = PORTALS[S.zone] || [];
+    var list = map().portals || [];
     for (var i = 0; i < list.length; i++) {
       var pt = list[i];
-      if (Math.hypot(pt.x - S.x, pt.y - S.y) < 0.055) { travelPortal(i); return; }
+      if (Math.hypot(pt.gx - S.gx, pt.gy - S.gy) < 0.85) { travelPortal(i); return; }
     }
   }
 
   function walkToGate(plotNo) {
     var z = zoneOfPlot(+plotNo);
-    var gi = (+plotNo - 1) % 6;
-    var g = (GATES[z] || GATES.bay)[gi];
+    var L = Iso.lotByPlot(z, plotNo);
     closeSheet();
     S.pending = { type: 'gate', plot: String(plotNo) };
     function go() {
-      var approach = nearestWalkable(z, g[0] < 0.5 ? Math.max(g[0] + 0.10, 0.28) : Math.min(g[0] - 0.10, 0.72), Math.min(0.84, g[1] + 0.08));
-      walkTo(approach.zone, approach.x, approach.y);
+      if (L) walkTo(z, L.approachGx, L.approachGy);
     }
     if (S.zone !== z) teleport(z, false, go);
     else go();
@@ -1355,30 +1063,59 @@
     enterYard(mine ? null : p, p);
   }
 
+  function hideTownForFarm() {
+    var town = $('tlTown');
+    if (town) {
+      town.hidden = true;
+      town.style.display = 'none';
+      town.style.pointerEvents = 'none';
+    }
+    setCls('tltown-yard-farm', true);
+  }
+  function showTownAfterFarm() {
+    var town = $('tlTown');
+    if (town && S.open) {
+      town.hidden = false;
+      town.style.display = '';
+      town.style.pointerEvents = '';
+    }
+    setCls('tltown-yard-farm', false);
+  }
+
   function enterYard(owner, plot, instant) {
     function go() {
       S.yard = true;
+      S.yardOwner = owner;
+      var home = homeLot();
+      if (home && home.lot) S.returnGate = { zone: home.zone, gx: home.lot.approachGx, gy: home.lot.approachGy };
+      else S.returnGate = { zone: S.zone, gx: S.gx, gy: S.gy };
       setCls('tltown-yard', true);
-      var back = $('ttBackStreet'); if (back) { back.hidden = false; back.textContent = '← 返回街道'; }
+      var mine = !owner;
+      var back = $('ttBackStreet');
+      if (back) {
+        back.hidden = false;
+        back.textContent = mine ? '← 返回小镇' : '← 返回街道';
+      }
+      var dressBtn = $('ttYardDress');
+      if (dressBtn) dressBtn.hidden = !mine;
       var logged = !!uid();
       var farm = $('tlFarm');
       var yardPlot = plot || { zone: (S.myPlot && S.myPlot.zone) || 'bay', owner_name: meName(), vip_prime: S.myPlot && vipPrime(S.myPlot.plot_no) };
       if (logged && window.tlFarm) {
         try {
           if (owner && owner.owner_id && String(owner.owner_id).indexOf('sim-') !== 0 && owner.owner_id !== 'local-me') window.tlFarm.visit(owner.owner_id);
-          else {
-            if (window.tlFarm.reload) window.tlFarm.reload();
-          }
+          else if (window.tlFarm.reload) window.tlFarm.reload();
         } catch (_) {}
         farm = $('tlFarm');
-        if (farm) { farm.hidden = false; farm.style.zIndex = '90'; }
+        if (farm) { farm.hidden = false; farm.style.zIndex = '90'; farm.style.display = 'block'; }
+        hideTownForFarm();
         return;
       }
       if (farm) farm.hidden = true;
       showDemoYard(yardPlot);
     }
     if (instant || S.yard) go();
-    else withSceneTransition(go, S.x);
+    else withSceneTransition(go);
   }
 
   function showDemoYard(plot) {
@@ -1396,7 +1133,7 @@
     void yard.offsetWidth;
     yard.classList.add('tt-in');
     yard.innerHTML = '<img class="bg" src="' + yardBg + '" alt="">' +
-      '<div class="tt-yard-hud"><div class="tt-pill tt-glass">' + esc((plot.owner_name || meName()) + '的院子') + (plot.vip_prime || vipPrime(plot.plot_no) ? ' · 👑 VIP 庄园' : '') + '</div></div>' +
+      '<div class="tt-yard-hud"><div class="tt-pill tt-glass">' + nameWithBadge((plot.owner_name || meName()) + '的院子', plot.owner_id ? plotTier(plot) : myTier()) + (plot.vip_prime || vipPrime(plot.plot_no) ? ' · 👑 VIP 庄园' : '') + '</div>' + (!S.yardOwner ? '<button type="button" class="tt-btn" data-tt="dress">换装 / 形象</button>' : '') + '</div>' +
       plots +
       '<img src="pets3d/pet-kiwi-young.webp" alt="kiwi" style="position:absolute;left:62%;top:48%;width:72px">' +
       '<img src="furniture3d/chair__wood.webp" alt="" style="position:absolute;left:18%;top:46%;width:54px">' +
@@ -1408,29 +1145,38 @@
       S.yard = false;
       setCls('tltown-yard', false);
       var back = $('ttBackStreet'); if (back) back.hidden = true;
-      var farm = $('tlFarm'); if (farm) { farm.hidden = true; farm.style.zIndex = ''; }
+      var dressBtn = $('ttYardDress'); if (dressBtn) dressBtn.hidden = true;
+      var dressSheet = $('ttYardDressSheet'); if (dressSheet) dressSheet.hidden = true;
+      var farm = $('tlFarm'); if (farm) { farm.hidden = true; farm.style.zIndex = ''; farm.style.display = ''; }
       var yard = $('ttYard'); if (yard) { yard.hidden = true; yard.innerHTML = ''; yard.classList.remove('tt-in'); }
       try { if (window.tlFarm && window.tlFarm.house) window.tlFarm.house(false); } catch (_) {}
+      showTownAfterFarm();
+      if (S.returnGate) {
+        S.zone = S.returnGate.zone;
+        S.gx = S.returnGate.gx; S.gy = S.returnGate.gy; syncNorm();
+      }
+      layout();
+      snapSelfToRoad();
     }
     if (instant || !S.yard) go();
-    else withSceneTransition(go, 0.5);
+    else withSceneTransition(go);
   }
 
   function openCafe(role, instant) {
     function go() {
-    S.cafe = true;
-    var cafe = $('ttCafe'); cafe.hidden = false;
-    cafe.classList.remove('tt-in'); void cafe.offsetWidth; cafe.classList.add('tt-in');
-    var cast = $('ttCafeCast');
-    var npc = AI.filter(function (a) { return a.role === (role || 'cafe'); })[0] || AI[0];
-    var mate = npc.role === 'cafe' ? AI[1] : AI[0];
-    cast.innerHTML = '<div class="tt-person me"><div class="nm">' + esc(meName()) + '</div><div class="fig">' + fig(myOutfit()) + '</div></div>' +
-      '<div class="tt-person"><div class="nm">' + esc(mate.name) + '</div><div class="fig">' + fig(mate.outfit) + '</div></div>' +
-      '<div class="tt-person"><div class="nm">' + esc(npc.name) + '</div><div class="fig">' + fig(npc.outfit) + '</div></div>';
-    startDialog(npc.role || 'cafe');
+      S.cafe = true;
+      var cafe = $('ttCafe'); cafe.hidden = false;
+      cafe.classList.remove('tt-in'); void cafe.offsetWidth; cafe.classList.add('tt-in');
+      var cast = $('ttCafeCast');
+      var npc = AI.filter(function (a) { return a.role === (role || 'cafe'); })[0] || AI[0];
+      var mate = npc.role === 'cafe' ? AI[1] : AI[0];
+      cast.innerHTML = '<div class="tt-person me"><div class="nm">' + esc(meName()) + '</div><div class="fig">' + fig(myOutfit()) + '</div></div>' +
+        '<div class="tt-person"><div class="nm">' + esc(mate.name) + '</div><div class="fig">' + fig(mate.outfit) + '</div></div>' +
+        '<div class="tt-person"><div class="nm">' + esc(npc.name) + '</div><div class="fig">' + fig(npc.outfit) + '</div></div>';
+      startDialog(npc.role || 'cafe');
     }
     if (instant || S.cafe) go();
-    else withSceneTransition(go, S.x);
+    else withSceneTransition(go);
   }
   function closeCafe(instant) {
     function go() {
@@ -1438,7 +1184,7 @@
       clearInterval(S.cafeTick); S.cafeTick = null; closeSheet();
     }
     if (instant || !S.cafe) go();
-    else withSceneTransition(go, 0.5);
+    else withSceneTransition(go);
   }
 
   function startDialog(role) {
@@ -1464,7 +1210,7 @@
       rec.sessions += 1;
       lsSet('tl_town_cafe_' + day, rec);
       var u = (window.appState || {}).currentUser;
-      if (u) u.points = ( +u.points || 0) + 15;
+      if (u) u.points = (+u.points || 0) + 15;
       else lsSet('tl_town_coins', coinsNow() + 15);
       S.seeds = (S.seeds || 0) + 1;
       lsSet('tl_town_seeds', S.seeds);
@@ -1520,12 +1266,12 @@
     if (friends.length) {
       friends.forEach(function (f) {
         var plot = (S.plots || []).filter(function (p) { return p.owner_id && String(p.owner_id) === String(f.id); })[0];
-        html += '<div class="row"><button type="button" class="tt-btn" data-tt="visitfriend" data-id="' + esc(f.id) + '" data-plot="' + (plot ? plot.plot_no : '') + '">' + esc(f.name || t('好友', 'Friend')) + (plot ? ' · ' + plot.plot_no : '') + '</button></div>';
+        html += '<div class="row"><button type="button" class="tt-btn" data-tt="visitfriend" data-id="' + esc(f.id) + '" data-plot="' + (plot ? plot.plot_no : '') + '">' + nameWithBadge(f.name || t('好友', 'Friend'), (window.tlMemberTier && window.tlMemberTier(f.id)) || '') + (plot ? ' · ' + plot.plot_no : '') + '</button></div>';
       });
     } else {
       html += '<p>' + t('还没有好友。先去拜访街上的邻居院子吧。', 'No friends yet. Visit a neighbor on the street.') + '</p>';
       (S.plots || []).filter(function (p) { return p.owner_id; }).forEach(function (p) {
-        html += '<div class="row"><button type="button" class="tt-btn" data-tt="visitfriend" data-id="' + esc(p.owner_id) + '" data-plot="' + p.plot_no + '">' + esc(p.owner_name || t('邻居', 'Neighbor')) + ' · ' + p.plot_no + '</button></div>';
+        html += '<div class="row"><button type="button" class="tt-btn" data-tt="visitfriend" data-id="' + esc(p.owner_id) + '" data-plot="' + p.plot_no + '">' + nameWithBadge(p.owner_name || t('邻居', 'Neighbor'), plotTier(p)) + ' · ' + p.plot_no + '</button></div>';
       });
     }
     html += '<button type="button" class="tt-btn" data-tt="close">关闭</button>';
@@ -1609,8 +1355,7 @@
 
   function miniMap() {
     var html = '<h3>' + t('小地图 · 快速传送', 'Mini-map · Fast travel') + '</h3>' +
-      '<div class="tt-mapviz" style="background:url(town/img/street-' + S.zone + '.webp) center/cover">' +
-      '<i style="left:' + (S.x * 100) + '%;top:' + (S.y * 100) + '%"></i><b style="left:' + (S.x * 100) + '%;top:' + (S.y * 100) + '%">我</b></div>' +
+      '<div class="tt-mapviz"><i style="left:' + ((S.gx / Iso.MAP_W) * 100) + '%;top:' + ((S.gy / Iso.MAP_H) * 100) + '%"></i><b style="left:' + ((S.gx / Iso.MAP_W) * 100) + '%;top:' + ((S.gy / Iso.MAP_H) * 100) + '%">我</b></div>' +
       '<div class="tt-mini">';
     var openD = visibleDistricts();
     if (openD.length > 1) {
@@ -1640,29 +1385,29 @@
     toast('第' + S.district + '区');
   }
 
-  function pointerWorld(e) {
+  function pointerGrid(e) {
     var st = $('ttStage').getBoundingClientRect();
-    var x = (e.clientX - st.left) / st.width;
-    var wy = S.camY + (e.clientY - st.top);
-    var z = fromWorld(wy);
-    return { zone: z.zone, x: Math.max(0.04, Math.min(0.96, x)), y: z.y, cx: e.clientX, cy: e.clientY };
+    var sx = e.clientX - st.left + S.camX;
+    var sy = e.clientY - st.top + S.camY;
+    var g = Iso.worldToGrid(sx, sy);
+    return { gx: g.gx, gy: g.gy, cx: e.clientX, cy: e.clientY };
   }
   function onPointer(e) {
     if (!S.open || S.yard || S.cafe || S.transitioning) return;
     if (e.target.closest('.tt-top,.tt-dock,.tt-near,.tt-sheet,.tt-mask,.tt-gate,.tt-slot,.tt-house,.tt-portal,.tt-person,button,a')) return;
-    var pw = pointerWorld(e);
-    S.drag = { active: false, moved: false, zone: pw.zone, x: pw.x, y: pw.y, cx: pw.cx, cy: pw.cy, id: e.pointerId };
+    var pw = pointerGrid(e);
+    S.drag = { active: false, moved: false, gx: pw.gx, gy: pw.gy, cx: pw.cx, cy: pw.cy, id: e.pointerId };
     try { e.currentTarget.setPointerCapture(e.pointerId); } catch (_) {}
   }
   function onPointerMove(e) {
     if (!S.drag || (S.drag.id != null && e.pointerId !== S.drag.id)) return;
     if (!S.open || S.yard || S.cafe || S.transitioning) return;
-    var pw = pointerWorld(e);
+    var pw = pointerGrid(e);
     if (Math.hypot(pw.cx - S.drag.cx, pw.cy - S.drag.cy) > 10) S.drag.moved = true;
     if (!S.drag.moved) return;
-    var dest = nearestWalkable(pw.zone, pw.x, pw.y);
+    var dest = Iso.nearestWalkable(S.zone, pw.gx, pw.gy);
     S.drag.active = true;
-    S.drag.zone = dest.zone; S.drag.x = dest.x; S.drag.y = dest.y;
+    S.drag.gx = dest.gx; S.drag.gy = dest.gy;
     S.path = null; S.walkTarget = null;
   }
   function onPointerUp(e) {
@@ -1671,43 +1416,69 @@
     S.drag = null;
     if (!S.open || S.yard || S.cafe || S.transitioning) return;
     if (drag.moved) { S.moving = false; return; }
-    var pw = pointerWorld(e);
-    walkTo(pw.zone, pw.x, pw.y);
+    var pw = pointerGrid(e);
+    var hit = Iso.hitTest(S.zone, pw.gx, pw.gy);
+    if (hit.type === 'lot') {
+      S.pending = { type: 'gate', plot: String(hit.plot) };
+      walkTo(S.zone, hit.approachGx, hit.approachGy);
+      return;
+    }
+    if (hit.type === 'slot') {
+      S.pending = { type: 'slot', k: hit.k };
+      walkTo(S.zone, hit.approachGx, hit.approachGy);
+      return;
+    }
+    if (hit.type === 'portal') {
+      S.pending = { type: 'portal', i: hit.i };
+      walkTo(S.zone, hit.approachGx, hit.approachGy);
+      return;
+    }
+    var person = nearestPerson(pw.gx, pw.gy);
+    if (person) {
+      S.pending = { type: 'person', id: person.id };
+      walkTo(S.zone, person.gx, person.gy);
+      return;
+    }
+    walkTo(S.zone, pw.gx, pw.gy);
+  }
+  function nearestPerson(gx, gy) {
+    var best = null, bestD = 1.1;
+    Object.keys(S.people).forEach(function (id) {
+      var p = S.people[id];
+      if (p.zone !== S.zone) return;
+      var d = Math.hypot((p.gx || 0) - gx, (p.gy || 0) - gy);
+      if (d < bestD) { bestD = d; best = p; }
+    });
+    return best;
   }
 
   function onClick(e) {
     var tEl = e.target.closest('[data-tt]');
     if (e.target.id === 'ttMask') { closeSheet(); return; }
     if (e.target.id === 'ttMapBtn' || e.target.id === 'ttDistrictBtn') { miniMap(); return; }
-    if (!tEl) {
-      var person = e.target.closest('.tt-person');
-      if (person && person.getAttribute('data-id') !== 'me') {
-        var id = person.getAttribute('data-id');
-        var p = S.people[id];
-        if (p) {
-          S.pending = { type: 'person', id: id };
-          var meet = nearestWalkable(p.zone, p.x, Math.min(0.86, p.y + 0.04));
-          walkTo(meet.zone, meet.x, meet.y);
-        }
-      }
-      return;
-    }
+    if (!tEl) return;
     var a = tEl.getAttribute('data-tt');
     if (a === 'close') closeSheet();
     else if (a === 'street') {
-      withSceneTransition(function () { leaveYard(true); closeCafe(true); closeSheet(); teleport(S.zone, true); }, 0.5);
+      withSceneTransition(function () { leaveYard(true); closeCafe(true); closeSheet(); teleport(S.zone, true); });
     }
     else if (a === 'home') {
       if (!S.myPlot) lotPicker(false);
       else goHomeYard();
     }
+    else if (a === 'dress') openDressSheet(!!S.yard);
+    else if (a === 'dtab') { if (S.dress) { S.dress.tab = tEl.getAttribute('data-t'); renderDressSheet(); } }
+    else if (a === 'ditem') dressPick(tEl.getAttribute('data-id'));
+    else if (a === 'dg') dressGender(tEl.getAttribute('data-g'));
+    else if (a === 'dpreset') dressPreset(tEl.getAttribute('data-k'));
+    else if (a === 'dsave') dressSave();
     else if (a === 'friends') openFriendsPanel();
     else if (a === 'visitfriend') visitFriend(tEl.getAttribute('data-id'), tEl.getAttribute('data-plot'));
     else if (a === 'portal') travelPortal(tEl.getAttribute('data-i'));
     else if (a === 'interview') leaveTownThen('/interview/?src=town');
     else if (a === 'learn') openSlot('learn');
     else if (a === 'gate') { walkToGate(tEl.getAttribute('data-plot')); }
-    else if (a === 'slot') { closeSheet(); var k = tEl.getAttribute('data-k'); openSlot(k); }
+    else if (a === 'slot') { closeSheet(); var k = tEl.getAttribute('data-k'); S.pending = { type: 'slot', k: k }; var sl = (map().slots || []).filter(function (s) { return s.k === k; })[0]; if (sl) walkTo(S.zone, sl.agx, sl.agy); else openSlot(k); }
     else if (a === 'claim') claim(tEl.getAttribute('data-plot'), tEl.getAttribute('data-move') === '1');
     else if (a === 'autoland') autoLand();
     else if (a === 'district') switchDistrict(tEl.getAttribute('data-n'));
@@ -1720,7 +1491,7 @@
       if (S.near && S.near.ai) { closeSheet(); openCafe(S.near.role || 'cafe'); }
       else {
         openSheet('<h3>' + t('用英语说话', 'Speak English') + '</h3><input id="ttTalkInput" maxlength="120" value="Want to practice English?">' +
-          '<div class="row"><button type="button" class="tt-btn pri" data-tt="sendtalk">发送</button><button type="button" class="tt-btn" data-tt="polishtalk">润色</button><button type="button" class="tt-btn" data-tt="close">关闭</button></div>');
+          '<div class="row"><button type="button" class="tt-btn pri" data-tt="sendtalk">发送</button><button type="button" data-tt="polishtalk">润色</button><button type="button" class="tt-btn" data-tt="close">关闭</button></div>');
       }
     }
     else if (a === 'sendtalk') { var talk = $('ttTalkInput'); if (talk && talk.value) say(talk.value); closeSheet(); }
@@ -1761,7 +1532,7 @@
       var notes = (S.guestBook || []).map(function (n) { return '<p>💬 ' + esc(n) + '</p>'; }).join('') || '<p>' + t('还没有留言', 'No notes yet') + '</p>';
       openSheet('<h3>' + t('英文留言板', 'English guestbook') + '</h3>' + notes +
         '<input id="ttGuestInput" maxlength="120" value="Your garden looks lovely!">' +
-        '<div class="row"><button type="button" class="tt-btn pri" data-tt="sendguest">留言</button><button type="button" class="tt-btn" data-tt="polishguest">润色</button><button type="button" class="tt-btn" data-tt="close">关闭</button></div>');
+        '<div class="row"><button type="button" class="tt-btn pri" data-tt="sendguest">留言</button><button type="button" data-tt="polishguest">润色</button><button type="button" class="tt-btn" data-tt="close">关闭</button></div>');
     }
     else if (a === 'sendguest') {
       var g = $('ttGuestInput');
@@ -1778,7 +1549,7 @@
   }
 
   function broadcastMove(zone, x, y) {
-    var payload = { type: 'move', id: uid() || 'guest-' + (S._gid || (S._gid = Math.random().toString(36).slice(2, 7))), name: meName(), zone: zone, x: x, y: y, outfit: myOutfit(), vip: isVip(), district: S.district };
+    var payload = { type: 'move', id: uid() || 'guest-' + (S._gid || (S._gid = Math.random().toString(36).slice(2, 7))), name: meName(), zone: zone, x: x, y: y, gx: S.gx, gy: S.gy, outfit: myOutfit(), vip: isVip(), tier: myTier(), district: S.district };
     try { if (S.bc) S.bc.postMessage(payload); } catch (_) {}
     try { if (S.ch) S.ch.send({ type: 'broadcast', event: 'move', payload: payload }); } catch (_) {}
   }
@@ -1786,7 +1557,8 @@
     var now = Date.now();
     if (now - S.lastBroadcast < 250) return;
     S.lastBroadcast = now;
-    broadcastMove(S.zone, S.x, S.y);
+    var n = toNorm(S.gx, S.gy);
+    broadcastMove(S.zone, n.x, n.y);
   }
   function broadcastSay(text) {
     var payload = { type: 'say', id: uid() || 'guest', name: meName(), text: text, district: S.district };
@@ -1798,10 +1570,10 @@
     if (p.type === 'move' && p.id && p.id !== (uid() || '')) {
       S.people[p.id] = S.people[p.id] || { id: p.id, outfit: p.outfit };
       var cur = S.people[p.id];
-      cur.name = p.name; cur.zone = p.zone; cur.outfit = p.outfit; cur.vip = p.vip;
-      cur.tx = p.x; cur.ty = p.y;
-      cur.x += ((p.x || cur.x) - cur.x) * 0.35;
-      cur.y += ((p.y || cur.y) - cur.y) * 0.35;
+      cur.name = p.name; cur.zone = p.zone; cur.outfit = p.outfit; cur.vip = p.vip; cur.tier = p.tier || (p.vip ? 'm' : '');
+      if (p.gx != null) { cur.gx = p.gx; cur.gy = p.gy; }
+      else { var g = fromNorm(p.x || 0.5, p.y || 0.5); cur.gx = g.gx; cur.gy = g.gy; }
+      cur.x = p.x; cur.y = p.y;
     }
     if (p.type === 'say' && p.id) say(p.text, p.id === (uid() || '') ? 'me' : p.id);
   }
@@ -1818,12 +1590,12 @@
         var st = {}; try { st = ch.presenceState() || {}; } catch (_) {}
         Object.keys(st).forEach(function (k) {
           var p = (st[k] || [])[0]; if (!p || p.id === uid()) return;
-          onRemote({ type: 'move', id: p.id, name: p.name, zone: p.zone, x: p.x, y: p.y, outfit: p.outfit, vip: p.vip, district: S.district });
+          onRemote({ type: 'move', id: p.id, name: p.name, zone: p.zone, x: p.x, y: p.y, gx: p.gx, gy: p.gy, outfit: p.outfit, vip: p.vip, tier: p.tier, district: S.district });
         });
       });
       ch.subscribe(function (status) {
         if (status === 'SUBSCRIBED') {
-          try { ch.track({ id: uid(), name: meName(), zone: S.zone, x: S.x, y: S.y, outfit: myOutfit(), vip: isVip() }); } catch (_) {}
+          try { ch.track({ id: uid(), name: meName(), zone: S.zone, x: S.x, y: S.y, gx: S.gx, gy: S.gy, outfit: myOutfit(), vip: isVip(), tier: myTier() }); } catch (_) {}
         }
       });
     } catch (_) { S.ch = null; }
@@ -1842,6 +1614,8 @@
   }
   function show() {
     if (S.open && $('tlTown') && !$('tlTown').hidden) { dismissLanding(); return; }
+    if (!window.TLIso) { setTimeout(show, 40); return; }
+    Iso = window.TLIso;
     build();
     S.open = true;
     dismissLanding();
@@ -1851,6 +1625,8 @@
     if (document.body.classList.contains('tlfarm-house')) {
       var rootH = $('tlTown'); if (rootH) rootH.hidden = true;
     }
+    var sp = Iso.mapOf(S.zone).spawn;
+    S.gx = sp.gx; S.gy = sp.gy; syncNorm();
     loadState();
     layout();
     snapSelfToRoad();
@@ -1866,6 +1642,7 @@
     var root = $('tlTown'); if (root) root.hidden = true;
     setCls('tltown-on', false);
     setCls('tltown-yard', false);
+    setCls('tltown-yard-farm', false);
     leaveYard(true); closeCafe(true); closeSheet();
     cancelAnimationFrame(S.raf);
   }
@@ -1877,12 +1654,21 @@
 
   window.tlTown = {
     open: show, close: hide, ownsHomeTab: function () { return true; }, inYard: function () { return S.yard; },
-    state: S, enterYard: enterYard, leaveYard: leaveYard,
+    state: S, enterYard: enterYard, leaveYard: leaveYard, openDress: openDressSheet, myTier: myTier,
+    iso: {
+      maps: function () { return Iso.MAPS; },
+      isWalkable: function (z, gx, gy) { return Iso.isWalkable(z, gx, gy); },
+      nearest: function (z, gx, gy) { return Iso.nearestWalkable(z, gx, gy); },
+      hitTest: function (z, gx, gy) { return Iso.hitTest(z, gx, gy); },
+      lotByPlot: function (z, n) { return Iso.lotByPlot(z, n); },
+      isoToScreen: Iso.isoToScreen,
+      screenToIso: Iso.screenToIso
+    },
     nav: {
       walkable: walkableAt,
       nearest: nearestWalkable,
       path: function () { return S.path; },
-      rebuild: buildNav
+      rebuild: function () {}
     }
   };
   window.tlTownOpen = function () {
@@ -1890,7 +1676,6 @@
     show();
   };
 
-  var prevOpen = window.tlFarmOpen;
   window.tlFarmOpen = function () { window.tlTownOpen(); };
 
   function watch() {
@@ -1905,14 +1690,42 @@
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watch); else watch();
 
-  /* Keep farm from covering the street unless a yard visit is active. */
+  function decorateYardHeader() {
+    var title = document.querySelector('#tlFarm .tf-title');
+    if (!title || title.getAttribute('data-tt-badge') === '1') return;
+    var ownerId = null, tier = '';
+    try {
+      if (window.tlFarm && window.tlFarm.state && window.tlFarm.state.view === 'friend' && window.tlFarm.state.friend && window.tlFarm.state.friend.owner) {
+        ownerId = window.tlFarm.state.friend.owner.id;
+      }
+    } catch (_) {}
+    if (ownerId && window.tlMemberTier) tier = window.tlMemberTier(ownerId) || '';
+    else if (!S.yardOwner) tier = myTier();
+    else if (S.yardOwner) tier = plotTier(S.yardOwner);
+    if (tier) title.insertAdjacentHTML('beforeend', badgeHtml(tier));
+    title.setAttribute('data-tt-badge', '1');
+  }
+
   var farmSyncTimer = setInterval(function () {
     if (!S.open) return;
     var town = $('tlTown');
-    if (document.body.classList.contains('tlfarm-house')) { if (town) town.hidden = true; return; }
-    if (town && town.hidden && document.body.classList.contains('tl69-tab-pet') && !S.yard) town.hidden = false;
     var farm = $('tlFarm');
+    var back = $('ttBackStreet');
+    if (document.body.classList.contains('tlfarm-house')) { if (town) town.hidden = true; return; }
+    if (S.yard && uid() && farm) {
+      if (town) { town.hidden = true; town.style.display = 'none'; }
+      farm.hidden = false;
+      farm.style.zIndex = '90';
+      farm.style.display = 'block';
+      if (back) back.hidden = false;
+      var dressBtn = $('ttYardDress'); if (dressBtn) dressBtn.hidden = !!S.yardOwner;
+      decorateYardHeader();
+      return;
+    }
+    if (town && town.hidden && document.body.classList.contains('tl69-tab-pet') && !S.yard) {
+      town.hidden = false;
+      town.style.display = '';
+    }
     if (farm && (!S.yard || !uid())) farm.hidden = true;
-    if (S.yard && uid() && farm) { farm.hidden = false; farm.style.zIndex = '90'; }
   }, 400);
 })();
