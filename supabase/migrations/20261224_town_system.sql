@@ -7,9 +7,13 @@ CREATE TABLE IF NOT EXISTS public.town_districts (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   district_no integer NOT NULL,
   plot_capacity integer NOT NULL DEFAULT 24 CHECK (plot_capacity = 24),
+  is_open boolean NOT NULL DEFAULT false,
   created_at timestamptz NOT NULL DEFAULT now(),
   UNIQUE (district_no)
 );
+
+ALTER TABLE public.town_districts
+  ADD COLUMN IF NOT EXISTS is_open boolean NOT NULL DEFAULT false;
 
 CREATE TABLE IF NOT EXISTS public.town_plots (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -155,8 +159,8 @@ DECLARE
   v_no integer := GREATEST(1, COALESCE(p_district_no, 1));
   i integer;
 BEGIN
-  INSERT INTO public.town_districts (district_no)
-  VALUES (v_no)
+  INSERT INTO public.town_districts (district_no, is_open)
+  VALUES (v_no, v_no = 1)
   ON CONFLICT (district_no) DO NOTHING;
 
   SELECT id INTO v_id FROM public.town_districts WHERE district_no = v_no;
@@ -184,15 +188,11 @@ DECLARE
   v_plot public.town_plots%ROWTYPE;
 BEGIN
   PERFORM public.town_ensure_district(1);
+  -- District 1 stays publicly open. Later districts stay closed until an
+  -- operator sets town_districts.is_open = true; bootstrap must not undo that.
+  UPDATE public.town_districts SET is_open = true WHERE district_no = 1 AND is_open IS DISTINCT FROM true;
 
-  SELECT COALESCE(MAX(district_no), 1) INTO v_next FROM public.town_districts;
-  IF NOT EXISTS (
-    SELECT 1 FROM public.town_plots p
-    JOIN public.town_districts d ON d.id = p.district_id
-    WHERE d.district_no = v_next AND p.owner_id IS NULL
-  ) THEN
-    PERFORM public.town_ensure_district(v_next + 1);
-  END IF;
+  SELECT COALESCE(MAX(district_no), 1) INTO v_next FROM public.town_districts WHERE is_open;
 
   IF v_uid IS NOT NULL THEN
     INSERT INTO public.town_wallets (user_id) VALUES (v_uid)
@@ -202,7 +202,7 @@ BEGIN
 
   RETURN jsonb_build_object(
     'ok', true,
-    'districts', (SELECT COALESCE(jsonb_agg(jsonb_build_object('id', id, 'district_no', district_no) ORDER BY district_no), '[]'::jsonb) FROM public.town_districts),
+    'districts', (SELECT COALESCE(jsonb_agg(jsonb_build_object('id', id, 'district_no', district_no, 'is_open', is_open) ORDER BY district_no), '[]'::jsonb) FROM public.town_districts WHERE is_open),
     'slots', (SELECT COALESCE(jsonb_agg(to_jsonb(s) ORDER BY sort_no), '[]'::jsonb) FROM public.town_public_slots s),
     'my_plot', CASE WHEN v_plot.id IS NULL THEN NULL ELSE to_jsonb(v_plot) END
   );
@@ -219,6 +219,9 @@ DECLARE
   v_id uuid;
 BEGIN
   v_id := public.town_ensure_district(GREATEST(1, COALESCE(p_district_no, 1)));
+  IF NOT EXISTS (SELECT 1 FROM public.town_districts WHERE id = v_id AND is_open) THEN
+    RETURN '[]'::jsonb;
+  END IF;
   RETURN (
     SELECT COALESCE(jsonb_agg(jsonb_build_object(
       'id', p.id,
@@ -254,6 +257,9 @@ BEGIN
   END IF;
 
   v_id := public.town_ensure_district(GREATEST(1, COALESCE(p_district_no, 1)));
+  IF NOT EXISTS (SELECT 1 FROM public.town_districts WHERE id = v_id AND is_open) THEN
+    RETURN jsonb_build_object('ok', false, 'error', 'district_closed');
+  END IF;
   SELECT COALESCE(public.is_member(), false) INTO v_member;
 
   IF public.town_is_vip_prime(p_plot_no) AND NOT v_member THEN
@@ -302,7 +308,7 @@ BEGIN
 
   SELECT COALESCE(public.is_member(), false) INTO v_member;
 
-  FOR v_no IN SELECT district_no FROM public.town_districts ORDER BY district_no LOOP
+  FOR v_no IN SELECT district_no FROM public.town_districts WHERE is_open ORDER BY district_no LOOP
     v_id := public.town_ensure_district(v_no);
     SELECT p.plot_no INTO v_plot
       FROM public.town_plots p
@@ -323,9 +329,7 @@ BEGIN
     END IF;
   END LOOP;
 
-  SELECT COALESCE(MAX(district_no), 0) + 1 INTO v_no FROM public.town_districts;
-  PERFORM public.town_ensure_district(v_no);
-  RETURN public.town_claim_plot(v_no, CASE WHEN v_member THEN 1 ELSE 7 END);
+  RETURN jsonb_build_object('ok', false, 'error', 'district_full');
 END;
 $$;
 
@@ -365,6 +369,9 @@ BEGIN
   END IF;
 
   v_id := public.town_ensure_district(GREATEST(1, COALESCE(p_district_no, 1)));
+  IF NOT EXISTS (SELECT 1 FROM public.town_districts WHERE id = v_id AND is_open) THEN
+    RETURN jsonb_build_object('ok', false, 'error', 'district_closed');
+  END IF;
 
   UPDATE public.town_plots
      SET owner_id = v_uid, claimed_at = now(), house_style = v_old.house_style
@@ -543,3 +550,5 @@ GRANT EXECUTE ON FUNCTION public.town_vip_grace() TO authenticated;
 GRANT EXECUTE ON FUNCTION public.town_ensure_district(integer) TO anon, authenticated;
 
 SELECT public.town_ensure_district(1);
+UPDATE public.town_districts SET is_open = true WHERE district_no = 1;
+UPDATE public.town_districts SET is_open = false WHERE district_no <> 1;
