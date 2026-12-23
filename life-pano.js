@@ -524,7 +524,8 @@
         main: !!serverDailyState.main,
         farm: !!serverDailyState.farm,
         pet: !!serverDailyState.pet,
-        wrong: !!serverDailyState.wrong
+        wrong: !!serverDailyState.wrong,
+        town: !!serverDailyState.town
       };
       var count = (eff.main ? 1 : 0) + (eff.farm ? 1 : 0) + (eff.pet ? 1 : 0) + (eff.wrong ? 1 : 0);
       return {
@@ -534,7 +535,9 @@
         claimed: !!serverDailyState.claimed
       };
     }
-    var eff0 = { main: false, farm: false, pet: false, wrong: wrong === 0 };
+    var townLocal = false;
+    try { townLocal = JSON.parse(localStorage.getItem('tl_town_daily_done_' + aucklandTodayStr()) || 'false') === true; } catch (_) {}
+    var eff0 = { main: false, farm: false, pet: false, wrong: wrong === 0, town: townLocal };
     var count0 = eff0.wrong ? 1 : 0;
     return {
       eff: eff0,
@@ -751,6 +754,11 @@
           '<div class="tl212-ico">📒</div>' +
           '<div class="tl212-t"><b>' + (wrong > 0 ? ('复习 ' + wrong + ' 道错题') : '今日暂无待复习错题') + '</b><small>错题复习</small></div>' +
           (ds.eff.wrong ? '<span class="tl212-tag done">✓ 已完成</span>' : '<span class="tl212-tag side">支线</span>') +
+        '</button>' +
+        '<button type="button" class="tl212-task' + (ds.eff.town ? ' done' : '') + '" data-tl212="go-town">' +
+          '<div class="tl212-ico">☕</div>' +
+          '<div class="tl212-t"><b>去小镇咖啡馆完成 1 次英语对话</b><small>小镇每日任务</small></div>' +
+          (ds.eff.town ? '<span class="tl212-tag done">✓ 已完成</span>' : '<span class="tl212-tag side">支线</span>') +
         '</button>' +
         bonusHtml +
       '</div>'
@@ -1678,6 +1686,9 @@
       if (typeof window.tl69SetFocus === 'function') window.tl69SetFocus(true);
       if (typeof window.openWrongBook === 'function') window.openWrongBook();
       else if (typeof window.setPracticeTab === 'function') window.setPracticeTab('wrongbook');
+    } else if (act === 'go-town') {
+      e.preventDefault();
+      try { if (typeof window.tlTownOpen === 'function') window.tlTownOpen(); } catch (_) {}
     } else if (act === 'claim-daily-bonus') {
       e.preventDefault();
       claimDailyTasksBonus();
@@ -1748,6 +1759,7 @@
     _followups: FOLLOWUPS,
     _followupChoices: followupChoices,
     sync: syncAll,
+    refreshDaily: function () { refreshServerDailyStatus(true); renderAllHome(); },
     openLevelModal: openLevelModal
   };
 })();
