@@ -8,12 +8,11 @@
   window.__tlTownLoaded = true;
 
   var ZONES = [
-    { k: 'bay', zh: '海景湾', en: 'Ocean Bay', street: '海滨主街', img: 'town/img/street-bay.webp', yard: 'town/img/yard-ocean.webp', vip: true },
+    { k: 'bay', zh: '海景湾', en: 'Ocean Bay', street: '海滨主街', img: 'town/img/street-bay.webp', yard: 'town/img/yard-ocean.webp', vipYard: 'town/img/yard-ocean.webp', vip: true },
     { k: 'market', zh: '中心商业街', en: 'Market Street', street: '中心商业街', img: 'town/img/street-market.webp', yard: 'town/img/yard-market.webp', vip: false },
     { k: 'forest', zh: '森林溪谷', en: 'Forest Valley', street: '森林溪谷', img: 'town/img/street-forest.webp', yard: 'town/img/yard-forest.webp', vip: false },
-    { k: 'hill', zh: '山顶花园', en: 'Hill Garden', street: '山顶花园', img: 'town/img/yard-hill.webp', yard: 'town/img/yard-hill.webp', vip: true }
+    { k: 'hill', zh: '山顶花园', en: 'Hill Garden', street: '山顶花园', img: 'town/img/street-hill.webp', yard: 'town/img/yard-hill.webp', vipYard: 'town/img/yard-hill.webp', vip: true }
   ];
-  ZONES[3].img = 'town/img/street-hill.webp';
 
   var SLOTS = [
     { k: 'cafe', zh: 'Qiqi 咖啡馆', x: 0.20, y: 0.40 },
@@ -25,11 +24,43 @@
     { k: 'reserve_b', zh: '建设中', x: 0.78, y: 0.80, soon: true }
   ];
 
-  var GATES = {
-    bay: [[0.18, 0.38], [0.82, 0.36], [0.16, 0.52], [0.84, 0.50], [0.18, 0.66], [0.82, 0.64]],
-    market: [[0.18, 0.40], [0.82, 0.38], [0.16, 0.54], [0.84, 0.52], [0.20, 0.70], [0.80, 0.68]],
-    forest: [[0.22, 0.36], [0.78, 0.34], [0.20, 0.52], [0.80, 0.50], [0.24, 0.68], [0.76, 0.66]],
-    hill: [[0.22, 0.40], [0.78, 0.38], [0.20, 0.56], [0.80, 0.54], [0.24, 0.72], [0.76, 0.70]]
+  var HOUSES = {
+    bay: [
+      { plot: 1, x: 0.20, y: 0.34, vip: true }, { plot: 2, x: 0.80, y: 0.32, vip: true },
+      { plot: 3, x: 0.18, y: 0.50 }, { plot: 4, x: 0.82, y: 0.48 },
+      { plot: 5, x: 0.20, y: 0.66 }, { plot: 6, x: 0.80, y: 0.64 }
+    ],
+    market: [
+      { plot: 7, x: 0.18, y: 0.38 }, { plot: 8, x: 0.82, y: 0.36 },
+      { plot: 9, x: 0.16, y: 0.54 }, { plot: 10, x: 0.84, y: 0.52 },
+      { plot: 11, x: 0.20, y: 0.70 }, { plot: 12, x: 0.80, y: 0.68 }
+    ],
+    forest: [
+      { plot: 13, x: 0.20, y: 0.34 }, { plot: 14, x: 0.80, y: 0.32 },
+      { plot: 15, x: 0.18, y: 0.52 }, { plot: 16, x: 0.82, y: 0.50 },
+      { plot: 17, x: 0.22, y: 0.70 }, { plot: 18, x: 0.78, y: 0.68 }
+    ],
+    hill: [
+      { plot: 19, x: 0.20, y: 0.36 }, { plot: 20, x: 0.80, y: 0.34 },
+      { plot: 21, x: 0.18, y: 0.54 }, { plot: 22, x: 0.82, y: 0.52 },
+      { plot: 23, x: 0.22, y: 0.72, vip: true }, { plot: 24, x: 0.78, y: 0.70, vip: true }
+    ]
+  };
+  var GATES = {};
+  Object.keys(HOUSES).forEach(function (zk) {
+    GATES[zk] = HOUSES[zk].map(function (h) { return [h.x, Math.min(0.86, h.y + 0.08)]; });
+  });
+  var PORTALS = {
+    bay: [{ x: 0.50, y: 0.80, to: 'market', ax: 0.50, ay: 0.28, zh: '前往 中心商业街', en: 'To Market Street' }],
+    market: [
+      { x: 0.50, y: 0.18, to: 'bay', ax: 0.50, ay: 0.68, zh: '前往 海景湾', en: 'To Ocean Bay' },
+      { x: 0.50, y: 0.80, to: 'forest', ax: 0.50, ay: 0.28, zh: '前往 森林溪谷', en: 'To Forest Valley' }
+    ],
+    forest: [
+      { x: 0.50, y: 0.18, to: 'market', ax: 0.50, ay: 0.68, zh: '前往 中心商业街', en: 'To Market Street' },
+      { x: 0.46, y: 0.80, to: 'hill', ax: 0.50, ay: 0.28, zh: '前往 山顶花园', en: 'To Hill Garden' }
+    ],
+    hill: [{ x: 0.50, y: 0.80, to: 'forest', ax: 0.46, ay: 0.68, zh: '前往 森林溪谷', en: 'To Forest Valley' }]
   };
 
   var AI = [
@@ -40,9 +71,9 @@
   ];
 
   var SIM = [
-    { id: 'sim-wei', name: 'WeiWei', zone: 'bay', x: 0.60, y: 0.72, outfit: { gender: 'm', hair: 'spiky', top: 'denim', bot: 'jeans', shoe: 'black' }, line: '一起逛街吗？' },
-    { id: 'sim-leo', name: 'Leo', zone: 'bay', x: 0.36, y: 0.76, vip: true, outfit: { gender: 'm', hair: 'curtain', top: 'hoodie_mint', bot: 'jeans', shoe: 'white' }, line: 'Hey! Want coffee?' },
-    { id: 'sim-mei', name: 'Mei', zone: 'forest', x: 0.46, y: 0.64, outfit: { gender: 'f', hair: 'pony', top: 'hoodie_pink', bot: 'dskirt', shoe: 'pink' }, line: 'Nice garden!' }
+    { id: 'sim-leo', name: 'Leo', zone: 'bay', x: 0.56, y: 0.70, vip: true, outfit: { gender: 'm', hair: 'curtain', top: 'hoodie_mint', bot: 'jeans', shoe: 'white' }, line: 'Hey! Want coffee?' },
+    { id: 'sim-wei', name: 'WeiWei', zone: 'market', x: 0.58, y: 0.66, outfit: { gender: 'm', hair: 'spiky', top: 'denim', bot: 'jeans', shoe: 'black' }, line: '一起逛街吗？' },
+    { id: 'sim-mei', name: 'Mei', zone: 'forest', x: 0.52, y: 0.62, outfit: { gender: 'f', hair: 'pony', top: 'hoodie_pink', bot: 'dskirt', shoe: 'pink' }, line: 'Nice garden!' }
   ];
 
   var DIALOGS = {
@@ -74,22 +105,18 @@
   ];
 
   var ZONE_H = 920;
-  var BLEND = 200;
+  var BLEND = 0;
   var OPEN_DISTRICT_NOS = [1];
-  var JUNCTIONS = [
-    { at: 1, img: 'town/img/landmark-arch.webp', sign: '海景湾 ⇄ 中心商业街' },
-    { at: 2, img: 'town/img/landmark-bridge.webp', sign: '中心商业街 ⇄ 森林溪谷', under: true },
-    { at: 3, img: 'town/img/landmark-pergola.webp', sign: '森林溪谷 ⇄ 山顶花园' }
-  ];
   var S = {
     open: false, yard: false, cafe: false, district: 1, districts: [1], transitioning: false,
-    x: 0.50, y: 0.78, tx: 0.50, ty: 0.78, zone: 'bay', facing: 1,
+    x: 0.50, y: 0.62, tx: 0.50, ty: 0.62, zone: 'bay', facing: 1,
     people: {}, near: null, nearKey: '', sheet: null, keys: {}, joy: false, joyOn: false, drag: null,
     backend: true, cafeLeft: 60, cafeTick: null, guestBook: [],
     myPlot: null, plots: [], coins: 74, vip: false, previewVip: false,
     vouchers: 0, aiLeft: 2, walkTarget: null, path: null, ch: null, bc: null, raf: 0,
     lastBroadcast: 0, camY: 0, stage: { x: 0, y: 0, w: 390, h: 844 },
-    dialog: null, polishLeft: true, moving: false
+    dialog: null, polishLeft: true, moving: false, bootReady: false, portalLockUntil: 0,
+    seeds: 0, friends: []
   };
 
   function $(id) { return document.getElementById(id); }
@@ -116,11 +143,46 @@
   }
   function zoneIndex(k) { for (var i = 0; i < ZONES.length; i++) if (ZONES[i].k === k) return i; return 0; }
   function zoneOfPlot(n) { return n <= 6 ? 'bay' : n <= 12 ? 'market' : n <= 18 ? 'forest' : 'hill'; }
-  function vipPrime(n) { return n <= 6 || n >= 19; }
-  function worldY(zone, y) { return zoneIndex(zone) * ZONE_H + y * ZONE_H; }
+  function vipPrime(n) { n = +n; return n === 1 || n === 2 || n === 23 || n === 24; }
+  function zoneWorldH() { return Math.max(ZONE_H, S.stage.h || ZONE_H); }
+  function worldY(zone, y) { return y * zoneWorldH(); }
   function fromWorld(wy) {
-    var i = Math.max(0, Math.min(ZONES.length - 1, Math.floor(wy / ZONE_H)));
-    return { zone: ZONES[i].k, y: (wy - i * ZONE_H) / ZONE_H };
+    var h = zoneWorldH();
+    return { zone: S.zone, y: Math.max(0, Math.min(1, wy / h)) };
+  }
+  function houseArt(plot, zone) {
+    if (plot && plot.vip_prime) return zone === 'hill' || (plot.plot_no >= 23) ? 'town/img/house-villa-summit.webp' : 'town/img/house-villa-ocean.webp';
+    if (!plot || !plot.owner_id) return 'town/img/house-cottage-empty.webp';
+    if (zone === 'forest') return 'town/img/house-cottage-forest.webp';
+    if (zone === 'market') return 'town/img/house-cottage-market.webp';
+    if (zone === 'hill') return 'town/img/house-cottage-hill.webp';
+    return 'town/img/house-cottage-bay.webp';
+  }
+  function claimErrorText(code) {
+    var map = {
+      already_has_plot: t('你已经有小屋了，正在带你回家', 'You already have a home — taking you there'),
+      plot_taken: t('这栋小屋刚刚被邻居选走了，换一块吧', 'That cottage was just taken — pick another'),
+      vip_required: t('这是 VIP 专属豪宅，开通会员后才能入住', 'This VIP estate needs a membership'),
+      login_required: t('请先登录后再入住小镇', 'Please sign in before moving in'),
+      need_voucher: t('免费用户搬家需要先在商店购买搬家券', 'Buy a relocation voucher in the town shop first'),
+      district_closed: t('该区尚未开放', 'That district is not open yet'),
+      district_full: t('第1区暂时住满了，请稍后再来看看空宅', 'District 1 is full for now'),
+      network: t('网络不太稳，入住没有保存成功，请再试一次', 'Network issue — the claim was not saved. Please try again')
+    };
+    return map[code] || t('入住没有成功，请再试一次', 'Could not move in. Please try again');
+  }
+  function persistMyPlot(plot) {
+    S.myPlot = plot || null;
+    lsSet('tl_town_myplot', S.myPlot);
+  }
+  function plotFromRow(row, districts) {
+    if (!row) return null;
+    return {
+      district: districtNoOf(row.district_id, districts || S.openMeta),
+      plot_no: row.plot_no,
+      zone: row.zone || zoneOfPlot(row.plot_no),
+      vip_prime: !!row.vip_prime
+    };
   }
   function myOutfit() {
     try {
@@ -189,37 +251,61 @@
     lsSet('tl_town_plots', all);
   }
 
+  function maybeOpenFirstPicker() {
+    if (!S.open || S.yard || S.cafe) return;
+    if (S.myPlot) { closeSheet(); return; }
+    if (uid() && !S.bootReady) return;
+    lotPicker(false);
+  }
+  function syncHomeFromServer() {
+    if (!uid() || !S.backend) return Promise.resolve(S.myPlot);
+    return rpc('town_bootstrap').then(function (d) {
+      if (!d || !d.ok) return S.myPlot;
+      if (d.districts && d.districts.length) {
+        S.openMeta = d.districts;
+        S.districts = d.districts.map(function (x) { return x.district_no; });
+        if (visibleDistricts().indexOf(S.district) < 0) S.district = visibleDistricts()[0] || 1;
+      }
+      persistMyPlot(d.my_plot ? plotFromRow(d.my_plot, d.districts) : null);
+      return rpc('town_list_plots', { p_district_no: S.district });
+    }).then(function (rows) {
+      if (Array.isArray(rows) && rows.length) S.plots = rows;
+      paintHud(); paintGates();
+      return S.myPlot;
+    });
+  }
   function loadState() {
     S.coins = coinsNow();
     S.myPlot = lsGet('tl_town_myplot', null);
     S.vouchers = lsGet('tl_town_vouchers', 0);
     S.previewVip = previewMode() && lsGet('tl_town_preview_vip', false);
     S.districts = lsGet('tl_town_districts', [1]);
+    S.seeds = lsGet('tl_town_seeds', 0);
     if (visibleDistricts().indexOf(S.district) < 0) S.district = visibleDistricts()[0] || 1;
     if (S.myPlot && !districtIsOpen(S.myPlot.district)) S.myPlot.district = S.district;
     S.plots = localPlots(S.district);
     var used = lsGet('tl_town_ai_' + aucklandDay(), 0);
     S.aiLeft = isVip() ? 99 : Math.max(0, 2 - used);
-    if (!uid()) return;
-    if (!S.backend) return;
-    rpc('town_bootstrap').then(function (d) {
-      if (!d || !d.ok) return;
-      if (d.districts && d.districts.length) {
-        S.openMeta = d.districts;
-        S.districts = d.districts.map(function (x) { return x.district_no; });
-        if (visibleDistricts().indexOf(S.district) < 0) S.district = visibleDistricts()[0] || 1;
-      }
-      if (d.my_plot) S.myPlot = { district: districtNoOf(d.my_plot.district_id, d.districts), plot_no: d.my_plot.plot_no, zone: d.my_plot.zone };
-      return rpc('town_list_plots', { p_district_no: S.district });
-    }).then(function (rows) {
-      if (Array.isArray(rows) && rows.length) S.plots = rows;
-      paintHud(); paintGates();
-    }).catch(function () { S.backend = false; });
-    rpc('my_membership_status').then(function (d) {
-      if (d && d.is_member) S.vip = true;
-      paintHud();
-    }).catch(function () {});
-    rpc('town_vip_grace').catch(function () {});
+    S.bootReady = !uid();
+    if (!uid()) return Promise.resolve();
+    if (!S.backend) { S.bootReady = true; return Promise.resolve(); }
+    return syncHomeFromServer().then(function () {
+      S.bootReady = true;
+      maybeOpenFirstPicker();
+    }).catch(function () {
+      S.backend = false;
+      S.bootReady = true;
+      maybeOpenFirstPicker();
+    }).then(function () {
+      rpc('my_membership_status').then(function (d) {
+        if (d && d.is_member) S.vip = true;
+        paintHud();
+      }).catch(function () {});
+      rpc('town_vip_grace').catch(function () {});
+      rpc('farm_friends').then(function (rows) {
+        if (Array.isArray(rows)) S.friends = rows;
+      }).catch(function () {});
+    });
   }
   function districtNoOf(id, list) {
     list = list || [];
@@ -319,22 +405,11 @@
 
   function paintWorld() {
     var world = $('ttWorld'); if (!world) return;
-    var html = '';
-    ZONES.forEach(function (z, i) {
-      var top = i === 0 ? 0 : (i * ZONE_H - BLEND);
-      var h = i === 0 ? ZONE_H : (ZONE_H + BLEND);
-      html += '<div class="tt-zone' + (i ? ' blend' : '') + '" data-zone="' + z.k + '" style="top:' + top + 'px;height:' + h + 'px"><img class="bg" src="' + z.img + '" alt=""></div>';
-    });
-    JUNCTIONS.forEach(function (j) {
-      var y = j.at * ZONE_H;
-      html += '<div class="tt-join-veil" style="top:' + (y - 110) + 'px"></div>';
-      html += '<div class="tt-road-join" style="top:' + (y - 120) + 'px"></div>';
-      var jz = (j.under ? 6 : 8) + Math.round(y / 10);
-      html += '<div class="tt-landmark' + (j.under ? ' under' : '') + '" style="top:' + y + 'px;z-index:' + jz + '"><img src="' + j.img + '" alt=""><div class="tt-sign">' + j.sign + '</div></div>';
-    });
-    world.innerHTML = html;
+    var z = ZONES[zoneIndex(S.zone)];
+    var h = zoneWorldH();
+    world.innerHTML = '<div class="tt-zone" data-zone="' + z.k + '" style="top:0;height:' + h + 'px"><img class="bg" src="' + z.img + '" alt=""></div>';
     world.style.width = S.stage.w + 'px';
-    world.style.height = (ZONE_H * ZONES.length) + 'px';
+    world.style.height = h + 'px';
     paintNavDebug();
     paintGates();
     paintPeople();
@@ -343,36 +418,46 @@
 
   function paintGates() {
     var world = $('ttWorld'); if (!world) return;
-    world.querySelectorAll('.tt-gate,.tt-slot').forEach(function (n) { n.remove(); });
+    world.querySelectorAll('.tt-gate,.tt-slot,.tt-house,.tt-portal').forEach(function (n) { n.remove(); });
     var plots = S.plots && S.plots.length ? S.plots : localPlots(S.district);
-    ZONES.forEach(function (z, zi) {
-      var gates = GATES[z.k] || [];
-      var zonePlots = plots.filter(function (p) { return p.zone === z.k; });
-      gates.forEach(function (g, i) {
-        var p = zonePlots[i] || { plot_no: zi * 6 + i + 1, vip_prime: z.vip };
-        var btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'tt-gate' + (p.vip_prime ? ' vip' : '');
-        btn.style.left = (g[0] * 100) + '%';
-        btn.style.top = (zi * ZONE_H + g[1] * ZONE_H) + 'px';
-        var mine = S.myPlot && S.myPlot.plot_no === p.plot_no && S.myPlot.district === S.district;
-        if (!p.owner_id && !mine) { btn.style.opacity = '0.72'; }
-        var label = mine ? t('我家', 'Mine') : (p.owner_name || (p.owner_id ? t('邻居', 'Neighbor') : t('空宅', 'Empty')));
-        btn.innerHTML = esc(label) + '<small>' + (p.vip_prime ? 'VIP · ' : '') + p.plot_no + '</small>';
-        btn.setAttribute('data-tt', 'gate');
-        btn.setAttribute('data-plot', String(p.plot_no));
-        world.appendChild(btn);
-      });
-    });
-    SLOTS.forEach(function (s) {
+    var houses = HOUSES[S.zone] || [];
+    houses.forEach(function (h) {
+      var p = plots.filter(function (x) { return x.plot_no === h.plot; })[0] || { plot_no: h.plot, zone: S.zone, vip_prime: vipPrime(h.plot) };
+      p.vip_prime = vipPrime(p.plot_no);
+      var mine = S.myPlot && S.myPlot.plot_no === p.plot_no && S.myPlot.district === S.district;
       var btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = 'tt-slot' + (s.soon ? ' soon' : '');
-      btn.style.left = (s.x * 100) + '%';
-      btn.style.top = (zoneIndex('market') * ZONE_H + s.y * ZONE_H) + 'px';
-      btn.textContent = s.soon ? '建设中 · 敬请期待' : s.zh;
-      btn.setAttribute('data-tt', 'slot');
-      btn.setAttribute('data-k', s.k);
+      btn.className = 'tt-house' + (p.vip_prime ? ' vip' : '') + (!p.owner_id && !mine ? ' empty' : '') + (mine ? ' mine' : '');
+      btn.style.left = (h.x * 100) + '%';
+      btn.style.top = (h.y * zoneWorldH()) + 'px';
+      var label = mine ? t('我家', 'Mine') : (p.owner_name || (p.owner_id ? t('邻居', 'Neighbor') : t('空宅', 'Empty')));
+      btn.innerHTML = '<img src="' + houseArt(p, S.zone) + '" alt=""><span class="tt-plate">' + (p.vip_prime ? '👑 ' : '') + esc(label) + '<small>' + (p.vip_prime ? 'VIP · ' : '') + p.plot_no + '</small></span>';
+      btn.setAttribute('data-tt', 'gate');
+      btn.setAttribute('data-plot', String(p.plot_no));
+      world.appendChild(btn);
+    });
+    if (S.zone === 'market') {
+      SLOTS.forEach(function (s) {
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'tt-slot' + (s.soon ? ' soon' : '');
+        btn.style.left = (s.x * 100) + '%';
+        btn.style.top = (s.y * zoneWorldH()) + 'px';
+        btn.textContent = s.soon ? '建设中 · 敬请期待' : s.zh;
+        btn.setAttribute('data-tt', 'slot');
+        btn.setAttribute('data-k', s.k);
+        world.appendChild(btn);
+      });
+    }
+    (PORTALS[S.zone] || []).forEach(function (pt, i) {
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'tt-portal';
+      btn.style.left = (pt.x * 100) + '%';
+      btn.style.top = (pt.y * zoneWorldH()) + 'px';
+      btn.innerHTML = '<span class="pad"></span><span class="sign">✨ ' + esc(t(pt.zh, pt.en)) + '</span>';
+      btn.setAttribute('data-tt', 'portal');
+      btn.setAttribute('data-i', String(i));
       world.appendChild(btn);
     });
   }
@@ -398,14 +483,25 @@
     var nm = el.querySelector('.nm'); if (nm) nm.style.transform = 'translateX(-50%) scaleX(' + (p.facing < 0 ? -1 : 1) + ')';
   }
   function paintPeople() {
+    var world = $('ttWorld');
+    if (world) {
+      world.querySelectorAll('.tt-person').forEach(function (el) {
+        var id = el.getAttribute('data-id');
+        if (id === 'me') return;
+        var p = S.people[id];
+        if (!p || p.zone !== S.zone) el.remove();
+      });
+    }
     var me = { id: 'me', name: meName(), zone: S.zone, x: S.x, y: S.y, facing: S.facing, outfit: myOutfit(), me: true, vip: isVip() };
     placePerson(me);
-    Object.keys(S.people).forEach(function (id) { placePerson(S.people[id]); });
+    Object.keys(S.people).forEach(function (id) {
+      if (S.people[id].zone === S.zone) placePerson(S.people[id]);
+    });
   }
 
   function followCam(hard) {
     var world = $('ttWorld'); if (!world) return;
-    var worldH = ZONE_H * ZONES.length;
+    var worldH = zoneWorldH();
     var py = worldY(S.zone, S.y);
     var maxCam = Math.max(0, worldH - S.stage.h);
     var target = Math.max(0, Math.min(maxCam, py - S.stage.h * 0.62));
@@ -422,7 +518,10 @@
     var pill = $('ttDistrictBtn');
     if (pill) pill.textContent = '第' + S.district + '区 · ' + (S.zone === 'bay' ? '海滨主街' : z.street);
     var vip = $('ttVipBadge'); if (vip) vip.hidden = !isVip();
-    var c = $('ttCoins'); if (c) c.textContent = '🪙 ' + coinsNow();
+    var c = $('ttCoins'); if (c) c.textContent = '🪙 ' + coinsNow() + (S.seeds ? ' · 🌰 ' + S.seeds : '');
+    var dailyDone = false;
+    try { dailyDone = lsGet('tl_town_daily_done_' + aucklandDay(), false) === true; } catch (_) {}
+    if (c && dailyDone) c.title = t('每日小镇任务已完成', 'Town daily task done');
     var joy = $('ttJoy'); if (joy) joy.hidden = !S.joyOn;
   }
 
@@ -437,9 +536,8 @@
   }
 
   function clampWorldY(wy) {
-    var min = 0.05 * ZONE_H;
-    var max = ZONES.length * ZONE_H - 0.05 * ZONE_H;
-    return Math.max(min, Math.min(max, wy));
+    var h = zoneWorldH();
+    return Math.max(0.05 * h, Math.min(h - 0.05 * h, wy));
   }
 
   var NAV_C = 56;
@@ -544,9 +642,8 @@
     return inside;
   }
   function zoneMetrics(zone) {
-    var i = zoneIndex(zone);
-    var zoneH = i === 0 ? ZONE_H : (ZONE_H + BLEND);
-    var logicalTop = i === 0 ? 0 : BLEND;
+    var zoneH = zoneWorldH();
+    var logicalTop = 0;
     var stageW = Math.max(1, S.stage.w);
     var scale = Math.max(stageW / 720, zoneH / 1280);
     var dispW = 720 * scale;
@@ -562,7 +659,7 @@
     var m = zoneMetrics(zone);
     return {
       x: (x * m.stageW + m.cropX) / m.dispW,
-      y: (m.logicalTop + y * ZONE_H + m.cropY) / m.dispH
+      y: (m.logicalTop + y * m.zoneH + m.cropY) / m.dispH
     };
   }
   function imageOnRoad(zone, ix, iy) {
@@ -591,26 +688,9 @@
   function inRoad(zone, x, y) {
     var img = stageToImage(zone, x, y);
     if (imageOnRoad(zone, img.x, img.y)) return true;
-    /* Blended zones start 200px above the logical slice, so the cobble at the
-     * seam can sit above the painted road. Keep a corridor through that join. */
-    var zi = zoneIndex(zone);
-    if (zi > 0 && y < 0.30) {
-      for (var t = 0; t <= 30; t++) {
-        var yy = t / 100;
-        var span = roadStageSpan(zone, yy);
-        if (!span) continue;
-        if (y <= yy + 0.012 && x >= span.lo && x <= span.hi) return true;
-        break;
-      }
-    }
-    if (y > 0.93) {
-      var spanB = roadStageSpan(zone, 0.90);
+    if (y > 0.90 || y < 0.14) {
+      var spanB = roadStageSpan(zone, y > 0.90 ? 0.86 : 0.16);
       if (spanB && x >= spanB.lo && x <= spanB.hi) return true;
-    }
-    if (zi < ZONES.length - 1 && y > 0.88) {
-      var next = ZONES[zi + 1].k;
-      var spanN = roadStageSpan(next, 0.12) || roadStageSpan(zone, 0.86);
-      if (spanN && x >= spanN.lo && x <= spanN.hi) return true;
     }
     return false;
   }
@@ -628,26 +708,25 @@
   }
   function cellIndex(c, r) { return r * NAV_C + c; }
   function buildNav() {
-    var rows = NAV_R * ZONES.length;
+    var rows = NAV_R;
     var grid = new Uint8Array(NAV_C * rows);
-    ZONES.forEach(function (z, zi) {
-      for (var r = 0; r < NAV_R; r++) {
-        for (var c = 0; c < NAV_C; c++) {
-          var x = (c + 0.5) / NAV_C;
-          var y = (r + 0.5) / NAV_R;
-          if (inRoad(z.k, x, y) && !inObstacle(z.k, x, y)) grid[cellIndex(c, zi * NAV_R + r)] = 1;
-        }
+    var z = S.zone || 'bay';
+    for (var r = 0; r < NAV_R; r++) {
+      for (var c = 0; c < NAV_C; c++) {
+        var x = (c + 0.5) / NAV_C;
+        var y = (r + 0.5) / NAV_R;
+        if (inRoad(z, x, y) && !inObstacle(z, x, y)) grid[cellIndex(c, r)] = 1;
       }
-    });
-    NAV = { grid: grid, rows: rows };
+    }
+    NAV = { grid: grid, rows: rows, zone: z };
     SPAN_CACHE = {};
     return NAV;
   }
-  function ensureNav() { return NAV || buildNav(); }
+  function ensureNav() { if (!NAV || NAV.zone !== S.zone) return buildNav(); return NAV; }
   function cellOfWorld(wx, wy) {
     ensureNav();
     var c = Math.max(0, Math.min(NAV_C - 1, Math.floor((wx / Math.max(1, S.stage.w)) * NAV_C)));
-    var r = Math.max(0, Math.min(NAV.rows - 1, Math.floor(wy / ZONE_H * NAV_R)));
+    var r = Math.max(0, Math.min(NAV.rows - 1, Math.floor(wy / zoneWorldH() * NAV_R)));
     return { c: c, r: r };
   }
   function walkableCell(c, r) {
@@ -673,7 +752,7 @@
     return true;
   }
   function cellCenter(c, r) {
-    var wy = (r + 0.5) / NAV_R * ZONE_H;
+    var wy = (r + 0.5) / NAV_R * zoneWorldH();
     var z = fromWorld(wy);
     return { zone: z.zone, x: (c + 0.5) / NAV_C, y: z.y, wx: (c + 0.5) / NAV_C * S.stage.w, wy: wy };
   }
@@ -846,9 +925,9 @@
     var cv = document.createElement('canvas');
     cv.className = 'tt-navdbg';
     cv.width = S.stage.w;
-    cv.height = ZONE_H * ZONES.length;
+    cv.height = zoneWorldH();
     var ctx = cv.getContext('2d');
-    var cw = S.stage.w / NAV_C, ch = ZONE_H / NAV_R;
+    var cw = S.stage.w / NAV_C, ch = zoneWorldH() / NAV_R;
     for (var r = 0; r < NAV.rows; r++) {
       for (var c = 0; c < NAV_C; c++) {
         if (!walkableCell(c, r)) continue;
@@ -970,6 +1049,7 @@
     paintPeople();
     followCam(false);
     updateNear();
+    checkPortal();
     S.raf = requestAnimationFrame(tick);
   }
 
@@ -994,6 +1074,7 @@
       if (p.type === 'gate') enterGate(p.plot);
       if (p.type === 'slot') openSlot(p.k);
       if (p.type === 'person') showNear(S.people[p.id]);
+      if (p.type === 'portal') travelPortal(p.i);
     }
   }
 
@@ -1006,15 +1087,30 @@
       if (d < bestD) { bestD = d; best = p; }
     });
     S.near = best;
+    var nearHouse = null, houseD = 0.16;
+    (HOUSES[S.zone] || []).forEach(function (h) {
+      var d = Math.hypot(h.x - S.x, h.y - S.y);
+      if (d < houseD) { houseD = d; nearHouse = h; }
+    });
     var box = $('ttNear');
     if (!box) return;
-    var key = best ? best.id : '';
+    var key = (best ? best.id : '') + '|' + (nearHouse ? nearHouse.plot : '');
     if (key === S.nearKey) return;
     S.nearKey = key;
-    if (!best) { box.hidden = true; box.innerHTML = ''; return; }
+    if (!best && !nearHouse) { box.hidden = true; box.innerHTML = ''; return; }
     box.hidden = false;
-    var yardBtn = best.ai ? '' : '<button type="button" data-tt="enter-near">🚪 进院</button>';
-    box.innerHTML = '<button type="button" data-tt="greet">👋 打招呼</button><button type="button" data-tt="talk">💬 说话</button>' + yardBtn;
+    var html = '';
+    if (best) {
+      html += '<button type="button" data-tt="greet">👋 打招呼</button><button type="button" data-tt="talk">💬 说话</button>';
+      if (!best.ai) html += '<button type="button" data-tt="enter-near">🚪 进院</button>';
+    }
+    if (nearHouse) html += '<button type="button" data-tt="gate" data-plot="' + nearHouse.plot + '">🚪 进院</button>';
+    var nearPortal = null;
+    (PORTALS[S.zone] || []).forEach(function (pt, i) {
+      if (Math.hypot(pt.x - S.x, pt.y - S.y) < 0.12) nearPortal = i;
+    });
+    if (nearPortal != null) html += '<button type="button" data-tt="portal" data-i="' + nearPortal + '">✨ 传送</button>';
+    box.innerHTML = html;
   }
 
   function showNear(p) { S.near = p; updateNear(); }
@@ -1054,12 +1150,12 @@
   function lotPicker(moving) {
     var plots = S.plots && S.plots.length ? S.plots : localPlots(S.district);
     var html = '<h3>' + (moving ? t('搬家 · 选择新房址', 'Move — pick a new lot') : t('首次进小镇 · 自选房址', 'Choose your first lot')) + '</h3>';
-    html += '<p>' + t('第' + S.district + '区 · 绿色可选，金色为海景湾 / 山顶花园 VIP 地段。', 'District ' + S.district + '. Green lots are open. Gold lots are VIP ocean and hill plots.') + '</p>';
+    html += '<p>' + t('第' + S.district + '区 · 绿色可选。金色为 4 块 VIP 豪宅：海景湾 1–2 号、山顶花园 23–24 号。', 'District ' + S.district + '. Green lots are open. Gold marks the 4 VIP estates: Ocean Bay 1–2 and Hill Garden 23–24.') + '</p>';
     html += '<div class="tt-lots">';
     plots.forEach(function (p) {
       var cls = 'tt-lot ', label = p.plot_no + ' · ' + ZONES[zoneIndex(p.zone)].zh;
       if (p.owner_id) { cls += 'taken'; label += '<br>👤 ' + esc(p.owner_name || t('已入住', 'Taken')); }
-      else if (p.vip_prime) { cls += 'vip'; label += '<br>VIP 专属'; }
+      else if (p.vip_prime || vipPrime(p.plot_no)) { cls += 'vip'; label += '<br>👑 VIP 豪宅'; }
       else { cls += 'open'; label += '<br>可选'; }
       html += '<button type="button" class="' + cls + '" data-tt="claim" data-plot="' + p.plot_no + '" data-move="' + (moving ? '1' : '0') + '">' + label + '</button>';
     });
@@ -1075,60 +1171,83 @@
     var plots = S.plots && S.plots.length ? S.plots : localPlots(S.district);
     var p = plots.filter(function (x) { return x.plot_no === plotNo; })[0];
     if (!p) return;
-    if (p.owner_id && !(S.myPlot && S.myPlot.plot_no === plotNo && S.myPlot.district === S.district)) {
-      toast(t('这块地刚刚被邻居选走了，换一块吧', 'That lot was just taken — pick another'));
+    if (p.owner_id && !(S.myPlot && S.myPlot.plot_no === plotNo && S.myPlot.district === S.district) && p.owner_id !== (uid() || 'local-me')) {
+      toast(claimErrorText('plot_taken'));
+      return;
+    }
+    if (S.myPlot && S.myPlot.plot_no === plotNo && S.myPlot.district === S.district) {
+      closeSheet();
+      goHomeYard();
       return;
     }
     if (S.myPlot && !moving && !(S.myPlot.plot_no === plotNo && S.myPlot.district === S.district)) {
       moving = true;
     }
+    p.vip_prime = vipPrime(p.plot_no);
     if (p.vip_prime && !isVip()) {
-      openSheet('<h3>VIP 专属地段</h3><p>' + t('海景湾和山顶花园对会员免费开放。开通会员即可入住。', 'Ocean Bay and Hill Garden are free for members.') + '</p><div class="row"><button type="button" class="tt-btn gold" data-tt="vipup">开通会员</button><button type="button" class="tt-btn" data-tt="close">再看看</button></div>');
+      openSheet('<h3>VIP 专属豪宅</h3><p>' + t('海景湾 1–2 号和山顶花园 23–24 号是会员专属豪宅。开通会员即可入住。', 'Ocean Bay 1–2 and Hill Garden 23–24 are member estates.') + '</p><div class="row"><button type="button" class="tt-btn gold" data-tt="vipup">开通会员</button><button type="button" class="tt-btn" data-tt="close">再看看</button></div>');
       return;
     }
-    function done() {
+    function done(row) {
       plots.forEach(function (x) {
         if (x.owner_id === (uid() || 'local-me') || (S.myPlot && x.plot_no === S.myPlot.plot_no && S.myPlot.district === S.district)) {
           x.owner_id = null; x.owner_name = '';
         }
       });
-      p.owner_id = uid() || 'local-me'; p.owner_name = meName();
-      S.myPlot = { district: S.district, plot_no: plotNo, zone: p.zone };
-      lsSet('tl_town_myplot', S.myPlot);
+      var destNo = (row && row.plot_no) || plotNo;
+      var dest = plots.filter(function (x) { return x.plot_no === destNo; })[0] || p;
+      dest.owner_id = uid() || 'local-me'; dest.owner_name = meName();
+      persistMyPlot({ district: S.district, plot_no: destNo, zone: dest.zone || zoneOfPlot(destNo), vip_prime: vipPrime(destNo) });
       saveLocalPlots(S.district, plots);
       S.plots = plots;
       closeSheet(); paintGates();
       toast(t('入住成功！欢迎回家', 'Welcome home!'));
-      var homeGate = (GATES[p.zone] || GATES.bay)[(plotNo - 1) % 6];
-      function walkHomeGate() {
-        if (homeGate) {
-          var approach = nearestWalkable(p.zone, homeGate[0] < 0.5 ? Math.max(homeGate[0] + 0.10, 0.28) : Math.min(homeGate[0] - 0.10, 0.72), Math.min(0.84, homeGate[1] + 0.08));
-          walkTo(approach.zone, approach.x, approach.y, true);
-        }
+      goHomeStreet();
+    }
+    function handleClaimFail(code) {
+      if (code === 'already_has_plot') {
+        toast(claimErrorText('already_has_plot'));
+        syncHomeFromServer().then(function () {
+          closeSheet();
+          goHomeYard();
+        }).catch(function () { closeSheet(); goHomeYard(); });
+        return;
       }
-      if (S.zone === p.zone) walkHomeGate();
-      else teleport(p.zone, false, walkHomeGate);
+      toast(claimErrorText(code || 'network'));
     }
     if (moving && !isVip()) {
-      if (S.vouchers < 1) { toast(t('免费用户搬家需要先在商店购买搬家券', 'Buy a relocation voucher in the town shop first')); return; }
-      S.vouchers -= 1; lsSet('tl_town_vouchers', S.vouchers);
+      if (S.vouchers < 1) { toast(claimErrorText('need_voucher')); return; }
     }
     if (uid()) {
       var fn = moving ? 'town_move_plot' : 'town_claim_plot';
       rpc(fn, { p_district_no: S.district, p_plot_no: plotNo }).then(function (r) {
-        if (r && r.ok === false) {
-          toast(r.error === 'plot_taken' ? t('这块地刚刚被邻居选走了，换一块吧', 'That lot was just taken') : (r.error === 'vip_required' ? 'VIP 专属' : (r.error === 'district_closed' ? t('该区尚未开放', 'That district is not open yet') : t('入住失败，请再试一次', 'Could not claim, try again'))));
-          return;
-        }
-        done();
-      }).catch(function (err) {
-        if (err && /district_closed/.test(String(err.message || ''))) {
-          toast(t('该区尚未开放', 'That district is not open yet'));
-          return;
-        }
-        done();
+        if (r && r.ok === false) { handleClaimFail(r.error); return; }
+        if (moving && !isVip()) { S.vouchers = Math.max(0, S.vouchers - 1); lsSet('tl_town_vouchers', S.vouchers); }
+        done(r && r.plot);
+        syncHomeFromServer().catch(function () {});
+      }).catch(function () {
+        handleClaimFail('network');
       });
     } else done();
+  }
+
+  function goHomeStreet() {
+    if (!S.myPlot) { lotPicker(false); return; }
+    var zone = S.myPlot.zone || zoneOfPlot(S.myPlot.plot_no);
+    var homeGate = (GATES[zone] || GATES.bay)[(S.myPlot.plot_no - 1) % 6];
+    function walkHomeGate() {
+      if (!homeGate) return;
+      var approach = nearestWalkable(zone, homeGate[0] < 0.5 ? Math.max(homeGate[0] + 0.10, 0.28) : Math.min(homeGate[0] - 0.10, 0.72), Math.min(0.84, homeGate[1] + 0.08));
+      walkTo(approach.zone, approach.x, approach.y, true);
+    }
+    if (S.zone === zone) walkHomeGate();
+    else teleport(zone, false, walkHomeGate);
+  }
+  function goHomeYard() {
+    if (!S.myPlot) { lotPicker(false); return; }
+    var plots = S.plots && S.plots.length ? S.plots : localPlots(S.district);
+    var p = plots.filter(function (x) { return x.plot_no === S.myPlot.plot_no; })[0] || { plot_no: S.myPlot.plot_no, zone: S.myPlot.zone, owner_name: meName(), vip_prime: vipPrime(S.myPlot.plot_no) };
+    enterYard(null, p);
   }
 
   function autoLand() {
@@ -1143,7 +1262,18 @@
       toast(t('第1区暂时住满了，请稍后再来看看空宅', 'District 1 is full for now — please check back for an empty lot'));
       lotPicker(false); return;
     }
-    if (uid()) rpc('town_auto_claim').then(function (r) { if (r && r.plot) claim(r.plot.plot_no, false); else claim(open[0].plot_no, false); }).catch(function () { claim(open[0].plot_no, false); });
+    if (uid()) rpc('town_auto_claim').then(function (r) {
+      if (r && r.ok === false) { toast(claimErrorText(r.error)); return; }
+      if (r && r.plot) {
+        persistMyPlot(plotFromRow(r.plot, S.openMeta) || { district: S.district, plot_no: r.plot.plot_no, zone: r.plot.zone });
+        closeSheet(); paintGates();
+        toast(t('入住成功！欢迎回家', 'Welcome home!'));
+        goHomeStreet();
+        syncHomeFromServer().catch(function () {});
+        return;
+      }
+      claim(open[0].plot_no, false);
+    }).catch(function () { toast(claimErrorText('network')); });
     else claim(open[0].plot_no, false);
   }
 
@@ -1163,19 +1293,43 @@
         if (stage) stage.classList.remove('tt-zoom');
         if (cross) cross.classList.remove('on');
         S.transitioning = false;
-      }, 350);
-    }, 350);
+      }, 250);
+    }, 250);
   }
 
-  function teleport(zone, instant, after) {
+  function teleport(zone, instant, after, spawn) {
     function go() {
-      S.zone = zone; S.x = 0.5; S.y = 0.72; S.tx = S.x; S.ty = S.y; S.walkTarget = null; S.path = null;
+      S.zone = zone;
+      S.x = spawn && spawn.x != null ? spawn.x : 0.5;
+      S.y = spawn && spawn.y != null ? spawn.y : 0.62;
+      S.portalLockUntil = Date.now() + 1600;
+      S.tx = S.x; S.ty = S.y; S.walkTarget = null; S.path = null;
+      NAV = null; buildNav();
+      paintWorld();
       snapSelfToRoad();
       paintPeople(); followCam(true); closeSheet();
       if (typeof after === 'function') after();
     }
     if (instant) go();
     else withSceneTransition(go, 0.5);
+  }
+
+  function travelPortal(i) {
+    var list = PORTALS[S.zone] || [];
+    var pt = list[+i];
+    if (!pt) return;
+    S.portalLockUntil = Date.now() + 1800;
+    teleport(pt.to, false, null, { x: pt.ax, y: pt.ay });
+  }
+
+  function checkPortal() {
+    if (S.yard || S.cafe || S.transitioning) return;
+    if (Date.now() < (S.portalLockUntil || 0)) return;
+    var list = PORTALS[S.zone] || [];
+    for (var i = 0; i < list.length; i++) {
+      var pt = list[i];
+      if (Math.hypot(pt.x - S.x, pt.y - S.y) < 0.055) { travelPortal(i); return; }
+    }
   }
 
   function walkToGate(plotNo) {
@@ -1196,8 +1350,8 @@
     var plots = S.plots && S.plots.length ? S.plots : localPlots(S.district);
     var p = plots.filter(function (x) { return x.plot_no === +plotNo; })[0];
     if (!p) return;
-    if (!p.owner_id) { lotPicker(!S.myPlot ? false : true); return; }
     var mine = S.myPlot && S.myPlot.plot_no === p.plot_no && S.myPlot.district === S.district;
+    if (!p.owner_id && !mine) { lotPicker(!S.myPlot ? false : true); return; }
     enterYard(mine ? null : p, p);
   }
 
@@ -1205,22 +1359,23 @@
     function go() {
       S.yard = true;
       setCls('tltown-yard', true);
-      var back = $('ttBackStreet'); if (back) back.hidden = false;
+      var back = $('ttBackStreet'); if (back) { back.hidden = false; back.textContent = '← 返回街道'; }
       var logged = !!uid();
       var farm = $('tlFarm');
+      var yardPlot = plot || { zone: (S.myPlot && S.myPlot.zone) || 'bay', owner_name: meName(), vip_prime: S.myPlot && vipPrime(S.myPlot.plot_no) };
       if (logged && window.tlFarm) {
         try {
           if (owner && owner.owner_id && String(owner.owner_id).indexOf('sim-') !== 0 && owner.owner_id !== 'local-me') window.tlFarm.visit(owner.owner_id);
           else {
-            if (farm) farm.hidden = false;
             if (window.tlFarm.reload) window.tlFarm.reload();
           }
         } catch (_) {}
-        if (farm) farm.hidden = false;
+        farm = $('tlFarm');
+        if (farm) { farm.hidden = false; farm.style.zIndex = '90'; }
         return;
       }
       if (farm) farm.hidden = true;
-      showDemoYard(plot || { zone: 'bay', owner_name: meName() });
+      showDemoYard(yardPlot);
     }
     if (instant || S.yard) go();
     else withSceneTransition(go, S.x);
@@ -1228,6 +1383,7 @@
 
   function showDemoYard(plot) {
     var z = ZONES[zoneIndex(plot.zone || 'bay')];
+    var yardBg = (plot.vip_prime || vipPrime(plot.plot_no)) && z.vipYard ? z.vipYard : z.yard;
     var yard = $('ttYard');
     yard.hidden = false;
     var crops = ['carrot', 'lettuce', 'strawberry', 'tomato', 'corn', 'kiwifruit'];
@@ -1239,8 +1395,8 @@
     yard.classList.remove('tt-in');
     void yard.offsetWidth;
     yard.classList.add('tt-in');
-    yard.innerHTML = '<img class="bg" src="' + z.yard + '" alt="">' +
-      '<div class="tt-yard-hud"><button type="button" class="tt-btn" data-tt="leaveyard">↩ 回街道</button><div class="tt-pill tt-glass">' + esc((plot.owner_name || meName()) + '的院子') + (plot.vip_prime || isVip() ? ' · VIP' : '') + '</div></div>' +
+    yard.innerHTML = '<img class="bg" src="' + yardBg + '" alt="">' +
+      '<div class="tt-yard-hud"><div class="tt-pill tt-glass">' + esc((plot.owner_name || meName()) + '的院子') + (plot.vip_prime || vipPrime(plot.plot_no) ? ' · 👑 VIP 庄园' : '') + '</div></div>' +
       plots +
       '<img src="pets3d/pet-kiwi-young.webp" alt="kiwi" style="position:absolute;left:62%;top:48%;width:72px">' +
       '<img src="furniture3d/chair__wood.webp" alt="" style="position:absolute;left:18%;top:46%;width:54px">' +
@@ -1252,7 +1408,7 @@
       S.yard = false;
       setCls('tltown-yard', false);
       var back = $('ttBackStreet'); if (back) back.hidden = true;
-      var farm = $('tlFarm'); if (farm) farm.hidden = true;
+      var farm = $('tlFarm'); if (farm) { farm.hidden = true; farm.style.zIndex = ''; }
       var yard = $('ttYard'); if (yard) { yard.hidden = true; yard.innerHTML = ''; yard.classList.remove('tt-in'); }
       try { if (window.tlFarm && window.tlFarm.house) window.tlFarm.house(false); } catch (_) {}
     }
@@ -1300,6 +1456,89 @@
     }
     paintDialog();
   }
+  function applyCafeRewardLocal() {
+    var day = aucklandDay();
+    var rec = lsGet('tl_town_cafe_' + day, { sessions: 0 });
+    var awarded = rec.sessions < 3;
+    if (awarded) {
+      rec.sessions += 1;
+      lsSet('tl_town_cafe_' + day, rec);
+      var u = (window.appState || {}).currentUser;
+      if (u) u.points = ( +u.points || 0) + 15;
+      else lsSet('tl_town_coins', coinsNow() + 15);
+      S.seeds = (S.seeds || 0) + 1;
+      lsSet('tl_town_seeds', S.seeds);
+    }
+    lsSet('tl_town_daily_done_' + day, true);
+    S.coins = coinsNow();
+    paintHud();
+    try { if (window.tlLifePano && window.tlLifePano.refreshDaily) window.tlLifePano.refreshDaily(); } catch (_) {}
+    toast(awarded ? t('+15 金币 · +1 种子 · 每日小镇任务已完成', '+15 coins · +1 seed · Town daily task done') : t('今日咖啡馆奖励已达上限 · 每日小镇任务已完成', 'Cafe reward cap reached · Town daily task done'));
+  }
+  function finishCafePractice() {
+    var dlg = $('ttCafeDlg');
+    if (dlg) dlg.innerHTML = '<p>Great practice! See you next time.</p><button type="button" class="tt-btn pri" data-tt="leavecafe">完成</button>';
+    if (!S.dialog || S.dialog.rewarded) return;
+    S.dialog.rewarded = true;
+    if (uid() && S.backend) {
+      rpc('town_complete_cafe_practice').then(function (r) {
+        if (!r || r.ok === false) { applyCafeRewardLocal(); return; }
+        if (r.points != null && window.appState && window.appState.currentUser) window.appState.currentUser.points = r.points;
+        if (r.seeds != null) S.seeds = r.seeds;
+        S.coins = coinsNow();
+        lsSet('tl_town_daily_done_' + aucklandDay(), true);
+        paintHud();
+        try {
+          if (window.appState && window.appState.currentUser && r.points != null) window.appState.currentUser.points = r.points;
+          var coinEls = document.querySelectorAll('[data-points], #userPoints, .user-points');
+          coinEls.forEach(function (el) { if (r.points != null) el.textContent = String(r.points); });
+        } catch (_) {}
+        toast(r.already_capped ? t('今日咖啡馆奖励已达上限 · 每日小镇任务已完成', 'Cafe reward cap reached · Town daily task done') : t('+15 金币 · +1 种子 · 每日小镇任务已完成', '+15 coins · +1 seed · Town daily task done'));
+      }).catch(function () { applyCafeRewardLocal(); });
+    } else applyCafeRewardLocal();
+  }
+  function leaveTownThen(href) {
+    try { hide(); } catch (_) {}
+    try { if (typeof window.tl69SetTab === 'function') window.tl69SetTab('learn'); } catch (_) {}
+    location.href = href;
+  }
+  function openFriendsPanel() {
+    var html = '<h3>' + t('好友院子', 'Friends’ yards') + '</h3>';
+    var friends = S.friends || [];
+    if (uid() && S.backend && !friends.length) {
+      html += '<p>' + t('正在读取好友…', 'Loading friends…') + '</p>';
+      openSheet(html + '<button type="button" class="tt-btn" data-tt="close">关闭</button>');
+      rpc('farm_friends').then(function (rows) {
+        S.friends = Array.isArray(rows) ? rows : [];
+        openFriendsPanel();
+      }).catch(function () {
+        S.friends = [];
+        openFriendsPanel();
+      });
+      return;
+    }
+    if (friends.length) {
+      friends.forEach(function (f) {
+        var plot = (S.plots || []).filter(function (p) { return p.owner_id && String(p.owner_id) === String(f.id); })[0];
+        html += '<div class="row"><button type="button" class="tt-btn" data-tt="visitfriend" data-id="' + esc(f.id) + '" data-plot="' + (plot ? plot.plot_no : '') + '">' + esc(f.name || t('好友', 'Friend')) + (plot ? ' · ' + plot.plot_no : '') + '</button></div>';
+      });
+    } else {
+      html += '<p>' + t('还没有好友。先去拜访街上的邻居院子吧。', 'No friends yet. Visit a neighbor on the street.') + '</p>';
+      (S.plots || []).filter(function (p) { return p.owner_id; }).forEach(function (p) {
+        html += '<div class="row"><button type="button" class="tt-btn" data-tt="visitfriend" data-id="' + esc(p.owner_id) + '" data-plot="' + p.plot_no + '">' + esc(p.owner_name || t('邻居', 'Neighbor')) + ' · ' + p.plot_no + '</button></div>';
+      });
+    }
+    html += '<button type="button" class="tt-btn" data-tt="close">关闭</button>';
+    openSheet(html);
+  }
+  function visitFriend(ownerId, plotNo) {
+    closeSheet();
+    var plots = S.plots && S.plots.length ? S.plots : localPlots(S.district);
+    var p = plotNo ? plots.filter(function (x) { return x.plot_no === +plotNo; })[0] : plots.filter(function (x) { return x.owner_id && String(x.owner_id) === String(ownerId); })[0];
+    if (p) { enterYard(p, p); return; }
+    enterYard({ owner_id: ownerId, owner_name: t('好友', 'Friend') }, { zone: 'bay', owner_name: t('好友', 'Friend'), owner_id: ownerId });
+  }
+
   function paintDialog() {
     var d = S.dialog; if (!d) return;
     if (!d.started) {
@@ -1310,7 +1549,7 @@
     }
     var step = d.lines[d.i];
     if (!step || S.cafeLeft <= 0) {
-      $('ttCafeDlg').innerHTML = '<p>Great practice! See you next time.</p><button type="button" class="tt-btn pri" data-tt="leavecafe">完成</button>';
+      finishCafePractice();
       return;
     }
     $('ttCafeDlg').innerHTML = '<div class="tt-timer">⏱ ' + S.cafeLeft + 's</div><p><b>Neighbor:</b> ' + esc(step.npc) + '</p><p>' + esc(step.hint) + '</p>' +
@@ -1334,13 +1573,13 @@
     }
     if (k === 'learn') {
       openSheet('<h3>职业学习中心</h3><div class="row">' +
-        '<a class="tt-btn pri" href="/interview/?src=town">Interview English</a>' +
+        '<button type="button" class="tt-btn pri" data-tt="interview">Interview English</button>' +
         '<button type="button" class="tt-btn" data-tt="life">Life Storyline</button>' +
         '<button type="button" class="tt-btn" data-tt="board">Leaderboard</button>' +
         '<button type="button" class="tt-btn" data-tt="close">关闭</button></div>');
       return;
     }
-    if (k === 'arena') { location.href = '/pk/?src=town'; return; }
+    if (k === 'arena') { leaveTownThen('/pk/?src=town'); return; }
     if (k === 'park') {
       openSheet('<h3>宠物公园</h3><p>' + t('摸摸奇奇，它开心地拍了拍翅膀。', 'You pet the kiwi. It flaps happily.') + '</p><img src="pets3d/pet-kiwi-adult.webp" alt="" style="width:96px"><div class="row"><button type="button" class="tt-btn pri" data-tt="feedkiwi">摸摸 / 喂食</button><button type="button" class="tt-btn" data-tt="close">关闭</button></div>');
       return;
@@ -1410,7 +1649,7 @@
   }
   function onPointer(e) {
     if (!S.open || S.yard || S.cafe || S.transitioning) return;
-    if (e.target.closest('.tt-top,.tt-dock,.tt-near,.tt-sheet,.tt-mask,.tt-gate,.tt-slot,.tt-person,button,a')) return;
+    if (e.target.closest('.tt-top,.tt-dock,.tt-near,.tt-sheet,.tt-mask,.tt-gate,.tt-slot,.tt-house,.tt-portal,.tt-person,button,a')) return;
     var pw = pointerWorld(e);
     S.drag = { active: false, moved: false, zone: pw.zone, x: pw.x, y: pw.y, cx: pw.cx, cy: pw.cy, id: e.pointerId };
     try { e.currentTarget.setPointerCapture(e.pointerId); } catch (_) {}
@@ -1460,23 +1699,15 @@
     }
     else if (a === 'home') {
       if (!S.myPlot) lotPicker(false);
-      else {
-        var homeDistrict = districtIsOpen(S.myPlot.district) ? S.myPlot.district : 1;
-        switchDistrict(homeDistrict);
-        walkToGate(S.myPlot.plot_no);
-      }
+      else goHomeYard();
     }
-    else if (a === 'friends') {
-      var html = '<h3>好友院子</h3>';
-      (S.plots || []).filter(function (p) { return p.owner_id; }).forEach(function (p) {
-        html += '<div class="row"><button type="button" class="tt-btn" data-tt="gate" data-plot="' + p.plot_no + '">' + esc(p.owner_name || '邻居') + ' · ' + p.plot_no + '</button></div>';
-      });
-      html += '<button type="button" class="tt-btn" data-tt="close">关闭</button>';
-      openSheet(html);
-    }
+    else if (a === 'friends') openFriendsPanel();
+    else if (a === 'visitfriend') visitFriend(tEl.getAttribute('data-id'), tEl.getAttribute('data-plot'));
+    else if (a === 'portal') travelPortal(tEl.getAttribute('data-i'));
+    else if (a === 'interview') leaveTownThen('/interview/?src=town');
     else if (a === 'learn') openSlot('learn');
     else if (a === 'gate') { walkToGate(tEl.getAttribute('data-plot')); }
-    else if (a === 'slot') { closeSheet(); var k = tEl.getAttribute('data-k'); var sl = SLOTS.filter(function (s) { return s.k === k; })[0]; if (sl) { S.pending = { type: 'slot', k: k }; var meet = nearestWalkable('market', sl.x, Math.min(0.84, sl.y + 0.06)); walkTo(meet.zone, meet.x, meet.y); } }
+    else if (a === 'slot') { closeSheet(); var k = tEl.getAttribute('data-k'); openSlot(k); }
     else if (a === 'claim') claim(tEl.getAttribute('data-plot'), tEl.getAttribute('data-move') === '1');
     else if (a === 'autoland') autoLand();
     else if (a === 'district') switchDistrict(tEl.getAttribute('data-n'));
@@ -1623,10 +1854,11 @@
     loadState();
     layout();
     snapSelfToRoad();
+    S.portalLockUntil = Date.now() + 1800;
     connectRealtime();
     cancelAnimationFrame(S.raf);
     S.raf = requestAnimationFrame(tick);
-    if (!S.myPlot) setTimeout(function () { lotPicker(false); }, 350);
+    maybeOpenFirstPicker();
   }
   function hide() {
     if (!S.open && (!$('tlTown') || $('tlTown').hidden)) return;
@@ -1681,5 +1913,6 @@
     if (town && town.hidden && document.body.classList.contains('tl69-tab-pet') && !S.yard) town.hidden = false;
     var farm = $('tlFarm');
     if (farm && (!S.yard || !uid())) farm.hidden = true;
+    if (S.yard && uid() && farm) { farm.hidden = false; farm.style.zIndex = '90'; }
   }, 400);
 })();
