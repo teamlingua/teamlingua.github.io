@@ -77,8 +77,11 @@
     var st = stage === "juvenile" ? "young" : (STAGES[stage] ? stage : "baby");
     return "pets3d/pet-" + sp + "-" + st + ".webp";
   }
-  function memberBadge(ownerId) {
-    try { if (ownerId && typeof window.tlMemberBadge === "function") return window.tlMemberBadge(ownerId) || ""; } catch (_) {}
+  function memberBadge(ownerId, tier) {
+    try {
+      if (tier && typeof window.tlMemberBadgeFor === "function") return window.tlMemberBadgeFor(tier) || "";
+      if (ownerId && typeof window.tlMemberBadge === "function") return window.tlMemberBadge(ownerId) || "";
+    } catch (_) {}
     return "";
   }
   function memberOnlyTag(species) {
@@ -152,33 +155,27 @@
     Promise.all(jobs).then(function () { P.loading = false; renderAll(); });
   }
 
+  function districtNo() {
+    var d = window.tlTown && window.tlTown.state && window.tlTown.state.district;
+    return Math.max(1, +d || 1);
+  }
   function loadOthers() {
-    var rid = roomId(), me = uid();
-    var roomP = rid ? rpc("list_room_pets", { p_room_id: rid }).catch(function () { return null; }) : Promise.resolve(null);
-    var frP = rpc("farm_friends").catch(function () { return []; });
-    return Promise.all([roomP, frP]).then(function (res) {
-      var roomPets = (res[0] && Array.isArray(res[0].pets)) ? res[0].pets : [];
-      var friends = Array.isArray(res[1]) ? res[1] : [];
-      var friendIds = {};
-      friends.forEach(function (f) { if (f && f.id) friendIds[String(f.id)] = f; });
+    var me = uid();
+    // Only pets of players who own a house in the current Town district
+    return rpc("town_list_district_pets", { p_district_no: districtNo() }).catch(function () { return null; }).then(function (d) {
+      var pets = (d && Array.isArray(d.pets)) ? d.pets : [];
       var seen = {}, out = [];
-      roomPets.forEach(function (p) {
-        if (!p || !p.user_id || String(p.user_id) === String(me) || seen[String(p.user_id)]) return;
-        seen[String(p.user_id)] = 1;
+      pets.forEach(function (p) {
+        if (!p || !p.owner_id || String(p.owner_id) === String(me) || seen[String(p.owner_id)] || !p.species) return;
+        seen[String(p.owner_id)] = 1;
         out.push({
-          owner_id: p.user_id, owner: p.display_name || t("同学"), name: p.name || speciesName(p.species),
-          species: p.species, stage: p.stage, room: true, friend: !!friendIds[String(p.user_id)]
+          owner_id: p.owner_id, owner: p.owner_name || t("邻居"), name: p.name || speciesName(p.species),
+          species: p.species, stage: p.stage, plot_no: p.plot_no, tier: p.owner_tier || "",
+          room: true, district: true, friend: !!p.is_friend
         });
       });
       out.sort(function (a, b) { return (b.friend ? 1 : 0) - (a.friend ? 1 : 0); });
-      // Friends whose pet is not visible in this room: show owner only (cannot be visited across rooms)
-      friends.forEach(function (f) {
-        if (!f || !f.id || String(f.id) === String(me) || seen[String(f.id)]) return;
-        seen[String(f.id)] = 1;
-        out.push({ owner_id: f.id, owner: f.name || f.username || t("好友"), name: "", species: null, stage: null, room: false, friend: true });
-      });
-      // Lawn and 交朋友 only show pets we can actually see (same room); friends without a visible pet are skipped
-      P.others = out.filter(function (o) { return !!o.species; });
+      P.others = out;
       P.othersLoaded = true;
     });
   }
@@ -210,7 +207,7 @@
       html += petNode(o, SPOTS[i][0], SPOTS[i][1], "o" + i, i);
     });
     if (P.othersLoaded && uid() && !list.length) {
-      html += '<div class="pp-lawn-hint">' + esc(t("公园里暂时还没有其他同学的宠物，邀请好友一起来玩吧")) + "</div>";
+      html += '<div class="pp-lawn-hint">' + esc(t("这个街区暂时还没有其他邻居的宠物")) + "</div>";
     }
     if (P.pop) html += popoverHtml(P.pop);
     lawn.innerHTML = html;
@@ -223,7 +220,7 @@
     return '<button type="button" class="pp-pet' + (o.mine ? " mine" : "") + (o.species ? "" : " nospec") + '" data-pp="pet" data-key="' + esc(key) + '" style="left:' + x + "%;top:" + y + '%">' +
       '<span class="pp-pet-imgwrap">' + memberOnlyTag(o.species) +
       '<img src="' + img + '" alt="' + esc(label) + '" draggable="false" onerror="this.onerror=null;this.src=\'pets3d/pet-cat-baby.webp\'"></span>' +
-      '<span class="pp-pet-label"><b>' + esc(label) + "</b>" + memberBadge(o.owner_id) + "<small>" + esc(sub) + "</small></span>" +
+      '<span class="pp-pet-label"><b>' + esc(label) + "</b>" + memberBadge(o.owner_id, o.tier) + "<small>" + esc(sub) + "</small></span>" +
       "</button>";
   }
 
@@ -240,7 +237,7 @@
       '<button type="button" class="pp-pop-x" data-pp="popclose" aria-label="关闭">×</button>' +
       '<div class="pp-pop-head"><img src="' + img + '" alt="" onerror="this.onerror=null;this.src=\'pets3d/pet-cat-baby.webp\'"><div>' +
       '<div class="pp-pop-name">' + esc(o.name || (o.species ? speciesName(o.species) : t("宠物"))) + memberOnlyTag(o.species) + "</div>" +
-      '<div class="pp-pop-sub">' + esc(t("主人")) + "：" + esc(o.owner) + memberBadge(o.owner_id) + "</div>" +
+      '<div class="pp-pop-sub">' + esc(t("主人")) + "：" + esc(o.owner) + memberBadge(o.owner_id, o.tier) + "</div>" +
       '<div class="pp-pop-sub">' + (o.species ? esc(speciesName(o.species)) + " · " + esc(stageName(o.stage)) : esc(t("在别的房间养宠物"))) + "</div>" +
       "</div></div>";
     if (o.mine) {
@@ -311,7 +308,7 @@
       var on = P.target && String(P.target.owner_id) === String(o.owner_id);
       h += '<button type="button" class="pp-cand' + (on ? " on" : "") + '" data-pp="target" data-id="' + esc(o.owner_id) + '">' +
         '<img src="' + petImg(o.species, o.stage) + '" alt="" onerror="this.onerror=null;this.src=\'pets3d/pet-cat-baby.webp\'">' +
-        "<b>" + esc(o.name || speciesName(o.species)) + "</b><small>" + esc(o.owner) + "</small>" + memberBadge(o.owner_id) + "</button>";
+        "<b>" + esc(o.name || speciesName(o.species)) + "</b><small>" + esc(o.owner) + "</small>" + memberBadge(o.owner_id, o.tier) + "</button>";
     });
     h += "</div>";
     if (!P.target) { h += '<p class="pp-tip">' + esc(t("点上面的宠物，或在草坪上点一只宠物")) + "</p>"; return h; }
@@ -405,7 +402,7 @@
     if (free && !FREE_RE.test(free)) { fail(t("留言请用简短英文（字母、数字和常见标点）")); return; }
     if (snack && coins() < 5) { fail(t("金币不够，买不了这份小零食")); return; }
     P.sending = true; renderTabs();
-    rpc("visit_member_pet", { p_room_id: roomId(), p_owner_id: P.target.owner_id, p_preset: P.preset || null, p_free_text: free || null, p_gift: snack ? "snack" : null }).then(function (d) {
+    rpc("town_visit_district_pet", { p_district_no: districtNo(), p_room_id: roomId() || null, p_owner_id: P.target.owner_id, p_preset: P.preset || null, p_free_text: free || null, p_gift: snack ? "snack" : null }).then(function (d) {
       if (d && d.visitor_points != null) setPoints(d.visitor_points);
       else if (snack) setPoints(coins() - 5);
       toast(t("已送到！{n} 收到了你的问候").replace("{n}", P.target.name || speciesName(P.target.species)));

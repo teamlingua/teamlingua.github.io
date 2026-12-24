@@ -202,3 +202,51 @@ body.tltown-yard-farm #tlFarm.tf-wide .tf-fabs{left:calc(var(--tf-stage-l) + var
   }
   @media (prefers-reduced-motion:reduce){#tlTown .sheet{animation:none}#tlTown #toast, #tlTown #quick, #tlTown #sayBar, #tlTown #fade, #tlTown #loading{transition:none}
     #tlTown #loading .spin{animation:none}}
+
+/* T-220b: owner profile card */
+.tt-prof{display:flex;align-items:center;gap:14px;margin:2px 0 12px}
+.tt-prof-fig{flex:none;width:84px;height:104px;border-radius:18px;background:linear-gradient(180deg,#fff7e6,#f3e3c4);border:1.5px solid #ead9b5;display:grid;place-items:center;overflow:hidden}
+.tt-fig{position:relative;display:block;width:76px;height:98px}
+.tt-fig img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.tt-fig-txt{display:grid;place-items:center;font-size:34px;font-weight:900;color:#8a6a3a}
+.tt-prof-main{min-width:0;flex:1}
+.tt-prof-name{display:flex;align-items:center;flex-wrap:wrap;gap:6px;font-size:18px;color:#17323e}
+.tt-prof-name b{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tt-prof-me{font-size:11px;font-weight:800;padding:1px 7px;border-radius:999px;background:#e6f6ee;color:#16824c}
+.tt-prof-sub{margin-top:4px;font-size:13px;color:#5d7480;font-weight:600}
+.tt-prof-acts{margin-top:6px}
+.tt-prof-friend{display:inline-flex;align-items:center;padding:8px 12px;border-radius:14px;font-size:13px;font-weight:800;background:rgba(255,255,255,.6);color:#4a6b7c}
+
+/* T-220b: chatroom dress-up shown above Town */
+body.tltown-dress #crPage{display:block!important;position:fixed!important;inset:0!important;z-index:240!important;bottom:0!important}
+body.tltown-dress #crPage > :not(#crDress):not(#crToast){display:none!important}
+body.tltown-dress #loginModal{display:none!important}
+
+/* T-220b: personal yard top layout — one tidy row: [返回小镇] [title + stats] …… [actions] */
+body.tltown-yard-farm #ttBackStreet{top:calc(10px + env(safe-area-inset-top,0px));left:10px;height:36px;line-height:34px;padding:0 13px;font-size:13px}
+body.tltown-yard-farm #tlFarm .tf-top{top:calc(10px + env(safe-area-inset-top,0px))!important;left:118px!important;right:10px!important;
+  flex-direction:row!important;flex-wrap:wrap!important;align-items:center!important;gap:6px!important;padding:0!important;max-width:none!important}
+body.tltown-yard-farm #tlFarm .tf-title{display:inline-flex;align-items:center;gap:4px;height:36px;padding:0 13px;border-radius:999px;white-space:nowrap;
+  background:rgba(255,250,240,.9);border:1px solid rgba(234,217,181,.95);box-shadow:0 4px 14px rgba(80,56,24,.12);font-weight:800;font-size:13px;color:#4a3519}
+body.tltown-yard-farm #tlFarm .tf-visit{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+body.tltown-yard-farm #tlFarm .tf-visit .tf-backbtn{height:36px;border-radius:999px}
+body.tltown-yard-farm #tlFarm .tf-pills{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+body.tltown-yard-farm #tlFarm .tf-pill{height:30px;padding:0 10px!important;font-size:12.5px!important}
+body.tltown-yard-farm #tlFarm .tf-chips{flex-basis:100%;margin-top:0}
+body.tltown-yard-farm #tlFarm .tf-fabs{top:calc(56px + env(safe-area-inset-top,0px))!important;right:10px!important;left:auto!important;bottom:auto!important;
+  flex-direction:row!important;gap:4px!important;padding:5px 6px;border-radius:22px;background:rgba(255,250,240,.86);border:1px solid rgba(234,217,181,.92);
+  box-shadow:0 6px 18px rgba(80,56,24,.14);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+body.tltown-yard-farm #tlFarm.tf-wide .tf-fabs{left:auto!important;right:16px!important;top:calc(10px + env(safe-area-inset-top,0px))!important}
+body.tltown-yard-farm #tlFarm .tf-fab{width:54px!important;flex:none!important}
+body.tltown-yard-farm #tlFarm .tf-fab .i{width:40px;height:40px;font-size:19px;box-shadow:0 2px 0 #d9c39a,0 3px 8px rgba(70,50,10,.14)}
+body.tltown-yard-farm #tlFarm .tf-fab .l{font-size:10.5px;text-shadow:none}
+@media (max-width:600px){
+  body.tltown-yard-farm #tlFarm .tf-top{left:106px!important;right:8px!important;gap:5px!important}
+  body.tltown-yard-farm #ttBackStreet{left:8px;padding:0 10px;font-size:12.5px}
+  body.tltown-yard-farm #tlFarm .tf-title{height:36px;padding:0 10px;font-size:12.5px;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+  body.tltown-yard-farm #tlFarm .tf-pills{flex-basis:100%;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+  body.tltown-yard-farm #tlFarm .tf-pills::-webkit-scrollbar{display:none}
+  body.tltown-yard-farm #tlFarm .tf-pill{flex:0 0 auto;height:28px}
+  body.tltown-yard-farm #tlFarm .tf-fabs{top:calc(92px + env(safe-area-inset-top,0px))!important;left:8px!important;right:8px!important;justify-content:space-between;gap:2px!important;padding:5px 4px}
+  body.tltown-yard-farm #tlFarm .tf-fab{flex:1 1 0!important;width:auto!important;min-width:0}
+}

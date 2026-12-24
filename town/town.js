@@ -105,6 +105,58 @@
     }
     return "";
   }
+  function tierName(tr) {
+    tr = normTier(tr);
+    return tr === "y" ? t("年度会员", "Annual member") : tr === "q" ? t("季度会员", "Quarterly member") : tr === "m" ? t("月度会员", "Monthly member") : "";
+  }
+  function figHtml(o, cls) {
+    if (!o || (o.gender !== "f" && o.gender !== "m")) return "";
+    var g = o.gender, base = (window.CR_ASSET_BASE || "cr/") + "layers_s/";
+    var dress = typeof o.top === "string" && o.top.indexOf("dr_") === 0;
+    var urls = [base + g + "_body.webp"];
+    if (!dress && o.bot) urls.push(base + g + "_bot_" + o.bot + ".webp");
+    if (o.shoe && o.shoe !== "none") urls.push(base + g + "_shoe_" + o.shoe + ".webp");
+    if (o.top) urls.push(base + g + "_top_" + o.top + ".webp");
+    if (o.hair && !(g === "m" && o.hair === "buzz")) urls.push(base + g + "_hair_" + o.hair + ".webp");
+    return '<span class="tt-fig ' + (cls || "") + '">' + urls.map(function (u) { return '<img alt="" src="' + esc(u) + '" onerror="this.style.visibility=\'hidden\'">'; }).join("") + "</span>";
+  }
+  function zoneNameOf(n) {
+    var z = zoneOfPlot(n);
+    return zh() ? ({ bay: "海景湾", market: "中心商业街", forest: "森林溪谷", hill: "山丘庄园" }[z] || "小镇") : z;
+  }
+
+  /* ---------------- Owner profile card (occupied house) ---------------- */
+  function showOwnerCard(plotId, srvPlot, uiPlot) {
+    var mine = !!(S.myPlot && +S.myPlot.plot_no === plotId);
+    var row = srvPlot || {};
+    var ownerId = row.owner_id || (mine ? uid() : null);
+    var real = !!(ownerId && String(ownerId).indexOf("sim-") !== 0 && ownerId !== "local-me");
+    var name = mine ? meName() : (row.owner_name || (uiPlot && uiPlot.owner) || t("邻居", "Neighbor"));
+    var demoPlot = null;
+    try { demoPlot = ((window.TownApp.getState() || {}).plots || []).filter(function (q) { return q.id === plotId; })[0] || null; } catch (_) {}
+    var tier = mine ? myTier() : (row.owner_tier || (real && window.tlMemberTier ? (function () { try { return window.tlMemberTier(ownerId) || ""; } catch (_) { return ""; } })() : "") || (demoPlot && demoPlot.ownerTier) || "");
+    var outfit = mine ? resolveChatOutfit() : (row.owner_outfit || null);
+    var isFriend = real && (S.friends || []).some(function (f) { return f && String(f.id) === String(ownerId); });
+    var fig = figHtml(outfit) || '<span class="tt-fig tt-fig-txt">' + esc(String(name)[0] || "?") + "</span>";
+    var html =
+      '<div class="tt-prof">' +
+        '<div class="tt-prof-fig">' + fig + "</div>" +
+        '<div class="tt-prof-main">' +
+          '<div class="tt-prof-name"><b>' + esc(name) + "</b>" + (mine ? '<span class="tt-prof-me">' + t("我", "Me") + "</span>" : "") + badgeHtml(tier) + "</div>" +
+          '<div class="tt-prof-sub">' + (tierName(tier) || t("普通用户", "Regular user")) + "</div>" +
+          '<div class="tt-prof-sub">🏡 ' + t("第", "District ") + S.district + t("区", "") + " · " + esc(zoneNameOf(plotId)) + " · #" + plotId +
+            (vipPrime(plotId) ? " " + t("会员庄园", "Member estate") : " " + t("住宅", "House")) + "</div>" +
+        "</div>" +
+      "</div>" +
+      '<div class="row tt-prof-acts">' +
+        '<button type="button" class="tt-btn pri" data-tt="profyard" data-plot="' + plotId + '">' + (mine ? t("进入我的家园", "Enter my home") : t("进入TA的家园", "Visit their home")) + "</button>" +
+        (!mine && real && uid() && !isFriend ? '<button type="button" class="tt-btn" data-tt="proffriend" data-u="' + esc(ownerId) + '">＋ ' + t("加好友", "Add friend") + "</button>" : "") +
+        (!mine && isFriend ? '<span class="tt-prof-friend">👥 ' + t("已是好友", "Friends") + "</span>" : "") +
+        '<button type="button" class="tt-btn" data-tt="close">' + t("关闭", "Close") + "</button>" +
+      "</div>";
+    openSheet(html);
+    S.profTarget = { plotId: plotId, row: row, uiPlot: uiPlot, mine: mine };
+  }
   function defaultChatOutfit() {
     return { gender: "m", hair: "buzz", top: "tee", bot: "khaki", shoe: "none" };
   }
@@ -281,7 +333,8 @@
           mapped.push({
             id: i,
             occupied: true,
-            owner: row.owner_name || (String(row.owner_id) === String(uid()) ? meName() : t("邻居", "Neighbor"))
+            owner: row.owner_name || (String(row.owner_id) === String(uid()) ? meName() : t("邻居", "Neighbor")),
+            ownerTier: row.owner_tier || (String(row.owner_id) === String(uid()) ? myTier() : "")
           });
         } else {
           mapped.push({ id: i, occupied: false, owner: null });
@@ -325,8 +378,8 @@
     }
     syncToTownApp({ silent: true });
     rpc("my_membership_status").then(function (d) {
-      if (d && d.tier) {
-        S.tier = d.tier;
+      if (d && (d.period || d.tier)) {
+        S.tier = normTier(d.period || d.tier) || d.period || d.tier;
         syncToTownApp({ silent: true });
       }
     }).catch(function () {});
@@ -762,6 +815,39 @@
     }
   }
 
+  /* ---------------- Chatroom dress-up over Town ---------------- */
+  function reloadMyOutfit() {
+    if (!uid()) return;
+    rpc("dress_get_state").then(function (r) {
+      var o = r && (r.outfit || r.saved || (r.gender ? r : null));
+      if (o && (o.gender === "f" || o.gender === "m")) {
+        S.chatOutfit = { gender: o.gender, hair: o.hair || (o.gender === "f" ? "bob" : "buzz"), top: o.top || "tee",
+          bot: o.bot || (o.gender === "f" ? "dshorts" : "khaki"), shoe: o.shoe || "none" };
+        lsSet("tl_town_chat_outfit", S.chatOutfit);
+        syncToTownApp({ silent: true });
+      }
+    }).catch(function () {});
+  }
+  function openChatDress() {
+    if (!uid()) { toast(t("登录后就能换装啦", "Log in to change your look")); return true; }
+    var C = window.TLChat;
+    if (!C || typeof C.openDress !== "function") return false;
+    try { C.openDress(); } catch (_) { return false; }
+    var d = $("crDress");
+    if (!d) return false;
+    setCls("tltown-dress", true);
+    if (S.dressMo) S.dressMo.disconnect();
+    S.dressMo = new MutationObserver(function () {
+      if (d.hidden) {
+        S.dressMo.disconnect(); S.dressMo = null;
+        setCls("tltown-dress", false);
+        reloadMyOutfit();
+      }
+    });
+    S.dressMo.observe(d, { attributes: true, attributeFilter: ["hidden"] });
+    return true;
+  }
+
   /* ---------------- Realtime Street Broadcast ---------------- */
   function connectRealtime() {
     var sb = sbClient();
@@ -782,6 +868,27 @@
     if (!btn) return;
     var act = btn.getAttribute("data-tt");
     if (act === "close") { closeSheet(); return; }
+    if (act === "profyard") {
+      var pid = +btn.getAttribute("data-plot");
+      var pt = S.profTarget && S.profTarget.plotId === pid ? S.profTarget : null;
+      closeSheet();
+      if (pt && pt.mine) { enterYard(null, pt.row && pt.row.plot_no ? pt.row : (S.myPlot || { plot_no: pid, zone: zoneOfPlot(pid), vip_prime: vipPrime(pid), owner_name: meName() })); return; }
+      var tg = (pt && pt.row && pt.row.plot_no) ? pt.row : { plot_no: pid, zone: zoneOfPlot(pid), vip_prime: vipPrime(pid), owner_id: "sim-" + pid, owner_name: (pt && pt.uiPlot && pt.uiPlot.owner) || t("邻居", "Neighbor") };
+      enterYard(tg, tg);
+      return;
+    }
+    if (act === "proffriend") {
+      var fu = btn.getAttribute("data-u");
+      if (!fu) return;
+      btn.disabled = true;
+      rpc("farm_add_friend", { p_friend: fu }).then(function (r) {
+        if (r && r.ok === false) { btn.disabled = false; toast(t("加好友失败，请稍后再试", "Could not add friend")); return; }
+        btn.outerHTML = '<span class="tt-prof-friend">👥 ' + t("已是好友", "Friends") + "</span>";
+        toast(t("已加为好友", "Friend added"));
+        rpc("farm_friends").then(function (rows) { if (Array.isArray(rows)) S.friends = rows; }).catch(function () {});
+      }).catch(function () { btn.disabled = false; toast(t("加好友失败，请稍后再试", "Could not add friend")); });
+      return;
+    }
     if (act === "buy") { buyItem(btn.getAttribute("data-k")); return; }
     if (act === "interview") { closeSheet(); leaveTownThen("/interview/?src=town"); return; }
     if (act === "life") {
@@ -866,13 +973,12 @@
       var isMine = !!(S.myPlot && +S.myPlot.plot_no === plotId);
 
       if (isMine) {
-        enterYard(null, srvPlot || { plot_no: plotId, zone: zoneOfPlot(plotId), vip_prime: vipPrime(plotId), owner_name: meName() });
+        showOwnerCard(plotId, srvPlot, uiPlot);
         return;
       }
       var occupied = srvPlot ? !!srvPlot.owner_id : !!(uiPlot && uiPlot.occupied);
       if (occupied) {
-        var target = srvPlot || { plot_no: plotId, zone: zoneOfPlot(plotId), vip_prime: vipPrime(plotId), owner_id: "sim-" + plotId, owner_name: (uiPlot && uiPlot.owner) || t("邻居", "Neighbor") };
-        enterYard(target, target);
+        showOwnerCard(plotId, srvPlot, uiPlot);
         return;
       }
       // Empty plot: VIP estates are members-only
@@ -899,7 +1005,18 @@
     window.TownApp.onOpenFriends = openFriendsList;
 
     window.TownApp.onOpenOutfit = function () {
-      // Mia's native #outfitOverlay opens automatically
+      return openChatDress();
+    };
+    window.TownApp.onPlotProfile = function (plotId) {
+      plotId = +plotId;
+      var st = window.TownApp.getState();
+      var uiPlot = (st.plots || []).filter(function (p) { return p.id === plotId; })[0];
+      var srvPlot = (S.plots || []).filter(function (p) { return +p.plot_no === plotId; })[0];
+      var mine = !!(S.myPlot && +S.myPlot.plot_no === plotId);
+      var occ = mine || (srvPlot ? !!srvPlot.owner_id : !!(uiPlot && uiPlot.occupied));
+      if (!occ) return false;
+      showOwnerCard(plotId, srvPlot, uiPlot);
+      return true;
     };
 
     window.TownApp.onOutfitChange = function (o) {

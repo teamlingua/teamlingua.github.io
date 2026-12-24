@@ -2157,8 +2157,10 @@ function drawSiteBadge(c, cx, cy, tier, h) {
   const bw = bh * (tr === "m" ? 1.52 : 1.75);
   const x0 = cx - bw / 2, y0 = cy - bh / 2;
   c.save();
-  const g = c.createLinearGradient(x0, y0, x0 + (tr === "m" ? 0 : bw), y0 + bh);
   let stroke = "#B8780A", txt = "#5E3700";
+  const sx = bw / 26, sy = bh / 18;
+  c.translate(x0, y0);
+  const g = c.createLinearGradient(0, 0, tr === "m" ? 0 : bw, bh);
   if (tr === "y") {
     g.addColorStop(0, "#F3E8FF"); g.addColorStop(.35, "#C4A1FF"); g.addColorStop(.7, "#8B5CF6"); g.addColorStop(1, "#5B21B6");
     stroke = "#5B21B6"; txt = "#FFFFFF";
@@ -2169,8 +2171,6 @@ function drawSiteBadge(c, cx, cy, tier, h) {
     g.addColorStop(0, "#FFF1A8"); g.addColorStop(.5, "#FFD34D"); g.addColorStop(1, "#E39A0C");
     stroke = "#B8780A"; txt = "#5E3700";
   }
-  const sx = bw / 26, sy = bh / 18;
-  c.translate(x0, y0);
   c.beginPath();
   c.moveTo(2 * sx, 1.5 * sy);
   c.lineTo(24 * sx, 1.5 * sy);
@@ -2436,12 +2436,13 @@ function render(time) {
   zone.plots.forEach(p => {
     const q = project(p.gate.gx + p.gate.dx * .62, p.gate.gy + p.gate.dy * .62, 0);
     if (p.vip) addLabel(q.x, q.y + 15, [
-      { badgeTier: "m" },
+      { badgeTier: (p.occupied && p.ownerTier) ? p.ownerTier : "m" },
       { text: " #" + p.id + " ", color: "#8a5a00" },
       { text: p.occupied ? p.owner : "待入住", color: "#6d4500" }],
       { bg: "#fff4d2", border: "#e79b00", size: 11.5 }, 1);
     else if (p.occupied) addLabel(q.x, q.y + 15, [
-      { text: "#" + p.id + " · ", color: "#9a7a55" }, { text: p.owner, color: "#17323e" }],
+      { text: "#" + p.id + " · ", color: "#9a7a55" }, { text: p.owner, color: "#17323e" }]
+      .concat(p.ownerTier ? [{ text: " ", color: "#17323e" }, { badgeTier: p.ownerTier }] : []),
       { bg: "rgba(255,248,234,.94)", border: "rgba(220,190,145,.8)", size: 11 }, 1);
     else addLabel(q.x, q.y + 15, [
       { text: "#" + p.id + " · 待入住", color: "#7d95a3" }],
@@ -2672,8 +2673,9 @@ function openPlotInfo(p) {
   walkNear(p.gate.gx + p.gate.dx * .5, p.gate.gy + p.gate.dy * .5);
   const zoneName = ZONE_META[p.zone].name;
   const hasHome = !!state.myPlotId;
+  if (p.occupied && window.TownApp.onPlotProfile && window.TownApp.onPlotProfile(p.id)) return;
   if (p.vip) {
-    const titleHtml = (siteBadgeHtml("m") || "VIP") + " #" + p.id + " · " + escHtml(p.occupied ? p.owner + " 的庄园" : "会员大庄园");
+    const titleHtml = (siteBadgeHtml(p.occupied && p.ownerTier ? p.ownerTier : "m") || "VIP") + " #" + p.id + " · " + escHtml(p.occupied ? p.owner + " 的庄园" : "会员大庄园");
     showInfo("#" + p.id,
       zoneName + " · 会员专属庄园（仅限会员入住）" + (p.occupied ? "" : " · 待入住"),
       p.occupied ? "进院参观" : (hasHome ? "搬入会员庄园" : "申请入住庄园"),
@@ -2848,8 +2850,8 @@ function buildOutfit() {
   });
 }
 $("outfitBtn").addEventListener("click", () => {
+  if (window.TownApp.onOpenOutfit && window.TownApp.onOpenOutfit() === true) return;
   buildOutfit(); openOverlay("outfitOverlay");
-  window.TownApp.onOpenOutfit();
 });
 
 /* ---------------- 底部栏 ---------------- */
@@ -3069,7 +3071,8 @@ window.TownApp = {
     if (!v) return;
     toast(v.reserved ? v.name + "筹备中，敬请期待" : "打开「" + v.name + "」（演示：真实功能待接入）");
   },
-  onOpenOutfit() { console.log("[TownApp] onOpenOutfit"); },
+  onOpenOutfit() { return false; },
+  onPlotProfile: null,
   onNavTab(tabKey) { console.log("[TownApp] onNavTab", tabKey); },
   onSay(text) { console.log("[TownApp] onSay", text); },
   onGreet(playerId) { console.log("[TownApp] onGreet", playerId); },
@@ -3086,6 +3089,7 @@ window.TownApp = {
         if (!p) return;
         if ("occupied" in item) p.occupied = !!item.occupied;
         if ("owner" in item) p.owner = item.owner ? String(item.owner).slice(0, 24) : null;
+        if ("ownerTier" in item) p.ownerTier = normTier(item.ownerTier);
         if ("variant" in item) p.variant = [0, 1, 2].includes(item.variant) ? item.variant : p.variant;
         if (!p.occupied) p.owner = null;
         else if (!p.owner) p.owner = "邻居";
@@ -3150,7 +3154,7 @@ window.TownApp = {
       zone: state.zone, coins: state.coins,
       districtNo: state.districtNo || 1,
       myPlotId: state.myPlotId || null,
-      plots: ALL_PLOTS.map(p => ({ id: p.id, zone: p.zone, vip: p.vip, occupied: p.occupied, owner: p.owner })),
+      plots: ALL_PLOTS.map(p => ({ id: p.id, zone: p.zone, vip: p.vip, occupied: p.occupied, owner: p.owner, ownerTier: p.ownerTier || "" })),
       players: state.players.map(pl => Object.assign({}, pl)),
       myPlayer: Object.assign({}, state.myPlayer)
     };
