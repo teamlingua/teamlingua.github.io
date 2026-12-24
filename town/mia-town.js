@@ -1,7 +1,7 @@
 /* TeamLingua Town — Mia 3D Clay Isometric Engine (wrapped for TeamLingua integration) */
 (function () {
   "use strict";
-  const STAGE_HTML = "<div id=\"stage\">\n  <canvas id=\"game\" aria-label=\"小镇场景，点击小路走动\"></canvas>\n\n  <div id=\"topbar\">\n    <div id=\"topLeftWrap\">\n      <button type=\"button\" id=\"backHomeBtn\" class=\"glass\" title=\"返回 TeamLingua 首页\" aria-label=\"返回首页\">\n        <svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M15 18l-6-6 6-6\"/></svg>\n        <span>返回首页</span>\n      </button>\n      <div id=\"zoneCapsule\" class=\"glass\">\n      <span id=\"zoneName\"><small>第1区 ·</small> 海景湾</span>\n      <button class=\"iconBtn\" id=\"mapBtn\" title=\"小地图\" aria-label=\"小地图\">\n        <svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M9 4 3.5 6v14L9 18l6 2 5.5-2V4L15 6 9 4Z\"/><path d=\"M9 4v14M15 6v14\"/></svg>\n      </button>\n      <button class=\"iconBtn\" id=\"outfitBtn\" title=\"换装\" aria-label=\"换装\">\n        <svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M8.5 4.5 3 8l2.5 3L8 9.5V20h8V9.5l2.5 1.5L21 8l-5.5-3.5a3.5 3.5 0 0 1-7 0Z\"/></svg>\n      </button>\n    </div>\n    </div>\n    <div id=\"coinCapsule\" class=\"glass\"><span class=\"coinDot\">金</span><span id=\"coinNum\">12,580</span></div>\n  </div>\n\n  <div id=\"sideTools\">\n    <button class=\"glass\" id=\"zoomIn\" aria-label=\"放大\">+</button>\n    <button class=\"glass\" id=\"zoomOut\" aria-label=\"缩小\">−</button>\n    <button class=\"glass\" id=\"recenter\" aria-label=\"回到我身边\" title=\"回到我身边\">\n      <svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\"><circle cx=\"12\" cy=\"12\" r=\"3.2\"/><path d=\"M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3\"/></svg>\n    </button>\n  </div>\n\n  <div id=\"toast\" class=\"glass\" role=\"status\"></div>\n  <div id=\"hint\" class=\"glass\">点小路走动 · 拖动逛小镇 · 点大门串门</div>\n\n  <div id=\"quick\" class=\"glass\">\n    <button id=\"qGreet\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M7 11.5V21H4a1 1 0 0 1-1-1v-7.5A1.5 1.5 0 0 1 4.5 11H7Zm0 0 4.2-6.6A1.8 1.8 0 0 1 14.6 6L13.4 9.5H19a2 2 0 0 1 2 2.4l-1.2 6A2 2 0 0 1 17.8 19.5H7\"/></svg>打招呼</button>\n    <span class=\"sep\"></span>\n    <button id=\"qSay\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M21 12a8 8 0 0 1-8 8H4l2.3-2.9A8 8 0 1 1 21 12Z\"/><path d=\"M8.5 11h.01M12 11h.01M15.5 11h.01\"/></svg>说话</button>\n    <span class=\"sep\"></span>\n    <button id=\"qEnter\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M14 4h5a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-5\"/><path d=\"M3 12h11M10.5 7.5 15 12l-4.5 4.5\"/></svg><span id=\"qEnterText\">进院</span></button>\n  </div>\n\n  <form id=\"sayBar\" class=\"glass\">\n    <input id=\"sayInput\" maxlength=\"40\" placeholder=\"说点什么…\" autocomplete=\"off\" aria-label=\"说话内容\">\n    <button id=\"saySend\" type=\"submit\">发送</button>\n  </form>\n\n  <nav id=\"bottomNav\" class=\"glass\" aria-label=\"小镇菜单\">\n    <button data-tab=\"zone\" class=\"active\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M9 4 3.5 6v14L9 18l6 2 5.5-2V4L15 6 9 4Z\"/><path d=\"M9 4v14M15 6v14\"/></svg>街区</button>\n    <button data-tab=\"home\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m4 11 8-7 8 7\"/><path d=\"M6.5 9.5V20h11V9.5\"/><path d=\"M10 20v-5h4v5\"/></svg>我家</button>\n    <button data-tab=\"friends\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"9\" cy=\"8.5\" r=\"3.2\"/><path d=\"M3.5 20c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5\"/><path d=\"M15.5 5.8a3.2 3.2 0 0 1 0 5.9M17.8 15.4c1.6.7 2.5 2.2 2.9 4.6\"/></svg>好友</button>\n    <button data-tab=\"study\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5Z\"/><path d=\"M4 18V5.5M20 18H6.5A2.5 2.5 0 0 0 4 20.5\"/></svg>学习</button>\n  </nav>\n\n  <!-- minimap -->\n  <div class=\"overlay\" id=\"mapOverlay\">\n    <div class=\"sheet glass\" role=\"dialog\" aria-label=\"小地图\">\n      <div class=\"sheetHead\"><div><h2>第1区 · 小地图</h2><p class=\"sub\">点任意街区直接过去逛逛</p></div>\n      <button class=\"closeBtn\" data-close=\"mapOverlay\" aria-label=\"关闭\">✕</button></div>\n      <div id=\"mapGrid\"></div>\n      <div class=\"mapLegend\">\n        <span><i style=\"background:#ffc93c\"></i>VIP 庄园</span>\n        <span><i style=\"background:#9b6dd6\"></i>公共场所</span>\n        <span><i style=\"background:#f4a259\"></i>住宅地</span>\n        <span><i style=\"background:#e63946;border-radius:50%\"></i>我在这里</span>\n      </div>\n    </div>\n  </div>\n\n  <!-- outfit -->\n  <div class=\"overlay\" id=\"outfitOverlay\">\n    <div class=\"sheet glass\" role=\"dialog\" aria-label=\"换装\">\n      <div class=\"sheetHead\"><div><h2>换装</h2><p class=\"sub\">挑一套今天逛小镇的衣服</p></div>\n      <button class=\"closeBtn\" data-close=\"outfitOverlay\" aria-label=\"关闭\">✕</button></div>\n      <p class=\"sub\" style=\"margin-bottom:6px;font-weight:700;color:#33586b\">上衣颜色</p>\n      <div class=\"swatches\" id=\"outfitSwatches\"></div>\n      <p class=\"sub\" style=\"margin:16px 0 6px;font-weight:700;color:#33586b\">发型</p>\n      <div class=\"hairRow\" id=\"hairRow\"></div>\n    </div>\n  </div>\n\n  <!-- generic list sheet (friends / study) -->\n  <div class=\"overlay\" id=\"listOverlay\">\n    <div class=\"sheet glass\" role=\"dialog\">\n      <div class=\"sheetHead\"><div><h2 id=\"listTitle\"></h2><p class=\"sub\" id=\"listSub\"></p></div>\n      <button class=\"closeBtn\" data-close=\"listOverlay\" aria-label=\"关闭\">✕</button></div>\n      <div id=\"listBody\"></div>\n    </div>\n  </div>\n\n  <!-- plot / venue info -->\n  <div class=\"overlay\" id=\"infoOverlay\">\n    <div class=\"sheet glass\" id=\"infoSheet\" role=\"dialog\">\n      <div class=\"sheetHead\"><div><h2 id=\"infoTitle\"></h2><p class=\"sub\" id=\"infoSub\" style=\"margin-bottom:0\"></p></div>\n      <button class=\"closeBtn\" data-close=\"infoOverlay\" aria-label=\"关闭\">✕</button></div>\n      <button class=\"bigBtn\" id=\"infoAction\">进去看看</button>\n    </div>\n  </div>\n\n  <div id=\"fade\"></div>\n  <div id=\"loading\" aria-hidden=\"true\"><div><div class=\"spin\"></div>小镇加载中…</div></div>\n</div>";
+  const STAGE_HTML = "<div id=\"stage\">\n  <canvas id=\"game\" aria-label=\"小镇场景，点击小路走动\"></canvas>\n\n  <div id=\"topbar\">\n    <div id=\"topLeftWrap\" class=\"glass\">\n      <button type=\"button\" id=\"backHomeBtn\" title=\"返回 TeamLingua 首页\" aria-label=\"返回首页\">\n        <svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M15 18l-6-6 6-6\"/></svg>\n        <span>首页</span>\n      </button>\n      <span class=\"topSep\" aria-hidden=\"true\"></span>\n      <div id=\"zoneCapsule\">\n        <span id=\"zoneName\"><small>第1区 ·</small> 海景湾</span>\n        <button class=\"iconBtn\" id=\"mapBtn\" title=\"小地图\" aria-label=\"小地图\">\n          <svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M9 4 3.5 6v14L9 18l6 2 5.5-2V4L15 6 9 4Z\"/><path d=\"M9 4v14M15 6v14\"/></svg>\n        </button>\n        <button class=\"iconBtn\" id=\"outfitBtn\" title=\"换装\" aria-label=\"换装\">\n          <svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M8.5 4.5 3 8l2.5 3L8 9.5V20h8V9.5l2.5 1.5L21 8l-5.5-3.5a3.5 3.5 0 0 1-7 0Z\"/></svg>\n        </button>\n      </div>\n    </div>\n    <div id=\"coinCapsule\" class=\"glass\"><span class=\"coinDot\">金</span><span id=\"coinNum\">12,580</span></div>\n  </div>\n\n  <div id=\"unhomedBanner\" class=\"glass\" hidden>\n    <span class=\"uhText\">🏠 还没安家？免费选一块空地吧</span>\n    <button type=\"button\" id=\"uhPickBtn\">选空地</button>\n    <button type=\"button\" id=\"uhCloseBtn\" aria-label=\"关闭\">×</button>\n  </div>\n\n  <div id=\"sideTools\" class=\"glass\">\n    <button id=\"zoomIn\" aria-label=\"放大\">+</button>\n    <button id=\"zoomOut\" aria-label=\"缩小\">−</button>\n    <button id=\"recenter\" aria-label=\"回到我身边\" title=\"回到我身边\">\n      <svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\"><circle cx=\"12\" cy=\"12\" r=\"3.2\"/><path d=\"M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3\"/></svg>\n    </button>\n  </div>\n\n  <div id=\"toast\" class=\"glass\" role=\"status\"></div>\n  <div id=\"hint\" class=\"glass\">点小路走动 · 拖动逛小镇 · 点大门串门</div>\n\n  <div id=\"quick\" class=\"glass\">\n    <button id=\"qGreet\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M7 11.5V21H4a1 1 0 0 1-1-1v-7.5A1.5 1.5 0 0 1 4.5 11H7Zm0 0 4.2-6.6A1.8 1.8 0 0 1 14.6 6L13.4 9.5H19a2 2 0 0 1 2 2.4l-1.2 6A2 2 0 0 1 17.8 19.5H7\"/></svg>打招呼</button>\n    <span class=\"sep\"></span>\n    <button id=\"qSay\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M21 12a8 8 0 0 1-8 8H4l2.3-2.9A8 8 0 1 1 21 12Z\"/><path d=\"M8.5 11h.01M12 11h.01M15.5 11h.01\"/></svg>说话</button>\n    <span class=\"sep\"></span>\n    <button id=\"qEnter\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M14 4h5a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-5\"/><path d=\"M3 12h11M10.5 7.5 15 12l-4.5 4.5\"/></svg><span id=\"qEnterText\">进院</span></button>\n  </div>\n\n  <form id=\"sayBar\" class=\"glass\">\n    <input id=\"sayInput\" maxlength=\"40\" placeholder=\"说点什么…\" autocomplete=\"off\" aria-label=\"说话内容\">\n    <button id=\"saySend\" type=\"submit\">发送</button>\n  </form>\n\n  <nav id=\"bottomNav\" class=\"glass\" aria-label=\"小镇菜单\">\n    <button data-tab=\"zone\" class=\"active\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M9 4 3.5 6v14L9 18l6 2 5.5-2V4L15 6 9 4Z\"/><path d=\"M9 4v14M15 6v14\"/></svg>街区</button>\n    <button data-tab=\"home\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m4 11 8-7 8 7\"/><path d=\"M6.5 9.5V20h11V9.5\"/><path d=\"M10 20v-5h4v5\"/></svg>我家</button>\n    <button data-tab=\"friends\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"9\" cy=\"8.5\" r=\"3.2\"/><path d=\"M3.5 20c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5\"/><path d=\"M15.5 5.8a3.2 3.2 0 0 1 0 5.9M17.8 15.4c1.6.7 2.5 2.2 2.9 4.6\"/></svg>好友</button>\n    <button data-tab=\"study\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5Z\"/><path d=\"M4 18V5.5M20 18H6.5A2.5 2.5 0 0 0 4 20.5\"/></svg>学习</button>\n  </nav>\n\n  <!-- minimap -->\n  <div class=\"overlay\" id=\"mapOverlay\">\n    <div class=\"sheet glass\" role=\"dialog\" aria-label=\"小地图\">\n      <div class=\"sheetHead\"><div><h2>第1区 · 小地图</h2><p class=\"sub\">点任意街区直接过去逛逛</p></div>\n      <button class=\"closeBtn\" data-close=\"mapOverlay\" aria-label=\"关闭\">✕</button></div>\n      <div id=\"mapGrid\"></div>\n      <div class=\"mapLegend\">\n        <span><i style=\"background:#ffc93c\"></i>VIP 庄园</span>\n        <span><i style=\"background:#9b6dd6\"></i>公共场所</span>\n        <span><i style=\"background:#f4a259\"></i>住宅地</span>\n        <span><i style=\"background:#e63946;border-radius:50%\"></i>我在这里</span>\n      </div>\n    </div>\n  </div>\n\n  <!-- outfit -->\n  <div class=\"overlay\" id=\"outfitOverlay\">\n    <div class=\"sheet glass\" role=\"dialog\" aria-label=\"换装\">\n      <div class=\"sheetHead\"><div><h2>换装</h2><p class=\"sub\">挑一套今天逛小镇的衣服</p></div>\n      <button class=\"closeBtn\" data-close=\"outfitOverlay\" aria-label=\"关闭\">✕</button></div>\n      <p class=\"sub\" style=\"margin-bottom:6px;font-weight:700;color:#33586b\">上衣颜色</p>\n      <div class=\"swatches\" id=\"outfitSwatches\"></div>\n      <p class=\"sub\" style=\"margin:16px 0 6px;font-weight:700;color:#33586b\">发型</p>\n      <div class=\"hairRow\" id=\"hairRow\"></div>\n    </div>\n  </div>\n\n  <!-- generic list sheet (friends / study) -->\n  <div class=\"overlay\" id=\"listOverlay\">\n    <div class=\"sheet glass\" role=\"dialog\">\n      <div class=\"sheetHead\"><div><h2 id=\"listTitle\"></h2><p class=\"sub\" id=\"listSub\"></p></div>\n      <button class=\"closeBtn\" data-close=\"listOverlay\" aria-label=\"关闭\">✕</button></div>\n      <div id=\"listBody\"></div>\n    </div>\n  </div>\n\n  <!-- plot / venue info -->\n  <div class=\"overlay\" id=\"infoOverlay\">\n    <div class=\"sheet glass\" id=\"infoSheet\" role=\"dialog\">\n      <div class=\"sheetHead\"><div><h2 id=\"infoTitle\"></h2><p class=\"sub\" id=\"infoSub\" style=\"margin-bottom:0\"></p></div>\n      <button class=\"closeBtn\" data-close=\"infoOverlay\" aria-label=\"关闭\">✕</button></div>\n      <button class=\"bigBtn\" id=\"infoAction\">进去看看</button>\n    </div>\n  </div>\n\n  <div id=\"fade\"></div>\n  <div id=\"loading\" aria-hidden=\"true\"><div><div class=\"spin\"></div>小镇加载中…</div></div>\n</div>";
   let mounted = false;
 
   function mount(rootEl) {
@@ -406,7 +406,7 @@ const ALL_PLOTS = Object.values(ZONES).flatMap(z => z.plots);
 const state = {
   zone: "bay", coins: 12580,
   myPlayer: { id: "me", name: "WeiWei", badge: "SVIP", zone: "bay", x: 16.5, y: 15.5,
-              outfit: "#2f9be8", hair: "#3a2a20", hairStyle: 0, skin: "#ffd9b3" },
+              outfit: "#2f9be8", hair: "#3a2a20", hairStyle: 0, skin: "#ffd9b3", tier: "", chatOutfit: { gender: "m", hair: "buzz", top: "tee", bot: "khaki", shoe: "none" }, pet: null },
   players: [
     { id: "mia",   name: "Mia",    badge: "VIP", zone: "bay",    x: 17.5, y: 6.5, outfit: "#ff7eb0", hair: "#5a3a26", hairStyle: 1, skin: "#ffe0c2" },
     { id: "sofia", name: "Sofia",  badge: "",    zone: "market", x: 16.5, y: 22.5, outfit: "#ffb03a", hair: "#8a5a2a", hairStyle: 1, skin: "#ffd9b3" },
@@ -1166,10 +1166,7 @@ function fenceRun(c, x0, y0, x1, y1, gateT, vip, lowHedge) {
       line(c, a, b, "#f4ecd9", 10);
       line(c, { x: a.x, y: a.y - 5.5 }, { x: b.x, y: b.y - 5.5 }, "#e8b13c", 2.6);
       const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
-      c.fillStyle = "#ffc93c"; c.strokeStyle = "#b57f00"; c.lineWidth = 1.6;
-      c.beginPath(); c.roundRect(mx - 16, my - 9, 32, 18, 7); c.fill(); c.stroke();
-      c.fillStyle = "#7a5200"; c.font = "900 11px sans-serif";
-      c.textAlign = "center"; c.textBaseline = "middle"; c.fillText("VIP", mx, my + .5);
+      drawSiteBadge(c, mx, my, "m", 20);
     }
   }
 }
@@ -1902,10 +1899,87 @@ function drawRail(c, x0, y0, x1, y1, color) {
   });
 }
 
-/* ---------------- 人物（大头小身 Q 版） ---------------- */
+/* ---------------- 人物（聊天室形象 + 跟随宠物） ---------------- */
 const actorAnim = new Map();
+const extImgCache = new Map();
+function getExtImg(url) {
+  if (!url) return null;
+  let rec = extImgCache.get(url);
+  if (rec) return rec;
+  const img = new Image();
+  rec = { img, ok: false, err: false };
+  img.onload = () => { rec.ok = img.naturalWidth > 0; };
+  img.onerror = () => { rec.err = true; };
+  img.src = url;
+  extImgCache.set(url, rec);
+  return rec;
+}
+function chatLayerUrls(o) {
+  if (!o || (o.gender !== "f" && o.gender !== "m")) return null;
+  const g = o.gender;
+  const base = (window.CR_ASSET_BASE || "cr/") + "layers_s/";
+  const isDress = typeof o.top === "string" && o.top.indexOf("dr_") === 0;
+  const urls = [base + g + "_body.webp"];
+  if (!isDress && o.bot) urls.push(base + g + "_bot_" + o.bot + ".webp");
+  if (o.shoe && o.shoe !== "none") urls.push(base + g + "_shoe_" + o.shoe + ".webp");
+  if (o.top) urls.push(base + g + "_top_" + o.top + ".webp");
+  if (o.hair && !(g === "m" && o.hair === "buzz")) urls.push(base + g + "_hair_" + o.hair + ".webp");
+  return urls;
+}
+function drawTrailingPet(c, pl, a, time) {
+  if (!pl.pet || !pl.pet.src) return;
+  const rec = getExtImg(pl.pet.src);
+  if (!rec || !rec.ok) return;
+  if (typeof a.petX !== "number" || Math.hypot(a.petX - pl.x, a.petY - pl.y) > 4.5) {
+    a.petX = pl.x - (a.dir < 0 ? -.68 : .68);
+    a.petY = pl.y + .36;
+  } else {
+    const tx = pl.x - (a.dir < 0 ? -.68 : .68);
+    const ty = pl.y + .36;
+    const dist = Math.hypot(tx - a.petX, ty - a.petY);
+    if (dist > .06) {
+      const sp = Math.min(1, .11 + dist * .08);
+      a.petX += (tx - a.petX) * sp;
+      a.petY += (ty - a.petY) * sp;
+    }
+  }
+  const p = P(a.petX, a.petY);
+  const petBob = a.moving ? Math.abs(Math.sin(a.phase * 1.15 + .8)) * 5.2
+    : (REDUCED ? 0 : Math.sin(time * 2.8 + pl.x) * 1.6);
+  const h = 44;
+  const w = h * (rec.img.naturalWidth / Math.max(1, rec.img.naturalHeight));
+  shadow(c, a.petX, a.petY, Math.max(15, w * .38), Math.max(7, w * .17), .26);
+  c.save();
+  c.translate(p.x, p.y - petBob);
+  if (a.dir < 0) c.scale(-1, 1);
+  c.drawImage(rec.img, -w / 2, -h + 4, w, h);
+  c.restore();
+}
 function drawCharacter(c, pl, time) {
   const a = actorAnim.get(pl.id) || { moving: false, dir: 1, phase: 0 };
+  if (!actorAnim.has(pl.id)) actorAnim.set(pl.id, a);
+  drawTrailingPet(c, pl, a, time);
+
+  const chatUrls = pl.chatOutfit ? chatLayerUrls(pl.chatOutfit) : null;
+  if (chatUrls && chatUrls.length) {
+    const recs = chatUrls.map(getExtImg);
+    if (recs[0] && recs[0].ok) {
+      const p = P(pl.x, pl.y);
+      const bob = a.moving ? Math.abs(Math.sin(a.phase)) * 5.8
+        : (REDUCED ? 0 : Math.sin(time * 2.2 + pl.x * 2) * 1.4);
+      const h = 88;
+      const w = h * (recs[0].img.naturalWidth / Math.max(1, recs[0].img.naturalHeight));
+      shadow(c, pl.x, pl.y, 20, 9, .3);
+      c.save();
+      c.translate(p.x, p.y - bob);
+      if (a.moving) c.rotate(Math.sin(a.phase) * .035);
+      if (a.dir < 0) c.scale(-1, 1);
+      recs.forEach(r => { if (r && r.ok) c.drawImage(r.img, -w / 2, -h + 5, w, h); });
+      c.restore();
+      return;
+    }
+  }
+
   const byOutfit = { "#2f9be8": "char-blue", "#ff7eb0": "char-pink", "#9b6dd6": "char-purple",
     "#58b368": "char-green", "#3fc1c9": "char-blue", "#ffb03a": "char-pink", "#e85d4a": "char-pink" };
   const charSprite = pl.id === "me"
@@ -2062,11 +2136,72 @@ function findPath(zone, sx, sy, tx, ty) {
 /* ---------------- 渲染主循环 ---------------- */
 const bubbles = new Map();       // playerId -> { text, until }
 let destMarker = null, badMarker = null;
+function normTier(v) {
+  if (v === "y" || v === "SVIP") return "y";
+  if (v === "q" || v === "VIP+") return "q";
+  if (v === "m" || v === "VIP") return "m";
+  return "";
+}
+function siteBadgeHtml(v) {
+  const tr = normTier(v);
+  if (!tr) return "";
+  if (typeof window.tlMemberBadgeFor === "function") {
+    try { return window.tlMemberBadgeFor(tr) || ""; } catch (_) {}
+  }
+  return "";
+}
+function drawSiteBadge(c, cx, cy, tier, h) {
+  const tr = normTier(tier) || "m";
+  const label = tr === "y" ? "SVIP" : tr === "q" ? "VIP+" : "VIP";
+  const bh = h || 16;
+  const bw = bh * (tr === "m" ? 1.52 : 1.75);
+  const x0 = cx - bw / 2, y0 = cy - bh / 2;
+  c.save();
+  const g = c.createLinearGradient(x0, y0, x0 + (tr === "m" ? 0 : bw), y0 + bh);
+  let stroke = "#B8780A", txt = "#5E3700";
+  if (tr === "y") {
+    g.addColorStop(0, "#F3E8FF"); g.addColorStop(.35, "#C4A1FF"); g.addColorStop(.7, "#8B5CF6"); g.addColorStop(1, "#5B21B6");
+    stroke = "#5B21B6"; txt = "#FFFFFF";
+  } else if (tr === "q") {
+    g.addColorStop(0, "#FFE6DD"); g.addColorStop(.5, "#F3B5A3"); g.addColorStop(1, "#C97A62");
+    stroke = "#B0644E"; txt = "#5A281A";
+  } else {
+    g.addColorStop(0, "#FFF1A8"); g.addColorStop(.5, "#FFD34D"); g.addColorStop(1, "#E39A0C");
+    stroke = "#B8780A"; txt = "#5E3700";
+  }
+  const sx = bw / 26, sy = bh / 18;
+  c.translate(x0, y0);
+  c.beginPath();
+  c.moveTo(2 * sx, 1.5 * sy);
+  c.lineTo(24 * sx, 1.5 * sy);
+  c.lineTo(22.8 * sx, 10.7 * sy);
+  c.bezierCurveTo(22.4 * sx, 13.5 * sy, 19.5 * sx, 15 * sy, 13 * sx, 17.3 * sy);
+  c.bezierCurveTo(6.5 * sx, 15 * sy, 3.6 * sx, 13.5 * sy, 3.2 * sx, 10.7 * sy);
+  c.closePath();
+  c.fillStyle = g; c.fill();
+  c.strokeStyle = stroke; c.lineWidth = 1.1; c.stroke();
+  c.beginPath(); c.moveTo(4 * sx, 3 * sy); c.lineTo(22 * sx, 3 * sy);
+  c.strokeStyle = "rgba(255,255,255,.78)"; c.lineWidth = 1; c.stroke();
+  c.fillStyle = txt;
+  c.font = "900 " + Math.max(8, Math.round(bh * .52)) + "px 'PingFang SC',system-ui,sans-serif";
+  c.textAlign = "center"; c.textBaseline = "middle";
+  c.fillText(label, bw / 2, bh * .5);
+  c.restore();
+  return bw;
+}
+function segWidth(c, s, size) {
+  if (s.badgeTier) {
+    const bh = (size || 12) + 4;
+    return bh * (normTier(s.badgeTier) === "m" ? 1.52 : 1.75) + 4;
+  }
+  return c.measureText(s.text || "").width;
+}
 function pill(c, x, y, segments, opts) {
   opts = opts || {};
-  c.font = (opts.weight || 700) + " " + (opts.size || 12) + "px 'PingFang SC','Microsoft YaHei',sans-serif";
-  const widths = segments.map(s => c.measureText(s.text).width);
-  const w = widths.reduce((a, b) => a + b, 0) + 18, h = (opts.size || 12) + 11;
+  const size = opts.size || 12;
+  c.font = (opts.weight || 700) + " " + size + "px 'PingFang SC','Microsoft YaHei',sans-serif";
+  const widths = segments.map(s => segWidth(c, s, size));
+  const w = widths.reduce((a, b) => a + b, 0) + 18, h = size + 11;
   c.save();
   c.shadowColor = "rgba(20,50,66,.28)"; c.shadowBlur = 7; c.shadowOffsetY = 2.5;
   c.fillStyle = opts.bg || "rgba(255,255,255,.92)";
@@ -2075,12 +2210,22 @@ function pill(c, x, y, segments, opts) {
   c.restore();
   c.textAlign = "left"; c.textBaseline = "middle";
   let cx = x - w / 2 + 9;
-  segments.forEach((s, i) => { c.fillStyle = s.color || "#22485c"; c.fillText(s.text, cx, y + .5); cx += widths[i]; });
+  segments.forEach((s, i) => {
+    if (s.badgeTier) {
+      drawSiteBadge(c, cx + widths[i] / 2, y, s.badgeTier, size + 4);
+      c.font = (opts.weight || 700) + " " + size + "px 'PingFang SC','Microsoft YaHei',sans-serif";
+      c.textAlign = "left"; c.textBaseline = "middle";
+    } else {
+      c.fillStyle = s.color || "#22485c";
+      c.fillText(s.text, cx, y + .5);
+    }
+    cx += widths[i];
+  });
   return w;
 }
 function pillWidth(c, segments, size, weight) {
   c.font = (weight || 700) + " " + size + "px 'PingFang SC','Microsoft YaHei',sans-serif";
-  return segments.reduce((a, seg) => a + c.measureText(seg.text).width, 0) + 18;
+  return segments.reduce((a, seg) => a + segWidth(c, seg, size), 0) + 18;
 }
 function drawBubble(c, x, y, text) {
   const size = 13, maxChars = 15, lines = [];
@@ -2291,9 +2436,10 @@ function render(time) {
   zone.plots.forEach(p => {
     const q = project(p.gate.gx + p.gate.dx * .62, p.gate.gy + p.gate.dy * .62, 0);
     if (p.vip) addLabel(q.x, q.y + 15, [
-      { text: "♛ #" + p.id + " ", color: "#8a5a00" },
+      { badgeTier: "m" },
+      { text: " #" + p.id + " ", color: "#8a5a00" },
       { text: p.occupied ? p.owner : "待入住", color: "#6d4500" }],
-      { bg: "#ffd76a", border: "#e79b00", size: 11.5 }, 1);
+      { bg: "#fff4d2", border: "#e79b00", size: 11.5 }, 1);
     else if (p.occupied) addLabel(q.x, q.y + 15, [
       { text: "#" + p.id + " · ", color: "#9a7a55" }, { text: p.owner, color: "#17323e" }],
       { bg: "rgba(255,248,234,.94)", border: "rgba(220,190,145,.8)", size: 11 }, 1);
@@ -2314,8 +2460,8 @@ function render(time) {
     const q = project(pl.x, pl.y, 3.05);
     if (!inView(q)) return;
     const segs = [{ text: pl.name, color: "#17323e" }];
-    if (pl.badge) segs.push({ text: " [" + pl.badge + "]",
-      color: pl.badge === "SVIP" ? "#d98e00" : "#e05a8a" });
+    const bTier = normTier(pl.tier || pl.badge);
+    if (bTier) { segs.push({ text: " ", color: "#17323e" }); segs.push({ badgeTier: bTier }); }
     addLabel(q.x, q.y, segs, { size: 12, weight: 800,
       bg: "rgba(255,248,234,.96)", border: pl.id === "me" ? "#3db6e8" : "rgba(220,190,145,.85)" }, 3);
     nameJobs.push({ pl, x: q.x, y: q.y });
@@ -2464,6 +2610,23 @@ let switching = false;
 function refreshZoneUI() {
   $("zoneName").innerHTML = "<small>第" + (state.districtNo || 1) + "区 ·</small> " + ZONE_META[state.zone].name;
   $("coinNum").textContent = state.coins.toLocaleString("en-NZ");
+  updateUnhomedBanner();
+}
+let unhomedDismissed = false;
+function updateUnhomedBanner() {
+  const b = $("unhomedBanner");
+  if (!b) return;
+  const shouldShow = !state.myPlotId && !unhomedDismissed && (state.showUnhomedPrompt !== false);
+  b.hidden = !shouldShow;
+}
+function pickFreePlot() {
+  const curPlots = ZONES[state.zone] ? ZONES[state.zone].plots : [];
+  let target = curPlots.find(p => !p.occupied && !p.vip);
+  if (!target) target = ALL_PLOTS.find(p => !p.occupied && !p.vip);
+  if (!target) { toast("当前街区普通空地已满，可看看其他街区"); return; }
+  const openIt = () => openPlotInfo(target);
+  if (state.zone !== target.zone) switchZone(target.zone, { then: openIt });
+  else openIt();
 }
 function snapCamera() {
   view.camGX = state.myPlayer.x; view.camGY = state.myPlayer.y;
@@ -2491,8 +2654,10 @@ function switchZone(zoneId, opts) {
 
 /* ---------------- 信息卡（地块 / 场所） ---------------- */
 let infoActionFn = null;
-function showInfo(title, sub, actionText, fn) {
-  $("infoTitle").textContent = title; $("infoSub").textContent = sub;
+function showInfo(title, sub, actionText, fn, opts) {
+  if (opts && opts.titleHtml) $("infoTitle").innerHTML = opts.titleHtml;
+  else $("infoTitle").textContent = title;
+  $("infoSub").textContent = sub;
   $("infoAction").textContent = actionText; infoActionFn = fn;
   openOverlay("infoOverlay");
 }
@@ -2500,19 +2665,30 @@ $("infoAction").addEventListener("click", () => {
   closeOverlay("infoOverlay");
   if (infoActionFn) infoActionFn();
 });
+function escHtml(s) {
+  return String(s == null ? "" : s).replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
+}
 function openPlotInfo(p) {
   walkNear(p.gate.gx + p.gate.dx * .5, p.gate.gy + p.gate.dy * .5);
   const zoneName = ZONE_META[p.zone].name;
-  if (p.vip) showInfo("♛ #" + p.id + " · " + (p.occupied ? p.owner + " 的庄园" : "VIP 大庄园"),
-    zoneName + " · 私人庭院 / 泳池 / 喷泉 / 石质拱门" + (p.occupied ? "" : " · 待入住"),
-    p.occupied ? "进院参观" : "申请入住庄园",
-    () => window.TownApp.onEnterPlot(p.id));
-  else if (p.occupied) showInfo("#" + p.id + " · " + p.owner + " 的小屋",
-    zoneName + " · 已入住，敲敲门打个招呼吧", "进院看看",
-    () => window.TownApp.onEnterPlot(p.id));
-  else showInfo("#" + p.id + " · 待入住空地",
-    zoneName + " · 白栅栏小院，搬进来做邻居吧", "申请入住",
-    () => window.TownApp.onEnterPlot(p.id));
+  const hasHome = !!state.myPlotId;
+  if (p.vip) {
+    const titleHtml = (siteBadgeHtml("m") || "VIP") + " #" + p.id + " · " + escHtml(p.occupied ? p.owner + " 的庄园" : "会员大庄园");
+    showInfo("#" + p.id,
+      zoneName + " · 会员专属庄园（仅限会员入住）" + (p.occupied ? "" : " · 待入住"),
+      p.occupied ? "进院参观" : (hasHome ? "搬入会员庄园" : "申请入住庄园"),
+      () => window.TownApp.onEnterPlot(p.id),
+      { titleHtml });
+  } else if (p.occupied) {
+    showInfo("#" + p.id + " · " + p.owner + " 的小屋",
+      zoneName + " · 已入住，敲敲门打个招呼吧", "进院看看",
+      () => window.TownApp.onEnterPlot(p.id));
+  } else {
+    showInfo("#" + p.id + " · 待入住空地",
+      zoneName + (hasHome ? " · 空置小院，可使用搬家券搬来这里" : " · 免费入住，零门槛选作你的小镇新家"),
+      hasHome ? "搬家到这里" : "免费入住",
+      () => window.TownApp.onEnterPlot(p.id));
+  }
 }
 function openVenueInfo(v) {
   walkNear(v.gate.gx + v.gate.dx * .5, v.gate.gy + v.gate.dy * .5);
@@ -2692,16 +2868,19 @@ function goHome() {
   if (state.zone !== home.zone) switchZone(home.zone, { then: go }); else go();
 }
 const safeColor = v => /^#[0-9a-fA-F]{6}$/.test(v || "") ? v : "#58b368";
-const safeBadge = v => (v === "SVIP" || v === "VIP") ? v : "";
+const safeBadge = v => normTier(v) ? (normTier(v) === "y" ? "SVIP" : normTier(v) === "q" ? "VIP+" : "VIP") : "";
 function listRow(avatarText, avatarColor, title, badge, sub, btnText, onClick) {
   const row = document.createElement("button"); row.className = "listRow";
   const av = document.createElement("span"); av.className = "avatar";
   av.style.background = safeColor(avatarColor); av.textContent = avatarText;
   const grow = document.createElement("span"); grow.className = "grow";
   const b = document.createElement("b"); b.textContent = title;
-  if (safeBadge(badge)) {
+  const bHtml = siteBadgeHtml(badge);
+  if (bHtml) {
+    b.insertAdjacentHTML("beforeend", bHtml);
+  } else if (safeBadge(badge)) {
     const bd = document.createElement("span");
-    bd.className = "badge " + badge.toLowerCase(); bd.textContent = badge;
+    bd.className = "badge " + safeBadge(badge).toLowerCase(); bd.textContent = safeBadge(badge);
     b.appendChild(bd);
   }
   const subEl = document.createElement("span"); subEl.textContent = sub;
@@ -2821,35 +3000,50 @@ function handleClick(sx, sy) {
     if (Math.hypot(po.x - w.gx, po.y - w.gy) < 1.9 ||
         Math.hypot(sign.x - sx, sign.y - sy) < 72 * view.zoom + 18) { switchZone(po.to); return; }
   }
-  /* 建筑本体（含屋顶的屏幕命中，靠南的优先） */
+  const tx = Math.floor(w.gx), ty = Math.floor(w.gy);
+  const isRoad = walkableAt(zone, tx, ty);
   const hits = [...zone.venues.map(v => ({ v, d: v.x + v.y })),
                 ...zone.plots.map(p => ({ p, d: p.x + p.y }))].sort((a, b) => b.d - a.d);
+
+  if (isRoad) {
+    /* 道路优先行走：仅当点中位于道路南侧（前景）建筑的高处屋顶时才打开建筑，避免站在门口点路误触房子 */
+    for (const hit of hits) {
+      const o = hit.v || hit.p;
+      const oDepth = (o.x + o.w / 2) + (o.y + o.h / 2);
+      if (oDepth <= (w.gx + w.gy) + 3.0) continue;
+      const ctr = project(o.x + o.w / 2, o.y + o.h / 2);
+      const bw = (hit.p && hit.p.vip ? 280 : hit.v ? 230 : 200) * view.zoom;
+      const baseY = ctr.y + (bw / view.zoom / 4 - 14) * view.zoom;
+      if (Math.abs(sx - ctr.x) < bw * .42 && sy > baseY - bw * 1.05 && sy < baseY - 22 * view.zoom) {
+        if (hit.v) openVenueInfo(hit.v); else openPlotInfo(hit.p);
+        return;
+      }
+    }
+    walkTo(tx + .5, ty + .5);
+    return;
+  }
+
+  /* 非道路区域：先判精准占地，再判屋顶投影 */
+  for (const v of zone.venues) {
+    if (w.gx >= v.x - .2 && w.gx < v.x + v.w + .2 && w.gy >= v.y - .2 && w.gy < v.y + v.h + .2) {
+      openVenueInfo(v); return;
+    }
+  }
+  for (const p of zone.plots) {
+    if (w.gx >= p.x && w.gx < p.x + p.w && w.gy >= p.y && w.gy < p.y + p.h) {
+      openPlotInfo(p); return;
+    }
+  }
   for (const hit of hits) {
     const o = hit.v || hit.p;
     const ctr = project(o.x + o.w / 2, o.y + o.h / 2);
-    const bw = (hit.p && hit.p.vip ? 500 : hit.v ? 300 : 260) * view.zoom;
+    const bw = (hit.p && hit.p.vip ? 280 : hit.v ? 230 : 200) * view.zoom;
     const baseY = ctr.y + (bw / view.zoom / 4 - 14) * view.zoom;
-    if (Math.abs(sx - ctr.x) < bw / 2 && sy > baseY - bw * 1.18 && sy < baseY + 12) {
+    if (Math.abs(sx - ctr.x) < bw / 2 && sy > baseY - bw * 1.1 && sy < baseY + 6) {
       if (hit.v) openVenueInfo(hit.v); else openPlotInfo(hit.p);
       return;
     }
   }
-  /* 公共场所 */
-  for (const v of zone.venues) {
-    if (w.gx >= v.x - .3 && w.gx < v.x + v.w + .3 && w.gy >= v.y - .3 && w.gy < v.y + v.h + .3) {
-      openVenueInfo(v); return;
-    }
-  }
-  /* 住宅地 / 院门 */
-  for (const p of zone.plots) {
-    const gateD = Math.hypot(p.gate.gx - w.gx, p.gate.gy - w.gy);
-    if (gateD < 1.15 || (w.gx >= p.x && w.gx < p.x + p.w && w.gy >= p.y && w.gy < p.y + p.h)) {
-      openPlotInfo(p); return;
-    }
-  }
-  /* 道路行走 */
-  const tx = Math.floor(w.gx), ty = Math.floor(w.gy);
-  if (walkableAt(zone, tx, ty)) { walkTo(tx + .5, ty + .5); return; }
   badMarker = { x: w.gx, y: w.gy, until: performance.now() / 1000 + 1.1 };
   const t = (tx >= 0 && ty >= 0 && tx < GRID && ty < GRID) ? zone.tiles[ty][tx] : "";
   toast(t === "water" || t === "stream" ? "水面不能走哦，沿着小路和木栈道逛吧" : "草地不能踩，点小路走过去吧");
@@ -2924,7 +3118,10 @@ window.TownApp = {
         ? clamp(+state.myPlayer.y, 1, GRID - 1) : ZONE_META[state.zone].spawn[1];
       if ([0, 1, 2].includes(mp.hairStyle)) state.myPlayer.hairStyle = mp.hairStyle;
       state.myPlayer.name = String(state.myPlayer.name || "WeiWei").slice(0, 24);
-      state.myPlayer.badge = safeBadge(state.myPlayer.badge);
+      if ("tier" in mp) state.myPlayer.tier = normTier(mp.tier);
+      state.myPlayer.badge = safeBadge(mp.tier || state.myPlayer.badge);
+      if ("chatOutfit" in mp) state.myPlayer.chatOutfit = mp.chatOutfit || null;
+      if ("pet" in mp) state.myPlayer.pet = mp.pet || null;
       state.myPlayer.outfit = safeColor(state.myPlayer.outfit);
       state.myPlayer.hair = safeColor(state.myPlayer.hair);
       state.myPlayer.skin = safeColor(state.myPlayer.skin);
@@ -2937,6 +3134,7 @@ window.TownApp = {
     [...bubbles.keys()].forEach(id => { if (!liveIds.has(id)) bubbles.delete(id); });
     quickKey = "";
     if ("myPlotId" in data) state.myPlotId = data.myPlotId ? +data.myPlotId : null;
+    if ("showUnhomedPrompt" in data) state.showUnhomedPrompt = !!data.showUnhomedPrompt;
     if (data.districtNo && Number.isFinite(+data.districtNo)) state.districtNo = Math.max(1, +data.districtNo);
     refreshZoneUI();
     if ($("mapOverlay").classList.contains("open")) buildMinimap();
@@ -2989,6 +3187,10 @@ window.TownApp = {
     }
   }
 };
+const uhPickBtn = $("uhPickBtn");
+if (uhPickBtn) uhPickBtn.addEventListener("click", pickFreePlot);
+const uhCloseBtn = $("uhCloseBtn");
+if (uhCloseBtn) uhCloseBtn.addEventListener("click", () => { unhomedDismissed = true; updateUnhomedBanner(); });
 const backHomeBtn = $("backHomeBtn");
 if (backHomeBtn) backHomeBtn.addEventListener("click", () => {
   if (window.TownApp && typeof window.TownApp.onExitTown === "function") window.TownApp.onExitTown();

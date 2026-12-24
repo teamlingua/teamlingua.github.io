@@ -12,17 +12,18 @@ body.tltown-yard:not(.tltown-yard-farm) #tlFarm{display:none!important}
 #tlTown[hidden]{display:none!important}
 #tlTown #stage{position:absolute;inset:0}
 
-/* Back to TeamLingua home button in topbar */
-#tlTown #topLeftWrap{display:flex;align-items:center;gap:8px;flex-wrap:wrap;pointer-events:none}
-#tlTown #backHomeBtn{pointer-events:auto;display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:7px 13px;font-size:13px;font-weight:700;color:#17323e;white-space:nowrap;min-height:38px}
-#tlTown #backHomeBtn:hover{background:rgba(255,255,255,.78)}
-#tlTown #backHomeBtn svg{width:16px;height:16px;flex:none}
-@media (max-width:420px){
-  #tlTown #backHomeBtn{padding:6px 10px;font-size:12px}
-  #tlTown #zoneCapsule{padding:3px 5px 3px 10px}
-  #tlTown #zoneName{font-size:13px}
-  #tlTown #coinCapsule{padding:6px 10px 6px 7px;font-size:13px}
-}
+/* Redesigned unified warm-glass top HUD */
+#tlTown #topLeftWrap{pointer-events:auto;display:inline-flex;align-items:center;gap:2px;border-radius:999px;padding:3px 5px 3px 4px;min-height:38px;max-width:calc(100vw - 118px)}
+#tlTown #backHomeBtn{pointer-events:auto;display:inline-flex;align-items:center;gap:3px;border-radius:999px;padding:5px 9px 5px 6px;font-size:12.5px;font-weight:800;color:#3d2f1e;white-space:nowrap;min-height:30px;transition:background .15s}
+#tlTown #backHomeBtn:hover{background:rgba(255,255,255,.65)}
+#tlTown #backHomeBtn svg{width:15px;height:15px;flex:none;color:#7a5b32}
+#tlTown .topSep{width:1px;height:18px;background:rgba(122,91,50,.2);margin:0 3px;flex:none}
+#tlTown #unhomedBanner{position:absolute;left:50%;top:calc(env(safe-area-inset-top,0px) + 54px);transform:translateX(-50%);z-index:22;display:flex;align-items:center;gap:8px;padding:6px 8px 6px 13px;border-radius:999px;max-width:min(94vw,430px);font-size:12.5px;font-weight:700;color:#3d2f1e}
+#tlTown #unhomedBanner[hidden]{display:none!important}
+#tlTown #unhomedBanner .uhText{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#tlTown #uhPickBtn{flex:none;background:linear-gradient(135deg,#34c27a,#189e5c);color:#fff;font-weight:800;font-size:12px;padding:5px 11px;border-radius:999px;min-height:28px;box-shadow:0 3px 10px rgba(24,158,92,.28)}
+#tlTown #uhCloseBtn{flex:none;width:24px;height:24px;min-height:24px;border-radius:50%;display:grid;place-items:center;font-size:15px;color:#7a6244;background:rgba(122,91,50,.08)}
+#tlTown .tl-member-badge,.tt-sheet .tl-member-badge,.tt-yard-hud .tl-member-badge{vertical-align:middle;margin-left:4px}
 
 /* Shared TeamLingua Yard / Cafe / Shop / Sheet overlays */
 .tt-glass{background:rgba(255,255,255,.78);backdrop-filter:blur(20px) saturate(1.55);-webkit-backdrop-filter:blur(20px) saturate(1.55);border:1px solid rgba(255,255,255,.82);box-shadow:0 12px 32px rgba(20,52,74,.22),inset 0 1px 0 rgba(255,255,255,.92)}
@@ -30,9 +31,7 @@ body.tltown-yard:not(.tltown-yard-farm) #tlFarm{display:none!important}
 .tt-btn:active{transform:scale(.97)}
 .tt-btn.pri{background:linear-gradient(135deg,#2bb673,#159a57);color:#fff}
 .tt-btn.gold{background:linear-gradient(135deg,#fde68a,#f59e0b);color:#7c4a03}
-.tt-badge{display:inline-flex;align-items:center;padding:2px 6px;border-radius:999px;font-size:10px;font-weight:900;margin-left:5px;vertical-align:middle}
-.tt-badge.svip{background:linear-gradient(135deg,#fff3b0,#ffb703);color:#6e4300}
-.tt-badge.vip{background:linear-gradient(135deg,#d8f3ff,#7cd2f9);color:#0b4f71}
+.tt-btn:disabled{opacity:.42;cursor:not-allowed;filter:grayscale(.25)}
 .tt-sheet{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:min(440px,calc(100vw - 20px));max-height:74vh;overflow:auto;border-radius:24px;padding:18px;z-index:96;color:#17323e}
 .tt-sheet[hidden]{display:none!important}
 .tt-sheet h3{margin:0 0 8px;font-size:17px;font-weight:800}
@@ -51,11 +50,12 @@ body.tltown-yard:not(.tltown-yard-farm) #tlFarm{display:none!important}
 .tt-yard-hud .tt-pill{padding:8px 14px;border-radius:999px;font-size:13px;font-weight:800;color:#17323e;white-space:nowrap}
 .tt-yard-acts{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:95;display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
 .tt-yard-acts button{border:0;border-radius:999px;padding:10px 14px;font-weight:800;font-size:13px;cursor:pointer;background:rgba(255,255,255,.88);color:#17323e;box-shadow:0 6px 18px rgba(15,40,60,.2)}
-#ttBackStreet{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));left:10px;z-index:98;border-radius:999px;padding:8px 14px;font-weight:800;font-size:13px}
+#ttBackStreet{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));left:10px;z-index:98;border-radius:999px;padding:0 12px;height:34px;line-height:34px;font-weight:800;font-size:12.5px;color:#4a3519;background:rgba(255,250,240,.88);border:1px solid rgba(234,217,181,.92);box-shadow:0 4px 14px rgba(80,56,24,.14);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
 #ttBackStreet[hidden]{display:none!important}
-body.tltown-yard-farm #tlFarm .tf-top{top:calc(56px + env(safe-area-inset-top,0px))!important}
-body.tltown-yard-farm #tlFarm .tf-fabs{top:calc(56px + env(safe-area-inset-top,0px))!important;right:8px!important;left:auto!important;bottom:auto!important;flex-direction:column!important}
-body.tltown-yard-farm #tlFarm.tf-wide .tf-fabs{left:calc(var(--tf-stage-l) + var(--tf-stage-w) + 14px)!important;right:auto!important;top:calc(56px + env(safe-area-inset-top,0px))!important}
+body.tltown-yard-farm #tlFarm .tf-top{top:calc(10px + env(safe-area-inset-top,0px))!important;padding-left:110px!important;gap:5px!important}
+body.tltown-yard-farm #tlFarm .tf-pill{background:rgba(255,250,240,.88)!important;border:1px solid rgba(234,217,181,.92)!important;box-shadow:0 4px 12px rgba(80,56,24,.12)!important;padding:4px 10px!important;font-size:12.5px!important}
+body.tltown-yard-farm #tlFarm .tf-fabs{top:calc(52px + env(safe-area-inset-top,0px))!important;right:8px!important;left:auto!important;bottom:auto!important;flex-direction:column!important;gap:6px!important}
+body.tltown-yard-farm #tlFarm.tf-wide .tf-fabs{left:calc(var(--tf-stage-l) + var(--tf-stage-w) + 14px)!important;right:auto!important;top:calc(52px + env(safe-area-inset-top,0px))!important}
 @keyframes ttSceneIn{from{opacity:0;transform:scale(.98)}to{opacity:1;transform:none}}
 .tt-cafe.tt-in,.tt-yard.tt-in{animation:ttSceneIn .22s ease}
 
@@ -72,30 +72,31 @@ body.tltown-yard-farm #tlFarm.tf-wide .tf-fabs{left:calc(var(--tf-stage-l) + var
   #tlTown #game{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:pointer}
   /* ---------- Apple Liquid Glass ---------- */
   #tlTown .glass{
-    background:linear-gradient(135deg,rgba(255,255,255,.62),rgba(255,255,255,.34) 55%,rgba(205,238,252,.45));
-    -webkit-backdrop-filter:blur(14px) saturate(1.55);backdrop-filter:blur(14px) saturate(1.55);
-    border:1px solid rgba(255,255,255,.78);
-    box-shadow:0 8px 28px rgba(31,90,120,.22),inset 0 1px 0 rgba(255,255,255,.92),inset 0 -1px 0 rgba(255,255,255,.35);
+    background:linear-gradient(135deg,rgba(255,252,245,.82),rgba(255,248,236,.68) 60%,rgba(246,241,228,.74));
+    -webkit-backdrop-filter:blur(14px) saturate(1.45);backdrop-filter:blur(14px) saturate(1.45);
+    border:1px solid rgba(255,255,255,.88);
+    box-shadow:0 6px 20px rgba(96,68,34,.14),inset 0 1px 0 rgba(255,255,255,.95),inset 0 -1px 0 rgba(226,204,170,.28);
   }
   #tlTown button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;min-height:2.25rem}
   #tlTown button:active{transform:scale(.96)}
   /* ---------- top bar ---------- */
   #tlTown #topbar{position:absolute;top:calc(env(safe-area-inset-top,0px) + 10px);left:10px;right:10px;
-    display:flex;justify-content:space-between;align-items:flex-start;gap:8px;pointer-events:none;z-index:20}
-  #tlTown #zoneCapsule{pointer-events:auto;display:flex;align-items:center;gap:2px;border-radius:999px;padding:4px 6px 4px 14px}
-  #tlTown #zoneName{font-size:14px;font-weight:700;letter-spacing:.02em;white-space:nowrap;padding-right:6px}
-  #tlTown #zoneName small{font-weight:600;color:#4d7182}
-  #tlTown .iconBtn{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:#2c5a72}
-  #tlTown .iconBtn:hover{background:rgba(255,255,255,.65);color:#1b7fb8}
-  #tlTown .iconBtn svg{width:21px;height:21px}
-  #tlTown #coinCapsule{pointer-events:auto;display:flex;align-items:center;gap:6px;border-radius:999px;padding:7px 14px 7px 9px;
-    font-weight:800;font-size:14px;color:#7a5200;white-space:nowrap}
-  #tlTown .coinDot{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:900;color:#8a5a00;
-    background:radial-gradient(circle at 35% 30%,#ffe9a3,#ffc93c 60%,#e79b00);box-shadow:inset 0 0 0 2px rgba(255,255,255,.55),0 2px 6px rgba(180,120,0,.4)}
-  /* ---------- zoom / recenter ---------- */
-  #tlTown #sideTools{position:absolute;right:10px;top:34%;z-index:20;display:flex;flex-direction:column;gap:8px}
-  #tlTown #sideTools button{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-size:19px;font-weight:800;color:#2c5a72}
-  #tlTown #sideTools svg{width:20px;height:20px}
+    display:flex;justify-content:space-between;align-items:center;gap:8px;pointer-events:none;z-index:20}
+  #tlTown #zoneCapsule{pointer-events:auto;display:flex;align-items:center;gap:2px;padding:0 2px 0 4px}
+  #tlTown #zoneName{font-size:13.5px;font-weight:800;letter-spacing:.01em;white-space:nowrap;padding-right:4px;color:#3d2f1e}
+  #tlTown #zoneName small{font-weight:600;color:#8a7254}
+  #tlTown .iconBtn{width:32px;height:32px;min-height:32px;border-radius:50%;display:grid;place-items:center;color:#5f4a2e;transition:background .15s}
+  #tlTown .iconBtn:hover{background:rgba(255,255,255,.7);color:#b06d14}
+  #tlTown .iconBtn svg{width:18px;height:18px}
+  #tlTown #coinCapsule{pointer-events:auto;display:flex;align-items:center;gap:5px;border-radius:999px;padding:5px 12px 5px 6px;min-height:38px;
+    font-weight:800;font-size:13.5px;color:#7a5200;white-space:nowrap}
+  #tlTown .coinDot{width:21px;height:21px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:900;color:#8a5a00;
+    background:radial-gradient(circle at 35% 30%,#ffe9a3,#ffc93c 60%,#e79b00);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.65),0 2px 5px rgba(180,120,0,.35)}
+  /* ---------- zoom / recenter (compact unified vertical capsule) ---------- */
+  #tlTown #sideTools{position:absolute;right:10px;top:calc(env(safe-area-inset-top,0px) + 56px);z-index:20;display:flex;flex-direction:column;align-items:center;gap:1px;padding:3px;border-radius:999px}
+  #tlTown #sideTools button{width:34px;height:34px;min-height:34px;border-radius:50%;display:grid;place-items:center;font-size:17px;font-weight:800;color:#5f4a2e}
+  #tlTown #sideTools button:hover{background:rgba(255,255,255,.65)}
+  #tlTown #sideTools svg{width:16px;height:16px}
   /* ---------- hint + toast ---------- */
   #tlTown #hint{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(88px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
     z-index:15;border-radius:999px;padding:7px 16px;font-size:12.5px;font-weight:700;color:#2c5a72;white-space:nowrap;
@@ -180,16 +181,21 @@ body.tltown-yard-farm #tlFarm.tf-wide .tf-fabs{left:calc(var(--tf-stage-l) + var
   @keyframes spin{to{transform:rotate(360deg)}}
   #tlTown button:focus-visible, #tlTown input:focus-visible{outline:3px solid rgba(47,155,232,.65);outline-offset:2px}
   @media (max-width:430px){
-    #tlTown #zoneName{font-size:13px}
+    #tlTown #topbar{top:calc(env(safe-area-inset-top,0px) + 8px);left:8px;right:8px;gap:6px}
+    #tlTown #topLeftWrap{padding:2px 4px 2px 3px;min-height:34px;max-width:calc(100vw - 96px)}
+    #tlTown #backHomeBtn{padding:4px 7px 4px 5px;font-size:12px;min-height:28px}
+    #tlTown #zoneName{font-size:12.5px}
+    #tlTown .iconBtn{width:30px;height:30px;min-height:30px}
+    #tlTown .iconBtn svg{width:16px;height:16px}
+    #tlTown #coinCapsule{font-size:12.5px;padding:4px 9px 4px 5px;min-height:34px}
+    #tlTown .coinDot{width:19px;height:19px;font-size:10.5px}
+    #tlTown #sideTools{top:calc(env(safe-area-inset-top,0px) + 48px);right:8px;padding:2px}
+    #tlTown #sideTools button{width:31px;height:31px;min-height:31px;font-size:16px}
+    #tlTown #sideTools svg{width:15px;height:15px}
+    #tlTown #unhomedBanner{top:calc(env(safe-area-inset-top,0px) + 48px);left:8px;right:48px;transform:none;max-width:none;justify-content:space-between;font-size:12px;padding:5px 6px 5px 10px;gap:6px}
     #tlTown #bottomNav button{font-size:13px;gap:4px;padding:10px 2px}
     #tlTown #bottomNav button svg{width:17px;height:17px}
-    #tlTown #coinCapsule{font-size:13px;padding:6px 11px 6px 8px}
     #tlTown #hint{font-size:11.5px;padding:6px 13px}
-    /* 侧边工具移到右上（金币下方），不再压住画面中部的人物/门牌标签 */
-    #tlTown #sideTools{top:calc(env(safe-area-inset-top,0px) + 64px);right:8px;gap:6px}
-    #tlTown #sideTools button{width:40px;height:40px;font-size:17px}
-    #tlTown #sideTools svg{width:18px;height:18px}
-    #tlTown .iconBtn{width:36px;height:36px}
     #tlTown #mapGrid{gap:9px}
     #tlTown .sheet{padding:16px;border-radius:24px}
     #tlTown #quick button{padding:7px 11px;font-size:13px}

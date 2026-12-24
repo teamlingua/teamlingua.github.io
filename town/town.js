@@ -5,8 +5,7 @@
   var SHOP = [
     { k: "seeds", zh: "种子礼包", en: "Seed pack", price: 20, vip: false },
     { k: "furniture", zh: "随机家具", en: "Random furniture", price: 40, vip: false },
-    { k: "voucher", zh: "搬家券", en: "Relocation voucher", price: 80, vip: false },
-    { k: "vip_pack", zh: "VIP 庄园装扮", en: "VIP estate decor", price: 120, vip: true }
+    { k: "voucher", zh: "搬家券", en: "Relocation voucher", price: 200, vip: false }
   ];
 
   var DIALOGS = {
@@ -32,6 +31,8 @@
     seeds: 0,
     aiLeft: 3,
     tier: "",
+    chatOutfit: null,
+    myPet: null,
     yard: false,
     yardOwner: null,
     cafe: false,
@@ -86,13 +87,50 @@
     var tr = myTier();
     return tr === "y" || tr === "q" || tr === "m";
   }
+  function normTier(v) {
+    if (v === "y" || v === "SVIP") return "y";
+    if (v === "q" || v === "VIP+") return "q";
+    if (v === "m" || v === "VIP") return "m";
+    return "";
+  }
   function badgeOf(tier) {
-    return tier === "y" ? "SVIP" : (tier === "q" || tier === "m") ? "VIP" : "";
+    var tr = normTier(tier);
+    return tr === "y" ? "SVIP" : tr === "q" ? "VIP+" : tr === "m" ? "VIP" : "";
   }
   function badgeHtml(tier) {
-    var tok = badgeOf(tier);
-    if (!tok) return "";
-    return '<span class="tt-badge ' + tok.toLowerCase() + '">' + tok + "</span>";
+    var tr = normTier(tier);
+    if (!tr) return "";
+    if (typeof window.tlMemberBadgeFor === "function") {
+      try { return window.tlMemberBadgeFor(tr) || ""; } catch (_) {}
+    }
+    return "";
+  }
+  function defaultChatOutfit() {
+    return { gender: "m", hair: "buzz", top: "tee", bot: "khaki", shoe: "none" };
+  }
+  function resolveChatOutfit() {
+    if (S.chatOutfit && (S.chatOutfit.gender === "f" || S.chatOutfit.gender === "m")) return S.chatOutfit;
+    var cached = lsGet("tl_town_chat_outfit", null);
+    if (cached && (cached.gender === "f" || cached.gender === "m")) return cached;
+    return defaultChatOutfit();
+  }
+  function petRecordToTownPet(pet) {
+    if (!pet || !pet.species) return null;
+    var sp = String(pet.species);
+    var st = String(pet.stage || "young");
+    var src = "";
+    try { if (typeof window.petImageSrc === "function") src = window.petImageSrc(sp, st) || ""; } catch (_) {}
+    if (!src) src = "pets3d/pet-" + sp + "-" + st + ".webp";
+    return { species: sp, stage: st, name: pet.name || "", src: src };
+  }
+  function resolveMyPet() {
+    if (S.myPet && S.myPet.src) return S.myPet;
+    var rec = null;
+    try {
+      if (typeof window.currentPetRecord === "function") rec = window.currentPetRecord();
+      else if (window.appState && window.appState.petStatus) rec = window.appState.petStatus.pet || null;
+    } catch (_) {}
+    return petRecordToTownPet(rec);
   }
   function zoneOfPlot(n) {
     n = +n;
@@ -213,10 +251,14 @@
     if (!window.TownApp || typeof window.TownApp.setState !== "function") return;
     opts = opts || {};
     var savedOutfit = lsGet("tl_town_outfit_mia", null);
+    var tr = myTier();
     var myPlayer = {
       name: meName(),
-      badge: badgeOf(myTier()),
-      coins: coinsNow()
+      tier: tr,
+      badge: badgeOf(tr),
+      coins: coinsNow(),
+      chatOutfit: resolveChatOutfit(),
+      pet: resolveMyPet()
     };
     if (savedOutfit && savedOutfit.outfit) myPlayer.outfit = savedOutfit.outfit;
     if (savedOutfit && [0, 1, 2].indexOf(savedOutfit.hairStyle) >= 0) myPlayer.hairStyle = savedOutfit.hairStyle;
@@ -225,6 +267,7 @@
       silent: opts.silent !== false,
       districtNo: S.district,
       myPlotId: S.myPlot ? +S.myPlot.plot_no : null,
+      showUnhomedPrompt: !(S.myPlot && S.myPlot.plot_no),
       myPlayer: myPlayer
     };
 
@@ -300,6 +343,31 @@
     rpc("farm_friends").then(function (rows) {
       if (Array.isArray(rows)) S.friends = rows;
     }).catch(function () {});
+    rpc("dress_get_state").then(function (r) {
+      var o = r && (r.outfit || r.saved || r.sel || (r.gender ? r : null));
+      if (o && (o.gender === "f" || o.gender === "m")) {
+        S.chatOutfit = {
+          gender: o.gender,
+          hair: o.hair || (o.gender === "f" ? "bob" : "buzz"),
+          top: o.top || "tee",
+          bot: o.bot || (o.gender === "f" ? "dshorts" : "khaki"),
+          shoe: o.shoe || "none"
+        };
+        lsSet("tl_town_chat_outfit", S.chatOutfit);
+        syncToTownApp({ silent: true });
+      }
+    }).catch(function () {});
+    if (!resolveMyPet()) {
+      var sb = sbClient();
+      if (sb && typeof sb.from === "function") {
+        Promise.resolve(sb.from("user_pets").select("species,stage,name").eq("user_id", uid()).maybeSingle()).then(function (res) {
+          if (res && res.data && res.data.species) {
+            S.myPet = petRecordToTownPet(res.data);
+            syncToTownApp({ silent: true });
+          }
+        }).catch(function () {});
+      }
+    }
   }
 
   /* ---------------- Claim / Move Plot ---------------- */
@@ -431,7 +499,7 @@
     yard.classList.add("tt-in");
     yard.innerHTML =
       '<img class="bg" src="' + yardBg + '" alt="">' +
-      '<div class="tt-yard-hud"><div class="tt-pill tt-glass">' + esc(ownerLabel) + " 的院子" + (plot && plot.vip_prime ? " · ♛ VIP 庄园" : "") + "</div></div>" +
+      '<div class="tt-yard-hud"><div class="tt-pill tt-glass">' + esc(ownerLabel) + " 的院子" + (plot && plot.vip_prime ? " · " + badgeHtml("m") + " 庄园" : "") + "</div></div>" +
       '<img src="pets3d/pet-kiwi-young.webp" alt="kiwi" style="position:absolute;left:60%;top:50%;width:76px;pointer-events:none">' +
       '<div class="tt-yard-acts">' +
       '<button type="button" data-tt="feedkiwi">喂宠物</button>' +
@@ -513,10 +581,24 @@
       '<div class="tt-timer">⏱ ' + S.cafeLeft + "s</div>" +
       "<p><b>Qiqi:</b> " + esc(step.npc) + "</p>" +
       "<p>" + esc(step.hint) + "</p>" +
-      '<input id="ttCafeInput" maxlength="120" placeholder="Type your English reply...">' +
+      '<input id="ttCafeInput" maxlength="120" autocomplete="off" placeholder="Type your English reply...">' +
       '<div class="row">' +
-      '<button type="button" class="tt-btn pri" data-tt="nextline">发送并继续</button>' +
+      '<button type="button" id="ttCafeSend" class="tt-btn pri" data-tt="nextline" disabled>发送并继续</button>' +
       '<button type="button" class="tt-btn" data-tt="leavecafe">离开</button></div>';
+    var inp = $("ttCafeInput");
+    var snd = $("ttCafeSend");
+    if (inp && snd) {
+      var syncSend = function () { snd.disabled = !inp.value.trim(); };
+      inp.addEventListener("input", syncSend);
+      inp.addEventListener("keydown", function (ev) {
+        if (ev.key === "Enter") {
+          ev.preventDefault();
+          if (!inp.value.trim()) { toast(t("请先输入一句英文再发送哦", "Please type an English reply first")); return; }
+          snd.click();
+        }
+      });
+      syncSend();
+    }
   }
   function applyCafeRewardLocal() {
     var day = aucklandDay();
@@ -645,7 +727,7 @@
           avatarText: fName[0] || "友",
           avatarColor: "#58b368",
           title: fName,
-          badge: badgeOf((window.tlMemberTier && window.tlMemberTier(f.id)) || ""),
+          badge: (window.tlMemberTier && window.tlMemberTier(f.id)) || "",
           sub: plot ? ("住在 #" + plot.plot_no + " · 点去 TA 的院子") : "去 TA 的院子串门",
           btnText: "进院",
           onClick: function () { enterYard(plot || { owner_id: f.id, owner_name: fName }, plot || { zone: "bay", owner_id: f.id, owner_name: fName }); }
@@ -745,6 +827,12 @@
     }
     if (act === "nextline") {
       if (!S.dialog) return;
+      var cafeInp = $("ttCafeInput");
+      if (!cafeInp || !cafeInp.value.trim()) {
+        toast(t("请先输入一句英文再发送哦", "Please type an English reply first"));
+        if (cafeInp) cafeInp.focus();
+        return;
+      }
       S.dialog.i += 1;
       paintDialog();
       return;
@@ -787,11 +875,16 @@
         enterYard(target, target);
         return;
       }
-      // Empty plot: claim or confirm move
+      // Empty plot: VIP estates are members-only
+      if (vipPrime(plotId) && !isVip()) {
+        toast(claimErrorText("vip_required"));
+        return;
+      }
+      // Empty plot: claim (0 threshold) or confirm move
       if (S.myPlot && S.myPlot.plot_no) {
         openSheet(
-          "<h3>搬家到 #" + plotId + "？</h3>" +
-          "<p>你目前住在 #" + S.myPlot.plot_no + "。" + (isVip() ? "会员可免费搬家。" : "搬家需要 1 张搬家券（可在小镇商店购买）。") + "</p>" +
+          "<h3>搬家到 #" + plotId + (vipPrime(plotId) ? " " + badgeHtml("m") : "") + "？</h3>" +
+          "<p>你目前住在 #" + S.myPlot.plot_no + "。" + (isVip() ? "会员可免费搬家。" : "搬家需要 1 张搬家券（小镇商店 200 金币购买）。") + "</p>" +
           '<div class="row">' +
           '<button type="button" class="tt-btn pri" data-tt="confirmmove" data-plot="' + plotId + '">确认搬家</button>' +
           '<button type="button" class="tt-btn" data-tt="close">取消</button></div>'
