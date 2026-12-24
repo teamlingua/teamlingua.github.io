@@ -85,7 +85,7 @@
     var saved = lsGet("tl_town_coins_last", null);
     if (saved != null && Number.isFinite(+saved)) return +saved;
     if (!u && !hasStoredSession()) { S.lastCoins = coinsNow(); return S.lastCoins; }
-    return 0;
+    return null; // 余额未知：不显示 0
   }
   function hasStoredSession() {
     try { for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (/^sb-.*-auth-token$/.test(k || "")) return true; } } catch (_) {}
@@ -361,6 +361,8 @@
     }
 
     window.TownApp.setState(payload);
+    var cn = $("coinNum") || document.querySelector("#tlTown #coinNum");
+    if (cn && payload.myPlayer.coins == null) cn.textContent = "…";
   }
 
   function refreshPlots(force) {
@@ -1119,6 +1121,7 @@
     "当前金币：": "Coins: ", "临海庄园": "Seaside estates", "木栈道": "boardwalk", "樱花大道": "hilltop estates", "山顶庄园": "hilltop estates", "广场喷泉": "Plaza fountain", "松林": "Pine woods", "小溪木桥": "creek bridge",
     "🐾 宠物公园": "🐾 Pet Park", "← 返回": "← Back", "· 用金币兑换种子、家具和搬家券。": "· Trade coins for seeds, furniture and relocation vouchers.", "樱花大道": "Cherry blossom lane",
     "VIP 庄园": "VIP estates",
+    "🏠 还没安家？免费选一块空地吧": "🏠 No home yet? Pick an empty plot for free",
     "首页": "Home", "小镇中心": "Town Center", "金": "Coins", "还没安家？免费选一块空地吧": "No home yet? Pick an empty plot for free",
     "选空地": "Pick a plot", "点车站去各街区 · 点小路走动 · 拖动逛小镇": "Tap the station to travel · tap paths to walk · drag to explore",
     "打招呼": "Say hi", "说话": "Chat", "进院": "Visit", "发送": "Send", "街区": "Map", "我家": "My home", "好友": "Friends", "学习": "Study",
