@@ -618,6 +618,7 @@
     }
     if (venueKey === "arena") { leaveTownThen("/pk/?src=town"); return; }
     if (venueKey === "petpark") {
+      if (window.TLPetPark && typeof window.TLPetPark.open === "function") { closeSheet(); window.TLPetPark.open(); return; }
       openSheet(
         '<h3>宠物公园</h3><p>和奇异鸟奇奇玩耍，或者回到院子宠物屋照看你的宠物。</p>' +
         '<div style="text-align:center;margin:8px 0"><img src="pets3d/pet-kiwi-adult.webp" alt="kiwi" style="width:88px;height:88px;object-fit:contain"></div>' +

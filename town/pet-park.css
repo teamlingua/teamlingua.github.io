@@ -1,0 +1,121 @@
+/* TeamLingua Town · 宠物公园 (T-221 MVP) */
+#tlPetPark{position:fixed;inset:0;z-index:120;display:flex;flex-direction:column;background:linear-gradient(180deg,#bfe9fb 0%,#e6f7d8 38%,#d4efb8 100%);color:#23402c;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden}
+#tlPetPark[hidden]{display:none!important}
+#tlPetPark *{box-sizing:border-box}
+#tlPetPark button{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+
+#tlPetPark .pp-top{flex:0 0 auto;display:flex;align-items:center;gap:8px;padding:calc(8px + env(safe-area-inset-top,0px)) 10px 8px;background:rgba(255,255,255,.82);backdrop-filter:blur(8px);border-bottom:1px solid rgba(60,120,70,.14);box-shadow:0 2px 8px rgba(30,70,40,.08)}
+#tlPetPark .pp-back{border:0;background:#eef7ea;color:#2f6b3c;font-weight:700;font-size:13px;border-radius:999px;padding:7px 12px}
+#tlPetPark .pp-title{flex:1;margin:0;text-align:center;font-size:16px;font-weight:800;color:#245c34;white-space:nowrap}
+#tlPetPark .pp-coins{display:inline-flex;align-items:center;gap:3px;background:#fff6d8;border:1px solid #f1d27a;color:#8a5a00;font-weight:800;font-size:12.5px;border-radius:999px;padding:6px 10px;white-space:nowrap}
+
+#tlPetPark .pp-body{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
+#tlPetPark .pp-lawn{position:relative;flex:0 0 46%;min-height:0;overflow:hidden}
+#tlPetPark .pp-grass{position:absolute;inset:0;background:
+  radial-gradient(ellipse at 50% 60%,rgba(255,255,255,.18),transparent 60%),
+  repeating-linear-gradient(115deg,#8fd06a 0 26px,#86c862 26px 52px)}
+#tlPetPark .pp-grass:after{content:"";position:absolute;left:8%;right:8%;bottom:6%;top:62%;border-radius:50%;background:rgba(232,214,160,.55);border:3px solid rgba(255,255,255,.35)}
+#tlPetPark .pp-deco{position:absolute;font-size:26px;pointer-events:none;filter:drop-shadow(0 2px 2px rgba(0,0,0,.15))}
+#tlPetPark .pp-deco.d1{left:2%;top:2%}#tlPetPark .pp-deco.d2{right:2%;top:2%}
+#tlPetPark .pp-deco.d3{left:4%;bottom:4%;font-size:18px}#tlPetPark .pp-deco.d4{right:4%;bottom:4%;font-size:18px}
+#tlPetPark .pp-deco.d5{right:40%;top:4%;font-size:20px}
+
+#tlPetPark .pp-pet{position:absolute;transform:translate(-50%,-50%);border:0;background:transparent;padding:0;display:flex;flex-direction:column;align-items:center;width:84px;z-index:2}
+#tlPetPark .pp-pet img{width:62px;height:62px;object-fit:contain;filter:drop-shadow(0 4px 3px rgba(30,60,20,.28));transition:transform .15s}
+#tlPetPark .pp-pet.mine{width:120px;z-index:3}
+#tlPetPark .pp-pet.mine img{width:104px;height:104px}
+#tlPetPark .pp-pet:active img{transform:scale(.94)}
+#tlPetPark .pp-pet.nospec img{opacity:.85;filter:grayscale(.25) drop-shadow(0 4px 3px rgba(30,60,20,.28))}
+#tlPetPark .pp-pet-imgwrap{position:relative;display:block}
+#tlPetPark .pp-pet-imgwrap .pp-mi{top:-4px;right:-14px;font-size:8.5px;padding:1px 5px}
+#tlPetPark .pp-pet-label{margin-top:-2px;display:inline-flex;align-items:center;gap:3px;max-width:110px;background:rgba(255,255,255,.9);border-radius:999px;padding:2px 7px;font-size:10.5px;line-height:1.3;box-shadow:0 1px 3px rgba(0,0,0,.12);white-space:nowrap}
+#tlPetPark .pp-pet-label b{overflow:hidden;text-overflow:ellipsis;max-width:64px}
+#tlPetPark .pp-pet-label small{color:#5d7a64;font-size:9.5px;overflow:hidden;text-overflow:ellipsis;max-width:44px}
+#tlPetPark .pp-pet.mine .pp-pet-label{font-size:11.5px}
+#tlPetPark .pp-pet .tl-member-badge,#tlPetPark .pp-pop .tl-member-badge,#tlPetPark .pp-cand .tl-member-badge,#tlPetPark .pp-visit .tl-member-badge{transform:scale(.8);transform-origin:left center}
+
+#tlPetPark .pp-adopt{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(270px,78%);background:rgba(255,255,255,.94);border-radius:18px;padding:12px 14px;text-align:center;box-shadow:0 6px 18px rgba(30,70,40,.18);display:flex;flex-direction:column;align-items:center;gap:4px;z-index:4}
+#tlPetPark .pp-adopt img{width:64px;height:64px;object-fit:contain}
+#tlPetPark .pp-adopt b{font-size:14px;color:#245c34}
+#tlPetPark .pp-adopt span{font-size:11.5px;color:#5d7a64;line-height:1.45}
+#tlPetPark .pp-loading,#tlPetPark .pp-lawn-hint{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);background:rgba(255,255,255,.85);border-radius:999px;padding:4px 12px;font-size:11px;color:#4b6b52;white-space:nowrap;max-width:92%;overflow:hidden;text-overflow:ellipsis}
+#tlPetPark .pp-loading{bottom:auto;top:50%}
+
+#tlPetPark .pp-pop{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);width:min(300px,90%);background:#fff;border-radius:16px;padding:12px 12px 10px;box-shadow:0 10px 26px rgba(20,50,30,.28);z-index:6}
+#tlPetPark .pp-pop-x{position:absolute;right:6px;top:4px;border:0;background:transparent;font-size:20px;color:#7a8f80;line-height:1}
+#tlPetPark .pp-pop-head{display:flex;gap:10px;align-items:center}
+#tlPetPark .pp-pop-head img{width:58px;height:58px;object-fit:contain}
+#tlPetPark .pp-pop-name{font-weight:800;font-size:14px;display:flex;align-items:center;gap:6px;position:relative}
+#tlPetPark .pp-pop-name .pp-mi{position:static}
+#tlPetPark .pp-pop-sub{font-size:11.5px;color:#5d7a64;margin-top:2px;display:flex;align-items:center;gap:4px}
+#tlPetPark .pp-pop-acts{display:flex;gap:8px;margin-top:10px}
+#tlPetPark .pp-pop-acts .pp-btn{flex:1}
+#tlPetPark .pp-pop-note{margin:8px 0 0;font-size:11.5px;color:#8a6d3b}
+
+#tlPetPark .pp-panel{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;background:#fffdf6;border-radius:20px 20px 0 0;box-shadow:0 -4px 14px rgba(30,70,40,.12);position:relative;z-index:5}
+#tlPetPark .pp-tabs{flex:0 0 auto;display:flex;gap:6px;padding:10px 12px 6px}
+#tlPetPark .pp-tabs button{flex:1;border:1px solid #d9ead0;background:#f2f8ee;color:#3d6a48;border-radius:12px;padding:8px 4px;font-size:13px;font-weight:700}
+#tlPetPark .pp-tabs button.on{background:linear-gradient(135deg,#4caf63,#2f8f49);border-color:transparent;color:#fff;box-shadow:0 2px 6px rgba(47,143,73,.3)}
+#tlPetPark .pp-content{flex:1 1 auto;min-height:0;overflow-y:auto;padding:6px 14px calc(14px + env(safe-area-inset-bottom,0px));-webkit-overflow-scrolling:touch}
+
+#tlPetPark .pp-btn{border:1px solid #cfe3c6;background:#fff;color:#2f6b3c;border-radius:12px;padding:9px 12px;font-size:13px;font-weight:700}
+#tlPetPark .pp-btn.pri{background:linear-gradient(135deg,#4caf63,#2f8f49);border-color:transparent;color:#fff}
+#tlPetPark .pp-btn.wide{display:block;width:100%;margin-top:10px;padding:11px}
+#tlPetPark .pp-btn[disabled]{opacity:.6}
+#tlPetPark .pp-empty{text-align:center;color:#6b8570;font-size:13px;padding:26px 10px}
+#tlPetPark .pp-tip{font-size:11.5px;color:#7a8f80;text-align:center;margin:8px 0 0}
+#tlPetPark .pp-err{font-size:12px;color:#b3412f;text-align:center;margin:8px 0 0}
+
+#tlPetPark .pp-word-intro{display:flex;gap:10px;align-items:center;background:#f1f8ec;border-radius:14px;padding:10px}
+#tlPetPark .pp-word-intro img{width:64px;height:64px;object-fit:contain}
+#tlPetPark .pp-word-intro b{font-size:14px;color:#245c34}
+#tlPetPark .pp-word-intro p{margin:3px 0 0;font-size:12px;color:#5d7a64;line-height:1.45}
+#tlPetPark .pp-q-head{display:flex;align-items:center;gap:8px;font-size:12.5px;color:#3d6a48;font-weight:700}
+#tlPetPark .pp-q-head img{width:46px;height:46px;object-fit:contain}
+#tlPetPark .pp-q-head img.happy{animation:ppHop .6s ease 2}
+@keyframes ppHop{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px) rotate(-4deg)}}
+#tlPetPark .pp-prompt{margin:8px 0;padding:10px 12px;background:#fff;border:1px dashed #bcd9b0;border-radius:12px;font-size:14px;line-height:1.5;color:#23402c}
+#tlPetPark .pp-opts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#tlPetPark .pp-opt{border:1.5px solid #d3e6ca;background:#fff;border-radius:12px;padding:10px 8px;font-size:13.5px;font-weight:700;color:#23402c;text-align:left}
+#tlPetPark .pp-opt.ok{border-color:#2f8f49;background:#e6f6e8;color:#1f6b34}
+#tlPetPark .pp-opt.bad{border-color:#d9594a;background:#fdebe8;color:#a3332a}
+#tlPetPark .pp-result{margin-top:10px;border-radius:12px;padding:9px 12px;font-size:13px;font-weight:700}
+#tlPetPark .pp-result small{display:block;font-weight:500;font-size:11px;margin-top:2px;opacity:.8}
+#tlPetPark .pp-result.ok{background:#e6f6e8;color:#1f6b34}
+#tlPetPark .pp-result.bad{background:#fdebe8;color:#a3332a}
+
+#tlPetPark .pp-sub-title{font-size:12px;font-weight:800;color:#3d6a48;margin:6px 0 6px}
+#tlPetPark .pp-cands{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+#tlPetPark .pp-cand{flex:0 0 auto;width:78px;border:1.5px solid #dcebd4;background:#fff;border-radius:14px;padding:6px 4px;display:flex;flex-direction:column;align-items:center;gap:1px}
+#tlPetPark .pp-cand.on{border-color:#2f8f49;background:#eaf7e6;box-shadow:0 0 0 2px rgba(47,143,73,.18)}
+#tlPetPark .pp-cand img{width:46px;height:46px;object-fit:contain}
+#tlPetPark .pp-cand b{font-size:11px;max-width:70px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#tlPetPark .pp-cand small{font-size:10px;color:#6b8570;max-width:70px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#tlPetPark .pp-presets{display:grid;grid-template-columns:1fr;gap:6px}
+#tlPetPark .pp-preset{border:1.5px solid #dcebd4;background:#fff;border-radius:10px;padding:8px 10px;text-align:left;font-size:12.5px;color:#23402c}
+#tlPetPark .pp-preset.on{border-color:#2f8f49;background:#eaf7e6;font-weight:700}
+#tlPetPark .pp-input{display:block;width:100%;margin-top:8px;border:1.5px solid #d3e6ca;border-radius:10px;padding:9px 10px;font-size:13px;background:#fff;color:#23402c}
+#tlPetPark .pp-snack{display:flex;align-items:center;gap:6px;margin-top:8px;font-size:12.5px;color:#6a4d10}
+
+#tlPetPark .pp-visit{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid #eef3ea}
+#tlPetPark .pp-visit img,#tlPetPark .pp-visit-ph{width:40px;height:40px;object-fit:contain;flex:0 0 auto;font-size:24px;text-align:center}
+#tlPetPark .pp-visit-name{font-size:12.5px;font-weight:800;display:flex;align-items:center;gap:4px}
+#tlPetPark .pp-visit-name small{font-weight:500;color:#8aa08e;font-size:10.5px;margin-left:auto}
+#tlPetPark .pp-visit-msg{font-size:12px;color:#3b5642;margin-top:2px;line-height:1.45}
+#tlPetPark .pp-visit-gift{font-size:11.5px;color:#9a6a10;margin-top:2px}
+
+#tlPetPark .pp-toast{position:absolute;left:50%;top:calc(env(safe-area-inset-top,0px) + 58px);transform:translate(-50%,-8px);background:rgba(30,50,35,.9);color:#fff;border-radius:999px;padding:8px 14px;font-size:12.5px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:10;max-width:90%;text-align:center}
+#tlPetPark .pp-toast.show{opacity:1;transform:translate(-50%,0)}
+
+@media (min-width: 900px){
+  #tlPetPark .pp-body{flex-direction:row}
+  #tlPetPark .pp-lawn{flex:1 1 60%;height:100%}
+  #tlPetPark .pp-panel{flex:0 0 400px;border-radius:0;box-shadow:-4px 0 14px rgba(30,70,40,.12)}
+  #tlPetPark .pp-pet img{width:84px;height:84px}
+  #tlPetPark .pp-pet{width:110px}
+  #tlPetPark .pp-pet.mine img{width:150px;height:150px}
+  #tlPetPark .pp-pet.mine{width:170px}
+  #tlPetPark .pp-title{font-size:18px}
+  #tlPetPark .pp-deco{font-size:40px}
+  #tlPetPark .pp-presets{grid-template-columns:1fr 1fr}
+}
