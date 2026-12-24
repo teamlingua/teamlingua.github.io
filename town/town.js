@@ -16,16 +16,16 @@
   ];
 
   var AI = [
-    { id: 'ai-qiqi', name: 'Qiqi', role: 'cafe', zone: 'market', gx: 9.4, gy: 11.4, outfit: { gender: 'f', hair: 'bun', top: 'blazer', bot: 'grey', shoe: 'loafer' } },
-    { id: 'ai-barista', name: 'Mia', role: 'barista', zone: 'market', gx: 10.2, gy: 12.2, outfit: { gender: 'f', hair: 'bob', top: 'cardigan', bot: 'jeans', shoe: 'white' } },
-    { id: 'ai-clerk', name: 'Sam', role: 'clerk', zone: 'market', gx: 16.2, gy: 11.4, outfit: { gender: 'm', hair: 'crop', top: 'tee', bot: 'khaki', shoe: 'canvas' } },
-    { id: 'ai-nurse', name: 'Ana', role: 'nurse', zone: 'bay', gx: 13.4, gy: 16.2, outfit: { gender: 'f', hair: 'lowpony', top: 'knit_stripe', bot: 'jeans', shoe: 'white' } }
+    { id: 'ai-qiqi', name: 'Qiqi', role: 'cafe', zone: 'market', gx: 17.4, gy: 20.6, outfit: { gender: 'f', hair: 'bun', top: 'blazer', bot: 'grey', shoe: 'loafer' } },
+    { id: 'ai-barista', name: 'Mia', role: 'barista', zone: 'market', gx: 18.6, gy: 19.4, outfit: { gender: 'f', hair: 'bob', top: 'cardigan', bot: 'jeans', shoe: 'white' } },
+    { id: 'ai-clerk', name: 'Sam', role: 'clerk', zone: 'market', gx: 21.4, gy: 20.6, outfit: { gender: 'm', hair: 'crop', top: 'tee', bot: 'khaki', shoe: 'canvas' } },
+    { id: 'ai-nurse', name: 'Ana', role: 'nurse', zone: 'bay', gx: 19.2, gy: 20.2, outfit: { gender: 'f', hair: 'lowpony', top: 'knit_stripe', bot: 'jeans', shoe: 'white' } }
   ];
 
   var SIM = [
-    { id: 'sim-leo', name: 'Leo', zone: 'bay', gx: 12.4, gy: 14.2, vip: true, outfit: { gender: 'm', hair: 'curtain', top: 'hoodie_mint', bot: 'jeans', shoe: 'white' }, line: 'Hey! Want coffee?' },
-    { id: 'sim-wei', name: 'WeiWei', zone: 'market', gx: 13.2, gy: 17.4, outfit: { gender: 'm', hair: 'spiky', top: 'denim', bot: 'jeans', shoe: 'black' }, line: '一起逛街吗？' },
-    { id: 'sim-mei', name: 'Mei', zone: 'forest', gx: 12.6, gy: 10.2, outfit: { gender: 'f', hair: 'pony', top: 'hoodie_pink', bot: 'dskirt', shoe: 'pink' }, line: 'Nice garden!' }
+    { id: 'sim-leo', name: 'Leo', zone: 'bay', gx: 19.2, gy: 14.4, vip: true, outfit: { gender: 'm', hair: 'curtain', top: 'hoodie_mint', bot: 'jeans', shoe: 'white' }, line: 'Hey! Want coffee?' },
+    { id: 'sim-wei', name: 'WeiWei', zone: 'market', gx: 19.2, gy: 18.4, outfit: { gender: 'm', hair: 'spiky', top: 'denim', bot: 'jeans', shoe: 'black' }, line: '一起逛街吗？' },
+    { id: 'sim-mei', name: 'Mei', zone: 'forest', gx: 19.2, gy: 14.4, outfit: { gender: 'f', hair: 'pony', top: 'hoodie_pink', bot: 'dskirt', shoe: 'pink' }, line: 'Nice garden!' }
   ];
 
   var DIALOGS = {
@@ -345,10 +345,15 @@
   }
 
   var ICO = {
-    street: '<svg viewBox="0 0 32 32" width="22" height="22" aria-hidden="true"><ellipse cx="16" cy="22" rx="11" ry="5" fill="#7dd3fc"/><path d="M8 20c2-8 6-12 8-13 2 1 6 5 8 13" fill="#86efac"/><circle cx="16" cy="12" r="3" fill="#fde68a"/></svg>',
-    home: '<svg viewBox="0 0 32 32" width="22" height="22" aria-hidden="true"><rect x="7" y="14" width="18" height="12" rx="2" fill="#fbbf24"/><path d="M6 15 L16 7 L26 15" fill="#f59e0b"/><rect x="14" y="19" width="4" height="7" fill="#92400e"/></svg>',
-    friends: '<svg viewBox="0 0 32 32" width="22" height="22" aria-hidden="true"><rect x="6" y="12" width="20" height="13" rx="2" fill="#d6b48a"/><rect x="12" y="8" width="8" height="5" rx="1" fill="#a16207"/><circle cx="16" cy="18" r="2.2" fill="#fff7ed"/></svg>',
-    learn: '<svg viewBox="0 0 32 32" width="22" height="22" aria-hidden="true"><path d="M8 12 h16 l-1.5 13 h-13 z" fill="#f8fafc" stroke="#94a3b8"/><path d="M12 12 v-2 a4 4 0 0 1 8 0 v2" fill="none" stroke="#64748b" stroke-width="1.6"/></svg>'
+    street: '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 18.5 12 5l8 13.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M8.2 14.2h7.6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>',
+    home: '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4.5 11.2 12 5l7.5 6.2V19a1 1 0 0 1-1 1h-4.2v-5.2H9.7V20H5.5a1 1 0 0 1-1-1v-7.8z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>',
+    friends: '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="9" cy="9" r="2.4" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="15.4" cy="9.6" r="2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M4.6 18.2c.6-2.6 2.5-4 4.4-4s3.8 1.4 4.4 4M13.2 14.6c1.5-.3 3.2.5 3.9 2.6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>',
+    learn: '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M5 8.2 12 5l7 3.2-7 3.2L5 8.2z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M7.2 10.4v4.1c0 1.5 2.1 2.7 4.8 2.7s4.8-1.2 4.8-2.7v-4.1" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>',
+    map: '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4.5 6.2 9.2 4.5l5.6 1.8 4.7-1.6v13.1l-4.7 1.6-5.6-1.8-4.7 1.6V6.2z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M9.2 4.5v13.1M14.8 6.3v13.1" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>',
+    dress: '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M9 5.2h6l1.4 3.2 2.6.8-1.6 2.2.8 7.4H5.8l.8-7.4L5 9.2l2.6-.8L9 5.2z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>',
+    greet: '<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M8.2 11.2V7.4a1.3 1.3 0 0 1 2.6 0v3.2M10.8 10.4V6.6a1.3 1.3 0 1 1 2.6 0v4M13.4 10.6V7.8a1.3 1.3 0 1 1 2.6 0v5.1c0 2.6-1.8 4.6-4.5 4.6H10c-2.3 0-4.1-1.6-4.4-3.8L5 11.4a1.3 1.3 0 0 1 2.5-.5l.7 1.8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    talk: '<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M5 6.5h14a1.5 1.5 0 0 1 1.5 1.5v7A1.5 1.5 0 0 1 19 16.5h-6.2L8 19.4v-2.9H5A1.5 1.5 0 0 1 3.5 15V8A1.5 1.5 0 0 1 5 6.5z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>',
+    yard: '<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M5 11.2 12 5.4l7 5.8V19H5v-7.8z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M10 19v-4.4h4V19" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>'
   };
 
   function build() {
@@ -364,18 +369,19 @@
         '<div class="tt-cross" id="ttCross" aria-hidden="true"></div>' +
         '<div class="tt-top">' +
           '<div class="tt-pill tt-glass" id="ttDistrictPill"><button type="button" id="ttDistrictBtn">第1区 · 海景湾</button></div>' +
-          '<button type="button" class="tt-ico tt-glass" id="ttMapBtn" aria-label="mini-map">🗺️</button>' +
-          '<button type="button" class="tt-ico tt-glass" id="ttDressBtn" data-tt="dress" aria-label="dress">👗</button>' +
+          '<button type="button" class="tt-ico tt-glass" id="ttMapBtn" data-tt="map" aria-label="mini-map">' + ICO.map + '</button>' +
+          '<button type="button" class="tt-ico tt-glass" id="ttDressBtn" data-tt="dress" aria-label="dress">' + ICO.dress + '</button>' +
           '<div class="tt-vip tt-glass" id="ttVipBadge" hidden>VIP</div>' +
           '<div class="tt-coin tt-glass" id="ttCoins">🪙 74</div>' +
         '</div>' +
         '<div class="tt-near tt-glass" id="ttNear" hidden></div>' +
         '<div class="tt-dock tt-glass" id="ttDock">' +
-          '<button type="button" data-tt="street"><span>' + ICO.street + '</span>街区</button>' +
+          '<button type="button" class="on" data-tt="street"><span>' + ICO.street + '</span>街区</button>' +
           '<button type="button" data-tt="home"><span>' + ICO.home + '</span>我家</button>' +
           '<button type="button" data-tt="friends"><span>' + ICO.friends + '</span>好友</button>' +
           '<button type="button" data-tt="learn"><span>' + ICO.learn + '</span>学习</button>' +
         '</div>' +
+        '<div class="tt-minimap tt-glass" id="ttMiniMap" hidden></div>' +
         '<div class="tt-joy tt-glass" id="ttJoy" hidden></div>' +
         '<div class="tt-mask" id="ttMask" hidden></div>' +
         '<div class="tt-sheet tt-glass" id="ttSheet" hidden></div>' +
@@ -404,7 +410,7 @@
     back.addEventListener('click', function () { leaveYard(); });
     dressYard.addEventListener('click', function () { openDressSheet(true); });
     dressSheet.addEventListener('click', onClick);
-    window.addEventListener('resize', layout);
+    window.addEventListener('resize', function () { layout(); if (S.yard) placeYardChrome(); });
     window.addEventListener('keydown', function (e) {
       if (!S.open || S.yard || S.cafe) return;
       S.keys[e.key.toLowerCase()] = true;
@@ -495,14 +501,13 @@
       ];
     }
     return [
-      screenOf(L.gx, L.gy - 0.15),
-      screenOf(L.gateGx + (L.gx - L.gateGx) * 0.55, L.gateGy + (L.gy - L.gateGy) * 0.28),
+      screenOf(L.gateGx, L.gateGy + 0.22),
+      screenOf(L.gateGx + (L.gx - L.gateGx) * 0.45, L.gateGy + (L.gy - L.gateGy) * 0.35),
+      screenOf(L.gx, L.gy + 0.18),
       screenOf(L.gx, Math.min(L.y0, L.y1) + 0.55),
-      screenOf(L.gateGx, L.gateGy - 0.28),
-      screenOf(L.gateGx + (L.gx - L.gateGx) * 0.42, L.gateGy + (L.gy - L.gateGy) * 0.42),
-      screenOf(L.gx, L.gy + 0.42),
-      screenOf(L.gateGx, L.gateGy + 0.34),
-      screenOf(L.approachGx, L.approachGy + 0.16)
+      screenOf(L.gateGx, L.gateGy - 0.18),
+      screenOf(L.gx, L.gy - 0.15),
+      screenOf(L.approachGx, L.approachGy - 0.35)
     ];
   }
   function occluderBoxes() {
@@ -694,7 +699,7 @@
       btn.className = 'tt-portal';
       var pos = screenOf(pt.gx, pt.gy);
       clampOverlay(btn, pos.x, pos.y - 22, 62);
-      btn.innerHTML = '<span class="sign">→ ' + esc(t(pt.zh, pt.en)) + '</span>';
+      btn.innerHTML = '<span class="sign">' + esc(t(pt.zh, pt.en)) + '</span>';
       btn.setAttribute('data-tt', 'portal');
       btn.setAttribute('data-i', String(i));
       world.appendChild(btn);
@@ -854,6 +859,7 @@
     wanderAI();
     followCam(false);
     paintCanvas();
+    paintGates();
     placeOverlays();
     updateNear();
     checkPortal();
@@ -910,15 +916,15 @@
     box.hidden = false;
     var html = '';
     if (best) {
-      html += '<button type="button" data-tt="greet">👋 打招呼</button><button type="button" data-tt="talk">💬 说话</button>';
-      if (!best.ai) html += '<button type="button" data-tt="enter-near">🚪 进院</button>';
+      html += '<button type="button" data-tt="greet">' + ICO.greet + '<span>打招呼</span></button><button type="button" data-tt="talk">' + ICO.talk + '<span>说话</span></button>';
+      if (!best.ai) html += '<button type="button" data-tt="enter-near">' + ICO.yard + '<span>进院</span></button>';
     }
-    if (nearHouse) html += '<button type="button" data-tt="gate" data-plot="' + nearHouse.plot + '">🚪 进院</button>';
+    if (nearHouse) html += '<button type="button" data-tt="gate" data-plot="' + nearHouse.plot + '">' + ICO.yard + '<span>进院</span></button>';
     var nearPortal = null;
     (map().portals || []).forEach(function (pt, i) {
       if (Math.hypot(pt.gx - S.gx, pt.gy - S.gy) < 1.4) nearPortal = i;
     });
-    if (nearPortal != null) html += '<button type="button" data-tt="portal" data-i="' + nearPortal + '">✨ 传送</button>';
+    if (nearPortal != null) html += '<button type="button" data-tt="portal" data-i="' + nearPortal + '"><span>前往</span></button>';
     box.innerHTML = html;
   }
 
@@ -948,6 +954,7 @@
     var sh = $('ttSheet'), mk = $('ttMask');
     if (sh) sh.hidden = true; if (mk) mk.hidden = true;
     var ys = $('ttYardDressSheet'); if (ys) ys.hidden = true;
+    closeMiniMap();
   }
   function dressList(g, slot) {
     return DRESS_ITEMS.filter(function (it) { return it[1] === slot && (it[2 + 1] === 'u' || it[3] === g); });
@@ -1186,7 +1193,7 @@
     var pt = list[+i];
     if (!pt) return;
     S.portalLockUntil = Date.now() + 1800;
-    teleport(pt.to, false, null, { gx: pt.ax, gy: pt.ay });
+    teleport(pt.to, true, null, { gx: pt.ax, gy: pt.ay });
   }
 
   function checkPortal() {
@@ -1220,6 +1227,24 @@
     enterYard(mine ? null : p, p);
   }
 
+  function placeYardChrome() {
+    var farm = $('tlFarm');
+    var back = $('ttBackStreet');
+    var dress = $('ttYardDress');
+    var stage = farm && farm.querySelector('.tf-stage');
+    var r = stage ? stage.getBoundingClientRect() : { left: 0, right: window.innerWidth, top: 0 };
+    if (back && !back.hidden) back.style.left = Math.round(r.left + 10) + 'px';
+    if (dress && !dress.hidden) {
+      var wide = !!(farm && farm.classList.contains('tf-wide'));
+      if (wide) {
+        dress.style.right = 'auto';
+        dress.style.left = Math.round(r.right + 14) + 'px';
+      } else {
+        dress.style.left = 'auto';
+        dress.style.right = Math.round(Math.max(10, window.innerWidth - r.right + 10)) + 'px';
+      }
+    }
+  }
   function hideTownForFarm() {
     var town = $('tlTown');
     if (town) {
@@ -1255,6 +1280,9 @@
       }
       var dressBtn = $('ttYardDress');
       if (dressBtn) dressBtn.hidden = !mine;
+      placeYardChrome();
+      setTimeout(placeYardChrome, 60);
+      setTimeout(placeYardChrome, 280);
       var logged = !!uid();
       var farm = $('tlFarm');
       var yardPlot = plot || { zone: (S.myPlot && S.myPlot.zone) || 'bay', owner_name: meName(), vip_prime: S.myPlot && vipPrime(S.myPlot.plot_no) };
@@ -1301,8 +1329,8 @@
     function go() {
       S.yard = false;
       setCls('tltown-yard', false);
-      var back = $('ttBackStreet'); if (back) back.hidden = true;
-      var dressBtn = $('ttYardDress'); if (dressBtn) dressBtn.hidden = true;
+      var back = $('ttBackStreet'); if (back) { back.hidden = true; back.style.left = ''; }
+      var dressBtn = $('ttYardDress'); if (dressBtn) { dressBtn.hidden = true; dressBtn.style.right = ''; dressBtn.style.left = ''; }
       var dressSheet = $('ttYardDressSheet'); if (dressSheet) dressSheet.hidden = true;
       var farm = $('tlFarm'); if (farm) { farm.hidden = true; farm.style.zIndex = ''; farm.style.display = ''; }
       var yard = $('ttYard'); if (yard) { yard.hidden = true; yard.innerHTML = ''; yard.classList.remove('tt-in'); }
@@ -1510,26 +1538,88 @@
     else localBuy();
   }
 
-  function miniMap() {
-    var html = '<h3>' + t('小地图 · 快速传送', 'Mini-map · Fast travel') + '</h3>' +
-      '<div class="tt-mapviz"><i style="left:' + ((S.gx / Iso.MAP_W) * 100) + '%;top:' + ((S.gy / Iso.MAP_H) * 100) + '%"></i><b style="left:' + ((S.gx / Iso.MAP_W) * 100) + '%;top:' + ((S.gy / Iso.MAP_H) * 100) + '%">我</b></div>' +
-      '<div class="tt-mini">';
-    var openD = visibleDistricts();
-    if (openD.length > 1) {
-      openD.forEach(function (n) {
-        html += '<button type="button" class="tt-btn" data-tt="district" data-n="' + n + '">第' + n + '区</button>';
-      });
-      html += '</div><div class="tt-mini" style="margin-top:8px">';
-    } else {
-      html += '<button type="button" class="tt-btn" disabled>第' + (openD[0] || 1) + '区</button></div><div class="tt-mini" style="margin-top:8px">';
+  function closeMiniMap() {
+    var el = $('ttMiniMap');
+    if (el) el.hidden = true;
+  }
+  function miniTileColor(tile) {
+    var T = Iso.T;
+    if (tile === T.WATER) return '#4aa8d8';
+    if (tile === T.BOARD || tile === T.BRIDGE) return '#c9a36a';
+    if (tile === T.ROAD || tile === T.CURB || tile === T.PATH || tile === T.PLAZA) return '#d8c7a4';
+    if (tile === T.LOT) return '#efe3c0';
+    if (tile === T.SAND) return '#e6d3a3';
+    if (tile === T.WALL) return '#8ea36a';
+    if (tile === T.TERRACE) return '#b7c98a';
+    return '#8fbf86';
+  }
+  function drawMiniZone(canvas, zone) {
+    if (!canvas) return;
+    var map = Iso.mapOf(zone);
+    var w = canvas.width, h = canvas.height;
+    var ctx = canvas.getContext('2d');
+    var cw = w / Iso.MAP_W, ch = h / Iso.MAP_H;
+    ctx.clearRect(0, 0, w, h);
+    for (var y = 0; y < Iso.MAP_H; y++) {
+      for (var x = 0; x < Iso.MAP_W; x++) {
+        ctx.fillStyle = miniTileColor(map.tiles[y][x]);
+        ctx.fillRect(x * cw, y * ch, cw + 0.4, ch + 0.4);
+      }
     }
-    ZONES.forEach(function (z) {
-      html += '<button type="button" class="tt-btn" data-tt="zone" data-z="' + z.k + '">' + z.zh + (z.vip ? ' · VIP' : '') + '</button>';
+    (map.lots || []).forEach(function (L) {
+      ctx.fillStyle = L.vip ? 'rgba(245,196,81,.95)' : 'rgba(255,255,255,.86)';
+      ctx.fillRect(L.x0 * cw, L.y0 * ch, L.w * cw, L.h * ch);
+      ctx.strokeStyle = L.vip ? '#b8860b' : 'rgba(120,96,64,.45)';
+      ctx.lineWidth = L.vip ? 1.6 : 1;
+      ctx.strokeRect(L.x0 * cw + 0.5, L.y0 * ch + 0.5, L.w * cw - 1, L.h * ch - 1);
+      if (L.vip) {
+        ctx.fillStyle = '#8a5a00';
+        ctx.font = '700 9px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('VIP', (L.x0 + L.w / 2) * cw, (L.y0 + L.h / 2) * ch + 3);
+      }
     });
-    html += '</div><div class="row"><button type="button" class="tt-btn pri" data-tt="home">我家大门</button><button type="button" class="tt-btn" data-tt="slot" data-k="cafe">咖啡馆</button><button type="button" class="tt-btn" data-tt="move">搬家</button>';
-    if (previewMode()) html += '<button type="button" class="tt-btn gold" data-tt="togglevip">预览 VIP</button><button type="button" class="tt-btn" data-tt="togglejoy">长按摇杆 ' + (S.joyOn ? '开' : '关') + '</button>';
-    html += '<button type="button" class="tt-btn" data-tt="close">关闭</button></div>';
-    openSheet(html);
+    (map.slots || []).forEach(function (s) {
+      ctx.fillStyle = '#38bdf8';
+      ctx.fillRect(s.x0 * cw, s.y0 * ch, (s.x1 - s.x0 + 1) * cw, (s.y1 - s.y0 + 1) * ch);
+      ctx.fillStyle = '#0c4a6e';
+      ctx.font = '700 8px sans-serif';
+      ctx.textAlign = 'center';
+      var tag = s.k === 'cafe' ? '咖' : s.k === 'shop' ? '店' : s.k === 'learn' ? '学' : s.k === 'arena' ? '擂' : s.k === 'park' ? '宠' : '·';
+      ctx.fillText(tag, ((s.x0 + s.x1 + 1) / 2) * cw, ((s.y0 + s.y1 + 1) / 2) * ch + 3);
+    });
+    if (zone === S.zone) {
+      ctx.fillStyle = '#fb7185';
+      ctx.beginPath();
+      ctx.arc((S.gx + 0.5) * cw, (S.gy + 0.5) * ch, 4.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#fff';
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+    }
+  }
+  function miniMap() {
+    closeSheet();
+    var el = $('ttMiniMap');
+    if (!el) return;
+    var html = '<div class="tt-mini-head"><b>' + t('小地图', 'Mini-map') + '</b><button type="button" class="tt-btn" data-tt="closemap">' + t('关闭', 'Close') + '</button></div>';
+    html += '<p class="tt-mini-sub">' + t('第' + S.district + '区 · 点街区即可传送', 'District ' + S.district + ' · tap a street to travel') + '</p>';
+    html += '<div class="tt-zonegrid">';
+    ZONES.forEach(function (z) {
+      var here = z.k === S.zone;
+      html += '<button type="button" class="tt-zonecard' + (here ? ' on' : '') + '" data-tt="zone" data-z="' + z.k + '">';
+      html += '<span class="tt-zonename">' + z.zh + (z.vip ? ' · VIP' : '') + '</span>';
+      html += '<span class="tt-zonemap" data-zone="' + z.k + '"><canvas width="200" height="200" aria-hidden="true"></canvas></span></button>';
+    });
+    html += '</div><div class="tt-mini-legend"><i class="road"></i>街道<i class="vip"></i>VIP庄园<i class="pub"></i>公共场所<i class="me"></i>我</div>';
+    html += '<div class="row"><button type="button" class="tt-btn pri" data-tt="home">我家大门</button><button type="button" class="tt-btn" data-tt="slot" data-k="cafe">咖啡馆</button><button type="button" class="tt-btn" data-tt="move">搬家</button>';
+    if (previewMode()) html += '<button type="button" class="tt-btn gold" data-tt="togglevip">预览 VIP</button>';
+    html += '</div>';
+    el.innerHTML = html;
+    el.hidden = false;
+    el.querySelectorAll('.tt-zonemap').forEach(function (box) {
+      drawMiniZone(box.querySelector('canvas'), box.getAttribute('data-zone'));
+    });
   }
 
   function switchDistrict(n) {
@@ -1551,7 +1641,7 @@
   }
   function onPointer(e) {
     if (!S.open || S.yard || S.cafe || S.transitioning) return;
-    if (e.target.closest('.tt-top,.tt-dock,.tt-near,.tt-sheet,.tt-mask,.tt-gate,.tt-slot,.tt-house,.tt-portal,.tt-person,button,a')) return;
+    if (e.target.closest('.tt-top,.tt-dock,.tt-near,.tt-sheet,.tt-mask,.tt-minimap,.tt-gate,.tt-slot,.tt-house,.tt-portal,.tt-person,button,a')) return;
     var pw = pointerGrid(e);
     S.drag = { active: false, moved: false, gx: pw.gx, gy: pw.gy, cx: pw.cx, cy: pw.cy, id: e.pointerId };
     try { e.currentTarget.setPointerCapture(e.pointerId); } catch (_) {}
@@ -1586,8 +1676,7 @@
       return;
     }
     if (hit.type === 'portal') {
-      S.pending = { type: 'portal', i: hit.i };
-      walkTo(S.zone, hit.approachGx, hit.approachGy);
+      travelPortal(hit.i);
       return;
     }
     var person = nearestPerson(pw.gx, pw.gy);
@@ -1612,10 +1701,12 @@
   function onClick(e) {
     var tEl = e.target.closest('[data-tt]');
     if (e.target.id === 'ttMask') { closeSheet(); return; }
-    if (e.target.id === 'ttMapBtn' || e.target.id === 'ttDistrictBtn') { miniMap(); return; }
+    if (e.target.id === 'ttMapBtn' || e.target.closest('#ttMapBtn') || e.target.id === 'ttDistrictBtn') { miniMap(); return; }
     if (!tEl) return;
     var a = tEl.getAttribute('data-tt');
     if (a === 'close') closeSheet();
+    else if (a === 'map') { miniMap(); return; }
+    else if (a === 'closemap') { closeMiniMap(); return; }
     else if (a === 'street') {
       withSceneTransition(function () { leaveYard(true); closeCafe(true); closeSheet(); teleport(S.zone, true); });
     }
@@ -1640,7 +1731,7 @@
     else if (a === 'autoland') autoLand();
     else if (a === 'district') switchDistrict(tEl.getAttribute('data-n'));
     else if (a === 'newdistrict') { toast(t('新区尚未开放', 'New districts are not open yet')); }
-    else if (a === 'zone') { closeSheet(); teleport(tEl.getAttribute('data-z')); }
+    else if (a === 'zone') { closeSheet(); closeMiniMap(); teleport(tEl.getAttribute('data-z'), true); }
     else if (a === 'move') { if (!S.myPlot) lotPicker(false); else if (!isVip() && S.vouchers < 1) openSlot('shop'); else lotPicker(true); }
     else if (a === 'buy') buy(tEl.getAttribute('data-k'));
     else if (a === 'greet') { var gline = GREETS[Math.floor(Math.random() * GREETS.length)]; say(gline); if (S.near) say(S.near.line || 'Hey! Nice to meet you!', S.near.id); }
