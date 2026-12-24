@@ -250,3 +250,17 @@ body.tltown-yard-farm #tlFarm .tf-fab .l{font-size:10.5px;text-shadow:none}
   body.tltown-yard-farm #tlFarm .tf-fabs{top:calc(92px + env(safe-area-inset-top,0px))!important;left:8px!important;right:8px!important;justify-content:space-between;gap:2px!important;padding:5px 4px}
   body.tltown-yard-farm #tlFarm .tf-fab{flex:1 1 0!important;width:auto!important;min-width:0}
 }
+
+/* T-222: Mia v2 Town Center minimap wide card + Station travel panel */
+#tlTown .mapCard.wide{grid-column:1/-1}
+#tlTown #stationSheet{width:min(94vw,480px)}
+#tlTown .stationRow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px 13px;border-radius:18px;background:rgba(255,255,255,.55);margin-bottom:9px;border:1.5px solid rgba(255,255,255,.8)}
+#tlTown .stationRow:hover{background:rgba(255,255,255,.88)}
+#tlTown .stationRow.home{background:linear-gradient(135deg,rgba(255,233,163,.78),rgba(255,255,255,.6));border-color:rgba(231,155,0,.55)}
+#tlTown .zoneIcon{width:44px;height:44px;border-radius:15px;flex:none;display:grid;place-items:center;color:#fff;box-shadow:inset 0 -5px 9px rgba(0,0,0,.16),inset 0 2px 3px rgba(255,255,255,.55)}
+#tlTown .zoneIcon svg{width:24px;height:24px}
+#tlTown .stationRow .grow{flex:1;min-width:0}
+#tlTown .stationRow .grow b{font-size:15.5px;display:block;color:#17323e}
+#tlTown .stationRow .grow span{font-size:12.5px;color:#4d7182}
+#tlTown .stationSep{display:flex;align-items:center;gap:10px;margin:14px 2px 11px;font-size:12px;font-weight:800;color:#4d7182;letter-spacing:.06em}
+#tlTown .stationSep::before,#tlTown .stationSep::after{content:"";flex:1;height:1px;background:rgba(23,80,107,.18)}

@@ -23,7 +23,7 @@
     built: false,
     backend: false,
     district: 1,
-    zone: "bay",
+    zone: "center",
     plots: [],
     myPlot: null,
     friends: [],
@@ -319,6 +319,7 @@
       silent: opts.silent !== false,
       districtNo: S.district,
       myPlotId: S.myPlot ? +S.myPlot.plot_no : null,
+      myHome: S.myPlot && S.myPlot.plot_no ? { zoneId: S.myPlot.zone || zoneOfPlot(S.myPlot.plot_no), plotId: +S.myPlot.plot_no } : null,
       showUnhomedPrompt: !(S.myPlot && S.myPlot.plot_no),
       myPlayer: myPlayer
     };
@@ -1001,6 +1002,12 @@
     };
 
     window.TownApp.onNeedHome = handleNeedHome;
+    window.TownApp.onOpenStation = function () { refreshPlots(false); };
+    window.TownApp.onGoHome = function () { refreshPlots(false); };
+    window.TownApp.onOpenFeature = function (featureKey) {
+      var names = { "wishing-tree": "许愿大树", fishing: "湖畔钓鱼点", stage: "露天舞台", "market-stall": "市集摊位", "notice-board": "公告栏", "photo-spot": "合影点" };
+      toast("「" + (names[featureKey] || featureKey) + "」功能即将开放，先逛逛吧");
+    };
     window.TownApp.onOpenVenue = openVenue;
     window.TownApp.onOpenFriends = openFriendsList;
 
