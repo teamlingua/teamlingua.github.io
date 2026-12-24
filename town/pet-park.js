@@ -135,7 +135,12 @@
     root.addEventListener("keydown", function (e) {
       if (e.key === "Enter" && e.target && e.target.id === "ppFreeText") { e.preventDefault(); sendVisit(); }
     });
-    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && P.open) close(); });
+    // T223: Esc 只关闭宠物卡片，不关闭宠物公园（否则「返回小镇」按钮随之消失）
+    document.addEventListener("keydown", function (e) {
+      if (e.key !== "Escape" || !P.open) return;
+      e.stopPropagation();
+      if (P.pop) { P.pop = null; renderLawn(); }
+    });
     return root;
   }
 

@@ -73,7 +73,23 @@
     var u = (window.appState || {}).currentUser;
     if (u && Number.isFinite(+u.points)) return +u.points;
     var saved = lsGet("tl_town_coins", null);
-    return Number.isFinite(+saved) ? +saved : 200;
+    if (saved != null && saved !== "" && Number.isFinite(+saved)) return +saved;
+    if (S.lastCoins != null) return S.lastCoins;
+    return uid() ? 0 : 200;
+  }
+  function coinsForHud() {
+    var u = (window.appState || {}).currentUser;
+    if (u && u.id && u.points != null && Number.isFinite(+u.points)) { S.lastCoins = +u.points; lsSet("tl_town_coins_last", S.lastCoins); return S.lastCoins; }
+    if (S.lastCoins != null) return S.lastCoins;
+    // 登录态尚未恢复（直接打开 ?town=1）：先沿用上次已知余额，没有就暂显示上次缓存
+    var saved = lsGet("tl_town_coins_last", null);
+    if (saved != null && Number.isFinite(+saved)) return +saved;
+    if (!u && !hasStoredSession()) { S.lastCoins = coinsNow(); return S.lastCoins; }
+    return 0;
+  }
+  function hasStoredSession() {
+    try { for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (/^sb-.*-auth-token$/.test(k || "")) return true; } } catch (_) {}
+    return false;
   }
   function myTier() {
     if (S.tier) return S.tier;
@@ -122,7 +138,7 @@
   }
   function zoneNameOf(n) {
     var z = zoneOfPlot(n);
-    return zh() ? ({ bay: "海景湾", market: "中心商业街", forest: "森林溪谷", hill: "山丘庄园" }[z] || "小镇") : z;
+    return zh() ? ({ bay: "海景湾", market: "中心商业街", forest: "森林溪谷", hill: "山丘庄园" }[z] || "小镇") : ({ bay: "Seaview Bay", market: "Central Market Street", forest: "Forest Valley", hill: "Hilltop Garden" }[z] || "Town");
   }
 
   /* ---------------- Owner profile card (occupied house) ---------------- */
@@ -308,7 +324,7 @@
       name: meName(),
       tier: tr,
       badge: badgeOf(tr),
-      coins: coinsNow(),
+      coins: coinsForHud(),
       chatOutfit: resolveChatOutfit(),
       pet: resolveMyPet()
     };
@@ -412,15 +428,16 @@
       }
     }).catch(function () {});
     if (!resolveMyPet()) {
-      var sb = sbClient();
-      if (sb && typeof sb.from === "function") {
-        Promise.resolve(sb.from("user_pets").select("species,stage,name").eq("user_id", uid()).maybeSingle()).then(function (res) {
-          if (res && res.data && res.data.species) {
-            S.myPet = petRecordToTownPet(res.data);
-            syncToTownApp({ silent: true });
-          }
-        }).catch(function () {});
-      }
+      var rid = (window.appState && window.appState.currentRoomId) || null;
+      rpc("get_my_pet", { p_room_id: rid }).then(function (d) {
+        if (d && d.pet && d.pet.species) {
+          S.myPet = petRecordToTownPet(d.pet);
+        }
+        if (d && d.points != null && window.appState && window.appState.currentUser && window.appState.currentUser.points == null) {
+          window.appState.currentUser.points = +d.points;
+        }
+        syncToTownApp({ silent: true });
+      }).catch(function () {});
     }
   }
 
@@ -438,12 +455,26 @@
         window.TownApp.setState({
           silent: true,
           myPlotId: plotNo,
+          myHome: { zoneId: zoneOfPlot(plotNo), plotId: plotNo },
           plots: [{ id: plotNo, occupied: true, owner: meName() }]
         });
       }
       toast(t("入住成功！欢迎来到 #" + plotNo, "Moved into #" + plotNo));
     }
-    if (!uid() || !S.backend) {
+    if (uid() && !S.backend) {
+      // 后端尚未就绪：先拉一次真实地块数据，再按真实状态入住，避免只存在本地
+      rpc("town_bootstrap").then(function (d) {
+        if (d && d.ok) {
+          S.backend = true;
+          if (d.my_plot && d.my_plot.plot_no) { S.myPlot = d.my_plot; syncToTownApp({ silent: true }); }
+        }
+        if (S.backend) claimPlot(plotNo, moving && !!(S.myPlot && S.myPlot.plot_no));
+        else toast(claimErrorText("error"));
+      }).catch(function () { toast(claimErrorText("error")); });
+      return;
+    }
+    if (!uid()) {
+      if (hasStoredSession()) { toast(t("正在加载你的小镇数据，请稍后再点一次", "Loading your Town data, please tap again in a moment")); return; }
       applyLocal();
       return;
     }
@@ -453,7 +484,8 @@
         toast(claimErrorText(r && r.error));
         return;
       }
-      if (r.plot) S.myPlot = r.plot;
+      S.myPlot = (r.plot && r.plot.plot_no) ? r.plot : { plot_no: plotNo, zone: zoneOfPlot(plotNo), vip_prime: vipPrime(plotNo), owner_id: uid(), owner_name: meName() };
+      syncToTownApp({ silent: true });
       refreshPlots(true);
       toast(moving ? t("搬家成功！新家 #" + plotNo, "Moved to #" + plotNo) : t("入住成功！#" + plotNo + " 是你的新家", "Claimed #" + plotNo));
     }).catch(function () {
@@ -462,31 +494,12 @@
   }
 
   function handleNeedHome() {
-    if (uid() && S.backend) {
-      rpc("town_auto_claim").then(function (r) {
-        if (r && r.ok && r.plot) {
-          S.myPlot = r.plot;
-          refreshPlots(true).then(function () {
-            if (window.TownApp && typeof window.TownApp.goHome === "function") window.TownApp.goHome();
-          });
-          toast(t("已为你自动分配 #" + r.plot.plot_no + "，欢迎回家！", "Assigned #" + r.plot.plot_no));
-        } else {
-          toast(t("点街区里的任意空地即可申请入住", "Tap any empty plot to claim your home"));
-        }
-      }).catch(function () {
-        toast(t("点街区里的任意空地即可申请入住", "Tap any empty plot to claim your home"));
-      });
+    // T223: 不再自动分配房子；引导用户自己点选空地，选中并确认后走 town_claim_plot 持久化
+    if (window.TownApp && typeof window.TownApp.pickFreePlot === "function") {
+      window.TownApp.pickFreePlot();
       return;
     }
-    // Guest/demo fallback: find first empty non-VIP plot
-    var st = window.TownApp ? window.TownApp.getState() : null;
-    var empty = st && st.plots ? st.plots.filter(function (p) { return !p.occupied && !p.vip; })[0] : null;
-    if (empty) {
-      claimPlot(empty.id, false);
-      if (window.TownApp && typeof window.TownApp.goHome === "function") window.TownApp.goHome();
-    } else {
-      toast(t("点街区里的任意空地即可申请入住", "Tap any empty plot to claim your home"));
-    }
+    toast(t("点击任意空地即可免费安家", "Tap any empty plot to move in for free"));
   }
 
   /* ---------------- Yard Integration (Farm) ---------------- */
@@ -795,7 +808,7 @@
             avatarColor: pl.outfit || "#58b368",
             title: pl.name,
             badge: pl.badge || "",
-            sub: "在小镇逛街 · 点去打招呼",
+            sub: t("在小镇逛街 · 点去打招呼", "Strolling in Town · tap to say hi"),
             btnText: "去找他",
             onClick: function () {
               var go = function () { window.TownApp.walkNear(pl.x, pl.y); toast("去和 " + pl.name + " 打个招呼吧"); };
@@ -804,7 +817,9 @@
           });
         });
       }
-      window.TownApp.openList("好友", list.length ? "点一位好友，直接去 TA 的院子串门" : "还没有好友，先和街上的邻居打个招呼吧", rows);
+      var anyNeighbor = !list.length && rows.length > 0;
+      window.TownApp.openList(anyNeighbor ? "好友 · 小镇邻居" : "好友",
+        list.length ? "点一位好友，直接去 TA 的院子串门" : (anyNeighbor ? "暂无好友 · 下面是小镇邻居，先去拜访打个招呼吧" : "暂无好友 · 小镇里暂时没有可拜访的邻居"), rows);
     }
     if (uid() && S.backend && !S.friends.length) {
       rpc("farm_friends").then(function (rows) {
@@ -829,6 +844,25 @@
       }
     }).catch(function () {});
   }
+  function setDressBackLabel(fromTown) {
+    var b = document.querySelector("#crDress .cr-dtop [data-cr-act='dclose']");
+    if (!b) return;
+    if (fromTown) {
+      if (!b.hasAttribute("data-tt-aria")) b.setAttribute("data-tt-aria", b.getAttribute("aria-label") || "");
+      var lab = t("返回小镇", "Back to Town");
+      if (b.getAttribute("aria-label") !== lab) b.setAttribute("aria-label", lab);
+      if (b.getAttribute("title") !== lab) b.setAttribute("title", lab);
+      var sp = b.querySelector(".tt-dress-back");
+      if (!sp) { sp = document.createElement("span"); sp.className = "tt-dress-back"; b.appendChild(sp); }
+      if (sp.textContent !== lab) sp.textContent = lab;
+      if (!b.classList.contains("tt-dress-from-town")) b.classList.add("tt-dress-from-town");
+    } else {
+      if (b.hasAttribute("data-tt-aria")) { var o = b.getAttribute("data-tt-aria"); if (o) b.setAttribute("aria-label", o); b.removeAttribute("data-tt-aria"); }
+      b.removeAttribute("title");
+      var sp2 = b.querySelector(".tt-dress-back"); if (sp2) sp2.remove();
+      b.classList.remove("tt-dress-from-town");
+    }
+  }
   function openChatDress() {
     if (!uid()) { toast(t("登录后就能换装啦", "Log in to change your look")); return true; }
     var C = window.TLChat;
@@ -837,11 +871,16 @@
     var d = $("crDress");
     if (!d) return false;
     setCls("tltown-dress", true);
+    S.dressFromTown = true;
+    setDressBackLabel(true);
+    [150, 500, 1200].forEach(function (ms) { setTimeout(function () { if (S.dressFromTown) setDressBackLabel(true); }, ms); });
     if (S.dressMo) S.dressMo.disconnect();
     S.dressMo = new MutationObserver(function () {
       if (d.hidden) {
         S.dressMo.disconnect(); S.dressMo = null;
+        S.dressFromTown = false;
         setCls("tltown-dress", false);
+        setDressBackLabel(false);
         reloadMyOutfit();
       }
     });
@@ -1055,6 +1094,223 @@
     };
   }
 
+
+  /* ---------------- T223: Town English UI ---------------- */
+  var EN_MAP = {
+    "小猫": "Kitten", "柯基": "Corgi", "兔子": "Rabbit", "熊猫": "Panda", "几维鸟": "Kiwi", "小狐狸": "Fox", "小企鹅": "Penguin", "小羊驼": "Alpaca",
+    "幼崽": "Baby", "少年": "Young", "成年": "Adult", "宠物": "Pet", "会员专属": "Members only", "金币": "coins", "操作失败，请稍后再试": "Something went wrong. Please try again.",
+    "公园草坪": "Park lawn", "陪玩单词": "Word play", "交朋友": "Make friends", "来访记录": "Visits", "登录后带宠物来公园玩吧": "Log in to bring your pet to the park", "可以看看公园，登录后就能和宠物玩单词、交朋友": "Look around! Log in to play word games and make friends with your pet",
+    "我": "Me", "你还没有宠物": "You don't have a pet yet", "去宠物屋免费领养一只，就能带它来公园玩单词、交朋友": "Adopt one for free in the pet house, then bring it here to play and make friends", "去领养": "Adopt", "加载中…": "Loading…",
+    "这个街区暂时还没有其他邻居的宠物": "No other neighbors' pets in this district yet", "我的宠物": "My pet", "主人": "Owner", "在别的房间养宠物": "Pet lives in another room", "陪它玩单词": "Play words", "留言": "Message",
+    "这位好友的宠物不在当前房间，暂时不能留言": "This friend's pet isn't in the current room, so you can't leave a message yet",
+    "登录后可以陪宠物玩单词": "Log in to play word games with your pet", "先领养一只宠物，就能陪它玩单词啦": "Adopt a pet first to play word games",
+    "看句子选单词，答对了宠物会很开心。每天前 3 次答对有奖励。": "Read the sentence and pick the word. Your pet loves correct answers! The first 3 correct answers each day earn rewards.",
+    "出题中…": "Loading question…", "开始一局": "Start a round", "这个空应该填哪个单词？": "Which word fills the blank?", "成长": "growth",
+    "登录后可以给同学的宠物留言": "Log in to leave messages for classmates' pets", "当前房间还没有其他同学的宠物，邀请同学加入一起玩吧": "No other pets from this district yet. Invite classmates to join!",
+    "选择一位同学的宠物": "Choose a classmate's pet", "点上面的宠物，或在草坪上点一只宠物": "Tap a pet above, or tap one on the lawn", "选一句英文问候，或自己写一句": "Pick an English greeting, or write your own",
+    "或写一句简短英文（80 字符以内）": "Or write a short English message (up to 80 characters)", "顺便送一份小零食（5 金币）": "Also send a snack (5 coins)", "发送中…": "Sending…",
+    "登录后可以查看谁来看过你的宠物": "Log in to see who visited your pet", "最近还没有同学来看你的宠物": "No one has visited your pet recently", "同学": "Classmate",
+    "来看了看你的宠物": "came to see your pet", "来和你的宠物打了招呼": "said hi to your pet", "送来一份小零食": "sent a snack", "请先登录": "Please log in first", "请先领养一只宠物": "Please adopt a pet first",
+    "出题失败，请稍后再试": "Couldn't load a question. Please try again.", "请先选一句英文问候，或写一句英文留言": "Pick an English greeting or write a short English message first",
+    "留言请控制在 80 个字符以内": "Please keep your message within 80 characters", "留言请用简短英文（字母、数字和常见标点）": "Please write a short English message (letters, numbers and common punctuation)",
+    "金币不够，买不了这份小零食": "Not enough coins for this snack",
+    "Qiqi 语言咖啡馆 · 1 分钟新西兰生活口语": "Qiqi's Language Café · 1-minute NZ life English", "用金币兑换种子、家具和搬家券。": "Trade coins for seeds, furniture and relocation vouchers.",
+    "临海庄园 · 木栈道 · VIP": "Seaside estates · boardwalk · VIP", "樱花大道 · 山顶庄园 · VIP": "Cherry blossom lane · hilltop estates · VIP", "庄园": "estates",
+    "当前金币：": "Coins: ", "临海庄园": "Seaside estates", "木栈道": "boardwalk", "樱花大道": "hilltop estates", "山顶庄园": "hilltop estates", "广场喷泉": "Plaza fountain", "松林": "Pine woods", "小溪木桥": "creek bridge",
+    "🐾 宠物公园": "🐾 Pet Park", "← 返回": "← Back", "· 用金币兑换种子、家具和搬家券。": "· Trade coins for seeds, furniture and relocation vouchers.", "樱花大道": "Cherry blossom lane",
+    "VIP 庄园": "VIP estates",
+    "首页": "Home", "小镇中心": "Town Center", "金": "Coins", "还没安家？免费选一块空地吧": "No home yet? Pick an empty plot for free",
+    "选空地": "Pick a plot", "点车站去各街区 · 点小路走动 · 拖动逛小镇": "Tap the station to travel · tap paths to walk · drag to explore",
+    "打招呼": "Say hi", "说话": "Chat", "进院": "Visit", "发送": "Send", "街区": "Map", "我家": "My home", "好友": "Friends", "学习": "Study",
+    "小镇地图": "Town Map", "小镇中心在中间，点任意街区直接过去逛逛": "Town Center is in the middle. Tap any district to go there.",
+    "庄园": "Estate", "公共场所": "Public places", "住宅地": "Homes", "我在这里": "You are here",
+    "小镇车站": "Town Station", "回家，或者直达四个街区": "Go home, or travel straight to a district", "换装": "Dress up",
+    "挑一套今天逛小镇的衣服": "Pick an outfit for today's stroll", "上衣颜色": "Top color", "发型": "Hair", "进去看看": "Take a look", "小镇加载中…": "Loading Town…",
+    "海景湾": "Seaview Bay", "中心商业街": "Central Market Street", "森林溪谷": "Forest Valley", "山顶花园": "Hilltop Garden", "山丘庄园": "Hilltop Garden",
+    "临海庄园 · 木栈道": "Seaside estates · boardwalk", "广场喷泉 · 公共场所": "Plaza fountain · public places", "松林 · 小溪木桥": "Pine woods · creek bridge", "樱花大道 · 山顶庄园": "Cherry blossom lane · hilltop estates",
+    "车站 · 草坪 · 湖畔 · 舞台市集": "Station · lawn · lakeside · stage & market",
+    "许愿大树": "Wishing Tree", "湖畔钓鱼点": "Lakeside Fishing Spot", "露天舞台": "Open-air Stage", "市集摊位": "Market Stall", "公告栏": "Notice Board", "合影点": "Photo Spot",
+    "大树": "Tree", "舞台": "Stage", "车站": "Station", "小吃": "Snacks", "手作": "Crafts", "花市": "Flowers",
+    "Qiqi 语言咖啡馆": "Qiqi's Language Café", "语言咖啡馆": "Language Café", "Qiqi 语言": "Qiqi's Language", "小镇商店": "Town Shop", "职业学习中心": "Career Learning Center",
+    "英语擂台": "English Arena", "宠物公园": "Pet Park", "预留空地": "Reserved plot", "小镇新设施筹备中，敬请期待": "New Town facility coming soon",
+    "点杯咖啡，和 Qiqi 聊聊今天的英语": "Grab a coffee and chat in English with Qiqi", "金币换装扮、家具和宠物零食": "Spend coins on outfits, furniture and pet treats",
+    "面试、职场英语的系统课程": "Structured interview and workplace English courses", "和邻居组队闯关，比比谁说得溜": "Team up with neighbors and see who speaks best",
+    "带宠物来草坪上撒欢、交朋友": "Bring your pet to play on the lawn and make friends",
+    "待入住": "Available", "会员大庄园": "Member estate", "免费入住": "Move in free", "搬入会员庄园": "Move into estate", "搬家到这里": "Move here",
+    "进院参观": "Visit estate", "进院看看": "Visit", "申请入住庄园": "Apply to move in",
+    "回家": "Go home", "选个房子安家": "Pick a house", "去选地": "Pick a plot", "直达": "Go", "四个街区直达": "Go straight to a district",
+    "还没入住小镇 · 免费选一块空地安家": "You haven't moved in yet · pick an empty plot for free",
+    "前往": "Go", "去找他": "Find them", "去车站": "Go to station", "知道了": "OK", "看看": "Look", "邻居": "Neighbor",
+    "好友 · 小镇邻居": "Friends · Town neighbors",
+    "暂无好友 · 下面是小镇邻居，先去拜访打个招呼吧": "No friends yet — visit your Town neighbors below",
+    "暂无好友 · 小镇里暂时没有可拜访的邻居": "No friends yet — no neighbors to visit right now",
+    "点一位好友，直接去 TA 的院子串门": "Tap a friend to visit their yard", "点一位邻居，去他所在的街区找他": "Tap a neighbor to find them in their district",
+    "中心商业街的公共场所，点一个过去": "Public places on Central Market Street. Tap one to go.",
+    "当前街区普通空地已满，可看看其他街区": "No regular empty plots here. Try another district.",
+    "点击任意发光的空地即可免费安家": "Tap any highlighted empty plot to move in for free",
+    "水面不能走哦，沿着小路和木栈道逛吧": "You can't walk on water. Follow the paths and boardwalk.",
+    "草地不能踩，点小路走过去吧": "Stay off the grass. Tap a path to walk there.",
+    "这条路走不通，换个小路的位置试试": "That way is blocked. Try another spot on the path.",
+    "先走到一户人家的大门前吧": "Walk up to a front gate first", "附近没有邻居，走近一点再打招呼吧": "No neighbors nearby. Move closer to say hi.",
+    "换好啦，新衣服很精神": "All set! Your new outfit looks great", "小镇数据已更新": "Town updated", "串门啦！": "Time to visit!", "这块地不错！": "Nice plot!",
+    "说得好！我们去英语擂台练练？": "Well said! Want to practice at the English Arena?", "草坪好舒服": "The lawn feels so nice", "舞台晚上有活动哦": "There's a show on stage tonight",
+    "Hello! 这边风景超棒的": "Hello! The view here is amazing", "Hi! 一起去咖啡馆坐坐？": "Hi! Want to grab a coffee together?",
+    "你好呀！今天小镇天气真好": "Hi! Lovely weather in Town today", "你好！我刚练完今天的英语": "Hi! I just finished today's English practice",
+    "敬请期待": "Coming soon", "筹备中，敬请期待": "Coming soon", "返回大厅": "Back to Lobby", "返回小镇": "Back to Town",
+    "← 返回小镇": "← Back to Town", "← 返回街道": "← Back to street", "返回": "Back",
+    "喂宠物": "Feed pet", "帮浇水": "Water plants", "❤️ 点赞": "❤️ Like", "关闭": "Close", "了解会员": "See membership", "离开": "Leave",
+    "发送并继续": "Send & continue", "开始 1 分钟练习": "Start 1-minute practice", "面试英语": "Interview English", "我的人生主线": "My life story",
+    "种子礼包": "Seed pack", "随机家具": "Random furniture", "搬家券": "Relocation voucher", "确认搬家": "Confirm move", "取消": "Cancel",
+    "小镇场景，点击小路走动": "Town scene, tap a path to walk", "返回 TeamLingua 首页": "Back to TeamLingua home", "返回首页": "Back to home", "小地图": "Mini map",
+    "放大": "Zoom in", "缩小": "Zoom out", "回到我身边": "Recenter on me", "说点什么…": "Say something…", "说话内容": "Message", "小镇菜单": "Town menu",
+    "丸子头": "Bun", "长发": "Long hair", "棒球帽": "Cap", "公 告 栏": "Notice Board"
+  };
+  var EN_RULES = [
+    [/^(\d+)\s*金币$/, function (m) { return m[1] + " coins"; }],
+    [/^上衣颜色\s*(#.*)$/, function (m) { return "Top color " + m[1]; }],
+    [/^陪 (.+) 玩单词$/, function (m) { return "Play words with " + m[1]; }],
+    [/^答对了！(.+) 很高兴$/, function (m) { return "Correct! " + m[1] + " is happy"; }],
+    [/^答错了，正确答案是 (.+)$/, function (m) { return "Not quite. The answer is " + m[1]; }],
+    [/^今日奖励 (\d+) \/ (\d+)$/, function (m) { return "Today's rewards " + m[1] + " / " + m[2]; }],
+    [/^发送给 (.+)$/, function (m) { return "Send to " + m[1]; }],
+    [/^已送到！(.+) 收到了你的问候$/, function (m) { return "Sent! " + m[1] + " got your greeting"; }],
+    [/^当前金币：(\d+)\s*金币 · 用金币兑换种子、家具和搬家券。$/, function (m) { return "Coins: " + m[1] + " · Trade coins for seeds, furniture and relocation vouchers."; }],
+    [/^当前金币：(\d+)\s*金币$/, function (m) { return "Coins: " + m[1]; }],
+    [/^(.+) · (\d+) 金币$/, function (m) { return trEn(m[1]) + " · " + m[2] + " coins"; }],
+    [/^场所×(\d+)$/, function (m) { return "Places ×" + m[1]; }],
+    [/^(.+?) · 场所×?(\d+)?$/, function (m) { return trEn(m[1]) + (m[2] ? " · Places ×" + m[2] : " · Places"); }],
+    [/^第\s*(\d+)\s*区\s*·\s*(.*)$/, function (m) { return "District " + m[1] + " · " + trEn(m[2]); }],
+    [/^已经在(.+)啦$/, function (m) { return "You're already in " + trEn(m[1]); }],
+    [/^已来到(.+)$/, function (m) { return "Welcome to " + trEn(m[1]); }],
+    [/^到家啦，#(\d+) · (.+)$/, function (m) { return "Home sweet home, #" + m[1] + " · " + trEn(m[2]); }],
+    [/^去和 (.+) 打个招呼吧$/, function (m) { return "Go say hi to " + m[1]; }],
+    [/^你好，(.+)！$/, function (m) { return "Hi, " + m[1] + "!"; }],
+    [/^在(.+)逛街$/, function (m) { return "Strolling in " + trEn(m[1]); }],
+    [/^#(\d+) · (.+) 的小屋$/, function (m) { return "#" + m[1] + " · " + m[2] + "'s house"; }],
+    [/^(.+) 的庄园$/, function (m) { return m[1] + "'s estate"; }],
+    [/^#(\d+) · (.+?) · (.+) 的家$/, function (m) { return "#" + m[1] + " · " + trEn(m[2]) + " · " + m[3] + "'s home"; }],
+    [/^(.+) 的家$/, function (m) { return m[1] + "'s home"; }],
+    [/^(.+) 的院子$/, function (m) { return m[1] + "'s yard"; }],
+    [/^住在 #(\d+) · 点去 TA 的院子$/, function (m) { return "Lives at #" + m[1] + " · tap to visit their yard"; }],
+    [/^进入\s*(.+)$/, function (m) { return "Enter " + trEn(m[1]); }],
+    [/^「(.+)」功能即将开放，先逛逛吧$/, function (m) { return trEn(m[1]) + " is coming soon. Have a look around!"; }],
+    [/^进院 #(\d+)$/, function (m) { return "Visit #" + m[1]; }],
+    [/^(.+?) · 会员专属庄园（仅限会员入住）(.*)$/, function (m) { return trEn(m[1]) + " · Members-only estate" + (m[2] ? " · Available" : ""); }],
+    [/^(.+?) · 已入住，敲敲门打个招呼吧$/, function (m) { return trEn(m[1]) + " · Occupied. Knock and say hi!"; }],
+    [/^(.+?) · 免费入住，零门槛选作你的小镇新家$/, function (m) { return trEn(m[1]) + " · Move in free and make it your Town home"; }],
+    [/^(.+?) · 空置小院，可使用搬家券搬来这里$/, function (m) { return trEn(m[1]) + " · Empty yard. Use a relocation voucher to move here"; }],
+    [/^#(\d+) · 待入住空地$/, function (m) { return "#" + m[1] + " · Empty plot"; }],
+    [/^#(\d+) · 待入住$/, function (m) { return "#" + m[1] + " · Available"; }],
+    [/^(.+?) · 当前所在$/, function (m) { return trEn(m[1]) + " · You are here"; }],
+    [/^入住成功！欢迎来到 #(\d+)$/, function (m) { return "Welcome to your new home #" + m[1]; }],
+    [/^入住成功！#(\d+) 是你的新家$/, function (m) { return "Done! #" + m[1] + " is your new home"; }],
+    [/^搬家成功！新家 #(\d+)$/, function (m) { return "Moved! #" + m[1] + " is your new home"; }],
+    [/^搬家到 #(\d+)(.*)$/, function (m) { return "Move to #" + m[1] + "?"; }]
+  ];
+  function isEnTown() { try { var l = lang(); return !!l && l !== "zh"; } catch (_) { return false; } }
+  function trEn(s) {
+    if (s == null) return s;
+    var raw = String(s);
+    var lead = raw.match(/^\s*/)[0], tail = raw.match(/\s*$/)[0];
+    var core = raw.trim();
+    if (!core || !/[\u4e00-\u9fff]/.test(core)) return raw;
+    if (EN_MAP[core]) return lead + EN_MAP[core] + tail;
+    for (var i = 0; i < EN_RULES.length; i++) {
+      var m = core.match(EN_RULES[i][0]);
+      if (m) return lead + EN_RULES[i][1](m) + tail;
+    }
+    if (core.indexOf(" · ") >= 0) {
+      var parts = core.split(" · "), changed = false;
+      var out = parts.map(function (p) { var q = trEn(p); if (q !== p) changed = true; return q; });
+      if (changed) return lead + out.join(" · ") + tail;
+    }
+    return raw;
+  }
+  var I18N_ATTRS = ["aria-label", "placeholder", "title"];
+  var AV_EN = { "咖": "C", "啡": "C", "小": "S", "职": "L", "英": "A", "宠": "P", "预": "R" };
+  function trNode(n) {
+    if (n.nodeType === 3) {
+      var pe = n.parentElement;
+      if (pe && pe.classList && pe.classList.contains("avatar") && AV_EN[(n.nodeValue || "").trim()]) {
+        if (n.__ttZh == null) n.__ttZh = n.nodeValue;
+        n.__ttEn = AV_EN[n.__ttZh.trim()];
+        if (n.nodeValue !== n.__ttEn) n.nodeValue = n.__ttEn;
+        return;
+      }
+      var cur = n.nodeValue;
+      if (n.__ttZh != null && cur !== n.__ttEn && cur !== n.__ttZh) n.__ttZh = null;
+      var src = n.__ttZh != null ? n.__ttZh : cur;
+      if (!/[\u4e00-\u9fff]/.test(src)) return;
+      var en = trEn(src);
+      if (en !== src) { n.__ttZh = src; n.__ttEn = en; if (cur !== en) n.nodeValue = en; }
+      return;
+    }
+    if (n.nodeType !== 1) return;
+    for (var i = 0; i < I18N_ATTRS.length; i++) {
+      var a = I18N_ATTRS[i], v = n.getAttribute(a);
+      if (v && /[\u4e00-\u9fff]/.test(v)) {
+        var key = "__ttZh_" + a;
+        if (n[key] == null || (v !== n[key] && v !== n["__ttEn_" + a])) n[key] = v;
+        var e2 = trEn(n[key]);
+        if (e2 !== n[key]) { n["__ttEn_" + a] = e2; if (v !== e2) n.setAttribute(a, e2); }
+      }
+    }
+    for (var c = n.firstChild; c; c = c.nextSibling) trNode(c);
+  }
+  function restoreNode(n) {
+    if (n.nodeType === 3) { if (n.__ttZh != null && n.nodeValue === n.__ttEn) n.nodeValue = n.__ttZh; return; }
+    if (n.nodeType !== 1) return;
+    I18N_ATTRS.forEach(function (a) { var key = "__ttZh_" + a; if (n[key] != null && n.getAttribute(a) === n["__ttEn_" + a]) n.setAttribute(a, n[key]); });
+    for (var c = n.firstChild; c; c = c.nextSibling) restoreNode(c);
+  }
+  var i18nMo = null, i18nBusy = false;
+  function townI18nRoots() {
+    return [$("tlTown"), $("tlPetPark"), $("ttSheet"), $("ttCafe"), $("ttYard"), $("ttBackStreet"), document.body.classList.contains("tltown-dress") ? $("crDress") : null].filter(Boolean);
+  }
+  function applyTownLang() {
+    var roots = townI18nRoots();
+    i18nBusy = true;
+    try { roots.forEach(isEnTown() ? trNode : restoreNode); } catch (_) {}
+    i18nBusy = false;
+  }
+  function scheduleTownLang() {
+    if (S.dressFromTown) { try { setDressBackLabel(true); } catch (_) {} }
+    if (S.i18nT) return;
+    S.i18nT = setTimeout(function () { S.i18nT = null; applyTownLang(); }, 30);
+  }
+  function installTownI18n() {
+    if (S.i18nInstalled) return;
+    S.i18nInstalled = true;
+    try {
+      i18nMo = new MutationObserver(function () { if (!i18nBusy) scheduleTownLang(); });
+      i18nMo.observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["aria-label", "placeholder", "title", "class"] });
+    } catch (_) {}
+    try {
+      if (typeof window.setLang === "function" && !window.setLang.__ttTown) {
+        var orig = window.setLang;
+        var wrapped = function () { var r = orig.apply(this, arguments); setTimeout(applyTownLang, 0); return r; };
+        wrapped.__ttTown = true;
+        window.setLang = wrapped;
+      }
+    } catch (_) {}
+    try {
+      var P = CanvasRenderingContext2D.prototype;
+      if (!P.__ttTown) {
+        P.__ttTown = true;
+        ["fillText", "strokeText", "measureText"].forEach(function (fn) {
+          var o = P[fn];
+          P[fn] = function (text) {
+            if (isEnTown() && this.canvas && this.canvas.closest && this.canvas.closest("#tlTown")) {
+              arguments[0] = trEn(text);
+            }
+            return o.apply(this, arguments);
+          };
+        });
+      }
+    } catch (_) {}
+    applyTownLang();
+  }
+
   /* ---------------- Open / Close Town ---------------- */
   function dismissLanding() {
     try {
@@ -1066,6 +1322,8 @@
   }
 
   function show() {
+    // T223: 在个人家园/拜访院子期间，body class 变化触发的 syncTab 不得把小镇重新显示并重启渲染循环（否则循环叠加导致页面卡死）
+    if (S.yard) { dismissLanding(); return; }
     if (S.open && $("tlTown") && !$("tlTown").hidden) { dismissLanding(); return; }
     if (!window.TLMiaTown) { setTimeout(show, 40); return; }
     build();
@@ -1083,6 +1341,8 @@
     if (window.TownApp && window.TownApp.setActive) window.TownApp.setActive(true);
     loadState();
     connectRealtime();
+    installTownI18n();
+    scheduleTownLang();
   }
 
   function hide() {
@@ -1131,10 +1391,31 @@
   };
   window.tlFarmOpen = function () { window.tlTownOpen(); };
 
+  var watchedUid = null;
+  function watchLogin() {
+    watchedUid = uid();
+    var tries = 0;
+    var iv = setInterval(function () {
+      tries++;
+      var u = uid();
+      if (u !== watchedUid) {
+        watchedUid = u;
+        if (u && S.open) { S.myPlot = null; S.backend = false; loadState(); connectRealtime(); }
+        else if (!u) { S.myPlot = null; S.backend = false; S.lastCoins = null; if (S.open) loadState(); }
+      } else if (u && S.open) {
+        // 余额/宠物在登录后才到位时补同步
+        var pts = window.appState.currentUser && window.appState.currentUser.points;
+        if (pts != null && +pts !== S.lastCoins) syncToTownApp({ silent: true });
+      }
+      if (tries > 1200) clearInterval(iv);
+    }, 1000);
+  }
+
   function watch() {
     var mo = new MutationObserver(syncTab);
     mo.observe(document.body, { attributes: true, attributeFilter: ["class"] });
     syncTab();
+    watchLogin();
     try {
       if (/[?&](town=1|town_preview=1)/.test(location.search)) {
         setTimeout(function () { dismissLanding(); window.tlTownOpen(); }, 600);

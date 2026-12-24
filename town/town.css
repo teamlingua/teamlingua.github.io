@@ -264,3 +264,7 @@ body.tltown-yard-farm #tlFarm .tf-fab .l{font-size:10.5px;text-shadow:none}
 #tlTown .stationRow .grow span{font-size:12.5px;color:#4d7182}
 #tlTown .stationSep{display:flex;align-items:center;gap:10px;margin:14px 2px 11px;font-size:12px;font-weight:800;color:#4d7182;letter-spacing:.06em}
 #tlTown .stationSep::before,#tlTown .stationSep::after{content:"";flex:1;height:1px;background:rgba(23,80,107,.18)}
+
+/* T223: 从小镇进入换装时，返回按钮显示「返回小镇」 */
+body.tltown-dress #crDress .cr-dtop .cr-cb.tt-dress-from-town{width:auto!important;min-width:36px;padding:0 12px 0 8px!important;display:inline-flex!important;align-items:center;gap:2px;border-radius:999px!important}
+body.tltown-dress #crDress .cr-dtop .tt-dress-back{font-size:13px;font-weight:700;white-space:nowrap;line-height:1}

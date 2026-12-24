@@ -2881,6 +2881,9 @@ function render(time) {
       { text: "#" + p.id + " · ", color: "#9a7a55" }, { text: p.owner, color: "#17323e" }]
       .concat(p.ownerTier ? [{ text: " ", color: "#17323e" }, { badgeTier: p.ownerTier }] : []),
       { bg: "rgba(255,248,234,.94)", border: "rgba(220,190,145,.8)", size: 11 }, 1);
+    else if (pickMode && !state.myPlotId) addLabel(q.x, q.y + 15, [
+      { text: "#" + p.id + " · 待入住", color: "#0f6b3a" }],
+      { bg: "#e3fbe9", border: "#22b35e", size: 12, weight: 800 }, 3);
     else addLabel(q.x, q.y + 15, [
       { text: "#" + p.id + " · 待入住", color: "#7d95a3" }],
       { bg: "rgba(255,255,255,.82)", size: 11 }, 1);
@@ -2978,8 +2981,10 @@ function walkNear(gx, gy) {
   return n ? walkTo(n.x, n.y, true) : false;
 }
 let lastT = performance.now(), activeLoop = false, rafId = 0;
-function loop() {
-  if (!activeLoop) return;
+let loopGen = 0;
+function loop(gen) {
+  if (gen == null) gen = loopGen;
+  if (!activeLoop || gen !== loopGen) return;
   const now = performance.now();              // 与 sayBubble/标记的 performance.now() 同一时钟
   const dt = Math.min((now - lastT) / 1000, .05); lastT = now;
   const time = now / 1000, me = state.myPlayer, zone = ZONES[state.zone];
@@ -3026,7 +3031,7 @@ function loop() {
   }
   render(time);
   updateQuick();
-  if (activeLoop) rafId = requestAnimationFrame(loop);
+  if (activeLoop && gen === loopGen) rafId = requestAnimationFrame(() => loop(gen));
 }
 /* ---------------- UI 基础 ---------------- */
 const $ = id => rootEl.querySelector("#" + id);
@@ -3068,7 +3073,22 @@ function updateUnhomedBanner() {
   const shouldShow = !state.myPlotId && !unhomedDismissed && (state.showUnhomedPrompt !== false);
   b.hidden = !shouldShow;
 }
+let pickMode = false;
 function pickFreePlot() {
+  // T223: 不替用户挑地块，切到有空地的住宅街区并高亮空地，让用户自己点选
+  const curPlots = (ZONES[state.zone] && ZONES[state.zone].plots) ? ZONES[state.zone].plots : [];
+  const isFree = p => !p.occupied && (!p.vip || true);
+  let zoneId = state.zone;
+  if (!curPlots.some(isFree)) {
+    zoneId = ["bay", "market", "forest", "hill"].find(z => ZONES[z].plots.some(isFree)) || "bay";
+  }
+  if (!ALL_PLOTS.some(isFree)) { toast("当前街区普通空地已满，可看看其他街区"); return; }
+  pickMode = true;
+  const msg = "点击任意发光的空地即可免费安家";
+  if (state.zone !== zoneId) switchZone(zoneId, { spawn: ZONE_META[zoneId].arrival || ZONE_META[zoneId].spawn, then: () => toast(msg) });
+  else toast(msg);
+}
+function pickFreePlot_unused() {
   const curPlots = (ZONES[state.zone] && ZONES[state.zone].plots) ? ZONES[state.zone].plots : [];
   let target = curPlots.find(p => !p.occupied && !p.vip);
   if (!target) target = ALL_PLOTS.find(p => !p.occupied && !p.vip);
@@ -3731,7 +3751,7 @@ window.TownApp = {
       myPlayer: Object.assign({}, state.myPlayer)
     };
   },
-  switchZone, walkTo, walkNear, openStation, goHome, toast, sayBubble,
+  switchZone, walkTo, walkNear, openStation, goHome, toast, sayBubble, pickFreePlot,
   openMinimap() { buildMinimap(); openOverlay("mapOverlay"); },
   openList(title, sub, rows) {
     $("listTitle").textContent = title;
@@ -3755,10 +3775,12 @@ window.TownApp = {
       if (!activeLoop) {
         activeLoop = true;
         lastT = performance.now();
-        rafId = requestAnimationFrame(loop);
+        const g = ++loopGen;
+        rafId = requestAnimationFrame(() => loop(g));
       }
     } else {
       activeLoop = false;
+      loopGen++;
       if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
     }
   }
