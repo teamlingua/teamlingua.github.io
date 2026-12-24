@@ -1,0 +1,238 @@
+{
+  "version": 1,
+  "style": "Scheme C - 45deg Isometric Sunlit Coastal Mediterranean Town",
+  "count": 23,
+  "totalBytes": 1151760,
+  "assets": [
+    {
+      "file": "house-cottage-1.webp",
+      "name": "house-cottage-1",
+      "category": "residential",
+      "width": 520,
+      "height": 427,
+      "anchorX": 0.5,
+      "anchorY": 0.84,
+      "bytes": 57624
+    },
+    {
+      "file": "house-cottage-2.webp",
+      "name": "house-cottage-2",
+      "category": "residential",
+      "width": 520,
+      "height": 495,
+      "anchorX": 0.5,
+      "anchorY": 0.84,
+      "bytes": 63198
+    },
+    {
+      "file": "house-cottage-3.webp",
+      "name": "house-cottage-3",
+      "category": "residential",
+      "width": 520,
+      "height": 456,
+      "anchorX": 0.5,
+      "anchorY": 0.84,
+      "bytes": 67130
+    },
+    {
+      "file": "plot-empty.webp",
+      "name": "plot-empty",
+      "category": "residential",
+      "width": 520,
+      "height": 364,
+      "anchorX": 0.5,
+      "anchorY": 0.78,
+      "bytes": 47334
+    },
+    {
+      "file": "house-vip-bay.webp",
+      "name": "house-vip-bay",
+      "category": "residential",
+      "width": 648,
+      "height": 539,
+      "anchorX": 0.5,
+      "anchorY": 0.84,
+      "bytes": 117656
+    },
+    {
+      "file": "house-vip-hill.webp",
+      "name": "house-vip-hill",
+      "category": "residential",
+      "width": 648,
+      "height": 499,
+      "anchorX": 0.5,
+      "anchorY": 0.84,
+      "bytes": 97552
+    },
+    {
+      "file": "bldg-cafe.webp",
+      "name": "bldg-cafe",
+      "category": "public",
+      "width": 520,
+      "height": 506,
+      "anchorX": 0.5,
+      "anchorY": 0.84,
+      "bytes": 59464
+    },
+    {
+      "file": "bldg-shop.webp",
+      "name": "bldg-shop",
+      "category": "public",
+      "width": 520,
+      "height": 547,
+      "anchorX": 0.5,
+      "anchorY": 0.84,
+      "bytes": 69864
+    },
+    {
+      "file": "bldg-learn.webp",
+      "name": "bldg-learn",
+      "category": "public",
+      "width": 520,
+      "height": 479,
+      "anchorX": 0.5,
+      "anchorY": 0.84,
+      "bytes": 63906
+    },
+    {
+      "file": "bldg-arena.webp",
+      "name": "bldg-arena",
+      "category": "public",
+      "width": 520,
+      "height": 578,
+      "anchorX": 0.5,
+      "anchorY": 0.82,
+      "bytes": 92278
+    },
+    {
+      "file": "bldg-park.webp",
+      "name": "bldg-park",
+      "category": "public",
+      "width": 520,
+      "height": 432,
+      "anchorX": 0.5,
+      "anchorY": 0.84,
+      "bytes": 61886
+    },
+    {
+      "file": "bldg-reserved.webp",
+      "name": "bldg-reserved",
+      "category": "public",
+      "width": 520,
+      "height": 373,
+      "anchorX": 0.5,
+      "anchorY": 0.78,
+      "bytes": 48258
+    },
+    {
+      "file": "prop-fountain.webp",
+      "name": "prop-fountain",
+      "category": "prop",
+      "width": 328,
+      "height": 396,
+      "anchorX": 0.5,
+      "anchorY": 0.86,
+      "bytes": 36838
+    },
+    {
+      "file": "prop-portal.webp",
+      "name": "prop-portal",
+      "category": "prop",
+      "width": 328,
+      "height": 243,
+      "anchorX": 0.5,
+      "anchorY": 0.75,
+      "bytes": 30028
+    },
+    {
+      "file": "prop-lamp.webp",
+      "name": "prop-lamp",
+      "category": "prop",
+      "width": 111,
+      "height": 392,
+      "anchorX": 0.5,
+      "anchorY": 0.94,
+      "bytes": 15864
+    },
+    {
+      "file": "prop-tree-cypress.webp",
+      "name": "prop-tree-cypress",
+      "category": "prop",
+      "width": 328,
+      "height": 344,
+      "anchorX": 0.5,
+      "anchorY": 0.9,
+      "bytes": 44812
+    },
+    {
+      "file": "prop-tree-palm.webp",
+      "name": "prop-tree-palm",
+      "category": "prop",
+      "width": 328,
+      "height": 443,
+      "anchorX": 0.5,
+      "anchorY": 0.92,
+      "bytes": 42160
+    },
+    {
+      "file": "prop-tree-blossom.webp",
+      "name": "prop-tree-blossom",
+      "category": "prop",
+      "width": 328,
+      "height": 319,
+      "anchorX": 0.5,
+      "anchorY": 0.9,
+      "bytes": 37328
+    },
+    {
+      "file": "prop-tree-pine.webp",
+      "name": "prop-tree-pine",
+      "category": "prop",
+      "width": 328,
+      "height": 352,
+      "anchorX": 0.5,
+      "anchorY": 0.9,
+      "bytes": 45688
+    },
+    {
+      "file": "tile-cobble.webp",
+      "name": "tile-cobble",
+      "category": "tile",
+      "width": 256,
+      "height": 256,
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "bytes": 15534
+    },
+    {
+      "file": "tile-grass.webp",
+      "name": "tile-grass",
+      "category": "tile",
+      "width": 256,
+      "height": 256,
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "bytes": 14384
+    },
+    {
+      "file": "tile-boardwalk.webp",
+      "name": "tile-boardwalk",
+      "category": "tile",
+      "width": 256,
+      "height": 256,
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "bytes": 4860
+    },
+    {
+      "file": "tile-water.webp",
+      "name": "tile-water",
+      "category": "tile",
+      "width": 256,
+      "height": 256,
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "bytes": 18114
+    }
+  ]
+}

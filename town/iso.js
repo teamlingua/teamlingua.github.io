@@ -1,5 +1,6 @@
 /* TeamLingua 45° isometric modular town engine.
  * Unified isoToScreen / screenToIso, painter depth (gx+gy), HiDPI canvas.
+ * Ground uses seamless WebP patterns; buildings and props use anchored sprites.
  */
 (function (global) {
   'use strict';
@@ -10,6 +11,7 @@
   var HH = TILE_H / 2;
   var MAP_W = 26;
   var MAP_H = 26;
+  var ASSET_BASE = 'town/assets/';
 
   var T = {
     GRASS: 0, ROAD: 1, CURB: 2, WATER: 3, BOARD: 4, PLAZA: 5,
@@ -61,7 +63,6 @@
 
   function carveLot(tiles, L) {
     fillRect(tiles, L.x0, L.y0, L.x1, L.y1, T.LOT);
-    setT(tiles, L.gateGx, L.gateGy, T.PATH);
     setT(tiles, L.approachGx, L.approachGy, T.ROAD);
   }
 
@@ -71,8 +72,8 @@
     fillRect(tiles, 0, 4, MAP_W - 1, 4, T.BOARD);
     fillRect(tiles, 0, 5, MAP_W - 1, 5, T.SAND);
     fillRect(tiles, 11, 5, 14, 25, T.ROAD);
-    fillRect(tiles, 10, 5, 10, 25, T.CURB);
-    fillRect(tiles, 15, 5, 15, 25, T.CURB);
+    fillRect(tiles, 10, 5, 10, 22, T.CURB);
+    fillRect(tiles, 15, 5, 15, 22, T.CURB);
     fillRect(tiles, 4, 8, 21, 9, T.ROAD);
     fillRect(tiles, 4, 14, 21, 15, T.ROAD);
     fillRect(tiles, 4, 20, 21, 21, T.ROAD);
@@ -85,18 +86,28 @@
       lot(6, 17, 17, 23, 22, 17, 20, 15, 20, false)
     ];
     lots.forEach(function (L) { carveLot(tiles, L); });
-    fillRect(tiles, 11, 23, 14, 25, T.ROAD);
+    fillRect(tiles, 11, 22, 14, 23, T.ROAD);
+    fillRect(tiles, 0, 23, MAP_W - 1, 23, T.SAND);
+    fillRect(tiles, 0, 24, MAP_W - 1, 24, T.BOARD);
+    fillRect(tiles, 0, 25, MAP_W - 1, 25, T.WATER);
+    fillRect(tiles, 11, 23, 14, 23, T.ROAD);
     var props = [];
-    for (var i = 0; i < 8; i++) props.push({ type: 'palm', gx: 1 + (i % 2), gy: 5 + i * 2.4 });
+    var palms = [[2.2, 5.6], [23.4, 5.7], [2.0, 8.8], [23.6, 9.2], [2.1, 13.2], [23.5, 13.6],
+      [2.2, 18.0], [23.4, 18.4], [2.4, 21.6], [23.2, 21.8], [4.2, 5.6], [21.6, 5.7],
+      [2.4, 11.4], [23.2, 11.6], [2.6, 20.4], [23.0, 20.6], [5.2, 22.2], [20.6, 22.3],
+      [6.4, 5.5], [19.4, 5.6], [8.6, 22.4], [17.2, 22.5]];
+    palms.forEach(function (p) { props.push({ type: 'palm', gx: p[0], gy: p[1] }); });
+    var cypress = [[9.3, 6.4], [16.4, 6.5], [9.2, 12.2], [16.5, 12.4], [9.3, 18.3], [16.4, 18.5],
+      [9.4, 21.6], [16.3, 21.5], [4.2, 22.0], [21.6, 22.1], [7.2, 22.4], [18.6, 22.3]];
+    cypress.forEach(function (p) { props.push({ type: 'cypress', gx: p[0], gy: p[1] }); });
     props.push({ type: 'lamp', gx: 10.2, gy: 7 }, { type: 'lamp', gx: 15.2, gy: 7 });
     props.push({ type: 'lamp', gx: 10.2, gy: 13 }, { type: 'lamp', gx: 15.2, gy: 13 });
     props.push({ type: 'lamp', gx: 10.2, gy: 19 }, { type: 'lamp', gx: 15.2, gy: 19 });
-    props.push({ type: 'tree', gx: 9.2, gy: 12 }, { type: 'tree', gx: 16.2, gy: 18 });
-    props.push({ type: 'bench', gx: 10.4, gy: 16.4 });
+    props.push({ type: 'lamp', gx: 10.2, gy: 21.6 }, { type: 'lamp', gx: 15.2, gy: 21.6 });
     return {
       key: 'bay', tiles: tiles, lots: lots, props: props, slots: [],
-      portals: [{ gx: 12.5, gy: 24.2, to: 'market', ax: 12.5, ay: 3.4, zh: '前往 中心商业街', en: 'To Market Street' }],
-      spawn: { gx: 12.5, gy: 18.5 },
+      portals: [{ gx: 12.5, gy: 21.6, to: 'market', ax: 12.5, ay: 5.0, zh: '中心商业街', en: 'Market Street' }],
+      spawn: { gx: 12.5, gy: 12.6 },
       obstacles: [{ gx: 12.5, gy: 16.2, r: 0.55 }],
       sky: '#7ec8e3', sea: true
     };
@@ -133,22 +144,25 @@
       { type: 'fountain', gx: 12.5, gy: 12.2 },
       { type: 'lamp', gx: 10.2, gy: 8.2 }, { type: 'lamp', gx: 15.2, gy: 8.2 },
       { type: 'lamp', gx: 10.2, gy: 16.4 }, { type: 'lamp', gx: 15.2, gy: 16.4 },
-      { type: 'planter', gx: 9.2, gy: 12.2 }, { type: 'planter', gx: 15.8, gy: 12.2 },
-      { type: 'bench', gx: 11.2, gy: 14.4 }, { type: 'bench', gx: 13.8, gy: 14.4 },
-      { type: 'tree', gx: 8.6, gy: 17.4 }, { type: 'tree', gx: 16.6, gy: 17.4 }
+      { type: 'lamp', gx: 10.2, gy: 4.2 }, { type: 'lamp', gx: 15.2, gy: 21.4 },
+      { type: 'cypress', gx: 8.6, gy: 17.4 }, { type: 'cypress', gx: 16.6, gy: 17.4 },
+      { type: 'cypress', gx: 2.2, gy: 1.4 }, { type: 'cypress', gx: 23.4, gy: 1.5 },
+      { type: 'cypress', gx: 1.4, gy: 13.6 }, { type: 'cypress', gx: 24.2, gy: 13.8 },
+      { type: 'cypress', gx: 8.8, gy: 24.2 }, { type: 'cypress', gx: 16.8, gy: 24.1 },
+      { type: 'cypress', gx: 9.1, gy: 1.6 }, { type: 'cypress', gx: 16.6, gy: 1.7 },
+      { type: 'cypress', gx: 3.2, gy: 16.6 }, { type: 'cypress', gx: 22.6, gy: 16.7 },
+      { type: 'cypress', gx: 5.4, gy: 24.4 }, { type: 'cypress', gx: 20.4, gy: 24.3 },
+      { type: 'blossom', gx: 3.4, gy: 24.3 }, { type: 'blossom', gx: 22.4, gy: 24.2 },
+      { type: 'blossom', gx: 1.6, gy: 7.2 }, { type: 'blossom', gx: 24.2, gy: 7.3 }
     ];
     return {
       key: 'market', tiles: tiles, lots: lots, props: props, slots: slots,
       portals: [
-        { gx: 12.5, gy: 1.4, to: 'bay', ax: 12.5, ay: 22.4, zh: '前往 海景湾', en: 'To Ocean Bay' },
-        { gx: 12.5, gy: 24.2, to: 'forest', ax: 12.5, ay: 3.4, zh: '前往 森林溪谷', en: 'To Forest Valley' }
+        { gx: 12.5, gy: 3.0, to: 'bay', ax: 12.5, ay: 19.8, zh: '海景湾', en: 'Ocean Bay' },
+        { gx: 12.5, gy: 22.8, to: 'forest', ax: 12.5, ay: 5.0, zh: '森林溪谷', en: 'Forest Valley' }
       ],
       spawn: { gx: 12.5, gy: 18.2 },
-      obstacles: [
-        { gx: 12.5, gy: 12.2, r: 1.15 },
-        { gx: 9.2, gy: 12.2, r: 0.45 },
-        { gx: 15.8, gy: 12.2, r: 0.45 }
-      ],
+      obstacles: [{ gx: 12.5, gy: 12.2, r: 1.15 }],
       sky: '#8ecae0', sea: false
     };
   }
@@ -160,6 +174,10 @@
     fillRect(tiles, 15, 0, 15, 25, T.CURB);
     fillRect(tiles, 3, 12, 22, 13, T.WATER);
     fillRect(tiles, 11, 12, 14, 13, T.BRIDGE);
+    for (var bx = 3; bx <= 22; bx++) {
+      if (tiles[11][bx] === T.GRASS) tiles[11][bx] = T.SAND;
+      if (tiles[14][bx] === T.GRASS) tiles[14][bx] = T.SAND;
+    }
     fillRect(tiles, 4, 8, 10, 9, T.PATH);
     fillRect(tiles, 15, 8, 21, 9, T.PATH);
     fillRect(tiles, 4, 16, 10, 17, T.PATH);
@@ -174,17 +192,20 @@
     ];
     lots.forEach(function (L) { carveLot(tiles, L); });
     var props = [];
-    var pines = [[1, 2], [9, 2], [16, 2], [24, 3], [1, 10], [9, 11], [16, 11], [24, 10],
-      [1, 15], [9, 15], [16, 15], [24, 15], [1, 22], [9, 23], [16, 23], [24, 22],
-      [5, 23], [20, 23], [0, 18], [25, 18]];
+    var pines = [[1.8, 2.2], [9, 2], [16, 2], [23.4, 3], [1.8, 10], [9, 11], [16, 11], [23.4, 10],
+      [1.8, 15], [9, 15], [16, 15], [23.4, 15], [1.8, 21.6], [9, 22.4], [16, 22.4], [23.2, 21.6],
+      [5, 22.6], [20, 22.6], [1.8, 18], [23.6, 18], [1.8, 6], [23.6, 6], [4.2, 1.8], [21.4, 1.8],
+      [2.2, 23.2], [23.2, 23.2], [9.4, 5], [16.2, 19], [3.2, 14.4], [22.4, 14.6],
+      [6.2, 23.2], [19.4, 23.2], [3.6, 22.8], [22.2, 22.8], [8.4, 21.6], [17.6, 21.8],
+      [2.0, 12.6], [23.6, 12.8], [4.8, 14.8], [21.2, 14.9]];
     pines.forEach(function (p) { props.push({ type: 'pine', gx: p[0], gy: p[1] }); });
-    props.push({ type: 'birch', gx: 9.4, gy: 5 }, { type: 'birch', gx: 16.2, gy: 19 });
     props.push({ type: 'lamp', gx: 10.2, gy: 6 }, { type: 'lamp', gx: 15.2, gy: 20 });
+    props.push({ type: 'lamp', gx: 10.2, gy: 10.4 }, { type: 'lamp', gx: 15.2, gy: 15.6 });
     return {
       key: 'forest', tiles: tiles, lots: lots, props: props, slots: [],
       portals: [
-        { gx: 12.5, gy: 1.4, to: 'market', ax: 12.5, ay: 22.4, zh: '前往 中心商业街', en: 'To Market Street' },
-        { gx: 12.5, gy: 24.2, to: 'hill', ax: 12.5, ay: 3.4, zh: '前往 山顶花园', en: 'To Hill Garden' }
+        { gx: 12.5, gy: 3.0, to: 'market', ax: 12.5, ay: 20.8, zh: '中心商业街', en: 'Market Street' },
+        { gx: 12.5, gy: 22.8, to: 'hill', ax: 12.5, ay: 5.2, zh: '山顶花园', en: 'Hill Garden' }
       ],
       spawn: { gx: 12.5, gy: 10.4 },
       obstacles: [],
@@ -216,14 +237,26 @@
       { type: 'blossom', gx: 2.2, gy: 6 }, { type: 'blossom', gx: 23.4, gy: 6 },
       { type: 'cypress', gx: 2.4, gy: 12 }, { type: 'cypress', gx: 23.2, gy: 12 },
       { type: 'blossom', gx: 2.2, gy: 18 }, { type: 'blossom', gx: 23.4, gy: 18 },
-      { type: 'rail', gx: 12.5, gy: 2.4 },
+      { type: 'blossom', gx: 2.4, gy: 23.2 }, { type: 'blossom', gx: 23.2, gy: 23.1 },
+      { type: 'cypress', gx: 9.3, gy: 4.4 }, { type: 'cypress', gx: 16.4, gy: 4.5 },
+      { type: 'blossom', gx: 9.2, gy: 11.2 }, { type: 'blossom', gx: 16.5, gy: 11.3 },
+      { type: 'cypress', gx: 9.3, gy: 23.4 }, { type: 'cypress', gx: 16.4, gy: 23.3 },
+      { type: 'blossom', gx: 4.6, gy: 24.3 }, { type: 'blossom', gx: 21.2, gy: 24.2 },
+      { type: 'cypress', gx: 6.8, gy: 3.4 }, { type: 'cypress', gx: 19.2, gy: 3.5 },
+      { type: 'blossom', gx: 8.6, gy: 16.4 }, { type: 'blossom', gx: 17.2, gy: 16.5 },
+      { type: 'blossom', gx: 4.4, gy: 3.1 }, { type: 'blossom', gx: 21.4, gy: 3.2 },
+      { type: 'cypress', gx: 1.6, gy: 8.8 }, { type: 'cypress', gx: 24.2, gy: 9.0 },
+      { type: 'blossom', gx: 1.5, gy: 15.2 }, { type: 'blossom', gx: 24.3, gy: 15.4 },
+      { type: 'cypress', gx: 8.2, gy: 2.8 }, { type: 'cypress', gx: 17.6, gy: 2.9 },
+      { type: 'blossom', gx: 5.2, gy: 24.6 }, { type: 'blossom', gx: 20.6, gy: 24.5 },
       { type: 'lamp', gx: 10.2, gy: 7 }, { type: 'lamp', gx: 15.2, gy: 13 },
-      { type: 'lamp', gx: 10.2, gy: 19 }, { type: 'bench', gx: 12.5, gy: 4.2 }
+      { type: 'lamp', gx: 10.2, gy: 19 }, { type: 'lamp', gx: 15.2, gy: 7 },
+      { type: 'lamp', gx: 10.2, gy: 13 }
     ];
     return {
       key: 'hill', tiles: tiles, lots: lots, props: props, slots: [],
-      portals: [{ gx: 12.5, gy: 24.2, to: 'forest', ax: 12.5, ay: 22.4, zh: '前往 森林溪谷', en: 'To Forest Valley' }],
-      spawn: { gx: 12.5, gy: 6.5 },
+      portals: [{ gx: 12.5, gy: 22.8, to: 'forest', ax: 12.5, ay: 20.8, zh: '森林溪谷', en: 'Forest Valley' }],
+      spawn: { gx: 12.5, gy: 11.2 },
       obstacles: [],
       sky: '#9ec9e8', sea: false
     };
@@ -345,369 +378,14 @@
     ctx.closePath();
   }
 
-  function fillDiamond(ctx, x, y, color) {
-    diamond(ctx, x, y, TILE_W, TILE_H);
-    ctx.fillStyle = color;
-    ctx.fill();
-  }
-
-  function tileColor(type, zone, gx, gy, tnow) {
-    if (type === T.WATER) {
-      var spark = 0.10 * Math.sin(tnow * 2.2 + gx * 0.7 + gy * 0.5);
-      return 'rgb(' + Math.round(28 + spark * 30) + ',' + Math.round(156 + spark * 28) + ',' + Math.round(184 + spark * 18) + ')';
-    }
-    if (type === T.BOARD) return (gx + gy) % 2 ? '#d2ae74' : '#c49a5e';
-    if (type === T.ROAD) return (gx + gy) % 2 ? '#d2b89a' : '#c4a888';
-    if (type === T.CURB) return '#e4d2b6';
-    if (type === T.PLAZA) return (gx + gy) % 2 ? '#dcc8ae' : '#d0b898';
-    if (type === T.PATH) return '#cbb89a';
-    if (type === T.BRIDGE) return '#a67c4a';
-    if (type === T.TERRACE) return (gx + gy) % 2 ? '#8fbf78' : '#84b56e';
-    if (type === T.LOT) return (gx + gy) % 2 ? '#7fbe6a' : '#74b460';
-    if (type === T.SAND) return '#e6d3a3';
-    if (type === T.WALL) return '#b7b1a4';
-    if (type === T.DIRT) return '#c2a57a';
-    if (zone === 'forest') return (gx + gy) % 2 ? '#5fa85a' : '#569e52';
-    if (zone === 'hill') return (gx + gy) % 2 ? '#86c072' : '#7bb868';
-    return (gx + gy) % 2 ? '#78c46a' : '#6eb860';
-  }
-
-  function drawTile(ctx, zone, gx, gy, tnow) {
-    var p = gridToWorld(gx, gy);
-    var type = mapOf(zone).tiles[gy][gx];
-    fillDiamond(ctx, p.x, p.y, tileColor(type, zone, gx, gy, tnow));
-    if (type === T.ROAD || type === T.PLAZA) {
-      ctx.save();
-      diamond(ctx, p.x, p.y, TILE_W - 2, TILE_H - 2);
-      ctx.clip();
-      ctx.fillStyle = 'rgba(120,96,70,.22)';
-      ctx.beginPath();
-      ctx.ellipse(p.x - 9, p.y - 2, 6, 2.6, 0.4, 0, Math.PI * 2);
-      ctx.ellipse(p.x + 8, p.y + 3, 5, 2.3, -0.3, 0, Math.PI * 2);
-      ctx.ellipse(p.x + 1, p.y - 4, 4, 1.8, 0.1, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
-      ctx.strokeStyle = 'rgba(255,248,230,.28)';
-      diamond(ctx, p.x, p.y, TILE_W - 6, TILE_H - 4);
-      ctx.stroke();
-    }
-    if (type === T.WATER) {
-      ctx.fillStyle = 'rgba(255,255,255,' + (0.10 + 0.08 * Math.sin(tnow * 2.6 + gx + gy)) + ')';
-      ctx.beginPath();
-      ctx.ellipse(p.x + 4, p.y - 1, 8, 2.2, 0.2, 0, Math.PI * 2);
-      ctx.fill();
-    }
-    if (type === T.WATER) {
-      ctx.strokeStyle = 'rgba(255,255,255,' + (0.18 + 0.12 * Math.sin(tnow * 3 + gx)) + ')';
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.moveTo(p.x - 10, p.y);
-      ctx.quadraticCurveTo(p.x, p.y - 4, p.x + 10, p.y);
-      ctx.stroke();
-    }
-    if (type === T.BOARD) {
-      ctx.strokeStyle = 'rgba(90,60,30,.28)';
-      ctx.beginPath();
-      ctx.moveTo(p.x - 12, p.y);
-      ctx.lineTo(p.x + 12, p.y);
-      ctx.stroke();
-    }
-    ctx.strokeStyle = 'rgba(255,255,255,.08)';
-    diamond(ctx, p.x, p.y, TILE_W, TILE_H);
-    ctx.stroke();
-  }
-
-  function shadow(ctx, x, y, rx, ry) {
-    ctx.fillStyle = 'rgba(62,42,18,.22)';
-    ctx.beginPath();
-    ctx.ellipse(x + 10, y + 8, rx, ry, 0.2, 0, Math.PI * 2);
-    ctx.fill();
-  }
-
-  function isoBox(ctx, gx, gy, w, d, h, left, right, top) {
-    var a = gridToWorld(gx, gy);
-    var b = gridToWorld(gx + w, gy);
-    var c = gridToWorld(gx + w, gy + d);
-    var e = gridToWorld(gx, gy + d);
-    ctx.fillStyle = left;
-    ctx.beginPath();
-    ctx.moveTo(e.x, e.y); ctx.lineTo(c.x, c.y); ctx.lineTo(c.x, c.y - h); ctx.lineTo(e.x, e.y - h);
-    ctx.closePath(); ctx.fill();
-    ctx.fillStyle = right;
-    ctx.beginPath();
-    ctx.moveTo(c.x, c.y); ctx.lineTo(b.x, b.y); ctx.lineTo(b.x, b.y - h); ctx.lineTo(c.x, c.y - h);
-    ctx.closePath(); ctx.fill();
-    ctx.fillStyle = top;
-    ctx.beginPath();
-    ctx.moveTo(a.x, a.y - h); ctx.lineTo(b.x, b.y - h); ctx.lineTo(c.x, c.y - h); ctx.lineTo(e.x, e.y - h);
-    ctx.closePath(); ctx.fill();
-  }
-
-  function roof(ctx, gx, gy, w, d, h, rise, color) {
-    var a = gridToWorld(gx, gy);
-    var b = gridToWorld(gx + w, gy);
-    var c = gridToWorld(gx + w, gy + d);
-    var e = gridToWorld(gx, gy + d);
-    var peakL = gridToWorld(gx, gy + d / 2);
-    var peakR = gridToWorld(gx + w, gy + d / 2);
-    ctx.fillStyle = color;
-    ctx.beginPath();
-    ctx.moveTo(e.x, e.y - h); ctx.lineTo(c.x, c.y - h); ctx.lineTo(peakR.x, peakR.y - h - rise); ctx.lineTo(peakL.x, peakL.y - h - rise);
-    ctx.closePath(); ctx.fill();
-    ctx.fillStyle = shade(color, -18);
-    ctx.beginPath();
-    ctx.moveTo(a.x, a.y - h); ctx.lineTo(b.x, b.y - h); ctx.lineTo(peakR.x, peakR.y - h - rise); ctx.lineTo(peakL.x, peakL.y - h - rise);
-    ctx.closePath(); ctx.fill();
-  }
-
-  function shade(hex, amt) {
-    var n = parseInt(hex.slice(1), 16);
-    var r = Math.max(0, Math.min(255, (n >> 16) + amt));
-    var g = Math.max(0, Math.min(255, ((n >> 8) & 255) + amt));
-    var b = Math.max(0, Math.min(255, (n & 255) + amt));
-    return 'rgb(' + r + ',' + g + ',' + b + ')';
-  }
-
-  function drawFence(ctx, L) {
-    ctx.strokeStyle = '#d8c7a4';
-    ctx.lineWidth = 2;
-    var pts = [
-      gridToWorld(L.x0, L.y0), gridToWorld(L.x1, L.y0),
-      gridToWorld(L.x1, L.y1), gridToWorld(L.x0, L.y1)
-    ];
-    ctx.beginPath();
-    ctx.moveTo(pts[0].x, pts[0].y - 10);
-    for (var i = 1; i < 4; i++) ctx.lineTo(pts[i].x, pts[i].y - 10);
-    ctx.closePath();
-    ctx.stroke();
-  }
-
-  function drawHouse(ctx, L, plot, zone, tnow) {
-    var owned = !!(plot && plot.owner_id);
-    var vip = !!(L.vip || (plot && plot.vip_prime));
-    var cx = L.gx, cy = L.gy;
-    var base = gridToWorld(cx, cy);
-    shadow(ctx, base.x, base.y + 8, vip ? 52 : 38, vip ? 18 : 13);
-    drawFence(ctx, L);
-    var step = gridToWorld(L.gateGx, L.gateGy);
-    fillDiamond(ctx, step.x, step.y, '#e2d0ae');
-    isoBox(ctx, L.gateGx - 0.35, L.gateGy - 0.15, 0.7, 0.45, 4, '#cbb892', '#e8d7b4', '#f3e6cc');
-
-    if (!owned) {
-      if (vip) {
-        isoBox(ctx, L.x0 + 1.3, L.y0 + 1.2, 2.8, 2.3, 16, '#f0dfb8', '#fff4dc', '#fffaf0');
-        roof(ctx, L.x0 + 1.2, L.y0 + 1.1, 3.0, 2.5, 16, 12, '#d4a017');
-        ctx.fillStyle = 'rgba(245,196,81,' + (0.14 + 0.1 * Math.sin(tnow * 3)) + ')';
-        ctx.beginPath();
-        ctx.ellipse(base.x, base.y - 8, 40, 16, 0, 0, Math.PI * 2);
-        ctx.fill();
-      } else {
-        isoBox(ctx, L.x0 + 1.8, L.y0 + 1.6, 1.6, 1.4, 5, '#cbb892', '#e6d3ae', '#f0e2c4');
-      }
-      ctx.strokeStyle = 'rgba(90,70,40,.35)';
-      ctx.setLineDash([4, 3]);
-      var bp = gridToWorld(L.gx, L.gy);
-      ctx.strokeRect(bp.x - 16, bp.y - 22, 32, 18);
-      ctx.setLineDash([]);
-      var sign = gridToWorld(L.gateGx, L.gateGy);
-      ctx.fillStyle = '#8a5a2b';
-      ctx.fillRect(sign.x - 2, sign.y - 30, 4, 24);
-      ctx.fillStyle = '#f6e7c1';
-      ctx.fillRect(sign.x - 18, sign.y - 44, 36, 16);
-      ctx.strokeStyle = '#8a5a2b';
-      ctx.strokeRect(sign.x - 18, sign.y - 44, 36, 16);
-      ctx.fillStyle = '#6b4423';
-      ctx.font = 'bold 8px sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText('待入住', sign.x, sign.y - 33);
-      flower(ctx, L.x0 + 0.8, L.y1 - 0.6, '#f472b6');
-      flower(ctx, L.x1 - 0.7, L.y1 - 0.8, '#fbbf24');
-      benchMini(ctx, L.x0 + 1.2, L.y1 - 1.2);
-      return;
-    }
-
-    var wallL = vip ? '#f4e4c4' : (zone === 'forest' ? '#c9a36e' : '#f3e2c8');
-    var wallR = vip ? '#fff8ea' : (zone === 'forest' ? '#ddb984' : '#fff8ee');
-    var roofC = vip ? '#c45138' : (zone === 'hill' ? '#b4533a' : zone === 'forest' ? '#8a5a32' : '#c96542');
-    var hx = L.x0 + 1.15, hy = L.y0 + 1.05;
-    var hw = vip ? 3.7 : 2.8, hd = vip ? 3.0 : 2.35;
-    var h1 = vip ? 34 : 26;
-    isoBox(ctx, hx, hy, hw, hd, h1, wallL, wallR, '#f7efe2');
-    if (vip) {
-      isoBox(ctx, hx + 0.28, hy + 0.22, hw - 0.56, hd - 0.44, h1 + 26, shade(wallL, -10), wallR, '#fffaf0');
-      roof(ctx, hx + 0.12, hy + 0.08, hw - 0.24, hd - 0.16, h1 + 26, 18, roofC);
-      var chim = gridToWorld(hx + hw * 0.75, hy + 0.4);
-      ctx.fillStyle = '#b08968';
-      ctx.fillRect(chim.x - 3, chim.y - h1 - 40, 7, 14);
-      var gate = gridToWorld(L.gateGx, L.gateGy);
-      ctx.strokeStyle = '#e0b84a';
-      ctx.lineWidth = 3.5;
-      ctx.beginPath();
-      ctx.arc(gate.x, gate.y - 20, 14, Math.PI, 0);
-      ctx.stroke();
-      ctx.fillStyle = '#e0b84a';
-      ctx.fillRect(gate.x - 16, gate.y - 20, 3, 18);
-      ctx.fillRect(gate.x + 13, gate.y - 20, 3, 18);
-      ctx.fillStyle = 'rgba(245,196,81,' + (0.16 + 0.12 * Math.sin(tnow * 3)) + ')';
-      ctx.beginPath();
-      ctx.ellipse(base.x, base.y - 10, 46, 20, 0, 0, Math.PI * 2);
-      ctx.fill();
-      fountainMini(ctx, L.x0 + 0.8, L.y1 - 0.9, tnow);
-      drawTree(ctx, L.x1 - 0.7, L.y0 + 0.6, zone === 'hill' ? 'blossom' : 'palm');
-    } else {
-      roof(ctx, hx - 0.12, hy - 0.12, hw + 0.24, hd + 0.24, h1, 16, roofC);
-      var chim2 = gridToWorld(hx + hw * 0.7, hy + 0.35);
-      ctx.fillStyle = '#a67c52';
-      ctx.fillRect(chim2.x - 3, chim2.y - h1 - 22, 6, 12);
-    }
-    var door = gridToWorld(hx + hw * 0.48, hy + hd);
-    ctx.fillStyle = '#6b3f24';
-    ctx.fillRect(door.x - 5, door.y - 18, 10, 16);
-    ctx.fillStyle = '#f6e7c1';
-    ctx.fillRect(door.x - 1, door.y - 10, 2, 2);
-    ctx.fillStyle = '#7dd3fc';
-    var win = gridToWorld(hx + hw, hy + hd * 0.42);
-    ctx.fillRect(win.x - 6, win.y - h1 + 8, 8, 8);
-    ctx.strokeStyle = '#fff';
-    ctx.strokeRect(win.x - 6, win.y - h1 + 8, 8, 8);
-    var win2 = gridToWorld(hx + 0.3, hy + hd * 0.55);
-    ctx.fillStyle = '#7dd3fc';
-    ctx.fillRect(win2.x - 4, win2.y - h1 + 10, 7, 7);
-    flower(ctx, L.x0 + 0.6, L.y1 - 0.5, '#fb7185');
-    flower(ctx, L.x1 - 0.6, L.y1 - 0.7, '#fbbf24');
-    benchMini(ctx, L.x0 + 1.1, L.y1 - 1.1);
-  }
-
-  function flower(ctx, gx, gy, color) {
-    var p = gridToWorld(gx, gy);
-    ctx.fillStyle = '#3f8f3a';
-    ctx.fillRect(p.x - 1, p.y - 8, 2, 8);
-    ctx.fillStyle = color;
-    ctx.beginPath(); ctx.arc(p.x, p.y - 10, 3.2, 0, Math.PI * 2); ctx.fill();
-  }
-  function benchMini(ctx, gx, gy) {
-    var p = gridToWorld(gx, gy);
-    ctx.fillStyle = '#8a5a32';
-    ctx.fillRect(p.x - 8, p.y - 8, 16, 3);
-    ctx.fillRect(p.x - 7, p.y - 5, 2, 5);
-    ctx.fillRect(p.x + 5, p.y - 5, 2, 5);
-  }
-  function fountainMini(ctx, gx, gy, tnow) {
-    var p = gridToWorld(gx, gy);
-    ctx.fillStyle = '#d6d3cd';
-    ctx.beginPath(); ctx.ellipse(p.x, p.y, 10, 5, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#67d4ea';
-    ctx.beginPath(); ctx.ellipse(p.x, p.y - 1, 7, 3.4, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = 'rgba(186,230,253,.9)';
-    ctx.beginPath();
-    ctx.moveTo(p.x, p.y - 2);
-    ctx.quadraticCurveTo(p.x + 4, p.y - 14 - Math.sin(tnow * 6) * 2, p.x, p.y - 16);
-    ctx.stroke();
-  }
-
-  function drawTree(ctx, gx, gy, kind) {
-    var p = gridToWorld(gx, gy);
-    shadow(ctx, p.x, p.y, 14, 6);
-    ctx.fillStyle = '#7a4e28';
-    ctx.fillRect(p.x - 2, p.y - 18, 4, 18);
-    if (kind === 'pine') {
-      ctx.fillStyle = '#2f7a45';
-      ctx.beginPath(); ctx.moveTo(p.x, p.y - 46); ctx.lineTo(p.x + 14, p.y - 18); ctx.lineTo(p.x - 14, p.y - 18); ctx.fill();
-      ctx.fillStyle = '#3b8f52';
-      ctx.beginPath(); ctx.moveTo(p.x, p.y - 36); ctx.lineTo(p.x + 12, p.y - 14); ctx.lineTo(p.x - 12, p.y - 14); ctx.fill();
-    } else if (kind === 'palm') {
-      ctx.strokeStyle = '#2f9e62';
-      ctx.lineWidth = 3;
-      for (var i = 0; i < 5; i++) {
-        ctx.beginPath();
-        ctx.moveTo(p.x, p.y - 22);
-        ctx.quadraticCurveTo(p.x + Math.cos(i) * 16, p.y - 30, p.x + Math.cos(i * 1.3) * 20, p.y - 16);
-        ctx.stroke();
-      }
-    } else if (kind === 'blossom') {
-      ctx.fillStyle = '#f9a8d4';
-      ctx.beginPath(); ctx.arc(p.x, p.y - 26, 13, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#fbcfe8';
-      ctx.beginPath(); ctx.arc(p.x - 6, p.y - 22, 8, 0, Math.PI * 2); ctx.fill();
-    } else if (kind === 'cypress') {
-      ctx.fillStyle = '#2f6b45';
-      ctx.beginPath(); ctx.moveTo(p.x, p.y - 48); ctx.lineTo(p.x + 8, p.y - 8); ctx.lineTo(p.x - 8, p.y - 8); ctx.fill();
-    } else if (kind === 'birch') {
-      ctx.fillStyle = '#e8e4d8';
-      ctx.fillRect(p.x - 2, p.y - 22, 4, 22);
-      ctx.fillStyle = '#86c56a';
-      ctx.beginPath(); ctx.arc(p.x, p.y - 28, 12, 0, Math.PI * 2); ctx.fill();
-    } else {
-      ctx.fillStyle = '#3f9a4a';
-      ctx.beginPath(); ctx.arc(p.x, p.y - 26, 14, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#57b35c';
-      ctx.beginPath(); ctx.arc(p.x - 6, p.y - 22, 9, 0, Math.PI * 2); ctx.fill();
-    }
-  }
-
-  function drawLamp(ctx, gx, gy) {
-    var p = gridToWorld(gx, gy);
-    shadow(ctx, p.x, p.y, 8, 3);
-    ctx.fillStyle = '#4b5563';
-    ctx.fillRect(p.x - 1.5, p.y - 28, 3, 28);
-    ctx.fillStyle = '#fde68a';
-    ctx.beginPath(); ctx.arc(p.x, p.y - 30, 5, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = 'rgba(253,230,138,.25)';
-    ctx.beginPath(); ctx.arc(p.x, p.y - 30, 10, 0, Math.PI * 2); ctx.fill();
-  }
-
-  function drawFountain(ctx, gx, gy, tnow) {
-    var p = gridToWorld(gx, gy);
-    shadow(ctx, p.x, p.y + 4, 28, 12);
-    ctx.fillStyle = '#d6d3cd';
-    ctx.beginPath(); ctx.ellipse(p.x, p.y, 26, 13, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#67d4ea';
-    ctx.beginPath(); ctx.ellipse(p.x, p.y - 2, 18, 9, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#e7e5e4';
-    ctx.fillRect(p.x - 3, p.y - 22, 6, 18);
-    ctx.strokeStyle = 'rgba(224,242,254,.95)';
-    ctx.lineWidth = 2;
-    var jet = 16 + Math.sin(tnow * 5) * 3;
-    ctx.beginPath();
-    ctx.moveTo(p.x, p.y - 22);
-    ctx.quadraticCurveTo(p.x + 8, p.y - 22 - jet, p.x + 2, p.y - 8);
-    ctx.moveTo(p.x, p.y - 22);
-    ctx.quadraticCurveTo(p.x - 8, p.y - 22 - jet, p.x - 2, p.y - 8);
-    ctx.stroke();
-  }
-
-  function drawPublic(ctx, slot) {
-    var p = gridToWorld(slot.gx, slot.gy);
-    shadow(ctx, p.x, p.y, 28, 12);
-    if (slot.soon) {
-      isoBox(ctx, slot.gx - 1.2, slot.gy - 1.0, 2.4, 2.0, 10, '#c4b49a', '#ddd0b8', '#efe6d4');
-      ctx.strokeStyle = '#a16207';
-      ctx.strokeRect(p.x - 16, p.y - 28, 32, 18);
-      return;
-    }
-    var roofC = slot.k === 'cafe' ? '#b4533a' : slot.k === 'shop' ? '#c2410c' : slot.k === 'learn' ? '#1d4ed8' : slot.k === 'arena' ? '#7c3aed' : '#15803d';
-    isoBox(ctx, slot.gx - 1.6, slot.gy - 1.3, 3.2, 2.6, 30, '#efe4d0', '#fff7ea', '#f8f1e4');
-    roof(ctx, slot.gx - 1.75, slot.gy - 1.45, 3.5, 2.9, 30, 14, roofC);
-    var door = gridToWorld(slot.gx, slot.gy + 1.1);
-    ctx.fillStyle = '#6b3f24';
-    ctx.fillRect(door.x - 5, door.y - 16, 10, 14);
-    ctx.fillStyle = '#7dd3fc';
-    ctx.fillRect(door.x - 16, door.y - 26, 8, 8);
-    ctx.fillRect(door.x + 8, door.y - 26, 8, 8);
-  }
-
-  function drawPortal(ctx, pt, tnow) {
-    var p = gridToWorld(pt.gx, pt.gy);
-    var pulse = 0.7 + 0.3 * Math.sin(tnow * 3.2);
-    ctx.strokeStyle = 'rgba(125,211,252,' + pulse + ')';
-    ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.ellipse(p.x, p.y, 22, 11, 0, 0, Math.PI * 2); ctx.stroke();
-    ctx.beginPath(); ctx.ellipse(p.x, p.y, 30, 15, 0, 0, Math.PI * 2); ctx.stroke();
-    ctx.fillStyle = 'rgba(186,230,253,.55)';
-    ctx.beginPath(); ctx.ellipse(p.x, p.y, 16, 8, 0, 0, Math.PI * 2); ctx.fill();
-  }
-
   var imgCache = {};
+  var assetMeta = {};
+  var assetImages = {};
+  var patterns = {};
+  var assetsReady = false;
+  var preloadPromise = null;
+  var failedAssets = [];
+
   function img(src) {
     if (!imgCache[src]) {
       var im = new Image();
@@ -716,6 +394,455 @@
     }
     return imgCache[src];
   }
+
+  function loadImage(src) {
+    return new Promise(function (resolve, reject) {
+      var im = new Image();
+      im.decoding = 'async';
+      im.onload = function () {
+        if (im.decode) {
+          im.decode().then(function () { resolve(im); }).catch(function () { resolve(im); });
+        } else resolve(im);
+      };
+      im.onerror = function () { reject(new Error('asset ' + src)); };
+      im.src = src;
+    });
+  }
+
+  function preload() {
+    if (preloadPromise) return preloadPromise;
+    preloadPromise = fetch(ASSET_BASE + 'manifest.json', { cache: 'force-cache' }).then(function (r) {
+      if (!r.ok) throw new Error('manifest ' + r.status);
+      return r.json();
+    }).then(function (man) {
+      var list = (man && man.assets) || [];
+      return Promise.all(list.map(function (a) {
+        return loadImage(ASSET_BASE + a.file).then(function (im) {
+          assetMeta[a.name] = a;
+          assetImages[a.name] = im;
+        }).catch(function () {
+          failedAssets.push(a.file);
+        });
+      })).then(function () {
+        assetsReady = failedAssets.length === 0 && Object.keys(assetImages).length >= 23;
+        return { ok: assetsReady, failed: failedAssets.slice(), count: Object.keys(assetImages).length };
+      });
+    });
+    return preloadPromise;
+  }
+
+  function spriteReady(name) {
+    var im = assetImages[name];
+    return !!(im && im.naturalWidth);
+  }
+
+  function ensurePatterns(ctx) {
+    if (patterns.cobble) return;
+    function pat(name, scale) {
+      var im = assetImages[name];
+      if (!im) return null;
+      var p = ctx.createPattern(im, 'repeat');
+      if (p && p.setTransform && global.DOMMatrix) {
+        p._tlScale = scale;
+      }
+      return p;
+    }
+    patterns.cobble = pat('tile-cobble', 0.56);
+    patterns.grass = pat('tile-grass', 0.52);
+    patterns.board = pat('tile-boardwalk', 0.42);
+    patterns.water = pat('tile-water', 0.92);
+    patterns.brook = pat('tile-water', 0.62);
+  }
+
+  function applyPattern(ctx, pattern, tnow, water) {
+    if (!pattern) return false;
+    if (pattern.setTransform && global.DOMMatrix) {
+      var s = pattern._tlScale || 0.45;
+      var ox = water ? Math.sin(tnow * 0.35) * 10 : 0;
+      var oy = water ? Math.cos(tnow * 0.28) * 8 : 0;
+      pattern.setTransform(new DOMMatrix([s, 0, 0, s, ox, oy]));
+    }
+    ctx.fillStyle = pattern;
+    return true;
+  }
+
+  function neighborType(zone, gx, gy) {
+    if (!inMap(gx, gy)) return -1;
+    return mapOf(zone).tiles[gy][gx];
+  }
+
+  function isSoftGround(type) {
+    return type === T.GRASS || type === T.LOT || type === T.TERRACE || type === T.DIRT;
+  }
+  function isHardGround(type) {
+    return type === T.ROAD || type === T.PLAZA || type === T.PATH || type === T.CURB || type === T.BOARD || type === T.SAND;
+  }
+
+  function isCobbleType(type) {
+    return type === T.ROAD || type === T.PLAZA || type === T.PATH || type === T.CURB || type === T.WALL;
+  }
+  function isBoardType(type) {
+    return type === T.BOARD || type === T.BRIDGE;
+  }
+  function isGrassType(type) {
+    return type === T.GRASS || type === T.LOT || type === T.TERRACE || type === T.DIRT;
+  }
+
+  var maskCv = null;
+  var maskCx = null;
+  var layerCv = null;
+  var layerCx = null;
+
+  function ensureLayers(pw, ph) {
+    if (!maskCv) {
+      maskCv = document.createElement('canvas');
+      layerCv = document.createElement('canvas');
+      maskCx = maskCv.getContext('2d');
+      layerCx = layerCv.getContext('2d');
+    }
+    if (maskCv.width !== pw || maskCv.height !== ph) {
+      maskCv.width = pw;
+      maskCv.height = ph;
+      layerCv.width = pw;
+      layerCv.height = ph;
+    }
+  }
+
+  function fillDiamond(ctx, gx, gy, pad) {
+    var p = gridToWorld(gx, gy);
+    var w = TILE_W + pad;
+    var h = TILE_H + pad * 0.5;
+    ctx.beginPath();
+    ctx.moveTo(p.x, p.y - h / 2);
+    ctx.lineTo(p.x + w / 2, p.y);
+    ctx.lineTo(p.x, p.y + h / 2);
+    ctx.lineTo(p.x - w / 2, p.y);
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  function paintMasked(ctx, zone, match, pattern, tnow, water, tint, view) {
+    var dpr = Math.max(1, global.devicePixelRatio || 1);
+    var pw = ctx.canvas.width;
+    var ph = ctx.canvas.height;
+    ensureLayers(pw, ph);
+    var map = mapOf(zone);
+    var any = false;
+    var pad = water ? 8.4 : 4.2;
+    maskCx.setTransform(1, 0, 0, 1, 0, 0);
+    maskCx.clearRect(0, 0, pw, ph);
+    maskCx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    maskCx.translate(-view.camX, -view.camY);
+    maskCx.fillStyle = '#fff';
+    maskCx.imageSmoothingEnabled = false;
+    for (var gy = 0; gy < MAP_H; gy++) {
+      for (var gx = 0; gx < MAP_W; gx++) {
+        if (!match(map.tiles[gy][gx])) continue;
+        fillDiamond(maskCx, gx, gy, pad);
+        any = true;
+      }
+    }
+    maskCx.imageSmoothingEnabled = true;
+    if (!any) return;
+
+    layerCx.setTransform(1, 0, 0, 1, 0, 0);
+    layerCx.globalCompositeOperation = 'source-over';
+    layerCx.clearRect(0, 0, pw, ph);
+    layerCx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    layerCx.translate(-view.camX, -view.camY);
+    layerCx.imageSmoothingEnabled = true;
+    if (applyPattern(layerCx, pattern, tnow, !!water)) {
+      layerCx.fillRect(view.camX - 48, view.camY - 48, view.w + 96, view.h + 96);
+    }
+    if (tint) {
+      layerCx.fillStyle = tint;
+      layerCx.fillRect(view.camX - 48, view.camY - 48, view.w + 96, view.h + 96);
+    }
+    layerCx.setTransform(1, 0, 0, 1, 0, 0);
+    layerCx.globalCompositeOperation = 'destination-in';
+    layerCx.drawImage(maskCv, 0, 0);
+    layerCx.globalCompositeOperation = 'source-over';
+
+    ctx.save();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.drawImage(layerCv, 0, 0);
+    ctx.restore();
+  }
+
+  function strokeEdge(ctx, p, dx, dy) {
+    ctx.beginPath();
+    if (dx === 1) { ctx.moveTo(p.x, p.y + HH); ctx.lineTo(p.x + HW, p.y); }
+    else if (dx === -1) { ctx.moveTo(p.x - HW, p.y); ctx.lineTo(p.x, p.y - HH); }
+    else if (dy === 1) { ctx.moveTo(p.x - HW, p.y); ctx.lineTo(p.x, p.y + HH); }
+    else { ctx.moveTo(p.x, p.y - HH); ctx.lineTo(p.x + HW, p.y); }
+    ctx.stroke();
+  }
+
+  function drawCurbs(ctx, zone) {
+    var nbsDir = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+    for (var gy = 0; gy < MAP_H; gy++) {
+      for (var gx = 0; gx < MAP_W; gx++) {
+        var type = mapOf(zone).tiles[gy][gx];
+        var p = gridToWorld(gx, gy);
+        if (isHardGround(type) || type === T.WALL) {
+          for (var i = 0; i < 4; i++) {
+            var nt = neighborType(zone, gx + nbsDir[i][0], gy + nbsDir[i][1]);
+            if (!isSoftGround(nt)) continue;
+            ctx.save();
+            diamond(ctx, p.x, p.y, TILE_W, TILE_H);
+            ctx.clip();
+            ctx.strokeStyle = 'rgba(214,186,138,.88)';
+            ctx.lineWidth = 2.6;
+            ctx.lineCap = 'round';
+            strokeEdge(ctx, p, nbsDir[i][0], nbsDir[i][1]);
+            ctx.strokeStyle = 'rgba(255,244,220,.48)';
+            ctx.lineWidth = 1.1;
+            strokeEdge(ctx, p, nbsDir[i][0], nbsDir[i][1]);
+            ctx.restore();
+          }
+        }
+        if (zone === 'hill' && type === T.WALL) {
+          for (var w = 0; w < 4; w++) {
+            var wt = neighborType(zone, gx + nbsDir[w][0], gy + nbsDir[w][1]);
+            if (wt === T.WALL) continue;
+            ctx.strokeStyle = 'rgba(168,138,96,.70)';
+            ctx.lineWidth = 2.1;
+            strokeEdge(ctx, p, nbsDir[w][0], nbsDir[w][1]);
+          }
+        }
+      }
+    }
+  }
+
+  function drawPlazaTrim(ctx, zone) {
+    if (zone !== 'market' && zone !== 'hill') return;
+    var nbsDir = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+    var want = zone === 'market' ? T.PLAZA : T.WALL;
+    ctx.save();
+    ctx.strokeStyle = zone === 'market' ? 'rgba(255,236,196,.55)' : 'rgba(176,146,102,.62)';
+    ctx.lineWidth = zone === 'market' ? 1.6 : 2.2;
+    ctx.lineCap = 'round';
+    for (var gy = 0; gy < MAP_H; gy++) {
+      for (var gx = 0; gx < MAP_W; gx++) {
+        if (mapOf(zone).tiles[gy][gx] !== want) continue;
+        var p = gridToWorld(gx, gy);
+        for (var i = 0; i < 4; i++) {
+          var nt = neighborType(zone, gx + nbsDir[i][0], gy + nbsDir[i][1]);
+          if (nt === want) continue;
+          strokeEdge(ctx, p, nbsDir[i][0], nbsDir[i][1]);
+        }
+      }
+    }
+    ctx.restore();
+  }
+
+  function drawGround(ctx, zone, tnow, view) {
+    paintMasked(ctx, zone, isGrassType, patterns.grass, tnow, false, zone === 'hill' ? 'rgba(255,228,170,.08)' : null, view);
+    paintMasked(ctx, zone, isCobbleType, patterns.cobble, tnow, false, null, view);
+    paintMasked(ctx, zone, function (t) { return t === T.SAND; }, patterns.grass, tnow, false, zone === 'forest' ? 'rgba(214,176,96,.46)' : 'rgba(232,206,150,.36)', view);
+    paintMasked(ctx, zone, function (t) { return t === T.CURB; }, patterns.cobble, tnow, false, 'rgba(232,214,176,.22)', view);
+    if (zone === 'market') paintMasked(ctx, zone, function (t) { return t === T.PLAZA; }, patterns.cobble, tnow, false, 'rgba(255,236,190,.10)', view);
+    if (zone === 'hill') paintMasked(ctx, zone, function (t) { return t === T.WALL; }, patterns.cobble, tnow, false, 'rgba(120,96,64,.16)', view);
+    paintMasked(ctx, zone, isBoardType, patterns.board, tnow, false, null, view);
+    drawCurbs(ctx, zone);
+    drawPlazaTrim(ctx, zone);
+  }
+
+  function drawWaterRegion(ctx, zone, tnow, view) {
+    var map = mapOf(zone);
+    var tiles = [];
+    var gy, gx, p;
+    for (gy = 0; gy < MAP_H; gy++) {
+      for (gx = 0; gx < MAP_W; gx++) {
+        if (map.tiles[gy][gx] === T.WATER) tiles.push([gx, gy]);
+      }
+    }
+    if (!tiles.length) return;
+    if (zone !== 'bay') {
+      paintMasked(ctx, zone, function (t) { return t === T.WATER; }, patterns.brook || patterns.water, tnow, true, null, view);
+    }
+
+    var brook = zone === 'forest';
+    ctx.save();
+    for (var i = 0; i < tiles.length; i += brook ? 1 : 3) {
+      gx = tiles[i][0];
+      gy = tiles[i][1];
+      p = gridToWorld(gx, gy);
+      var shimmer = (brook ? 0.16 : 0.07) + 0.10 * Math.sin(tnow * 2.4 + gx * 0.7 + gy * 0.5);
+      ctx.fillStyle = 'rgba(255,255,255,' + shimmer + ')';
+      ctx.beginPath();
+      ctx.ellipse(p.x + Math.sin(tnow * 1.4 + gx) * 6, p.y - 1, brook ? 14 : 16, brook ? 3.2 : 2.6, 0.25, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+
+    ctx.save();
+    ctx.shadowColor = 'rgba(255,255,255,.28)';
+    ctx.shadowBlur = brook ? 4 : 4;
+    ctx.strokeStyle = 'rgba(236,252,255,' + ((brook ? 0.34 : 0.22) + 0.10 * Math.sin(tnow * 2.8)) + ')';
+    ctx.lineWidth = brook ? 1.8 : 1.7;
+    ctx.lineCap = 'round';
+    var nbs;
+    for (var j = 0; j < tiles.length; j++) {
+      gx = tiles[j][0];
+      gy = tiles[j][1];
+      p = gridToWorld(gx, gy);
+      nbs = [[gx + 1, gy, 1, 0], [gx - 1, gy, -1, 0], [gx, gy + 1, 0, 1], [gx, gy - 1, 0, -1]];
+      for (var s = 0; s < 4; s++) {
+        var st = neighborType(zone, nbs[s][0], nbs[s][1]);
+        if (st === T.WATER) continue;
+        if (st === -1 && zone !== 'bay') continue;
+        strokeEdge(ctx, p, nbs[s][2], nbs[s][3]);
+      }
+    }
+    if (zone === 'bay') {
+      for (gy = 0; gy < MAP_H; gy++) {
+        for (gx = 0; gx < MAP_W; gx++) {
+          var land = map.tiles[gy][gx];
+          if (land === T.WATER) continue;
+          p = gridToWorld(gx, gy);
+          nbs = [[gx + 1, gy, 1, 0], [gx - 1, gy, -1, 0], [gx, gy + 1, 0, 1], [gx, gy - 1, 0, -1]];
+          for (s = 0; s < 4; s++) {
+            if (neighborType(zone, nbs[s][0], nbs[s][1]) !== -1) continue;
+            strokeEdge(ctx, p, nbs[s][2], nbs[s][3]);
+          }
+        }
+      }
+    }
+    ctx.restore();
+  }
+
+  function shadow(ctx, x, y, rx, ry) {
+    ctx.fillStyle = 'rgba(62,42,18,.28)';
+    ctx.beginPath();
+    ctx.ellipse(x + 8, y + 6, rx, ry, 0.18, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  function lotScreenWidth(L) {
+    var pts = [
+      gridToWorld(L.x0, L.y0), gridToWorld(L.x1, L.y0),
+      gridToWorld(L.x1, L.y1), gridToWorld(L.x0, L.y1)
+    ];
+    var minX = pts[0].x, maxX = pts[0].x;
+    for (var i = 1; i < 4; i++) {
+      if (pts[i].x < minX) minX = pts[i].x;
+      if (pts[i].x > maxX) maxX = pts[i].x;
+    }
+    return maxX - minX;
+  }
+
+  function drawSprite(ctx, name, gx, gy, scale, extra) {
+    extra = extra || {};
+    var im = assetImages[name];
+    var meta = assetMeta[name];
+    if (!im || !meta || !im.naturalWidth) return null;
+    var p = gridToWorld(gx, gy);
+    var dw = meta.width * scale;
+    var dh = meta.height * scale;
+    var ax = meta.anchorX == null ? 0.5 : meta.anchorX;
+    var ay = meta.anchorY == null ? 0.84 : meta.anchorY;
+    if (extra.shadow !== false) shadow(ctx, p.x, p.y, dw * 0.28, dh * 0.07);
+    ctx.drawImage(im, p.x - dw * ax, p.y - dh * ay, dw, dh);
+    return { x: p.x, y: p.y, w: dw, h: dh, top: p.y - dh * ay };
+  }
+
+  function cottageName(plot, zone) {
+    var n = (plot && plot.plot_no) || 1;
+    var styles = ['house-cottage-1', 'house-cottage-2', 'house-cottage-3'];
+    if (zone === 'forest') return styles[(n + 2) % 3];
+    if (zone === 'hill') return styles[(n + 1) % 3];
+    if (zone === 'market') return styles[n % 3];
+    return styles[(n + 1) % 3];
+  }
+
+  function drawGoldShimmer(ctx, x, y, tnow) {
+    for (var i = 0; i < 7; i++) {
+      var a = tnow * 1.4 + i * 0.9;
+      var px = x + Math.cos(a) * (18 + (i % 3) * 8);
+      var py = y - 28 - (i % 4) * 10 + Math.sin(a * 1.3) * 6;
+      ctx.fillStyle = 'rgba(255,220,120,' + (0.28 + 0.22 * Math.sin(a * 2)) + ')';
+      ctx.beginPath();
+      ctx.arc(px, py, 1.6 + (i % 2), 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  function drawHouse(ctx, L, plot, zone, tnow) {
+    var owned = !!(plot && plot.owner_id);
+    var vip = !!(L.vip || (plot && plot.vip_prime));
+    var width = lotScreenWidth(L);
+    var name;
+    var scale;
+    if (vip) {
+      name = zone === 'hill' ? 'house-vip-hill' : 'house-vip-bay';
+      scale = (width * 1.16) / ((assetMeta[name] && assetMeta[name].width) || 648);
+    } else if (!owned) {
+      name = 'plot-empty';
+      scale = (width * 1.02) / ((assetMeta[name] && assetMeta[name].width) || 520);
+    } else {
+      name = cottageName(plot, zone);
+      scale = (width * 1.04) / ((assetMeta[name] && assetMeta[name].width) || 520);
+    }
+    var drawn = drawSprite(ctx, name, L.gx, L.gy + 0.15, scale);
+    if (vip && drawn) drawGoldShimmer(ctx, drawn.x, drawn.y, tnow);
+  }
+
+  function publicSprite(slot) {
+    if (slot.k === 'cafe') return 'bldg-cafe';
+    if (slot.k === 'shop') return 'bldg-shop';
+    if (slot.k === 'learn') return 'bldg-learn';
+    if (slot.k === 'arena') return 'bldg-arena';
+    if (slot.k === 'park') return 'bldg-park';
+    return 'bldg-reserved';
+  }
+
+  function drawPublic(ctx, slot) {
+    var name = publicSprite(slot);
+    var scale = slot.soon ? 0.34 : (slot.k === 'learn' ? 0.40 : 0.38);
+    drawSprite(ctx, name, slot.gx, slot.gy, scale);
+  }
+
+  function treeSprite(kind) {
+    if (kind === 'palm') return 'prop-tree-palm';
+    if (kind === 'pine') return 'prop-tree-pine';
+    if (kind === 'blossom') return 'prop-tree-blossom';
+    return 'prop-tree-cypress';
+  }
+
+  function drawProp(ctx, prop, tnow) {
+    if (prop.type === 'lamp') {
+      drawSprite(ctx, 'prop-lamp', prop.gx, prop.gy, 0.28);
+      return;
+    }
+    if (prop.type === 'fountain') {
+      drawSprite(ctx, 'prop-fountain', prop.gx, prop.gy, 0.36);
+      var p = gridToWorld(prop.gx, prop.gy);
+      ctx.strokeStyle = 'rgba(186,230,253,' + (0.35 + 0.2 * Math.sin(tnow * 5)) + ')';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(p.x, p.y - 46);
+      ctx.quadraticCurveTo(p.x + 7, p.y - 58 - Math.sin(tnow * 6) * 2, p.x + 1, p.y - 28);
+      ctx.stroke();
+      return;
+    }
+    drawSprite(ctx, treeSprite(prop.type), prop.gx, prop.gy, prop.type === 'palm' ? 0.30 : 0.32);
+  }
+
+  function drawPortal(ctx, pt, tnow) {
+    var pulse = 1 + 0.03 * Math.sin(tnow * 3.2);
+    drawSprite(ctx, 'prop-portal', pt.gx, pt.gy, 0.42 * pulse, { shadow: true });
+    var p = gridToWorld(pt.gx, pt.gy);
+    ctx.save();
+    ctx.globalAlpha = 0.28 + 0.16 * Math.sin(tnow * 3.2);
+    ctx.strokeStyle = 'rgba(125,211,252,.9)';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.ellipse(p.x, p.y + 1, 36, 15, 0, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+  }
+
   function outfitParts(o) {
     o = o || {};
     var g = o.gender === 'm' ? 'm' : 'f';
@@ -735,7 +862,7 @@
   function drawPerson(ctx, person) {
     var p = gridToWorld(person.gx, person.gy);
     shadow(ctx, p.x, p.y, 16, 6);
-    var w = 52, h = 70;
+    var w = 58, h = 78;
     var x = p.x - w / 2, y = p.y - h + 4;
     ctx.save();
     if (person.facing < 0) {
@@ -754,9 +881,9 @@
     }
     if (!drew) {
       ctx.fillStyle = '#f2c7a5';
-      ctx.beginPath(); ctx.arc(p.x, p.y - 52, 8, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(p.x, p.y - 56, 8, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = person.me ? '#38bdf8' : '#fb7185';
-      ctx.fillRect(p.x - 8, p.y - 44, 16, 22);
+      ctx.fillRect(p.x - 8, p.y - 48, 16, 22);
     }
     ctx.restore();
     var label = person.name || '';
@@ -785,17 +912,24 @@
     }
   }
 
-  function drawProp(ctx, prop, tnow) {
-    if (prop.type === 'lamp') drawLamp(ctx, prop.gx, prop.gy);
-    else if (prop.type === 'fountain') drawFountain(ctx, prop.gx, prop.gy, tnow);
-    else if (prop.type === 'bench') benchMini(ctx, prop.gx, prop.gy);
-    else if (prop.type === 'planter') flower(ctx, prop.gx, prop.gy, '#fb7185');
-    else if (prop.type === 'rail') {
-      var p = gridToWorld(prop.gx, prop.gy);
-      ctx.strokeStyle = '#d6d3cd';
-      ctx.lineWidth = 3;
-      ctx.beginPath(); ctx.moveTo(p.x - 40, p.y - 10); ctx.lineTo(p.x + 40, p.y - 10); ctx.stroke();
-    } else drawTree(ctx, prop.gx, prop.gy, prop.type);
+  function drawSky(ctx, map, w, h) {
+    var g = ctx.createLinearGradient(0, 0, 0, h);
+    if (map.sea) {
+      g.addColorStop(0, '#8fd0ea');
+      g.addColorStop(0.35, '#7ec8e3');
+      g.addColorStop(1, '#6bb7a0');
+    } else if (map.key === 'forest') {
+      g.addColorStop(0, '#9fd0c0');
+      g.addColorStop(1, '#6fa888');
+    } else if (map.key === 'hill') {
+      g.addColorStop(0, '#b7d8f0');
+      g.addColorStop(1, '#8fbf86');
+    } else {
+      g.addColorStop(0, '#9fd4ea');
+      g.addColorStop(1, '#86c072');
+    }
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, w, h);
   }
 
   function render(canvas, view) {
@@ -810,32 +944,38 @@
     }
     var ctx = canvas.getContext('2d');
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.imageSmoothingEnabled = true;
+    if (ctx.imageSmoothingQuality) ctx.imageSmoothingQuality = 'high';
     var zone = view.zone || 'bay';
     var map = mapOf(zone);
     var tnow = view.time || 0;
-    ctx.fillStyle = map.sky;
-    ctx.fillRect(0, 0, w, h);
+    drawSky(ctx, map, w, h);
+    if (!assetsReady) return;
+    ensurePatterns(ctx);
     ctx.save();
     ctx.translate(-view.camX, -view.camY);
-
-    var gy, gx;
-    for (gy = 0; gy < MAP_H; gy++) {
-      for (gx = 0; gx < MAP_W; gx++) drawTile(ctx, zone, gx, gy, tnow);
+    if (map.sea && applyPattern(ctx, patterns.water, tnow, true)) {
+      ctx.fillRect(view.camX - 40, view.camY - 40, w + 80, h + 80);
+    } else if (applyPattern(ctx, patterns.grass, tnow, false)) {
+      ctx.fillRect(view.camX - 40, view.camY - 40, w + 80, h + 80);
     }
+
+    drawGround(ctx, zone, tnow, view);
+    drawWaterRegion(ctx, zone, tnow, view);
 
     var drawables = [];
     map.lots.forEach(function (L) {
       var plot = (view.plots || []).filter(function (p) { return p.plot_no === L.plot; })[0] || { plot_no: L.plot };
-      drawables.push({ d: L.gx + L.gy + 0.2, kind: 'lot', L: L, plot: plot });
+      drawables.push({ d: L.x1 + L.y1, kind: 'lot', L: L, plot: plot });
     });
     (map.slots || []).forEach(function (s) {
-      drawables.push({ d: s.gx + s.gy, kind: 'slot', slot: s });
+      drawables.push({ d: s.gx + s.gy + 0.4, kind: 'slot', slot: s });
     });
     (map.props || []).forEach(function (pr) {
       drawables.push({ d: pr.gx + pr.gy, kind: 'prop', prop: pr });
     });
     (map.portals || []).forEach(function (pt) {
-      drawables.push({ d: pt.gx + pt.gy - 0.4, kind: 'portal', pt: pt });
+      drawables.push({ d: pt.gx + pt.gy - 0.2, kind: 'portal', pt: pt });
     });
     (view.people || []).forEach(function (pe) {
       drawables.push({ d: pe.gx + pe.gy + 0.05, kind: 'person', person: pe });
@@ -862,7 +1002,11 @@
     }
     ctx.restore();
 
-    ctx.fillStyle = 'rgba(255,214,140,.10)';
+    var sun = ctx.createLinearGradient(0, 0, w, h);
+    sun.addColorStop(0, 'rgba(255,214,140,.12)');
+    sun.addColorStop(0.55, 'rgba(255,236,190,.04)');
+    sun.addColorStop(1, 'rgba(80,120,70,.06)');
+    ctx.fillStyle = sun;
     ctx.fillRect(0, 0, w, h);
   }
 
@@ -892,6 +1036,73 @@
     return null;
   }
 
+  function spriteWorldBox(name, gx, gy, scale) {
+    var meta = assetMeta[name] || {};
+    var im = assetImages[name];
+    var w = ((im && im.naturalWidth) || meta.width || 520) * scale;
+    var h = ((im && im.naturalHeight) || meta.height || 400) * scale;
+    var ax = meta.anchorX == null ? 0.5 : meta.anchorX;
+    var ay = meta.anchorY == null ? 0.84 : meta.anchorY;
+    var p = gridToWorld(gx, gy);
+    return {
+      left: p.x - w * ax,
+      right: p.x + w * (1 - ax),
+      top: p.y - h * ay,
+      bottom: p.y + h * (1 - ay)
+    };
+  }
+
+  function overlayOccluders(zone, plots) {
+    var map = mapOf(zone);
+    var boxes = [];
+    map.lots.forEach(function (L) {
+      var plot = (plots || []).filter(function (p) { return p.plot_no === L.plot; })[0] || { plot_no: L.plot };
+      var owned = !!(plot && plot.owner_id);
+      var vip = !!(L.vip || plot.vip_prime);
+      var width = lotScreenWidth(L);
+      var name;
+      var scale;
+      if (vip) {
+        name = zone === 'hill' ? 'house-vip-hill' : 'house-vip-bay';
+        scale = (width * 1.16) / ((assetMeta[name] && assetMeta[name].width) || 648);
+      } else if (!owned) {
+        name = 'plot-empty';
+        scale = (width * 1.02) / ((assetMeta[name] && assetMeta[name].width) || 520);
+      } else {
+        name = cottageName(plot, zone);
+        scale = (width * 1.04) / ((assetMeta[name] && assetMeta[name].width) || 520);
+      }
+      var box = spriteWorldBox(name, L.gx, L.gy + 0.15, scale);
+      box.kind = 'lot';
+      box.plot = L.plot;
+      box.vip = vip;
+      box.empty = !owned;
+      if (vip) box.top -= 18;
+      boxes.push(box);
+    });
+    (map.slots || []).forEach(function (s) {
+      var name = publicSprite(s);
+      var scale = s.soon ? 0.34 : (s.k === 'learn' ? 0.40 : 0.38);
+      var box = spriteWorldBox(name, s.gx, s.gy, scale);
+      box.kind = 'slot';
+      box.slot = s.k;
+      boxes.push(box);
+    });
+    (map.props || []).forEach(function (pr) {
+      if (pr.type !== 'fountain') return;
+      var box = spriteWorldBox('prop-fountain', pr.gx, pr.gy, 0.36);
+      box.kind = 'fountain';
+      boxes.push(box);
+    });
+    (map.portals || []).forEach(function (pt) {
+      var box = spriteWorldBox('prop-portal', pt.gx, pt.gy, 0.42);
+      box.kind = 'portal';
+      box.top -= 28;
+      boxes.push(box);
+    });
+    return boxes;
+  }
+
   global.TLIso = {
     TILE_W: TILE_W, TILE_H: TILE_H, MAP_W: MAP_W, MAP_H: MAP_H, T: T,
     MAPS: MAPS, mapOf: mapOf,
@@ -900,6 +1111,11 @@
     worldOrigin: worldOrigin, worldSize: worldSize,
     isWalkable: isWalkable, nearestWalkable: nearestWalkable, astar: astar,
     tileAt: tileAt, hitTest: hitTest, lotByPlot: lotByPlot,
-    render: render
+    overlayOccluders: overlayOccluders,
+    render: render, preload: preload,
+    assetsReady: function () { return assetsReady; },
+    failedAssets: function () { return failedAssets.slice(); }
   };
+
+  preload();
 })(window);
