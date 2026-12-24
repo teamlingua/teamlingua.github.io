@@ -59,7 +59,7 @@
   var OPEN_DISTRICT_NOS = [1];
   var S = {
     open: false, yard: false, cafe: false, district: 1, districts: [1], transitioning: false,
-    gx: 12.5, gy: 18.5, zone: 'bay', facing: 1,
+    gx: 12.5, gy: 12.6, zone: 'bay', facing: 1,
     people: {}, near: null, nearKey: '', sheet: null, keys: {}, joy: false, joyOn: false, drag: null,
     backend: true, cafeLeft: 60, cafeTick: null, guestBook: [],
     myPlot: null, plots: [], coins: 74, vip: false, previewVip: false,
@@ -360,6 +360,7 @@
       '<div class="tt-stage" id="ttStage">' +
         '<canvas id="ttCanvas" class="tt-canvas"></canvas>' +
         '<div class="tt-world" id="ttWorld"></div>' +
+        '<div class="tt-load tt-glass" id="ttLoad"><i></i><span>小镇加载中</span></div>' +
         '<div class="tt-cross" id="ttCross" aria-hidden="true"></div>' +
         '<div class="tt-top">' +
           '<div class="tt-pill tt-glass" id="ttDistrictPill"><button type="button" id="ttDistrictBtn">第1区 · 海景湾</button></div>' +
@@ -467,29 +468,178 @@
     var plots = S.plots && S.plots.length ? S.plots : localPlots(S.district);
     return S.zone + '|' + plots.map(function (p) { return p.plot_no + ':' + (p.owner_id || '') + ':' + (p.owner_name || ''); }).join(',') + '|' + (S.myPlot && S.myPlot.plot_no) + '|' + myTier();
   }
+  function clampOverlay(btn, x, y, halfW) {
+    var st = S.stage || { w: 390, h: 844 };
+    var hw = halfW || 36;
+    var vip = btn.classList && btn.classList.contains('vip');
+    var visible = vip
+      ? (x >= -36 && x <= st.w + 36 && y >= 28 && y <= st.h - 64)
+      : (x >= 2 && x <= st.w - 2 && y >= 44 && y <= st.h - 78);
+    btn.style.visibility = visible ? 'visible' : 'hidden';
+    btn.style.pointerEvents = visible ? 'auto' : 'none';
+    if (visible) {
+      x = Math.max(hw, Math.min(st.w - hw, x));
+      y = Math.max(50, Math.min(st.h - 92, y));
+    }
+    btn.style.left = x + 'px';
+    btn.style.top = y + 'px';
+  }
+  function plateCandidates(L) {
+    if (L.vip) {
+      return [
+        screenOf(L.gateGx, L.gateGy + 0.18),
+        screenOf((L.gateGx + L.gx) / 2, L.gateGy + 0.08),
+        screenOf(L.approachGx, L.approachGy - 0.22),
+        screenOf((L.gateGx + L.approachGx) / 2, Math.max(L.gateGy, L.approachGy) + 0.42),
+        screenOf(L.approachGx, L.approachGy + 0.42)
+      ];
+    }
+    return [
+      screenOf(L.gx, L.gy - 0.15),
+      screenOf(L.gateGx + (L.gx - L.gateGx) * 0.55, L.gateGy + (L.gy - L.gateGy) * 0.28),
+      screenOf(L.gx, Math.min(L.y0, L.y1) + 0.55),
+      screenOf(L.gateGx, L.gateGy - 0.28),
+      screenOf(L.gateGx + (L.gx - L.gateGx) * 0.42, L.gateGy + (L.gy - L.gateGy) * 0.42),
+      screenOf(L.gx, L.gy + 0.42),
+      screenOf(L.gateGx, L.gateGy + 0.34),
+      screenOf(L.approachGx, L.approachGy + 0.16)
+    ];
+  }
+  function occluderBoxes() {
+    var plots = S.plots && S.plots.length ? S.plots : localPlots(S.district);
+    return Iso.overlayOccluders ? Iso.overlayOccluders(S.zone, plots) : [];
+  }
+  function plateHitsSprite(L, x, y, btn) {
+    var boxes = occluderBoxes();
+    var wx = x + S.camX;
+    var wy = y + S.camY;
+    var hw = Math.max(28, ((btn && btn.offsetWidth) || 78) / 2);
+    var hh = Math.max(16, (btn && btn.offsetHeight) || 18);
+    for (var i = 0; i < boxes.length; i++) {
+      var b = boxes[i];
+      if (b.kind === 'lot' && L && b.plot === L.plot) continue;
+      if (wx + hw > b.left + 4 && wx - hw < b.right - 4 && wy + hh > b.top + 4 && wy < b.bottom - 2) return true;
+    }
+    return false;
+  }
+  function plateHitsOwnRoof(L, x, y, btn) {
+    if (!L) return false;
+    var boxes = occluderBoxes();
+    var own = null;
+    for (var i = 0; i < boxes.length; i++) {
+      if (boxes[i].kind === 'lot' && boxes[i].plot === L.plot) { own = boxes[i]; break; }
+    }
+    if (!own || own.empty) return false;
+    var wy = y + S.camY;
+    var hh = Math.max(16, (btn && btn.offsetHeight) || 18);
+    var roofBand = own.top + (own.bottom - own.top) * 0.46;
+    return wy < roofBand && wy + hh > own.top + 4;
+  }
+  function housePlatePos(L, btn) {
+    var cands = plateCandidates(L);
+    for (var i = 0; i < cands.length; i++) {
+      var pos = { x: cands[i].x, y: cands[i].y + (L.vip ? 10 : -2) };
+      if (plateHitsSprite(L, pos.x, pos.y, btn)) continue;
+      if (plateHitsOwnRoof(L, pos.x, pos.y, btn)) continue;
+      return pos;
+    }
+    return { x: cands[0].x, y: cands[0].y + (L.vip ? 10 : -2), hide: true };
+  }
+  function hidePlatesOnSprites() {
+    var world = $('ttWorld'); if (!world) return;
+    world.querySelectorAll('.tt-house').forEach(function (btn) {
+      if (btn.style.visibility === 'hidden') return;
+      if (btn.classList.contains('vip')) return;
+      var plot = +btn.getAttribute('data-plot');
+      var L = Iso.lotByPlot(S.zone, plot);
+      var x = parseFloat(btn.style.left) || 0;
+      var y = parseFloat(btn.style.top) || 0;
+      if (plateHitsSprite(L, x, y, btn) || plateHitsOwnRoof(L, x, y, btn)) {
+        btn.style.visibility = 'hidden';
+        btn.style.pointerEvents = 'none';
+      }
+    });
+  }
+  function slotPlatePos(s) {
+    var pos = screenOf(s.gx, s.gy + 1.18);
+    var boxes = occluderBoxes();
+    for (var i = 0; i < boxes.length; i++) {
+      if (boxes[i].kind !== 'slot' || boxes[i].slot !== s.k) continue;
+      var below = boxes[i].bottom - S.camY + 8;
+      if (pos.y < below) pos.y = below;
+      break;
+    }
+    return pos;
+  }
+  function overlayPriority(btn) {
+    if (btn.classList.contains('tt-portal')) return 5;
+    if (btn.classList.contains('tt-slot') && !btn.classList.contains('soon')) return 4;
+    if (btn.classList.contains('vip')) return 3;
+    if (btn.classList.contains('mine')) return 3;
+    if (btn.classList.contains('tt-house')) return 1;
+    return 0;
+  }
+  function separateOverlays() {
+    var world = $('ttWorld'); if (!world) return;
+    var items = [];
+    world.querySelectorAll('.tt-house,.tt-slot,.tt-portal').forEach(function (btn) {
+      if (btn.style.visibility === 'hidden') return;
+      items.push({
+        btn: btn,
+        x: parseFloat(btn.style.left) || 0,
+        y: parseFloat(btn.style.top) || 0,
+        w: btn.offsetWidth || 72,
+        h: Math.max(16, btn.offsetHeight || 18),
+        p: overlayPriority(btn)
+      });
+    });
+    items.sort(function (a, b) { return b.p - a.p || a.y - b.y; });
+    for (var i = 0; i < items.length; i++) {
+      var a = items[i];
+      if (a.btn.style.visibility === 'hidden') continue;
+      for (var j = i + 1; j < items.length; j++) {
+        var b = items[j];
+        if (b.btn.style.visibility === 'hidden') continue;
+        var dx = Math.abs(a.x - b.x);
+        var dy = Math.abs(a.y - b.y);
+        var minDx = (a.w + b.w) / 2 + 4;
+        var minDy = (a.h + b.h) / 2 + 3;
+        if (dx < minDx && dy < minDy) {
+          if (b.btn.classList.contains('tt-slot') && !b.btn.classList.contains('soon')) continue;
+          if (b.btn.classList.contains('vip')) continue;
+          if (b.btn.classList.contains('tt-portal')) continue;
+          b.btn.style.visibility = 'hidden';
+          b.btn.style.pointerEvents = 'none';
+        }
+      }
+    }
+  }
   function placeOverlays() {
     var world = $('ttWorld'); if (!world) return;
     (map().lots || []).forEach(function (L) {
       var btn = world.querySelector('.tt-house[data-plot="' + L.plot + '"]');
       if (!btn) return;
-      var pos = screenOf(L.gateGx, L.gateGy);
-      btn.style.left = pos.x + 'px';
-      btn.style.top = (pos.y - 8) + 'px';
+      var pos = housePlatePos(L, btn);
+      clampOverlay(btn, pos.x, pos.y, 54);
+      if (pos.hide && !btn.classList.contains('vip')) {
+        btn.style.visibility = 'hidden';
+        btn.style.pointerEvents = 'none';
+      }
     });
     (map().slots || []).forEach(function (s) {
       var btn = world.querySelector('.tt-slot[data-k="' + s.k + '"]');
       if (!btn) return;
-      var pos = screenOf(s.gx, s.gy);
-      btn.style.left = pos.x + 'px';
-      btn.style.top = (pos.y - 28) + 'px';
+      var pos = slotPlatePos(s);
+      clampOverlay(btn, pos.x, pos.y + 2, 56);
     });
     (map().portals || []).forEach(function (pt, i) {
       var btn = world.querySelector('.tt-portal[data-i="' + i + '"]');
       if (!btn) return;
       var pos = screenOf(pt.gx, pt.gy);
-      btn.style.left = pos.x + 'px';
-      btn.style.top = (pos.y - 10) + 'px';
+      clampOverlay(btn, pos.x, pos.y - 22, 62);
     });
+    separateOverlays();
+    hidePlatesOnSprites();
   }
   function paintGates() {
     var world = $('ttWorld'); if (!world) return;
@@ -508,14 +658,21 @@
       var btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'tt-house' + (p.vip_prime ? ' vip' : '') + (!p.owner_id && !mine ? ' empty' : '') + (mine ? ' mine' : '');
-      var pos = screenOf(L.gateGx, L.gateGy);
-      btn.style.left = pos.x + 'px';
-      btn.style.top = (pos.y - 8) + 'px';
+      var pos = housePlatePos(L, btn);
+      clampOverlay(btn, pos.x, pos.y, 54);
+      if (pos.hide && !p.vip_prime) {
+        btn.style.visibility = 'hidden';
+        btn.style.pointerEvents = 'none';
+      }
       var label;
       if (mine) label = t('我家', 'Mine');
+      else if (!p.owner_id && p.vip_prime) label = '#' + p.plot_no + ' ' + t('VIP庄园', 'VIP estate');
       else if (!p.owner_id) label = '#' + p.plot_no + ' ' + t('空地待入住', 'Open lot');
       else label = '#' + p.plot_no + ' ' + (p.owner_name || t('邻居', 'Neighbor'));
-      btn.innerHTML = '<span class="tt-plate">' + (p.vip_prime ? '👑 ' : '') + (p.owner_id || mine ? nameWithBadge(label, plotTier(p) || (mine ? myTier() : '')) : esc(label)) + '</span>';
+      var plateTier = plotTier(p) || (mine ? myTier() : '');
+      var plateTok = tierTok(plateTier);
+      if (p.vip_prime && (p.owner_id || mine) && plateTok) label = label + ' · ' + plateTok;
+      btn.innerHTML = '<span class="tt-plate">' + (p.vip_prime ? '👑 ' : '') + ((p.owner_id || mine) && !p.vip_prime ? nameWithBadge(label, plateTier) : esc(label)) + '</span>';
       btn.setAttribute('data-tt', 'gate');
       btn.setAttribute('data-plot', String(p.plot_no));
       world.appendChild(btn);
@@ -524,10 +681,9 @@
       var btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'tt-slot' + (s.soon ? ' soon' : '');
-      var pos = screenOf(s.gx, s.gy);
-      btn.style.left = pos.x + 'px';
-      btn.style.top = (pos.y - 28) + 'px';
-      btn.textContent = s.soon ? '建设中 · 敬请期待' : s.zh;
+      var pos = slotPlatePos(s);
+      clampOverlay(btn, pos.x, pos.y + 2, 56);
+      btn.textContent = s.soon ? t('建设中', 'Coming soon') : s.zh;
       btn.setAttribute('data-tt', 'slot');
       btn.setAttribute('data-k', s.k);
       world.appendChild(btn);
@@ -537,13 +693,14 @@
       btn.type = 'button';
       btn.className = 'tt-portal';
       var pos = screenOf(pt.gx, pt.gy);
-      btn.style.left = pos.x + 'px';
-      btn.style.top = (pos.y - 10) + 'px';
-      btn.innerHTML = '<span class="pad"></span><span class="sign">✨ ' + esc(t(pt.zh, pt.en)) + '</span>';
+      clampOverlay(btn, pos.x, pos.y - 22, 62);
+      btn.innerHTML = '<span class="sign">→ ' + esc(t(pt.zh, pt.en)) + '</span>';
       btn.setAttribute('data-tt', 'portal');
       btn.setAttribute('data-i', String(i));
       world.appendChild(btn);
     });
+    separateOverlays();
+    hidePlatesOnSprites();
   }
 
   function followCam(hard) {
@@ -1612,6 +1769,10 @@
       var L = $('tl69Landing'); if (L) L.style.display = 'none';
     } catch (_) {}
   }
+  function setLoading(on) {
+    var el = $('ttLoad');
+    if (el) el.hidden = !on;
+  }
   function show() {
     if (S.open && $('tlTown') && !$('tlTown').hidden) { dismissLanding(); return; }
     if (!window.TLIso) { setTimeout(show, 40); return; }
@@ -1620,6 +1781,13 @@
     S.open = true;
     dismissLanding();
     var root = $('tlTown'); root.hidden = false;
+    if (!Iso.assetsReady || !Iso.assetsReady()) {
+      setLoading(true);
+      Iso.preload().then(function () {
+        setLoading(false);
+        if (S.open) { layout(); paintWorld(); }
+      }).catch(function () { setLoading(false); });
+    } else setLoading(false);
     setCls('tltown-on', true);
     var farm = $('tlFarm'); if (farm && !S.yard) farm.hidden = true;
     if (document.body.classList.contains('tlfarm-house')) {

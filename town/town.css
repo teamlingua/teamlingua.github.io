@@ -18,16 +18,18 @@ body.tltown-yard:not(.tltown-yard-farm) #tlFarm{display:none!important}
 .tt-world button{pointer-events:auto}
 .tt-cross{position:absolute;inset:0;z-index:16;opacity:0;pointer-events:none;background:rgba(255,244,220,.28);backdrop-filter:blur(16px) saturate(1.35);-webkit-backdrop-filter:blur(16px) saturate(1.35);transition:opacity .25s ease}
 .tt-cross.on{opacity:1}
-.tt-house{position:absolute;z-index:6;transform:translate(-50%,-100%);border:0;padding:0;background:transparent;cursor:pointer}
-.tt-house .tt-plate{display:inline-flex;align-items:center;gap:3px;min-width:64px;max-width:148px;padding:3px 7px 4px;border-radius:12px;background:rgba(255,255,255,.82);backdrop-filter:blur(12px);box-shadow:0 0 0 1px rgba(255,255,255,.7),0 6px 14px rgba(20,40,70,.16);color:#1f2937;font-weight:800;font-size:10px;line-height:1.15;text-align:center;white-space:nowrap}
-.tt-house.vip .tt-plate{background:linear-gradient(180deg,rgba(255,236,170,.95),rgba(245,196,81,.88));color:#8a5a00;box-shadow:0 0 0 1.5px #f5c451,0 0 18px rgba(245,196,81,.7)}
-.tt-house.mine .tt-plate{background:rgba(187,247,208,.92)}
-.tt-slot{position:absolute;z-index:7;transform:translate(-50%,-100%);border:0;background:rgba(255,248,230,.86);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-radius:12px;padding:5px 8px;font-weight:800;font-size:11px;box-shadow:0 0 0 1px rgba(255,255,255,.7),0 6px 16px rgba(40,30,10,.16);color:#3b2f1e}
-.tt-slot.soon{opacity:.9}
-.tt-portal{position:absolute;z-index:8;width:120px;transform:translate(-50%,-70%);border:0;padding:0;background:transparent;cursor:pointer}
-.tt-portal .pad{display:block;width:72px;height:28px;margin:0 auto;border-radius:50%;background:radial-gradient(ellipse,rgba(186,230,253,.95),rgba(56,189,248,.35) 62%,transparent 74%);box-shadow:0 0 18px rgba(125,211,252,.9),inset 0 0 12px rgba(255,255,255,.8);animation:ttPortal 1.8s ease-in-out infinite}
-.tt-portal .sign{display:block;margin-top:6px;padding:5px 8px;border-radius:10px;background:linear-gradient(180deg,rgba(255,255,255,.86),rgba(255,248,230,.8));color:#1f3b4d;font-size:10px;font-weight:800;box-shadow:0 6px 14px rgba(20,40,70,.16);white-space:nowrap}
-@keyframes ttPortal{0%,100%{transform:scale(.96);opacity:.75}50%{transform:scale(1.06);opacity:1}}
+.tt-house{position:absolute;z-index:6;transform:translate(-50%,0);border:0;padding:0;background:transparent;cursor:pointer}
+.tt-house .tt-plate{display:inline-flex;align-items:center;gap:3px;min-width:44px;max-width:112px;padding:2px 6px 3px;border-radius:999px;background:rgba(255,255,255,.62);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 0 0 1px rgba(255,255,255,.55),0 4px 10px rgba(20,40,70,.12);color:#1f2937;font-weight:800;font-size:9px;line-height:1.15;text-align:center;white-space:nowrap}
+.tt-house.vip .tt-plate{background:linear-gradient(180deg,rgba(255,236,170,.92),rgba(245,196,81,.82));color:#8a5a00;box-shadow:0 0 0 1.5px #f5c451,0 0 14px rgba(245,196,81,.55)}
+.tt-house.mine .tt-plate{background:rgba(187,247,208,.78)}
+.tt-slot{position:absolute;z-index:7;transform:translate(-50%,0);border:0;background:rgba(255,248,230,.68);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-radius:999px;padding:3px 8px;font-weight:800;font-size:10px;line-height:1.2;white-space:nowrap;box-shadow:0 0 0 1px rgba(255,255,255,.55),0 4px 12px rgba(40,30,10,.12);color:#3b2f1e}
+.tt-slot.soon{opacity:.88}
+.tt-portal{position:absolute;z-index:8;width:96px;height:52px;transform:translate(-50%,-78%);border:0;padding:0;background:transparent;cursor:pointer}
+.tt-portal .sign{position:absolute;left:50%;bottom:100%;transform:translateX(-50%);margin:0 0 3px;padding:3px 8px;border-radius:999px;background:rgba(255,255,255,.62);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);color:#1f3b4d;font-size:10px;font-weight:800;box-shadow:0 0 0 1px rgba(255,255,255,.55),0 6px 14px rgba(20,40,70,.14);white-space:nowrap}
+.tt-load{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);z-index:19;display:flex;align-items:center;gap:10px;padding:12px 16px;border-radius:18px;font-weight:800;font-size:13px;color:#1f3b4d}
+.tt-load[hidden]{display:none!important}
+.tt-load i{width:18px;height:18px;border-radius:50%;border:2px solid rgba(255,255,255,.7);border-top-color:#38bdf8;animation:ttSpin .7s linear infinite}
+@keyframes ttSpin{to{transform:rotate(360deg)}}
 .tt-person{position:relative;width:72px;height:96px}
 .tt-person .fig{position:relative;width:72px;height:96px}
 .tt-person .fig img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
