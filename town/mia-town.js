@@ -33,7 +33,7 @@ const WALKABLE = new Set(["road", "plaza", "sidewalk", "path", "driveway", "boar
 const TILE_COLORS = {
   grass: ["#7cc24e", "#78bc4a"], lawn: ["#8fd45e", "#8bcf5a"], petgrass: ["#86cc58", "#82c854"],
   road: ["#d2b98d", "#cdb287"], plaza: ["#ecd9ae", "#e7d2a6"], sidewalk: ["#f0e2c0", "#ebdab6"],
-  path: ["#e4d2a8", "#e0cda2"], driveway: ["#c9bda6", "#c4b79f"], apron: ["#e6d3ab", "#e1cda4"],
+  path: ["#e4d2a8", "#e0cda2"], driveway: ["#c0ae8d", "#b9a482"], apron: ["#e6d3ab", "#e1cda4"],
   steps: ["#d3ba8f", "#ceb589"], terrace: ["#e2d0aa", "#dec9a2"],
   boardwalk: ["#c08d58", "#bb8854"], bridge: ["#bd8a54", "#b88550"],
   seawall: ["#a8b0b4", "#a2aaae"], bank: ["#e0d0a4", "#dbc99e"],
@@ -74,7 +74,15 @@ function makeZone(id) {
     rect(x, y, w, h, "lawn");
     const p = { id: pid, zone: id, x, y, w, h, gateSide, vip: !!vip,
       occupied: pid in PLOT_OWNERS, owner: PLOT_OWNERS[pid] || null, variant: pid % 3 };
-    p.gate = gateOf(p); z.plots.push(p); return p;
+    p.gate = gateOf(p);
+    if (p.vip && gateSide === "W") {                   // 院门南移：与房门步道同轴
+      const gateV = Math.floor(h / 2) + 2.5;
+      p.gate.gy = y + gateV; p.gate.inY = y + Math.floor(gateV); p.gate.outY = p.gate.inY;
+    }
+    if (p.vip && gateSide === "E") {                   // #23 院门北移：正对东南立面房门
+      p.gate.gy = y + 5.5; p.gate.inY = y + 5; p.gate.outY = p.gate.inY;
+    }
+    z.plots.push(p); return p;
   };
   const venue = (def, x, y, w, h, gateSide) => {
     rect(x - 1, y - 1, w + 2, h + 2, "apron");            // 公建直接平贴石板，不留绿草方块
@@ -89,16 +97,16 @@ function makeZone(id) {
           ["grass", "flowerbed", "lawn"].includes(tiles[ty][tx])) tiles[ty][tx] = "path";
     }
   };
-  const driveway = p => {                                   // VIP 院内石板车道
+  const driveway = (p, len) => {                            // VIP 院内石板车道（三格宽，轴线与院门中心重合）
     const g = p.gate;
-    for (let i = 0; i < 4; i++) for (let k = -1; k <= 0; k++) {
+    for (let i = 0; i < len; i++) for (let k = -1; k <= 1; k++) {
       const tx = g.inX - g.dx * i + (g.dy ? k : 0), ty = g.inY - g.dy * i + (g.dx ? k : 0);
       if (tx >= p.x && ty >= p.y && tx < p.x + p.w && ty < p.y + p.h) tiles[ty][tx] = "driveway";
     }
   };
-  const drivewayOut = (p, len) => {                         // VIP 门前双宽车道直连主路
+  const drivewayOut = (p, len) => {                         // VIP 门前车道直连主路（与院内同轴同宽）
     const g = p.gate;
-    for (let i = 0; i < len; i++) for (let k = -1; k <= 0; k++) {
+    for (let i = 0; i < len; i++) for (let k = -1; k <= 1; k++) {
       const tx = g.outX + g.dx * i + (g.dy ? k : 0), ty = g.outY + g.dy * i + (g.dx ? k : 0);
       if (tx >= 0 && ty >= 0 && tx < GRID && ty < GRID &&
           ["grass", "flowerbed", "lawn", "path", "sidewalk"].includes(tiles[ty][tx])) tiles[ty][tx] = "driveway";
@@ -190,7 +198,7 @@ function makeZone(id) {
     gardenBlock(20, 14, 10, 3); gardenBlock(20, 23, 10, 3); // 庄园海景花园带
     const v1 = plot(1, 20, 2, 10, 12, "W", true);
     const v2 = plot(2, 20, 26, 10, 12, "W", true);
-    driveway(v1); driveway(v2); drivewayOut(v1, 2); drivewayOut(v2, 2);
+    driveway(v1, 3); driveway(v2, 3); drivewayOut(v1, 2); drivewayOut(v2, 2);
     [[3, 3], [4, 10], [5, 25], [6, 32]].forEach(([pid, y]) => {
       const p = plot(pid, 2, y, 9, 6, "E"); pathTo(p, 3);
     });
@@ -198,14 +206,17 @@ function makeZone(id) {
     decorAt("bench", 24.5, 14.5); decorAt("bench", 24.5, 23.5);
     decorAt("planter", 12.5, 15.5); decorAt("planter", 12.5, 23.5);
     z.portals.push({ x: 28.5, y: 20, axis: "gx", to: "market", label: "中心商业街" });
-    lampsAt([[19.5, 4.5], [19.5, 12.5], [19.5, 27.5], [19.5, 35.5],
+    lampsAt([[19.5, 4.5], [19.5, 13.5], [19.5, 27.5], [19.5, 37.5],
              [14.5, 8.5], [14.5, 29.5], [7.5, 17.5], [10.5, 22.5]]);
-    [3, 8, 13, 26, 31, 36].forEach(y => z.trees.push({ x: 30.5, y: y + .5, type: "palm", s: .72 }));
+    [3, 8, 16, 26, 31, 38].forEach(y => z.trees.push({ x: 30.5, y: y + .5, type: "palm", s: .72 }));
     treeGrid(1.5, 2.5, 12, 14, 3, 3.2, "round", .95);
     treeGrid(1.5, 24.5, 12, 14, 3, 3.2, "round", .95);
-    treeGrid(21.5, 14.5, 8, 2.4, 2.8, 2.4, "palm", .68);
     treeGrid(21.5, 23.5, 8, 2.4, 2.8, 2.4, "palm", .68);
     scatterTrees(z, 26, "round", 11);
+    /* #1 南侧花园带保持低矮开敞：移走前景大树/棕榈，
+       院门—步道—房门轴线不再被树冠遮挡（只留长椅/花坛低景） */
+    z.trees = z.trees.filter(t => !(t.x > 19.8 && t.x < 30.2 && t.y > 13.2 && t.y < 17.4));
+    decorAt("planter", 27.5, 15.5);
   }
   if (id === "market") {
     /* 锚点在北：公共场所占北两区块（体量与 VIP 庄园同级）；
@@ -280,16 +291,16 @@ function makeZone(id) {
     gardenBlock(1, 13, 16, 4); gardenBlock(23, 13, 16, 4);  // 庄园南花园带
     const v23 = plot(23, 2, 2, 12, 11, "E", true);
     const v24 = plot(24, 26, 2, 12, 11, "W", true);
-    driveway(v23); driveway(v24); drivewayOut(v23, 4); drivewayOut(v24, 4);
+    driveway(v23, 4); driveway(v24, 4); drivewayOut(v23, 4); drivewayOut(v24, 4);
     housingSouth([19, 20, 21, 22], 2);
     decorAt("bench", 8.5, 14.5); decorAt("bench", 31.5, 14.5);
     z.portals.push({ x: 20, y: 36.8, axis: "gy", to: "bay", label: "海景湾" });
     lampsAt([[17.5, 14.5], [22.5, 11.5], [17.5, 25.5], [22.5, 31.5],
              [8.5, 17.5], [31.5, 22.5]]);
-    [4, 10, 24, 31].forEach(y => {                          // 樱花列阵（避开院门行 7/28/35 与传送门）
-      z.trees.push({ x: 16.5, y: y + .5, type: "cherry", s: .92 });
-      z.trees.push({ x: 23.5, y: y + .5, type: "cherry", s: .92 });
-    });
+    [4, 10, 24, 31].forEach(y =>                            // 樱花列阵（避开院门车道与传送门）
+      z.trees.push({ x: 16.5, y: y + .5, type: "cherry", s: .92 }));
+    [4, 13, 24, 31].forEach(y =>
+      z.trees.push({ x: 23.5, y: y + .5, type: "cherry", s: .92 }));
     treeGrid(1.5, 1.5, 15, 15, 4.1, 4.1, "cherry", .9);
     treeGrid(23.5, 1.5, 15, 15, 4.1, 4.1, "cherry", .9);
     treeGrid(13.5, 24.5, 3, 14, 3, 4.8, "cherry", .8);
@@ -302,6 +313,54 @@ function makeZone(id) {
     if (tiles[GRID - 1][i] === "grass") tiles[GRID - 1][i] = "flowerbed";
     if (tiles[i][0] === "grass") tiles[i][0] = "flowerbed";
     if (tiles[i][GRID - 1] === "grass") tiles[i][GRID - 1] = "flowerbed";
+  }
+  /* ---- 外围一圈主题树木/灌木：沿岛缘错落种植遮住生硬切边 ----
+     北/西（背面）树大、探出轮廓柔化岛缘；南/东（前面）树小灌木为主，
+     不压房子院门车道；道路/水面出口与传送门附近自动留口；
+     全部在网格外 rim 上，不进寻路格、不挡点击。 */
+  {
+    const theme = { bay: ["palm", "round"], market: ["round", "round"],
+                    forest: ["pine", "pine"], hill: ["cherry", "round"] }[id];
+    const openingTile = t => ["road", "sidewalk", "path", "driveway", "boardwalk",
+      "seawall", "water", "stream", "bridge", "steps", "plaza"].includes(t);
+    const edgeTile = (gx, gy) =>
+      tiles[clamp(Math.floor(gy), 0, GRID - 1)][clamp(Math.floor(gx), 0, GRID - 1)];
+    const clearOf = (gx, gy) =>
+      !openingTile(edgeTile(gx, gy)) &&
+      z.portals.every(po => Math.hypot(po.x - gx, po.y - gy) > 3.4) &&
+      [...z.plots, ...z.venues].every(p => Math.hypot(p.gate.gx - gx, p.gate.gy - gy) > 3.6) &&
+      z.trees.every(t => Math.hypot(t.x - gx, t.y - gy) > 1.75);
+    for (let side = 0; side < 4; side++) {              // 0北 1东 2南 3西
+      const front = side === 1 || side === 2;
+      let t = -0.6 + hash(side, 7, 171) * 1.4;
+      while (t < GRID + 0.6) {
+        const h1 = hash(Math.round(t * 3), side * 13, 172);
+        const off = (front ? 1.25 : 1.0) + h1 * .8;     // 内外错落
+        const gx = side === 1 ? GRID + off : side === 3 ? -off : t;
+        const gy = side === 0 ? -off : side === 2 ? GRID + off : t;
+        if (clearOf(gx, gy)) {
+          if (h1 > .78) {                               // 间隔灌木/花丛
+            z.decor.push({ kind: "bush", x: gx, y: gy, s: .8 + h1 * .7 });
+          } else {
+            const type = theme[hash(Math.round(t * 5), side, 173) > (id === "bay" ? .42 : .3) ? 0 : 1];
+            z.trees.push({ x: gx, y: gy, type,
+              s: front ? .6 + h1 * .3 : .85 + h1 * .38 });
+          }
+        }
+        t += 2.3 + hash(Math.round(t * 7), side * 3, 174) * 1.7;   // 间距自然不排队
+      }
+      /* 第二排低灌木贴草坡唇边，与绿篱融合（前面为主，背面稀疏） */
+      let t2 = .4 + hash(side, 11, 175) * 1.2;
+      while (t2 < GRID - .2) {
+        const h2 = hash(Math.round(t2 * 4), side * 17, 176);
+        const off = .62 + h2 * .3;
+        const gx = side === 1 ? GRID + off : side === 3 ? -off : t2;
+        const gy = side === 0 ? -off : side === 2 ? GRID + off : t2;
+        if ((front || h2 > .45) && clearOf(gx, gy))
+          z.decor.push({ kind: "bush", x: gx, y: gy, s: .55 + h2 * .6 });
+        t2 += 1.9 + hash(Math.round(t2 * 6), side, 177) * 1.5;
+      }
+    }
   }
   /* 路灯/家具所在格不可走（避免穿模），且已避开所有院门正前方 */
   z.lamps.forEach(l => z.blocked.add(Math.floor(l.x) + "," + Math.floor(l.y)));
@@ -433,10 +492,14 @@ const clayImg = {};
 CLAY_NAMES.forEach(n => { const im = new Image(); im.src = "town/assets/clay/" + n + ".webp"; clayImg[n] = im; });
 ISO_NAMES.forEach(n => { const im = new Image(); im.src = "town/assets/clay-iso/" + n + ".webp"; clayImg[n] = im; });
 const clayReady = n => clayImg[n] && clayImg[n].complete && clayImg[n].naturalWidth > 0;
-const SPRITE_FILTER = { "house-estate": "saturate(.88) brightness(1.02)", "house-lavender": "saturate(.9)",
-  "tree-cherry": "saturate(.92)", "venue-arena": "saturate(.94)",
-  "pool": "saturate(.9) brightness(1.01)", "fountain": "saturate(.92) brightness(1.01)" };
-const spriteFilter = n => SPRITE_FILTER[n] || "saturate(.96) brightness(1.01)";
+/* 统一色板校准：所有建筑同一饱和度/亮度，泳池喷泉略低一档做配角，
+   树木人物同一档——全镇像同一套黏土材料制作 */
+const BUILDING_FILTER = "saturate(.92) brightness(1.01)";
+const SPRITE_FILTER = { "tree-cherry": "saturate(.92) brightness(1.01)",
+  "pool": "saturate(.84) brightness(1.0)", "fountain": "saturate(.86) brightness(1.0)" };
+const spriteFilter = n => SPRITE_FILTER[n] ||
+  (n.startsWith("house-") || n.startsWith("venue-") ? BUILDING_FILTER
+                                                   : "saturate(.95) brightness(1.01)");
 /* 精灵以地面接触点为锚（底边中心），带柔和接触阴影 */
 function drawSprite(c, name, gx, gy, w, opts) {
   if (!clayReady(name)) return false;
@@ -450,6 +513,7 @@ function drawSprite(c, name, gx, gy, w, opts) {
   c.translate(p.x + (opts.dx || 0), p.y + (opts.dy || 0));
   if (opts.rot) c.rotate(opts.rot);
   if (opts.flip) c.scale(-1, 1);
+  if (opts.sx || opts.sy) c.scale(opts.sx || 1, opts.sy || 1);
   if (opts.squash) c.scale(1, opts.squash);
   if (opts.filter) c.filter = opts.filter;
   else if (name.startsWith("char-")) c.filter = spriteFilter(name);
@@ -462,22 +526,36 @@ function drawBuildingSprite(c, name, p, width, opts) {
   if (!clayReady(name)) return false;
   opts = opts || {};
   const img = clayImg[name];
-  const cx = p.x + p.w / 2, cy = p.y + p.h / 2;
+  const cx = p.x + p.w / 2 + (opts.ox || 0), cy = p.y + p.h / 2 + (opts.oy || 0);
   const ctr = P(cx, cy);
-  /* 精灵底座是 2:1 菱形（半深 = width/4）：底边落在地块中心偏北，
-     四周都留出院子，立面不再压南围栏、后院不再空一大片 */
-  const baseY = ctr.y + width / 4 - 14 + (opts.dy || 0);
+  /* 立面角度校正：逐精灵实测底边斜率，轻微纵横缩放把两立面底边
+     精确拉到 2:1 网格轴（26.565°，斜率 .5），与地块边/道路平行。
+     FIT_R 为斜率倍率（sx=1/√r, sy=√r，面积基本不变不变形）。 */
+  const FIT_R = { "house-estate": .88, "house-hill": .91, "house-sea": 1.16,
+                  "house-coral": 1.14, "house-sage": 1.14, "house-lavender": 1.14 };
+  const fitR = FIT_R[name] || 1, sx = 1 / Math.sqrt(fitR), sy = Math.sqrt(fitR);
+  const effW = width * sx;                            // 校正后足迹菱形宽
+  /* 精灵底座是 2:1 菱形（半深 = effW/4）：底边落在地块中心偏北，
+     四周都留出院子，立面不再压南围栏、后院不再空一大片。
+     opts.ox/oy（格）把房子在地块内移位（VIP 退到远离道路一侧），
+     阴影随之只落在房子足迹下，不再铺满整块地。 */
+  const baseY = ctr.y + effW / 4 - 14 + (opts.dy || 0);
   const h = width * img.naturalHeight / img.naturalWidth;
-  const inset = 1.2;
-  poly(c, [P(p.x + inset, p.y + inset), P(p.x + p.w - inset, p.y + inset),
-           P(p.x + p.w - inset, p.y + p.h - inset), P(p.x + inset, p.y + p.h - inset)]
+  const hf = effW / 128 + .14;                        // 统一接触阴影：只落在足迹下
+  poly(c, [P(cx - hf, cy - hf), P(cx + hf, cy - hf), P(cx + hf, cy + hf), P(cx - hf, cy + hf)]
            .map(q => ({ x: q.x + 9, y: q.y + 6 })), "rgba(43,84,40,.10)");
   c.save(); c.translate(ctr.x + 8, baseY - 6); c.scale(1, .34);
   const g = c.createRadialGradient(0, 0, width * .16, 0, 0, width * .52);
-  g.addColorStop(0, "rgba(43,84,40,.28)"); g.addColorStop(1, "rgba(43,84,40,0)");
+  g.addColorStop(0, "rgba(43,84,40,.24)"); g.addColorStop(1, "rgba(43,84,40,0)");
   c.fillStyle = g; c.beginPath(); c.arc(0, 0, width * .52, 0, 7); c.fill(); c.restore();
-  c.save(); c.translate(ctr.x, baseY);
+  /* 足迹中心偏离图心的补偿（逐精灵实测），让每栋底座真正对准网格中心 */
+  const BASE_DX = { "house-sea": .068, "house-estate": 0, "house-hill": .006,
+    "house-coral": .016, "house-lavender": .033, "house-sage": .004,
+    "venue-cafe": -.06, "venue-shop": -.045, "venue-learn": -.07, "venue-arena": .003 };
+  const baseDx = (BASE_DX[name] || 0) * width;
+  c.save(); c.translate(ctr.x + baseDx * (opts.flip ? -1 : 1), baseY);
   if (opts.flip) c.scale(-1, 1);              // 院门在东侧时镜像，门朝东南立面
+  c.scale(sx, sy);                            // 立面底边对齐 26.565° 网格轴
   c.filter = spriteFilter(name);
   c.drawImage(img, -width / 2, -h, width, h);
   c.restore();
@@ -599,26 +677,182 @@ function rectPath(x, y, w, h) {
 }
 function drawGround(c, zone, time) {
   const tileAt = (x, y) => (x >= 0 && y >= 0 && x < GRID && y < GRID) ? zone.tiles[y][x] : null;
-  const M = 2.1;                                   // 岛屿外扩（沙滩 rim）
-  const NW = P(-M, -M), NE = P(GRID + M, -M), SE = P(GRID + M, GRID + M), SW = P(-M, GRID + M);
-  const THICK = 54;
-  /* 岛身侧面（东南面 / 西南面，黏土土层） */
-  const face = (a, b, cols) => {
-    cols.forEach((col, i) => {
-      const y0 = THICK * i / cols.length, y1 = THICK * (i + 1) / cols.length;
-      poly(c, [{ x: a.x, y: a.y + y0 }, { x: b.x, y: b.y + y0 },
-               { x: b.x, y: b.y + y1 }, { x: a.x, y: a.y + y1 }], col);
-    });
+  const M = 2.1;                                   // 岛屿外扩（主题 rim）
+  /* ---- 黏土微缩底座收边：圆角轮廓 + 主题 rim + 草坡唇边/绿篱点缀 +
+         带波浪地层的岛身侧面，不再是生硬切边的平面图 ---- */
+  const rimTheme = {
+    bay:    { rim: "#cfe39a", tex: "tex-grass", alpha: .3,  face: ["#cfa06e", "#b98a58", "#9a7148"],
+              bumps: ["#5da33e", "#6db344", "#79c24f"] },
+    market: { rim: "#e8d5ac", tex: "tex-plaza", alpha: .34, face: ["#c2b096", "#ab9878", "#8f7c5e"],
+              bumps: ["#4e9e52", "#57ab5e", "#4e9e52"] },
+    forest: { rim: "#8fae57", tex: "tex-grass", alpha: .3,  face: ["#a87f52", "#8f6a42", "#745334"],
+              bumps: ["#3f7d44", "#478f4b", "#356b3a"] },
+    hill:   { rim: "#a9d96e", tex: "tex-grass", alpha: .3,  face: ["#c69a68", "#ac7f52", "#8c6640"],
+              bumps: ["#6db344", "#79c24f", "#5da33e"] }
+  }[zone.id];
+  /* 圆角矩形轮廓（网格坐标，顺时针）；faceStart/faceEnd 为南向侧面范围 */
+  const islandPts = (m, r) => {
+    const pts = [], lo = -m, hi = GRID + m;
+    const edge = (x0, y0, x1, y1) => {
+      const n = Math.max(2, Math.round(Math.hypot(x1 - x0, y1 - y0) / 2));
+      for (let i = 0; i < n; i++) pts.push([lerp(x0, x1, i / n), lerp(y0, y1, i / n)]);
+    };
+    const arc = (cx, cy, a0, a1) => {
+      const n = 9;
+      for (let i = 0; i < n; i++) {
+        const a = lerp(a0, a1, i / n);
+        pts.push([cx + Math.cos(a) * r, cy + Math.sin(a) * r]);
+      }
+    };
+    edge(lo + r, lo, hi - r, lo);                       // 北边
+    arc(hi - r, lo + r, -Math.PI / 2, 0);               // 东北圆角
+    const faceStart = pts.length;
+    edge(hi, lo + r, hi, hi - r);                       // 东边（东南侧面）
+    arc(hi - r, hi - r, 0, Math.PI / 2);                // 东南圆角
+    edge(hi - r, hi, lo + r, hi);                       // 南边（西南侧面）
+    arc(lo + r, hi - r, Math.PI / 2, Math.PI);          // 西南圆角
+    const faceEnd = pts.length;
+    edge(lo, hi - r, lo, lo + r);                       // 西边
+    arc(lo + r, lo + r, Math.PI, Math.PI * 1.5);        // 西北圆角
+    return { pts, faceStart, faceEnd };
   };
-  face(NE, SE, ["#c49a68", "#b3865a", "#9a7148"]);
-  face(SW, SE, ["#b3865a", "#a1764e", "#87643f"]);
-  /* 沙滩 rim 顶面 */
-  poly(c, [NW, NE, SE, SW], "#f2dfae");
-  fillPatternPath(c, ptsPath([NW, NE, SE, SW]), "tex-sand", 5, .5, [-M, -M, GRID + M * 2, GRID + M * 2]);
-  /* 草地顶面（内缩一圈，露出沙滩边） */
-  const grassPath = rectPath(-.9, -.9, GRID + 1.8, GRID + 1.8);
+  const outline = islandPts(M, 3.4);
+  const grassOutline = islandPts(.9, 2.6);
+  const pathOf = o => ptsPath(o.pts.map(([gx, gy]) => P(gx, gy)));
+  const islandPath = pathOf(outline);
+  const THICK = 64;
+  /* 岛身侧面：三层波浪地层 + 石粒 + 纵向柔光，两端收分 */
+  {
+    const facePts = outline.pts.slice(outline.faceStart, outline.faceEnd + 1)
+      .map(([gx, gy]) => P(gx, gy));
+    const taper = i => {
+      const t = i / (facePts.length - 1);
+      return .4 + .6 * Math.min(1, Math.min(t, 1 - t) * 14);
+    };
+    const depths = [0, 17, 36, THICK];
+    rimTheme.face.forEach((col, band) => {
+      const top = facePts.map((q, i) => ({ x: q.x,
+        y: q.y + depths[band] * taper(i) + (band ? Math.sin(i * .55 + band * 2.1) * 2.2 : 0) }));
+      const bot = facePts.map((q, i) => ({ x: q.x,
+        y: q.y + depths[band + 1] * taper(i) + Math.sin(i * .55 + (band + 1) * 2.1) * 2.2 })).reverse();
+      poly(c, top.concat(bot), col);
+    });
+    const se = P(GRID, GRID);
+    const shadeG = c.createLinearGradient(0, se.y - 160, 0, se.y + THICK);
+    shadeG.addColorStop(0, "rgba(255,242,214,.16)");
+    shadeG.addColorStop(1, "rgba(62,42,22,.24)");
+    const facePoly = facePts.concat(facePts.map((q, i) =>
+      ({ x: q.x, y: q.y + THICK * taper(i) })).reverse());
+    c.fillStyle = shadeG; c.fill(ptsPath(facePoly));
+    for (let i = 0; i < 130; i++) {                     // 土层石粒（确定性）
+      const idx = Math.floor(hash(i, 4, 141) * facePts.length);
+      const q = facePts[idx], d = 5 + hash(4, i, 142) * (THICK - 12) * taper(idx);
+      ellipse(c, q.x + (hash(i, 9, 143) - .5) * 26, q.y + d,
+              2.6 + hash(9, i, 144) * 3.4, 1.8 + hash(i, 2, 145) * 2,
+              hash(i, 6, 146) > .5 ? "rgba(70,48,28,.18)" : "rgba(255,240,214,.22)");
+    }
+    if (zone.id === "market")                           // 石质护坡块缝
+      for (let i = 2; i < facePts.length - 2; i += 3) {
+        const q = facePts[i];
+        line(c, { x: q.x, y: q.y + 7 }, { x: q.x, y: q.y + THICK * taper(i) - 6 },
+             "rgba(92,76,56,.32)", 2);
+      }
+    c.lineCap = "round";                                // 底座下缘描边
+    for (let i = 0; i < facePts.length - 1; i++)
+      line(c, { x: facePts[i].x, y: facePts[i].y + THICK * taper(i) },
+              { x: facePts[i + 1].x, y: facePts[i + 1].y + THICK * taper(i + 1) },
+           "rgba(70,50,30,.4)", 3);
+  }
+  /* 主题 rim 顶面（海边沙滩 / 商业街石板边 / 溪谷林缘 / 山顶花坡） */
+  c.fillStyle = rimTheme.rim; c.fill(islandPath);
+  fillPatternPath(c, islandPath, rimTheme.tex, 4.2, rimTheme.alpha, [-M, -M, GRID + M * 2, GRID + M * 2]);
+  /* 草地顶面（内缩一圈，露出 rim） */
+  const grassPath = pathOf(grassOutline);
   c.fillStyle = "#79c24f"; c.fill(grassPath);
   fillPatternPath(c, grassPath, "tex-grass", 3.6, .26, [-.9, -.9, GRID + 1.8, GRID + 1.8]);
+  /* 边缘收口（地面画完后调用）：草坡唇边 + 绿篱/花丛点缀 + 轮廓描边，
+     道路/水面出口处自动留口，不压院门与传送门 */
+  const drawIslandTrim = () => {
+    const opening = (gx, gy) => {
+      const t = tileAt(clamp(Math.floor(gx), 0, GRID - 1), clamp(Math.floor(gy), 0, GRID - 1));
+      return PATH_TILES.has(t) || ["water", "stream", "seawall", "bridge"].includes(t);
+    };
+    const gPts = grassOutline.pts;
+    c.lineCap = "round";
+    for (let i = grassOutline.faceStart; i < grassOutline.faceEnd; i++) {
+      const [ax, ay] = gPts[i], [bx, by] = gPts[i + 1];
+      if (opening((ax + bx) / 2, (ay + by) / 2)) continue;
+      const a = P(ax, ay), b = P(bx, by);
+      line(c, a, b, "#5da33e", 13);                     // 草坡唇边（悬挑）
+      line(c, { x: a.x, y: a.y - 3.4 }, { x: b.x, y: b.y - 3.4 }, "#86cc58", 5.5);
+    }
+    /* 沿草地轮廓一圈绿篱团/花丛（间距均匀，大小交错） */
+    let acc = 0;
+    for (let i = 0; i < gPts.length; i++) {
+      const [ax, ay] = gPts[i], [bx, by] = gPts[(i + 1) % gPts.length];
+      const segLen = Math.hypot(bx - ax, by - ay);
+      for (let d = acc; d < segLen; d += .55) {
+        const gx = lerp(ax, bx, d / segLen), gy = lerp(ay, by, d / segLen);
+        if (opening(gx, gy)) continue;
+        const h1 = hash(Math.round(gx * 4), Math.round(gy * 4), 151);
+        if (h1 < .1) continue;                          // 偶有缺口，像自然绿篱
+        const jx = (hash(Math.round(gx * 4), Math.round(gy * 4), 152) - .5) * .34;
+        const jy = (hash(Math.round(gy * 4), Math.round(gx * 4), 153) - .5) * .34;
+        const q = P(gx + jx, gy + jy);
+        const r = (zone.id === "market" ? 9.5 : 11) + h1 * 6.5;
+        c.fillStyle = "rgba(46,96,44,.55)";
+        c.beginPath(); c.arc(q.x, q.y - r * .4 + 3, r, 0, 7); c.fill();
+        c.fillStyle = rimTheme.bumps[Math.floor(h1 * 97) % rimTheme.bumps.length];
+        c.beginPath(); c.arc(q.x, q.y - r * .48, r * .94, 0, 7); c.fill();
+        c.fillStyle = "rgba(255,255,255,.26)";
+        c.beginPath(); c.arc(q.x - r * .32, q.y - r * .82, r * .34, 0, 7); c.fill();
+        if (zone.id === "bay" && h1 > .72) {
+          c.fillStyle = h1 > .86 ? "#ffffff" : "#ffd98a";
+          c.beginPath(); c.arc(q.x + r * .3, q.y - r * .7, 2.6, 0, 7); c.fill();
+        }
+        if (zone.id === "hill" && h1 > .5) {           // 樱花点缀（不是粉色糖豆排）
+          c.fillStyle = "#ffb7d5";
+          c.beginPath(); c.arc(q.x + r * .28, q.y - r * .72, 3, 0, 7); c.fill();
+          c.beginPath(); c.arc(q.x - r * .3, q.y - r * .55, 2.4, 0, 7); c.fill();
+        }
+      }
+      acc = (acc + segLen) % .55;
+    }
+    if (zone.id === "hill")                             // 花坡 rim 落瓣
+      for (let i = 0; i < 60; i++) {
+        const [gx, gy] = outline.pts[Math.floor(hash(i, 8, 161) * outline.pts.length)];
+        const q = P(gx * .965 + .7, gy * .965 + .7);
+        c.fillStyle = "rgba(255,183,213,.8)";
+        c.beginPath(); c.ellipse(q.x, q.y, 3.8, 2.3, hash(8, i, 162) * 3, 0, 7); c.fill();
+      }
+    c.strokeStyle = "rgba(110,80,45,.45)"; c.lineWidth = 3.5;   // 底座轮廓描边
+    c.stroke(islandPath);
+    if (zone.id === "forest") {                         // 溪流南出口小瀑布
+      for (let gx = 18.45; gx <= 20.6; gx += .54) {
+        const q = P(gx, GRID + M - .06);
+        const sway = REDUCED ? 0 : Math.sin(time * 3 + gx * 2.4) * 1.8;
+        line(c, { x: q.x, y: q.y + 2 }, { x: q.x + sway, y: q.y + THICK - 4 },
+             "rgba(196,242,236,.78)", 5);
+      }
+      const base = P(19.5, GRID + M);
+      ellipse(c, base.x, base.y + THICK - 2, 48, 12, "rgba(255,255,255,.75)");
+      ellipse(c, base.x - 22, base.y + THICK - 8, 17, 7, "rgba(255,255,255,.55)");
+      ellipse(c, base.x + 24, base.y + THICK - 9, 15, 6.5, "rgba(255,255,255,.5)");
+    }
+    if (zone.id === "bay") {                            // 海水贴岛身的泡沫边
+      const fPts = outline.pts.slice(outline.faceStart, outline.faceEnd + 1);
+      c.lineCap = "round";
+      for (let i = 0; i < fPts.length - 1; i++) {
+        if (fPts[i][0] < 32.6) continue;
+        const a = P(fPts[i][0], fPts[i][1]), b = P(fPts[i + 1][0], fPts[i + 1][1]);
+        const wob = REDUCED ? 0 : Math.sin(time * 1.7 + i * 1.3) * 1.6;
+        line(c, { x: a.x, y: a.y + 6 + wob }, { x: b.x, y: b.y + 6 + wob },
+             "rgba(255,255,255,.6)", 4);
+        if (i % 4 === 0)
+          line(c, { x: a.x, y: a.y + 8 }, { x: a.x, y: a.y + 24 }, "rgba(255,255,255,.3)", 3.4);
+      }
+    }
+  };
 
   /* 街区地貌延伸到岛缘（与网格内地块同宽同向，无缝衔接） */
   const ext = [];
@@ -645,11 +879,13 @@ function drawGround(c, zone, time) {
     ext.push([18, -2.1, 4, GRID + 4.2, "#d3ba8f", "tex-plaza", 2.2, .34]);   // 石阶大道
     ext.push([-2.1, 18, GRID + 4.2, 4, "#d9c096", "tex-plaza", 2.2, .34]);   // 山腰横街
   }
+  c.save(); c.clip(islandPath);                         // 地貌延伸不越过圆角岛缘
   ext.forEach(([x, y, w, h, col, tex, tiles, alpha]) => {
     const rp = rectPath(x, y, w, h);
     c.fillStyle = col; c.fill(rp);
     fillPatternPath(c, rp, tex, tiles, alpha, [x, y, w, h]);
   });
+  c.restore();
 
   /* 视口内的格子范围（地面逐格绘制只跑这一段，拖动/缩放更流畅） */
   const corners = [[0, 0], [view.w, 0], [0, view.h], [view.w, view.h]].map(([sx, sy]) => screenToWorld(sx, sy));
@@ -715,6 +951,25 @@ function drawGround(c, zone, time) {
       line(c, { x: a.x, y: a.y + 2.2 }, { x: b.x, y: b.y + 2.2 }, "rgba(160,125,80,.28)", 2);
     });
   }
+
+  /* VIP 车道描边 + 中心汀步：轴线与院门中心重合，垂直于道路直连路缘，
+     与主路同色时也能一眼看清车道走向（地面层绘制，不遮走动的人物） */
+  zone.plots.filter(p => p.vip).forEach(p => {
+    const L = vipLayout(p), outLen = zone.id === "bay" ? 2.05 : 4.05;
+    const inLen = p.w >= 12 ? 4 : 3;
+    const u0 = L.east ? p.w - inLen : -outLen, u1 = L.east ? p.w + outLen : inLen;
+    [-1.5, 1.5].forEach(off => {
+      line(c, P(p.x + u0, p.y + L.gateV + off), P(p.x + u1, p.y + L.gateV + off),
+           "rgba(255,248,225,.85)", 4);
+      line(c, P(p.x + u0, p.y + L.gateV + off + .09), P(p.x + u1, p.y + L.gateV + off + .09),
+           "rgba(150,118,74,.4)", 2);
+    });
+    for (let u = u0 + .55; u < u1 - .2; u += 1.05) {
+      const q = P(p.x + u, p.y + L.gateV);
+      ellipse(c, q.x, q.y + 1.6, 13.5, 6.8, "rgba(120,95,60,.22)");
+      ellipse(c, q.x, q.y, 13, 6.5, "#f0e2bc", "rgba(170,140,95,.55)", 1.6);
+    }
+  });
 
   /* 中心广场铺装环 + 喷泉基座 */
   if (zone.id === "market") {
@@ -836,8 +1091,8 @@ function drawGround(c, zone, time) {
       ellipse(c, p.x, p.y, 3.2, 1.9, "rgba(180,150,105,.4)");
     }
   }
+  drawIslandTrim();
 }
-
 /* ---------------- 围栏（严格沿地块网格边，院门留口） ---------------- */
 function picket(c, gx, gy, hgt, color) {
   const p = P(gx, gy), w = 6;
@@ -850,16 +1105,16 @@ function picket(c, gx, gy, hgt, color) {
   c.fillStyle = "rgba(160,120,70,.2)"; c.fillRect(p.x + w * .16, p.y - hgt + 3, w * .34, hgt - 3);
 }
 /* 一段围栏（可为整边或单格分段）；gateT 为院门中心在本段的相对位置，可超出 0..1 */
-function fenceRun(c, x0, y0, x1, y1, gateT, vip) {
+function fenceRun(c, x0, y0, x1, y1, gateT, vip, lowHedge) {
   const len = Math.hypot(x1 - x0, y1 - y0), n = Math.max(2, Math.round(len * 2.6));
   const pts = [];
   for (let i = 0; i <= n; i++) pts.push([lerp(x0, x1, i / n), lerp(y0, y1, i / n), i / n]);
-  const inGate = t => gateT >= -1 && Math.abs(t - gateT) * len < (vip ? .88 : .58);
+  const inGate = t => gateT >= -1 && Math.abs(t - gateT) * len < (vip ? 1.52 : .58);
   [.36, .7].forEach(f => {                              // 横杆两道（跳过院门）
     let prev = null;
     pts.forEach(([gx, gy, t]) => {
       const p = P(gx, gy);
-      const cur = { x: p.x, y: p.y - (vip ? 34 : 36) * f };
+      const cur = { x: p.x, y: p.y - (vip ? (lowHedge ? 17 : 34) : 36) * f };
       if (prev && !inGate(t) && !inGate(prev.t))
         line(c, prev, cur, vip ? "#478f4b" : "#f3e2c2", vip ? 8 : 4.6);
       prev = Object.assign(cur, { t });
@@ -868,7 +1123,7 @@ function fenceRun(c, x0, y0, x1, y1, gateT, vip) {
   pts.forEach(([gx, gy, t], i) => {
     if (inGate(t)) return;
     if (vip) {                                          // 绿篱团（大小交错，不像一串珠子）
-      const p = P(gx, gy), rr = i % 2 ? 13.5 : 15;
+      const p = P(gx, gy), rr = (i % 2 ? 13.5 : 15) * (lowHedge ? .52 : 1);
       c.fillStyle = i % 2 ? "#57ab5e" : "#4e9e52";
       c.beginPath(); c.arc(p.x, p.y - rr - 1, rr, 0, 7); c.fill();
       c.fillStyle = "rgba(255,255,255,.24)";
@@ -880,28 +1135,36 @@ function fenceRun(c, x0, y0, x1, y1, gateT, vip) {
   if (gateT >= 0 && gateT <= 1) {                       // 院门双柱（+ VIP 石拱门）
     const gx = lerp(x0, x1, gateT), gy = lerp(y0, y1, gateT);
     const horiz = Math.abs(x1 - x0) > Math.abs(y1 - y0);
-    const posts = [-(vip ? .88 : .58), (vip ? .88 : .58)].map(off => {
+    const posts = [-(vip ? 1.52 : .58), (vip ? 1.52 : .58)].map(off => {
       const px = horiz ? gx + off : gx, py = horiz ? gy : gy + off;
       return { px, py, p: P(px, py) };
     });
     posts.forEach(({ px, py, p }) => {
       if (vip) {
-        c.fillStyle = "#efe4cb"; c.strokeStyle = "rgba(170,145,100,.6)"; c.lineWidth = 1.6;
-        c.beginPath(); c.roundRect(p.x - 8.5, p.y - 64, 17, 64, 6); c.fill(); c.stroke();
-        ellipse(c, p.x, p.y - 67, 11.5, 6.5, "#e2d2ae");
-        c.fillStyle = "#ffc93c"; c.beginPath(); c.arc(p.x, p.y - 77, 5.6, 0, 7); c.fill();
+        c.fillStyle = "#efe4cb"; c.strokeStyle = "rgba(170,145,100,.65)"; c.lineWidth = 1.8;
+        c.beginPath(); c.roundRect(p.x - 10.5, p.y - 66, 21, 66, 7); c.fill(); c.stroke();
+        c.fillStyle = "rgba(190,160,105,.35)"; c.fillRect(p.x + 3, p.y - 62, 6, 58);
+        ellipse(c, p.x, p.y - 69, 14, 7.5, "#e2d2ae", "rgba(170,145,100,.5)", 1.4);
+        c.fillStyle = "#ffc93c"; c.beginPath(); c.arc(p.x, p.y - 80, 6, 0, 7); c.fill();
       } else {
         picket(c, px, py, 48, "#ffe9c4");
         c.fillStyle = "#ff8fab"; c.beginPath(); c.arc(p.x, p.y - 50, 5.2, 0, 7); c.fill();
         c.fillStyle = "rgba(255,255,255,.8)"; c.beginPath(); c.arc(p.x - 1.6, p.y - 52, 1.7, 0, 7); c.fill();
       }
     });
-    if (vip) {                                          // 石拱梁沿围栏方向 + 金牌
-      const a = { x: posts[0].p.x, y: posts[0].p.y - 72 };
-      const b = { x: posts[1].p.x, y: posts[1].p.y - 72 };
-      line(c, a, b, "rgba(170,145,100,.85)", 23);
-      line(c, a, b, "#f4ecd9", 17);
-      line(c, { x: a.x, y: a.y - 7 }, { x: b.x, y: b.y - 7 }, "rgba(190,160,105,.65)", 3);
+    if (vip) {                                          // 石拱梁沿围栏方向 + 金牌 + 两侧绿篱收口
+      posts.forEach(({ px, py }, pi) => {
+        const sgn = pi ? 1 : -1;
+        const q = P(horiz ? px + sgn * .44 : px, horiz ? py : py + sgn * .44);
+        c.fillStyle = "#4e9e52"; c.beginPath(); c.arc(q.x, q.y - 15, 15, 0, 7); c.fill();
+        c.fillStyle = "rgba(255,255,255,.24)";
+        c.beginPath(); c.arc(q.x - 5, q.y - 22, 5.6, 0, 7); c.fill();
+      });
+      const a = { x: posts[0].p.x, y: posts[0].p.y - 74 };
+      const b = { x: posts[1].p.x, y: posts[1].p.y - 74 };
+      line(c, a, b, "rgba(170,145,100,.85)", 15);
+      line(c, a, b, "#f4ecd9", 10);
+      line(c, { x: a.x, y: a.y - 5.5 }, { x: b.x, y: b.y - 5.5 }, "#e8b13c", 2.6);
       const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
       c.fillStyle = "#ffc93c"; c.strokeStyle = "#b57f00"; c.lineWidth = 1.6;
       c.beginPath(); c.roundRect(mx - 16, my - 9, 32, 18, 7); c.fill(); c.stroke();
@@ -929,7 +1192,7 @@ function fenceEntities(p, siblings) {
     if (shared(sd.side)) return;      // 相邻地块之间只留花篱带，不双层围栏
     const len = Math.hypot(sd.x1 - sd.x0, sd.y1 - sd.y0);
     const gateC = p.gateSide === sd.side
-      ? (sd.side === "S" || sd.side === "N" ? Math.floor(p.w / 2) + .5 : Math.floor(p.h / 2) + .5)
+      ? (sd.side === "S" || sd.side === "N" ? p.gate.gx - p.x : p.gate.gy - p.y)
       : -99;
     const segs = Math.max(1, Math.round(len));
     for (let i = 0; i < segs; i++) {
@@ -937,9 +1200,12 @@ function fenceEntities(p, siblings) {
       const sx0 = lerp(sd.x0, sd.x1, t0), sy0 = lerp(sd.y0, sd.y1, t0);
       const sx1 = lerp(sd.x0, sd.x1, t1), sy1 = lerp(sd.y0, sd.y1, t1);
       const gateT = (gateC - i) / (len / segs);
+      /* #1/#2 泳池前方（南/东边）降为低花篱，池面完整露出不被绿篱吞掉 */
+      const lowHedge = p.vip && p.zone === "bay" &&
+        ((sd.side === "S" && i >= 5) || (sd.side === "E" && i >= 8));
       ents.push({
         d: (sx0 + sx1) / 2 + (sy0 + sy1) / 2 + .02,
-        draw: c => fenceRun(c, sx0, sy0, sx1, sy1, gateT, p.vip)
+        draw: c => fenceRun(c, sx0, sy0, sx1, sy1, gateT, p.vip, lowHedge)
       });
     }
   });
@@ -947,13 +1213,30 @@ function fenceEntities(p, siblings) {
 }
 
 /* ---------------- 建筑（等距黏土精灵 + 院落） ---------------- */
-function steppingStones(c, x0, y0, x1, y1, n) {
+function steppingStones(c, x0, y0, x1, y1, n, size) {
+  const sz = size || 1;
   for (let i = 0; i < n; i++) {
     const t = n === 1 ? .5 : i / (n - 1);
     const p = P(lerp(x0, x1, t), lerp(y0, y1, t));
-    ellipse(c, p.x, p.y + 1.5, 11, 5.6, "rgba(120,95,60,.22)");
-    ellipse(c, p.x, p.y, 10.5, 5.4, "#e9d9b4", "rgba(180,150,105,.5)", 1.5);
-    ellipse(c, p.x - 2.5, p.y - 1.6, 5, 2.4, "rgba(255,255,255,.45)");
+    ellipse(c, p.x, p.y + 1.5 * sz, 11 * sz, 5.6 * sz, "rgba(120,95,60,.22)");
+    ellipse(c, p.x, p.y, 10.5 * sz, 5.4 * sz, "#e9d9b4", "rgba(180,150,105,.5)", 1.5);
+    ellipse(c, p.x - 2.5 * sz, p.y - 1.6 * sz, 5 * sz, 2.4 * sz, "rgba(255,255,255,.45)");
+  }
+}
+/* 门前石板步道带：院门到房门的连续铺装（与基座露台同石材），
+   房子/围栏/步道/地块连成一个整体，不再是汀步浮在草地上 */
+function walkStrip(c, x0, y0, x1, y1, widthPx) {
+  const a = P(x0, y0), b = P(x1, y1), w = widthPx || 27;
+  c.lineCap = "round";
+  line(c, a, b, "rgba(190,160,105,.55)", w + 5);
+  line(c, a, b, "#e7d8b4", w);
+  const len = Math.hypot(x1 - x0, y1 - y0), n = Math.max(1, Math.floor(len));
+  const dx = b.x - a.x, dy = b.y - a.y, dl = Math.hypot(dx, dy) || 1;
+  const nx = -dy / dl, ny = dx / dl;
+  for (let i = 1; i < n; i++) {
+    const t = i / n, qx = lerp(a.x, b.x, t), qy = lerp(a.y, b.y, t);
+    line(c, { x: qx - nx * w / 2, y: qy - ny * w / 2 },
+            { x: qx + nx * w / 2, y: qy + ny * w / 2 }, "rgba(190,160,105,.35)", 1.6);
   }
 }
 function drawSign(c, gx, gy, text, board, ink) {
@@ -991,7 +1274,7 @@ function isoFallbackHouse(c, p, wall, roof) {
 }
 const HOUSE_SPRITES = ["house-coral", "house-sage", "house-lavender"];
 function drawMailbox(c, p) {
-  const side = p.gateSide === "E" || p.gateSide === "W" ? [0, 1.05] : [1.05, 0];
+  const side = p.gateSide === "E" || p.gateSide === "W" ? [0, p.vip ? (p.gateSide === "W" ? -2.05 : 2.05) : 1.05] : [1.05, 0];
   const gx = clamp(p.gate.gx - p.gate.dx * .55 + side[0], p.x + .55, p.x + p.w - .55);
   const gy = clamp(p.gate.gy - p.gate.dy * .55 + side[1], p.y + .55, p.y + p.h - .55);
   const q = P(gx, gy);
@@ -1040,12 +1323,12 @@ function drawClothesline(c, p, time) {
     c.fillStyle = "rgba(255,255,255,.45)"; c.fillRect(cxp - 7.5, cyp + 2, 15, 3);
   });
 }
-function drawSmoke(c, p, width, flip, time) {
+function drawSmoke(c, p, width, flip, time, center) {
   if (REDUCED) return;
-  const cx = p.x + p.w / 2, cy = p.y + p.h / 2, ctr = P(cx, cy);
+  const cx = center ? center[0] : p.x + p.w / 2, cy = center ? center[1] : p.y + p.h / 2, ctr = P(cx, cy);
   const baseY = ctr.y + width / 4 - 14;
-  const chimX = ctr.x + (flip ? -width * .24 : width * .24);
-  const chimY = baseY - width * .92;
+  const chimX = ctr.x + (flip ? -width * .2 : width * .2);
+  const chimY = baseY - width * (p.vip ? 1.04 : .92);
   for (let i = 0; i < 4; i++) {
     const ph = (time * .16 + i * .25 + hash(p.id, 3, 55)) % 1;
     const r = 6 + ph * 17;
@@ -1055,10 +1338,65 @@ function drawSmoke(c, p, width, flip, time) {
     c.fill();
   }
 }
+/* VIP 庄园统一布局（四栋同一模板，按院门侧镜像）：
+   房子退到远离道路的一侧，立面底边落在 26.565° 网格轴上与道路平行；
+   院门—车道—石板步道—房门同一轴线，垂直于道路直连路缘；
+   泳池在东南侧院露台、喷泉在侧翼花园，池边与立面平行，
+   都不压轴线与绿篱。泳池/喷泉缩小、降饱和，做配角不抢房子。 */
+function vipLayout(p) {
+  const east = p.gateSide === "E";                 // #23 院门朝东，整体镜像
+  const bay = !east && p.w < 12;                   // #1/#2 海景庄园（10×12）
+  const s = east ? -1 : 1;
+  /* 房子尺寸与地块协调：足迹约 5.7 格见方（校正后菱形宽约 362px），
+     四周留边距，不再挤压木栈道/绿篱；#1 灯塔屋精灵足迹窄，宽度放大补齐 */
+  const width = p.id === 1 ? 380 : bay ? 340 : 350;
+  const half = p.id === 1 ? 2.76 : bay ? 2.83 : 2.87;   // 足迹半边（格）
+  const hu = east ? p.w - 6.3 : bay ? 5.7 : 6.3;   // 房子中心（地块内局部坐标）
+  /* 轴线：院门—车道—步道—房门—门牌一线贯通，垂直于道路。
+     朝西院门：步道沿西南立面正前方（gateV 在立面南侧 .78 格），
+     房门居中在西南立面，台阶正落步道；朝东院门（#23 镜像）：
+     房门居中在东南立面，车道轴线正对房门中心。 */
+  const gateV = east ? 5.5 : Math.floor(p.h / 2) + 2.5;
+  const hv = east ? gateV : gateV - half - .78;
+  /* 泳池移到东南侧院露台（轴线南侧，不挤正门前方、不压绿篱），
+     喷泉移到侧翼花园（轴线北侧），池边与房子立面平行 */
+  const poolU = bay ? 7.5 : east ? 9.25 : 8.7;
+  const poolV = bay ? 10.35 : east ? 9.75 : 9.55;
+  const fountU = east ? 10.1 : bay ? 1.55 : 2.1;
+  const fountV = east ? 2.85 : bay ? 5.85 : 3.15;
+  const walkV = gateV;                             // 步道与车道同轴
+  const doorU = east ? hu + half : hu;             // 房门居中在临街立面
+  const doorV = east ? gateV : hv + half;
+  return { east, bay, s, hu, hv, half, poolU, poolV, fountU, fountV, walkV, gateV, doorU, doorV,
+           poolW: bay ? 156 : 172,
+           fountW: 80,
+           width };
+}
+function drawVipHouse(c, p, time) {
+  const L = vipLayout(p);
+  /* 后院树 + 北侧花带（先画，被屋顶遮挡一部分） */
+  drawTree(c, { x: p.x + 1.15, y: p.y + 1.25, type: "cherry", s: .82 }, time);
+  drawTree(c, { x: p.x + p.w - 1.15, y: p.y + 1.25, type: "round", s: .82 }, time);
+  flowers(c, p.x + .8, p.y + .45, p.w - 1.6, .55, p.id * 5, 10);
+  /* 庭院地面层（露台/步道/泳池/喷泉/汀步）先于房子画，
+     被立面挡住的部分自然被遮挡，不会浮在墙面上 */
+  drawVipYard(c, p, L, time);
+  const sprite = p.id === 1 ? "house-sea" : p.zone === "hill" ? "house-hill" : "house-estate";
+  if (!drawBuildingSprite(c, sprite, p, L.width, {
+        flip: L.east, ox: L.hu - p.w / 2, oy: L.hv - p.h / 2 }))
+    isoFallbackHouse(c, p, "#fff3d6", "#c94f6d");
+  drawMailbox(c, p);
+  drawSmoke(c, p, L.width, L.east, time, [p.x + L.hu, p.y + L.hv]);
+  if (p.id === 1) drawSprite(c, "fox", p.x + L.doorU - 1.7, p.y + L.walkV + .62, 34, { shadowAlpha: .25 });
+}
 function drawHouse(c, p, time) {
   const cx = p.x + p.w / 2, cy = p.y + p.h / 2;
   if (!p.occupied) {                                   // 待入住空地
+    groundPatch(c, cx - 2.3, cy - 1.85, 4.6, 3.7, .24,
+                "rgba(240,226,190,.5)", "rgba(190,160,105,.55)", 2.2);   // 预留基座垫
+    groundPatch(c, cx - 2.05, cy - 1.6, 4.1, 3.2, .2, null, "rgba(205,180,130,.45)", 1.6);
     drawTree(c, { x: p.x + 1.15, y: p.y + 1.25, type: "round", s: .68 }, time);
+    walkStrip(c, p.gate.gx - p.gate.dx * .15, p.gate.gy - p.gate.dy * .15, cx, cy + .3, 25);
     steppingStones(c, p.gate.gx - p.gate.dx * .6, p.gate.gy - p.gate.dy * .6, cx, cy + .3, 3);
     flowers(c, p.x + .6, p.y + .8, p.w - 1.2, p.h - 1.6, p.id * 3, 6);
     drawTree(c, { x: cx + 1.9, y: cy - .9, type: "round", s: .42 }, time);
@@ -1069,85 +1407,129 @@ function drawHouse(c, p, time) {
     frontGreenery(c, p, p.id);
     return;
   }
-  /* 院内后侧树（先画，被建筑遮挡一部分；前院不种大树挡立面/泳池） */
-  drawTree(c, { x: p.x + 1.15, y: p.y + 1.25, type: p.vip ? "cherry" : (hash(p.id, 2, 97) > .5 ? "round" : "cherry"), s: p.vip ? .82 : .7 }, time);
-  if (p.vip) {
-    drawTree(c, { x: p.x + p.w - 1.15, y: p.y + 1.25, type: "round", s: .82 }, time);
-    flowers(c, p.x + 1.2, p.y + 1.0, p.w - 2.4, 1.2, p.id * 5, 12);
-  } else flowers(c, p.x + .7, p.y + .7, p.w - 1.4, .8, p.id * 5, 7);
-  const sprite = p.vip
-    ? (p.id === 1 ? "house-sea" : p.zone === "hill" ? "house-hill" : "house-estate")
-    : HOUSE_SPRITES[(p.variant + p.id) % 3];
-  const width = p.vip ? Math.round((p.w + p.h) * 21) : 240;
+  if (p.vip) { drawVipHouse(c, p, time); return; }
+  /* 院内后侧树（先画，被建筑遮挡一部分；前院不种大树挡立面） */
+  drawTree(c, { x: p.x + 1.15, y: p.y + 1.25, type: hash(p.id, 2, 97) > .5 ? "round" : "cherry", s: .7 }, time);
+  flowers(c, p.x + .7, p.y + .7, p.w - 1.4, .8, p.id * 5, 7);
+  const sprite = HOUSE_SPRITES[(p.variant + p.id) % 3];
+  /* 统一比例尺：深地块 238、浅地块（9×4）216，房子靠北留出前院，
+     同类地块占地比例与边距一致，不压前后围栏 */
+  const width = p.h >= 6 ? 238 : 216;
+  const oy = p.h >= 6 ? -.32 : -.2, k = width / 240;
   const flip = p.gateSide === "E";       // 门在西南立面；院门朝东则镜像到东南
-  if (!drawBuildingSprite(c, sprite, p, width, { flip }))
-    isoFallbackHouse(c, p, "#fff3d6", p.vip ? "#c94f6d" : "#e2725b");
-  /* 入户汀步：院门 -> 房门（VIP 房门在南侧中央，普通房门随镜像换边） */
-  const door = p.vip ? [cx + 2.7, cy + 2.7]
-    : flip ? [cx + 1.55, cy + .3] : [cx + .3, cy + 1.55];
+  foundationSlab(c, cx, cy + oy, width / 128 * .94, p.h >= 6 ? .42 : .14);
+  /* 入户步道带 + 汀步：院门 -> 房门（先于房子画，末端被立面自然收口） */
+  const door = flip ? [cx + 1.55 * k, cy + oy + .3 * k] : [cx + .3 * k, cy + oy + 1.55 * k];
+  walkStrip(c, p.gate.gx - p.gate.dx * .15, p.gate.gy - p.gate.dy * .15, door[0], door[1], 27);
   steppingStones(c, p.gate.gx - p.gate.dx * .55, p.gate.gy - p.gate.dy * .55,
-    door[0], door[1], p.vip ? 5 : 3);
+    door[0], door[1], 3, 1.12);
+  if (!drawBuildingSprite(c, sprite, p, width, { flip, oy }))
+    isoFallbackHouse(c, p, "#fff3d6", "#e2725b");
   frontGreenery(c, p, p.id);
   drawMailbox(c, p);
-  if (!p.vip && p.variant === 0) drawVeggieBed(c, p);
-  if (!p.vip && p.variant === 1) drawClothesline(c, p, time);
-  if (p.vip) drawVipYard(c, p, time);
-  drawSmoke(c, p, width, flip, time);
-  if (p.id === 1) drawSprite(c, "fox", cx + 3.9, cy + 1.2, 34, { shadowAlpha: .25 });
+  if (p.variant === 0) drawVeggieBed(c, p);
+  if (p.variant === 1) drawClothesline(c, p, time);
+  drawSmoke(c, p, width, flip, time, [cx, cy + oy]);
 }
-function drawVipYard(c, p, time) {
-  /* 私人泳池 + 小喷泉：与房子同一套等距黏土精灵（奶油石边 / 金边 / 蓝瓦同色水），
-     落在石板露台与圆形石坪上，用汀步、花坛、接触阴影与庭院地面融为一体。
-     泳池占院前西侧、喷泉占东侧，都内缩不压围栏/车道/院门。 */
-  const poolCx = p.x + 2.85, poolCy = p.y + p.h - 1.95;
-  /* 石板露台（与广场/车道同色石材，网格对齐） */
-  groundPatch(c, p.x + .35, p.y + p.h - 3.55, 5.0, 3.2, .3, "#efe3c2", "rgba(190,160,105,.5)", 2.2);
-  groundPatch(c, p.x + .55, p.y + p.h - 3.35, 4.6, 2.8, .26, null, "rgba(205,180,130,.45)", 1.8);
+/* 统一基座露台：每栋建筑足迹外一圈同款石板，把房子和地块地面连成整体，
+   不再像图片贴在草地上。half = 足迹半边（格） */
+function foundationSlab(c, cx, cy, half, margin) {
+  const m = half + (margin == null ? .42 : margin);
+  stoneSlab(c, cx - m, cy - m, m * 2, m * 2);
+}
+/* 石板铺装：网格对齐的石板面 + 板缝，与车道/广场同色石材 */
+function stoneSlab(c, x, y, w, h) {
+  groundPatch(c, x, y, w, h, .22, "#e7d8b4", "rgba(190,160,105,.55)", 2.2);
+  c.lineCap = "round";
+  for (let u = Math.ceil(x + .4); u < x + w - .2; u++)
+    line(c, P(u, y + .12), P(u, y + h - .12), "rgba(190,160,105,.32)", 1.6);
+  for (let v = Math.ceil(y + .4); v < y + h - .2; v++)
+    line(c, P(x + .12, v), P(x + w - .12, v), "rgba(190,160,105,.32)", 1.6);
+}
+function drawVipYard(c, p, L, time) {
+  const X = u => p.x + u, Y = v => p.y + v;
+  const fm = L.half + .42;                             // 房子基座露台（靠车道一侧收边）
+  const fx0 = L.east ? L.hu - fm : L.hu - L.half + .2;
+  const fx1 = L.east ? L.hu + L.half - .2 : L.hu + fm;
+  stoneSlab(c, X(fx0), Y(L.hv - fm), fx1 - fx0, fm * 2);
+  /* 轴线石板带：从院门连续铺到房门台阶，与车道同轴，
+     北侧贴房子基座、南侧接泳池露台，整块庭院是一套石板地面 */
+  if (L.east) stoneSlab(c, X(L.doorU - .7), Y(L.walkV - .68), p.w - L.doorU + .85, 1.36);
+  else stoneSlab(c, X(-.15), Y(L.walkV - .68), L.doorU + 1.7, 1.36);
+  /* 泳池露台：东南侧院，石板面与房子立面平行，池边对齐网格，
+     与南/东绿篱留边距 */
+  if (L.bay) stoneSlab(c, X(L.poolU - 2.0), Y(L.poolV - 1.5), 4.0, 2.5);
+  else stoneSlab(c, X(L.poolU - 2.1), Y(L.poolV - 1.4), 4.2, 2.55);
+  const poolCx = X(L.poolU), poolCy = Y(L.poolV);
   if (clayReady("pool")) {
-    /* 精灵足迹中心在图高 62% 处，dy 把足迹中心对准露台中心 */
-    const w = 252, h = w * clayImg["pool"].naturalHeight / clayImg["pool"].naturalWidth;
-    drawSprite(c, "pool", poolCx, poolCy, w, { dy: h * .38, shadowAlpha: .2, filter: spriteFilter("pool") });
+    const w = L.poolW, h = w * clayImg["pool"].naturalHeight / clayImg["pool"].naturalWidth;
+    /* 足迹中心对准露台中心；图心偏移补偿，朝东镜像与房子一致 */
+    drawSprite(c, "pool", poolCx, poolCy, w,
+      { dy: h * .41, dx: (L.east ? 1 : -1) * w * .05, flip: L.east,
+        sx: .95, sy: 1.05,                 // 池边校正到 26.565° 与立面平行
+        shadowAlpha: .16, filter: spriteFilter("pool") });
     if (!REDUCED) {                                  // 水面微光（克制）
       const wp = P(poolCx, poolCy);
       for (let i = 0; i < 3; i++) {
-        const a = .16 + .13 * Math.sin(time * 1.6 + i * 2.1 + p.id);
-        c.strokeStyle = "rgba(255,255,255," + a.toFixed(3) + ")"; c.lineWidth = 2.2; c.lineCap = "round";
-        const ox = (i - 1) * 44, oy = -34 + (i % 2) * 17;
-        c.beginPath(); c.arc(wp.x + ox, wp.y + oy, 13, Math.PI * 1.15, Math.PI * 1.65); c.stroke();
+        const a = .14 + .11 * Math.sin(time * 1.6 + i * 2.1 + p.id);
+        c.strokeStyle = "rgba(255,255,255," + a.toFixed(3) + ")"; c.lineWidth = 2; c.lineCap = "round";
+        c.beginPath(); c.arc(wp.x + (i - 1) * 36, wp.y - 26 + (i % 2) * 14, 11,
+                             Math.PI * 1.15, Math.PI * 1.65); c.stroke();
       }
     }
   } else {                                           // 素材未就绪时的平面兜底
-    groundPatch(c, poolCx - 1.65, poolCy - .85, 3.3, 1.7, .26, "#5ec8e8");
-    groundPatch(c, poolCx - 1.47, poolCy - .71, 2.94, 1.42, .22, "#7fd8f2");
+    groundPatch(c, poolCx - 1.5, poolCy - .78, 3.0, 1.56, .24, "#5ec8e8");
+    groundPatch(c, poolCx - 1.34, poolCy - .65, 2.68, 1.3, .2, "#7fd8f2");
   }
-  /* 小喷泉（院前东侧，与广场大喷泉同款缩小版） */
-  const fx = p.x + p.w - 2.35, fy = p.y + p.h - 2.0;
-  const fp = P(fx, fy);
-  ellipse(c, fp.x, fp.y + 5, 74, 37, "rgba(43,84,40,.13)");
-  ellipse(c, fp.x, fp.y, 72, 36, "#efe3c2", "rgba(190,160,105,.5)", 2.2);
-  ellipse(c, fp.x, fp.y, 60, 30, null, "rgba(205,180,130,.5)", 1.8);
+  /* 小喷泉：#1/#2 在西北侧翼花园（轴线北侧），其余在庭院轴线另一端；
+     缩小成花园小景，落在同款圆形石坪上，不与房子抢戏 */
+  const fx = X(L.fountU), fy = Y(L.fountV), fp = P(fx, fy);
+  const fr = L.bay ? 54 : 58;
+  ellipse(c, fp.x, fp.y + 4, fr + 2, (fr + 2) / 2, "rgba(43,84,40,.12)");
+  ellipse(c, fp.x, fp.y, fr, fr / 2, "#e7d8b4", "rgba(190,160,105,.55)", 2.2);
+  ellipse(c, fp.x, fp.y, fr - 12, (fr - 12) / 2, null, "rgba(190,160,105,.4)", 1.6);
   if (clayReady("fountain")) {
-    const w = 124, h = w * clayImg["fountain"].naturalHeight / clayImg["fountain"].naturalWidth;
-    drawSprite(c, "fountain", fx, fy, w, { dy: h * .28, shadowAlpha: .18, filter: spriteFilter("fountain") });
+    const w = L.fountW, h = w * clayImg["fountain"].naturalHeight / clayImg["fountain"].naturalWidth;
+    drawSprite(c, "fountain", fx, fy, w, { dy: h * .19, shadowAlpha: .15, filter: spriteFilter("fountain") });
   } else {
-    shadow(c, fx, fy, 34, 16, .22);
-    ellipse(c, fp.x, fp.y, 33, 16.5, "#e6dcc4", "rgba(170,145,100,.5)", 2);
-    ellipse(c, fp.x, fp.y - 3, 26, 13, "#63cdf0");
-    line(c, { x: fp.x, y: fp.y - 3 }, { x: fp.x, y: fp.y - 30 }, "#c9bda2", 7);
-    ellipse(c, fp.x, fp.y - 31, 14, 7, "#e6dcc4");
+    shadow(c, fx, fy, 26, 12, .2);
+    ellipse(c, fp.x, fp.y, 25, 12.5, "#e6dcc4", "rgba(170,145,100,.5)", 2);
+    ellipse(c, fp.x, fp.y - 2, 19, 9.5, "#63cdf0");
+    line(c, { x: fp.x, y: fp.y - 2 }, { x: fp.x, y: fp.y - 22 }, "#c9bda2", 6);
+    ellipse(c, fp.x, fp.y - 23, 10, 5, "#e6dcc4");
   }
-  /* 露台与喷泉石坪之间的花坛衔接（避开房门汀步） */
-  flowers(c, p.x + 5.55, p.y + p.h - 1.5, Math.max(.8, p.w - 8.6), .62, p.id * 13, 5);
-  bush(c, p.x + .62, p.y + p.h - 3.7, 9);
-  bush(c, fx + 1.55, fy - 1.35, 9);
+  if (L.bay) {
+    /* 喷泉花园与轴线之间的低花带 + 泳池露台南缘花带（都不挡步道） */
+    flowers(c, X(.7), Y(6.55), 3.4, .5, p.id * 13, 7);
+    bush(c, X(.75), Y(4.15), 9); bush(c, X(2.75), Y(4.0), 9);
+    flowers(c, X(L.poolU - 1.8), Y(11.55), 3.6, .4, p.id * 17, 6);
+    flowers(c, X(.7), Y(10.1), 3.6, 1.2, p.id * 19, 7);   // 西南草坪低花丛
+  } else {
+    /* 泳池与喷泉之间的花坛衔接（沿庭院轴线） */
+    const midU0 = Math.min(L.poolU, L.fountU) + 2.75, midU1 = Math.max(L.poolU, L.fountU) - 1.35;
+    if (midU1 > midU0) {
+      flowers(c, X(midU0), Y(L.poolV - .55), midU1 - midU0, 1.1, p.id * 13, 8);
+      bush(c, X((midU0 + midU1) / 2), Y(L.poolV - 1.05), 10);
+      bush(c, X((midU0 + midU1) / 2), Y(L.poolV + 1.05), 10);
+    }
+  }
+  /* 入户汀步：院门 -> 房门前（轴线对齐，不穿泳池/喷泉，最后画完整露出） */
+  if (L.east) {
+    steppingStones(c, X(p.w - .75), Y(L.gateV), X(L.doorU + .85), Y(L.doorV), 4, 1.25);
+  } else if (L.bay) {
+    steppingStones(c, X(.45), Y(L.gateV), X(L.doorU), Y(L.gateV), 7, 1.5);
+  } else {
+    steppingStones(c, X(.75), Y(L.gateV), X(L.doorU), Y(L.gateV), 6, 1.38);
+  }
 }
 
 /* ---------------- 公共场所 ---------------- */
 function drawVenue(c, v, time) {
   const cx = v.x + v.w / 2, cy = v.y + v.h / 2;
-  if (v.reserved) {                                    // 预留空地：低花篱边 + 告示牌
+  if (v.reserved) {                                    // 预留空地：石板垫 + 低花篱边 + 告示牌
+    stoneSlab(c, v.x + 1.0, v.y + 1.0, v.w - 2.0, v.h - 2.2);
     drawTree(c, { x: v.x + v.w - 1.15, y: v.y + 1.25, type: "round", s: .66 }, time);
-    flowers(c, v.x + .6, v.y + .9, v.w - 1.2, v.h - 1.8, v.x * 3, 6);
+    flowers(c, v.x + .6, v.y + .9, v.w - 1.2, v.h - 1.8, v.x * 3, 4);
     isoCrate(c, v.x + 1.25, v.y + 1.5, .58, "#c98d54");
     isoCrate(c, v.x + 1.25, v.y + 1.5, .4, "#e0aa6e");
     for (let i = 0; i < v.w; i++) {
@@ -1155,13 +1537,16 @@ function drawVenue(c, v, time) {
       bush(c, v.x + i + .5, v.y + v.h - .42, 9);
     }
     for (let i = 0; i < v.h; i++) bush(c, v.x + .42, v.y + i + .5, 9);
+    walkStrip(c, v.gate.gx, v.gate.gy - .15, cx, cy + .4, 25);
     steppingStones(c, v.gate.gx, v.gate.gy - .55, cx, cy + .4, 2);
     drawSign(c, cx - 1.5, v.y + v.h - 1.05, "敬请期待", "#fff8ea", "#8a6a35");
     return;
   }
   if (v.key === "petpark") {
     drawTree(c, { x: v.x + 1.05, y: v.y + 4.55, type: "round", s: .66 }, time);
-    if (!drawBuildingSprite(c, "venue-petpark", v, 292))
+    foundationSlab(c, cx - 1.2, cy - .3, 1.45);        // 狗屋基座（草坪保留）
+    walkStrip(c, v.gate.gx - .15, v.gate.gy, cx - .4, cy + .9, 25);
+    if (!drawBuildingSprite(c, "venue-petpark", v, 284))
       isoFallbackHouse(c, v, "#ffe3c2", "#e2725b");
     flowers(c, v.x + .5, v.y + v.h - 1.15, 4.4, .7, 77, 6);
     const hp = P(v.x + 4.7, v.y + 4.9);
@@ -1179,9 +1564,11 @@ function drawVenue(c, v, time) {
     return;
   }
   const sprite = { cafe: "venue-cafe", shop: "venue-shop", learn: "venue-learn", arena: "venue-arena" }[v.key];
-  if (!drawBuildingSprite(c, sprite, v, 272))
+  foundationSlab(c, cx, cy - .25, 268 / 128);          // 与住宅同款基座露台
+  walkStrip(c, v.gate.gx - v.gate.dx * .15, v.gate.gy - v.gate.dy * .15, cx, cy + 1.9, 29);
+  steppingStones(c, v.gate.gx - v.gate.dx * .55, v.gate.gy - v.gate.dy * .55, cx, cy + 1.9, 2, 1.15);
+  if (!drawBuildingSprite(c, sprite, v, 268, { oy: -.25 }))
     isoFallbackHouse(c, v, "#fff3d6", v.roof);
-  steppingStones(c, v.gate.gx - v.gate.dx * .55, v.gate.gy - v.gate.dy * .55, cx, cy + 1.9, 2);
   frontGreenery(c, v, v.x + v.y);
 }
 
@@ -1340,7 +1727,8 @@ function drawPlanter(c, x, y) {
 }
 function drawDecor(c, d) {
   const p = P(d.x, d.y);
-  if (d.kind === "bench") drawBench(c, d.x, d.y);
+  if (d.kind === "bush") bush(c, d.x, d.y, 11 + (d.s || 1) * 5, "#57ab5e");
+  else if (d.kind === "bench") drawBench(c, d.x, d.y);
   else if (d.kind === "planter") drawPlanter(c, d.x, d.y);
   else if (d.kind === "picnic") {
     shadow(c, d.x, d.y + .3, 44, 18, .16);
@@ -1791,7 +2179,9 @@ function render(time) {
   zone.plots.forEach(p => {
     if (!onScreen(p.x + p.w / 2, p.y + p.h / 2, 420)) return;
     fenceEntities(p, zone.plots).forEach(e => ents.push(e));
-    ents.push({ d: p.x + p.w / 2 + p.y + p.h / 2 + 1.05, draw: c => drawHouse(c, p, time) });
+    const hd = p.vip && p.occupied ? p.x + vipLayout(p).hu + p.y + vipLayout(p).hv + 1.05
+                                   : p.x + p.w / 2 + p.y + p.h / 2 + 1.05;
+    ents.push({ d: hd, draw: c => drawHouse(c, p, time) });
   });
   zone.venues.forEach(v => {
     if (!onScreen(v.x + v.w / 2, v.y + v.h / 2, 420)) return;
