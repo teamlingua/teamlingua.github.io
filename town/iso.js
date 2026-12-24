@@ -1005,8 +1005,10 @@
     });
     (map.lots || []).forEach(function (L) {
       drawLotRoadSkirts(ctx, zone, L, tnow);
-      if (L.vip) drawVipFrontage(ctx, L, tnow);
-      else {
+      if (L.vip) {
+        drawVipFrontage(ctx, L, tnow);
+        sealVipCorners(ctx, L, tnow);
+      } else {
         drawLotSidewalk(ctx, L, tnow, zone);
         sealLotCorners(ctx, L, zone, tnow);
       }
@@ -1022,10 +1024,13 @@
     }
     (map.slots || []).forEach(function (s) {
       drawPublicPad(ctx, s, tnow);
+      if (s.k === 'park') redrawParkSurround(ctx, s);
     });
     (map.lots || []).forEach(function (L) {
-      if (L.vip) drawVipFrontage(ctx, L, tnow);
-      else {
+      if (L.vip) {
+        drawVipFrontage(ctx, L, tnow);
+        sealVipCorners(ctx, L, tnow);
+      } else {
         drawLotSidewalk(ctx, L, tnow, zone);
         sealLotCorners(ctx, L, zone, tnow);
       }
@@ -1446,33 +1451,6 @@
 
   function drawVipDrive(ctx, L, tnow) {
     drawVipFrontage(ctx, L, tnow);
-  }
-
-  function redrawVipExterior(ctx, zone, L, tnow) {
-    if (!L || !L.vip) return;
-    ctx.save();
-    ctx.beginPath();
-    ctx.rect(-8000, -8000, 20000, 20000);
-    var corners = [
-      [L.x0 - 0.5, L.y0 - 0.5],
-      [L.x1 + 0.5, L.y0 - 0.5],
-      [L.x1 + 0.5, L.y1 + 0.5],
-      [L.x0 - 0.5, L.y1 + 0.5]
-    ];
-    corners.forEach(function (p, i) {
-      var w = gridToWorld(p[0], p[1]);
-      if (i) ctx.lineTo(w.x, w.y);
-      else ctx.moveTo(w.x, w.y);
-    });
-    ctx.closePath();
-    ctx.clip('evenodd');
-    drawLotRoadSkirts(ctx, zone, L, tnow);
-    ctx.restore();
-    // Frontage is repainted after the mansion sprite, including the strip
-    // under the wall, so the clip must not cut the driveway back to grass.
-    drawVipFrontage(ctx, L, tnow);
-    sealVipCorners(ctx, L, tnow);
-    drawGateApron(ctx, L, tnow);
   }
 
   function sealVipCorners(ctx, L, tnow) {
@@ -2109,15 +2087,14 @@
       ctx.clip();
       drawSprite(ctx, publicSprite(slot), slot.gx, slot.gy, publicScale(slot));
       ctx.restore();
-      redrawParkSurround(ctx, slot);
       return;
     }
     drawSprite(ctx, publicSprite(slot), slot.gx, slot.gy, publicScale(slot));
   }
 
   function redrawParkSurround(ctx, slot) {
-    // Repaint only a tight cobble halo around the park. A full-plaza fill here
-    // would cover the cafe, shop, fountain, and arena that were drawn earlier.
+    // Paint only a tight cobble halo around the park, in the ground pass,
+    // so later building sprites stay on top of the plaza stone.
     var pad = 0.58;
     ctx.save();
     ctx.beginPath();
@@ -2323,7 +2300,6 @@
     drawables.forEach(function (item) {
       if (item.kind === 'lot') {
         drawHouse(ctx, item.L, item.plot, zone, tnow);
-        if (item.L.vip) redrawVipExterior(ctx, zone, item.L, tnow);
       }
       else if (item.kind === 'slot') drawPublic(ctx, item.slot);
       else if (item.kind === 'prop') drawProp(ctx, item.prop, tnow);
