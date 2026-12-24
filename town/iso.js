@@ -66,6 +66,7 @@
       w: x1 - x0 + 1, h: y1 - y0 + 1,
       gx: (x0 + x1) / 2, gy: (y0 + y1) / 2,
       gateGx: gateGx, gateGy: gateGy,
+      gateX: gateGx, gateY: gateGy,
       approachGx: apGx, approachGy: apGy,
       vip: !!vip, row: row || ''
     };
@@ -189,6 +190,46 @@
       });
     });
 
+    var lamps = (map.props || []).filter(function (p) { return p.type === 'lamp'; });
+    var gates = [];
+    (map.lots || []).forEach(function (lotItem) {
+      gates.push({ id: 'lot-' + lotItem.plot, gx: lotItem.gateGx, gy: lotItem.gateGy });
+    });
+    (map.slots || []).forEach(function (slot) {
+      gates.push({ id: 'slot-' + slot.k, gx: slot.agx, gy: slot.agy });
+    });
+    lamps.forEach(function (lamp, i) {
+      gates.forEach(function (g) {
+        if (Math.hypot(lamp.gx - g.gx, lamp.gy - g.gy) < 2) {
+          errors.push('lamp-' + i + ' is within 2 tiles of ' + g.id);
+        }
+      });
+      (map.lots || []).forEach(function (lotItem) {
+        var dx = lotItem.approachGx - lotItem.gateGx;
+        var dy = lotItem.approachGy - lotItem.gateGy;
+        var along = Math.abs(dx) >= Math.abs(dy)
+          ? Math.abs(lamp.gy - lotItem.gateGy)
+          : Math.abs(lamp.gx - lotItem.gateGx);
+        var across = Math.abs(dx) >= Math.abs(dy)
+          ? Math.abs(lamp.gx - lotItem.approachGx)
+          : Math.abs(lamp.gy - lotItem.approachGy);
+        if (across < 1.15 && along < 2.35) {
+          errors.push('lamp-' + i + ' blocks the front gate of lot-' + lotItem.plot);
+        }
+      });
+      for (var j = i + 1; j < lamps.length; j++) {
+        if (Math.hypot(lamp.gx - lamps[j].gx, lamp.gy - lamps[j].gy) < 5) {
+          errors.push('lamp-' + i + ' is within 5 tiles of lamp-' + j);
+        }
+      }
+      (map.props || []).forEach(function (pr, t) {
+        if (pr.type === 'lamp' || pr.type === 'fountain') return;
+        if (Math.hypot(lamp.gx - pr.gx, lamp.gy - pr.gy) < 1.4) {
+          errors.push('lamp-' + i + ' overlaps tree-' + t);
+        }
+      });
+    });
+
     map.occ = occ;
     map.structs = structs;
     map.layoutErrors = errors;
@@ -209,8 +250,12 @@
     fillRect(tiles, 36, 4, 36, 35, T.WALL);
     fillRect(tiles, 4, 5, 35, 6, T.ROAD);
     fillRect(tiles, 4, 7, 35, 7, T.CURB);
-    fillRect(tiles, 4, 8, 15, 8, T.BOARD);
-    fillRect(tiles, 23, 8, 34, 8, T.BOARD);
+    fillRect(tiles, 4, 8, 15, 8, T.PATH);
+    fillRect(tiles, 23, 8, 34, 8, T.PATH);
+    fillRect(tiles, 16, 8, 16, 19, T.PATH);
+    fillRect(tiles, 22, 8, 22, 19, T.PATH);
+    fillRect(tiles, 4, 18, 16, 19, T.PATH);
+    fillRect(tiles, 22, 18, 34, 19, T.PATH);
     fillRect(tiles, 18, 5, 20, 35, T.ROAD);
     fillRect(tiles, 17, 7, 17, 35, T.CURB);
     fillRect(tiles, 21, 7, 21, 35, T.CURB);
@@ -230,12 +275,11 @@
       lot(6, 23, 28, 28, 33, 23, 30.5, 21, 30.5, false, 'bay-east')
     ];
     lots.forEach(function (L) { carveLot(tiles, L); });
-    paintDrive(tiles, 9, 8, 10, 8);
-    paintDrive(tiles, 28, 8, 29, 8);
+    paintDrive(tiles, 7, 6, 12, 9);
+    paintDrive(tiles, 26, 6, 31, 9);
     paintDrive(tiles, 16, 22, 17, 33);
     paintDrive(tiles, 21, 22, 22, 33);
-    setT(tiles, 9, 7, T.PATH); setT(tiles, 10, 7, T.PATH);
-    setT(tiles, 28, 7, T.PATH); setT(tiles, 29, 7, T.PATH);
+    lots.forEach(function (L) { carveLot(tiles, L); });
 
     var ribbons = [
       ribbon('board', 2, 2, 37, 2), ribbon('board', 2, 37, 37, 37),
@@ -243,11 +287,14 @@
       ribbon('wall', 3, 3, 36, 3), ribbon('wall', 3, 36, 36, 36),
       ribbon('wall', 3, 4, 3, 35), ribbon('wall', 36, 4, 36, 35),
       ribbon('curb', 4, 4, 35, 7), ribbon('road', 4, 5, 35, 6),
-      ribbon('board', 4, 8, 15, 8), ribbon('board', 23, 8, 34, 8),
+      ribbon('path', 4, 7, 15, 8), ribbon('path', 23, 7, 34, 8),
+      ribbon('path', 16, 8, 16, 19), ribbon('path', 22, 8, 22, 19),
+      ribbon('path', 4, 18, 16, 19), ribbon('path', 22, 18, 34, 19),
       ribbon('curb', 17, 7, 21, 35), ribbon('road', 18, 7, 20, 35),
       ribbon('road', 4, 20, 35, 20), ribbon('curb', 4, 21, 16, 21), ribbon('curb', 22, 21, 35, 21),
       ribbon('road', 4, 35, 35, 35), ribbon('curb', 4, 34, 16, 34), ribbon('curb', 22, 34, 35, 34),
-      ribbon('path', 9, 7, 10, 8), ribbon('path', 28, 7, 29, 8),
+      ribbon('path', 7, 6, 12, 9), ribbon('path', 26, 6, 31, 9),
+      ribbon('terrace', 4, 9, 15, 17), ribbon('terrace', 23, 9, 34, 17),
       ribbon('path', 16, 22, 17, 33), ribbon('path', 21, 22, 22, 33)
     ];
 
@@ -257,10 +304,10 @@
       [6.4, 36.4], [14.2, 36.4], [25.4, 36.4], [33.2, 36.4]].forEach(function (p) {
       props.push({ type: 'palm', gx: p[0], gy: p[1] });
     });
-    [[16.2, 18.6], [22.6, 18.6], [7.4, 31.6], [32.4, 31.6]].forEach(function (p) {
+    [[2.8, 18.6], [37.2, 18.6], [7.4, 31.6], [32.4, 31.6]].forEach(function (p) {
       props.push({ type: 'cypress', gx: p[0], gy: p[1] });
     });
-    [[17, 18], [17, 19], [17, 34], [21, 34], [17, 35], [21, 35]].forEach(function (p) {
+    [[17, 18.4], [21, 27.5], [17, 33.6]].forEach(function (p) {
       props.push({ type: 'lamp', gx: p[0], gy: p[1] });
     });
 
@@ -287,9 +334,22 @@
     fillRect(tiles, 29, 3, 29, 36, T.CURB);
     fillRect(tiles, 11, 16, 28, 17, T.ROAD);
     fillRect(tiles, 11, 26, 28, 27, T.ROAD);
+    fillRect(tiles, 13, 3, 26, 15, T.PLAZA);
+    fillRect(tiles, 13, 18, 26, 36, T.PLAZA);
     fillRect(tiles, 18, 19, 22, 24, T.PLAZA);
     fillRect(tiles, 17, 19, 17, 24, T.CURB);
     fillRect(tiles, 23, 19, 23, 24, T.CURB);
+    fillRect(tiles, 18, 2, 20, 37, T.ROAD);
+    fillRect(tiles, 17, 2, 17, 37, T.CURB);
+    fillRect(tiles, 21, 2, 21, 37, T.CURB);
+    fillRect(tiles, 11, 16, 28, 17, T.ROAD);
+    fillRect(tiles, 11, 26, 28, 27, T.ROAD);
+    fillRect(tiles, 10, 3, 10, 36, T.CURB);
+    fillRect(tiles, 13, 3, 13, 36, T.CURB);
+    fillRect(tiles, 26, 3, 26, 36, T.CURB);
+    fillRect(tiles, 29, 3, 29, 36, T.CURB);
+    fillRect(tiles, 11, 3, 12, 36, T.ROAD);
+    fillRect(tiles, 27, 3, 28, 36, T.ROAD);
 
     var lots = [
       lot(7, 3, 3, 8, 8, 8, 5.5, 11, 5.5, false, 'mkt-west'),
@@ -313,7 +373,7 @@
       { k: 'park', zh: '宠物公园', x0: 24, y0: 29, x1: 25, y1: 33, gx: 24.5, gy: 31.1, agx: 27, agy: 31 },
       { k: 'reserve_a', zh: '预留地块', x0: 22, y0: 29, x1: 22, y1: 34, gx: 22, gy: 31.6, agx: 21, agy: 31.2, soon: true }
     ];
-    slots.forEach(function (s) { fillRect(tiles, s.x0, s.y0, s.x1, s.y1, T.LOT); });
+    slots.forEach(function (s) { fillRect(tiles, s.x0, s.y0, s.x1, s.y1, s.k === 'park' ? T.GRASS : T.LOT); });
     paintDrive(tiles, 21, 7, 21, 7);
     paintDrive(tiles, 13, 21, 13, 21);
     paintDrive(tiles, 26, 21, 26, 21);
@@ -322,6 +382,7 @@
     paintDrive(tiles, 19, 27, 19, 28);
 
     var ribbons = [
+      ribbon('plaza', 13, 3, 26, 15), ribbon('plaza', 13, 18, 26, 36),
       ribbon('curb', 17, 2, 21, 37), ribbon('road', 18, 2, 20, 37),
       ribbon('curb', 10, 3, 13, 36), ribbon('road', 11, 3, 12, 36),
       ribbon('curb', 26, 3, 29, 36), ribbon('road', 27, 3, 28, 36),
@@ -334,16 +395,14 @@
 
     var props = [
       { type: 'fountain', gx: 19, gy: 21.4 },
-      { type: 'lamp', gx: 17, gy: 12 }, { type: 'lamp', gx: 21, gy: 12 },
-      { type: 'lamp', gx: 17, gy: 15 }, { type: 'lamp', gx: 21, gy: 14 },
-      { type: 'lamp', gx: 10, gy: 16 }, { type: 'lamp', gx: 29, gy: 16 },
-      { type: 'lamp', gx: 17, gy: 35 }, { type: 'lamp', gx: 21, gy: 35 },
-      { type: 'lamp', gx: 10, gy: 36.4 }, { type: 'lamp', gx: 29, gy: 36.4 },
+      { type: 'lamp', gx: 13, gy: 8.5 }, { type: 'lamp', gx: 26, gy: 8.5 },
+      { type: 'lamp', gx: 17, gy: 14.2 }, { type: 'lamp', gx: 17, gy: 34.8 },
+      { type: 'lamp', gx: 10, gy: 15.2 }, { type: 'lamp', gx: 29, gy: 17.4 },
       { type: 'cypress', gx: 1.4, gy: 2.2 }, { type: 'cypress', gx: 38.4, gy: 2.2 },
       { type: 'cypress', gx: 1.4, gy: 36.6 }, { type: 'cypress', gx: 38.4, gy: 36.6 },
-      { type: 'blossom', gx: 14.4, gy: 12.4 }, { type: 'blossom', gx: 24.6, gy: 12.4 },
-      { type: 'blossom', gx: 14.4, gy: 35.4 }, { type: 'blossom', gx: 24.6, gy: 35.4 },
-      { type: 'cypress', gx: 14.6, gy: 14.6 }, { type: 'cypress', gx: 24.4, gy: 14.6 }
+      { type: 'blossom', gx: 1.8, gy: 16.4 }, { type: 'blossom', gx: 38.2, gy: 16.4 },
+      { type: 'blossom', gx: 1.8, gy: 24.6 }, { type: 'blossom', gx: 38.2, gy: 24.6 },
+      { type: 'cypress', gx: 1.6, gy: 20.4 }, { type: 'cypress', gx: 38.4, gy: 20.4 }
     ];
 
     return finishMap({
@@ -379,17 +438,17 @@
       lot(18, 23, 25, 28, 31, 23, 28, 21, 28, false, 'fst-east2')
     ];
     lots.forEach(function (L) { carveLot(tiles, L); });
-    paintDrive(tiles, 16, 4, 17, 15);
-    paintDrive(tiles, 21, 4, 22, 15);
-    paintDrive(tiles, 16, 28, 17, 29);
-    paintDrive(tiles, 21, 28, 22, 29);
+    paintDrive(tiles, 16, 3, 17, 17);
+    paintDrive(tiles, 21, 3, 22, 17);
+    paintDrive(tiles, 16, 23, 17, 32);
+    paintDrive(tiles, 21, 23, 22, 32);
 
     var ribbons = [
       ribbon('curb', 17, 2, 21, 37), ribbon('road', 18, 2, 20, 37),
       ribbon('bank', 3, 18, 36, 18), ribbon('water', 3, 19, 36, 21), ribbon('bank', 3, 22, 36, 22),
       ribbon('bridge', 17, 18, 21, 22),
-      ribbon('path', 16, 4, 17, 15), ribbon('path', 21, 4, 22, 15),
-      ribbon('path', 16, 28, 17, 29), ribbon('path', 21, 28, 22, 29)
+      ribbon('path', 16, 3, 17, 17), ribbon('path', 21, 3, 22, 17),
+      ribbon('path', 16, 23, 17, 32), ribbon('path', 21, 23, 22, 32)
     ];
 
     var props = [];
@@ -401,9 +460,9 @@
       [7.2, 17.2], [31.6, 17.2], [7.2, 23.4], [31.6, 23.4]].forEach(function (p) {
       props.push({ type: 'pine', gx: p[0], gy: p[1] });
     });
-    props.push({ type: 'lamp', gx: 17, gy: 16 }, { type: 'lamp', gx: 17, gy: 17 });
-    props.push({ type: 'lamp', gx: 21, gy: 17 }, { type: 'lamp', gx: 17, gy: 33 });
-    props.push({ type: 'lamp', gx: 17, gy: 34 }, { type: 'lamp', gx: 21, gy: 34 });
+    props.push({ type: 'lamp', gx: 17, gy: 4.0 }, { type: 'lamp', gx: 21, gy: 9.5 });
+    props.push({ type: 'lamp', gx: 17, gy: 16.7 }, { type: 'lamp', gx: 21, gy: 24.2 });
+    props.push({ type: 'lamp', gx: 17, gy: 33.4 });
 
     return finishMap({
       key: 'forest', tiles: tiles, lots: lots, props: props, slots: [], ribbons: ribbons,
@@ -444,10 +503,15 @@
       lot(22, 23, 24, 28, 29, 23, 26.5, 21, 26.5, false, 'hill-east')
     ];
     lots.forEach(function (L) { carveLot(tiles, L); });
-    paintDrive(tiles, 16, 8, 17, 8);
-    paintDrive(tiles, 21, 8, 22, 8);
+    paintDrive(tiles, 15, 6, 20, 10);
+    paintDrive(tiles, 18, 6, 23, 10);
     paintDrive(tiles, 16, 18, 17, 29);
     paintDrive(tiles, 21, 18, 22, 29);
+    fillRect(tiles, 16, 3, 16, 15, T.PATH);
+    fillRect(tiles, 22, 3, 22, 15, T.PATH);
+    fillRect(tiles, 3, 14, 16, 15, T.PATH);
+    fillRect(tiles, 22, 14, 35, 15, T.PATH);
+    lots.forEach(function (L) { carveLot(tiles, L); });
 
     var ribbons = [
       ribbon('wall', 0, 0, 39, 1), ribbon('wall', 0, 38, 39, 39),
@@ -455,12 +519,15 @@
       ribbon('curb', 17, 2, 21, 37), ribbon('road', 18, 2, 20, 37),
       ribbon('road', 4, 16, 35, 16), ribbon('curb', 4, 17, 16, 17), ribbon('curb', 22, 17, 35, 17),
       ribbon('road', 4, 32, 35, 32), ribbon('curb', 4, 31, 16, 31), ribbon('curb', 22, 31, 35, 31),
-      ribbon('path', 16, 8, 17, 8), ribbon('path', 21, 8, 22, 8),
+      ribbon('path', 15, 6, 20, 10), ribbon('path', 18, 6, 23, 10),
+      ribbon('path', 16, 3, 16, 15), ribbon('path', 22, 3, 22, 15),
+      ribbon('path', 3, 14, 16, 15), ribbon('path', 22, 14, 35, 15),
+      ribbon('terrace', 3, 3, 15, 13), ribbon('terrace', 23, 3, 35, 13),
       ribbon('path', 16, 18, 17, 29), ribbon('path', 21, 18, 22, 29)
     ];
 
     var props = [];
-    [[16.2, 14.6], [22.6, 14.6], [8.2, 26.4], [31.6, 26.4],
+    [[2.3, 11.6], [37.6, 11.6], [8.2, 26.4], [31.6, 26.4],
       [16.2, 34.4], [22.6, 34.4], [2.4, 15.2], [37.4, 15.2],
       [2.4, 26.2], [37.4, 26.2], [2.4, 34.4], [37.4, 34.4],
       [8.2, 35.4], [31.4, 35.4], [2.5, 2.4], [37.4, 2.4]].forEach(function (p) {
@@ -470,9 +537,8 @@
       [12.4, 35.4], [27.4, 35.4]].forEach(function (p) {
       props.push({ type: 'cypress', gx: p[0], gy: p[1] });
     });
-    props.push({ type: 'lamp', gx: 17, gy: 14 }, { type: 'lamp', gx: 17, gy: 16 });
-    props.push({ type: 'lamp', gx: 17, gy: 33 }, { type: 'lamp', gx: 21, gy: 33 });
-    props.push({ type: 'lamp', gx: 17, gy: 35 }, { type: 'lamp', gx: 21, gy: 35 });
+    props.push({ type: 'lamp', gx: 17, gy: 14.2 }, { type: 'lamp', gx: 21, gy: 23.5 });
+    props.push({ type: 'lamp', gx: 17, gy: 29.6 }, { type: 'lamp', gx: 21, gy: 34.8 });
 
     return finishMap({
       key: 'hill', tiles: tiles, lots: lots, props: props, slots: [], ribbons: ribbons,
@@ -764,18 +830,37 @@
     return true;
   }
 
+  function fillIsoPath(ctx, pattern, tnow, water, fallback) {
+    if (applyPattern(ctx, pattern, tnow, !!water)) ctx.fill();
+    else {
+      ctx.fillStyle = fallback || (water ? '#3aa0c8' : '#cbb892');
+      ctx.fill();
+    }
+  }
+
+  function clipOutsideRoadCorridor(ctx) {
+    // Keep brook banks and water off the road and both sidewalk shoulders
+    // so the bridge mouths stay collinear with x = 15.5 and x = 22.5.
+    ctx.beginPath();
+    ctx.rect(-8000, -8000, 20000, 20000);
+    var n = gridToWorld(15.5, 1.5);
+    var e = gridToWorld(22.5, 1.5);
+    var s = gridToWorld(22.5, 37.5);
+    var w = gridToWorld(15.5, 37.5);
+    ctx.moveTo(n.x, n.y);
+    ctx.lineTo(e.x, e.y);
+    ctx.lineTo(s.x, s.y);
+    ctx.lineTo(w.x, w.y);
+    ctx.closePath();
+    ctx.clip('evenodd');
+  }
+
   function fillRibbon(ctx, rb, pattern, tnow, water, tint) {
     ctx.save();
     isoRectPath(ctx, rb.x0, rb.y0, rb.x1, rb.y1, rb.pad || 0);
     ctx.clip();
-    if (applyPattern(ctx, pattern, tnow, !!water)) {
-      var a = gridToWorld(rb.x0 - 2, rb.y0 - 2);
-      var b = gridToWorld(rb.x1 + 2, rb.y1 + 2);
-      ctx.fillRect(Math.min(a.x, b.x) - 80, Math.min(a.y, b.y) - 80, Math.abs(b.x - a.x) + 200, Math.abs(b.y - a.y) + 200);
-    } else {
-      ctx.fillStyle = water ? '#3aa0c8' : '#cbb892';
-      ctx.fill();
-    }
+    isoRectPath(ctx, rb.x0, rb.y0, rb.x1, rb.y1, rb.pad || 0);
+    fillIsoPath(ctx, pattern, tnow, water, water ? '#3aa0c8' : '#cbb892');
     if (tint) {
       ctx.fillStyle = tint;
       isoRectPath(ctx, rb.x0, rb.y0, rb.x1, rb.y1, rb.pad || 0);
@@ -820,18 +905,10 @@
       ctx.save();
       isoRectPath(ctx, g.x0, g.y0, g.x1, g.y1, 0.02);
       ctx.clip();
-      if (applyPattern(ctx, patterns.grass, tnow, false)) {
-        var p = gridToWorld((g.x0 + g.x1) / 2, (g.y0 + g.y1) / 2);
-        ctx.fillRect(p.x - 280, p.y - 180, 560, 360);
-      }
+      isoRectPath(ctx, g.x0, g.y0, g.x1, g.y1, 0.02);
+      fillIsoPath(ctx, patterns.grass, tnow, false, '#6f9a48');
       ctx.fillStyle = 'rgba(86,122,52,.16)';
       ctx.fill();
-      ctx.restore();
-      ctx.save();
-      isoRectPath(ctx, g.x0, g.y0, g.x1, g.y1, 0.04);
-      ctx.strokeStyle = 'rgba(236,232,214,.55)';
-      ctx.lineWidth = 2.2;
-      ctx.stroke();
       ctx.restore();
     });
   }
@@ -872,22 +949,30 @@
 
     (map.ribbons || []).forEach(function (rb) {
       if (rb.kind === 'bank') {
+        ctx.save();
+        if (zone === 'forest') clipOutsideRoadCorridor(ctx);
         fillRibbon(ctx, { x0: rb.x0, y0: rb.y0 - 0.18, x1: rb.x1, y1: rb.y1 + 0.18 }, patterns.grass, tnow, false, 'rgba(62,96,52,.62)');
         strokeRibbon(ctx, rb, 'rgba(74,98,58,.62)', 3.0, 0);
+        ctx.restore();
       }
     });
     (map.ribbons || []).forEach(function (rb) {
       if (rb.kind === 'water') {
         ctx.save();
+        if (zone === 'forest') clipOutsideRoadCorridor(ctx);
         isoRectPath(ctx, rb.x0, rb.y0, rb.x1, rb.y1, 0);
         ctx.fillStyle = '#245862';
         ctx.fill();
         ctx.restore();
         ctx.save();
+        if (zone === 'forest') clipOutsideRoadCorridor(ctx);
         ctx.globalAlpha = 0.38;
         fillRibbon(ctx, rb, patterns.brook || patterns.water, tnow, true, 'rgba(12,42,50,.55)');
         ctx.restore();
+        ctx.save();
+        if (zone === 'forest') clipOutsideRoadCorridor(ctx);
         strokeRibbon(ctx, rb, 'rgba(78,108,64,.72)', 3.6, 0);
+        ctx.restore();
       }
     });
     (map.ribbons || []).forEach(function (rb) {
@@ -909,62 +994,865 @@
       }
     });
     (map.ribbons || []).forEach(function (rb) {
-      if (rb.kind === 'road' || rb.kind === 'plaza' || rb.kind === 'path') {
-        fillRibbon(ctx, rb, patterns.cobble, tnow, false, rb.kind === 'plaza' ? 'rgba(255,236,190,.10)' : null);
-        strokeRibbon(ctx, rb, 'rgba(255,244,220,.28)', 1.2, 0);
+      if (rb.kind === 'road' || rb.kind === 'plaza' || rb.kind === 'path' || rb.kind === 'terrace') {
+        fillRibbon(ctx, rb, patterns.cobble, tnow, false, rb.kind === 'plaza' ? 'rgba(255,236,190,.12)' : (rb.kind === 'terrace' ? 'rgba(214,196,160,.22)' : (rb.kind === 'path' ? 'rgba(232,214,176,.16)' : null)));
+        strokeRibbon(ctx, rb, rb.kind === 'terrace' ? 'rgba(168,146,108,.72)' : 'rgba(255,244,220,.28)', rb.kind === 'terrace' ? 2.2 : 1.2, 0);
       }
     });
-    (map.ribbons || []).forEach(function (rb) {
-      if (rb.kind === 'bridge') {
-        fillRibbon(ctx, { x0: rb.x0, y0: rb.y0, x1: rb.x1, y1: rb.y1, pad: 0.12 }, patterns.board, tnow, false, 'rgba(120,82,42,.18)');
-        strokeRibbon(ctx, rb, 'rgba(120,86,48,.72)', 2.6, 0);
-      }
-    });
-    if (zone === 'forest') drawBridgeRails(ctx, map);
-
     drawRowBlocks(ctx, map, tnow);
     (map.lots || []).forEach(function (L) {
-      drawAO(ctx, L.x0, L.y0, L.x1, L.y1);
-      ctx.save();
-      isoRectPath(ctx, L.x0, L.y0, L.x1, L.y1, -0.08);
-      ctx.clip();
-      if (applyPattern(ctx, patterns.grass, tnow, false)) {
-        var p = gridToWorld(L.gx, L.gy);
-        ctx.fillRect(p.x - 220, p.y - 140, 440, 280);
-      }
-      ctx.fillStyle = 'rgba(92,118,48,.18)';
-      ctx.fill();
-      ctx.restore();
+      drawLotPad(ctx, L, tnow);
     });
-    (map.slots || []).forEach(function (s) { drawAO(ctx, s.x0, s.y0, s.x1, s.y1); });
+    (map.lots || []).forEach(function (L) {
+      drawLotRoadSkirts(ctx, zone, L, tnow);
+      if (L.vip) drawVipFrontage(ctx, L, tnow);
+      else {
+        drawLotSidewalk(ctx, L, tnow, zone);
+        sealLotCorners(ctx, L, zone, tnow);
+      }
+    });
+    if (zone === 'market') {
+      fillRibbon(ctx, { x0: 13, y0: 18, x1: 26, y1: 36 }, patterns.cobble, tnow, false, 'rgba(255,236,190,.10)');
+      fillRibbon(ctx, { x0: 13, y0: 3, x1: 26, y1: 15 }, patterns.cobble, tnow, false, 'rgba(255,236,190,.10)');
+      (map.ribbons || []).forEach(function (rb) {
+        if (rb.kind === 'road' || rb.kind === 'curb') {
+          fillRibbon(ctx, rb, patterns.cobble, tnow, false, rb.kind === 'curb' ? 'rgba(232,214,176,.28)' : null);
+        }
+      });
+    }
+    (map.slots || []).forEach(function (s) {
+      drawPublicPad(ctx, s, tnow);
+    });
+    (map.lots || []).forEach(function (L) {
+      if (L.vip) drawVipFrontage(ctx, L, tnow);
+      else {
+        drawLotSidewalk(ctx, L, tnow, zone);
+        sealLotCorners(ctx, L, zone, tnow);
+      }
+    });
     drawLandscaping(ctx, zone);
   }
 
-  function drawBridgeRails(ctx, map) {
-    var brook = map.brook || { y0: 19, y1: 21 };
-    var a = gridToWorld(17.1, brook.y0 - 0.2);
-    var b = gridToWorld(21.1, brook.y0 - 0.2);
-    var c = gridToWorld(17.1, brook.y1 + 0.2);
-    var d = gridToWorld(21.1, brook.y1 + 0.2);
+  function drawLotPad(ctx, L, tnow) {
+    drawAO(ctx, L.x0, L.y0, L.x1, L.y1);
     ctx.save();
-    ctx.strokeStyle = 'rgba(120,82,42,.95)';
-    ctx.lineWidth = 5.4;
-    ctx.lineCap = 'round';
-    ctx.beginPath(); ctx.moveTo(a.x, a.y - 8); ctx.lineTo(b.x, b.y - 8); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(c.x, c.y - 8); ctx.lineTo(d.x, d.y - 8); ctx.stroke();
-    ctx.strokeStyle = 'rgba(168,122,70,.9)';
-    ctx.lineWidth = 2;
-    for (var i = 0; i <= 4; i++) {
-      var t = i / 4;
+    isoRectPath(ctx, L.x0, L.y0, L.x1, L.y1, -0.02);
+    ctx.clip();
+    if (L.vip) {
+      isoRectPath(ctx, L.x0, L.y0, L.x1, L.y1, -0.02);
+      ctx.fillStyle = '#d5c4a4';
+      ctx.fill();
+      isoRectPath(ctx, L.x0, L.y0, L.x1, L.y1, -0.02);
+      fillIsoPath(ctx, patterns.cobble, tnow, false, '#d5c4a4');
+      ctx.fillStyle = 'rgba(214,196,160,.28)';
+      isoRectPath(ctx, L.x0, L.y0, L.x1, L.y1, -0.02);
+      ctx.fill();
+    } else {
+      isoRectPath(ctx, L.x0, L.y0, L.x1, L.y1, -0.02);
+      fillIsoPath(ctx, patterns.grass, tnow, false, '#6f9a48');
+      ctx.fillStyle = 'rgba(92,118,48,.16)';
+      isoRectPath(ctx, L.x0, L.y0, L.x1, L.y1, -0.02);
+      ctx.fill();
+      ctx.save();
+      ctx.globalAlpha = 0.10;
+      for (var s = L.y0; s <= L.y1; s += 1) {
+        var a = gridToWorld(L.x0 - 0.4, s);
+        var b = gridToWorld(L.x1 + 0.4, s);
+        ctx.strokeStyle = (s % 2) ? '#d7ecc0' : '#6f9a48';
+        ctx.lineWidth = 7;
+        ctx.beginPath();
+        ctx.moveTo(a.x, a.y);
+        ctx.lineTo(b.x, b.y);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+    ctx.restore();
+    drawGateApron(ctx, L, tnow);
+    if (!L.vip) drawCornerFlowers(ctx, L);
+  }
+
+  function drawGateApron(ctx, L, tnow) {
+    var gx = L.gateGx, gy = L.gateGy;
+    var ax = L.approachGx, ay = L.approachGy;
+    var x0, x1, y0, y1;
+    if (Math.abs(ax - gx) >= Math.abs(ay - gy)) {
+      x0 = Math.min(gx, ax) - 0.15;
+      x1 = Math.max(gx, ax) + 0.15;
+      y0 = gy - 0.85;
+      y1 = gy + 0.85;
+    } else {
+      x0 = gx - 0.85;
+      x1 = gx + 0.85;
+      y0 = Math.min(gy, ay) - 0.15;
+      y1 = Math.max(gy, ay) + 0.15;
+    }
+    if (L.vip) {
+      x0 -= 0.55; x1 += 0.55; y0 -= 0.55; y1 += 0.55;
+    }
+    ctx.save();
+    isoRectPath(ctx, x0 + 0.5, y0 + 0.5, x1 - 0.5, y1 - 0.5, L.vip ? 0.18 : 0.02);
+    ctx.clip();
+    isoRectPath(ctx, x0 + 0.5, y0 + 0.5, x1 - 0.5, y1 - 0.5, L.vip ? 0.18 : 0.02);
+    ctx.fillStyle = '#d8c7a4';
+    ctx.fill();
+    isoRectPath(ctx, x0 + 0.5, y0 + 0.5, x1 - 0.5, y1 - 0.5, L.vip ? 0.18 : 0.02);
+    fillIsoPath(ctx, patterns.cobble, tnow, false, '#d8c7a4');
+    ctx.fillStyle = L.vip ? 'rgba(214,196,160,.22)' : 'rgba(232,214,176,.18)';
+    isoRectPath(ctx, x0 + 0.5, y0 + 0.5, x1 - 0.5, y1 - 0.5, L.vip ? 0.18 : 0.02);
+    ctx.fill();
+    ctx.restore();
+    if (L.vip) drawVipDrive(ctx, L, tnow);
+  }
+
+  function fillGridQuad(ctx, pts, tnow, base, tint) {
+    ctx.save();
+    ctx.beginPath();
+    pts.forEach(function (p, i) {
+      var w = gridToWorld(p[0], p[1]);
+      if (i) ctx.lineTo(w.x, w.y);
+      else ctx.moveTo(w.x, w.y);
+    });
+    ctx.closePath();
+    ctx.clip();
+    ctx.beginPath();
+    pts.forEach(function (p, i) {
+      var w = gridToWorld(p[0], p[1]);
+      if (i) ctx.lineTo(w.x, w.y);
+      else ctx.moveTo(w.x, w.y);
+    });
+    ctx.closePath();
+    ctx.fillStyle = base || '#d8c7a4';
+    ctx.fill();
+    ctx.beginPath();
+    pts.forEach(function (p, i) {
+      var w = gridToWorld(p[0], p[1]);
+      if (i) ctx.lineTo(w.x, w.y);
+      else ctx.moveTo(w.x, w.y);
+    });
+    ctx.closePath();
+    fillIsoPath(ctx, patterns.cobble, tnow, false, base || '#d8c7a4');
+    if (tint) {
+      ctx.fillStyle = tint;
       ctx.beginPath();
-      ctx.moveTo(a.x + (b.x - a.x) * t, a.y - 8 + (b.y - a.y) * t);
-      ctx.lineTo(a.x + (b.x - a.x) * t, a.y + 2 + (b.y - a.y) * t);
-      ctx.stroke();
+      pts.forEach(function (p, i) {
+        var w = gridToWorld(p[0], p[1]);
+        if (i) ctx.lineTo(w.x, w.y);
+        else ctx.moveTo(w.x, w.y);
+      });
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  function nearRoadEdge(zone, L, side) {
+    var d, i, edge;
+    if (side === 'x1' || side === 'x0') {
+      for (d = 1; d <= 4; d++) {
+        for (i = L.y0; i <= L.y1; i++) {
+          var tx = side === 'x1' ? L.x1 + d : L.x0 - d;
+          var tile = tileAt(zone, tx, i);
+          if (tile === T.ROAD || tile === T.CURB || tile === T.PLAZA) {
+            edge = side === 'x1' ? tx - 0.5 : tx + 0.5;
+            return edge;
+          }
+        }
+      }
+      return null;
+    }
+    for (d = 1; d <= 4; d++) {
+      for (i = L.x0; i <= L.x1; i++) {
+        var ty = side === 'y1' ? L.y1 + d : L.y0 - d;
+        var tileY = tileAt(zone, i, ty);
+        if (tileY === T.ROAD || tileY === T.CURB || tileY === T.PLAZA) {
+          edge = side === 'y1' ? ty - 0.5 : ty + 0.5;
+          return edge;
+        }
+      }
+    }
+    return null;
+  }
+
+  function roadFacingSpan(L, zone) {
+    var dx = L.approachGx - L.gateGx;
+    var dy = L.approachGy - L.gateGy;
+    var end = 1.55;
+    if (Math.abs(dx) >= Math.abs(dy)) {
+      var side = dx >= 0 ? 'x1' : 'x0';
+      var fenceX = dx >= 0 ? L.x1 + 0.5 : L.x0 - 0.5;
+      var curbX = zone ? nearRoadEdge(zone, L, side) : null;
+      if (curbX == null) curbX = dx >= 0 ? L.approachGx - 0.5 : L.approachGx + 0.5;
+      // Overlap the fence line and the curb so no grass hairline remains.
+      var innerX = dx >= 0 ? fenceX - 0.16 : fenceX + 0.16;
+      var outerX = dx >= 0 ? curbX + 0.05 : curbX - 0.05;
+      return {
+        side: side,
+        fence: fenceX,
+        curb: curbX,
+        pts: [
+          [innerX, L.y0 - 0.5 - end],
+          [outerX, L.y0 - 0.5 - end],
+          [outerX, L.y1 + 0.5 + end],
+          [innerX, L.y1 + 0.5 + end]
+        ]
+      };
+    }
+    var sideY = dy >= 0 ? 'y1' : 'y0';
+    var fenceY = dy >= 0 ? L.y1 + 0.5 : L.y0 - 0.5;
+    var curbY = zone ? nearRoadEdge(zone, L, sideY) : null;
+    if (curbY == null) curbY = dy >= 0 ? L.approachGy - 0.5 : L.approachGy + 0.5;
+    var innerY = dy >= 0 ? fenceY - 0.16 : fenceY + 0.16;
+    var outerY = dy >= 0 ? curbY + 0.05 : curbY - 0.05;
+    return {
+      side: sideY,
+      fence: fenceY,
+      curb: curbY,
+      pts: [
+        [L.x0 - 0.5 - end, innerY],
+        [L.x1 + 0.5 + end, innerY],
+        [L.x1 + 0.5 + end, outerY],
+        [L.x0 - 0.5 - end, outerY]
+      ]
+    };
+  }
+
+  function pavedSurface(t) {
+    return t === T.ROAD || t === T.CURB || t === T.PLAZA || t === T.PATH || t === T.BRIDGE || t === T.BOARD;
+  }
+
+  function roadEdgeOutside(zone, L, side) {
+    var d, i, hit, edge;
+    if (side === 'x1' || side === 'x0') {
+      for (d = 1; d <= 4; d++) {
+        hit = false;
+        for (i = L.y0; i <= L.y1; i++) {
+          if (pavedSurface(tileAt(zone, side === 'x1' ? L.x1 + d : L.x0 - d, i))) hit = true;
+        }
+        if (hit) {
+          edge = side === 'x1' ? L.x1 + d - 0.5 : L.x0 - d + 0.5;
+          return edge;
+        }
+      }
+      return null;
+    }
+    for (d = 1; d <= 4; d++) {
+      hit = false;
+      for (i = L.x0; i <= L.x1; i++) {
+        if (pavedSurface(tileAt(zone, i, side === 'y1' ? L.y1 + d : L.y0 - d))) hit = true;
+      }
+      if (hit) {
+        edge = side === 'y1' ? L.y1 + d - 0.5 : L.y0 - d + 0.5;
+        return edge;
+      }
+    }
+    return null;
+  }
+
+  function drawLotRoadSkirts(ctx, zone, L, tnow) {
+    var fenceX0 = L.x0 - 0.5, fenceY0 = L.y0 - 0.5, fenceX1 = L.x1 + 0.5, fenceY1 = L.y1 + 0.5;
+    var pad = L.vip ? 0.72 : 0.64;
+    var base = L.vip ? '#cbb892' : '#cbb892';
+    var tint = 'rgba(255,244,220,.10)';
+    var east = roadEdgeOutside(zone, L, 'x1');
+    var west = roadEdgeOutside(zone, L, 'x0');
+    var south = roadEdgeOutside(zone, L, 'y1');
+    var north = roadEdgeOutside(zone, L, 'y0');
+    if (east != null) {
+      fillGridQuad(ctx, [
+        [fenceX1, fenceY0 - pad], [Math.max(east, fenceX1) + 0.55, fenceY0 - pad],
+        [Math.max(east, fenceX1) + 0.55, fenceY1 + pad], [fenceX1, fenceY1 + pad]
+      ], tnow, base, tint);
+    }
+    if (west != null) {
+      fillGridQuad(ctx, [
+        [Math.min(west, fenceX0) - 0.55, fenceY0 - pad], [fenceX0, fenceY0 - pad],
+        [fenceX0, fenceY1 + pad], [Math.min(west, fenceX0) - 0.55, fenceY1 + pad]
+      ], tnow, base, tint);
+    }
+    if (south != null) {
+      fillGridQuad(ctx, [
+        [fenceX0 - pad, fenceY1], [fenceX1 + pad, fenceY1],
+        [fenceX1 + pad, Math.max(south, fenceY1) + 0.55], [fenceX0 - pad, Math.max(south, fenceY1) + 0.55]
+      ], tnow, base, tint);
+    }
+    if (north != null) {
+      fillGridQuad(ctx, [
+        [fenceX0 - pad, Math.min(north, fenceY0) - 0.55], [fenceX1 + pad, Math.min(north, fenceY0) - 0.55],
+        [fenceX1 + pad, fenceY0], [fenceX0 - pad, fenceY0]
+      ], tnow, base, tint);
+    }
+  }
+
+  function lotSharesSide(zone, L, side) {
+    var lots = (mapOf(zone).lots || []);
+    for (var i = 0; i < lots.length; i++) {
+      var O = lots[i];
+      if (O === L || O.plot === L.plot || O.vip) continue;
+      if (side === 'y1' && Math.abs((O.y0 - 0.5) - (L.y1 + 0.5)) < 0.06 && O.x0 <= L.x1 && O.x1 >= L.x0) return true;
+      if (side === 'y0' && Math.abs((O.y1 + 0.5) - (L.y0 - 0.5)) < 0.06 && O.x0 <= L.x1 && O.x1 >= L.x0) return true;
+      if (side === 'x1' && Math.abs((O.x0 - 0.5) - (L.x1 + 0.5)) < 0.06 && O.y0 <= L.y1 && O.y1 >= L.y0) return true;
+      if (side === 'x0' && Math.abs((O.x1 + 0.5) - (L.x0 - 0.5)) < 0.06 && O.y0 <= L.y1 && O.y1 >= L.y0) return true;
+    }
+    return false;
+  }
+
+  function drawLotSidewalk(ctx, L, tnow, zone) {
+    var span = roadFacingSpan(L, zone);
+    fillGridQuad(ctx, span.pts, tnow, '#cbb892', 'rgba(255,244,220,.10)');
+    // Corner caps stay on the road side of the fence. A wrap that crossed the
+    // side fence painted cobble tabs into the grass and read as a staircase.
+    var cap = 1.45;
+    var seal = 0.34;
+    var base = '#cbb892';
+    var tint = 'rgba(255,244,220,.10)';
+    if (span.side === 'x0' || span.side === 'x1') {
+      var road0 = span.side === 'x1' ? span.fence - 0.16 : Math.min(span.fence, span.curb) - 0.06;
+      var road1 = span.side === 'x1' ? Math.max(span.fence, span.curb) + 0.06 : span.fence + 0.16;
+      fillGridQuad(ctx, [
+        [road0, L.y0 - 0.5 - cap], [road1, L.y0 - 0.5 - cap],
+        [road1, L.y0 - 0.5 + 0.18], [road0, L.y0 - 0.5 + 0.18]
+      ], tnow, base, tint);
+      fillGridQuad(ctx, [
+        [road0, L.y1 + 0.5 - 0.18], [road1, L.y1 + 0.5 - 0.18],
+        [road1, L.y1 + 0.5 + cap], [road0, L.y1 + 0.5 + cap]
+      ], tnow, base, tint);
+      if (!lotSharesSide(zone, L, 'y0')) {
+        fillGridQuad(ctx, [
+          [road0, L.y0 - 0.5 - seal], [road1, L.y0 - 0.5 - seal],
+          [road1, L.y0 - 0.5 + 0.08], [road0, L.y0 - 0.5 + 0.08]
+        ], tnow, base, tint);
+      }
+      if (!lotSharesSide(zone, L, 'y1')) {
+        fillGridQuad(ctx, [
+          [road0, L.y1 + 0.5 - 0.08], [road1, L.y1 + 0.5 - 0.08],
+          [road1, L.y1 + 0.5 + seal], [road0, L.y1 + 0.5 + seal]
+        ], tnow, base, tint);
+      }
+    } else {
+      var roadY0 = span.side === 'y1' ? span.fence - 0.16 : Math.min(span.fence, span.curb) - 0.06;
+      var roadY1 = span.side === 'y1' ? Math.max(span.fence, span.curb) + 0.06 : span.fence + 0.16;
+      fillGridQuad(ctx, [
+        [L.x0 - 0.5 - cap, roadY0], [L.x0 - 0.5 + 0.18, roadY0],
+        [L.x0 - 0.5 + 0.18, roadY1], [L.x0 - 0.5 - cap, roadY1]
+      ], tnow, base, tint);
+      fillGridQuad(ctx, [
+        [L.x1 + 0.5 - 0.18, roadY0], [L.x1 + 0.5 + cap, roadY0],
+        [L.x1 + 0.5 + cap, roadY1], [L.x1 + 0.5 - 0.18, roadY1]
+      ], tnow, base, tint);
+      if (!lotSharesSide(zone, L, 'x0')) {
+        fillGridQuad(ctx, [
+          [L.x0 - 0.5 - seal, roadY0], [L.x0 - 0.5 + 0.08, roadY0],
+          [L.x0 - 0.5 + 0.08, roadY1], [L.x0 - 0.5 - seal, roadY1]
+        ], tnow, base, tint);
+      }
+      if (!lotSharesSide(zone, L, 'x1')) {
+        fillGridQuad(ctx, [
+          [L.x1 + 0.5 - 0.08, roadY0], [L.x1 + 0.5 + seal, roadY0],
+          [L.x1 + 0.5 + seal, roadY1], [L.x1 + 0.5 - 0.08, roadY1]
+        ], tnow, base, tint);
+      }
+    }
+  }
+
+  function sealLotCorners(ctx, L, zone, tnow) {
+    // Fill only the road-side corner joint. A longer wrap along an open
+    // lawn fence reads as a cobble stair sticking into the grass.
+    var span = roadFacingSpan(L, zone);
+    var base = '#cbb892';
+    var tint = 'rgba(255,244,220,.10)';
+    var over = 0.18;
+    var along = 0.28;
+    var x0 = L.x0 - 0.5, y0 = L.y0 - 0.5, x1 = L.x1 + 0.5, y1 = L.y1 + 0.5;
+    function pavedSide(side) {
+      return roadEdgeOutside(zone, L, side) != null;
+    }
+    if (span.side === 'x0' || span.side === 'x1') {
+      var roadA = span.side === 'x1' ? span.fence - over : Math.min(span.fence, span.curb) - 0.04;
+      var roadB = span.side === 'x1' ? Math.max(span.fence, span.curb) + 0.04 : span.fence + over;
+      // Close the corner joint under the post. The fill stays on the road
+      // side of the side fence, so open lawn flanks do not grow cobble tabs.
+      var northAlong = pavedSide('y0') ? along : 0.20;
+      var southAlong = pavedSide('y1') ? along : 0.20;
+      fillGridQuad(ctx, [
+        [roadA, y0 - northAlong], [roadB, y0 - northAlong],
+        [roadB, y0 + 0.16], [roadA, y0 + 0.16]
+      ], tnow, base, tint);
+      fillGridQuad(ctx, [
+        [roadA, y1 - 0.16], [roadB, y1 - 0.16],
+        [roadB, y1 + southAlong], [roadA, y1 + southAlong]
+      ], tnow, base, tint);
+    } else {
+      var roadC = span.side === 'y1' ? span.fence - over : Math.min(span.fence, span.curb) - 0.04;
+      var roadD = span.side === 'y1' ? Math.max(span.fence, span.curb) + 0.04 : span.fence + over;
+      var westAlong = pavedSide('x0') ? along : 0.20;
+      var eastAlong = pavedSide('x1') ? along : 0.20;
+      fillGridQuad(ctx, [
+        [x0 - westAlong, roadC], [x0 + 0.16, roadC],
+        [x0 + 0.16, roadD], [x0 - westAlong, roadD]
+      ], tnow, base, tint);
+      fillGridQuad(ctx, [
+        [x1 - 0.16, roadC], [x1 + eastAlong, roadC],
+        [x1 + eastAlong, roadD], [x1 - 0.16, roadD]
+      ], tnow, base, tint);
+    }
+  }
+
+  function drawVipFrontage(ctx, L, tnow) {
+    var dx = L.approachGx - L.gateGx;
+    var dy = L.approachGy - L.gateGy;
+    var pts;
+    if (Math.abs(dx) >= Math.abs(dy)) {
+      var edgeX = dx >= 0 ? L.x1 + 0.5 : L.x0 - 0.5;
+      var roadX = dx >= 0 ? L.approachGx + 0.5 : L.approachGx - 0.5;
+      // Pull the stone apron under the estate wall so the sprite lawn cannot
+      // leave a grass strip between the gate and the boulevard.
+      var innerX = dx >= 0 ? edgeX - 1.05 : edgeX + 1.05;
+      pts = [
+        [innerX, L.y0 - 0.5 - 0.28],
+        [roadX, L.y0 - 0.5 - 0.28],
+        [roadX, L.y1 + 0.5 + 0.28],
+        [innerX, L.y1 + 0.5 + 0.28]
+      ];
+    } else {
+      var edgeY = dy >= 0 ? L.y1 + 0.5 : L.y0 - 0.5;
+      var roadY = dy >= 0 ? L.approachGy + 0.5 : L.approachGy - 0.5;
+      var innerY = dy >= 0 ? edgeY - 1.05 : edgeY + 1.05;
+      pts = [
+        [L.x0 - 0.5 - 0.28, innerY],
+        [L.x1 + 0.5 + 0.28, innerY],
+        [L.x1 + 0.5 + 0.28, roadY],
+        [L.x0 - 0.5 - 0.28, roadY]
+      ];
+    }
+    fillGridQuad(ctx, pts, tnow, '#cbb892', 'rgba(255,244,220,.10)');
+    var a = gridToWorld(pts[0][0], pts[0][1]);
+    var b = gridToWorld(pts[1][0], pts[1][1]);
+    var c = gridToWorld(pts[2][0], pts[2][1]);
+    var d = gridToWorld(pts[3][0], pts[3][1]);
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(a.x, a.y);
+    ctx.lineTo(b.x, b.y);
+    ctx.lineTo(c.x, c.y);
+    ctx.lineTo(d.x, d.y);
+    ctx.closePath();
+    ctx.strokeStyle = 'rgba(196,176,140,.62)';
+    ctx.lineWidth = 1.6;
+    ctx.stroke();
+    ctx.restore();
+    strokeRibbon(ctx, L, 'rgba(168,146,108,.78)', 2.4, 0.02);
+  }
+
+  function drawVipDrive(ctx, L, tnow) {
+    drawVipFrontage(ctx, L, tnow);
+  }
+
+  function redrawVipExterior(ctx, zone, L, tnow) {
+    if (!L || !L.vip) return;
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(-8000, -8000, 20000, 20000);
+    var corners = [
+      [L.x0 - 0.5, L.y0 - 0.5],
+      [L.x1 + 0.5, L.y0 - 0.5],
+      [L.x1 + 0.5, L.y1 + 0.5],
+      [L.x0 - 0.5, L.y1 + 0.5]
+    ];
+    corners.forEach(function (p, i) {
+      var w = gridToWorld(p[0], p[1]);
+      if (i) ctx.lineTo(w.x, w.y);
+      else ctx.moveTo(w.x, w.y);
+    });
+    ctx.closePath();
+    ctx.clip('evenodd');
+    drawLotRoadSkirts(ctx, zone, L, tnow);
+    ctx.restore();
+    // Frontage is repainted after the mansion sprite, including the strip
+    // under the wall, so the clip must not cut the driveway back to grass.
+    drawVipFrontage(ctx, L, tnow);
+    sealVipCorners(ctx, L, tnow);
+    drawGateApron(ctx, L, tnow);
+  }
+
+  function sealVipCorners(ctx, L, tnow) {
+    var dx = L.approachGx - L.gateGx;
+    var dy = L.approachGy - L.gateGy;
+    var base = '#cbb892';
+    var tint = 'rgba(255,244,220,.10)';
+    var y0 = L.y0 - 0.5, y1 = L.y1 + 0.5;
+    var x0 = L.x0 - 0.5, x1 = L.x1 + 0.5;
+    if (Math.abs(dx) >= Math.abs(dy)) {
+      var edgeX = dx >= 0 ? x1 : x0;
+      var out = dx >= 0 ? 1 : -1;
+      // Cover the wall corner and the strip just outside it. Plot 23's north
+      // corner otherwise leaves a stepped grass notch between the estate and
+      // the boulevard, because the frontage stops short of that joint.
+      var xa = edgeX - out * 0.62;
+      var xb = edgeX + out * 1.28;
+      var left = Math.min(xa, xb), right = Math.max(xa, xb);
+      fillGridQuad(ctx, [
+        [left, y0 - 0.98], [right, y0 - 0.98],
+        [right, y0 + 0.22], [left, y0 + 0.22]
+      ], tnow, base, tint);
+      fillGridQuad(ctx, [
+        [left, y1 - 0.22], [right, y1 - 0.22],
+        [right, y1 + 0.98], [left, y1 + 0.98]
+      ], tnow, base, tint);
+    } else {
+      var edgeY = dy >= 0 ? y1 : y0;
+      var outY = dy >= 0 ? 1 : -1;
+      var ya = edgeY - outY * 0.62;
+      var yb = edgeY + outY * 1.28;
+      var top = Math.min(ya, yb), bot = Math.max(ya, yb);
+      fillGridQuad(ctx, [
+        [x0 - 0.98, top], [x0 - 0.98, bot],
+        [x0 + 0.22, bot], [x0 + 0.22, top]
+      ], tnow, base, tint);
+      fillGridQuad(ctx, [
+        [x1 - 0.22, top], [x1 - 0.22, bot],
+        [x1 + 0.98, bot], [x1 + 0.98, top]
+      ], tnow, base, tint);
+    }
+  }
+
+  function drawCornerFlowers(ctx, L) {
+    var corners = [
+      [L.x0 + 0.35, L.y0 + 0.35],
+      [L.x1 - 0.35, L.y0 + 0.35],
+      [L.x0 + 0.35, L.y1 - 0.35]
+    ];
+    corners.forEach(function (c, i) {
+      if (Math.hypot(c[0] - L.gateGx, c[1] - L.gateGy) < 1.3) return;
+      var w = gridToWorld(c[0], c[1]);
+      ctx.fillStyle = i % 2 ? 'rgba(214,92,122,.62)' : 'rgba(232,196,74,.62)';
       ctx.beginPath();
-      ctx.moveTo(c.x + (d.x - c.x) * t, c.y - 8 + (d.y - c.y) * t);
-      ctx.lineTo(c.x + (d.x - c.x) * t, c.y + 2 + (d.y - c.y) * t);
+      ctx.ellipse(w.x, w.y, 6.5, 3.0, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = 'rgba(72,112,52,.42)';
+      ctx.beginPath();
+      ctx.ellipse(w.x + 6, w.y + 1.6, 7.5, 2.8, 0.2, 0, Math.PI * 2);
+      ctx.fill();
+    });
+  }
+
+  function drawPublicPad(ctx, s, tnow) {
+    drawAO(ctx, s.x0, s.y0, s.x1, s.y1);
+    if (s.k === 'park') {
+      ctx.save();
+      isoRectPath(ctx, s.x0, s.y0, s.x1, s.y1, 0.04);
+      ctx.clip();
+      isoRectPath(ctx, s.x0, s.y0, s.x1, s.y1, 0.04);
+      fillIsoPath(ctx, patterns.grass, tnow, false, '#6f9a48');
+      ctx.fillStyle = 'rgba(92,118,48,.18)';
+      isoRectPath(ctx, s.x0, s.y0, s.x1, s.y1, 0.04);
+      ctx.fill();
+      ctx.restore();
+      strokeRibbon(ctx, s, 'rgba(196,176,140,.92)', 3.0, 0.06);
+      return;
+    }
+    ctx.save();
+    isoRectPath(ctx, s.x0, s.y0, s.x1, s.y1, 0.08);
+    ctx.clip();
+    isoRectPath(ctx, s.x0, s.y0, s.x1, s.y1, 0.08);
+    ctx.fillStyle = '#d8c7a4';
+    ctx.fill();
+    isoRectPath(ctx, s.x0, s.y0, s.x1, s.y1, 0.08);
+    fillIsoPath(ctx, patterns.cobble, tnow, false, '#d8c7a4');
+    ctx.fillStyle = 'rgba(255,236,190,.10)';
+    isoRectPath(ctx, s.x0, s.y0, s.x1, s.y1, 0.08);
+    ctx.fill();
+    ctx.restore();
+    strokeRibbon(ctx, s, 'rgba(214,196,160,.78)', 2.0, 0.04);
+    ctx.save();
+    isoRectPath(ctx, s.x0, s.y0, s.x1, s.y1, 0.02);
+    ctx.fillStyle = 'rgba(62,42,18,.10)';
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawForestBridge(ctx, map, pass) {
+    var x0 = 16.5, x1 = 21.5, y0 = 17.5, y1 = 22.5;
+    var nw = gridToWorld(x0, y0);
+    var ne = gridToWorld(x1, y0);
+    var se = gridToWorld(x1, y1);
+    var sw = gridToWorld(x0, y1);
+
+    function deckPath() {
+      ctx.beginPath();
+      ctx.moveTo(nw.x, nw.y);
+      ctx.lineTo(ne.x, ne.y);
+      ctx.lineTo(se.x, se.y);
+      ctx.lineTo(sw.x, sw.y);
+      ctx.closePath();
+    }
+    if (pass === 'rails') {
+      drawBridgeRail(ctx, x0, y0, x0, y1);
+      drawBridgeRail(ctx, x1, y0, x1, y1);
+      return;
+    }
+
+    paintBridgeShoulders(ctx, y0, y1);
+    sealBridgeMouths(ctx, x0, x1, y0, y1);
+
+    ctx.save();
+    deckPath();
+    ctx.clip();
+    var bands = 18;
+    for (var i = 0; i < bands; i++) {
+      var ga = y0 + (y1 - y0) * (i / bands);
+      var gb = y0 + (y1 - y0) * ((i + 1) / bands);
+      var p0 = gridToWorld(x0, ga);
+      var p1 = gridToWorld(x1, ga);
+      var p2 = gridToWorld(x1, gb);
+      var p3 = gridToWorld(x0, gb);
+      ctx.beginPath();
+      ctx.moveTo(p0.x, p0.y);
+      ctx.lineTo(p1.x, p1.y);
+      ctx.lineTo(p2.x, p2.y);
+      ctx.lineTo(p3.x, p3.y);
+      ctx.closePath();
+      ctx.fillStyle = i % 2 ? '#c49258' : '#d0a066';
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(92,58,28,.55)';
+      ctx.lineWidth = 1.15;
+      ctx.beginPath();
+      ctx.moveTo(p0.x, p0.y);
+      ctx.lineTo(p1.x, p1.y);
       ctx.stroke();
     }
+    // Thickness stays inside the curb line so the deck cannot overhang the road.
+    deckPath();
+    ctx.strokeStyle = 'rgba(74,46,22,.9)';
+    ctx.lineWidth = 7;
+    ctx.stroke();
+    ctx.restore();
+
+    ctx.save();
+    deckPath();
+    ctx.clip();
+    deckPath();
+    ctx.strokeStyle = 'rgba(92,58,28,.72)';
+    ctx.lineWidth = 1.4;
+    ctx.stroke();
+    ctx.restore();
+
+    // Repaint shoulders and mouths after the deck so the wood edge cannot
+    // leave a grass notch, and the sidewalk corridor stays 15.5–22.5 wide.
+    paintBridgeShoulders(ctx, y0, y1);
+    sealBridgeMouths(ctx, x0, x1, y0, y1);
+
+    [[x0, y0], [x1, y0], [x0, y1], [x1, y1]].forEach(function (p) {
+      var q = gridToWorld(p[0], p[1]);
+      ctx.fillStyle = '#b7a48a';
+      ctx.beginPath();
+      ctx.moveTo(q.x - 6, q.y);
+      ctx.lineTo(q.x, q.y - 3.2);
+      ctx.lineTo(q.x + 6, q.y);
+      ctx.lineTo(q.x, q.y + 3.2);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(90,74,52,.55)';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+    });
+  }
+
+  function paintBridgeShoulders(ctx, y0, y1) {
+    // Sidewalk shoulders continue across the brook at x = 15.5–16.5 and
+    // 21.5–22.5. The wood deck stays on the curb lines 16.5–21.5, so the
+    // bridge cannot overhang the road or leave a grass strip beside the rails.
+    var base = '#cbb892';
+    var tint = 'rgba(255,244,220,.10)';
+    var ya = y0 - 0.08, yb = y1 + 0.08;
+    fillGridQuad(ctx, [[15.5, ya], [16.56, ya], [16.56, yb], [15.5, yb]], 0, base, tint);
+    fillGridQuad(ctx, [[21.44, ya], [22.5, ya], [22.5, yb], [21.44, yb]], 0, base, tint);
+  }
+
+  function sealBridgeMouths(ctx, x0, x1, y0, y1) {
+    var base = '#cbb892';
+    var tint = 'rgba(255,244,220,.10)';
+    // Collars cover the curb-to-curb deck and the sidewalk shoulders, with
+    // straight edges so the bank cannot cut a stepped notch into the mouth.
+    var sx0 = 15.5, sx1 = 22.5;
+    var lip = 0.10;
+    var wing = 0.72;
+    fillGridQuad(ctx, [[sx0, y0 - 1.35], [sx1, y0 - 1.35], [sx1, y0 + lip], [sx0, y0 + lip]], 0, base, tint);
+    fillGridQuad(ctx, [[sx0, y1 - lip], [sx1, y1 - lip], [sx1, y1 + 1.35], [sx0, y1 + 1.35]], 0, base, tint);
+    fillGridQuad(ctx, [[x0, y0 - 1.35], [x1, y0 - 1.35], [x1, y0 + lip], [x0, y0 + lip]], 0, base, tint);
+    fillGridQuad(ctx, [[x0, y1 - lip], [x1, y1 - lip], [x1, y1 + 1.35], [x0, y1 + 1.35]], 0, base, tint);
+    // Shoulder wings meet the deck corners squarely and stay outside the wood,
+    // so the bank cannot cut a grass triangle into the mouth.
+    fillGridQuad(ctx, [[sx0, y0 - lip], [x0, y0 - lip], [x0, y0 + wing], [sx0, y0 + wing]], 0, base, tint);
+    fillGridQuad(ctx, [[x1, y0 - lip], [sx1, y0 - lip], [sx1, y0 + wing], [x1, y0 + wing]], 0, base, tint);
+    fillGridQuad(ctx, [[sx0, y1 - wing], [x0, y1 - wing], [x0, y1 + lip], [sx0, y1 + lip]], 0, base, tint);
+    fillGridQuad(ctx, [[x1, y1 - wing], [sx1, y1 - wing], [sx1, y1 + lip], [x1, y1 + lip]], 0, base, tint);
+  }
+
+  function drawBridgeRail(ctx, gx0, gy0, gx1, gy1) {
+    var posts = 5;
+    var pts = [];
+    var inset = gx0 < 19 ? 0.08 : -0.08;
+    for (var i = 0; i <= posts; i++) {
+      var t = i / posts;
+      pts.push(gridToWorld(gx0 + inset + (gx1 - gx0) * t, gy0 + (gy1 - gy0) * t));
+    }
+    ctx.save();
+    ctx.strokeStyle = '#8a5a32';
+    ctx.lineWidth = 2.4;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(pts[0].x, pts[0].y - 13);
+    for (var r = 1; r < pts.length; r++) ctx.lineTo(pts[r].x, pts[r].y - 13);
+    ctx.stroke();
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(pts[0].x, pts[0].y - 7);
+    for (var m = 1; m < pts.length; m++) ctx.lineTo(pts[m].x, pts[m].y - 7);
+    ctx.stroke();
+    pts.forEach(function (p) {
+      ctx.fillStyle = '#7a4e2a';
+      ctx.fillRect(p.x - 1.6, p.y - 15, 3.2, 16);
+      ctx.fillStyle = '#c49a62';
+      ctx.fillRect(p.x - 1.1, p.y - 15, 1.4, 16);
+    });
+    ctx.restore();
+  }
+
+  function edgeKey(ax, ay, bx, by) {
+    var a = ax.toFixed(2) + ',' + ay.toFixed(2);
+    var b = bx.toFixed(2) + ',' + by.toFixed(2);
+    return a < b ? a + '|' + b : b + '|' + a;
+  }
+
+  function lotFenceEdges(L) {
+    var x0 = L.x0 - 0.5, y0 = L.y0 - 0.5, x1 = L.x1 + 0.5, y1 = L.y1 + 0.5;
+    return [
+      { ax: x0, ay: y0, bx: x1, by: y0, back: true },
+      { ax: x0, ay: y0, bx: x0, by: y1, back: true },
+      { ax: x1, ay: y0, bx: x1, by: y1, back: false },
+      { ax: x0, ay: y1, bx: x1, by: y1, back: false }
+    ];
+  }
+
+  function gateOnEdge(L, edge) {
+    var mx = (edge.ax + edge.bx) / 2;
+    var my = (edge.ay + edge.by) / 2;
+    return Math.hypot(mx - L.gateGx, my - L.gateGy) < 1.15;
+  }
+
+  function collectFencePasses(map) {
+    var claimed = {};
+    var back = [], front = [];
+    (map.lots || []).forEach(function (L) {
+      if (L.vip) return;
+      lotFenceEdges(L).forEach(function (edge) {
+        var key = edgeKey(edge.ax, edge.ay, edge.bx, edge.by);
+        if (claimed[key]) return;
+        claimed[key] = true;
+        var item = { L: L, edge: edge, gate: gateOnEdge(L, edge) };
+        if (edge.back) back.push(item);
+        else front.push(item);
+      });
+    });
+    return { back: back, front: front };
+  }
+
+  function drawPicketRun(ctx, edge, gate) {
+    var a = gridToWorld(edge.ax, edge.ay);
+    var b = gridToWorld(edge.bx, edge.by);
+    var len = Math.hypot(edge.bx - edge.ax, edge.by - edge.ay);
+    var n = Math.max(3, Math.round(len / 0.28));
+    ctx.save();
+    ctx.strokeStyle = '#f7f4ec';
+    ctx.lineWidth = 2.1;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(a.x, a.y - 11);
+    ctx.lineTo(b.x, b.y - 11);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(a.x, a.y - 5.5);
+    ctx.lineTo(b.x, b.y - 5.5);
+    ctx.stroke();
+    ctx.strokeStyle = 'rgba(120,112,96,.28)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(a.x, a.y + 0.6);
+    ctx.lineTo(b.x, b.y + 0.6);
+    ctx.stroke();
+    for (var i = 0; i <= n; i++) {
+      var t = i / n;
+      if (gate && t > 0.36 && t < 0.64) continue;
+      var x = a.x + (b.x - a.x) * t;
+      var y = a.y + (b.y - a.y) * t;
+      ctx.fillStyle = '#f4f1e8';
+      ctx.beginPath();
+      ctx.moveTo(x - 1.7, y + 1);
+      ctx.lineTo(x - 1.7, y - 13);
+      ctx.lineTo(x, y - 16.2);
+      ctx.lineTo(x + 1.7, y - 13);
+      ctx.lineTo(x + 1.7, y + 1);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(168,160,144,.45)';
+      ctx.lineWidth = 0.6;
+      ctx.stroke();
+    }
+    [[a.x, a.y], [b.x, b.y]].forEach(function (p) {
+      ctx.fillStyle = '#efeae0';
+      ctx.fillRect(p[0] - 2.3, p[1] - 18, 4.6, 19);
+      ctx.fillStyle = '#fffdf8';
+      ctx.fillRect(p[0] - 1.4, p[1] - 18, 2.2, 19);
+    });
+    if (gate) {
+      var g0 = { x: a.x + (b.x - a.x) * 0.36, y: a.y + (b.y - a.y) * 0.36 };
+      var g1 = { x: a.x + (b.x - a.x) * 0.64, y: a.y + (b.y - a.y) * 0.64 };
+      [g0, g1].forEach(function (p) {
+        ctx.fillStyle = '#8a5a32';
+        ctx.fillRect(p.x - 2.2, p.y - 18, 4.4, 19);
+        ctx.fillStyle = '#c49258';
+        ctx.fillRect(p.x - 1.3, p.y - 18, 2.0, 19);
+      });
+      ctx.strokeStyle = '#a56b3c';
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.moveTo(g0.x, g0.y - 12);
+      ctx.lineTo(g1.x, g1.y - 12);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(g0.x, g0.y - 6);
+      ctx.lineTo(g1.x, g1.y - 6);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function drawLotFences(ctx, map, pass) {
+    var packs = collectFencePasses(map);
+    (pass === 'back' ? packs.back : packs.front).forEach(function (item) {
+      drawPicketRun(ctx, item.edge, item.gate);
+    });
+  }
+
+  function drawSaleSign(ctx, L) {
+    var p = gridToWorld(L.gx, L.gy);
+    ctx.save();
+    ctx.fillStyle = 'rgba(62,42,18,.22)';
+    ctx.beginPath();
+    ctx.ellipse(p.x + 3, p.y + 3, 10, 4, 0.15, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#8a5a32';
+    ctx.fillRect(p.x - 1.6, p.y - 22, 3.2, 24);
+    ctx.fillStyle = '#c49258';
+    ctx.fillRect(p.x - 16, p.y - 30, 32, 12);
+    ctx.strokeStyle = '#6a4524';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(p.x - 16, p.y - 30, 32, 12);
+    ctx.fillStyle = '#fff8ea';
+    ctx.font = 'bold 8px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('待入住', p.x, p.y - 21.5);
     ctx.restore();
   }
 
@@ -1071,10 +1959,12 @@
       scale = (width * 0.98) / fenceWidth(name, 648);
     } else if (!owned) {
       name = 'plot-empty';
-      scale = (width * (L.row ? 1.22 : 1.04)) / fenceWidth(name, 520);
+      scale = 0;
     } else {
       name = cottageName(plot, zone);
-      scale = (width * (L.row ? 1.06 : 1.02)) / fenceWidth(name, 520);
+      // Scale the house body to the lot. The baked sprite fence sits outside
+      // the 2:1 lot clip, so only the procedural grid fence remains visible.
+      scale = (width * 1.28) / ((assetMeta[name] && assetMeta[name].width) || 520);
     }
     return { name: name, scale: scale, vip: vip, owned: owned };
   }
@@ -1095,6 +1985,20 @@
   }
 
   function lotWorldBox(L, spec) {
+    if (!spec.owned && !spec.vip) {
+      var pts = [
+        gridToWorld(L.x0 - 0.5, L.y0 - 0.5), gridToWorld(L.x1 + 0.5, L.y0 - 0.5),
+        gridToWorld(L.x1 + 0.5, L.y1 + 0.5), gridToWorld(L.x0 - 0.5, L.y1 + 0.5)
+      ];
+      var left = pts[0].x, right = pts[0].x, top = pts[0].y, bottom = pts[0].y;
+      for (var i = 1; i < 4; i++) {
+        if (pts[i].x < left) left = pts[i].x;
+        if (pts[i].x > right) right = pts[i].x;
+        if (pts[i].y < top) top = pts[i].y;
+        if (pts[i].y > bottom) bottom = pts[i].y;
+      }
+      return { left: left, right: right, top: top - 18, bottom: bottom + 4 };
+    }
     var meta = assetMeta[spec.name] || {};
     var im = assetImages[spec.name];
     var w = ((im && (im.naturalWidth || im.width)) || meta.width || 520) * spec.scale;
@@ -1103,6 +2007,22 @@
     var ax = fence ? fence.cx / (meta.width || 520) : (meta.anchorX == null ? 0.5 : meta.anchorX);
     var ay = fence ? fence.cy / (meta.height || 400) : (meta.anchorY == null ? 0.84 : meta.anchorY);
     var p = gridToWorld(L.gx, L.gy);
+    if (!spec.vip) {
+      // Cottages are clipped to the 2:1 lot, so the visible roof cannot extend
+      // past the lot diamond even when the source sprite is wider.
+      var pts = [
+        gridToWorld(L.x0 - 0.5, L.y0 - 0.5), gridToWorld(L.x1 + 0.5, L.y0 - 0.5),
+        gridToWorld(L.x1 + 0.5, L.y1 + 0.5), gridToWorld(L.x0 - 0.5, L.y1 + 0.5)
+      ];
+      var left = pts[0].x, right = pts[0].x, top = pts[0].y, bottom = pts[0].y;
+      for (var i = 1; i < 4; i++) {
+        if (pts[i].x < left) left = pts[i].x;
+        if (pts[i].x > right) right = pts[i].x;
+        if (pts[i].y < top) top = pts[i].y;
+        if (pts[i].y > bottom) bottom = pts[i].y;
+      }
+      return { left: left, right: right, top: Math.min(top, p.y - h * ay), bottom: bottom + 4 };
+    }
     return {
       left: p.x - w * ax,
       right: p.x + w * (1 - ax),
@@ -1141,15 +2061,90 @@
   function drawHouse(ctx, L, plot, zone, tnow) {
     var spec = houseSprite(L, plot, zone);
     if (!spec.owned && !spec.vip) {
-      var p = gridToWorld(L.gx, L.gy);
-      shadow(ctx, p.x, p.y, lotScreenWidth(L) * 0.28, 10);
+      drawSaleSign(ctx, L);
+      return;
     }
-    var drawn = drawLotSprite(ctx, spec.name, L, spec.scale);
+    var drawn;
+    if (spec.vip) {
+      drawn = drawLotSprite(ctx, spec.name, L, spec.scale);
+    } else {
+      ctx.save();
+      isoRectPath(ctx, L.x0, L.y0, L.x1, L.y1, -0.04);
+      ctx.clip();
+      drawn = drawLotSprite(ctx, spec.name, L, spec.scale);
+      ctx.restore();
+    }
     if (spec.vip && drawn) drawGoldShimmer(ctx, drawn.x, drawn.y, tnow);
   }
 
+  function drawReservedMark(ctx, slot) {
+    var p = gridToWorld(slot.gx, slot.gy);
+    ctx.save();
+    ctx.fillStyle = 'rgba(62,42,18,.18)';
+    ctx.beginPath();
+    ctx.ellipse(p.x + 2, p.y + 3, 16, 6, 0.1, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#8a5a32';
+    ctx.fillRect(p.x - 1.8, p.y - 26, 3.6, 28);
+    ctx.fillStyle = '#efe4cc';
+    ctx.fillRect(p.x - 18, p.y - 36, 36, 14);
+    ctx.strokeStyle = '#8a7354';
+    ctx.lineWidth = 1.2;
+    ctx.strokeRect(p.x - 18, p.y - 36, 36, 14);
+    ctx.fillStyle = '#5c4630';
+    ctx.font = 'bold 8px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('预留', p.x, p.y - 26);
+    ctx.restore();
+  }
+
   function drawPublic(ctx, slot) {
+    if (slot.k === 'reserve_a' || slot.k === 'reserve_b') {
+      drawReservedMark(ctx, slot);
+      return;
+    }
+    if (slot.k === 'park') {
+      ctx.save();
+      isoRectPath(ctx, slot.x0, slot.y0, slot.x1, slot.y1, 0.16);
+      ctx.clip();
+      drawSprite(ctx, publicSprite(slot), slot.gx, slot.gy, publicScale(slot));
+      ctx.restore();
+      redrawParkSurround(ctx, slot);
+      return;
+    }
     drawSprite(ctx, publicSprite(slot), slot.gx, slot.gy, publicScale(slot));
+  }
+
+  function redrawParkSurround(ctx, slot) {
+    // Repaint only a tight cobble halo around the park. A full-plaza fill here
+    // would cover the cafe, shop, fountain, and arena that were drawn earlier.
+    var pad = 0.58;
+    ctx.save();
+    ctx.beginPath();
+    var hn = gridToWorld(slot.x0 - 0.5 - pad, slot.y0 - 0.5 - pad);
+    var he = gridToWorld(slot.x1 + 0.5 + pad, slot.y0 - 0.5 - pad);
+    var hs = gridToWorld(slot.x1 + 0.5 + pad, slot.y1 + 0.5 + pad);
+    var hw = gridToWorld(slot.x0 - 0.5 - pad, slot.y1 + 0.5 + pad);
+    ctx.moveTo(hn.x, hn.y);
+    ctx.lineTo(he.x, he.y);
+    ctx.lineTo(hs.x, hs.y);
+    ctx.lineTo(hw.x, hw.y);
+    ctx.closePath();
+    var n = gridToWorld(slot.x0 - 0.5, slot.y0 - 0.5);
+    var e = gridToWorld(slot.x1 + 0.5, slot.y0 - 0.5);
+    var s = gridToWorld(slot.x1 + 0.5, slot.y1 + 0.5);
+    var w = gridToWorld(slot.x0 - 0.5, slot.y1 + 0.5);
+    ctx.moveTo(n.x, n.y);
+    ctx.lineTo(e.x, e.y);
+    ctx.lineTo(s.x, s.y);
+    ctx.lineTo(w.x, w.y);
+    ctx.closePath();
+    ctx.clip('evenodd');
+    fillRibbon(ctx, {
+      x0: slot.x0 - 1, y0: slot.y0 - 1, x1: slot.x1 + 1, y1: slot.y1 + 1
+    }, patterns.cobble, 0, false, 'rgba(255,236,190,.10)');
+    ctx.restore();
+    strokeRibbon(ctx, slot, 'rgba(196,176,140,.92)', 3.0, 0.04);
   }
 
   function treeSprite(kind) {
@@ -1303,6 +2298,9 @@
       drawGround(ctx, zone, tnow, view);
       drawWaterRegion(ctx, zone, tnow, view);
     }
+    if (zone === 'forest') drawForestBridge(ctx, map, 'deck');
+
+    drawLotFences(ctx, map, 'back');
 
     var drawables = [];
     map.lots.forEach(function (L) {
@@ -1323,12 +2321,17 @@
     });
     drawables.sort(function (a, b) { return a.d - b.d; });
     drawables.forEach(function (item) {
-      if (item.kind === 'lot') drawHouse(ctx, item.L, item.plot, zone, tnow);
+      if (item.kind === 'lot') {
+        drawHouse(ctx, item.L, item.plot, zone, tnow);
+        if (item.L.vip) redrawVipExterior(ctx, zone, item.L, tnow);
+      }
       else if (item.kind === 'slot') drawPublic(ctx, item.slot);
       else if (item.kind === 'prop') drawProp(ctx, item.prop, tnow);
       else if (item.kind === 'portal') drawPortal(ctx, item.pt);
       else if (item.kind === 'person') drawPerson(ctx, item.person);
     });
+    drawLotFences(ctx, map, 'front');
+    if (zone === 'forest') drawForestBridge(ctx, map, 'rails');
 
     if (view.ripple) {
       var rp = gridToWorld(view.ripple.gx, view.ripple.gy);
@@ -1470,8 +2473,9 @@
         houses.forEach(function (h) {
           var behind = (pr.gx + pr.gy) < h.front - 0.15;
           var roofBand = h.top + (h.bottom - h.top) * 0.38;
-          var piercesRoof = behind && box.left < h.right - 8 && box.right > h.left + 8 && box.top < roofBand && box.bottom > h.top + 8 && pr.type === 'lamp';
-          if (piercesRoof) errors.push(pr.type + '-' + idx + ' pierces roof of ' + h.id);
+        var nearLot = Math.abs(pr.gx - h.gx) < (h.w / 2 + 2.5) && Math.abs(pr.gy - h.gy) < (h.h / 2 + 2.5);
+        var piercesRoof = behind && nearLot && box.left < h.right - 8 && box.right > h.left + 8 && box.top < roofBand && box.bottom > h.top + 8 && pr.type === 'lamp';
+        if (piercesRoof) errors.push(pr.type + '-' + idx + ' pierces roof of ' + h.id);
         });
       });
     }

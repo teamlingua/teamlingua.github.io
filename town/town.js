@@ -474,7 +474,7 @@
     var plots = S.plots && S.plots.length ? S.plots : localPlots(S.district);
     return S.zone + '|' + plots.map(function (p) { return p.plot_no + ':' + (p.owner_id || '') + ':' + (p.owner_name || ''); }).join(',') + '|' + (S.myPlot && S.myPlot.plot_no) + '|' + myTier();
   }
-  function clampOverlay(btn, x, y, halfW) {
+  function clampOverlay(btn, x, y, halfW, lockToAnchor) {
     var st = S.stage || { w: 390, h: 844 };
     var hw = halfW || 36;
     var vip = btn.classList && btn.classList.contains('vip');
@@ -483,7 +483,7 @@
       : (x >= 2 && x <= st.w - 2 && y >= 44 && y <= st.h - 78);
     btn.style.visibility = visible ? 'visible' : 'hidden';
     btn.style.pointerEvents = visible ? 'auto' : 'none';
-    if (visible) {
+    if (visible && !lockToAnchor) {
       x = Math.max(hw, Math.min(st.w - hw, x));
       y = Math.max(50, Math.min(st.h - 92, y));
     }
@@ -491,24 +491,14 @@
     btn.style.top = y + 'px';
   }
   function plateCandidates(L) {
-    if (L.vip) {
-      return [
-        screenOf(L.gateGx, L.gateGy + 0.18),
-        screenOf((L.gateGx + L.gx) / 2, L.gateGy + 0.08),
-        screenOf(L.approachGx, L.approachGy - 0.22),
-        screenOf((L.gateGx + L.approachGx) / 2, Math.max(L.gateGy, L.approachGy) + 0.42),
-        screenOf(L.approachGx, L.approachGy + 0.42)
-      ];
-    }
-    return [
-      screenOf(L.gateGx, L.gateGy + 0.22),
-      screenOf(L.gateGx + (L.gx - L.gateGx) * 0.45, L.gateGy + (L.gy - L.gateGy) * 0.35),
-      screenOf(L.gx, L.gy + 0.18),
-      screenOf(L.gx, Math.min(L.y0, L.y1) + 0.55),
-      screenOf(L.gateGx, L.gateGy - 0.18),
-      screenOf(L.gx, L.gy - 0.15),
-      screenOf(L.approachGx, L.approachGy - 0.35)
-    ];
+    var gx = L.gateX != null ? L.gateX : L.gateGx;
+    var gy = L.gateY != null ? L.gateY : L.gateGy;
+    var ax = L.approachGx != null ? L.approachGx : gx;
+    var ay = L.approachGy != null ? L.approachGy : gy;
+    var dx = ax - gx;
+    var dy = ay - gy;
+    var len = Math.hypot(dx, dy) || 1;
+    return [screenOf(gx + (dx / len) * 0.78, gy + (dy / len) * 0.78)];
   }
   function occluderBoxes() {
     var plots = S.plots && S.plots.length ? S.plots : localPlots(S.district);
@@ -523,6 +513,7 @@
     for (var i = 0; i < boxes.length; i++) {
       var b = boxes[i];
       if (b.kind === 'lot' && L && b.plot === L.plot) continue;
+      if (b.kind === 'lot' && b.empty) continue;
       if (wx + hw > b.left + 4 && wx - hw < b.right - 4 && wy + hh > b.top + 4 && wy < b.bottom - 2) return true;
     }
     return false;
@@ -542,13 +533,7 @@
   }
   function housePlatePos(L, btn) {
     var cands = plateCandidates(L);
-    for (var i = 0; i < cands.length; i++) {
-      var pos = { x: cands[i].x, y: cands[i].y + (L.vip ? 10 : -2) };
-      if (plateHitsSprite(L, pos.x, pos.y, btn)) continue;
-      if (plateHitsOwnRoof(L, pos.x, pos.y, btn)) continue;
-      return pos;
-    }
-    return { x: cands[0].x, y: cands[0].y + (L.vip ? 10 : -2), hide: true };
+    return { x: cands[0].x, y: cands[0].y + (L.vip ? 10 : 2) };
   }
   function hidePlatesOnSprites() {
     var world = $('ttWorld'); if (!world) return;
@@ -625,7 +610,7 @@
       var btn = world.querySelector('.tt-house[data-plot="' + L.plot + '"]');
       if (!btn) return;
       var pos = housePlatePos(L, btn);
-      clampOverlay(btn, pos.x, pos.y, 54);
+      clampOverlay(btn, pos.x, pos.y, 54, true);
       if (pos.hide && !btn.classList.contains('vip')) {
         btn.style.visibility = 'hidden';
         btn.style.pointerEvents = 'none';
@@ -664,7 +649,7 @@
       btn.type = 'button';
       btn.className = 'tt-house' + (p.vip_prime ? ' vip' : '') + (!p.owner_id && !mine ? ' empty' : '') + (mine ? ' mine' : '');
       var pos = housePlatePos(L, btn);
-      clampOverlay(btn, pos.x, pos.y, 54);
+      clampOverlay(btn, pos.x, pos.y, 54, true);
       if (pos.hide && !p.vip_prime) {
         btn.style.visibility = 'hidden';
         btn.style.pointerEvents = 'none';
