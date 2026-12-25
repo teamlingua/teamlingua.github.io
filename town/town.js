@@ -27,6 +27,7 @@
     plots: [],
     myPlot: null,
     plotLoaded: false,
+    homeHydrated: false,
     dressSavedInSession: false,
     friends: [],
     vouchers: 0,
@@ -70,6 +71,39 @@
     } catch (_) {
       return new Date().toISOString().slice(0, 10);
     }
+  }
+  function homeStorageKey() { return "tl_home_v3_" + (uid() || "guest"); }
+  function loadLocalHome() {
+    var saved = lsGet(homeStorageKey(), null);
+    return (saved && typeof saved === "object") ? saved : null;
+  }
+  function saveLocalHome() {
+    if (!window.TownApp || typeof window.TownApp.getState !== "function") return;
+    try {
+      var st = window.TownApp.getState();
+      if (!st || !st.home) return;
+      var h = st.home;
+      lsSet(homeStorageKey(), {
+        theme: h.theme,
+        stars: h.stars,
+        invitedFriends: h.invitedFriends,
+        floor: h.floor,
+        floor2Unlocked: h.floor2 && h.floor2.unlocked ? true : null,
+        basket: h.basket,
+        pet: { name: h.pet && h.pet.name, satiety: h.pet && h.pet.satiety },
+        plots: h.plots,
+        yardLayouts: h.yardLayouts,
+        yardWarehouse: h.yardWarehouse,
+        pathTiles: h.pathTiles,
+        furnitureLayouts: h.furnitureLayouts,
+        furnitureWarehouse: h.furnitureWarehouse,
+        market: h.market
+      });
+      if (Number.isFinite(+st.coins)) {
+        S.lastCoins = +st.coins;
+        if (!uid()) lsSet("tl_town_coins", S.lastCoins);
+      }
+    } catch (_) {}
   }
   function coinsNow() {
     var u = (window.appState || {}).currentUser;
@@ -364,13 +398,52 @@
     if (savedOutfit && savedOutfit.outfit) myPlayer.outfit = savedOutfit.outfit;
     if (savedOutfit && [0, 1, 2].indexOf(savedOutfit.hairStyle) >= 0) myPlayer.hairStyle = savedOutfit.hairStyle;
 
+    var homePayload = {
+      membership: isVip() ? "member" : "normal"
+    };
+    if (!S.homeHydrated) {
+      S.homeHydrated = true;
+      var savedHome = loadLocalHome();
+      if (savedHome) {
+        Object.keys(savedHome).forEach(function (k) {
+          if (savedHome[k] != null) homePayload[k] = savedHome[k];
+        });
+      }
+      homePayload.membership = isVip() ? "member" : "normal";
+      if (!isVip()) homePayload.theme = "chinese";
+    }
+    if (S.myPet && S.myPet.src) {
+      homePayload.pet = Object.assign({}, homePayload.pet || {}, {
+        name: S.myPet.name || (homePayload.pet && homePayload.pet.name) || "团团",
+        src: S.myPet.src
+      });
+    }
+    if (Array.isArray(S.friends) && S.friends.length) {
+      homePayload.visitors = S.friends.slice(0, 20).map(function (f) {
+        var nm = f.username || f.name || t("好友", "Friend");
+        var fTier = normTier(f.tier || (f.user_id && window.tlMemberTier ? window.tlMemberTier(f.user_id) : ""));
+        return {
+          id: String(f.user_id || nm),
+          name: nm,
+          tier: fTier,
+          badge: badgeOf(fTier),
+          zone: "center",
+          outfit: "#58b368",
+          time: t("最近来访", "Recent"),
+          message: t("来院子里看看你啦", "Stopped by your yard"),
+          unread: false
+        };
+      });
+    }
+
     var payload = {
       silent: opts.silent !== false,
       districtNo: S.district,
       myPlotId: S.myPlot ? +S.myPlot.plot_no : null,
       myHome: S.myPlot && S.myPlot.plot_no ? { zoneId: S.myPlot.zone || zoneOfPlot(S.myPlot.plot_no), plotId: +S.myPlot.plot_no } : null,
       showUnhomedPrompt: !!(S.plotLoaded && !(S.myPlot && S.myPlot.plot_no)),
-      myPlayer: myPlayer
+      myPlayer: myPlayer,
+      home: homePayload
     };
 
     if (S.backend && Array.isArray(S.plots) && S.plots.length) {
@@ -569,6 +642,12 @@
   }
 
   function enterYard(owner, plot) {
+    var mine = !owner;
+    if (mine && window.TownApp && typeof window.TownApp.enterHome === "function") {
+      syncToTownApp({ silent: true });
+      window.TownApp.enterHome();
+      return;
+    }
     S.yard = true;
     S.yardOwner = owner || null;
     setCls("tltown-yard", true);
@@ -1195,6 +1274,54 @@
     window.TownApp.onGreet = function (playerId) {
       broadcastSay("Hi " + playerId + "!");
     };
+
+    /* ---- Mia v3 Home callbacks (real membership + pronunciation + invite + local persistence hooks) ---- */
+    window.TownApp.onOpenMembership = function (reason) {
+      if (window.TownApp && window.TownApp.closeOverlays) window.TownApp.closeOverlays();
+      if (typeof window.openMemberModal === "function") {
+        exitToHome();
+        setTimeout(function () {
+          try { window.openMemberModal(); } catch (_) {}
+        }, 120);
+      } else {
+        toast(t("请前往会员中心开通月卡 / 季卡 / 年卡解锁全部家园权益", "Open Membership Center to unlock full Home perks"));
+      }
+    };
+
+    window.TownApp.onPronounce = function (word) {
+      if (!word) return;
+      try {
+        if (window.speechSynthesis && typeof window.SpeechSynthesisUtterance === "function") {
+          window.speechSynthesis.cancel();
+          var u = new SpeechSynthesisUtterance(String(word));
+          u.lang = "en-NZ";
+          u.rate = 0.92;
+          window.speechSynthesis.speak(u);
+        }
+      } catch (_) {}
+    };
+
+    window.TownApp.onCopyInvite = function (text) {
+      var link = location.origin + "/?ref=" + encodeURIComponent(uid() || meName());
+      var full = (text ? text + " " : "") + link;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(full).then(function () {
+          toast(t("已复制邀请链接，发给好友吧", "Invite link copied!"));
+        }).catch(function () {});
+      }
+    };
+
+    [
+      "onMoveItem", "onPavePath", "onChangeTheme",
+      "onPlant", "onWater", "onHarvest", "onSellBasket",
+      "onUnlockPlot", "onClaimInvitePlot", "onInviteFriend",
+      "onBuyYardItem", "onPlaceYardItem", "onRotateYardItem", "onStoreYardItem",
+      "onBuyFurniture", "onPlaceFurniture", "onRotateFurniture", "onStoreFurniture",
+      "onListMarketItem", "onBuyMarketItem", "onMarketSold",
+      "onFeedPet", "onEnterFloor", "onUnlockFloor2"
+    ].forEach(function (cb) {
+      window.TownApp[cb] = function () { saveLocalHome(); };
+    });
   }
 
 
@@ -1223,7 +1350,7 @@
     "🐾 宠物公园": "🐾 Pet Park", "← 返回": "← Back", "· 用金币兑换种子、家具和搬家券。": "· Trade coins for seeds, furniture and relocation vouchers.", "樱花大道": "Cherry blossom lane",
     "VIP 庄园": "VIP estates",
     "🏠 还没安家？免费选一块空地吧": "🏠 No home yet? Pick an empty plot for free",
-    "首页": "Home", "小镇中心": "Town Center", "金": "Coins", "还没安家？免费选一块空地吧": "No home yet? Pick an empty plot for free",
+    "首页": "Home", "院子": "Yard", "一楼": "1F", "二楼": "2F", "🏠 还没安家？": "🏠 No home yet?", "小镇中心": "Town Center", "金": "Coins", "还没安家？免费选一块空地吧": "No home yet? Pick an empty plot for free",
     "选空地": "Pick a plot", "点车站去各街区 · 点小路走动 · 拖动逛小镇": "Tap the station to travel · tap paths to walk · drag to explore",
     "打招呼": "Say hi", "说话": "Chat", "进院": "Visit", "发送": "Send", "街区": "Map", "我家": "My home", "好友": "Friends", "学习": "Study",
     "小镇地图": "Town Map", "小镇中心在中间，点任意街区直接过去逛逛": "Town Center is in the middle. Tap any district to go there.",

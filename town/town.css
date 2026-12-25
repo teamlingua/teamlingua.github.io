@@ -1,3 +1,382 @@
+/* TeamLingua Town + Home v3 (Mia 3D Clay Isometric Engine) */
+#tlTown * {box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+#tlTown, #tlTown {margin:0;height:100%;overflow:hidden}
+#tlTown {
+    font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,-apple-system,"Segoe UI",sans-serif;
+    background:#a8dcf2;color:#17323e;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+    user-select:none;-webkit-user-select:none;touch-action:none;
+  }
+#tlTown #stage {position:fixed;inset:0}
+#tlTown #game {position:absolute;inset:0;width:100%;height:100%;display:block;cursor:pointer}
+/* ---------- Apple Liquid Glass ---------- */
+#tlTown .glass {
+    background:linear-gradient(135deg,rgba(255,255,255,.62),rgba(255,255,255,.34) 55%,rgba(205,238,252,.45));
+    -webkit-backdrop-filter:blur(14px) saturate(1.55);backdrop-filter:blur(14px) saturate(1.55);
+    border:1px solid rgba(255,255,255,.78);
+    box-shadow:0 8px 28px rgba(31,90,120,.22),inset 0 1px 0 rgba(255,255,255,.92),inset 0 -1px 0 rgba(255,255,255,.35);
+  }
+#tlTown button {font:inherit;color:inherit;background:none;border:0;cursor:pointer;min-height:2.25rem}
+#tlTown button:active {transform:scale(.96)}
+/* ---------- top bar ---------- */
+#tlTown #topbar {position:absolute;top:calc(env(safe-area-inset-top,0px) + 10px);left:10px;right:10px;
+    display:flex;justify-content:space-between;align-items:flex-start;gap:8px;pointer-events:none;z-index:20}
+#tlTown #zoneCapsule {pointer-events:auto;display:flex;align-items:center;gap:2px;border-radius:999px;padding:4px 6px 4px 14px}
+#tlTown #zoneName {font-size:14px;font-weight:700;letter-spacing:.02em;white-space:nowrap;padding-right:6px}
+#tlTown #zoneName small {font-weight:600;color:#4d7182}
+#tlTown .iconBtn {width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:#2c5a72}
+#tlTown .iconBtn:hover {background:rgba(255,255,255,.65);color:#1b7fb8}
+#tlTown .iconBtn svg {width:21px;height:21px}
+#tlTown #coinCapsule {pointer-events:auto;display:flex;align-items:center;gap:6px;border-radius:999px;padding:7px 14px 7px 9px;
+    font-weight:800;font-size:14px;color:#7a5200;white-space:nowrap}
+#tlTown .coinDot {width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:900;color:#8a5a00;
+    background:radial-gradient(circle at 35% 30%,#ffe9a3,#ffc93c 60%,#e79b00);box-shadow:inset 0 0 0 2px rgba(255,255,255,.55),0 2px 6px rgba(180,120,0,.4)}
+/* ---------- zoom / recenter ---------- */
+#tlTown #sideTools {position:absolute;right:10px;top:34%;z-index:20;display:flex;flex-direction:column;gap:8px}
+#tlTown #sideTools button {width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-size:19px;font-weight:800;color:#2c5a72}
+#tlTown #sideTools svg {width:20px;height:20px}
+/* ---------- hint + toast ---------- */
+#tlTown #hint {position:absolute;left:50%;transform:translateX(-50%);bottom:calc(88px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    z-index:15;border-radius:999px;padding:7px 16px;font-size:12.5px;font-weight:700;color:#2c5a72;white-space:nowrap;
+    max-width:92vw;overflow:hidden;text-overflow:ellipsis;
+    transition:opacity .5s;pointer-events:none}
+#tlTown #toast {position:absolute;left:50%;top:calc(env(safe-area-inset-top,0px) + 66px);transform:translate(-50%,-8px);z-index:40;
+    border-radius:16px;padding:9px 18px;font-size:13.5px;font-weight:700;color:#17323e;max-width:min(92vw,480px);text-align:center;
+    opacity:0;pointer-events:none;transition:opacity .25s,transform .25s}
+#tlTown #toast.show {opacity:1;transform:translate(-50%,0)}
+/* ---------- quick capsule ---------- */
+#tlTown #quick {position:absolute;left:50%;transform:translate(-50%,10px);z-index:22;display:none;align-items:center;gap:2px;
+    bottom:calc(92px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    border-radius:999px;padding:4px;opacity:0;pointer-events:none;transition:opacity .22s,transform .22s;white-space:nowrap}
+#tlTown #quick.show {display:flex;opacity:1;transform:translate(-50%,0);pointer-events:auto}
+#tlTown #quick button {display:flex;align-items:center;gap:5px;padding:7px 14px;border-radius:999px;font-size:13.5px;font-weight:800;color:#2c5a72}
+#tlTown #quick button:hover {background:rgba(255,255,255,.65);color:#1b7fb8}
+#tlTown #quick button svg {width:16px;height:16px}
+#tlTown #quick .sep {width:1px;height:20px;background:rgba(23,80,107,.18)}
+/* ---------- say bar ---------- */
+#tlTown #sayBar {position:absolute;left:50%;transform:translate(-50%,10px);z-index:26;display:none;gap:6px;align-items:center;
+    bottom:calc(92px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    border-radius:999px;padding:5px 5px 5px 16px;opacity:0;pointer-events:none;transition:opacity .22s,transform .22s;width:min(92vw,430px)}
+#tlTown #sayBar.show {display:flex;opacity:1;transform:translate(-50%,0);pointer-events:auto}
+#tlTown #sayInput {flex:1;min-width:0;border:0;background:transparent;font:inherit;font-size:14px;color:#17323e;outline:none;min-height:2.25rem}
+#tlTown #saySend {background:linear-gradient(180deg,#5cc8ee,#2f9be8);color:#fff;font-weight:800;border-radius:999px;padding:8px 18px;font-size:13.5px;
+    box-shadow:0 4px 12px rgba(47,155,232,.45),inset 0 1px 0 rgba(255,255,255,.65)}
+/* ---------- bottom nav (single row) ---------- */
+#tlTown #bottomNav {position:absolute;left:50%;transform:translateX(-50%);z-index:20;
+    bottom:calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    display:flex;flex-direction:row;flex-wrap:nowrap;gap:2px;border-radius:999px;padding:5px;width:min(96vw,540px)}
+#tlTown #bottomNav button {flex:1 1 0;display:flex;flex-direction:row;align-items:center;justify-content:center;gap:6px;
+    padding:9px 2px;border-radius:999px;font-size:14px;font-weight:800;color:#2c5a72;white-space:nowrap}
+#tlTown #bottomNav button svg {width:19px;height:19px;flex:none}
+#tlTown #bottomNav button.active {background:linear-gradient(180deg,rgba(255,255,255,.96),rgba(226,245,253,.92));color:#1b7fb8;
+    box-shadow:0 4px 14px rgba(31,90,120,.25),inset 0 1px 0 #fff}
+/* ---------- modals / sheets ---------- */
+#tlTown .overlay {position:absolute;inset:0;z-index:50;display:none;place-items:center;padding:16px;
+    background:rgba(20,60,85,.25);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+#tlTown .overlay.open {display:grid}
+#tlTown .sheet {border-radius:28px;padding:20px;width:min(94vw,560px);max-height:min(86vh,760px);overflow:auto;
+    animation:pop .28s cubic-bezier(.2,1.4,.4,1)}
+@keyframes pop {from{transform:scale(.92) translateY(14px);opacity:0}}
+#tlTown .sheet h2 {margin:0 0 4px;font-size:19px}
+#tlTown .sheet .sub {margin:0 0 14px;font-size:13px;color:#4d7182}
+#tlTown .sheetHead {display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+#tlTown .closeBtn {width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.7);display:grid;place-items:center;font-size:16px;color:#2c5a72;flex:none;border:1px solid rgba(255,255,255,.85)}
+#tlTown #mapGrid {display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#tlTown .mapCard {border-radius:20px;padding:8px;text-align:left;background:rgba(255,255,255,.45);
+    border:1.5px solid rgba(255,255,255,.8);box-shadow:inset 0 1px 0 #fff,0 4px 14px rgba(23,60,80,.12)}
+#tlTown .mapCard.current {border-color:#2f9be8;box-shadow:0 0 0 2px rgba(47,155,232,.45),inset 0 1px 0 #fff}
+#tlTown .mapCard.wide {grid-column:1/-1}
+/* ---------- station travel panel ---------- */
+#tlTown #stationSheet {width:min(94vw,480px)}
+#tlTown .stationRow {display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px 13px;
+    border-radius:18px;background:rgba(255,255,255,.5);margin-bottom:9px;border:1.5px solid rgba(255,255,255,.75)}
+#tlTown .stationRow:hover {background:rgba(255,255,255,.85)}
+#tlTown .stationRow.home {background:linear-gradient(135deg,rgba(255,233,163,.75),rgba(255,255,255,.55));
+    border-color:rgba(231,155,0,.55)}
+#tlTown .zoneIcon {width:44px;height:44px;border-radius:15px;flex:none;display:grid;place-items:center;color:#fff;
+    box-shadow:inset 0 -5px 9px rgba(0,0,0,.16),inset 0 2px 3px rgba(255,255,255,.55)}
+#tlTown .zoneIcon svg {width:24px;height:24px}
+#tlTown .stationRow .grow {flex:1;min-width:0}
+#tlTown .stationRow .grow b {font-size:15.5px;display:block}
+#tlTown .stationRow .grow span {font-size:12.5px;color:#4d7182}
+#tlTown .stationSep {display:flex;align-items:center;gap:10px;margin:14px 2px 11px;font-size:12px;
+    font-weight:800;color:#4d7182;letter-spacing:.06em}
+#tlTown .stationSep::before, #tlTown .stationSep::after {content:"";flex:1;height:1px;background:rgba(23,80,107,.18)}
+#tlTown .mapCard canvas {width:100%;height:auto;display:block;border-radius:12px;background:linear-gradient(180deg,#cdeefb,#eaf7dc)}
+#tlTown .mapCard .mz {display:flex;flex-direction:column;align-items:flex-start;gap:1px;margin-top:8px}
+#tlTown .mapCard .mz b {font-size:15px}
+#tlTown .mapCard .mz span {font-size:11.5px;color:#4d7182;font-weight:600}
+#tlTown .mapLegend {display:flex;gap:14px;flex-wrap:wrap;margin-top:14px;font-size:12px;color:#33586b;font-weight:600}
+#tlTown .mapLegend i {display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+#tlTown .listRow {display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:11px 12px;border-radius:18px;background:rgba(255,255,255,.45);margin-bottom:9px}
+#tlTown .listRow:hover {background:rgba(255,255,255,.8)}
+#tlTown .avatar {width:42px;height:42px;border-radius:50%;flex:none;display:grid;place-items:center;font-weight:800;color:#fff;font-size:16px;
+    box-shadow:inset 0 -4px 8px rgba(0,0,0,.18),inset 0 2px 3px rgba(255,255,255,.6)}
+#tlTown .listRow .grow {flex:1;min-width:0}
+#tlTown .listRow .grow b {font-size:15px;display:block}
+#tlTown .listRow .grow span {font-size:12.5px;color:#4d7182}
+#tlTown .badge {font-size:10.5px;font-weight:900;padding:2px 7px;border-radius:999px;vertical-align:2px;margin-left:5px}
+#tlTown .badge.svip {background:linear-gradient(180deg,#ffe9a3,#ffc93c);color:#7a5200}
+#tlTown .badge.vip {background:linear-gradient(180deg,#ffd9ec,#ff9ecb);color:#8a2456}
+#tlTown .goBtn {background:linear-gradient(180deg,#5cc8ee,#2f9be8);color:#fff;font-weight:800;border-radius:999px;padding:8px 16px;font-size:13px;flex:none;box-shadow:0 3px 9px rgba(47,155,232,.4)}
+#tlTown .swatches {display:flex;gap:10px;flex-wrap:wrap;margin:6px 0 4px}
+#tlTown .swatch {width:52px;height:52px;border-radius:18px;border:2.5px solid rgba(255,255,255,.9);box-shadow:0 4px 12px rgba(23,60,80,.2),inset 0 2px 4px rgba(255,255,255,.7)}
+#tlTown .swatch.sel {border-color:#2f9be8;box-shadow:0 0 0 3px rgba(47,155,232,.35)}
+#tlTown .hairRow {display:flex;gap:10px;flex-wrap:wrap}
+#tlTown .hairBtn {padding:9px 18px;border-radius:999px;background:rgba(255,255,255,.5);font-weight:700;font-size:13.5px;color:#2c5a72}
+#tlTown .hairBtn.sel {background:linear-gradient(180deg,#5cc8ee,#2f9be8);color:#fff}
+#tlTown #infoSheet .bigBtn {width:100%;margin-top:14px;padding:13px;border-radius:999px;font-size:15px;font-weight:800;color:#fff;
+    background:linear-gradient(180deg,#5cc8ee,#2f9be8);box-shadow:0 6px 16px rgba(47,155,232,.45),inset 0 1px 0 rgba(255,255,255,.65)}
+#tlTown #fade {position:absolute;inset:0;background:#fff6e2;opacity:0;pointer-events:none;transition:opacity .3s;z-index:45}
+#tlTown #loading {position:absolute;inset:0;z-index:60;display:grid;place-items:center;background:linear-gradient(180deg,#a8dcf2,#e8f7e8);
+    transition:opacity .55s;font-weight:800;color:#2c5a72;font-size:15px;letter-spacing:.04em}
+#tlTown #loading.done {opacity:0;pointer-events:none}
+#tlTown #loading .spin {width:44px;height:44px;margin:0 auto 12px;border-radius:50%;
+    border:5px solid rgba(255,255,255,.75);border-top-color:#2f9be8;animation:spin .9s linear infinite}
+@keyframes spin {to{transform:rotate(360deg)}}
+#tlTown button:focus-visible, #tlTown input:focus-visible {outline:3px solid rgba(47,155,232,.65);outline-offset:2px}
+/* ---------- home / cottage ---------- */
+#tlTown #themeBtn {display:none}
+#tlTown #homeResources {display:none;pointer-events:auto;align-items:center;gap:6px}
+body[data-scene="home"] #tlTown #homeResources, body[data-scene="cottage"] #tlTown #homeResources {display:flex}
+body[data-scene="home"] #tlTown #coinCapsule, body[data-scene="cottage"] #tlTown #coinCapsule {display:none}
+body[data-scene="home"] #tlTown #mapBtn, body[data-scene="cottage"] #tlTown #mapBtn {display:none}
+body[data-scene="home"] #tlTown #themeBtn {display:grid}
+#tlTown .resPill {display:flex;align-items:center;gap:5px;border-radius:999px;padding:6px 11px 6px 7px;
+    font-size:13px;font-weight:900;color:#33586b;white-space:nowrap}
+#tlTown .resPill .ric {width:21px;height:21px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:12px;
+    box-shadow:inset 0 -3px 6px rgba(0,0,0,.18),inset 0 2px 3px rgba(255,255,255,.55)}
+#tlTown .resPill.star .ric {background:linear-gradient(160deg,#ffd76a,#f2a81d)}
+#tlTown .resPill.coin .ric {background:radial-gradient(circle at 35% 30%,#ffe9a3,#ffc93c 60%,#e79b00);color:#8a5a00}
+#tlTown .resPill.basket .ric {background:linear-gradient(160deg,#ff9ec4,#e85d8a)}
+#tlTown .resPill.value .ric {background:linear-gradient(160deg,#7ed6a5,#2f9e63)}
+#tlTown #todayCard {position:absolute;left:12px;top:calc(env(safe-area-inset-top,0px) + 66px);z-index:18;
+    width:min(350px,calc(100vw - 24px));border-radius:24px;padding:14px 15px 13px;display:none}
+body[data-scene="home"] #tlTown #todayCard.show {display:block}
+#tlTown #todayCard h2 {margin:0;font-size:17px;display:flex;align-items:center;gap:8px}
+#tlTown #todayCard h2 .todayBadge {font-size:11px;font-weight:900;color:#fff;background:linear-gradient(160deg,#ffb03a,#e2725b);
+    border-radius:999px;padding:3px 9px}
+#tlTown #todayClose {position:absolute;right:9px;top:9px;width:30px;height:30px;border-radius:50%;
+    background:rgba(255,255,255,.65);color:#4d7182;font-size:14px}
+#tlTown #todayList {margin:10px 0 11px;display:grid;gap:7px}
+#tlTown .todayItem {display:flex;align-items:center;gap:9px;font-size:13.5px;font-weight:700;color:#33586b}
+#tlTown .todayItem .dot {width:23px;height:23px;border-radius:50%;flex:none;display:grid;place-items:center;
+    background:rgba(255,255,255,.75);border:1.5px solid rgba(190,160,105,.55);font-size:12px;color:#b57f00}
+#tlTown .todayItem.done {color:#7d95a3;text-decoration:line-through}
+#tlTown .todayItem.done .dot {background:#58b368;border-color:#58b368;color:#fff;text-decoration:none}
+#tlTown #todayAction {width:100%;padding:11px;border-radius:999px;font-size:14.5px;font-weight:900;color:#fff;
+    background:linear-gradient(180deg,#ffb03a,#f28c28);box-shadow:0 6px 16px rgba(242,140,40,.42),inset 0 1px 0 rgba(255,255,255,.65)}
+#tlTown .panelTabs {display:flex;gap:6px;margin:2px 0 13px;background:rgba(255,255,255,.38);border-radius:999px;padding:4px}
+#tlTown .panelTabs button {flex:1;border-radius:999px;padding:8px 4px;font-size:13.5px;font-weight:900;color:#4d7182;white-space:nowrap}
+#tlTown .panelTabs button.active {background:linear-gradient(180deg,#fff,#e2f5fd);color:#1b7fb8;box-shadow:0 3px 10px rgba(31,90,120,.2)}
+#tlTown .seedGrid, #tlTown .themeGrid, #tlTown .shopGrid {display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#tlTown .seedCard, #tlTown .themeCard, #tlTown .shopCard {text-align:left;border-radius:19px;padding:12px;background:rgba(255,255,255,.52);
+    border:1.5px solid rgba(255,255,255,.82);box-shadow:inset 0 1px 0 #fff,0 4px 13px rgba(23,60,80,.1)}
+#tlTown .seedCard:hover, #tlTown .themeCard:hover, #tlTown .shopCard:hover {background:rgba(255,255,255,.86)}
+#tlTown .seedCard .word {font-size:17px;font-weight:900;color:#17323e}
+#tlTown .seedCard .cn {font-size:13px;font-weight:800;color:#4d7182;margin-left:5px}
+#tlTown .seedCard .meta, #tlTown .shopCard .meta {font-size:12px;line-height:1.55;color:#4d7182;margin-top:5px}
+#tlTown .seedCard .price, #tlTown .shopCard .price {font-size:13px;font-weight:900;color:#b57f00;margin-top:7px}
+#tlTown .seedFruit {width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:900;
+    margin-bottom:8px;box-shadow:inset 0 -5px 9px rgba(0,0,0,.16),inset 0 2px 3px rgba(255,255,255,.55)}
+#tlTown .pronBtn {float:right;width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.8);color:#1b7fb8;font-size:15px}
+#tlTown .basketBar {display:flex;align-items:center;gap:10px;border-radius:18px;padding:11px 12px;margin-bottom:12px;
+    background:linear-gradient(135deg,rgba(255,233,163,.72),rgba(255,255,255,.5));border:1.5px solid rgba(231,155,0,.45)}
+#tlTown .basketBar .grow {flex:1;min-width:0}
+#tlTown .basketBar b {display:block;font-size:14.5px}
+#tlTown .basketBar span {font-size:12px;color:#6d5a35;line-height:1.45}
+#tlTown .sellBtn {background:linear-gradient(180deg,#7ed6a5,#2f9e63);color:#fff;font-weight:900;border-radius:999px;
+    padding:9px 16px;font-size:13.5px;box-shadow:0 4px 12px rgba(47,158,99,.4);flex:none}
+#tlTown .sellBtn:disabled {opacity:.45;box-shadow:none}
+#tlTown .ruleNote {font-size:12px;line-height:1.6;color:#4d7182;margin:12px 2px 0}
+#tlTown .themeSwatch {height:58px;border-radius:14px;margin-bottom:9px;position:relative;overflow:hidden;
+    box-shadow:inset 0 -12px 20px rgba(0,0,0,.13),inset 0 2px 4px rgba(255,255,255,.55)}
+#tlTown .themeCard b {font-size:15px}
+#tlTown .themeCard span {display:block;font-size:12px;color:#4d7182;margin-top:3px;line-height:1.45}
+#tlTown .themeCard.sel {border-color:#2f9be8;box-shadow:0 0 0 2px rgba(47,155,232,.4),inset 0 1px 0 #fff}
+#tlTown .themeCard {position:relative}
+#tlTown .themeCard.locked .themeSwatch {filter:saturate(.55) brightness(1.04)}
+#tlTown .themeCard .lockTag {position:absolute;right:10px;top:10px;z-index:2;font-size:11px;font-weight:900;
+    color:#7a5200;background:linear-gradient(180deg,#ffe9a3,#ffc93c);border:1.5px solid rgba(255,255,255,.9);
+    border-radius:999px;padding:4px 9px;box-shadow:0 4px 11px rgba(150,105,20,.28)}
+#tlTown .themeCard .freeTag {position:absolute;right:10px;top:10px;z-index:2;font-size:11px;font-weight:900;
+    color:#2f6b3a;background:linear-gradient(180deg,#e4f7d9,#bfe8ae);border:1.5px solid rgba(255,255,255,.9);
+    border-radius:999px;padding:4px 9px;box-shadow:0 4px 11px rgba(70,130,60,.22)}
+#tlTown .benefitGrid {display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+#tlTown .benefitCard {border-radius:19px;padding:13px;background:linear-gradient(155deg,rgba(255,252,242,.88),rgba(255,238,205,.68));
+    border:1.5px solid rgba(255,255,255,.9);box-shadow:0 6px 16px rgba(94,64,35,.13),inset 0 2px 0 #fff}
+#tlTown .benefitCard b {display:block;font-size:15px;color:#3d2c1e;margin-bottom:4px}
+#tlTown .benefitCard span {font-size:12.5px;line-height:1.5;color:#6d5a43}
+#tlTown .memberHero {border-radius:22px;padding:16px;text-align:center;
+    background:linear-gradient(145deg,rgba(255,233,163,.82),rgba(255,250,235,.72) 55%,rgba(205,238,252,.62));
+    border:1.5px solid rgba(231,155,0,.5);box-shadow:inset 0 2px 0 #fff,0 8px 22px rgba(150,105,20,.18)}
+#tlTown .memberHero img {width:74px;height:74px;object-fit:contain;filter:drop-shadow(0 7px 7px rgba(94,64,35,.28))}
+#tlTown .memberHero b {display:block;font-size:18px;color:#5a3d16;margin-top:4px}
+#tlTown .memberHero span {font-size:13px;color:#6d5a43}
+#tlTown .valueBox {border-radius:18px;padding:12px 13px;margin-bottom:12px;background:rgba(255,255,255,.5);
+    border:1.5px solid rgba(255,255,255,.8);font-size:13px;line-height:1.65;color:#33586b}
+#tlTown .valueBox b {font-size:16px;color:#17323e}
+#tlTown .shopCard .sw {height:42px;border-radius:13px;margin-bottom:8px;box-shadow:inset 0 -9px 16px rgba(0,0,0,.14),inset 0 2px 3px rgba(255,255,255,.5)}
+#tlTown .shopCard b {font-size:14.5px}
+/* 院子规格切换（同地基：普通锁半区 / 会员全开）+ 布置/铺路工具条 */
+#tlTown #yardToggle {position:absolute;left:50%;transform:translateX(-50%);z-index:21;display:none;gap:2px;
+    bottom:calc(128px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    border-radius:999px;padding:4px;white-space:nowrap}
+body[data-scene="home"] #tlTown #yardToggle {display:flex}
+body.arranging #tlTown #yardToggle, body.paving #tlTown #yardToggle {display:none}
+#tlTown #yardToggle button {border-radius:999px;padding:7px 15px;font-size:13px;font-weight:900;color:#2c5a72}
+#tlTown #yardToggle button.active {background:linear-gradient(180deg,#fff,#e2f5fd);color:#1b7fb8;
+    box-shadow:0 3px 10px rgba(31,90,120,.22)}
+#tlTown #yardToggle button .tag {font-size:10.5px;font-weight:900;color:#b57f00;margin-left:4px}
+#tlTown #arrangeBar {position:absolute;left:50%;transform:translateX(-50%);z-index:24;display:none;align-items:center;gap:2px;
+    bottom:calc(88px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    border-radius:999px;padding:4px;white-space:nowrap;max-width:96vw}
+#tlTown #arrangeBar.show {display:flex}
+#tlTown #arrangeBar .selName {font-size:13px;font-weight:900;color:#17323e;padding:0 8px 0 12px;
+    max-width:34vw;overflow:hidden;text-overflow:ellipsis}
+#tlTown #arrangeBar button {border-radius:999px;padding:8px 13px;font-size:13px;font-weight:900;color:#2c5a72}
+#tlTown #arrangeBar button:hover {background:rgba(255,255,255,.7)}
+#tlTown #arrangeBar button.primary {background:linear-gradient(180deg,#ffb03a,#f28c28);color:#fff;
+    box-shadow:0 4px 12px rgba(242,140,40,.42)}
+#tlTown #arrangeBar .sep {width:1px;height:20px;background:rgba(23,80,107,.18)}
+body.arranging #tlTown #hint {display:none}
+#tlTown #paveBar {position:absolute;left:50%;transform:translateX(-50%);z-index:24;display:none;align-items:center;gap:2px;
+    bottom:calc(88px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    border-radius:999px;padding:4px;white-space:nowrap;max-width:96vw}
+#tlTown #paveBar.show {display:flex}
+#tlTown #paveBar .selName {font-size:13px;font-weight:900;color:#17323e;padding:0 8px 0 12px}
+#tlTown #paveBar button {border-radius:999px;padding:8px 13px;font-size:13px;font-weight:900;color:#2c5a72}
+#tlTown #paveBar button.active {background:linear-gradient(180deg,#fffaf0,#ffe2b8);color:#9a4b2f;
+    box-shadow:0 4px 12px rgba(94,64,35,.22),inset 0 2px 0 #fff}
+#tlTown #paveBar button.primary {background:linear-gradient(180deg,#ffb03a,#f28c28);color:#fff;
+    box-shadow:0 4px 12px rgba(242,140,40,.42)}
+#tlTown #paveBar .sep {width:1px;height:20px;background:rgba(23,80,107,.18)}
+/* 商店分类 / 进度条 / 市场定价 */
+#tlTown .catChips {display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}
+#tlTown .catChips button {border-radius:999px;padding:7px 14px;font-size:13px;font-weight:900;color:#4d7182;
+    background:rgba(255,255,255,.45);border:1.5px solid rgba(255,255,255,.8)}
+#tlTown .catChips button.active {background:linear-gradient(180deg,#5cc8ee,#2f9be8);color:#fff;border-color:transparent}
+#tlTown .progress {height:10px;border-radius:999px;background:rgba(23,80,107,.14);overflow:hidden;margin:8px 0 4px}
+#tlTown .progress i {display:block;height:100%;border-radius:999px;
+    background:linear-gradient(90deg,#7ed6a5,#2f9e63);transition:width .4s}
+#tlTown .shopCard .iconBall {width:44px;height:44px;border-radius:16px;display:grid;place-items:center;color:#fff;
+    font-size:19px;font-weight:900;margin-bottom:8px;
+    box-shadow:inset 0 -6px 10px rgba(0,0,0,.16),inset 0 2px 3px rgba(255,255,255,.55)}
+#tlTown .shopCard .memberTag {font-size:10.5px;font-weight:900;color:#8a5a00;background:#ffe9a3;
+    border-radius:999px;padding:2px 7px;margin-left:6px;vertical-align:2px}
+#tlTown .sectionTitle {font-size:14.5px;font-weight:900;color:#17323e;margin:16px 2px 9px}
+#tlTown .sectionTitle:first-child {margin-top:2px}
+#tlTown .priceRow {display:flex;align-items:center;gap:7px;margin-top:8px}
+#tlTown .priceRow input {width:86px;border:1.5px solid rgba(190,160,105,.6);border-radius:12px;padding:8px 10px;
+    font:inherit;font-size:14px;font-weight:800;color:#17323e;background:rgba(255,255,255,.85);min-height:2.25rem}
+#tlTown .priceRow .unit {font-size:12.5px;font-weight:800;color:#4d7182}
+#tlTown .bigAction {width:100%;padding:12px;border-radius:999px;font-size:14.5px;font-weight:900;color:#fff;margin-top:11px;
+    background:linear-gradient(180deg,#5cc8ee,#2f9be8);box-shadow:0 6px 16px rgba(47,155,232,.42),inset 0 1px 0 rgba(255,255,255,.65)}
+#tlTown .bigAction.warm {background:linear-gradient(180deg,#ffb03a,#f28c28);box-shadow:0 6px 16px rgba(242,140,40,.42),inset 0 1px 0 rgba(255,255,255,.65)}
+#tlTown .inviteCode {display:flex;align-items:center;gap:10px;border-radius:18px;padding:12px 14px;margin-bottom:11px;
+    background:linear-gradient(135deg,rgba(255,233,163,.75),rgba(255,255,255,.5));border:1.5px dashed rgba(231,155,0,.65)}
+#tlTown .inviteCode .grow {flex:1;min-width:0}
+#tlTown .inviteCode b {display:block;font-size:16px;letter-spacing:.06em}
+#tlTown .inviteCode span {font-size:12px;color:#6d5a35;line-height:1.45}
+#tlTown .segRow {display:flex;gap:6px;background:rgba(255,255,255,.38);border-radius:999px;padding:4px;margin-bottom:13px}
+#tlTown .segRow button {flex:1;border-radius:999px;padding:9px 4px;font-size:13.5px;font-weight:900;color:#4d7182;white-space:nowrap}
+#tlTown .segRow button.active {background:linear-gradient(180deg,#fff,#e2f5fd);color:#1b7fb8;box-shadow:0 3px 10px rgba(31,90,120,.2)}
+/* ---------- unified clay material UI ---------- */
+#tlTown .glass {
+    background:linear-gradient(145deg,rgba(255,250,235,.78),rgba(255,243,214,.52) 58%,rgba(218,240,232,.58));
+    border:1.5px solid rgba(255,255,255,.88);
+    box-shadow:0 10px 28px rgba(94,64,35,.24),inset 0 2px 0 rgba(255,255,255,.95),inset 0 -3px 0 rgba(190,150,95,.18);
+  }
+#tlTown .sheet {
+    background-image:linear-gradient(160deg,rgba(255,250,235,.9),rgba(255,243,214,.78)),url("assets/clay-kit/tex-wall.webp");
+    background-size:auto,300px 300px;background-blend-mode:normal,soft-light;
+    border:2px solid rgba(255,255,255,.9);box-shadow:0 18px 48px rgba(72,48,25,.32),inset 0 2px 0 #fff,inset 0 -4px 0 rgba(190,150,95,.2);
+  }
+#tlTown .sheet h2 {color:#3d2c1e;letter-spacing:.01em}
+#tlTown .sheet .sub {color:#6d5a43}
+#tlTown .closeBtn, #tlTown .iconBtn, #tlTown #sideTools button {box-shadow:inset 0 2px 0 rgba(255,255,255,.9),inset 0 -3px 0 rgba(160,120,70,.22),0 4px 12px rgba(94,64,35,.18)}
+#tlTown #bottomNav button.active {background:linear-gradient(180deg,#fffaf0,#ffe9c4);color:#9a4b2f;box-shadow:0 5px 14px rgba(94,64,35,.24),inset 0 2px 0 #fff,inset 0 -3px 0 rgba(217,111,82,.28)}
+#tlTown .panelTabs, #tlTown .segRow {background:rgba(255,248,230,.58);box-shadow:inset 0 2px 6px rgba(150,110,60,.16),inset 0 -1px 0 #fff}
+#tlTown .panelTabs button.active, #tlTown .segRow button.active {background:linear-gradient(180deg,#fffaf0,#ffe2b8);color:#9a4b2f;box-shadow:0 4px 12px rgba(94,64,35,.2),inset 0 2px 0 #fff}
+#tlTown .catChips button.active {background:linear-gradient(180deg,#67c7bd,#2f9aa0);box-shadow:0 5px 13px rgba(47,154,160,.34),inset 0 2px 0 rgba(255,255,255,.65),inset 0 -3px 0 rgba(20,90,95,.28)}
+#tlTown .seedCard, #tlTown .themeCard, #tlTown .shopCard, #tlTown .listRow, #tlTown .stationRow, #tlTown .mapCard, #tlTown .valueBox, #tlTown .basketBar, #tlTown .inviteCode {
+    background:linear-gradient(155deg,rgba(255,252,242,.82),rgba(255,241,214,.62));
+    border:1.5px solid rgba(255,255,255,.9);
+    box-shadow:0 6px 16px rgba(94,64,35,.13),inset 0 2px 0 #fff,inset 0 -3px 0 rgba(190,150,95,.16);
+  }
+#tlTown .seedCard:hover, #tlTown .themeCard:hover, #tlTown .shopCard:hover, #tlTown .listRow:hover, #tlTown .stationRow:hover {background:linear-gradient(155deg,rgba(255,253,246,.96),rgba(255,238,205,.82))}
+#tlTown .itemStage {height:96px;border-radius:16px;margin-bottom:9px;display:grid;place-items:center;overflow:hidden;position:relative;
+    background-image:radial-gradient(ellipse at 50% 82%,rgba(94,64,35,.18),transparent 58%),linear-gradient(180deg,rgba(220,244,248,.72),rgba(238,250,220,.55)),url("assets/clay-kit/tex-lawn.webp");
+    background-size:auto,auto,190px 190px;background-blend-mode:normal,normal,soft-light;
+    box-shadow:inset 0 2px 0 rgba(255,255,255,.85),inset 0 -8px 16px rgba(94,120,55,.18)}
+#tlTown .itemStage.indoor {background-image:radial-gradient(ellipse at 50% 82%,rgba(94,64,35,.2),transparent 58%),linear-gradient(180deg,rgba(255,244,220,.72),rgba(255,232,205,.5)),url("assets/clay-kit/tex-floor.webp")}
+#tlTown .itemStage img {max-width:88%;max-height:92px;object-fit:contain;filter:drop-shadow(0 7px 6px rgba(72,48,25,.28)) saturate(.96)}
+#tlTown .shopCard .iconBall {display:none}
+#tlTown .listRow .thumb {width:56px;height:56px;border-radius:17px;flex:none;display:grid;place-items:center;overflow:hidden;
+    background-image:radial-gradient(ellipse at 50% 84%,rgba(94,64,35,.18),transparent 58%),linear-gradient(180deg,rgba(220,244,248,.7),rgba(255,243,214,.65)),url("assets/clay-kit/tex-lawn.webp");
+    background-size:auto,auto,130px 130px;background-blend-mode:normal,normal,soft-light;
+    box-shadow:inset 0 2px 0 rgba(255,255,255,.85),inset 0 -3px 0 rgba(150,110,60,.18)}
+#tlTown .listRow .thumb img {max-width:52px;max-height:52px;object-fit:contain;filter:drop-shadow(0 4px 4px rgba(72,48,25,.26))}
+#tlTown .avatar {overflow:hidden;box-shadow:inset 0 -5px 9px rgba(0,0,0,.18),inset 0 2px 3px rgba(255,255,255,.6),0 4px 10px rgba(94,64,35,.18)}
+#tlTown .avatar img {width:100%;height:100%;object-fit:cover;object-position:50% 12%}
+#tlTown .seedFruit {width:58px;height:58px;border-radius:18px;background:linear-gradient(160deg,rgba(255,250,235,.9),rgba(238,250,220,.75))!important;
+    box-shadow:inset 0 2px 0 #fff,inset 0 -3px 0 rgba(150,110,60,.18),0 5px 12px rgba(94,64,35,.14)}
+#tlTown .seedFruit img {max-width:54px;max-height:54px;object-fit:contain;filter:drop-shadow(0 4px 4px rgba(72,48,25,.24))}
+#tlTown .themeSwatch {display:grid;place-items:end center}
+#tlTown .themeSwatch img {height:56px;object-fit:contain;filter:drop-shadow(0 5px 5px rgba(72,48,25,.28))}
+#tlTown .todayItem .dot {overflow:hidden;background:linear-gradient(160deg,#fffaf0,#ffe9c4)}
+#tlTown .todayItem .dot img {width:21px;height:21px;object-fit:contain}
+#tlTown .resPill .ric {overflow:hidden}
+#tlTown .resPill .ric img {width:19px;height:19px;object-fit:contain}
+#tlTown .progress {background:rgba(150,110,60,.2);box-shadow:inset 0 2px 5px rgba(94,64,35,.24),inset 0 -1px 0 #fff}
+#tlTown .progress i {background:linear-gradient(90deg,#8fd45e,#3d9e63);box-shadow:inset 0 2px 0 rgba(255,255,255,.55)}
+#tlTown .goBtn, #tlTown .sellBtn, #tlTown #saySend, #tlTown #todayAction, #tlTown .bigAction, #tlTown #infoSheet .bigBtn {box-shadow:0 6px 15px rgba(94,64,35,.24),inset 0 2px 0 rgba(255,255,255,.65),inset 0 -3px 0 rgba(72,48,25,.2)}
+#tlTown .mapCard canvas {background:linear-gradient(180deg,#dff3f7,#eef7dc)}
+@media (max-width:640px) {
+#tlTown #topbar {flex-wrap:wrap}
+#tlTown #homeResources {order:3;margin-left:auto}
+#tlTown .resPill {padding:5px 9px 5px 6px;font-size:12.5px}
+#tlTown #todayCard {top:calc(env(safe-area-inset-top,0px) + 108px);padding:10px 12px 10px;border-radius:21px;width:min(306px,calc(100vw - 88px))}
+#tlTown #todayCard h2 {font-size:16px}
+#tlTown #todayList {gap:4px;margin:7px 0 8px}
+#tlTown .todayItem {font-size:12.5px}
+#tlTown .todayItem .dot {width:21px;height:21px}
+#tlTown #todayAction {padding:9px;font-size:14px}
+body[data-scene="home"] #tlTown #sideTools {top:calc(env(safe-area-inset-top,0px) + 112px)}
+body[data-scene="cottage"] #tlTown #sideTools {top:calc(env(safe-area-inset-top,0px) + 112px)}
+#tlTown .seedGrid, #tlTown .shopGrid {grid-template-columns:1fr 1fr;gap:8px}
+#tlTown .seedCard, #tlTown .shopCard {padding:10px}
+#tlTown .seedCard .word {font-size:15.5px}
+#tlTown .panelTabs button {font-size:12.5px;padding:8px 2px}
+#tlTown #yardToggle {bottom:calc(124px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+#tlTown #yardToggle button {padding:6px 11px;font-size:12.5px}
+#tlTown #arrangeBar .selName, #tlTown #paveBar .selName {display:none}
+#tlTown #arrangeBar button, #tlTown #paveBar button {padding:8px 9px;font-size:12.5px}
+#tlTown .benefitGrid {grid-template-columns:1fr 1fr;gap:8px}
+#tlTown .benefitCard {padding:11px}
+}
+@media (max-width:430px) {
+#tlTown #zoneName {font-size:13px}
+#tlTown #bottomNav button {font-size:13px;gap:4px;padding:10px 2px}
+#tlTown #bottomNav button svg {width:17px;height:17px}
+#tlTown #coinCapsule {font-size:13px;padding:6px 11px 6px 8px}
+#tlTown #hint {font-size:11.5px;padding:6px 13px}
+/* 侧边工具移到右上（金币下方），不再压住画面中部的人物/门牌标签 */
+#tlTown #sideTools {top:calc(env(safe-area-inset-top,0px) + 64px);right:8px;gap:6px}
+#tlTown #sideTools button {width:40px;height:40px;font-size:17px}
+#tlTown #sideTools svg {width:18px;height:18px}
+#tlTown .iconBtn {width:36px;height:36px}
+#tlTown #mapGrid {gap:9px}
+#tlTown .sheet {padding:16px;border-radius:24px}
+#tlTown #quick button {padding:7px 11px;font-size:13px}
+}
+@media (prefers-reduced-motion:reduce) {
+#tlTown .sheet {animation:none}
+#tlTown #toast, #tlTown #quick, #tlTown #sayBar, #tlTown #fade, #tlTown #loading {transition:none}
+#tlTown #loading .spin {animation:none}
+}
+
+/* === TeamLingua Platform Shell, Topbar, Unhomed Banner & Overlays === */
 /* TeamLingua Town (Mia 3D Clay Isometric Frontend + TeamLingua Integration) */
 body.tltown-on #tl69Tabs,body.tltown-on #tl69Kiwi,body.tltown-on #firstQBanner{display:none!important}
 body.tltown-on #loginModal{display:none!important}
@@ -64,212 +443,28 @@ body.tltown-yard-farm #tlFarm.tf-wide .tf-fabs{left:calc(var(--tf-stage-l) + var
 @keyframes ttSceneIn{from{opacity:0;transform:scale(.98)}to{opacity:1;transform:none}}
 .tt-cafe.tt-in,.tt-yard.tt-in{animation:ttSceneIn .22s ease}
 
-/* === Scoped Mia Town Styles === */
-#tlTown, #tlTown *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  #tlTown, #tlTown{margin:0;height:100%;overflow:hidden}
-  #tlTown{
-    font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,-apple-system,"Segoe UI",sans-serif;
-    background:#a8dcf2;color:#17323e;
-    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
-    user-select:none;-webkit-user-select:none;touch-action:none;
-  }
-  #tlTown #stage{position:fixed;inset:0}
-  #tlTown #game{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:pointer}
-  /* ---------- Apple Liquid Glass ---------- */
-  #tlTown .glass{
-    background:linear-gradient(135deg,rgba(255,252,245,.82),rgba(255,248,236,.68) 60%,rgba(246,241,228,.74));
-    -webkit-backdrop-filter:blur(14px) saturate(1.45);backdrop-filter:blur(14px) saturate(1.45);
-    border:1px solid rgba(255,255,255,.88);
-    box-shadow:0 6px 20px rgba(96,68,34,.14),inset 0 1px 0 rgba(255,255,255,.95),inset 0 -1px 0 rgba(226,204,170,.28);
-  }
-  #tlTown button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;min-height:2.25rem}
-  #tlTown button:active{transform:scale(.96)}
-  /* ---------- top bar ---------- */
-  #tlTown #topbar{position:absolute;top:calc(env(safe-area-inset-top,0px) + 10px);left:10px;right:10px;
-    display:flex;justify-content:space-between;align-items:center;gap:8px;pointer-events:none;z-index:20}
-  #tlTown #zoneCapsule{pointer-events:auto;display:flex;align-items:center;gap:2px;padding:0 2px 0 4px}
-  #tlTown #zoneName{font-size:13.5px;font-weight:800;letter-spacing:.01em;white-space:nowrap;padding-right:4px;color:#3d2f1e}
-  #tlTown #zoneName small{font-weight:600;color:#8a7254}
-  #tlTown .iconBtn{width:32px;height:32px;min-height:32px;border-radius:50%;display:grid;place-items:center;color:#5f4a2e;transition:background .15s}
-  #tlTown .iconBtn:hover{background:rgba(255,255,255,.7);color:#b06d14}
-  #tlTown .iconBtn svg{width:18px;height:18px}
-  #tlTown #coinCapsule{pointer-events:auto;display:flex;align-items:center;gap:5px;border-radius:999px;padding:5px 12px 5px 6px;min-height:38px;
-    font-weight:800;font-size:13.5px;color:#7a5200;white-space:nowrap}
-  #tlTown .coinDot{width:21px;height:21px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:900;color:#8a5a00;
-    background:radial-gradient(circle at 35% 30%,#ffe9a3,#ffc93c 60%,#e79b00);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.65),0 2px 5px rgba(180,120,0,.35)}
-  /* ---------- zoom / recenter (compact unified vertical capsule) ---------- */
-  #tlTown #sideTools{position:absolute;right:10px;top:calc(env(safe-area-inset-top,0px) + 56px);z-index:20;display:flex;flex-direction:column;align-items:center;gap:1px;padding:3px;border-radius:999px}
-  #tlTown #sideTools button{width:34px;height:34px;min-height:34px;border-radius:50%;display:grid;place-items:center;font-size:17px;font-weight:800;color:#5f4a2e}
-  #tlTown #sideTools button:hover{background:rgba(255,255,255,.65)}
-  #tlTown #sideTools svg{width:16px;height:16px}
-  /* ---------- hint + toast ---------- */
-  #tlTown #hint{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(88px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
-    z-index:15;border-radius:999px;padding:7px 16px;font-size:12.5px;font-weight:700;color:#2c5a72;white-space:nowrap;
-    max-width:92vw;overflow:hidden;text-overflow:ellipsis;
-    transition:opacity .5s;pointer-events:none}
-  #tlTown #toast{position:absolute;left:50%;top:calc(env(safe-area-inset-top,0px) + 66px);transform:translate(-50%,-8px);z-index:40;
-    border-radius:16px;padding:9px 18px;font-size:13.5px;font-weight:700;color:#17323e;max-width:min(92vw,480px);text-align:center;
-    opacity:0;pointer-events:none;transition:opacity .25s,transform .25s}
-  #tlTown #toast.show{opacity:1;transform:translate(-50%,0)}
-  /* ---------- quick capsule ---------- */
-  #tlTown #quick{position:absolute;left:50%;transform:translate(-50%,10px);z-index:22;display:none;align-items:center;gap:2px;
-    bottom:calc(92px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
-    border-radius:999px;padding:4px;opacity:0;pointer-events:none;transition:opacity .22s,transform .22s;white-space:nowrap}
-  #tlTown #quick.show{display:flex;opacity:1;transform:translate(-50%,0);pointer-events:auto}
-  #tlTown #quick button{display:flex;align-items:center;gap:5px;padding:7px 14px;border-radius:999px;font-size:13.5px;font-weight:800;color:#2c5a72}
-  #tlTown #quick button:hover{background:rgba(255,255,255,.65);color:#1b7fb8}
-  #tlTown #quick button svg{width:16px;height:16px}
-  #tlTown #quick .sep{width:1px;height:20px;background:rgba(23,80,107,.18)}
-  /* ---------- say bar ---------- */
-  #tlTown #sayBar{position:absolute;left:50%;transform:translate(-50%,10px);z-index:26;display:none;gap:6px;align-items:center;
-    bottom:calc(92px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
-    border-radius:999px;padding:5px 5px 5px 16px;opacity:0;pointer-events:none;transition:opacity .22s,transform .22s;width:min(92vw,430px)}
-  #tlTown #sayBar.show{display:flex;opacity:1;transform:translate(-50%,0);pointer-events:auto}
-  #tlTown #sayInput{flex:1;min-width:0;border:0;background:transparent;font:inherit;font-size:14px;color:#17323e;outline:none;min-height:2.25rem}
-  #tlTown #saySend{background:linear-gradient(180deg,#5cc8ee,#2f9be8);color:#fff;font-weight:800;border-radius:999px;padding:8px 18px;font-size:13.5px;
-    box-shadow:0 4px 12px rgba(47,155,232,.45),inset 0 1px 0 rgba(255,255,255,.65)}
-  /* ---------- bottom nav (single row) ---------- */
-  #tlTown #bottomNav{position:absolute;left:50%;transform:translateX(-50%);z-index:20;
-    bottom:calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
-    display:flex;flex-direction:row;flex-wrap:nowrap;gap:2px;border-radius:999px;padding:5px;width:min(94vw,460px)}
-  #tlTown #bottomNav button{flex:1 1 0;display:flex;flex-direction:row;align-items:center;justify-content:center;gap:6px;
-    padding:9px 2px;border-radius:999px;font-size:14px;font-weight:800;color:#2c5a72;white-space:nowrap}
-  #tlTown #bottomNav button svg{width:19px;height:19px;flex:none}
-  #tlTown #bottomNav button.active{background:linear-gradient(180deg,rgba(255,255,255,.96),rgba(226,245,253,.92));color:#1b7fb8;
-    box-shadow:0 4px 14px rgba(31,90,120,.25),inset 0 1px 0 #fff}
-  /* ---------- modals / sheets ---------- */
-  #tlTown .overlay{position:absolute;inset:0;z-index:50;display:none;place-items:center;padding:16px;
-    background:rgba(20,60,85,.25);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
-  #tlTown .overlay.open{display:grid}
-  #tlTown .sheet{border-radius:28px;padding:20px;width:min(94vw,560px);max-height:min(86vh,760px);overflow:auto;
-    animation:pop .28s cubic-bezier(.2,1.4,.4,1)}
-  @keyframes pop{from{transform:scale(.92) translateY(14px);opacity:0}}
-  #tlTown .sheet h2{margin:0 0 4px;font-size:19px}
-  #tlTown .sheet .sub{margin:0 0 14px;font-size:13px;color:#4d7182}
-  #tlTown .sheetHead{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
-  #tlTown .closeBtn{width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.7);display:grid;place-items:center;font-size:16px;color:#2c5a72;flex:none;border:1px solid rgba(255,255,255,.85)}
-  #tlTown #mapGrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-  #tlTown .mapCard{border-radius:20px;padding:8px;text-align:left;background:rgba(255,255,255,.45);
-    border:1.5px solid rgba(255,255,255,.8);box-shadow:inset 0 1px 0 #fff,0 4px 14px rgba(23,60,80,.12)}
-  #tlTown .mapCard.current{border-color:#2f9be8;box-shadow:0 0 0 2px rgba(47,155,232,.45),inset 0 1px 0 #fff}
-  #tlTown .mapCard canvas{width:100%;height:auto;display:block;border-radius:12px;background:linear-gradient(180deg,#cdeefb,#eaf7dc)}
-  #tlTown .mapCard .mz{display:flex;flex-direction:column;align-items:flex-start;gap:1px;margin-top:8px}
-  #tlTown .mapCard .mz b{font-size:15px}
-  #tlTown .mapCard .mz span{font-size:11.5px;color:#4d7182;font-weight:600}
-  #tlTown .mapLegend{display:flex;gap:14px;flex-wrap:wrap;margin-top:14px;font-size:12px;color:#33586b;font-weight:600}
-  #tlTown .mapLegend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
-  #tlTown .listRow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:11px 12px;border-radius:18px;background:rgba(255,255,255,.45);margin-bottom:9px}
-  #tlTown .listRow:hover{background:rgba(255,255,255,.8)}
-  #tlTown .avatar{width:42px;height:42px;border-radius:50%;flex:none;display:grid;place-items:center;font-weight:800;color:#fff;font-size:16px;
-    box-shadow:inset 0 -4px 8px rgba(0,0,0,.18),inset 0 2px 3px rgba(255,255,255,.6)}
-  #tlTown .listRow .grow{flex:1;min-width:0}
-  #tlTown .listRow .grow b{font-size:15px;display:block}
-  #tlTown .listRow .grow span{font-size:12.5px;color:#4d7182}
-  #tlTown .badge{font-size:10.5px;font-weight:900;padding:2px 7px;border-radius:999px;vertical-align:2px;margin-left:5px}
-  #tlTown .badge.svip{background:linear-gradient(180deg,#ffe9a3,#ffc93c);color:#7a5200}
-  #tlTown .badge.vip{background:linear-gradient(180deg,#ffd9ec,#ff9ecb);color:#8a2456}
-  #tlTown .goBtn{background:linear-gradient(180deg,#5cc8ee,#2f9be8);color:#fff;font-weight:800;border-radius:999px;padding:8px 16px;font-size:13px;flex:none;box-shadow:0 3px 9px rgba(47,155,232,.4)}
-  #tlTown .swatches{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0 4px}
-  #tlTown .swatch{width:52px;height:52px;border-radius:18px;border:2.5px solid rgba(255,255,255,.9);box-shadow:0 4px 12px rgba(23,60,80,.2),inset 0 2px 4px rgba(255,255,255,.7)}
-  #tlTown .swatch.sel{border-color:#2f9be8;box-shadow:0 0 0 3px rgba(47,155,232,.35)}
-  #tlTown .hairRow{display:flex;gap:10px;flex-wrap:wrap}
-  #tlTown .hairBtn{padding:9px 18px;border-radius:999px;background:rgba(255,255,255,.5);font-weight:700;font-size:13.5px;color:#2c5a72}
-  #tlTown .hairBtn.sel{background:linear-gradient(180deg,#5cc8ee,#2f9be8);color:#fff}
-  #tlTown #infoSheet .bigBtn{width:100%;margin-top:14px;padding:13px;border-radius:999px;font-size:15px;font-weight:800;color:#fff;
-    background:linear-gradient(180deg,#5cc8ee,#2f9be8);box-shadow:0 6px 16px rgba(47,155,232,.45),inset 0 1px 0 rgba(255,255,255,.65)}
-  #tlTown #fade{position:absolute;inset:0;background:#fff6e2;opacity:0;pointer-events:none;transition:opacity .3s;z-index:45}
-  #tlTown #loading{position:absolute;inset:0;z-index:60;display:grid;place-items:center;background:linear-gradient(180deg,#a8dcf2,#e8f7e8);
-    transition:opacity .55s;font-weight:800;color:#2c5a72;font-size:15px;letter-spacing:.04em}
-  #tlTown #loading.done{opacity:0;pointer-events:none}
-  #tlTown #loading .spin{width:44px;height:44px;margin:0 auto 12px;border-radius:50%;
-    border:5px solid rgba(255,255,255,.75);border-top-color:#2f9be8;animation:spin .9s linear infinite}
-  @keyframes spin{to{transform:rotate(360deg)}}
-  #tlTown button:focus-visible, #tlTown input:focus-visible{outline:3px solid rgba(47,155,232,.65);outline-offset:2px}
-  @media (max-width:430px){
-    #tlTown #topbar{top:calc(env(safe-area-inset-top,0px) + 8px);left:8px;right:8px;gap:6px}
-    #tlTown #topLeftWrap{padding:2px 4px 2px 3px;min-height:34px;max-width:calc(100vw - 96px)}
-    #tlTown #backHomeBtn{padding:4px 7px 4px 5px;font-size:12px;min-height:28px}
-    #tlTown #zoneName{font-size:12.5px}
-    #tlTown .iconBtn{width:30px;height:30px;min-height:30px}
-    #tlTown .iconBtn svg{width:16px;height:16px}
-    #tlTown #coinCapsule{font-size:12.5px;padding:4px 9px 4px 5px;min-height:34px}
-    #tlTown .coinDot{width:19px;height:19px;font-size:10.5px}
-    #tlTown #sideTools{top:calc(env(safe-area-inset-top,0px) + 48px);right:8px;padding:2px}
-    #tlTown #sideTools button{width:31px;height:31px;min-height:31px;font-size:16px}
-    #tlTown #sideTools svg{width:15px;height:15px}
-    #tlTown #unhomedBanner{top:calc(env(safe-area-inset-top,0px) + 48px);left:8px;right:48px;transform:none;max-width:none;justify-content:space-between;font-size:12px;padding:5px 6px 5px 10px;gap:6px}
-    #tlTown #bottomNav button{font-size:13px;gap:4px;padding:10px 2px}
-    #tlTown #bottomNav button svg{width:17px;height:17px}
-    #tlTown #hint{font-size:11.5px;padding:6px 13px}
-    #tlTown #mapGrid{gap:9px}
-    #tlTown .sheet{padding:16px;border-radius:24px}
-    #tlTown #quick button{padding:7px 11px;font-size:13px}
-  }
-  @media (prefers-reduced-motion:reduce){#tlTown .sheet{animation:none}#tlTown #toast, #tlTown #quick, #tlTown #sayBar, #tlTown #fade, #tlTown #loading{transition:none}
-    #tlTown #loading .spin{animation:none}}
-
-/* T-220b: owner profile card */
-.tt-prof{display:flex;align-items:center;gap:14px;margin:2px 0 12px}
-.tt-prof-fig{flex:none;width:84px;height:104px;border-radius:18px;background:linear-gradient(180deg,#fff7e6,#f3e3c4);border:1.5px solid #ead9b5;display:grid;place-items:center;overflow:hidden}
-.tt-fig{position:relative;display:block;width:76px;height:98px}
-.tt-fig img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
-.tt-fig-txt{display:grid;place-items:center;font-size:34px;font-weight:900;color:#8a6a3a}
-.tt-prof-main{min-width:0;flex:1}
-.tt-prof-name{display:flex;align-items:center;flex-wrap:wrap;gap:6px;font-size:18px;color:#17323e}
-.tt-prof-name b{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.tt-prof-me{font-size:11px;font-weight:800;padding:1px 7px;border-radius:999px;background:#e6f6ee;color:#16824c}
-.tt-prof-sub{margin-top:4px;font-size:13px;color:#5d7480;font-weight:600}
-.tt-prof-acts{margin-top:6px}
-.tt-prof-friend{display:inline-flex;align-items:center;padding:8px 12px;border-radius:14px;font-size:13px;font-weight:800;background:rgba(255,255,255,.6);color:#4a6b7c}
-
-/* T-220b: chatroom dress-up shown above Town */
-body.tltown-dress #crPage{display:block!important;position:fixed!important;inset:0!important;z-index:240!important;bottom:0!important}
-body.tltown-dress #crPage > :not(#crDress):not(#crToast){display:none!important}
-body.tltown-dress #loginModal{display:none!important}
-
-/* T-220b: personal yard top layout — one tidy row: [返回小镇] [title + stats] …… [actions] */
-body.tltown-yard-farm #ttBackStreet{top:calc(10px + env(safe-area-inset-top,0px));left:10px;height:36px;line-height:34px;padding:0 13px;font-size:13px}
-body.tltown-yard-farm #tlFarm .tf-top{top:calc(10px + env(safe-area-inset-top,0px))!important;left:118px!important;right:10px!important;
-  flex-direction:row!important;flex-wrap:wrap!important;align-items:center!important;gap:6px!important;padding:0!important;max-width:none!important}
-body.tltown-yard-farm #tlFarm .tf-title{display:inline-flex;align-items:center;gap:4px;height:36px;padding:0 13px;border-radius:999px;white-space:nowrap;
-  background:rgba(255,250,240,.9);border:1px solid rgba(234,217,181,.95);box-shadow:0 4px 14px rgba(80,56,24,.12);font-weight:800;font-size:13px;color:#4a3519}
-body.tltown-yard-farm #tlFarm .tf-visit{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-body.tltown-yard-farm #tlFarm .tf-visit .tf-backbtn{height:36px;border-radius:999px}
-body.tltown-yard-farm #tlFarm .tf-pills{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
-body.tltown-yard-farm #tlFarm .tf-pill{height:30px;padding:0 10px!important;font-size:12.5px!important}
-body.tltown-yard-farm #tlFarm .tf-chips{flex-basis:100%;margin-top:0}
-body.tltown-yard-farm #tlFarm .tf-fabs{top:calc(56px + env(safe-area-inset-top,0px))!important;right:10px!important;left:auto!important;bottom:auto!important;
-  flex-direction:row!important;gap:4px!important;padding:5px 6px;border-radius:22px;background:rgba(255,250,240,.86);border:1px solid rgba(234,217,181,.92);
-  box-shadow:0 6px 18px rgba(80,56,24,.14);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
-body.tltown-yard-farm #tlFarm.tf-wide .tf-fabs{left:auto!important;right:16px!important;top:calc(10px + env(safe-area-inset-top,0px))!important}
-body.tltown-yard-farm #tlFarm .tf-fab{width:54px!important;flex:none!important}
-body.tltown-yard-farm #tlFarm .tf-fab .i{width:40px;height:40px;font-size:19px;box-shadow:0 2px 0 #d9c39a,0 3px 8px rgba(70,50,10,.14)}
-body.tltown-yard-farm #tlFarm .tf-fab .l{font-size:10.5px;text-shadow:none}
-@media (max-width:600px){
-  body.tltown-yard-farm #tlFarm .tf-top{left:106px!important;right:8px!important;gap:5px!important}
-  body.tltown-yard-farm #ttBackStreet{left:8px;padding:0 10px;font-size:12.5px}
-  body.tltown-yard-farm #tlFarm .tf-title{height:36px;padding:0 10px;font-size:12.5px;max-width:100%;overflow:hidden;text-overflow:ellipsis}
-  body.tltown-yard-farm #tlFarm .tf-pills{flex-basis:100%;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
-  body.tltown-yard-farm #tlFarm .tf-pills::-webkit-scrollbar{display:none}
-  body.tltown-yard-farm #tlFarm .tf-pill{flex:0 0 auto;height:28px}
-  body.tltown-yard-farm #tlFarm .tf-fabs{top:calc(92px + env(safe-area-inset-top,0px))!important;left:8px!important;right:8px!important;justify-content:space-between;gap:2px!important;padding:5px 4px}
-  body.tltown-yard-farm #tlFarm .tf-fab{flex:1 1 0!important;width:auto!important;min-width:0}
-}
-
-/* T-222: Mia v2 Town Center minimap wide card + Station travel panel */
-#tlTown .mapCard.wide{grid-column:1/-1}
-#tlTown #stationSheet{width:min(94vw,480px)}
-#tlTown .stationRow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px 13px;border-radius:18px;background:rgba(255,255,255,.55);margin-bottom:9px;border:1.5px solid rgba(255,255,255,.8)}
-#tlTown .stationRow:hover{background:rgba(255,255,255,.88)}
-#tlTown .stationRow.home{background:linear-gradient(135deg,rgba(255,233,163,.78),rgba(255,255,255,.6));border-color:rgba(231,155,0,.55)}
-#tlTown .zoneIcon{width:44px;height:44px;border-radius:15px;flex:none;display:grid;place-items:center;color:#fff;box-shadow:inset 0 -5px 9px rgba(0,0,0,.16),inset 0 2px 3px rgba(255,255,255,.55)}
-#tlTown .zoneIcon svg{width:24px;height:24px}
-#tlTown .stationRow .grow{flex:1;min-width:0}
-#tlTown .stationRow .grow b{font-size:15.5px;display:block;color:#17323e}
-#tlTown .stationRow .grow span{font-size:12.5px;color:#4d7182}
-#tlTown .stationSep{display:flex;align-items:center;gap:10px;margin:14px 2px 11px;font-size:12px;font-weight:800;color:#4d7182;letter-spacing:.06em}
-#tlTown .stationSep::before,#tlTown .stationSep::after{content:"";flex:1;height:1px;background:rgba(23,80,107,.18)}
-
+/* === TeamLingua Dress-up Back Label === */
 /* T223: 从小镇进入换装时，返回按钮显示「返回小镇」 */
 body.tltown-dress #crDress .cr-dtop .cr-cb.tt-dress-from-town{width:auto!important;min-width:36px;padding:0 12px 0 8px!important;display:inline-flex!important;align-items:center;gap:2px;border-radius:999px!important}
 body.tltown-dress #crDress .cr-dtop .tt-dress-back{font-size:13px;font-weight:700;white-space:nowrap;line-height:1}
+
+#tlTown #zoneCapsule{background:none;border:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;padding:0;min-height:30px}
+#tlTown #yardToggle.tl-hide-preview{display:none!important}
+#tlTown #topLeftWrap{overflow:hidden}#tlTown #zoneCapsule{min-width:0;overflow:hidden}#tlTown #zoneName{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+
+/* Mobile top bar: short titles, no ellipsis, keep icon buttons full size */
+#tlTown #zoneName .znShort { display: none; }
+#tlTown #unhomedBanner .uhShort { display: none; }
+#tlTown #topLeftWrap .iconBtn, #tlTown #backHomeBtn { flex: none; }
+@media (max-width: 640px) {
+  #tlTown #zoneName .znFull { display: none; }
+  #tlTown #zoneName .znShort { display: inline; }
+  #tlTown #zoneName { overflow: visible; text-overflow: clip; max-width: none; }
+  #tlTown #topLeftWrap { overflow: visible; }
+  #tlTown #unhomedBanner .uhFull { display: none; }
+  #tlTown #unhomedBanner .uhShort { display: inline; }
+}
+
+@media (max-width: 640px) {
+  #tlTown #unhomedBanner .uhText { flex: none; overflow: visible; text-overflow: clip; }
+}
