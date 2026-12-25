@@ -139,6 +139,15 @@
     var tr = myTier();
     return tr === "y" || tr === "q" || tr === "m";
   }
+  function isAnnualVip() {
+    return myTier() === "y";
+  }
+  function annualOnlyPlot(n) {
+    return +n === 1;   // 海#1 年费 VIP（SVIP）专用地块
+  }
+  function openMembership() {
+    try { if (typeof window.openMemberModal === "function") window.openMemberModal(); } catch (_) {}
+  }
   function normTier(v) {
     if (v === "y" || v === "SVIP") return "y";
     if (v === "q" || v === "VIP+") return "q";
@@ -300,6 +309,7 @@
 
   function claimErrorText(code) {
     if (code === "vip_required") return t("VIP 庄园仅限会员入住", "VIP estates require membership");
+    if (code === "annual_vip_only") return t("海#1 是年费 VIP 专用地块，升级年费会员即可入住", "Bay #1 is reserved for Annual VIP (SVIP) members");
     if (code === "plot_taken") return t("这块地刚刚被别人抢先啦", "This plot was just claimed");
     if (code === "already_has_plot") return t("你已经有家啦，可以用搬家券搬家", "You already have a home; use a voucher to move");
     if (code === "need_voucher") return t("搬家需要 1 张搬家券（可在小镇商店购买）", "Moving requires 1 relocation voucher");
@@ -566,6 +576,11 @@
   /* ---------------- Claim / Move Plot ---------------- */
   function claimPlot(plotNo, moving) {
     plotNo = +plotNo;
+    if (annualOnlyPlot(plotNo) && myTier() && !isAnnualVip()) {   // 档位未知时交给后端 annual_vip_only 判定
+      toast(claimErrorText("annual_vip_only"));
+      openMembership();
+      return;
+    }
     if (vipPrime(plotNo) && !isVip()) {
       toast(claimErrorText("vip_required"));
       return;
@@ -604,6 +619,7 @@
     rpc(fn, { p_district_no: S.district, p_plot_no: plotNo }).then(function (r) {
       if (!r || r.ok === false) {
         toast(claimErrorText(r && r.error));
+        if (r && (r.error === "annual_vip_only" || r.error === "vip_required")) openMembership();
         return;
       }
       S.myPlot = (r.plot && r.plot.plot_no) ? r.plot : { plot_no: plotNo, zone: zoneOfPlot(plotNo), vip_prime: vipPrime(plotNo), owner_id: uid(), owner_name: meName() };
@@ -1219,6 +1235,12 @@
       var occupied = srvPlot ? !!srvPlot.owner_id : !!(uiPlot && uiPlot.occupied);
       if (occupied) {
         showOwnerCard(plotId, srvPlot, uiPlot);
+        return;
+      }
+      // Empty plot: 海#1 is Annual VIP (SVIP) only
+      if (annualOnlyPlot(plotId) && myTier() && !isAnnualVip()) {
+        toast(claimErrorText("annual_vip_only"));
+        openMembership();
         return;
       }
       // Empty plot: VIP estates are members-only

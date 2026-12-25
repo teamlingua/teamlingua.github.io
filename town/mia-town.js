@@ -82,7 +82,7 @@ const FEATURE_NAMES = { "wishing-tree": "许愿大树", "fishing": "湖畔钓鱼
   "market-stall": "市集摊位", "notice-board": "公告栏", "photo-spot": "合影点" };
 const ZONE_SHORT = { bay: "海", market: "商", forest: "溪", hill: "山" };
 const plotCode = p => (p && ZONE_SHORT[p.zone] ? ZONE_SHORT[p.zone] : "") + "#" + (p ? p.id : "");
-const PLOT_OWNERS = { 1:"Sofia", 2:"WeiWei", 3:"Mia", 4:"Lily", 5:"Ken", 7:"林小雨", 9:"Amy", 10:"Tom", 11:"Grace", 12:"Yuki",
+const PLOT_OWNERS = { 1:"WeiWei", 2:"linxiaoyu_nz", 3:"lxt", 4:"Oi", 5:"Ken", 7:"林小雨", 9:"Amy", 10:"Tom", 11:"Grace", 12:"Yuki",
   14:"Leo", 15:"Hana", 16:"Nora", 17:"Ben", 19:"Olivia", 20:"Emma", 21:"Lucas", 23:"Ava", 24:"Noah",
   25:"Maya", 27:"Ethan", 28:"Ruby", 30:"Jack" };   // #26/#29 待入住（森林溪谷北组团）
 const VENUE_DEFS = [
@@ -108,6 +108,7 @@ function makeZone(id) {
     rect(x, y, w, h, "lawn");
     const p = { id: pid, zone: id, x, y, w, h, gateSide, vip: !!vip,
       occupied: pid in PLOT_OWNERS, owner: PLOT_OWNERS[pid] || null, variant: pid % 3 };
+    if (id === "bay" && pid === 1) p.annualVip = true;   // 海#1 年费 VIP（SVIP）专用地块
     p.gate = gateOf(p);
     if (p.vip && gateSide === "W") {                   // 院门南移：与房门步道同轴
       const gateV = Math.floor(h / 2) + 2.5;
@@ -5596,9 +5597,10 @@ function render(time) {
     const q = project(p.gate.gx + p.gate.dx * .62, p.gate.gy + p.gate.dy * .62, 0);
     const code = plotCode(p);
     if (p.vip) addLabel(q.x, q.y + 15, [
-      { badgeTier: (p.occupied && p.ownerTier) ? p.ownerTier : "m" },
+      { badgeTier: (p.occupied && p.ownerTier) ? p.ownerTier : (p.annualVip ? "y" : "m") },
       { text: " " + code + " ", color: "#8a5a00" },
-      { text: p.occupied ? p.owner : "会员大庄园", color: "#6d4500" }],
+      { text: p.occupied ? p.owner : (p.annualVip ? "年费VIP专用" : "会员大庄园"), color: "#6d4500" }]
+      .concat(p.annualVip && p.occupied ? [{ text: " · SVIP专享", color: "#8a5a00" }] : []),
       { bg: "#ffd76a", border: "#e79b00", size: 11.5, weight: 800 }, 2);
     else if (p.occupied) addLabel(q.x, q.y + 15, [
       { text: code + " · ", color: "#9a7a55" }, { text: p.owner, color: "#17323e" }]
@@ -6029,8 +6031,8 @@ function openPlotInfo(p) {
       "进入家园", () => enterHome());
     return;
   }
-  if (p.vip) showInfo("♛ " + code + " · " + (p.occupied ? p.owner + " 的庄园" : "VIP 大庄园"),
-    zoneName + " · 私人庭院 / 泳池 / 喷泉 / 石质拱门" + (p.occupied ? "" : " · 待入住"),
+  if (p.vip) showInfo("♛ " + code + " · " + (p.occupied ? p.owner + " 的庄园" : (p.annualVip ? "年费 VIP 专用地块（SVIP）" : "VIP 大庄园")),
+    zoneName + (p.annualVip ? " · 年费 VIP 专用地块（SVIP）" : "") + " · 私人庭院 / 泳池 / 喷泉 / 石质拱门" + (p.occupied ? "" : " · 待入住"),
     p.occupied ? "进院参观" : "申请入住庄园",
     () => window.TownApp.onEnterPlot(p.id));
   else if (p.occupied) showInfo(code + " · " + p.owner + " 的小屋",
