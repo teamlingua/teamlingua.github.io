@@ -11,8 +11,7 @@
 #tlTown #game {position:absolute;inset:0;width:100%;height:100%;display:block;cursor:pointer}
 /* ---------- Apple Liquid Glass ---------- */
 #tlTown .glass {
-    background:linear-gradient(135deg,rgba(255,255,255,.62),rgba(255,255,255,.34) 55%,rgba(205,238,252,.45));
-    -webkit-backdrop-filter:blur(14px) saturate(1.55);backdrop-filter:blur(14px) saturate(1.55);
+    background:linear-gradient(135deg,rgba(255,255,255,.92),rgba(246,252,255,.88) 55%,rgba(232,246,254,.9));
     border:1px solid rgba(255,255,255,.78);
     box-shadow:0 8px 28px rgba(31,90,120,.22),inset 0 1px 0 rgba(255,255,255,.92),inset 0 -1px 0 rgba(255,255,255,.35);
   }
@@ -72,7 +71,7 @@
     box-shadow:0 4px 14px rgba(31,90,120,.25),inset 0 1px 0 #fff}
 /* ---------- modals / sheets ---------- */
 #tlTown .overlay {position:absolute;inset:0;z-index:50;display:none;place-items:center;padding:16px;
-    background:rgba(20,60,85,.25);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+    background:rgba(20,60,85,.36)}
 #tlTown .overlay.open {display:grid}
 #tlTown .sheet {border-radius:28px;padding:20px;width:min(94vw,560px);max-height:min(86vh,760px);overflow:auto;
     animation:pop .28s cubic-bezier(.2,1.4,.4,1)}
@@ -405,7 +404,7 @@ body.tltown-yard:not(.tltown-yard-farm) #tlFarm{display:none!important}
 #tlTown .tl-member-badge,.tt-sheet .tl-member-badge,.tt-yard-hud .tl-member-badge{vertical-align:middle;margin-left:4px}
 
 /* Shared TeamLingua Yard / Cafe / Shop / Sheet overlays */
-.tt-glass{background:rgba(255,255,255,.78);backdrop-filter:blur(20px) saturate(1.55);-webkit-backdrop-filter:blur(20px) saturate(1.55);border:1px solid rgba(255,255,255,.82);box-shadow:0 12px 32px rgba(20,52,74,.22),inset 0 1px 0 rgba(255,255,255,.92)}
+.tt-glass{background:rgba(255,255,255,.95);border:1px solid rgba(255,255,255,.9);box-shadow:0 12px 32px rgba(20,52,74,.22),inset 0 1px 0 rgba(255,255,255,.95)}
 .tt-btn{border:0;border-radius:14px;padding:9px 14px;font-weight:800;font-size:13.5px;cursor:pointer;background:rgba(255,255,255,.72);color:#17323e;box-shadow:0 2px 8px rgba(20,52,74,.1)}
 .tt-btn:active{transform:scale(.97)}
 .tt-btn.pri{background:linear-gradient(135deg,#2bb673,#159a57);color:#fff}
@@ -434,7 +433,7 @@ body.tltown-yard:not(.tltown-yard-farm) #tlFarm{display:none!important}
 .tt-yard-hud .tt-pill{padding:8px 14px;border-radius:999px;font-size:13px;font-weight:800;color:#17323e;white-space:nowrap}
 .tt-yard-acts{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:95;display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
 .tt-yard-acts button{border:0;border-radius:999px;padding:10px 14px;font-weight:800;font-size:13px;cursor:pointer;background:rgba(255,255,255,.88);color:#17323e;box-shadow:0 6px 18px rgba(15,40,60,.2)}
-#ttBackStreet{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));left:10px;z-index:98;border-radius:999px;padding:0 12px;height:34px;line-height:34px;font-weight:800;font-size:12.5px;color:#4a3519;background:rgba(255,250,240,.88);border:1px solid rgba(234,217,181,.92);box-shadow:0 4px 14px rgba(80,56,24,.14);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+#ttBackStreet{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));left:10px;z-index:98;border-radius:999px;padding:0 12px;height:34px;line-height:34px;font-weight:800;font-size:12.5px;color:#4a3519;background:rgba(255,250,240,.96);border:1px solid rgba(234,217,181,.94);box-shadow:0 4px 14px rgba(80,56,24,.14)}
 #ttBackStreet[hidden]{display:none!important}
 body.tltown-yard-farm #tlFarm .tf-top{top:calc(10px + env(safe-area-inset-top,0px))!important;padding-left:110px!important;gap:5px!important}
 body.tltown-yard-farm #tlFarm .tf-pill{background:rgba(255,250,240,.88)!important;border:1px solid rgba(234,217,181,.92)!important;box-shadow:0 4px 12px rgba(80,56,24,.12)!important;padding:4px 10px!important;font-size:12.5px!important}
@@ -468,3 +467,6 @@ body.tltown-dress #crDress .cr-dtop .tt-dress-back{font-size:13px;font-weight:70
 @media (max-width: 640px) {
   #tlTown #unhomedBanner .uhText { flex: none; overflow: visible; text-overflow: clip; }
 }
+
+#tlTown #lowFxBtn{font-size:17px}
+#tlTown #lowFxBtn.on{background:linear-gradient(135deg,#fff3c4,#ffe082);color:#8a5300;border-color:#f0c050}

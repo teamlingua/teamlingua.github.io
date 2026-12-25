@@ -1,7 +1,7 @@
 /* TeamLingua Town + Home v3 — Mia 3D Clay Isometric Engine (wrapped for TeamLingua) */
 (function () {
   "use strict";
-  const STAGE_HTML = "<div id=\"stage\">\n  <canvas id=\"game\" aria-label=\"小镇场景，点击小路走动\"></canvas>\n\n  <div id=\"topbar\">\n    <div id=\"topLeftWrap\" class=\"glass\">\n      <button type=\"button\" id=\"backHomeBtn\" title=\"返回 TeamLingua 首页\" aria-label=\"返回首页\">\n        <svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M15 18l-6-6 6-6\"/></svg>\n        <span>首页</span>\n      </button>\n      <span class=\"topSep\" aria-hidden=\"true\"></span>\n      <div id=\"zoneCapsule\">\n      <span id=\"zoneName\">小镇中心</span>\n      <button class=\"iconBtn\" id=\"mapBtn\" title=\"小地图\" aria-label=\"小地图\">\n        <svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M9 4 3.5 6v14L9 18l6 2 5.5-2V4L15 6 9 4Z\"/><path d=\"M9 4v14M15 6v14\"/></svg>\n      </button>\n      <button class=\"iconBtn\" id=\"themeBtn\" title=\"庭院风格\" aria-label=\"庭院风格\">\n        <svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 3a9 9 0 1 0 0 18c1.4 0 2-.9 2-1.8 0-.8-.6-1.3-.6-2.1 0-1 .8-1.6 2-1.6H18a3.5 3.5 0 0 0 3.5-3.4C21.3 7.4 17.1 3 12 3Z\"/><circle cx=\"7.5\" cy=\"10\" r=\"1.15\"/><circle cx=\"11\" cy=\"6.8\" r=\"1.15\"/><circle cx=\"15.5\" cy=\"9\" r=\"1.15\"/></svg>\n      </button>\n      <button class=\"iconBtn\" id=\"outfitBtn\" title=\"换装\" aria-label=\"换装\">\n        <svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M8.5 4.5 3 8l2.5 3L8 9.5V20h8V9.5l2.5 1.5L21 8l-5.5-3.5a3.5 3.5 0 0 1-7 0Z\"/></svg>\n      </button>\n      </div>\n    </div>\n    <div id=\"coinCapsule\" class=\"glass\"><span class=\"coinDot\">金</span><span id=\"coinNum\">12,580</span></div>\n    <div id=\"homeResources\" aria-label=\"家园资源\">\n      <button class=\"resPill star glass\" id=\"starPill\" title=\"星星：收获和学习可获得\"><span class=\"ric\">★</span><span id=\"starNum\">18</span></button>\n      <button class=\"resPill coin glass\" id=\"homeCoinPill\" title=\"金币\"><span class=\"ric\">金</span><span id=\"homeCoinNum\">12,580</span></button>\n      <button class=\"resPill basket glass\" id=\"basketPill\" title=\"菜篮\"><span class=\"ric\"><img src=\"town/assets/clay-kit/prop-basket.webp\" alt=\"\"></span><span id=\"basketNum\">1</span></button>\n    </div>\n  </div>\n\n  <div id=\"unhomedBanner\" class=\"glass\" hidden>\n    <span class=\"uhText\"><span class=\"uhFull\">🏠 还没安家？免费选一块空地吧</span><span class=\"uhShort\">🏠 还没安家？</span></span>\n    <button type=\"button\" id=\"uhPickBtn\">选空地</button>\n    <button type=\"button\" id=\"uhCloseBtn\" aria-label=\"关闭\">×</button>\n  </div>\n\n  <section id=\"todayCard\" class=\"glass\" aria-label=\"今天的家园待办\">\n    <h2>今天 <span class=\"todayBadge\">家园待办</span></h2>\n    <button id=\"todayClose\" aria-label=\"收起今天卡\">✕</button>\n    <div id=\"todayList\"></div>\n    <button id=\"todayAction\">开始处理</button>\n  </section>\n\n  <div id=\"yardToggle\" class=\"glass tl-hide-preview\" role=\"group\" aria-label=\"院子规格预览\">\n    <button data-yard=\"normal\">普通地基<span class=\"tag\">34×34 · 锁半区</span></button>\n    <button data-yard=\"member\">会员地基<span class=\"tag\">34×34 · 全开</span></button>\n  </div>\n\n  <div id=\"arrangeBar\" class=\"glass\" role=\"toolbar\" aria-label=\"布置工具\">\n    <span class=\"selName\" id=\"arrangeSelName\">布置模式</span>\n    <button id=\"arrangeRotate\">旋转</button>\n    <span class=\"sep\"></span>\n    <button id=\"arrangeStore\">收回仓库</button>\n    <span class=\"sep\"></span>\n    <button id=\"arrangeList\">上架市场</button>\n    <span class=\"sep\"></span>\n    <button id=\"arrangePave\">铺路</button>\n    <span class=\"sep\"></span>\n    <button id=\"arrangeDone\" class=\"primary\">完成</button>\n  </div>\n\n  <div id=\"paveBar\" class=\"glass\" role=\"toolbar\" aria-label=\"铺路工具\">\n    <span class=\"selName\">铺石头路</span>\n    <button data-pave=\"slab\">青石板</button>\n    <button data-pave=\"stepping\">汀步</button>\n    <button data-pave=\"boardwalk\">木栈道</button>\n    <button data-pave=\"erase\">擦除</button>\n    <span class=\"sep\"></span>\n    <button id=\"paveDone\" class=\"primary\">完成</button>\n  </div>\n\n  <div id=\"sideTools\">\n    <button class=\"glass\" id=\"zoomIn\" aria-label=\"放大\">+</button>\n    <button class=\"glass\" id=\"zoomOut\" aria-label=\"缩小\">−</button>\n    <button class=\"glass\" id=\"recenter\" aria-label=\"回到我身边\" title=\"回到我身边\">\n      <svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\"><circle cx=\"12\" cy=\"12\" r=\"3.2\"/><path d=\"M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3\"/></svg>\n    </button>\n  </div>\n\n  <div id=\"toast\" class=\"glass\" role=\"status\"></div>\n  <div id=\"hint\" class=\"glass\">点车站去各街区 · 点小路走动 · 拖动逛小镇</div>\n\n  <div id=\"quick\" class=\"glass\">\n    <button id=\"qGreet\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M7 11.5V21H4a1 1 0 0 1-1-1v-7.5A1.5 1.5 0 0 1 4.5 11H7Zm0 0 4.2-6.6A1.8 1.8 0 0 1 14.6 6L13.4 9.5H19a2 2 0 0 1 2 2.4l-1.2 6A2 2 0 0 1 17.8 19.5H7\"/></svg>打招呼</button>\n    <span class=\"sep\"></span>\n    <button id=\"qSay\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M21 12a8 8 0 0 1-8 8H4l2.3-2.9A8 8 0 1 1 21 12Z\"/><path d=\"M8.5 11h.01M12 11h.01M15.5 11h.01\"/></svg>说话</button>\n    <span class=\"sep\"></span>\n    <button id=\"qEnter\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M14 4h5a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-5\"/><path d=\"M3 12h11M10.5 7.5 15 12l-4.5 4.5\"/></svg><span id=\"qEnterText\">进院</span></button>\n  </div>\n\n  <form id=\"sayBar\" class=\"glass\">\n    <input id=\"sayInput\" maxlength=\"40\" placeholder=\"说点什么…\" autocomplete=\"off\" aria-label=\"说话内容\">\n    <button id=\"saySend\" type=\"submit\">发送</button>\n  </form>\n\n  <nav id=\"bottomNav\" class=\"glass\" aria-label=\"小镇菜单\">\n    <button data-tab=\"zone\" class=\"active\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M9 4 3.5 6v14L9 18l6 2 5.5-2V4L15 6 9 4Z\"/><path d=\"M9 4v14M15 6v14\"/></svg>街区</button>\n    <button data-tab=\"home\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m4 11 8-7 8 7\"/><path d=\"M6.5 9.5V20h11V9.5\"/><path d=\"M10 20v-5h4v5\"/></svg>我家</button>\n    <button data-tab=\"friends\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"9\" cy=\"8.5\" r=\"3.2\"/><path d=\"M3.5 20c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5\"/><path d=\"M15.5 5.8a3.2 3.2 0 0 1 0 5.9M17.8 15.4c1.6.7 2.5 2.2 2.9 4.6\"/></svg>好友</button>\n    <button data-tab=\"study\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5Z\"/><path d=\"M4 18V5.5M20 18H6.5A2.5 2.5 0 0 0 4 20.5\"/></svg>学习</button>\n  </nav>\n\n  <!-- minimap -->\n  <div class=\"overlay\" id=\"mapOverlay\">\n    <div class=\"sheet glass\" role=\"dialog\" aria-label=\"小地图\">\n      <div class=\"sheetHead\"><div><h2>小镇地图</h2><p class=\"sub\">小镇中心在中间，点任意街区直接过去逛逛</p></div>\n      <button class=\"closeBtn\" data-close=\"mapOverlay\" aria-label=\"关闭\">✕</button></div>\n      <div id=\"mapGrid\"></div>\n      <div class=\"mapLegend\">\n        <span><i style=\"background:#ffc93c\"></i>VIP 庄园</span>\n        <span><i style=\"background:#9b6dd6\"></i>公共场所</span>\n        <span><i style=\"background:#f4a259\"></i>住宅地</span>\n        <span><i style=\"background:#e63946;border-radius:50%\"></i>我在这里</span>\n      </div>\n    </div>\n  </div>\n\n  <!-- station travel panel -->\n  <div class=\"overlay\" id=\"stationOverlay\">\n    <div class=\"sheet glass\" id=\"stationSheet\" role=\"dialog\" aria-label=\"小镇车站\">\n      <div class=\"sheetHead\"><div><h2>小镇车站</h2><p class=\"sub\">回家，或者直达四个街区</p></div>\n      <button class=\"closeBtn\" data-close=\"stationOverlay\" aria-label=\"关闭\">✕</button></div>\n      <div id=\"stationBody\"></div>\n    </div>\n  </div>\n\n  <!-- outfit -->\n  <div class=\"overlay\" id=\"outfitOverlay\">\n    <div class=\"sheet glass\" role=\"dialog\" aria-label=\"换装\">\n      <div class=\"sheetHead\"><div><h2>换装</h2><p class=\"sub\">挑一套今天逛小镇的衣服</p></div>\n      <button class=\"closeBtn\" data-close=\"outfitOverlay\" aria-label=\"关闭\">✕</button></div>\n      <p class=\"sub\" style=\"margin-bottom:6px;font-weight:700;color:#33586b\">上衣颜色</p>\n      <div class=\"swatches\" id=\"outfitSwatches\"></div>\n      <p class=\"sub\" style=\"margin:16px 0 6px;font-weight:700;color:#33586b\">发型</p>\n      <div class=\"hairRow\" id=\"hairRow\"></div>\n    </div>\n  </div>\n\n  <!-- generic list sheet (friends / study) -->\n  <div class=\"overlay\" id=\"listOverlay\">\n    <div class=\"sheet glass\" role=\"dialog\">\n      <div class=\"sheetHead\"><div><h2 id=\"listTitle\"></h2><p class=\"sub\" id=\"listSub\"></p></div>\n      <button class=\"closeBtn\" data-close=\"listOverlay\" aria-label=\"关闭\">✕</button></div>\n      <div id=\"listBody\"></div>\n    </div>\n  </div>\n\n  <!-- plot / venue info -->\n  <div class=\"overlay\" id=\"infoOverlay\">\n    <div class=\"sheet glass\" id=\"infoSheet\" role=\"dialog\">\n      <div class=\"sheetHead\"><div><h2 id=\"infoTitle\"></h2><p class=\"sub\" id=\"infoSub\" style=\"margin-bottom:0\"></p></div>\n      <button class=\"closeBtn\" data-close=\"infoOverlay\" aria-label=\"关闭\">✕</button></div>\n      <button class=\"bigBtn\" id=\"infoAction\">进去看看</button>\n    </div>\n  </div>\n\n  <!-- home: seeds + basket (seed shop merged into planting flow) -->\n  <div class=\"overlay\" id=\"seedOverlay\">\n    <div class=\"sheet glass\" role=\"dialog\" aria-label=\"选种子\">\n      <div class=\"sheetHead\"><div><h2 id=\"seedTitle\">选一颗单词种子</h2><p class=\"sub\">种子就是单词，种下后边长边记；点喇叭听发音</p></div>\n      <button class=\"closeBtn\" data-close=\"seedOverlay\" aria-label=\"关闭\">✕</button></div>\n      <div id=\"basketBar\"></div>\n      <div class=\"seedGrid\" id=\"seedGrid\"></div>\n      <p class=\"ruleNote\">卖出规则：按每份标价结算；菜篮满 3 份时额外 +10% 新鲜奖励。收获 +1 星，星星累计达到要求即可解锁新菜地。</p>\n    </div>\n  </div>\n\n  <!-- home: visitors + friends -->\n  <div class=\"overlay\" id=\"visitorOverlay\">\n    <div class=\"sheet glass\" role=\"dialog\" aria-label=\"访客\">\n      <div class=\"sheetHead\"><div><h2>访客</h2><p class=\"sub\">谁来逛过、留了什么话，都收在这里</p></div>\n      <button class=\"closeBtn\" data-close=\"visitorOverlay\" aria-label=\"关闭\">✕</button></div>\n      <div class=\"panelTabs\" id=\"visitorTabs\">\n        <button data-vtab=\"visitors\" class=\"active\">访客动态</button>\n        <button data-vtab=\"friends\">好友</button>\n      </div>\n      <div id=\"visitorBody\"></div>\n    </div>\n  </div>\n\n  <!-- 布置 + 商店（院子商店 / 家具店 / 市场） -->\n  <div class=\"overlay\" id=\"decorateOverlay\">\n    <div class=\"sheet glass\" role=\"dialog\" aria-label=\"布置与商店\">\n      <div class=\"sheetHead\"><div><h2 id=\"decorateTitle\">布置与商店</h2><p class=\"sub\" id=\"decorateSub\">院子设施和家具都能自己布置、买卖</p></div>\n      <button class=\"closeBtn\" data-close=\"decorateOverlay\" aria-label=\"关闭\">✕</button></div>\n      <div id=\"homeValueBox\"></div>\n      <div class=\"panelTabs\" id=\"decorateTabs\">\n        <button data-dtab=\"arrange\" class=\"active\">布置</button>\n        <button data-dtab=\"yardShop\">院子商店</button>\n        <button data-dtab=\"furnitureShop\">家具店</button>\n        <button data-dtab=\"market\">市场</button>\n      </div>\n      <div id=\"decorateBody\"></div>\n    </div>\n  </div>\n\n  <!-- 邀请好友扩建菜地 -->\n  <div class=\"overlay\" id=\"inviteOverlay\">\n    <div class=\"sheet glass\" role=\"dialog\" aria-label=\"邀请好友\">\n      <div class=\"sheetHead\"><div><h2>邀请好友 · 开菜地</h2><p class=\"sub\">好友来小镇安家，你们各得一块新菜地</p></div>\n      <button class=\"closeBtn\" data-close=\"inviteOverlay\" aria-label=\"关闭\">✕</button></div>\n      <div id=\"inviteBody\"></div>\n    </div>\n  </div>\n\n  <!-- home: courtyard settings (yard size + theme) -->\n  <div class=\"overlay\" id=\"themeOverlay\">\n    <div class=\"sheet glass\" role=\"dialog\" aria-label=\"庭院设置\">\n      <div class=\"sheetHead\"><div><h2>庭院设置</h2><p class=\"sub\">同尺寸地基与庭院风格，风格装饰会整套落进院子里</p></div>\n      <button class=\"closeBtn\" data-close=\"themeOverlay\" aria-label=\"关闭\">✕</button></div>\n      <div id=\"yardSpecBox\"></div>\n      <div class=\"themeGrid\" id=\"themeGrid\"></div>\n    </div>\n  </div>\n\n  <!-- 会员权益（院子锁定半区 / 室内锁定半区 / 会员风格共用） -->\n  <div class=\"overlay\" id=\"membershipOverlay\">\n    <div class=\"sheet glass\" role=\"dialog\" aria-label=\"开通会员\">\n      <div class=\"sheetHead\"><div><h2>开通会员</h2><p class=\"sub\" id=\"membershipSub\">解锁更大的家园</p></div>\n      <button class=\"closeBtn\" data-close=\"membershipOverlay\" aria-label=\"关闭\">✕</button></div>\n      <div id=\"membershipBody\"></div>\n    </div>\n  </div>\n\n  <div id=\"fade\"></div>\n  <div id=\"loading\" aria-hidden=\"true\"><div><div class=\"spin\"></div>小镇加载中…</div></div>\n</div>";
+  const STAGE_HTML = "<div id=\"stage\">\n  <canvas id=\"game\" aria-label=\"小镇场景，点击小路走动\"></canvas>\n\n  <div id=\"topbar\">\n    <div id=\"topLeftWrap\" class=\"glass\">\n      <button type=\"button\" id=\"backHomeBtn\" title=\"返回 TeamLingua 首页\" aria-label=\"返回首页\">\n        <svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M15 18l-6-6 6-6\"/></svg>\n        <span>首页</span>\n      </button>\n      <span class=\"topSep\" aria-hidden=\"true\"></span>\n      <div id=\"zoneCapsule\">\n      <span id=\"zoneName\">小镇中心</span>\n      <button class=\"iconBtn\" id=\"mapBtn\" title=\"小地图\" aria-label=\"小地图\">\n        <svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M9 4 3.5 6v14L9 18l6 2 5.5-2V4L15 6 9 4Z\"/><path d=\"M9 4v14M15 6v14\"/></svg>\n      </button>\n      <button class=\"iconBtn\" id=\"themeBtn\" title=\"庭院风格\" aria-label=\"庭院风格\">\n        <svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 3a9 9 0 1 0 0 18c1.4 0 2-.9 2-1.8 0-.8-.6-1.3-.6-2.1 0-1 .8-1.6 2-1.6H18a3.5 3.5 0 0 0 3.5-3.4C21.3 7.4 17.1 3 12 3Z\"/><circle cx=\"7.5\" cy=\"10\" r=\"1.15\"/><circle cx=\"11\" cy=\"6.8\" r=\"1.15\"/><circle cx=\"15.5\" cy=\"9\" r=\"1.15\"/></svg>\n      </button>\n      <button class=\"iconBtn\" id=\"outfitBtn\" title=\"换装\" aria-label=\"换装\">\n        <svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M8.5 4.5 3 8l2.5 3L8 9.5V20h8V9.5l2.5 1.5L21 8l-5.5-3.5a3.5 3.5 0 0 1-7 0Z\"/></svg>\n      </button>\n      </div>\n    </div>\n    <div id=\"coinCapsule\" class=\"glass\"><span class=\"coinDot\">金</span><span id=\"coinNum\">12,580</span></div>\n    <div id=\"homeResources\" aria-label=\"家园资源\">\n      <button class=\"resPill star glass\" id=\"starPill\" title=\"星星：收获和学习可获得\"><span class=\"ric\">★</span><span id=\"starNum\">18</span></button>\n      <button class=\"resPill coin glass\" id=\"homeCoinPill\" title=\"金币\"><span class=\"ric\">金</span><span id=\"homeCoinNum\">12,580</span></button>\n      <button class=\"resPill basket glass\" id=\"basketPill\" title=\"菜篮\"><span class=\"ric\"><img src=\"town/assets/clay-kit/prop-basket.webp\" alt=\"\"></span><span id=\"basketNum\">1</span></button>\n    </div>\n  </div>\n\n  <div id=\"unhomedBanner\" class=\"glass\" hidden>\n    <span class=\"uhText\"><span class=\"uhFull\">🏠 还没安家？免费选一块空地吧</span><span class=\"uhShort\">🏠 还没安家？</span></span>\n    <button type=\"button\" id=\"uhPickBtn\">选空地</button>\n    <button type=\"button\" id=\"uhCloseBtn\" aria-label=\"关闭\">×</button>\n  </div>\n\n  <section id=\"todayCard\" class=\"glass\" aria-label=\"今天的家园待办\">\n    <h2>今天 <span class=\"todayBadge\">家园待办</span></h2>\n    <button id=\"todayClose\" aria-label=\"收起今天卡\">✕</button>\n    <div id=\"todayList\"></div>\n    <button id=\"todayAction\">开始处理</button>\n  </section>\n\n  <div id=\"yardToggle\" class=\"glass tl-hide-preview\" role=\"group\" aria-label=\"院子规格预览\">\n    <button data-yard=\"normal\">普通地基<span class=\"tag\">34×34 · 锁半区</span></button>\n    <button data-yard=\"member\">会员地基<span class=\"tag\">34×34 · 全开</span></button>\n  </div>\n\n  <div id=\"arrangeBar\" class=\"glass\" role=\"toolbar\" aria-label=\"布置工具\">\n    <span class=\"selName\" id=\"arrangeSelName\">布置模式</span>\n    <button id=\"arrangeRotate\">旋转</button>\n    <span class=\"sep\"></span>\n    <button id=\"arrangeStore\">收回仓库</button>\n    <span class=\"sep\"></span>\n    <button id=\"arrangeList\">上架市场</button>\n    <span class=\"sep\"></span>\n    <button id=\"arrangePave\">铺路</button>\n    <span class=\"sep\"></span>\n    <button id=\"arrangeDone\" class=\"primary\">完成</button>\n  </div>\n\n  <div id=\"paveBar\" class=\"glass\" role=\"toolbar\" aria-label=\"铺路工具\">\n    <span class=\"selName\">铺石头路</span>\n    <button data-pave=\"slab\">青石板</button>\n    <button data-pave=\"stepping\">汀步</button>\n    <button data-pave=\"boardwalk\">木栈道</button>\n    <button data-pave=\"erase\">擦除</button>\n    <span class=\"sep\"></span>\n    <button id=\"paveDone\" class=\"primary\">完成</button>\n  </div>\n\n  <div id=\"sideTools\">\n    <button class=\"glass\" id=\"zoomIn\" aria-label=\"放大\">+</button>\n    <button class=\"glass\" id=\"zoomOut\" aria-label=\"缩小\">−</button>\n    <button class=\"glass\" id=\"recenter\" aria-label=\"回到我身边\" title=\"回到我身边\">\n      <svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\"><circle cx=\"12\" cy=\"12\" r=\"3.2\"/><path d=\"M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3\"/></svg>\n    </button>\n    <button class=\"glass\" id=\"lowFxBtn\" aria-label=\"低特效省电模式\" title=\"低特效省电模式\">⚡</button>\n  </div>\n\n  <div id=\"toast\" class=\"glass\" role=\"status\"></div>\n  <div id=\"hint\" class=\"glass\">点车站去各街区 · 点小路走动 · 拖动逛小镇</div>\n\n  <div id=\"quick\" class=\"glass\">\n    <button id=\"qGreet\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M7 11.5V21H4a1 1 0 0 1-1-1v-7.5A1.5 1.5 0 0 1 4.5 11H7Zm0 0 4.2-6.6A1.8 1.8 0 0 1 14.6 6L13.4 9.5H19a2 2 0 0 1 2 2.4l-1.2 6A2 2 0 0 1 17.8 19.5H7\"/></svg>打招呼</button>\n    <span class=\"sep\"></span>\n    <button id=\"qSay\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M21 12a8 8 0 0 1-8 8H4l2.3-2.9A8 8 0 1 1 21 12Z\"/><path d=\"M8.5 11h.01M12 11h.01M15.5 11h.01\"/></svg>说话</button>\n    <span class=\"sep\"></span>\n    <button id=\"qEnter\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M14 4h5a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-5\"/><path d=\"M3 12h11M10.5 7.5 15 12l-4.5 4.5\"/></svg><span id=\"qEnterText\">进院</span></button>\n  </div>\n\n  <form id=\"sayBar\" class=\"glass\">\n    <input id=\"sayInput\" maxlength=\"40\" placeholder=\"说点什么…\" autocomplete=\"off\" aria-label=\"说话内容\">\n    <button id=\"saySend\" type=\"submit\">发送</button>\n  </form>\n\n  <nav id=\"bottomNav\" class=\"glass\" aria-label=\"小镇菜单\">\n    <button data-tab=\"zone\" class=\"active\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M9 4 3.5 6v14L9 18l6 2 5.5-2V4L15 6 9 4Z\"/><path d=\"M9 4v14M15 6v14\"/></svg>街区</button>\n    <button data-tab=\"home\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m4 11 8-7 8 7\"/><path d=\"M6.5 9.5V20h11V9.5\"/><path d=\"M10 20v-5h4v5\"/></svg>我家</button>\n    <button data-tab=\"friends\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"9\" cy=\"8.5\" r=\"3.2\"/><path d=\"M3.5 20c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5\"/><path d=\"M15.5 5.8a3.2 3.2 0 0 1 0 5.9M17.8 15.4c1.6.7 2.5 2.2 2.9 4.6\"/></svg>好友</button>\n    <button data-tab=\"study\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5Z\"/><path d=\"M4 18V5.5M20 18H6.5A2.5 2.5 0 0 0 4 20.5\"/></svg>学习</button>\n  </nav>\n\n  <!-- minimap -->\n  <div class=\"overlay\" id=\"mapOverlay\">\n    <div class=\"sheet glass\" role=\"dialog\" aria-label=\"小地图\">\n      <div class=\"sheetHead\"><div><h2>小镇地图</h2><p class=\"sub\">小镇中心在中间，点任意街区直接过去逛逛</p></div>\n      <button class=\"closeBtn\" data-close=\"mapOverlay\" aria-label=\"关闭\">✕</button></div>\n      <div id=\"mapGrid\"></div>\n      <div class=\"mapLegend\">\n        <span><i style=\"background:#ffc93c\"></i>VIP 庄园</span>\n        <span><i style=\"background:#9b6dd6\"></i>公共场所</span>\n        <span><i style=\"background:#f4a259\"></i>住宅地</span>\n        <span><i style=\"background:#e63946;border-radius:50%\"></i>我在这里</span>\n      </div>\n    </div>\n  </div>\n\n  <!-- station travel panel -->\n  <div class=\"overlay\" id=\"stationOverlay\">\n    <div class=\"sheet glass\" id=\"stationSheet\" role=\"dialog\" aria-label=\"小镇车站\">\n      <div class=\"sheetHead\"><div><h2>小镇车站</h2><p class=\"sub\">回家，或者直达四个街区</p></div>\n      <button class=\"closeBtn\" data-close=\"stationOverlay\" aria-label=\"关闭\">✕</button></div>\n      <div id=\"stationBody\"></div>\n    </div>\n  </div>\n\n  <!-- outfit -->\n  <div class=\"overlay\" id=\"outfitOverlay\">\n    <div class=\"sheet glass\" role=\"dialog\" aria-label=\"换装\">\n      <div class=\"sheetHead\"><div><h2>换装</h2><p class=\"sub\">挑一套今天逛小镇的衣服</p></div>\n      <button class=\"closeBtn\" data-close=\"outfitOverlay\" aria-label=\"关闭\">✕</button></div>\n      <p class=\"sub\" style=\"margin-bottom:6px;font-weight:700;color:#33586b\">上衣颜色</p>\n      <div class=\"swatches\" id=\"outfitSwatches\"></div>\n      <p class=\"sub\" style=\"margin:16px 0 6px;font-weight:700;color:#33586b\">发型</p>\n      <div class=\"hairRow\" id=\"hairRow\"></div>\n    </div>\n  </div>\n\n  <!-- generic list sheet (friends / study) -->\n  <div class=\"overlay\" id=\"listOverlay\">\n    <div class=\"sheet glass\" role=\"dialog\">\n      <div class=\"sheetHead\"><div><h2 id=\"listTitle\"></h2><p class=\"sub\" id=\"listSub\"></p></div>\n      <button class=\"closeBtn\" data-close=\"listOverlay\" aria-label=\"关闭\">✕</button></div>\n      <div id=\"listBody\"></div>\n    </div>\n  </div>\n\n  <!-- plot / venue info -->\n  <div class=\"overlay\" id=\"infoOverlay\">\n    <div class=\"sheet glass\" id=\"infoSheet\" role=\"dialog\">\n      <div class=\"sheetHead\"><div><h2 id=\"infoTitle\"></h2><p class=\"sub\" id=\"infoSub\" style=\"margin-bottom:0\"></p></div>\n      <button class=\"closeBtn\" data-close=\"infoOverlay\" aria-label=\"关闭\">✕</button></div>\n      <button class=\"bigBtn\" id=\"infoAction\">进去看看</button>\n    </div>\n  </div>\n\n  <!-- home: seeds + basket (seed shop merged into planting flow) -->\n  <div class=\"overlay\" id=\"seedOverlay\">\n    <div class=\"sheet glass\" role=\"dialog\" aria-label=\"选种子\">\n      <div class=\"sheetHead\"><div><h2 id=\"seedTitle\">选一颗单词种子</h2><p class=\"sub\">种子就是单词，种下后边长边记；点喇叭听发音</p></div>\n      <button class=\"closeBtn\" data-close=\"seedOverlay\" aria-label=\"关闭\">✕</button></div>\n      <div id=\"basketBar\"></div>\n      <div class=\"seedGrid\" id=\"seedGrid\"></div>\n      <p class=\"ruleNote\">卖出规则：按每份标价结算；菜篮满 3 份时额外 +10% 新鲜奖励。收获 +1 星，星星累计达到要求即可解锁新菜地。</p>\n    </div>\n  </div>\n\n  <!-- home: visitors + friends -->\n  <div class=\"overlay\" id=\"visitorOverlay\">\n    <div class=\"sheet glass\" role=\"dialog\" aria-label=\"访客\">\n      <div class=\"sheetHead\"><div><h2>访客</h2><p class=\"sub\">谁来逛过、留了什么话，都收在这里</p></div>\n      <button class=\"closeBtn\" data-close=\"visitorOverlay\" aria-label=\"关闭\">✕</button></div>\n      <div class=\"panelTabs\" id=\"visitorTabs\">\n        <button data-vtab=\"visitors\" class=\"active\">访客动态</button>\n        <button data-vtab=\"friends\">好友</button>\n      </div>\n      <div id=\"visitorBody\"></div>\n    </div>\n  </div>\n\n  <!-- 布置 + 商店（院子商店 / 家具店 / 市场） -->\n  <div class=\"overlay\" id=\"decorateOverlay\">\n    <div class=\"sheet glass\" role=\"dialog\" aria-label=\"布置与商店\">\n      <div class=\"sheetHead\"><div><h2 id=\"decorateTitle\">布置与商店</h2><p class=\"sub\" id=\"decorateSub\">院子设施和家具都能自己布置、买卖</p></div>\n      <button class=\"closeBtn\" data-close=\"decorateOverlay\" aria-label=\"关闭\">✕</button></div>\n      <div id=\"homeValueBox\"></div>\n      <div class=\"panelTabs\" id=\"decorateTabs\">\n        <button data-dtab=\"arrange\" class=\"active\">布置</button>\n        <button data-dtab=\"yardShop\">院子商店</button>\n        <button data-dtab=\"furnitureShop\">家具店</button>\n        <button data-dtab=\"market\">市场</button>\n      </div>\n      <div id=\"decorateBody\"></div>\n    </div>\n  </div>\n\n  <!-- 邀请好友扩建菜地 -->\n  <div class=\"overlay\" id=\"inviteOverlay\">\n    <div class=\"sheet glass\" role=\"dialog\" aria-label=\"邀请好友\">\n      <div class=\"sheetHead\"><div><h2>邀请好友 · 开菜地</h2><p class=\"sub\">好友来小镇安家，你们各得一块新菜地</p></div>\n      <button class=\"closeBtn\" data-close=\"inviteOverlay\" aria-label=\"关闭\">✕</button></div>\n      <div id=\"inviteBody\"></div>\n    </div>\n  </div>\n\n  <!-- home: courtyard settings (yard size + theme) -->\n  <div class=\"overlay\" id=\"themeOverlay\">\n    <div class=\"sheet glass\" role=\"dialog\" aria-label=\"庭院设置\">\n      <div class=\"sheetHead\"><div><h2>庭院设置</h2><p class=\"sub\">同尺寸地基与庭院风格，风格装饰会整套落进院子里</p></div>\n      <button class=\"closeBtn\" data-close=\"themeOverlay\" aria-label=\"关闭\">✕</button></div>\n      <div id=\"yardSpecBox\"></div>\n      <div class=\"themeGrid\" id=\"themeGrid\"></div>\n    </div>\n  </div>\n\n  <!-- 会员权益（院子锁定半区 / 室内锁定半区 / 会员风格共用） -->\n  <div class=\"overlay\" id=\"membershipOverlay\">\n    <div class=\"sheet glass\" role=\"dialog\" aria-label=\"开通会员\">\n      <div class=\"sheetHead\"><div><h2>开通会员</h2><p class=\"sub\" id=\"membershipSub\">解锁更大的家园</p></div>\n      <button class=\"closeBtn\" data-close=\"membershipOverlay\" aria-label=\"关闭\">✕</button></div>\n      <div id=\"membershipBody\"></div>\n    </div>\n  </div>\n\n  <div id=\"fade\"></div>\n  <div id=\"loading\" aria-hidden=\"true\"><div><div class=\"spin\"></div>小镇加载中…</div></div>\n</div>";
 
   function mount(rootEl) {
     if (!rootEl) return null;
@@ -1042,10 +1042,21 @@ const canvas = rootEl.querySelector("#game");
 const ctx = canvas.getContext("2d");
 const view = { w: 0, h: 0, dpr: 1, zoom: .9, targetZoom: .9, camGX: 20.5, camGY: 19.5,
   panGX: 0, panGY: 0, panVX: 0, panVY: 0, following: true };
+let lowFx = false;
+try { lowFx = localStorage.getItem("tl_town_low_fx") === "1"; } catch (_) {}
+const perfStartT = performance.now();
+const townPerf = {
+  entryMs: 0, fps: 0, avgFrameMs: 0, dpr: 1, lowFx, scene: "town",
+  paused: false, drawnEntities: 0, culledEntities: 0, _samples: [], _firstFrame: false
+};
+try { window.__tlTownPerf = townPerf; } catch (_) {}
+let screenGradCache = { key: "" };
 function resize() {
-  view.dpr = Math.min(window.devicePixelRatio || 1, 2);
+  view.dpr = lowFx ? 1 : Math.min(window.devicePixelRatio || 1, 1.5);
+  townPerf.dpr = view.dpr;
   view.w = window.innerWidth; view.h = window.innerHeight;
-  canvas.width = view.w * view.dpr; canvas.height = view.h * view.dpr;
+  canvas.width = Math.round(view.w * view.dpr); canvas.height = Math.round(view.h * view.dpr);
+  screenGradCache.key = "";
 }
 window.addEventListener("resize", resize); resize();
 view.zoom = view.targetZoom = view.w > 760 ? .8 : .52;
@@ -1130,11 +1141,65 @@ const KIT_NAMES = [
   "tex-floor","tex-wall","tex-wallpink","tex-roof","tex-hedge","tex-curb","tex-rug","tex-tile"
 ];
 const clayImg = {};
-CLAY_NAMES.forEach(n => { const im = new Image(); im.src = "town/assets/clay/" + n + ".webp"; clayImg[n] = im; });
-ISO_NAMES.forEach(n => { const im = new Image(); im.src = "town/assets/clay-iso/" + n + ".webp"; clayImg[n] = im; });
-KIT_NAMES.forEach(n => { const im = new Image(); im.src = "town/assets/clay-kit/" + n + ".webp"; clayImg[n] = im; });
+const SPRITE_URL = {};
+CLAY_NAMES.forEach(n => { SPRITE_URL[n] = "town/assets/clay/" + n + ".webp"; });
+ISO_NAMES.forEach(n => { SPRITE_URL[n] = "town/assets/clay-iso/" + n + ".webp"; });
+KIT_NAMES.forEach(n => { SPRITE_URL[n] = "town/assets/clay-kit/" + n + ".webp"; });
+let texReadyCount = 0;
+function ensureClay(n) {
+  if (clayImg[n]) return clayImg[n];
+  const url = SPRITE_URL[n];
+  if (!url) return null;
+  const im = new Image();
+  im.decoding = "async";
+  if (n.startsWith("tex-")) {
+    im.addEventListener("load", () => { texReadyCount++; });
+  }
+  im.src = url;
+  clayImg[n] = im;
+  return im;
+}
+function preloadSceneAssets(scene) {
+  if (scene === "home") {
+    KIT_NAMES.forEach(n => { if (n.startsWith("yard-") || n.startsWith("crop-") || n.startsWith("prop-") || n.startsWith("tex-")) ensureClay(n); });
+    ["tree-round","tree-pine","tree-cherry","tree-palm","bush","lamp","fox","fountain","pool","house-sea","house-coral","house-sage","house-lavender","house-estate","house-hill"].forEach(ensureClay);
+  } else if (scene === "cottage") {
+    KIT_NAMES.forEach(n => { if (n.startsWith("furn-") || n === "tex-floor" || n === "tex-wall" || n === "tex-wallpink" || n === "tex-rug" || n === "tex-tile" || n === "tex-roof" || n === "prop-lock") ensureClay(n); });
+  } else {
+    CLAY_NAMES.forEach(ensureClay);
+    ISO_NAMES.forEach(ensureClay);
+    ["tex-grass","tex-lawn","tex-plaza","tex-stepping","tex-sand","tex-sea","tex-boardwalk","tex-soil","tex-hedge","tex-curb",
+     "prop-boat","prop-duck","prop-kite","prop-signpost","prop-photoarch","prop-planter","prop-umbrella","prop-crate","prop-clothesline","prop-veggiebed"].forEach(ensureClay);
+  }
+}
+preloadSceneAssets("town");
 const kitSrc = n => "town/assets/clay-kit/" + n + ".webp";
-const clayReady = n => clayImg[n] && clayImg[n].complete && clayImg[n].naturalWidth > 0;
+const clayReady = n => {
+  const im = clayImg[n] || ensureClay(n);
+  return !!(im && im.complete && im.naturalWidth > 0);
+};
+/* 预烘焙带 filter 的精灵离屏图：只在首次绘制时烘焙一次，彻底消除每帧 ctx.filter 软件滤镜重算 */
+const filteredSpriteCache = new Map();
+function getFilteredSprite(name, filterStr) {
+  const im = clayImg[name];
+  if (!im || !im.complete || !im.naturalWidth) return im;
+  if (lowFx || !filterStr) return im;
+  const key = name + "|" + filterStr;
+  let cached = filteredSpriteCache.get(key);
+  if (cached) return cached;
+  try {
+    const off = document.createElement("canvas");
+    off.width = im.naturalWidth;
+    off.height = im.naturalHeight;
+    const og = off.getContext("2d");
+    og.filter = filterStr;
+    og.drawImage(im, 0, 0);
+    filteredSpriteCache.set(key, off);
+    return off;
+  } catch (_) {
+    return im;
+  }
+}
 /* 统一色板校准：所有建筑同一饱和度/亮度，泳池喷泉略低一档做配角，
    树木人物同一档——全镇像同一套黏土材料制作 */
 const BUILDING_FILTER = "saturate(.92) brightness(1.01)";
@@ -1159,9 +1224,9 @@ function drawSprite(c, name, gx, gy, w, opts) {
   if (opts.flip) c.scale(-1, 1);
   if (opts.sx || opts.sy) c.scale(opts.sx || 1, opts.sy || 1);
   if (opts.squash) c.scale(1, opts.squash);
-  if (opts.filter) c.filter = opts.filter;
-  else if (name.startsWith("char-") || name === "tree-cherry") c.filter = spriteFilter(name);
-  c.drawImage(img, -ww / 2, -h, ww, h);
+  const fStr = opts.filter || ((name.startsWith("char-") || name === "tree-cherry") ? spriteFilter(name) : "");
+  const srcImg = fStr ? getFilteredSprite(name, fStr) : img;
+  c.drawImage(srcImg, -ww / 2, -h, ww, h);
   c.restore();
   return true;
 }
@@ -1253,10 +1318,7 @@ function drawBuildingSprite(c, name, p, width, opts) {
            P(cx + g.hx, cy - g.hy), P(cx - g.hx, cy - g.hy)]
            .map(q => ({ x: q.x + 7, y: q.y + 5 })), "rgba(43,84,40,.13)");
   const rx = (g.hx + g.hy) * TW / 2 * .94;
-  c.save(); c.translate(ctr.x + 6, ctr.y + 4); c.scale(1, .5);
-  const grad = c.createRadialGradient(0, 0, rx * .3, 0, 0, rx);
-  grad.addColorStop(0, "rgba(43,84,40,.20)"); grad.addColorStop(1, "rgba(43,84,40,0)");
-  c.fillStyle = grad; c.beginPath(); c.arc(0, 0, rx, 0, 7); c.fill(); c.restore();
+  ellipse(c, ctr.x + 6, ctr.y + 4, rx * .88, rx * .44, "rgba(43,84,40,.14)");
   /* 平移使足迹中心与地基中心重合（不是图心、不是图底边） */
   const offX = (g.fcx - .5) * width, offY = (g.fcy - 1) * g.h;
   const anchorX = ctr.x - (g.m[0] * offX + g.m[2] * offY);  // 镜像时 fcx 已取镜像值，公式不变
@@ -1264,8 +1326,8 @@ function drawBuildingSprite(c, name, p, width, opts) {
   c.save(); c.translate(anchorX, anchorY);
   if (opts.flip) c.scale(-1, 1);              // 院门在东侧时镜像，门朝东南立面
   c.transform(g.m[0], g.m[1], g.m[2], g.m[3], 0, 0);  // 立面底边校正到 26.565° 网格轴
-  c.filter = spriteFilter(name);
-  c.drawImage(img, -width / 2, -g.h, width, g.h);
+  const bSrc = getFilteredSprite(name, spriteFilter(name));
+  c.drawImage(bSrc, -width / 2, -g.h, width, g.h);
   c.restore();
   return true;
 }
@@ -1387,7 +1449,7 @@ function rectPath(x, y, w, h) {
    每帧只贴一张底图，镜头拖动与人物动画不卡。 */
 const groundCache = new WeakMap();
 function drawGround(c, zone, time) {
-  const texReady = KIT_NAMES.filter(n => n.startsWith("tex-") && clayReady(n)).length;
+  const texReady = texReadyCount;
   const key = zone.id + ":" + texReady + ":" + (zone.themeKey || "") + ":" +
     (zone.membership || "") + ":" + (zone.theme || "");
   let entry = groundCache.get(zone);
@@ -1404,7 +1466,11 @@ function drawGround(c, zone, time) {
     groundCache.set(zone, entry);
   }
   const dx = camX() - 20, dy = camY() - 20;
-  c.drawImage(entry.cv, -1536 - (dx - dy) * TW / 2, -768 - (dx + dy) * TH / 2);
+  const ox = -1536 - (dx - dy) * TW / 2, oy = -768 - (dx + dy) * TH / 2;
+  const halfW = view.w / (2 * view.zoom) + 4, halfH = view.h / (2 * view.zoom) + 4;
+  const sx = Math.max(0, Math.floor(-halfW - ox)), sy = Math.max(0, Math.floor(-halfH - oy));
+  const ex = Math.min(entry.cv.width, Math.ceil(halfW - ox)), ey = Math.min(entry.cv.height, Math.ceil(halfH - oy));
+  if (ex > sx && ey > sy) c.drawImage(entry.cv, sx, sy, ex - sx, ey - sy, ox + sx, oy + sy, ex - sx, ey - sy);
 }
 function drawGroundRaw(c, zone, time) {
   const tileAt = (x, y) => (x >= 0 && y >= 0 && x < GRID && y < GRID) ? zone.tiles[y][x] : null;
@@ -2177,7 +2243,7 @@ function drawSign(c, gx, gy, text, board, ink) {
   const bg = c.createLinearGradient(p.x, p.y - 53, p.x, p.y - 25);
   bg.addColorStop(0, board || "#dda267"); bg.addColorStop(1, shade(board || "#c98d54", .88));
   c.fillStyle = bg; c.strokeStyle = "#8a5a3b"; c.lineWidth = 2.4;
-  c.save(); c.shadowColor = "rgba(90,60,30,.3)"; c.shadowBlur = 5; c.shadowOffsetY = 3;
+  c.save();
   c.beginPath(); c.roundRect(p.x - 28, p.y - 53, 56, 28, 10); c.fill(); c.stroke(); c.restore();
   line(c, { x: p.x - 21, y: p.y - 47 }, { x: p.x + 21, y: p.y - 47 }, "rgba(255,246,220,.5)", 2);
   ellipse(c, p.x - 22, p.y - 38, 2.2, 2.2, "#8a5a3b"); ellipse(c, p.x + 22, p.y - 38, 2.2, 2.2, "#8a5a3b");
@@ -2797,7 +2863,7 @@ function drawPortalBeam(c, po) {
   const signY = mid.y + 22;
   line(c, { x: mid.x - 34, y: mid.y - 12 }, { x: mid.x - 34, y: signY - 17 }, "#6d4a2f", 3);
   line(c, { x: mid.x + 34, y: mid.y - 12 }, { x: mid.x + 34, y: signY - 17 }, "#6d4a2f", 3);
-  c.save(); c.shadowColor = "rgba(90,55,25,.35)"; c.shadowBlur = 6; c.shadowOffsetY = 3;
+  c.save();
   const signG = c.createLinearGradient(mid.x, signY - 18, mid.x, signY + 18);
   signG.addColorStop(0, "#d29a5f"); signG.addColorStop(1, "#a8743f");
   c.fillStyle = signG; c.strokeStyle = "#8a5a3b"; c.lineWidth = 2.6;
@@ -2933,9 +2999,7 @@ function drawSignpost(c, gx, gy) {
                     ["森林溪谷", 18, -144], ["山顶花园", -19, -110]];
     c.fillStyle = "#fffaf0"; c.font = "900 13.5px 'PingFang SC','Microsoft YaHei',sans-serif";
     c.textAlign = "center"; c.textBaseline = "middle";
-    c.shadowColor = "rgba(72,48,25,.45)"; c.shadowBlur = 2; c.shadowOffsetY = 1;
     labels.forEach(([text, dx, dy]) => c.fillText(text, p.x + dx, p.y + dy));
-    c.shadowColor = "transparent";
     return;
   }
   shadow(c, gx, gy + .25, 30, 13, .24);
@@ -2947,7 +3011,7 @@ function drawSignpost(c, gx, gy) {
   boards.forEach(([text, sgn, col], i) => {
     const by = p.y - 112 + i * 27, bw = text.length > 4 ? 118 : 92;
     const x0 = sgn > 0 ? p.x - 6 : p.x + 6 - bw;
-    c.save(); c.shadowColor = "rgba(90,60,30,.3)"; c.shadowBlur = 5; c.shadowOffsetY = 2.5;
+    c.save();
     c.fillStyle = col; c.beginPath();
     if (sgn > 0) { c.moveTo(x0, by - 11); c.lineTo(x0 + bw - 14, by - 11);
       c.lineTo(x0 + bw, by); c.lineTo(x0 + bw - 14, by + 11); c.lineTo(x0, by + 11); }
@@ -3803,7 +3867,7 @@ function drawMessageBoard(c, time, item) {
     const pq = P(gx + off, gy);
     line(c, pq, { x: pq.x, y: pq.y - 62 }, "#8a5a3b", 6);
   });
-  c.save(); c.shadowColor = "rgba(90,55,25,.32)"; c.shadowBlur = 6; c.shadowOffsetY = 3;
+  c.save();
   c.fillStyle = "#b97f4a"; c.strokeStyle = "#8a5a3b"; c.lineWidth = 2.4;
   c.beginPath(); c.roundRect(q.x - 42, q.y - 96, 84, 52, 12); c.fill(); c.stroke();
   c.restore();
@@ -4671,6 +4735,10 @@ function renderCottage(time) {
   ents.push({ d: pet.x + pet.y, draw: c => drawPet(c, time) });
   const me = state.myPlayer;
   ents.push({ d: me.x + me.y + .01, draw: c => drawCharacter(c, me, time) });
+  townPerf.drawnEntities = ents.length;
+  townPerf.culledEntities = culledCount;
+  townPerf.drawnEntities = ents.length;
+  townPerf.culledEntities = culledCount;
   ents.sort((a, b) => a.d - b.d).forEach(en => en.draw(ctx));
   ctx.restore();
   /* 标签层 */
@@ -4780,15 +4848,11 @@ function pill(c, x, y, segments, opts) {
   const padX = opts.noBg ? 4 : 9;
   const w = widths.reduce((a, b) => a + b, 0) + padX * 2, h = size + (opts.noBg ? 6 : 11);
   if (!opts.noBg) {
-    c.save();
-    c.shadowColor = "rgba(94,64,35,.32)"; c.shadowBlur = 7; c.shadowOffsetY = 3;
-    const pillG = c.createLinearGradient(x, y - h / 2, x, y + h / 2);
-    pillG.addColorStop(0, opts.bg || "rgba(255,252,242,.97)");
-    pillG.addColorStop(1, opts.bg || "rgba(255,238,205,.94)");
-    c.fillStyle = pillG;
+    c.fillStyle = "rgba(94,64,35,.16)";
+    c.beginPath(); c.roundRect(x - w / 2, y - h / 2 + 2.5, w, h, h / 2); c.fill();
+    c.fillStyle = opts.bg || "rgba(255,248,230,.96)";
     c.strokeStyle = opts.border || "rgba(205,170,120,.85)"; c.lineWidth = 1.7;
     c.beginPath(); c.roundRect(x - w / 2, y - h / 2, w, h, h / 2); c.fill(); c.stroke();
-    c.restore();
     c.strokeStyle = "rgba(255,255,255,.75)"; c.lineWidth = 1.6; c.lineCap = "round";
     c.beginPath(); c.moveTo(x - w / 2 + 10, y - h / 2 + 3); c.lineTo(x + w / 2 - 10, y - h / 2 + 3); c.stroke();
   }
@@ -4805,7 +4869,6 @@ function pill(c, x, y, segments, opts) {
       c.lineWidth = 3.8;
       c.strokeStyle = "rgba(255,255,255,.95)";
       c.strokeText(s.text, cx, y + .5);
-      c.shadowColor = "rgba(15,35,48,.28)"; c.shadowBlur = 3; c.shadowOffsetY = 1;
       c.fillStyle = s.color || "#17323e";
       c.fillText(s.text, cx, y + .5);
       c.restore();
@@ -4829,11 +4892,10 @@ function drawBubble(c, x, y, text) {
   const w = Math.max(...lines.map(l => c.measureText(l).width)) + 22;
   const h = lines.length * 19 + 13;
   const bx = clamp(x, w / 2 + 6, view.w - w / 2 - 6), by = y - h / 2;
-  c.save();
-  c.shadowColor = "rgba(20,50,66,.26)"; c.shadowBlur = 8; c.shadowOffsetY = 3;
+  c.fillStyle = "rgba(20,50,66,.15)";
+  c.beginPath(); c.roundRect(bx - w / 2, by - h / 2 + 3, w, h, 14); c.fill();
   c.fillStyle = "rgba(255,255,255,.98)"; c.strokeStyle = "rgba(220,190,145,.9)"; c.lineWidth = 1.4;
   c.beginPath(); c.roundRect(bx - w / 2, by - h / 2, w, h, 14); c.fill(); c.stroke();
-  c.restore();
   c.fillStyle = "rgba(255,255,255,.98)"; c.beginPath();
   c.moveTo(x - 6, by + h / 2 - 2); c.lineTo(x + 6, by + h / 2 - 2); c.lineTo(x, by + h / 2 + 8);
   c.closePath(); c.fill();
@@ -5179,7 +5241,38 @@ function drawLockedYard(c, time) {
 }
 /* 初始青草地：剪草条纹 + 草纹 + 野花点缀，干净但好看；
    院门到房门的汀步随房子位置走（L 形网格对齐） */
+let yardGroundCache = { key: "", cv: null };
 function drawYardGrass(c, time) {
+  const door = houseDoor();
+  const pt = (state.home.pathTiles && state.home.pathTiles[state.home.membership]) || {};
+  const ptKeys = Object.keys(pt);
+  let ptSig = ptKeys.length + ":";
+  for (let i = 0; i < ptKeys.length; i++) ptSig += ptKeys[i] + "=" + pt[ptKeys[i]] + ";";
+  const key = state.home.theme + "|" + state.home.membership + "|" + texReadyCount + "|" +
+    (door ? door[0].toFixed(2) + "," + door[1].toFixed(2) : "none") + "|" + ptSig;
+  if (yardGroundCache.key !== key || !yardGroundCache.cv) {
+    const cv = yardGroundCache.cv || document.createElement("canvas");
+    cv.width = 2600; cv.height = 1300;
+    const g = cv.getContext("2d");
+    g.clearRect(0, 0, cv.width, cv.height);
+    g.save();
+    g.translate(1300, 650);
+    const saved = [view.camGX, view.camGY, view.panGX, view.panGY];
+    view.camGX = 17; view.camGY = 17; view.panGX = 0; view.panGY = 0;
+    drawYardGrassStatic(g, 0);
+    [view.camGX, view.camGY, view.panGX, view.panGY] = saved;
+    g.restore();
+    yardGroundCache = { key, cv };
+  }
+  const dx = camX() - 17, dy = camY() - 17;
+  const ox = -1300 - (dx - dy) * TW / 2, oy = -650 - (dx + dy) * TH / 2;
+  const halfW = view.w / (2 * view.zoom) + 4, halfH = view.h / (2 * view.zoom) + 4;
+  const sx = Math.max(0, Math.floor(-halfW - ox)), sy = Math.max(0, Math.floor(-halfH - oy));
+  const ex = Math.min(yardGroundCache.cv.width, Math.ceil(halfW - ox)), ey = Math.min(yardGroundCache.cv.height, Math.ceil(halfH - oy));
+  if (ex > sx && ey > sy) c.drawImage(yardGroundCache.cv, sx, sy, ex - sx, ey - sy, ox + sx, oy + sy, ex - sx, ey - sy);
+  drawFootprints(c);
+}
+function drawYardGrassStatic(c, time) {
   const Y = HOME_YARD, spec = yardSpec();
   const yardPath = groundPatch(c, Y.x + .05, Y.y + .05, Y.w - .1, Y.h - .1, .25,
               "rgba(255,255,240,.06)", "rgba(255,255,240,.5)", 2.4);
@@ -5215,53 +5308,66 @@ function drawYardGrass(c, time) {
     steppingStones(c, gateX + .3, gateY, Y.x + 2.6, gateY, 3, 1.15);
   }
   drawPavedPaths(c);                     // 自铺石头路盖在主题步道之上，一眼可见
-  drawFootprints(c);                     // 房子外面不画任何锁定/扩建标识
 }
 function render(time) {
+  townPerf.scene = state.scene === "town" ? ("town:" + state.zone) : state.scene;
   if (state.scene === "cottage") { renderCottage(time); return; }
   const zone = activeZone();
-  /* 天空 + 阳光 + 云（屏幕空间，浮岛之后） */
-  const sky = ctx.createLinearGradient(0, 0, 0, view.h);
-  if (state.scene === "home" && state.home.theme === "sakura") { sky.addColorStop(0, "#a8dcf2"); sky.addColorStop(.55, "#ffeef2"); sky.addColorStop(1, "#fff3da"); }
-  else if (state.scene === "home" && state.home.theme === "forest") { sky.addColorStop(0, "#9fdcf0"); sky.addColorStop(.6, "#dcf2e4"); sky.addColorStop(1, "#fdf3da"); }
-  else if (state.scene === "home" && state.home.theme === "chinese") { sky.addColorStop(0, "#a9d8e8"); sky.addColorStop(.58, "#e6f0dc"); sky.addColorStop(1, "#fff3da"); }
-  else if (state.zone === "hill") { sky.addColorStop(0, "#a8dcf2"); sky.addColorStop(.55, "#e2f2f7"); sky.addColorStop(1, "#ffeef2"); }
-  else if (state.zone === "forest") { sky.addColorStop(0, "#9fdcf0"); sky.addColorStop(.6, "#dcf2e4"); sky.addColorStop(1, "#fdf3da"); }
-  else { sky.addColorStop(0, "#8fd8f2"); sky.addColorStop(.55, "#cdeef8"); sky.addColorStop(1, "#fff3da"); }
-  ctx.setTransform(view.dpr, 0, 0, view.dpr, 0, 0);
-  ctx.fillStyle = sky; ctx.fillRect(0, 0, view.w, view.h);
-  const sun = ctx.createRadialGradient(view.w * .85, view.h * .05, 8, view.w * .85, view.h * .05, view.w * .6);
-  sun.addColorStop(0, "rgba(255,244,190,.9)"); sun.addColorStop(.25, "rgba(255,240,190,.35)");
-  sun.addColorStop(1, "rgba(255,240,190,0)");
-  ctx.fillStyle = sun; ctx.fillRect(0, 0, view.w, view.h);
-  ctx.fillStyle = "#fff6c9"; ctx.beginPath(); ctx.arc(view.w * .85, view.h * .07, 30, 0, 7); ctx.fill();
-  /* 蓬松云朵 */
-  ctx.fillStyle = "rgba(255,255,255,.88)";
-  for (let i = 0; i < 5; i++) {
-    const cx = (((REDUCED ? 40 : time) * (9 + i * 3) + i * view.w * .31) % (view.w + 340)) - 170;
-    const cy = view.h * (.05 + (i % 3) * .075), s = .75 + (i % 3) * .3;
-    [[0, 0, 34], [-32, 7, 24], [32, 7, 26], [-12, -13, 24], [15, -11, 22]].forEach(([dx, dy, r]) => {
-      ctx.beginPath(); ctx.arc(cx + dx * s, cy + dy * s, r * s, 0, 7); ctx.fill(); });
-    ctx.beginPath(); ctx.ellipse(cx, cy + 12 * s, 52 * s, 15 * s, 0, 0, 7); ctx.fill();
+  const gKey = state.scene + "|" + state.zone + "|" + state.home.theme + "|" + view.w + "x" + view.h + "|" + (lowFx ? 1 : 0);
+  if (screenGradCache.key !== gKey) {
+    const bgCv = screenGradCache.bgCv || document.createElement("canvas");
+    bgCv.width = Math.max(1, Math.round(view.w * .5));
+    bgCv.height = Math.max(1, Math.round(view.h * .5));
+    const bg = bgCv.getContext("2d");
+    bg.setTransform(.5, 0, 0, .5, 0, 0);
+    const sky = bg.createLinearGradient(0, 0, 0, view.h);
+    if (state.scene === "home" && state.home.theme === "sakura") { sky.addColorStop(0, "#a8dcf2"); sky.addColorStop(.55, "#ffeef2"); sky.addColorStop(1, "#fff3da"); }
+    else if (state.scene === "home" && state.home.theme === "forest") { sky.addColorStop(0, "#9fdcf0"); sky.addColorStop(.6, "#dcf2e4"); sky.addColorStop(1, "#fdf3da"); }
+    else if (state.scene === "home" && state.home.theme === "chinese") { sky.addColorStop(0, "#a9d8e8"); sky.addColorStop(.58, "#e6f0dc"); sky.addColorStop(1, "#fff3da"); }
+    else if (state.zone === "hill") { sky.addColorStop(0, "#a8dcf2"); sky.addColorStop(.55, "#e2f2f7"); sky.addColorStop(1, "#ffeef2"); }
+    else if (state.zone === "forest") { sky.addColorStop(0, "#9fdcf0"); sky.addColorStop(.6, "#dcf2e4"); sky.addColorStop(1, "#fdf3da"); }
+    else { sky.addColorStop(0, "#8fd8f2"); sky.addColorStop(.55, "#cdeef8"); sky.addColorStop(1, "#fff3da"); }
+    bg.fillStyle = sky; bg.fillRect(0, 0, view.w, view.h);
+    if (!lowFx) {
+      const sun = bg.createRadialGradient(view.w * .85, view.h * .05, 8, view.w * .85, view.h * .05, view.w * .6);
+      sun.addColorStop(0, "rgba(255,244,190,.9)"); sun.addColorStop(.25, "rgba(255,240,190,.35)");
+      sun.addColorStop(1, "rgba(255,240,190,0)");
+      bg.fillStyle = sun; bg.fillRect(0, 0, view.w, view.h);
+      bg.fillStyle = "#fff6c9"; bg.beginPath(); bg.arc(view.w * .85, view.h * .07, 30, 0, 7); bg.fill();
+    }
+    const islR = Math.min(view.w * .72, 620);
+    bg.save(); bg.translate(view.w / 2, view.h * .66); bg.scale(1, .34);
+    const isl = bg.createRadialGradient(0, 0, 40, 0, 0, islR);
+    isl.addColorStop(0, "rgba(31,90,120,.20)"); isl.addColorStop(1, "rgba(31,90,120,0)");
+    bg.fillStyle = isl; bg.beginPath(); bg.arc(0, 0, islR, 0, 7); bg.fill();
+    bg.restore();
+    screenGradCache = { key: gKey, bgCv };
   }
-  /* 远处海鸟（轻微，不抢画面） */
-  if (!REDUCED) {
-    ctx.strokeStyle = "rgba(70,110,130,.55)"; ctx.lineWidth = 2; ctx.lineCap = "round";
-    for (let i = 0; i < 3; i++) {
-      const bx = ((time * (14 + i * 4) + i * view.w * .37) % (view.w + 160)) - 80;
-      const by = view.h * (.1 + i * .055) + Math.sin(time * 1.4 + i * 2) * 5;
-      const flap = Math.sin(time * 6 + i * 1.8) * 3.4;
-      ctx.beginPath();
-      ctx.moveTo(bx - 9, by + flap); ctx.quadraticCurveTo(bx - 3, by - 3.4, bx, by);
-      ctx.quadraticCurveTo(bx + 3, by - 3.4, bx + 9, by + flap); ctx.stroke();
+  ctx.setTransform(view.dpr, 0, 0, view.dpr, 0, 0);
+  ctx.drawImage(screenGradCache.bgCv, 0, 0, view.w, view.h);
+  if (!lowFx) {
+    /* 蓬松云朵 */
+    ctx.fillStyle = "rgba(255,255,255,.88)";
+    for (let i = 0; i < 5; i++) {
+      const cx = (((REDUCED ? 40 : time) * (9 + i * 3) + i * view.w * .31) % (view.w + 340)) - 170;
+      const cy = view.h * (.05 + (i % 3) * .075), s = .75 + (i % 3) * .3;
+      [[0, 0, 34], [-32, 7, 24], [32, 7, 26], [-12, -13, 24], [15, -11, 22]].forEach(([dx, dy, r]) => {
+        ctx.beginPath(); ctx.arc(cx + dx * s, cy + dy * s, r * s, 0, 7); ctx.fill(); });
+      ctx.beginPath(); ctx.ellipse(cx, cy + 12 * s, 52 * s, 15 * s, 0, 0, 7); ctx.fill();
+    }
+    /* 远处海鸟（轻微，不抢画面） */
+    if (!REDUCED) {
+      ctx.strokeStyle = "rgba(70,110,130,.55)"; ctx.lineWidth = 2; ctx.lineCap = "round";
+      for (let i = 0; i < 3; i++) {
+        const bx = ((time * (14 + i * 4) + i * view.w * .37) % (view.w + 160)) - 80;
+        const by = view.h * (.1 + i * .055) + Math.sin(time * 1.4 + i * 2) * 5;
+        const flap = Math.sin(time * 6 + i * 1.8) * 3.4;
+        ctx.beginPath();
+        ctx.moveTo(bx - 9, by + flap); ctx.quadraticCurveTo(bx - 3, by - 3.4, bx, by);
+        ctx.quadraticCurveTo(bx + 3, by - 3.4, bx + 9, by + flap); ctx.stroke();
+      }
     }
   }
-  /* 浮岛在云海上的柔和投影 */
-  ctx.save(); ctx.translate(view.w / 2, view.h * .66); ctx.scale(1, .34);
-  const isl = ctx.createRadialGradient(0, 0, 40, 0, 0, Math.min(view.w * .72, 620));
-  isl.addColorStop(0, "rgba(31,90,120,.20)"); isl.addColorStop(1, "rgba(31,90,120,0)");
-  ctx.fillStyle = isl; ctx.beginPath(); ctx.arc(0, 0, Math.min(view.w * .72, 620), 0, 7); ctx.fill();
-  ctx.restore();
   ctx.save();
   ctx.translate(view.w / 2, view.h * .5); ctx.scale(view.zoom, view.zoom);
   drawGround(ctx, zone, time);
@@ -5293,18 +5399,23 @@ function render(time) {
   /* ---- 实体：按地面接触点 (gx+gy) 做 2.5D 排序 ----
      人物在建筑北侧（gx+gy 小）先画、被屋顶遮挡；南侧后画、在建筑前方。 */
   const ents = [];
+  let culledCount = 0;
   const onScreen = (gx, gy, m) => {
-    const q = project(gx, gy);
-    return q.x > -(m || 340) && q.x < view.w + (m || 340) && q.y > -(m || 340) && q.y < view.h + (m || 340);
+    const q = project(gx, gy), pad = m || 240;
+    const ok = q.x > -pad && q.x < view.w + pad && q.y > -pad && q.y < view.h + pad;
+    if (!ok) culledCount++;
+    return ok;
   };
   if (state.scene === "home") {
     fenceEntities(HOME_YARD, []).forEach(e => ents.push(e));   // 整圈风格围栏
-    themeDecorLayout().forEach(d => ents.push({
-      d: d.x + d.y + (d.kind === "pond" ? -1.2 : 0),
-      draw: c => drawThemeDecor(c, d, time) }));
-    yardItems().forEach(it => ents.push({
-      d: it.x + it.w / 2 + it.y + it.d / 2 + (it.kind === "house" ? 1.05 : .04),
-      draw: c => drawYardItem(c, it, time) }));
+    themeDecorLayout().forEach(d => {
+      if (!onScreen(d.x, d.y, 240)) return;
+      ents.push({ d: d.x + d.y + (d.kind === "pond" ? -1.2 : 0), draw: c => drawThemeDecor(c, d, time) });
+    });
+    yardItems().forEach(it => {
+      if (!onScreen(it.x + it.w / 2, it.y + it.d / 2, it.kind === "house" ? 420 : 240)) return;
+      ents.push({ d: it.x + it.w / 2 + it.y + it.d / 2 + (it.kind === "house" ? 1.05 : .04), draw: c => drawYardItem(c, it, time) });
+    });
     const visitor = homeVisitor();
     if (visitor) ents.push({ d: visitor.x + visitor.y, draw: c => drawCharacter(c, visitor, time) });
     const door = houseDoor();
@@ -5341,17 +5452,17 @@ function render(time) {
   zone.decor.forEach(d => { if (onScreen(d.x, d.y, 220)) ents.push({ d: d.x + d.y, draw: c => drawDecor(c, d) }); });
   zone.portals.forEach(po => portalEntities(po).forEach(e => ents.push(e)));
   if (state.scene === "town" && state.zone === "center") {
-    ents.push({ d: 11 + 11, draw: c => drawStation(c, time) });
-    ents.push({ d: 29 + 11, draw: c => drawStage(c, time) });
-    ents.push({ d: 28.5 + 26.5, draw: c => drawWishingTree(c, time) });
-    ents.push({ d: 24.5 + 31.5 + .6, draw: c => drawFountain(c, time, 24.5, 31.5, 152) });
-    ents.push({ d: 16.8 + 16.4, draw: c => drawNoticeBoard(c, 16.8, 16.4) });
-    ents.push({ d: 22.6 + 16.6, draw: c => drawSignpost(c, 22.6, 16.6) });
-    ents.push({ d: 32.3 + 31.9, draw: c => drawPhotoArch(c, 32.3, 31.9) });
-    ents.push({ d: 9.3 + 31.6, draw: c => drawBoat(c, time) });
-    ents.push({ d: 10 + 30, draw: c => drawDucks(c, time) });
-    ents.push({ d: 12 + 30.2, draw: c => drawFishingSpot(c, time) });
-    ents.push({ d: 999, draw: c => drawKite(c, time) });
+    if (onScreen(11, 11, 360)) ents.push({ d: 11 + 11, draw: c => drawStation(c, time) });
+    if (onScreen(29, 11, 360)) ents.push({ d: 29 + 11, draw: c => drawStage(c, time) });
+    if (onScreen(28.5, 26.5, 280)) ents.push({ d: 28.5 + 26.5, draw: c => drawWishingTree(c, time) });
+    if (onScreen(24.5, 31.5, 260)) ents.push({ d: 24.5 + 31.5 + .6, draw: c => drawFountain(c, time, 24.5, 31.5, 152) });
+    if (onScreen(16.8, 16.4, 220)) ents.push({ d: 16.8 + 16.4, draw: c => drawNoticeBoard(c, 16.8, 16.4) });
+    if (onScreen(22.6, 16.6, 220)) ents.push({ d: 22.6 + 16.6, draw: c => drawSignpost(c, 22.6, 16.6) });
+    if (onScreen(32.3, 31.9, 240)) ents.push({ d: 32.3 + 31.9, draw: c => drawPhotoArch(c, 32.3, 31.9) });
+    if (onScreen(9.3, 31.6, 240)) ents.push({ d: 9.3 + 31.6, draw: c => drawBoat(c, time) });
+    if (onScreen(10, 30, 200)) ents.push({ d: 10 + 30, draw: c => drawDucks(c, time) });
+    if (onScreen(12, 30.2, 200)) ents.push({ d: 12 + 30.2, draw: c => drawFishingSpot(c, time) });
+    if (!lowFx) ents.push({ d: 999, draw: c => drawKite(c, time) });
   }
   if (state.scene === "town" && state.zone === "market") {
     ents.push({ d: 40.6, draw: c => drawFountain(c, time) });
@@ -5586,16 +5697,7 @@ function render(time) {
     }
   });
   /* 阳光暖罩 + 远景微雾 */
-  const vg = ctx.createRadialGradient(view.w / 2, view.h * .42, Math.min(view.w, view.h) * .45,
-    view.w / 2, view.h / 2, Math.max(view.w, view.h) * .82);
-  vg.addColorStop(0, "rgba(255,214,140,0)"); vg.addColorStop(1, "rgba(255,170,90,.16)");
-  ctx.fillStyle = vg; ctx.fillRect(0, 0, view.w, view.h);
-  const haze = ctx.createLinearGradient(0, 0, 0, view.h * .34);
-  haze.addColorStop(0, "rgba(220,242,248,.34)"); haze.addColorStop(1, "rgba(220,242,248,0)");
-  ctx.fillStyle = haze; ctx.fillRect(0, 0, view.w, view.h * .34);
-  const fore = ctx.createLinearGradient(0, view.h * .8, 0, view.h);
-  fore.addColorStop(0, "rgba(90,140,60,0)"); fore.addColorStop(1, "rgba(90,140,60,.14)");
-  ctx.fillStyle = fore; ctx.fillRect(0, view.h * .8, view.w, view.h * .2);
+  /* 后处理全屏渐变已合并进天空底图缓存，节省 3 次全屏像素混合 */
 }
 
 /* ---------------- 移动与镜头跟随 ---------------- */
@@ -5629,12 +5731,49 @@ function walkNear(gx, gy) {
   const n = nearestWalkable(activeZone(), gx, gy, 5);
   return n ? walkTo(n.x, n.y, true) : false;
 }
-let lastT = performance.now(), activeLoop = false, loopGen = 0, rafId = 0;
+let lastT = performance.now(), lastRenderT = 0, activeLoop = false, externalPaused = false, loopGen = 0, rafId = 0;
+function isModalBlocking() {
+  if (externalPaused || document.hidden) return true;
+  if (rootEl.querySelector(".overlay.open")) return true;
+  const d = document.getElementById("dressModal");
+  if (d && !d.hidden) return true;
+  return false;
+}
+function wakeLoop() {
+  if (!activeLoop || isModalBlocking()) return;
+  if (!rafId) {
+    lastT = performance.now();
+    const g = ++loopGen;
+    rafId = requestAnimationFrame(() => loop(g));
+  }
+}
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) {
+    if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
+    townPerf.paused = true;
+  } else {
+    townPerf.paused = false;
+    wakeLoop();
+  }
+});
 function loop(gen) {
+  rafId = 0;
   if (gen == null) gen = loopGen;
   if (!activeLoop || gen !== loopGen) return;
-  const now = performance.now();              // 与 sayBubble/标记的 performance.now() 同一时钟
-  const dt = Math.min((now - lastT) / 1000, .05); lastT = now;
+  if (isModalBlocking()) {
+    townPerf.paused = true;
+    return;
+  }
+  townPerf.paused = false;
+  const now = performance.now();
+  if (lowFx && lastRenderT && (now - lastRenderT) < 31) {
+    rafId = requestAnimationFrame(() => loop(gen));
+    return;
+  }
+  const frameDelta = lastRenderT ? (now - lastRenderT) : 16.7;
+  lastRenderT = now;
+  const dt = Math.min((now - lastT) / 1000, .05);
+  lastT = now;
   const time = now / 1000, me = state.myPlayer, zone = activeZone();
   stepActor(me, dt, 3.4, time);
   if (state.scene === "town") state.players.forEach(pl => {
@@ -5704,7 +5843,19 @@ function loop(gen) {
   }
   render(time);
   updateQuick();
-  if (activeLoop && gen === loopGen) rafId = requestAnimationFrame(() => loop(gen));
+  if (!townPerf._firstFrame) {
+    townPerf._firstFrame = true;
+    townPerf.entryMs = Math.round(performance.now() - perfStartT);
+  }
+  if (frameDelta > 0 && frameDelta < 2000) {
+    townPerf._samples.push(frameDelta);
+    if (townPerf._samples.length > 60) townPerf._samples.shift();
+    let s = 0; for (let i = 0; i < townPerf._samples.length; i++) s += townPerf._samples[i];
+    const avg = s / townPerf._samples.length;
+    townPerf.avgFrameMs = +avg.toFixed(2);
+    townPerf.fps = avg > 0 ? +(1000 / avg).toFixed(1) : 0;
+  }
+  if (activeLoop && gen === loopGen && !isModalBlocking()) rafId = requestAnimationFrame(() => loop(gen));
 }
 /* ---------------- UI 基础 ---------------- */
 const $ = id => rootEl.querySelector("#" + id);
@@ -5742,11 +5893,11 @@ function pickFreePlot() {
   else toast(msg);
 }
 function openOverlay(id) { $(id).classList.add("open"); }
-function closeOverlay(id) { $(id).classList.remove("open"); }
+function closeOverlay(id) { $(id).classList.remove("open"); wakeLoop(); }
 rootEl.querySelectorAll("[data-close]").forEach(b =>
   b.addEventListener("click", () => closeOverlay(b.dataset.close)));
 rootEl.querySelectorAll(".overlay").forEach(o =>
-  o.addEventListener("pointerdown", e => { if (e.target === o) o.classList.remove("open"); }));
+  o.addEventListener("pointerdown", e => { if (e.target === o) { o.classList.remove("open"); wakeLoop(); } }));
 window.addEventListener("keydown", e => {
   if (e.key === "Escape") rootEl.querySelectorAll(".overlay.open").forEach(o => o.classList.remove("open"));
 });
@@ -6282,6 +6433,7 @@ function homeZoom() {
   return view.w > 760 ? spec.zoomDesktop : spec.zoomMobile;
 }
 function enterHome() {
+  preloadSceneAssets("home");
   if (state.scene === "home") { toast("已经在家啦"); return; }
   if (state.scene === "cottage") { exitCottage(); return; }
   sceneFade(() => {
@@ -6319,6 +6471,7 @@ function exitHomeTo(zoneId, opts) {
 }
 function exitHome() { exitHomeTo(homeTownPlot().zone); }
 function enterCottage(floor) {
+  preloadSceneAssets("cottage");
   if (state.scene === "cottage") { if (floor) enterFloor(floor); return; }
   if (state.scene !== "home") { enterHome(); return; }
   if (!houseItem()) {
@@ -8280,7 +8433,16 @@ window.TownApp = {
   feedPet, applyHomeTheme, homeValue, floor2State,
   openMembership, enterPaveMode, exitPaveMode,
   toast, sayBubble, pickFreePlot,
-  closeOverlays() { rootEl.querySelectorAll(".overlay.open").forEach(o => o.classList.remove("open")); },
+  closeOverlays() { rootEl.querySelectorAll(".overlay.open").forEach(o => o.classList.remove("open")); wakeLoop(); },
+  setPaused(p) {
+    externalPaused = !!p;
+    if (externalPaused) {
+      if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
+      townPerf.paused = true;
+    } else {
+      wakeLoop();
+    }
+  },
   openMinimap() { buildMinimap(); openOverlay("mapOverlay"); },
   openList(title, sub, rows) {
     $("listTitle").textContent = title;
@@ -8311,6 +8473,18 @@ const uhPickBtn = $("uhPickBtn");
 if (uhPickBtn) uhPickBtn.addEventListener("click", pickFreePlot);
 const uhCloseBtn = $("uhCloseBtn");
 if (uhCloseBtn) uhCloseBtn.addEventListener("click", () => { unhomedDismissed = true; updateUnhomedBanner(); });
+const lowFxBtn = $("lowFxBtn");
+if (lowFxBtn) {
+  if (lowFx) lowFxBtn.classList.add("on");
+  lowFxBtn.addEventListener("click", () => {
+    lowFx = !lowFx;
+    townPerf.lowFx = lowFx;
+    try { localStorage.setItem("tl_town_low_fx", lowFx ? "1" : "0"); } catch (_) {}
+    lowFxBtn.classList.toggle("on", lowFx);
+    resize();
+    toast(lowFx ? "已开启低特效省电模式（30fps）" : "已恢复标准画质");
+  });
+}
 const backHomeBtn = $("backHomeBtn");
 if (backHomeBtn) backHomeBtn.addEventListener("click", () => {
   if (state.scene !== "town") { exitHome(); return; }

@@ -375,10 +375,12 @@
     if (!el) return;
     el.innerHTML = html;
     el.hidden = false;
+    if (window.TownApp && window.TownApp.setPaused) window.TownApp.setPaused(true);
   }
   function closeSheet() {
     var el = $("ttSheet");
     if (el) { el.hidden = true; el.innerHTML = ""; }
+    if (window.TownApp && window.TownApp.setPaused && !S.cafe) window.TownApp.setPaused(false);
   }
 
   /* ---------------- Push state into Mia's TownApp ---------------- */
@@ -474,7 +476,7 @@
   function refreshPlots(force) {
     if (!uid()) return Promise.resolve();
     var now = Date.now();
-    if (!force && now - S.lastPlotFetch < 15000) return Promise.resolve();
+    if (!force && (document.hidden || now - S.lastPlotFetch < 30000)) return Promise.resolve();
     S.lastPlotFetch = now;
     return rpc("town_list_plots", { p_district_no: S.district }).then(function (rows) {
       if (Array.isArray(rows)) {
@@ -490,7 +492,10 @@
     }).catch(function () {});
   }
 
-  function loadState() {
+  function loadState(force) {
+    var nowLs = Date.now();
+    if (!force && S.lastStateLoad && nowLs - S.lastStateLoad < 30000) { syncToTownApp({ silent: true }); return; }
+    S.lastStateLoad = nowLs;
     S.vouchers = lsGet("tl_town_vouchers", 0) || 0;
     S.seeds = lsGet("tl_town_seeds", 0) || 0;
     var used = lsGet("tl_town_ai_" + aucklandDay(), 0) || 0;
@@ -717,6 +722,7 @@
     var cafe = $("ttCafe");
     if (!cafe) return;
     cafe.hidden = false;
+    if (window.TownApp && window.TownApp.setPaused) window.TownApp.setPaused(true);
     cafe.classList.remove("tt-in"); void cafe.offsetWidth; cafe.classList.add("tt-in");
     var cast = $("ttCafeCast");
     if (cast) {
@@ -731,6 +737,7 @@
     S.cafe = false;
     var cafe = $("ttCafe");
     if (cafe) { cafe.hidden = true; cafe.classList.remove("tt-in"); }
+    if (window.TownApp && window.TownApp.setPaused) window.TownApp.setPaused(false);
     S.dialog = null;
     clearInterval(S.cafeTick); S.cafeTick = null;
   }
@@ -1589,6 +1596,7 @@
     leaveYard(true);
     closeCafe();
     closeSheet();
+    if (S.ch) { try { var sb = sbClient(); if (sb && typeof sb.removeChannel === "function") sb.removeChannel(S.ch); else if (S.ch.unsubscribe) S.ch.unsubscribe(); } catch (_) {} S.ch = null; }
   }
 
   function exitToHome() {
@@ -1627,19 +1635,20 @@
     watchedUid = uid();
     var tries = 0;
     var iv = setInterval(function () {
+      if (document.hidden) return;
       tries++;
       var u = uid();
       if (u !== watchedUid) {
         watchedUid = u;
-        if (u && S.open) { S.myPlot = null; S.backend = false; loadState(); connectRealtime(); }
-        else if (!u) { S.myPlot = null; S.backend = false; S.lastCoins = null; if (S.open) loadState(); }
+        if (u && S.open) { S.myPlot = null; S.backend = false; loadState(true); connectRealtime(); }
+        else if (!u) { S.myPlot = null; S.backend = false; S.lastCoins = null; if (S.open) loadState(true); }
       } else if (u && S.open) {
         // 余额/宠物在登录后才到位时补同步
         var pts = window.appState.currentUser && window.appState.currentUser.points;
         if (pts != null && +pts !== S.lastCoins) syncToTownApp({ silent: true });
       }
-      if (tries > 1200) clearInterval(iv);
-    }, 1000);
+      if (tries > 400) clearInterval(iv);
+    }, 3000);
   }
 
   function watch() {
