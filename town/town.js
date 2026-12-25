@@ -276,7 +276,7 @@
   }
   function vipPrime(n) {
     n = +n;
-    return n === 1 || n === 2 || n === 23 || n === 24;
+    return (n >= 1 && n <= 4) || n === 23 || n === 24;   // 海景湾 #1–#4 都是 VIP
   }
   function sbClient() {
     return window.sb || window.supabaseClient || (window.appState && window.appState.sb) || null;

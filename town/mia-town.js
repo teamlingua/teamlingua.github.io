@@ -113,7 +113,7 @@ function makeZone(id) {
       const gateV = Math.floor(h / 2) + 2.5;
       p.gate.gy = y + gateV; p.gate.inY = y + Math.floor(gateV); p.gate.outY = p.gate.inY;
     }
-    if (p.vip && gateSide === "E") {                   // #23 院门北移：正对东南立面房门
+    if (p.vip && gateSide === "E" && h >= 8) {         // #23 院门北移：正对东南立面房门（海景湾小地块保持居中）
       p.gate.gy = y + 5.5; p.gate.inY = y + 5; p.gate.outY = p.gate.inY;
     }
     z.plots.push(p); return p;
@@ -163,7 +163,7 @@ function makeZone(id) {
     rect(x + Math.floor(w / 2), y, 1, h, "path");
     rect(x, y + Math.floor(h / 2), w, 1, "path");
     z.decor.push({ kind: "picnic", x: x + 3.4, y: y + h - 3.4 });
-    z.decor.push({ kind: "bench", x: x + w - 3.4, y: y + 3.4 });
+    z.decor.push({ kind: "bench", x: x + w - 1.6, y: y + 1.5 });   // 公园草坪角，避开十字园路
     z.decor.push({ kind: "planter", x: x + Math.floor(w / 2) + 1.5, y: y + Math.floor(h / 2) + 1.5 });
   };
   const gardenBlock = (x, y, w, h) => {                     // 区块边条花园 + 园路
@@ -270,7 +270,7 @@ function makeZone(id) {
     [[6, 25], [13, 25], [5, 26], [14, 26], [5, 33], [14, 33], [6, 34], [13, 34]]
       .forEach(([cx2, cy2]) => tiles[cy2][cx2] = "sand");   // 圆角湖岸
     rect(11, 29, 6, 2, "boardwalk");                        // 钓鱼木栈道伸入湖面
-    decorAt("bench", 8.5, 23.4); decorAt("bench", 16.9, 26.5);
+    decorAt("bench", 8.5, 23.4); decorAt("bench", 15.2, 27.4);   // 湖畔东岸：从步道移到沙岸，面向湖面
     decorAt("planter", 16.9, 33.5);
     z.features.push({ key: "fishing", x: 10.6, y: 28.4, w: 3.4, h: 3.2,
       walk: [12.5, 29.5], label: "湖畔钓鱼点", labelAt: [12.4, 29.5], labelZ: 2.6 });
@@ -302,7 +302,7 @@ function makeZone(id) {
   }
   if (id === "bay") {
     /* 锚点在东：#1/#2 临海大庄园（10×12）占东南/东北整区块；
-       住宅组团在西：#3#4 / #5#6 两组（9×6）院门朝滨海大道。 */
+       西侧只留 #3（北）/#4（南）两套 VIP，海景湾一共四套 VIP。 */
     rect(33, 0, 7, 40, "water"); rect(31, 0, 2, 40, "boardwalk"); rect(30, 0, 1, 40, "seawall");
     rect(15, 0, 4, 40, "road"); rect(14, 0, 1, 40, "sidewalk"); rect(19, 0, 1, 40, "sidewalk");
     rect(0, 18, 33, 4, "road");                             // 横街直达海边观景台（木栈道开口）
@@ -316,10 +316,10 @@ function makeZone(id) {
     const v1 = plot(1, 20, 2, 10, 12, "W", true);
     const v2 = plot(2, 20, 26, 10, 12, "W", true);
     driveway(v1, 3); driveway(v2, 3); drivewayOut(v1, 2); drivewayOut(v2, 2);
-    [[3, 3], [4, 10], [5, 25], [6, 32]].forEach(([pid, y]) => {
-      const p = plot(pid, 2, y, 9, 6, "E"); pathTo(p, 3);
+    [[3, 4], [4, 26]].forEach(([pid, y]) => {
+      const p = plot(pid, 2, y, 9, 7, "E", true);   // 海景湾仅四套 VIP：西侧南北各一套
+      driveway(p, 3); drivewayOut(p, 3);
     });
-    garden(2, 9, 9, 1); garden(2, 31, 9, 1);
     decorAt("bench", 24.5, 14.5); decorAt("bench", 24.5, 23.5);
     decorAt("planter", 12.5, 15.5); decorAt("planter", 12.5, 23.5);
     z.portals.push({ x: 29.2, y: 20, axis: "gx", to: "market", label: "中心商业街" });
@@ -354,7 +354,7 @@ function makeZone(id) {
     rect(9, 13, 6, 1, "path");                              // 宠物公园入园路直达广场
     rect(23, 16, 16, 1, "path"); rect(1, 16, 14, 1, "path");
     housingSouth([7, 8, 9, 10, 11, 12], 3);
-    decorAt("planter", 11.5, 11.5); decorAt("bench", 13.5, 14.5);
+    decorAt("planter", 11.5, 11.5); decorAt("bench", 14.4, 11.6);   // 小公园草坪角，不再和花坛重叠
     decorAt("stall", 16.5, 16.5); decorAt("stall", 23.5, 23.5);
     z.decor.push({ kind: "umbrella", x: 23.5, y: 16.5, color: "#ff8fab" });
     z.decor.push({ kind: "umbrella", x: 16.5, y: 23.5, color: "#5cc8ee" });
@@ -381,9 +381,14 @@ function makeZone(id) {
       const b = plot(28 + i, 28, y, 9, 4, "W"); pathTo(b, 5);
       if (i < 2) { garden(3, y + 4, 9, 1); garden(28, y + 4, 9, 1); }
     });
-    decorAt("bench", 14.5, 15.5); decorAt("bench", 25.5, 15.5);
+    decorAt("bench", 13.6, 13.4); decorAt("bench", 26.4, 13.4);   // 溪畔花园，避开桥头路面
     decorAt("planter", 14.5, 1.5); decorAt("planter", 25.5, 1.5);
     housingSouth([13, 14, 15, 16, 17, 18], 3);
+    z.decor.forEach(d => {
+      if (d.kind !== "bench") return;
+      if (Math.abs(d.x - 14.5) < .01 && Math.abs(d.y - 24.5) < .01) { d.x = 13.6; d.y = 26.6; }
+      if (Math.abs(d.x - 25.5) < .01 && Math.abs(d.y - 24.5) < .01) { d.x = 26.4; d.y = 26.6; }
+    });
     rect(16, 1, 1, 16, "path"); rect(23, 1, 1, 16, "path");   // 沿溪步道（北）连通各院门与横街
     rect(16, 22, 1, 17, "path"); rect(23, 22, 1, 17, "path"); // 沿溪步道（南）
     z.portals.push({ x: 37.2, y: 20, axis: "gx", to: "hill", label: "山顶花园" });
@@ -525,12 +530,12 @@ const ALL_PLOTS = Object.values(ZONES).flatMap(z => z.plots);
 /* ---------------- 玩家（Mock，可由 setState 注入） ---------------- */
 /* ---------------- 家园 Mock 数据（可由 setState.home 注入） ---------------- */
 const SEEDS = {
-  strawberry: { word: "strawberry", cn: "草莓", growSec: 30, price: 18, sell: 34, yield: 3, color: "#e63950", leaf: "#3f9e4d" },
-  tomato:     { word: "tomato",     cn: "番茄", growSec: 60, price: 24, sell: 46, yield: 3, color: "#e85d4a", leaf: "#4e9e52" },
-  carrot:     { word: "carrot",     cn: "胡萝卜", growSec: 45, price: 16, sell: 30, yield: 4, color: "#f28c28", leaf: "#58b368" },
-  blueberry:  { word: "blueberry",  cn: "蓝莓", growSec: 90, price: 36, sell: 72, yield: 3, color: "#5b6dd6", leaf: "#3d8a4c" },
-  sunflower:  { word: "sunflower",  cn: "向日葵", growSec: 75, price: 30, sell: 62, yield: 2, color: "#ffc93c", leaf: "#4e9e52" },
-  pumpkin:    { word: "pumpkin",    cn: "南瓜", growSec: 120, price: 44, sell: 96, yield: 2, color: "#e8762d", leaf: "#3f9e4d" }
+  strawberry: { word: "strawberry", cn: "草莓", growSec: 30, price: 8, sell: 6, yield: 3, color: "#e63950", leaf: "#3f9e4d" },
+  tomato:     { word: "tomato",     cn: "番茄", growSec: 60, price: 10, sell: 8, yield: 3, color: "#e85d4a", leaf: "#4e9e52" },
+  carrot:     { word: "carrot",     cn: "胡萝卜", growSec: 45, price: 7, sell: 5, yield: 4, color: "#f28c28", leaf: "#58b368" },
+  blueberry:  { word: "blueberry",  cn: "蓝莓", growSec: 90, price: 14, sell: 11, yield: 3, color: "#5b6dd6", leaf: "#3d8a4c" },
+  sunflower:  { word: "sunflower",  cn: "向日葵", growSec: 75, price: 12, sell: 12, yield: 2, color: "#ffc93c", leaf: "#4e9e52" },
+  pumpkin:    { word: "pumpkin",    cn: "南瓜", growSec: 120, price: 16, sell: 16, yield: 2, color: "#e8762d", leaf: "#3f9e4d" }
 };
 const HOME_THEMES = {
   chinese: { name: "中式小院", desc: "青石板、松树红花、石灯笼与红灯笼，非会员默认", tree: "pine", tree2: "round",
@@ -552,47 +557,47 @@ const HOME_THEMES = {
 };
 /* 家具目录：分类购买 -> 进仓库 -> 布置到一楼/二楼；value 为家园值加成 */
 const FURNITURE_CATALOG = [
-  { kind: "sofa", name: "云朵沙发", cat: "客厅", price: 680, value: 180, color: "#7fb8d9" },
-  { kind: "tv", name: "小镇电视", cat: "客厅", price: 720, value: 190, color: "#33586b" },
-  { kind: "table", name: "圆木茶几", cat: "客厅", price: 260, value: 80, color: "#c99a63" },
-  { kind: "rug", name: "海浪地毯", cat: "客厅", price: 340, value: 90, color: "#9fd8e8" },
-  { kind: "dining", name: "餐桌椅", cat: "客厅", price: 480, value: 130, color: "#c98d54" },
-  { kind: "kitchen", name: "小厨房", cat: "客厅", price: 760, value: 200, color: "#7ed6a5" },
-  { kind: "bed", name: "午睡小床", cat: "卧室", price: 760, value: 210, color: "#ff9ec4" },
-  { kind: "wardrobe", name: "衣柜", cat: "卧室", price: 620, value: 170, color: "#b98a58" },
-  { kind: "mirror", name: "穿衣镜", cat: "卧室", price: 300, value: 85, color: "#bfe9f7" },
-  { kind: "bookshelf", name: "单词书架", cat: "学习", price: 520, value: 150, color: "#b98a58" },
-  { kind: "desk", name: "学习书桌", cat: "学习", price: 460, value: 140, color: "#a8743f" },
-  { kind: "chair", name: "阅读椅", cat: "学习", price: 240, value: 70, color: "#e8b4c8" },
-  { kind: "piano", name: "小钢琴", cat: "学习", price: 980, value: 260, color: "#3a3a44" },
-  { kind: "plant", name: "龟背竹", cat: "装饰", price: 180, value: 60, color: "#3f9e4d" },
-  { kind: "lamp", name: "暖光落地灯", cat: "装饰", price: 240, value: 75, color: "#ffc93c" },
-  { kind: "cattree", name: "团团爬架", cat: "宠物", price: 320, value: 95, color: "#e8b4c8" },
-  { kind: "toybox", name: "宠物玩具箱", cat: "宠物", price: 220, value: 65, color: "#ffb03a" }
+  { kind: "sofa", name: "云朵沙发", cat: "客厅", price: 300, value: 180, color: "#7fb8d9" },
+  { kind: "tv", name: "小镇电视", cat: "客厅", price: 340, value: 190, color: "#33586b" },
+  { kind: "table", name: "圆木茶几", cat: "客厅", price: 80, value: 80, color: "#c99a63" },
+  { kind: "rug", name: "海浪地毯", cat: "客厅", price: 120, value: 90, color: "#9fd8e8" },
+  { kind: "dining", name: "餐桌椅", cat: "客厅", price: 180, value: 130, color: "#c98d54" },
+  { kind: "kitchen", name: "小厨房", cat: "客厅", price: 400, value: 200, color: "#7ed6a5" },
+  { kind: "bed", name: "午睡小床", cat: "卧室", price: 380, value: 210, color: "#ff9ec4" },
+  { kind: "wardrobe", name: "衣柜", cat: "卧室", price: 260, value: 170, color: "#b98a58" },
+  { kind: "mirror", name: "穿衣镜", cat: "卧室", price: 90, value: 85, color: "#bfe9f7" },
+  { kind: "bookshelf", name: "单词书架", cat: "学习", price: 200, value: 150, color: "#b98a58" },
+  { kind: "desk", name: "学习书桌", cat: "学习", price: 160, value: 140, color: "#a8743f" },
+  { kind: "chair", name: "阅读椅", cat: "学习", price: 60, value: 70, color: "#e8b4c8" },
+  { kind: "piano", name: "小钢琴", cat: "学习", price: 620, value: 260, color: "#3a3a44" },
+  { kind: "plant", name: "龟背竹", cat: "装饰", price: 45, value: 60, color: "#3f9e4d" },
+  { kind: "lamp", name: "暖光落地灯", cat: "装饰", price: 70, value: 75, color: "#ffc93c" },
+  { kind: "cattree", name: "团团爬架", cat: "宠物", price: 110, value: 95, color: "#e8b4c8" },
+  { kind: "toybox", name: "宠物玩具箱", cat: "宠物", price: 55, value: 65, color: "#ffb03a" }
 ];
 const FURNITURE_CATS = ["全部", "客厅", "卧室", "学习", "装饰", "宠物"];
 /* 院子物品目录：分类购买 -> 进仓库 -> 布置进院子（网格吸附/旋转/收回）。
    memberOnly 物品只能摆进会员院子；w/d 为占地（格），与地面对齐。 */
 const YARD_CATALOG = [
-  { kind: "bench", name: "长椅", cat: "休闲", price: 260, value: 70, color: "#c99a63", w: 2, d: 1 },
-  { kind: "swing", name: "秋千", cat: "休闲", price: 520, value: 140, color: "#e8b4c8", w: 3.2, d: 1.6 },
-  { kind: "picnic", name: "野餐垫", cat: "休闲", price: 220, value: 60, color: "#ff9ec4", w: 2.6, d: 2 },
-  { kind: "hammock", name: "吊床", cat: "休闲", price: 420, value: 110, color: "#5cc8ee", w: 3.2, d: 1.6 },
-  { kind: "bbq", name: "烧烤架", cat: "休闲", price: 380, value: 100, color: "#e2725b", w: 1.8, d: 1.4 },
-  { kind: "gazebo", name: "凉亭", cat: "景观", price: 880, value: 230, color: "#b98a58", w: 3.4, d: 3.4, memberOnly: true },
-  { kind: "fountain", name: "小喷泉", cat: "景观", price: 760, value: 200, color: "#63cdf0", w: 2.6, d: 2.6, memberOnly: true },
-  { kind: "pool", name: "泳池", cat: "景观", price: 1280, value: 330, color: "#4fc3e8", w: 4.6, d: 3.4, memberOnly: true },
-  { kind: "flowerbed", name: "花坛", cat: "景观", price: 300, value: 80, color: "#ff8fab", w: 2.4, d: 1.2 },
-  { kind: "wishtree", name: "许愿树", cat: "景观", price: 680, value: 190, color: "#58b368", w: 1.8, d: 1.8, memberOnly: true },
-  { kind: "arch", name: "花拱门", cat: "景观", price: 460, value: 120, color: "#ffb7d5", w: 2.6, d: 1 },
-  { kind: "tree-round", name: "圆冠树", cat: "景观", price: 320, value: 85, color: "#58b368", w: 1.8, d: 1.8 },
-  { kind: "tree-cherry", name: "樱花树", cat: "景观", price: 420, value: 110, color: "#ffb7d5", w: 1.8, d: 1.8 },
-  { kind: "tree-palm", name: "棕榈树", cat: "景观", price: 380, value: 100, color: "#3da35d", w: 1.8, d: 1.8 },
-  { kind: "yardlamp", name: "庭院灯", cat: "灯光", price: 200, value: 55, color: "#ffc93c", w: .9, d: .9 },
-  { kind: "lights", name: "灯串", cat: "灯光", price: 340, value: 90, color: "#ffd166", w: 4, d: 1 },
-  { kind: "pethouse", name: "宠物屋", cat: "宠物", price: 440, value: 120, color: "#e2725b", w: 1.8, d: 1.8 },
-  { kind: "snowman", name: "雪人", cat: "季节", price: 280, value: 75, color: "#eaf6fb", w: 1.4, d: 1.4 },
-  { kind: "pumpkin", name: "南瓜灯", cat: "季节", price: 240, value: 65, color: "#f28c28", w: 1.3, d: 1.3 }
+  { kind: "bench", name: "长椅", cat: "休闲", price: 75, value: 70, color: "#c99a63", w: 2, d: 1 },
+  { kind: "swing", name: "秋千", cat: "休闲", price: 220, value: 140, color: "#e8b4c8", w: 3.2, d: 1.6 },
+  { kind: "picnic", name: "野餐垫", cat: "休闲", price: 60, value: 60, color: "#ff9ec4", w: 2.6, d: 2 },
+  { kind: "hammock", name: "吊床", cat: "休闲", price: 160, value: 110, color: "#5cc8ee", w: 3.2, d: 1.6 },
+  { kind: "bbq", name: "烧烤架", cat: "休闲", price: 140, value: 100, color: "#e2725b", w: 1.8, d: 1.4 },
+  { kind: "gazebo", name: "凉亭", cat: "景观", price: 480, value: 230, color: "#b98a58", w: 3.4, d: 3.4, memberOnly: true },
+  { kind: "fountain", name: "小喷泉", cat: "景观", price: 380, value: 200, color: "#63cdf0", w: 2.6, d: 2.6, memberOnly: true },
+  { kind: "pool", name: "泳池", cat: "景观", price: 720, value: 330, color: "#4fc3e8", w: 4.6, d: 3.4, memberOnly: true },
+  { kind: "flowerbed", name: "花坛", cat: "景观", price: 90, value: 80, color: "#ff8fab", w: 2.4, d: 1.2 },
+  { kind: "wishtree", name: "许愿树", cat: "景观", price: 320, value: 190, color: "#58b368", w: 1.8, d: 1.8, memberOnly: true },
+  { kind: "arch", name: "花拱门", cat: "景观", price: 190, value: 120, color: "#ffb7d5", w: 2.6, d: 1 },
+  { kind: "tree-round", name: "圆冠树", cat: "景观", price: 100, value: 85, color: "#58b368", w: 1.8, d: 1.8 },
+  { kind: "tree-cherry", name: "樱花树", cat: "景观", price: 170, value: 110, color: "#ffb7d5", w: 1.8, d: 1.8 },
+  { kind: "tree-palm", name: "棕榈树", cat: "景观", price: 140, value: 100, color: "#3da35d", w: 1.8, d: 1.8 },
+  { kind: "yardlamp", name: "庭院灯", cat: "灯光", price: 50, value: 55, color: "#ffc93c", w: .9, d: .9 },
+  { kind: "lights", name: "灯串", cat: "灯光", price: 120, value: 90, color: "#ffd166", w: 4, d: 1 },
+  { kind: "pethouse", name: "宠物屋", cat: "宠物", price: 180, value: 120, color: "#e2725b", w: 1.8, d: 1.8 },
+  { kind: "snowman", name: "雪人", cat: "季节", price: 80, value: 75, color: "#eaf6fb", w: 1.4, d: 1.4 },
+  { kind: "pumpkin", name: "南瓜灯", cat: "季节", price: 65, value: 65, color: "#f28c28", w: 1.3, d: 1.3 }
 ];
 const YARD_CATS = ["全部", "休闲", "景观", "灯光", "宠物", "季节"];
 const yardCatalogItem = kind => YARD_CATALOG.find(i => i.kind === kind);
@@ -943,8 +948,7 @@ function makeHomeZone() {
       if (i >= 0 && j >= 0 && i < GRID && j < GRID) tiles[j][i] = t; };
   /* 栏杆内全部青草地（初始干净画布），不预置铺装/菜园/小路/树木 */
   rect(Y.x, Y.y, Y.w, Y.h, "parkgrass");
-  /* 院门外只留一格步道落在岛唇上，门内步道随房子位置在渲染层画汀步 */
-  rect(Y.x - 1, Math.floor(spec.walkY), 1, 1, "path");
+  /* 院门外岛唇不再铺步道，与院内草地连成一片 */
   /* 院门外岛唇上两盏灯，院内不预置任何固定物 */
   z.lamps.push({ x: Y.x - .45, y: spec.walkY - 1.7 }, { x: Y.x - .45, y: spec.walkY + 1.9 });
   HOME_ZONE = z;
@@ -2374,6 +2378,7 @@ function drawSmoke(c, p, width, flip, time, center) {
 function vipLayout(p) {
   const east = p.gateSide === "E";                 // #23 院门朝东，整体镜像
   const bay = !east && p.w < 12;                   // #1/#2 海景庄园（10×12）
+  const compact = east && p.zone === "bay" && p.h < 8;  // 海景湾西侧 9×6 VIP 小庄园
   const s = east ? -1 : 1;
   /* 房子尺寸与地块协调：足迹约 5.7 格见方（校正后菱形宽约 362px），
      四周留边距，不再挤压木栈道/绿篱；#1 灯塔屋精灵足迹窄，宽度放大补齐 */
@@ -2395,6 +2400,15 @@ function vipLayout(p) {
   const walkV = gateV;                             // 步道与车道同轴
   const doorU = east ? hu + half : hu;             // 房门居中在临街立面
   const doorV = east ? gateV : hv + half;
+  if (compact) {
+    const cHalf = 1.72, cWidth = 214;
+    const cGateV = p.h / 2;
+    const cHu = 2.55;
+    return { east, bay: false, compact: true, s, hu: cHu, hv: cGateV, half: cHalf,
+             poolU: 6.55, poolV: 4.55, fountU: 1.35, fountV: 1.25,
+             walkV: cGateV, gateV: cGateV, doorU: cHu + cHalf, doorV: cGateV,
+             poolW: 92, fountW: 52, width: cWidth };
+  }
   return { east, bay, s, hu, hv, half, poolU, poolV, fountU, fountV, walkV, gateV, doorU, doorV,
            poolW: bay ? 156 : 172,
            fountW: 80,
@@ -2423,12 +2437,14 @@ function drawHomeHouseItem(c, it, time) {
   const spec = yardSpec();
   const cx = it.x + it.w / 2, cy = it.y + it.d / 2;
   const src = homeTownPlot();
-  const sprite = "house-estate";       // 房子外观普通/会员一致，院外无锁定标识
+  const memberHouse = isMemberYard();
+  const sprite = memberHouse ? "house-estate" : HOUSE_SPRITES[(src.variant + src.id) % 3];
+  const houseW = memberHouse ? spec.houseW : 250;   // 普通院子用普通住宅，会员院子才是庄园
   const rect = { x: it.x, y: it.y, w: it.w, h: it.d };
-  drawFoundation(c, sprite, cx, cy, spec.houseW, !!it.rot, .45);
-  if (!drawBuildingSprite(c, sprite, rect, spec.houseW, { flip: !!it.rot }))
+  drawFoundation(c, sprite, cx, cy, houseW, !!it.rot, .45);
+  if (!drawBuildingSprite(c, sprite, rect, houseW, { flip: !!it.rot }))
     isoFallbackHouse(c, rect, "#fff3d6", "#c94f6d");
-  drawSmoke(c, { id: src.id, vip: true }, spec.houseW, !!it.rot, time, [cx, cy]);
+  drawSmoke(c, { id: src.id, vip: memberHouse }, houseW, !!it.rot, time, [cx, cy]);
   /* 门前欢迎垫 + 两侧盆栽，房门一眼可辨（随旋转换边） */
   const door = houseDoor(it);
   const doorQ = P(door[0], door[1]);
@@ -4193,7 +4209,7 @@ function drawFurniture(c, f, time) {
   if (f.kind === "rug") {
     const rugPath = groundPatch(c, f.x, f.y, f.w, f.d, .35, f.color, "rgba(90,150,175,.55)", 2.4);
     fillPatternPath(c, rugPath, "tex-rug", 4.6, .62, [f.x, f.y, f.w, f.d]);
-    if (drawKitItem(c, "furn-rug", cx, cy, f.w, f.d, Math.min(275, (f.w + f.d) * 31),
+    if (drawKitItem(c, "furn-rug", cx, cy, f.w, f.d, Math.min(275, (f.w + f.d) * 31) * (559 / 359),
         { flip: !!f.rot, anchor: .05, shadowAlpha: .1 })) return;
     groundPatch(c, f.x + .35, f.y + .35, f.w - .7, f.d - .7, .3, null, "rgba(255,255,255,.65)", 2.4);
     for (let i = 0; i < 4; i++)
@@ -4724,8 +4740,9 @@ function renderCottage(time) {
     ctx.beginPath(); ctx.moveTo(nw0.x, nw0.y); ctx.lineTo(nw0.x, nw0.y - wallH); ctx.stroke();
     ctx.setLineDash([]);
   }
-  /* 房门（可用区西北墙南端）：点门回院子 */
+  /* 房门（可用区西北墙南端）：点门回院子。只在一楼画，二楼只走拐角楼梯 */
   const d0 = P(U.x, U.y + U.h - 2.8), d1 = P(U.x, U.y + U.h - .6);
+  if (state.home.floor !== 2) {
   poly(ctx, [d0, d1, { x: d1.x, y: d1.y - 118 }, { x: d0.x, y: d0.y - 118 }], "#b97f4a");
   poly(ctx, [d0, d1, { x: d1.x, y: d1.y - 118 }, { x: d0.x, y: d0.y - 118 }], null, "#8a5a3b", 5);
   [.22, .5, .78].forEach(t => {
@@ -4744,6 +4761,7 @@ function renderCottage(time) {
   flowers(ctx, U.x + .05, U.y + U.h - 1.85, .15, .3, 88, 3);
   const knob = { x: lerp(d0.x, d1.x, .82), y: lerp(d0.y, d1.y, .82) - 58 };
   ctx.fillStyle = "#ffc93c"; ctx.beginPath(); ctx.arc(knob.x, knob.y, 5, 0, 7); ctx.fill();
+  }
   /* 实体按地面接触点排序：地毯最先，拐角楼梯靠北先画，家具/宠物/人物 2.5D 遮挡 */
   const ents = [];
   const sr = stairRect();
@@ -4769,7 +4787,7 @@ function renderCottage(time) {
     pill(ctx, clamp(q.x, 58, view.w - 58), q.y, [{ text, color: "#17323e" }],
          { bg: bg || "rgba(255,248,234,.95)", border: "rgba(220,190,145,.85)", size: 11.5 });
   };
-  label(U.x, U.y + U.h - 1.7, 4.4, "房门 · 回院子");
+  if (state.home.floor !== 2) label(U.x, U.y + U.h - 1.7, 4.4, "房门 · 回院子");
   const f2 = floor2State();
   label(sr.x + 1.8, sr.y + 1.8, 5.6,
         state.home.floor === 1
@@ -5316,21 +5334,7 @@ function drawYardGrassStatic(c, time) {
       if (h1 > .42) grassTuft(c, gx + (h1 - .5) * .7, gy + (hash(gy, gx, 702) - .5) * .7, gx * 13 + gy);
       if (h1 > .86) flowers(c, gx - .3, gy - .2, .6, .4, gx * 17 + gy * 7, 3);
     }
-  /* 汀步：院门 -> 房门（房子移走/收起则只留门内一小段） */
-  const door = houseDoor();
-  const gateX = Y.x + .4, gateY = spec.walkY;
-  if (door) {
-    const midX = clamp(door[0], Y.x + 1.2, spec.usable.x + spec.usable.w - 1.2);
-    const themePath = (HOME_THEMES[state.home.theme] || HOME_THEMES.chinese).path;
-    walkStrip(c, gateX, gateY, midX, gateY, 21, themePath);
-    walkStrip(c, midX, gateY, door[0], door[1], 21, themePath);
-    const n1 = Math.max(2, Math.round(Math.abs(midX - gateX) / 1.1));
-    const n2 = Math.max(2, Math.round(Math.hypot(door[0] - midX, door[1] - gateY) / 1.1));
-    steppingStones(c, gateX + .3, gateY, midX, gateY, n1, 1.15);
-    steppingStones(c, midX, gateY, door[0], door[1], n2, 1.15);
-  } else {
-    steppingStones(c, gateX + .3, gateY, Y.x + 2.6, gateY, 3, 1.15);
-  }
+  /* 院门到房门不再预置步道，保持整片草地；用户自铺的石头路照常显示 */
   drawPavedPaths(c);                     // 自铺石头路盖在主题步道之上，一眼可见
 }
 function render(time) {
@@ -6445,8 +6449,12 @@ function refreshHomeUI() {
     $("hint").textContent = state.home.decorateMode
       ? "布置模式：拖动家具摆放，点选后可旋转/收回"
       : isMemberYard()
-        ? "会员大户型面积×2 · 拐角楼梯上下楼 · 点房门回院子"
-        : "普通可用一半 · 另一半锁定 · 点锁定区看会员权益";
+        ? (state.home.floor === 2
+          ? "会员大户型面积×2 · 点拐角楼梯回一楼"
+          : "会员大户型面积×2 · 拐角楼梯上下楼 · 点房门回院子")
+        : (state.home.floor === 2
+          ? "普通可用一半 · 另一半锁定 · 点拐角楼梯回一楼"
+          : "普通可用一半 · 另一半锁定 · 点锁定区看会员权益");
     $("hint").style.opacity = "1";
   }
 }
@@ -7999,8 +8007,8 @@ function handleCottageClick(sx, sy) {
   }
   const roomU0 = room.usable;
   const doorQ = project(roomU0.x, roomU0.y + roomU0.h - 1.7, 2);
-  if (Math.hypot(doorQ.x - sx, doorQ.y - sy) < 62 ||
-      (w.gx < roomU0.x + 1 && w.gy > roomU0.y + roomU0.h - 3.4 && w.gy < roomU0.y + roomU0.h)) {
+  if (state.home.floor !== 2 && (Math.hypot(doorQ.x - sx, doorQ.y - sy) < 62 ||
+      (w.gx < roomU0.x + 1 && w.gy > roomU0.y + roomU0.h - 3.4 && w.gy < roomU0.y + roomU0.h))) {
     exitCottage(); return;
   }
   const stair = stairRect();
@@ -8028,7 +8036,7 @@ function handleCottageClick(sx, sy) {
       walkableAt(COTTAGE_ZONE, tx, ty)) {
     walkTo(tx + .5, ty + .5); return;
   }
-  toast("点地板走动，点拐角楼梯上下楼，点房门回院子");
+  toast(state.home.floor === 2 ? "点地板走动，点拐角楼梯回一楼" : "点地板走动，点拐角楼梯上下楼，点房门回院子");
 }
 function handleClick(sx, sy) {
   if (state.scene === "home") { handleHomeClick(sx, sy); return; }
