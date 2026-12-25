@@ -196,7 +196,7 @@
         '<div class="tt-prof-main">' +
           '<div class="tt-prof-name"><b>' + esc(name) + "</b>" + (mine ? '<span class="tt-prof-me">' + t("我", "Me") + "</span>" : "") + badgeHtml(tier) + "</div>" +
           '<div class="tt-prof-sub">' + (tierName(tier) || t("普通用户", "Regular user")) + "</div>" +
-          '<div class="tt-prof-sub">🏡 ' + t("第", "District ") + S.district + t("区", "") + " · " + esc(zoneNameOf(plotId)) + " · #" + plotId +
+          '<div class="tt-prof-sub">🏡 ' + t("第", "District ") + S.district + t("区", "") + " · " + esc(zoneNameOf(plotId)) + " · " + ({ bay: "海", market: "商", forest: "溪", hill: "山" }[zoneOfPlot(plotId)] || "") + "#" + plotId +
             (vipPrime(plotId) ? " " + t("会员庄园", "Member estate") : " " + t("住宅", "House")) + "</div>" +
         "</div>" +
       "</div>" +
@@ -296,7 +296,7 @@
     }
     if (typeof window.showToast === "function") window.showToast(msg);
   }
-  function setCls(c, on) { document.body.classList.toggle(c, !!on); }
+  function setCls(c, on) { document.body.classList.toggle(c, !!on); if (c === "tltown-on") document.documentElement.classList.toggle(c, !!on); }
 
   function claimErrorText(code) {
     if (code === "vip_required") return t("VIP 庄园仅限会员入住", "VIP estates require membership");
@@ -422,7 +422,7 @@
     }
     if (Array.isArray(S.friends) && S.friends.length) {
       homePayload.visitors = S.friends.slice(0, 20).map(function (f) {
-        var nm = f.username || f.name || t("好友", "Friend");
+        var nm = f.username || f.friend_name || f.display_name || f.name || t("好友", "Friend");
         var fTier = normTier(f.tier || (f.user_id && window.tlMemberTier ? window.tlMemberTier(f.user_id) : ""));
         return {
           id: String(f.user_id || nm),

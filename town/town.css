@@ -470,3 +470,133 @@ body.tltown-dress #crDress .cr-dtop .tt-dress-back{font-size:13px;font-weight:70
 
 #tlTown #lowFxBtn{font-size:17px}
 #tlTown #lowFxBtn.on{background:linear-gradient(135deg,#fff3c4,#ffe082);color:#8a5300;border-color:#f0c050}
+
+
+/* === T-229 Visual & Layout Polish === */
+/* Eliminate native browser grey scrollbar on html & body when Town is open */
+html:has(body.tltown-on), html.tltown-on, body.tltown-on {
+  overflow: hidden !important;
+  height: 100% !important;
+  overscroll-behavior: none;
+}
+
+/* P0 #4: Show #crPage + #crDress cleanly over #tlTown when opening Dress-up from Town */
+body.tltown-dress #crPage {
+  display: block !important;
+  position: fixed !important;
+  inset: 0 !important;
+  left: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  z-index: 1800 !important;
+  background: transparent !important;
+  pointer-events: auto !important;
+}
+body.tltown-dress #crPage .cr-main,
+body.tltown-dress #crPage .cr-side { display: none !important; }
+body.tltown-dress #crDress {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 1805 !important;
+}
+
+/* P1 #6: Desktop Yard/Indoor title always visible and never collapsed */
+@media (min-width: 641px) {
+  #tlTown #zoneName .znFull { display: inline !important; }
+  #tlTown #zoneName .znShort { display: none !important; }
+  #tlTown #zoneName { flex: 0 1 auto; max-width: min(44vw, 400px); }
+}
+
+/* P1 #7: Keep sideTools below top-right venues (e.g. Arena in Market) on desktop */
+@media (min-width: 641px) {
+  #tlTown #sideTools { top: 48%; }
+}
+
+/* P1 #8: Paving mode hides bottom #hint so no double-layer ghost text; toast sits cleanly below topbar */
+body.paving #tlTown #hint,
+body.arranging #tlTown #hint { display: none !important; }
+#tlTown #toast { top: calc(env(safe-area-inset-top, 0px) + 56px); }
+
+/* P1 #9 & P2 #13: Modals - single clean scrollbar, no clipped rounded corners, nowrap helper, bottom padding */
+#tlTown .sheet {
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(150, 115, 70, .35) transparent;
+  padding-bottom: 28px;
+}
+#tlTown .sheet::-webkit-scrollbar { width: 6px; }
+#tlTown .sheet::-webkit-scrollbar-thumb { background: rgba(150, 115, 70, .35); border-radius: 999px; }
+#tlTown .sheet::-webkit-scrollbar-track { background: transparent; margin: 16px 0; }
+#tlTown .nowrap { white-space: nowrap; }
+#tlTown .listRow .grow b { color: #17323e; display: block; line-height: 1.35; }
+#tlTown #decorateBody { padding-bottom: 18px; }
+
+/* P1 #9: Mobile Yard compact collapsible 「今天」 card + single-row shop chips + clean unhomed banner */
+@media (max-width: 640px) {
+  #tlTown #unhomedBanner { top: calc(env(safe-area-inset-top, 0px) + 58px); padding: 5px 8px 5px 12px; }
+  #tlTown #homeResources { gap: 4px; }
+  #tlTown .resPill { padding: 4px 8px 4px 5px; font-size: 12px; }
+  #tlTown #todayCard { top: calc(env(safe-area-inset-top, 0px) + 98px); width: min(260px, calc(100vw - 84px)); }
+  #tlTown #todayCard h2 { cursor: pointer; }
+  #tlTown #todayCard.mCollapsed {
+    width: auto;
+    padding: 7px 34px 7px 12px;
+    border-radius: 999px;
+  }
+  #tlTown #todayCard.mCollapsed #todayList,
+  #tlTown #todayCard.mCollapsed #todayAction { display: none !important; }
+  #tlTown #todayCard.mCollapsed h2 { font-size: 13.5px; gap: 6px; }
+  #tlTown #todayCard.mCollapsed #todayClose { top: 4px; right: 5px; width: 24px; height: 24px; min-height: 24px; }
+  #tlTown .catChips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+  #tlTown .catChips::-webkit-scrollbar { display: none; }
+  #tlTown .catChips button { flex: none; padding: 6px 12px; font-size: 12.5px; }
+  #tlTown .sheet { max-height: min(82vh, 680px); padding-bottom: 32px; }
+}
+
+/* P2 #11: Ground Cafe player sprite & Qiqi inside a warm clay portrait stage above dialog */
+.tt-cafe .cast {
+  bottom: calc(186px + env(safe-area-inset-bottom, 0px));
+  left: 50%;
+  right: auto;
+  transform: translateX(-50%);
+  width: min(440px, calc(100vw - 24px));
+  padding: 12px 20px 10px;
+  border-radius: 24px;
+  background: linear-gradient(180deg, rgba(255, 250, 240, .86), rgba(246, 232, 206, .92));
+  border: 1.5px solid rgba(255, 255, 255, .85);
+  box-shadow: 0 12px 28px rgba(32, 20, 10, .34), inset 0 1px 0 #fff;
+  gap: 32px;
+  justify-content: center;
+  align-items: flex-end;
+}
+.tt-cafe .tt-person {
+  gap: 6px;
+}
+.tt-cafe .tt-cafe-fig {
+  width: 96px;
+  height: 112px;
+  border-radius: 20px;
+  background: radial-gradient(circle at 50% 72%, rgba(255, 242, 214, .95), rgba(235, 212, 174, .65));
+  border: 2px solid rgba(255, 255, 255, .92);
+  box-shadow: inset 0 -6px 12px rgba(130, 88, 42, .14), 0 6px 14px rgba(58, 38, 18, .18);
+  overflow: hidden;
+  filter: none;
+}
+.tt-cafe .tt-cafe-fig .tt-fig { width: 92px; height: 112px; }
+.tt-cafe .tt-cafe-qiqi {
+  width: 84px;
+  height: 84px;
+  margin-bottom: 10px;
+  border: 3px solid #fff;
+  box-shadow: 0 4px 12px rgba(90, 58, 24, .2);
+}
+.tt-cafe .tt-person .nm {
+  color: #4a3519;
+  background: rgba(255, 255, 255, .82);
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  text-shadow: none;
+  box-shadow: 0 2px 6px rgba(80, 56, 24, .12);
+}

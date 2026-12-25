@@ -119,3 +119,48 @@
   #tlPetPark .pp-deco{font-size:40px}
   #tlPetPark .pp-presets{grid-template-columns:1fr 1fr}
 }
+
+
+/* === T-229 P2 #10: Warm clay meadow, balanced pet proportions & untruncated labels === */
+#tlPetPark {
+  background: linear-gradient(180deg, #b8e3f6 0%, #eaf6dc 42%, #f6edd8 100%);
+  color: #3d2f1e;
+}
+#tlPetPark .pp-top {
+  background: linear-gradient(135deg, rgba(255, 250, 240, .94), rgba(249, 241, 224, .92));
+  border-bottom: 1px solid rgba(214, 188, 145, .45);
+}
+#tlPetPark .pp-title { color: #4a3519; }
+#tlPetPark .pp-back { background: #fff4df; color: #5b4322; border: 1px solid rgba(214, 188, 145, .55); }
+#tlPetPark .pp-grass {
+  background:
+    radial-gradient(ellipse 72% 48% at 50% 42%, rgba(255, 248, 214, .42), transparent 70%),
+    radial-gradient(circle at 18% 22%, rgba(164, 216, 114, .55), transparent 36%),
+    radial-gradient(circle at 84% 28%, rgba(164, 216, 114, .48), transparent 38%),
+    linear-gradient(180deg, #a9da78 0%, #92cc65 55%, #84bf59 100%);
+}
+#tlPetPark .pp-grass:after {
+  left: 12%; right: 12%; bottom: 8%; top: 64%;
+  background: radial-gradient(ellipse at 50% 50%, rgba(246, 232, 198, .72), rgba(235, 214, 170, .42));
+  border: 2px solid rgba(255, 250, 235, .62);
+  box-shadow: inset 0 4px 12px rgba(130, 98, 52, .12);
+}
+#tlPetPark .pp-deco { font-size: 32px; opacity: .88; filter: drop-shadow(0 4px 6px rgba(45, 75, 28, .22)); }
+#tlPetPark .pp-deco.d3, #tlPetPark .pp-deco.d4 { font-size: 22px; }
+#tlPetPark .pp-deco.d5 { display: none; }
+#tlPetPark .pp-pet { width: auto; min-width: 116px; }
+#tlPetPark .pp-pet img { width: 78px; height: 78px; filter: drop-shadow(0 6px 8px rgba(42, 74, 26, .26)); }
+#tlPetPark .pp-pet.mine { width: auto; min-width: 128px; }
+#tlPetPark .pp-pet.mine img { width: 88px; height: 88px; }
+#tlPetPark .pp-pet-label {
+  margin-top: 2px;
+  max-width: 210px;
+  padding: 3px 10px;
+  gap: 5px;
+  font-size: 11.5px;
+  background: rgba(255, 250, 240, .95);
+  border: 1px solid rgba(220, 192, 146, .75);
+  box-shadow: 0 3px 8px rgba(60, 44, 20, .14);
+}
+#tlPetPark .pp-pet-label b { max-width: 108px; color: #3d2f1e; }
+#tlPetPark .pp-pet-label small { max-width: 96px; font-size: 10.5px; color: #6b583e; }

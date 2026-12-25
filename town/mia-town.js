@@ -72,11 +72,11 @@ const TILE_COLORS = {
 
 /* ---------------- Mock 数据 ---------------- */
 const ZONE_META = {
-  center: { name: "小镇中心",   desc: "车站 · 草坪 · 湖畔 · 舞台市集", spawn: [20.5, 19.5], arrival: [20.5, 19.5], tag: "" },
+  center: { name: "小镇中心",   desc: "车站 · 草坪 · 湖畔 · 舞台市集", spawn: [19.5, 21.5], arrival: [19.5, 21.5], tag: "" },
   bay:    { name: "海景湾",     desc: "临海庄园 · 木栈道", spawn: [16.5, 15.5], arrival: [26.5, 20.5], tag: "第1区 · " },
-  market: { name: "中心商业街", desc: "广场喷泉 · 公共场所", spawn: [19.5, 25.5], arrival: [20.5, 5.5], tag: "第1区 · " },
-  forest: { name: "森林溪谷",   desc: "松林 · 小溪木桥", spawn: [14.5, 19.5], arrival: [35.5, 20.5], tag: "第1区 · " },
-  hill:   { name: "山顶花园",   desc: "樱花大道 · 山顶庄园", spawn: [19.5, 15.5], arrival: [20.5, 34.5], tag: "第1区 · " }
+  market: { name: "中心商业街", desc: "广场喷泉 · 公共场所", spawn: [19.5, 25.5], arrival: [20.5, 5.5], tag: "第2区 · " },
+  forest: { name: "森林溪谷",   desc: "松林 · 小溪木桥", spawn: [14.5, 19.5], arrival: [35.5, 20.5], tag: "第3区 · " },
+  hill:   { name: "山顶花园",   desc: "樱花大道 · 山顶庄园", spawn: [19.5, 15.5], arrival: [20.5, 34.5], tag: "第4区 · " }
 };
 const FEATURE_NAMES = { "wishing-tree": "许愿大树", "fishing": "湖畔钓鱼点", "stage": "露天舞台",
   "market-stall": "市集摊位", "notice-board": "公告栏", "photo-spot": "合影点" };
@@ -322,9 +322,9 @@ function makeZone(id) {
     garden(2, 9, 9, 1); garden(2, 31, 9, 1);
     decorAt("bench", 24.5, 14.5); decorAt("bench", 24.5, 23.5);
     decorAt("planter", 12.5, 15.5); decorAt("planter", 12.5, 23.5);
-    z.portals.push({ x: 28.5, y: 20, axis: "gx", to: "market", label: "中心商业街" });
+    z.portals.push({ x: 29.2, y: 20, axis: "gx", to: "market", label: "中心商业街" });
     lampsAt([[19.5, 4.5], [19.5, 13.5], [19.5, 27.5], [19.5, 37.5],
-             [14.5, 8.5], [14.5, 29.5], [7.5, 17.5], [10.5, 22.5]]);
+             [14.5, 10.5], [14.5, 29.5], [7.5, 17.5], [10.5, 22.5]]);
     [3, 8, 16, 26, 31, 38].forEach(y => z.trees.push({ x: 30.5, y: y + .5, type: "palm", s: .72 }));
     treeGrid(1.5, 2.5, 12, 14, 3, 3.2, "round", .95);
     treeGrid(1.5, 24.5, 12, 14, 3, 3.2, "round", .95);
@@ -423,6 +423,7 @@ function makeZone(id) {
     treeGrid(13.5, 24.5, 3, 14, 3, 4.8, "cherry", .8);
     treeGrid(24.5, 24.5, 3, 14, 3, 4.8, "cherry", .8);
     scatterTrees(z, 10, "cherry", 53);
+    z.trees = z.trees.filter(t => Math.hypot(t.x - 20, t.y - 36.8) > 3.6);
   }
   /* 岛缘绿篱带：外圈空草全部收边（道路/水面开口保留） */
   for (let i = 0; i < GRID; i++) {
@@ -611,8 +612,7 @@ const state = {
     paveMode: false, paveTool: "slab",
     pathTiles: {
       normal: { "6,23": "slab", "7,23": "slab", "8,23": "slab", "8,24": "slab", "8,25": "stepping" },
-      member: { "6,23": "boardwalk", "7,23": "boardwalk", "8,23": "boardwalk",
-                "8,24": "boardwalk", "8,25": "stepping", "24,23": "stepping", "25,23": "stepping" }
+      member: {}
     },
     selectedFurniture: null, selectedItem: null, seedPlotIndex: null,
     visitorTab: "visitors", decorateTab: "arrange",
@@ -705,15 +705,15 @@ const state = {
     ]
     }
   },
-  myPlayer: { id: "me", name: "我", badge: "", tier: "", zone: "center", x: 20.5, y: 19.5,
+  myPlayer: { id: "me", name: "我", badge: "", tier: "", zone: "center", x: 19.5, y: 21.5,
               outfit: "#2f9be8", hair: "#3a2a20", hairStyle: 0, skin: "#ffd9b3", chatOutfit: null, pet: null },
   players: [
     /* 小镇中心聚集的邻居（home 为活动锚点，闲逛不离开聚集区；全部使用平台聊天室形象） */
-    { id: "hana",  name: "Hana",   badge: "",    tier: "",  zone: "center", x: 18.5, y: 15.5, home: [18.5, 15.5], outfit: "#ff7eb0", hair: "#5a3a26", hairStyle: 1, skin: "#ffe0c2", chatOutfit: { gender: "f", hair: "wavy", top: "hoodie_pink", bot: "tennis", shoe: "white" } },
-    { id: "lucas", name: "Lucas",  badge: "VIP", tier: "m", zone: "center", x: 29.5, y: 13.5, home: [29.5, 13.5], outfit: "#2f9be8", hair: "#22252a", hairStyle: 0, skin: "#f2c894", chatOutfit: { gender: "m", hair: "side", top: "denim", bot: "jeans", shoe: "white" } },
-    { id: "ruby",  name: "Ruby",   badge: "",    tier: "",  zone: "center", x: 27.5, y: 17.5, home: [27.5, 17.5], outfit: "#e85d4a", hair: "#8a5a2a", hairStyle: 2, skin: "#ffd9b3", chatOutfit: { gender: "f", hair: "bun", top: "dr_floral", bot: "", shoe: "white" } },
-    { id: "emma",  name: "Emma",   badge: "",    tier: "",  zone: "center", x: 25.5, y: 28.5, home: [25.5, 28.5], outfit: "#58b368", hair: "#c94f6d", hairStyle: 1, skin: "#ffe0c2", chatOutfit: { gender: "f", hair: "bob", top: "hoodie_mint", bot: "jeans", shoe: "white" } },
-    { id: "ben",   name: "Ben",    badge: "",    tier: "",  zone: "center", x: 13.5, y: 29.5, home: [13.5, 29.5], outfit: "#58b368", hair: "#3a2a20", hairStyle: 0, skin: "#f2c894", chatOutfit: { gender: "m", hair: "crop", top: "hoodie_mint", bot: "jeans", shoe: "white" } },
+    { id: "hana",  name: "Hana",   badge: "",    tier: "",  zone: "center", x: 18.5, y: 18.5, home: [18.5, 18.5], outfit: "#ff7eb0", hair: "#5a3a26", hairStyle: 1, skin: "#ffe0c2", chatOutfit: { gender: "f", hair: "wavy", top: "hoodie_pink", bot: "tennis", shoe: "white" } },
+    { id: "lucas", name: "Lucas",  badge: "VIP", tier: "m", zone: "center", x: 29.5, y: 18.5, home: [29.5, 18.5], outfit: "#2f9be8", hair: "#22252a", hairStyle: 0, skin: "#f2c894", chatOutfit: { gender: "m", hair: "side", top: "denim", bot: "jeans", shoe: "white" } },
+    { id: "ruby",  name: "Ruby",   badge: "",    tier: "",  zone: "center", x: 25.5, y: 20.5, home: [25.5, 20.5], outfit: "#e85d4a", hair: "#8a5a2a", hairStyle: 2, skin: "#ffd9b3", chatOutfit: { gender: "f", hair: "bun", top: "dr_floral", bot: "", shoe: "white" } },
+    { id: "emma",  name: "Emma",   badge: "",    tier: "",  zone: "center", x: 23.5, y: 29.5, home: [23.5, 29.5], outfit: "#58b368", hair: "#c94f6d", hairStyle: 1, skin: "#ffe0c2", chatOutfit: { gender: "f", hair: "bob", top: "hoodie_mint", bot: "jeans", shoe: "white" } },
+    { id: "ben",   name: "Ben",    badge: "",    tier: "",  zone: "center", x: 16.5, y: 28.5, home: [16.5, 28.5], outfit: "#58b368", hair: "#3a2a20", hairStyle: 0, skin: "#f2c894", chatOutfit: { gender: "m", hair: "crop", top: "hoodie_mint", bot: "jeans", shoe: "white" } },
     { id: "mia",   name: "Mia",    badge: "VIP", tier: "q", zone: "bay",    x: 17.5, y: 6.5,  outfit: "#ff7eb0", hair: "#5a3a26", hairStyle: 1, skin: "#ffe0c2", chatOutfit: { gender: "f", hair: "straight", top: "dr_resort", bot: "", shoe: "white" } },
     { id: "sofia", name: "Sofia",  badge: "",    tier: "",  zone: "market", x: 16.5, y: 22.5, outfit: "#ffb03a", hair: "#8a5a2a", hairStyle: 1, skin: "#ffd9b3", chatOutfit: { gender: "f", hair: "pony", top: "cardigan", bot: "dskirt", shoe: "white" } },
     { id: "ken",   name: "Ken",    badge: "VIP", tier: "m", zone: "forest", x: 20.5, y: 20.5, outfit: "#58b368", hair: "#22252a", hairStyle: 0, skin: "#f2c894", chatOutfit: { gender: "m", hair: "buzz", top: "tee", bot: "khaki", shoe: "white" } },
@@ -992,7 +992,7 @@ function inRoomLocked(gx, gy) {
   return roomRect().lockedRects.some(r =>
     gx >= r.x && gx < r.x + r.w && gy >= r.y && gy < r.y + r.h);
 }
-const cottageZoom = () => view.w > 760 ? .7 : .31;   // 总轮廓一致，普通/会员同镜头
+const cottageZoom = () => view.w > 760 ? .7 : Math.min(.31, Math.max(.22, (view.w - 22) / 1500));   // 总轮廓一致，手机端完整显示不裁切
 const cottageSpawn = () => { const u = roomRect().usable; return [u.x + 2.3, u.y + u.h - 2.1]; };
 const cottagePetHome = () => { const u = roomRect().usable; return [u.x + u.w - 2.3, u.y + u.h - 2.3]; };
 function cottagePetAnchors() {
@@ -1054,9 +1054,14 @@ let screenGradCache = { key: "" };
 function resize() {
   view.dpr = lowFx ? 1 : Math.min(window.devicePixelRatio || 1, 1.5);
   townPerf.dpr = view.dpr;
-  view.w = window.innerWidth; view.h = window.innerHeight;
-  canvas.width = Math.round(view.w * view.dpr); canvas.height = Math.round(view.h * view.dpr);
-  screenGradCache.key = "";
+  const nw = window.innerWidth, nh = window.innerHeight;
+  const cw = Math.round(nw * view.dpr), ch = Math.round(nh * view.dpr);
+  view.w = nw; view.h = nh;
+  if (canvas.width !== cw || canvas.height !== ch) {
+    canvas.width = cw; canvas.height = ch;
+    screenGradCache.key = "";
+    try { if (typeof render === "function") render(performance.now() / 1000); } catch (_) {}
+  }
 }
 window.addEventListener("resize", resize); resize();
 view.zoom = view.targetZoom = view.w > 760 ? .8 : .52;
@@ -1664,17 +1669,31 @@ function drawGroundRaw(c, zone, time) {
       }
     c.strokeStyle = "rgba(110,80,45,.45)"; c.lineWidth = 3.5;   // 底座轮廓描边
     c.stroke(islandPath);
-    if (zone.id === "forest") {                         // 溪流南出口小瀑布
-      for (let gx = 18.45; gx <= 20.6; gx += .54) {
-        const q = P(gx, GRID + M - .06);
-        const sway = REDUCED ? 0 : Math.sin(time * 3 + gx * 2.4) * 1.8;
-        line(c, { x: q.x, y: q.y + 2 }, { x: q.x + sway, y: q.y + THICK - 4 },
-             "rgba(196,242,236,.78)", 5);
+    if (zone.id === "forest") {                         // 溪流南出口小瀑布（柔和水帘 + 水雾泡沫）
+      const qL = P(18.25, GRID + M - .08), qR = P(20.75, GRID + M - .08);
+      const wg = c.createLinearGradient(0, qL.y, 0, qL.y + THICK);
+      wg.addColorStop(0, "rgba(98,198,192,.72)"); wg.addColorStop(.55, "rgba(176,236,232,.62)"); wg.addColorStop(1, "rgba(255,255,255,.78)");
+      c.fillStyle = wg; c.beginPath();
+      c.moveTo(qL.x, qL.y); c.lineTo(qR.x, qR.y);
+      c.quadraticCurveTo(qR.x + 6, qR.y + THICK * .55, qR.x + 2, qR.y + THICK - 2);
+      c.lineTo(qL.x - 2, qL.y + THICK - 2);
+      c.quadraticCurveTo(qL.x - 6, qL.y + THICK * .55, qL.x, qL.y);
+      c.closePath(); c.fill();
+      for (let i = 0; i < 6; i++) {
+        const t = (i + .5) / 6;
+        const sx = lerp(qL.x + 4, qR.x - 4, t), sy = lerp(qL.y, qR.y, t);
+        const sway = REDUCED ? 0 : Math.sin(time * 2.6 + i * 1.4) * 3.2;
+        c.strokeStyle = i % 2 ? "rgba(255,255,255,.58)" : "rgba(215,248,245,.48)";
+        c.lineWidth = i % 2 ? 3.2 : 2.2; c.lineCap = "round";
+        c.beginPath(); c.moveTo(sx, sy + 2);
+        c.bezierCurveTo(sx + sway, sy + THICK * .35, sx - sway * .7, sy + THICK * .7, sx + sway * .5, sy + THICK - 5);
+        c.stroke();
       }
       const base = P(19.5, GRID + M);
-      ellipse(c, base.x, base.y + THICK - 2, 48, 12, "rgba(255,255,255,.75)");
-      ellipse(c, base.x - 22, base.y + THICK - 8, 17, 7, "rgba(255,255,255,.55)");
-      ellipse(c, base.x + 24, base.y + THICK - 9, 15, 6.5, "rgba(255,255,255,.5)");
+      ellipse(c, base.x, base.y + THICK - 2, 52, 13, "rgba(255,255,255,.72)");
+      ellipse(c, base.x - 24, base.y + THICK - 7, 19, 8, "rgba(235,252,250,.65)");
+      ellipse(c, base.x + 25, base.y + THICK - 8, 17, 7, "rgba(235,252,250,.6)");
+      ellipse(c, base.x, base.y + THICK - 9, 14, 6, "rgba(255,255,255,.82)");
     }
     if (zone.id === "bay" || (zone.id === "home" && zone.theme === "seaside")) { // 海水贴岛身的泡沫边
       const fPts = outline.pts.slice(outline.faceStart, outline.faceEnd + 1);
@@ -1845,18 +1864,22 @@ function drawGroundRaw(c, zone, time) {
            "rgba(214,150,95,.55)", 3);
     }
     ellipse(c, mp.x, mp.y, 15, 7.5, "#ffd76a", "rgba(190,140,60,.6)", 2);
-    /* 轨道：枕木 + 双钢轨（平交道口处断开，木板铺面在上） */
-    for (let gx = 5.3; gx < 17; gx += .55) {
-      if ((gx > 4.9 && gx < 7.1) || (gx > 14.9 && gx < 17.1)) continue;
+    /* 轨道：枕木 + 双钢轨 + 两端木质车挡收尾，不再直插花坛与石板路 */
+    for (let gx = 6.0; gx <= 15.8; gx += .58) {
       line(c, P(gx, 13.18), P(gx, 14.82), "rgba(122,82,48,.75)", 5);
     }
     [13.45, 14.55].forEach(gy => {
-      line(c, P(5, gy), P(17, gy), "#8f9aa0", 3.4);
-      line(c, P(5, gy - .07), P(17, gy - .07), "rgba(255,255,255,.65)", 1.4);
+      line(c, P(5.8, gy), P(16.0, gy), "#8f9aa0", 3.4);
+      line(c, P(5.8, gy - .07), P(16.0, gy - .07), "rgba(255,255,255,.65)", 1.4);
     });
-    [5, 15].forEach(cx2 => {                             // 平交道口木板
-      for (let gy = 13.1; gy < 15; gy += .38)
-        line(c, P(cx2 + .06, gy), P(cx2 + 1.94, gy), "rgba(110,70,35,.45)", 2.4);
+    [5.75, 16.05].forEach(bx => {                        // 两端复古木质车挡
+      const a = P(bx, 13.15), b = P(bx, 14.85);
+      line(c, { x: a.x, y: a.y - 9 }, { x: b.x, y: b.y - 9 }, "#8a5a3b", 6.5);
+      line(c, { x: a.x, y: a.y - 10 }, { x: b.x, y: b.y - 10 }, "#d89b60", 2.5);
+      [13.4, 14.6].forEach(by => {
+        const p = P(bx, by);
+        line(c, p, { x: p.x, y: p.y - 13 }, "#6d442a", 4);
+      });
     });
     /* 湖岸泡沫 + 荷叶 + 水波 */
     for (let y = 25; y < 35; y++) for (let x = 5; x < 15; x++) {
@@ -3082,7 +3105,7 @@ function drawDucks(c, time) {
     ellipse(c, p.x, p.y + 4, 17, 6.5, "rgba(30,110,140,.25)");
     c.strokeStyle = "rgba(255,255,255,.55)"; c.lineWidth = 2;
     c.beginPath(); c.ellipse(p.x - dir * 12, p.y + 4, 13, 5, 0, Math.PI * .2, Math.PI * .8); c.stroke();
-    if (drawSprite(c, "prop-duck", gx, gy, 50,
+    if (drawSprite(c, "prop-duck", gx, gy, 34,
         { flip: dir < 0, dy: 15 + (REDUCED ? 0 : Math.sin(time * 2 + i) * 2), shadow: false })) return;
     ellipse(c, p.x, p.y, 15, 9.5, col);
     c.fillStyle = col; c.beginPath(); c.arc(p.x + dir * 12, p.y - 9, 7.5, 0, 7); c.fill();
@@ -4736,9 +4759,7 @@ function renderCottage(time) {
   const me = state.myPlayer;
   ents.push({ d: me.x + me.y + .01, draw: c => drawCharacter(c, me, time) });
   townPerf.drawnEntities = ents.length;
-  townPerf.culledEntities = culledCount;
-  townPerf.drawnEntities = ents.length;
-  townPerf.culledEntities = culledCount;
+  townPerf.culledEntities = 0;
   ents.sort((a, b) => a.d - b.d).forEach(en => en.draw(ctx));
   ctx.restore();
   /* 标签层 */
@@ -4912,11 +4933,11 @@ function themeDecorLayout() {
       west: [D("tree-pine",5,5,.95),D("tree-pine",17.8,5,.95),D("tree-pine",5,34.5,.95),D("tree-pine",17.8,34.5,.95),
         D("redbush",7.3,5.3),D("redbush",15.5,5.3),D("redbush",7.3,33.7),D("redbush",15.5,33.7),
         D("stone-lantern",6,16),D("stone-lantern",16.6,23.5),D("stone-lantern",6,27.5),
-        D("red-lantern",4.3,17.2),D("red-lantern",4.3,22.8),D("bush",5,12),D("bush",17.8,12),
+        D("bush",5,12),D("bush",17.8,12),
         D("pond",15.8,29.8,1,4.6,3)],
       east: [D("tree-pine",24,5,.95),D("tree-pine",34.5,5,.95),D("tree-pine",34.5,34.5,.95),D("tree-pine",24,34.5,.95),
         D("redbush",28.5,5.3),D("redbush",28.5,33.7),D("stone-lantern",23,16),D("stone-lantern",32,24),
-        D("red-lantern",21.2,17.2),D("red-lantern",21.2,22.8),D("pond",28.5,28.5,1,5.4,3.6)]
+        D("pond",28.5,28.5,1,5.4,3.6)]
     },
     seaside: {
       west: [D("tree-palm",5,5,1),D("tree-palm",17.8,5,1),D("tree-palm",5,34.5,1),D("tree-palm",17.8,34.5,1),
@@ -4995,8 +5016,11 @@ function drawPond(c, d, time) {
       ellipse(c, q.x + (hash(i, d.y, 822) - .5) * rx * 1.5,
               q.y + (hash(d.x, i, 823) - .5) * ry * 1.4, 5.5, 3, "rgba(255,183,213,.9)");
   }
-  drawSprite(c, theme === "seaside" ? "prop-boat" : "prop-duck",
-    d.x + w * .18, d.y + .1, theme === "seaside" ? 62 : 48, { shadowAlpha: .16 });
+  if (theme === "seaside") {
+    drawSprite(c, "prop-boat", d.x + w * .14, d.y + .1, 48, { shadowAlpha: .16 });
+  } else if (d.x < 22) {
+    drawSprite(c, "prop-duck", d.x + w * .14, d.y + .05, 26, { shadowAlpha: .14 });
+  }
 }
 function drawThemeDecor(c, d, time) {
   const q = P(d.x, d.y);
@@ -5462,7 +5486,7 @@ function render(time) {
     if (onScreen(9.3, 31.6, 240)) ents.push({ d: 9.3 + 31.6, draw: c => drawBoat(c, time) });
     if (onScreen(10, 30, 200)) ents.push({ d: 10 + 30, draw: c => drawDucks(c, time) });
     if (onScreen(12, 30.2, 200)) ents.push({ d: 12 + 30.2, draw: c => drawFishingSpot(c, time) });
-    if (!lowFx) ents.push({ d: 999, draw: c => drawKite(c, time) });
+    // Kite removed (its long diagonal string cut across Town Center)
   }
   if (state.scene === "town" && state.zone === "market") {
     ents.push({ d: 40.6, draw: c => drawFountain(c, time) });
@@ -5600,9 +5624,9 @@ function render(time) {
   if (state.scene === "home") {
     const door = houseDoor();
     if (door) {
-      const doorQ = project(door[0], door[1], 2.6);
+      const doorQ = project(door[0], door[1], 4.3);
       addLabel(doorQ.x, doorQ.y, [{ text: "房门 · 进屋", color: "#17323e" }],
-        { bg: "rgba(255,248,234,.95)", border: "rgba(220,190,145,.85)", size: 11.5 }, 2);
+        { bg: "rgba(255,248,234,.95)", border: "rgba(220,190,145,.85)", size: 11 }, 2);
     }
     const firstLocked = state.home.plots.findIndex(p => p.status === "locked");
     const firstInvite = state.home.plots.findIndex(p => p.status === "invite");
@@ -5707,7 +5731,7 @@ function animOf(pl) {
 }
 function stepActor(pl, dt, speed, time) {
   const a = animOf(pl);
-  if (!a.path.length) { a.moving = false; return; }
+  if (!a || !Array.isArray(a.path) || !a.path.length) { if (a) { a.path = []; a.moving = false; } return; }
   const target = a.path[0];
   const dx = target.x - pl.x, dy = target.y - pl.y, dist = Math.hypot(dx, dy);
   const step = speed * dt;
@@ -5735,7 +5759,7 @@ let lastT = performance.now(), lastRenderT = 0, activeLoop = false, externalPaus
 function isModalBlocking() {
   if (externalPaused || document.hidden) return true;
   if (rootEl.querySelector(".overlay.open")) return true;
-  const d = document.getElementById("dressModal");
+  const d = document.getElementById("crDress");
   if (d && !d.hidden) return true;
   return false;
 }
@@ -5892,14 +5916,17 @@ function pickFreePlot() {
   if (state.zone !== zoneId) switchZone(zoneId, { spawn: ZONE_META[zoneId].arrival || ZONE_META[zoneId].spawn, then: () => toast(msg) });
   else toast(msg);
 }
-function openOverlay(id) { $(id).classList.add("open"); }
+function openOverlay(id) {
+  try { if (typeof render === "function") render(performance.now() / 1000); } catch (_) {}
+  $(id).classList.add("open");
+}
 function closeOverlay(id) { $(id).classList.remove("open"); wakeLoop(); }
 rootEl.querySelectorAll("[data-close]").forEach(b =>
   b.addEventListener("click", () => closeOverlay(b.dataset.close)));
 rootEl.querySelectorAll(".overlay").forEach(o =>
   o.addEventListener("pointerdown", e => { if (e.target === o) { o.classList.remove("open"); wakeLoop(); } }));
 window.addEventListener("keydown", e => {
-  if (e.key === "Escape") rootEl.querySelectorAll(".overlay.open").forEach(o => o.classList.remove("open"));
+  if (e.key === "Escape") { rootEl.querySelectorAll(".overlay.open").forEach(o => o.classList.remove("open")); wakeLoop(); }
 });
 
 /* ---------------- 街区切换 ---------------- */
@@ -5922,16 +5949,13 @@ function refreshZoneUI() {
   if (state.scene === "home") {
     const hp = homeTownPlot();
     setZoneTitle(
-      state.myPlayer.name + " 的家 · " +
-        (isMemberYard() ? "会员院子" : "普通院子") + " · " +
-        (HOME_THEMES[state.home.theme] || HOME_THEMES.chinese).name + " #" + hp.id,
+      "院子 · " + (HOME_THEMES[state.home.theme] || HOME_THEMES.chinese).name + " " + plotCode(hp),
       "院子"
     );
   } else if (state.scene === "cottage") {
     setZoneTitle(
-      state.myPlayer.name + " 的家 · " +
-        (state.home.floor === 2 ? "二楼" : "一楼") +
-        (isMemberYard() ? " · 会员大户型" : " · 普通户型"),
+      (state.home.floor === 2 ? "室内 · 二楼" : "室内 · 一楼") +
+        (isMemberYard() ? "（会员大户型）" : ""),
       state.home.floor === 2 ? "二楼" : "一楼"
     );
   } else {
@@ -5993,20 +6017,21 @@ $("infoAction").addEventListener("click", () => {
 function openPlotInfo(p) {
   walkNear(p.gate.gx + p.gate.dx * .5, p.gate.gy + p.gate.dy * .5);
   const zoneName = ZONE_META[p.zone].name;
+  const code = plotCode(p);
   if (p.id === state.myHome.plotId) {
-    showInfo("♛ #" + p.id + " · " + state.myPlayer.name + " 的家",
+    showInfo("♛ " + code + " · " + state.myPlayer.name + " 的家",
       zoneName + " · 这就是你在小镇的院子，菜地、" + state.home.pet.name + "和小屋都在里面",
       "进入家园", () => enterHome());
     return;
   }
-  if (p.vip) showInfo("♛ #" + p.id + " · " + (p.occupied ? p.owner + " 的庄园" : "VIP 大庄园"),
+  if (p.vip) showInfo("♛ " + code + " · " + (p.occupied ? p.owner + " 的庄园" : "VIP 大庄园"),
     zoneName + " · 私人庭院 / 泳池 / 喷泉 / 石质拱门" + (p.occupied ? "" : " · 待入住"),
     p.occupied ? "进院参观" : "申请入住庄园",
     () => window.TownApp.onEnterPlot(p.id));
-  else if (p.occupied) showInfo("#" + p.id + " · " + p.owner + " 的小屋",
+  else if (p.occupied) showInfo(code + " · " + p.owner + " 的小屋",
     zoneName + " · 已入住，敲敲门打个招呼吧", "进院看看",
     () => window.TownApp.onEnterPlot(p.id));
-  else showInfo("#" + p.id + " · 待入住空地",
+  else showInfo(code + " · 待入住空地",
     zoneName + " · 白栅栏小院，搬进来做邻居吧", "申请入住",
     () => window.TownApp.onEnterPlot(p.id));
 }
@@ -6337,7 +6362,21 @@ function todayTasks() {
 }
 function renderToday() {
   const card = $("todayCard"), list = $("todayList");
-  card.classList.toggle("show", state.scene === "home" && !state.home.todayDismissed);
+  const showToday = state.scene === "home" && !state.home.todayDismissed;
+  card.classList.toggle("show", showToday);
+  if (showToday) {
+    if (view.w <= 640 && state.home.todayMobileCollapsed == null) state.home.todayMobileCollapsed = true;
+    card.classList.toggle("mCollapsed", view.w <= 640 && !!state.home.todayMobileCollapsed);
+    if (!card._mBind) {
+      card._mBind = true;
+      const h2 = card.querySelector("h2");
+      if (h2) h2.addEventListener("click", () => {
+        if (view.w > 640) return;
+        state.home.todayMobileCollapsed = !state.home.todayMobileCollapsed;
+        card.classList.toggle("mCollapsed", !!state.home.todayMobileCollapsed);
+      });
+    }
+  }
   list.innerHTML = "";
   const tasks = todayTasks();
   tasks.forEach(t => {
@@ -6424,6 +6463,8 @@ function sceneFade(apply) {
     rootEl.querySelectorAll(".overlay.open").forEach(o => o.classList.remove("open"));
     $("quick").classList.remove("show"); $("sayBar").classList.remove("show");
     snapCamera(); refreshZoneUI();
+    try { render(performance.now() / 1000); } catch (_) {}
+    wakeLoop();
     fade.style.opacity = "0"; switching = false;
   }, 320);
   return true;
@@ -6779,8 +6820,9 @@ function buildVisitors() {
       body.innerHTML = '<p class="ruleNote">还没有访客来过，去小镇中心打个招呼吧。</p>'; return;
     }
     state.home.visitors.forEach(v => {
-      body.appendChild(listRow((v.name || "?")[0], v.outfit || "#58b368",
-        v.name + (v.unread ? " · 新留言" : ""), v.badge || "",
+      const vName = (v.name && String(v.name).trim()) || "邻居";
+      body.appendChild(listRow(vName[0], v.outfit || "#58b368",
+        vName + (v.unread ? " · 新留言" : ""), v.badge || "",
         v.time + " · " + v.message, "回访", () => {
           closeOverlay("visitorOverlay");
           const pl = state.players.find(p => p.id === v.id);
@@ -7241,7 +7283,7 @@ function buildDecorate() {
   box.innerHTML = "";
   const vb = el("div", "valueBox");
   vb.appendChild(el("b", null, "家园值 " + parts.total.toLocaleString("en-NZ") +
-    (f2.unlocked ? " · 二楼已开放" : " · 二楼还差 " + f2.need + " 积分")));
+    (f2.unlocked ? " · 二楼已开放" : " · 二楼还差 " + f2.need + " 家园值")));
   const prog = el("div", "progress");
   const fill = el("i"); fill.style.width = Math.round(f2.progress * 100) + "%";
   prog.appendChild(fill);
@@ -7249,7 +7291,7 @@ function buildDecorate() {
   vb.appendChild(el("div", null,
     "来源：庭院 " + parts.base + " + 房子 " + parts.house + " + 家具 " + parts.furniture +
     " + 院子设施 " + parts.yard + " + 菜地 " + parts.farm + " + 风格 " + parts.theme +
-    "。二楼需要 " + f2.required.toLocaleString("en-NZ") + " 积分。"));
+    "。二楼需要 " + f2.required.toLocaleString("en-NZ") + " 家园值。"));
   box.appendChild(vb);
   const body = $("decorateBody"); body.innerHTML = "";
   const tab = state.home.decorateTab;
@@ -7379,9 +7421,10 @@ function buildDecorate() {
       avImg.src = itemSpriteSrc(source.item); avImg.alt = source.item.name; avImg.loading = "lazy";
       av.appendChild(avImg);
       const grow = el("span", "grow");
-      grow.append(el("b", null, source.item.name),
-                  el("span", null, source.where + " · 原价 " + (source.item.price || suggested) +
-                     " · 建议价 " + suggested + "（原价60%）"));
+      const subSpan = el("span", null, source.where + " · 原价 " + (source.item.price || suggested) + " · 建议价 " + suggested + " ");
+      const pct = el("span", "nowrap", "（原价60%）");
+      subSpan.appendChild(pct);
+      grow.append(el("b", null, source.item.name), subSpan);
       const priceRow = el("div", "priceRow");
       const input = el("input");
       input.type = "number"; input.min = "1"; input.value = suggested;
@@ -7992,12 +8035,14 @@ function handleClick(sx, sy) {
   if (state.scene === "cottage") { handleCottageClick(sx, sy); return; }
   const zone = ZONES[state.zone];
   const w = screenToWorld(sx, sy);
-  /* 人物（优先于建筑与车站命中） */
+  const tx0 = Math.floor(w.gx), ty0 = Math.floor(w.gy);
+  const clickedRoad = walkableAt(zone, tx0, ty0);
+  /* 人物（最高优先，仅直接点中人物本体） */
   for (const pl of state.players) {
     if (pl.zone !== state.zone) continue;
-    const sBody = project(pl.x, pl.y, 1.3);
-    const sHead = project(pl.x, pl.y, 2.3);
-    if (Math.hypot(sBody.x - sx, sBody.y - sy) < 42 || Math.hypot(sHead.x - sx, sHead.y - sy) < 38) {
+    const sBody = project(pl.x, pl.y, 1.25);
+    const sHead = project(pl.x, pl.y, 2.2);
+    if (Math.hypot(sBody.x - sx, sBody.y - sy) < 34 || Math.hypot(sHead.x - sx, sHead.y - sy) < 30) {
       walkNear(pl.x, pl.y);
       toast(pl.name + " · 走近了打个招呼吧");
       return;
@@ -8006,56 +8051,62 @@ function handleClick(sx, sy) {
   /* 传送门 */
   for (const po of zone.portals) {
     const sign = project(po.x, po.y, 2.6);
-    if (Math.hypot(po.x - w.gx, po.y - w.gy) < 1.9 ||
-        Math.hypot(sign.x - sx, sign.y - sy) < 72 * view.zoom + 18) { switchZone(po.to); return; }
+    if (Math.hypot(po.x - w.gx, po.y - w.gy) < 1.5 ||
+        Math.hypot(sign.x - sx, sign.y - sy) < 56 * view.zoom + 14) { switchZone(po.to); return; }
   }
   /* 小镇中心四区方向牌：纯装饰指示，点击不跳转、不弹面板、也不触发行走 */
   if (state.zone === "center") {
     const sp = project(22.6, 16.6);
-    if (Math.abs(sx - sp.x) < 72 * view.zoom &&
-        sy > sp.y - 145 * view.zoom && sy < sp.y + 16 * view.zoom) return;
+    if (Math.abs(sx - sp.x) < 64 * view.zoom &&
+        sy > sp.y - 140 * view.zoom && sy < sp.y + 10 * view.zoom) return;
   }
-  /* 小镇中心：车站传送点（只有车站建筑）+ 装饰功能（靠南的优先，含建筑高度的屏幕命中） */
+  /* 小镇中心：车站传送点 + 装饰功能（靠南的优先，避免误吞前方小路） */
   const featureHits = [...zone.features].sort((a, b) => (b.y + b.h) - (a.y + a.h));
   for (const f of featureHits) {
     const ctr = project(f.x + f.w / 2, f.y + f.h / 2);
-    const bw = (f.w + f.h) * 32 * view.zoom;
-    const tall = f.key === "station" ? 210 : f.key === "stage" ? 190 :
-                 f.key === "wishing-tree" ? 230 : 120;
-    const inRect = w.gx >= f.x - .3 && w.gx < f.x + f.w + .3 &&
-                   w.gy >= f.y - .3 && w.gy < f.y + f.h + .3;
-    const inScreen = Math.abs(sx - ctr.x) < bw / 2 &&
-                     sy > ctr.y - tall * view.zoom && sy < ctr.y + 26 * view.zoom;
+    const bw = (f.w + f.h) * 28 * view.zoom;
+    const tall = f.key === "station" ? 195 : f.key === "stage" ? 175 :
+                 f.key === "wishing-tree" ? 210 : 105;
+    const inRect = w.gx >= f.x && w.gx < f.x + f.w && w.gy >= f.y && w.gy < f.y + f.h;
+    const inScreen = !clickedRoad && Math.abs(sx - ctr.x) < bw * .46 &&
+                     sy > ctr.y - tall * view.zoom && sy < ctr.y + 10 * view.zoom;
     if (inRect || inScreen) {
       if (f.key === "station") { walkNear(f.walk[0], f.walk[1]); openStation(); }
       else openFeature(f);
       return;
     }
   }
-  /* 建筑本体（含屋顶的屏幕命中，靠南的优先） */
-  const hits = [...zone.venues.map(v => ({ v, d: v.x + v.y })),
-                ...zone.plots.map(p => ({ p, d: p.x + p.y }))].sort((a, b) => b.d - a.d);
+  /* 建筑本体（仅公共场所 & 已建房屋的住宅，严格限定在建筑精灵轮廓内，点路绝不弹信息卡） */
+  const hits = [
+    ...zone.venues.map(v => ({ v, d: v.x + v.y })),
+    ...zone.plots.filter(p => p.occupied || p.id === state.myHome.plotId).map(p => ({ p, d: p.x + p.y }))
+  ].sort((a, b) => b.d - a.d);
   for (const hit of hits) {
     const o = hit.v || hit.p;
     const ctr = project(o.x + o.w / 2, o.y + o.h / 2);
-    const bw = (hit.p && hit.p.vip ? 500 : hit.v ? 300 : 260) * view.zoom;
-    const baseY = ctr.y + (bw / view.zoom / 4 - 14) * view.zoom;
-    if (Math.abs(sx - ctr.x) < bw / 2 && sy > baseY - bw * 1.18 && sy < baseY + 12) {
+    const isVipHouse = !!(hit.p && hit.p.vip);
+    const bw = (isVipHouse ? 330 : hit.v ? 230 : 190) * view.zoom;
+    const baseY = ctr.y + (isVipHouse ? 38 : hit.v ? 22 : 18) * view.zoom;
+    const inHouseSprite = Math.abs(sx - ctr.x) < bw * .44 &&
+                          sy > baseY - bw * .95 && sy < baseY + 4 * view.zoom;
+    if (inHouseSprite) {
+      if (clickedRoad && sy > ctr.y - (isVipHouse ? 22 : 12) * view.zoom) continue;
       if (hit.v) openVenueInfo(hit.v); else openPlotInfo(hit.p);
       return;
     }
   }
-  /* 公共场所 */
-  for (const v of zone.venues) {
-    if (w.gx >= v.x - .3 && w.gx < v.x + v.w + .3 && w.gy >= v.y - .3 && w.gy < v.y + v.h + .3) {
-      openVenueInfo(v); return;
+  /* 公共场所占地内（非道路） */
+  if (!clickedRoad) {
+    for (const v of zone.venues) {
+      if (w.gx >= v.x && w.gx < v.x + v.w && w.gy >= v.y && w.gy < v.y + v.h) {
+        openVenueInfo(v); return;
+      }
     }
-  }
-  /* 住宅地 / 院门 */
-  for (const p of zone.plots) {
-    const gateD = Math.hypot(p.gate.gx - w.gx, p.gate.gy - w.gy);
-    if (gateD < 1.15 || (w.gx >= p.x && w.gx < p.x + p.w && w.gy >= p.y && w.gy < p.y + p.h)) {
-      openPlotInfo(p); return;
+    /* 住宅地块内部（已入住房屋院内或「可安家」空地内部；移除 gateD 避免点院门外小路误弹） */
+    for (const p of zone.plots) {
+      if (w.gx >= p.x + .12 && w.gx < p.x + p.w - .12 && w.gy >= p.y + .12 && w.gy < p.y + p.h - .12) {
+        openPlotInfo(p); return;
+      }
     }
   }
   /* 道路行走 */
@@ -8569,6 +8620,7 @@ if (backHomeBtn) backHomeBtn.addEventListener("click", () => {
 })();
     return window.TownApp;
   }
+
 
   window.TLMiaTown = { mount };
 })();
