@@ -316,9 +316,9 @@ function makeZone(id) {
     const v1 = plot(1, 20, 2, 10, 12, "W", true);
     const v2 = plot(2, 20, 26, 10, 12, "W", true);
     driveway(v1, 3); driveway(v2, 3); drivewayOut(v1, 2); drivewayOut(v2, 2);
-    [[3, 4], [4, 26]].forEach(([pid, y]) => {
-      const p = plot(pid, 2, y, 9, 7, "E", true);   // 海景湾仅四套 VIP：西侧南北各一套
-      driveway(p, 3); drivewayOut(p, 3);
+    [[3, 2], [4, 25]].forEach(([pid, y]) => {
+      const p = plot(pid, 1, y, 12, 12, "E", true);   // 西侧 #3/#4 与临海庄园同级大地块，房子同尺寸
+      driveway(p, 4); drivewayOut(p, 3);
     });
     decorAt("bench", 24.5, 14.5); decorAt("bench", 24.5, 23.5);
     decorAt("planter", 12.5, 15.5); decorAt("planter", 12.5, 23.5);
@@ -2382,8 +2382,9 @@ function vipLayout(p) {
   const s = east ? -1 : 1;
   /* 房子尺寸与地块协调：足迹约 5.7 格见方（校正后菱形宽约 362px），
      四周留边距，不再挤压木栈道/绿篱；#1 灯塔屋精灵足迹窄，宽度放大补齐 */
-  const width = p.id === 1 ? 380 : bay ? 340 : 350;
-  const half = p.id === 1 ? 2.76 : bay ? 2.83 : 2.87;   // 足迹半边（格）
+  const bayEstate = bay || (east && p.zone === "bay");   // 海景湾 #2/#3/#4 同一套庄园尺寸
+  const width = p.id === 1 ? 380 : bayEstate ? 340 : 350;
+  const half = p.id === 1 ? 2.76 : bayEstate ? 2.83 : 2.87;   // 足迹半边（格）
   const hu = east ? p.w - 6.3 : bay ? 5.7 : 6.3;   // 房子中心（地块内局部坐标）
   /* 轴线：院门—车道—步道—房门—门牌一线贯通，垂直于道路。
      朝西院门：步道沿西南立面正前方（gateV 在立面南侧 .78 格），
