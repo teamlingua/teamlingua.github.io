@@ -56,6 +56,8 @@ const ZONE_META = {
 };
 const FEATURE_NAMES = { "wishing-tree": "许愿大树", "fishing": "湖畔钓鱼点", "stage": "露天舞台",
   "market-stall": "市集摊位", "notice-board": "公告栏", "photo-spot": "合影点" };
+const ZONE_SHORT = { bay: "海", market: "商", forest: "溪", hill: "山" };
+const plotCode = p => (p && ZONE_SHORT[p.zone] ? ZONE_SHORT[p.zone] : "") + "#" + (p ? p.id : "");
 const PLOT_OWNERS = { 1:"WeiWei", 2:"Sofia", 3:"Mia", 4:"Lily", 5:"Ken", 7:"林小雨", 9:"Amy", 10:"Tom", 11:"Grace", 12:"Yuki",
   14:"Leo", 15:"Hana", 16:"Nora", 17:"Ben", 19:"Olivia", 20:"Emma", 21:"Lucas", 23:"Ava", 24:"Noah",
   25:"Maya", 27:"Ethan", 28:"Ruby", 30:"Jack" };   // #26/#29 待入住（森林溪谷北组团）
@@ -500,22 +502,22 @@ const state = {
   zone: "center", coins: 12580,
   districtNo: 1,
   myPlotId: null,
-  showUnhomedPrompt: true,
+  showUnhomedPrompt: false,
   myHome: { zoneId: "bay", plotId: null },               // 回家目标（setState 可注入）
   myPlayer: { id: "me", name: "WeiWei", badge: "SVIP", zone: "center", x: 20.5, y: 19.5,
-              outfit: "#2f9be8", hair: "#3a2a20", hairStyle: 0, skin: "#ffd9b3", tier: "", chatOutfit: { gender: "m", hair: "buzz", top: "tee", bot: "khaki", shoe: "none" }, pet: null },
+              outfit: "#2f9be8", hair: "#3a2a20", hairStyle: 0, skin: "#ffd9b3", tier: "", chatOutfit: null, pet: null },
   players: [
     /* 小镇中心聚集的邻居（home 为活动锚点，闲逛不离开聚集区） */
-    { id: "hana",  name: "Hana",   badge: "",    zone: "center", x: 8.5, y: 15.5, home: [8.5, 15.5], outfit: "#ff7eb0", hair: "#5a3a26", hairStyle: 1, skin: "#ffe0c2" },
+    { id: "hana",  name: "Hana",   badge: "",    zone: "center", x: 18.5, y: 15.5, home: [18.5, 15.5], outfit: "#ff7eb0", hair: "#5a3a26", hairStyle: 1, skin: "#ffe0c2" },
     { id: "lucas", name: "Lucas",  badge: "VIP", zone: "center", x: 29.5, y: 13.5, home: [29.5, 13.5], outfit: "#2f9be8", hair: "#22252a", hairStyle: 0, skin: "#f2c894" },
     { id: "ruby",  name: "Ruby",   badge: "",    zone: "center", x: 27.5, y: 17.5, home: [27.5, 17.5], outfit: "#e85d4a", hair: "#8a5a2a", hairStyle: 2, skin: "#ffd9b3" },
     { id: "emma",  name: "Emma",   badge: "",    zone: "center", x: 25.5, y: 28.5, home: [25.5, 28.5], outfit: "#58b368", hair: "#c94f6d", hairStyle: 1, skin: "#ffe0c2" },
-    { id: "ben",   name: "Ben",    badge: "",    zone: "center", x: 13.5, y: 29.5, home: [13.5, 29.5], outfit: "#ffb03a", hair: "#3a2a20", hairStyle: 0, skin: "#f2c894" },
+    { id: "ben",   name: "Ben",    badge: "",    zone: "center", x: 13.5, y: 29.5, home: [13.5, 29.5], outfit: "#58b368", hair: "#3a2a20", hairStyle: 0, skin: "#f2c894", chatOutfit: { gender: "m", hair: "crop", top: "hoodie_mint", bot: "jeans", shoe: "white" } },
     { id: "mia",   name: "Mia",    badge: "VIP", zone: "bay",    x: 17.5, y: 6.5, outfit: "#ff7eb0", hair: "#5a3a26", hairStyle: 1, skin: "#ffe0c2" },
     { id: "sofia", name: "Sofia",  badge: "",    zone: "market", x: 16.5, y: 22.5, outfit: "#ffb03a", hair: "#8a5a2a", hairStyle: 1, skin: "#ffd9b3" },
     { id: "ken",   name: "Ken",    badge: "VIP", zone: "forest", x: 20.5, y: 20.5, outfit: "#58b368", hair: "#22252a", hairStyle: 0, skin: "#f2c894" },
     { id: "ava",   name: "Ava",    badge: "SVIP",zone: "hill",   x: 21.5, y: 24.5, outfit: "#9b6dd6", hair: "#c94f6d", hairStyle: 2, skin: "#ffe0c2" },
-    { id: "xiaoyu",name: "林小雨", badge: "",    zone: "market", x: 23.5, y: 17.5, outfit: "#3fc1c9", hair: "#2a2a32", hairStyle: 1, skin: "#ffd9b3" }
+    { id: "anan",  name: "陈安安", badge: "",    zone: "market", x: 23.5, y: 17.5, outfit: "#3fc1c9", hair: "#2a2a32", hairStyle: 1, skin: "#ffd9b3" }
   ]
 };
 /* ---------------- Canvas / 镜头：45° 等距投影 ----------------
@@ -534,6 +536,11 @@ window.addEventListener("resize", resize); resize();
 view.zoom = view.targetZoom = view.w > 760 ? .8 : .52;
 const camX = () => view.camGX + view.panGX;
 const camY = () => view.camGY + view.panGY;
+function clampPan() {
+  const minG = 5, maxG = GRID - 5;
+  view.panGX = clamp(view.panGX, minG - view.camGX, maxG - view.camGX);
+  view.panGY = clamp(view.panGY, minG - view.camGY, maxG - view.camGY);
+}
 function depthScale() { return 1; }               // 等距无透视缩放，保留接口
 function P(gx, gy, z) {                          // 世界坐标 -> 镜头中心相对坐标
   const dx = gx - camX(), dy = gy - camY();
@@ -1614,19 +1621,24 @@ function drawVipHouse(c, p, time) {
 }
 function drawHouse(c, p, time) {
   const cx = p.x + p.w / 2, cy = p.y + p.h / 2;
-  if (!p.occupied) {                                   // 待入住空地
-    groundPatch(c, cx - 2.3, cy - 1.85, 4.6, 3.7, .24,
-                "rgba(240,226,190,.5)", "rgba(190,160,105,.55)", 2.2);   // 预留基座垫
-    groundPatch(c, cx - 2.05, cy - 1.6, 4.1, 3.2, .2, null, "rgba(205,180,130,.45)", 1.6);
-    drawTree(c, { x: p.x + 1.15, y: p.y + 1.25, type: "round", s: .68 }, time);
-    walkStrip(c, p.gate.gx - p.gate.dx * .15, p.gate.gy - p.gate.dy * .15, cx, cy + .3, 25);
-    steppingStones(c, p.gate.gx - p.gate.dx * .6, p.gate.gy - p.gate.dy * .6, cx, cy + .3, 3);
-    flowers(c, p.x + .6, p.y + .8, p.w - 1.2, p.h - 1.6, p.id * 3, 6);
-    drawTree(c, { x: cx + 1.9, y: cy - .9, type: "round", s: .42 }, time);
-    grassTuft(c, cx - 1.2, cy + .9, p.id); grassTuft(c, cx + 1.3, cy - .7, p.id + 9);
+  if (!p.occupied) {                                   // 待入住花园空地（温馨草坪+长椅+花丛+可安家木牌）
+    groundPatch(c, cx - 2.6, cy - 1.7, 5.2, 3.4, .3,
+                "rgba(154,214,104,.38)", "rgba(182,155,104,.55)", 2);
+    groundPatch(c, cx - 1.5, cy - 1.05, 3.0, 2.1, .26,
+                "rgba(248,236,204,.62)", "rgba(210,180,128,.55)", 1.6);
+    drawTree(c, { x: p.x + 1.25, y: p.y + 1.15, type: p.id % 2 ? "cherry" : "round", s: .72 }, time);
+    drawTree(c, { x: p.x + p.w - 1.35, y: p.y + 1.1, type: "round", s: .54 }, time);
+    walkStrip(c, p.gate.gx - p.gate.dx * .15, p.gate.gy - p.gate.dy * .15, cx, cy + .25, 25);
+    steppingStones(c, p.gate.gx - p.gate.dx * .6, p.gate.gy - p.gate.dy * .6, cx, cy + .25, 3);
+    drawBench(c, cx - .15, cy - .35);
+    flowers(c, p.x + .7, p.y + .7, p.w - 1.4, p.h - 1.4, p.id * 3, 12);
+    flowers(c, cx - 2.1, cy + .5, 1.8, .9, p.id * 7 + 5, 6);
+    flowers(c, cx + .8, cy + .5, 1.8, .9, p.id * 11 + 3, 6);
+    grassTuft(c, cx - 1.8, cy - .7, p.id); grassTuft(c, cx + 1.7, cy - .6, p.id + 9);
+    grassTuft(c, cx - .9, cy + 1.0, p.id + 17);
     const sx = p.gate.gx - p.gate.dx * 1.15 + (p.gate.dy ? 1.05 : 0);
     const sy = p.gate.gy - p.gate.dy * 1.15 + (p.gate.dx ? 1.05 : 0);
-    drawSign(c, clamp(sx, p.x + .7, p.x + p.w - .7), clamp(sy, p.y + .7, p.y + p.h - .7), "待入住");
+    drawSign(c, clamp(sx, p.x + .7, p.x + p.w - .7), clamp(sy, p.y + .7, p.y + p.h - .7), "可安家");
     frontGreenery(c, p, p.id);
     return;
   }
@@ -2387,25 +2399,29 @@ function drawCharacter(c, pl, time) {
   const chatUrls = pl.chatOutfit ? chatLayerUrls(pl.chatOutfit) : null;
   if (chatUrls && chatUrls.length) {
     const recs = chatUrls.map(getExtImg);
-    if (recs[0] && recs[0].ok) {
+    const allSettled = recs.every(r => r && (r.ok || r.err));
+    const clothesOk = recs[0] && recs[0].ok && (recs.length === 1 || recs.slice(1).some(r => r && r.ok));
+    if (allSettled && clothesOk) a.lastReadyRecs = recs;
+    const drawRecs = (allSettled && clothesOk) ? recs : a.lastReadyRecs;
+    if (drawRecs && drawRecs[0] && drawRecs[0].ok) {
       const p = P(pl.x, pl.y);
       const bob = a.moving ? Math.abs(Math.sin(a.phase)) * 5.8
         : (REDUCED ? 0 : Math.sin(time * 2.2 + pl.x * 2) * 1.4);
       const h = 88;
-      const w = h * (recs[0].img.naturalWidth / Math.max(1, recs[0].img.naturalHeight));
+      const w = h * (drawRecs[0].img.naturalWidth / Math.max(1, drawRecs[0].img.naturalHeight));
       shadow(c, pl.x, pl.y, 20, 9, .3);
       c.save();
       c.translate(p.x, p.y - bob);
       if (a.moving) c.rotate(Math.sin(a.phase) * .035);
       if (a.dir < 0) c.scale(-1, 1);
-      recs.forEach(r => { if (r && r.ok) c.drawImage(r.img, -w / 2, -h + 5, w, h); });
+      drawRecs.forEach(r => { if (r && r.ok) c.drawImage(r.img, -w / 2, -h + 5, w, h); });
       c.restore();
       return;
     }
   }
 
   const byOutfit = { "#2f9be8": "char-blue", "#ff7eb0": "char-pink", "#9b6dd6": "char-purple",
-    "#58b368": "char-green", "#3fc1c9": "char-blue", "#ffb03a": "char-pink", "#e85d4a": "char-pink" };
+    "#58b368": "char-green", "#3fc1c9": "char-blue", "#ffb03a": "char-green", "#e85d4a": "char-pink" };
   const charSprite = pl.id === "me"
     ? (byOutfit[pl.outfit] || ["char-blue", "char-pink", "char-purple"][pl.hairStyle] || "char-blue")
     : (byOutfit[pl.outfit] || "char-green");
@@ -2625,20 +2641,33 @@ function pill(c, x, y, segments, opts) {
   const size = opts.size || 12;
   c.font = (opts.weight || 700) + " " + size + "px 'PingFang SC','Microsoft YaHei',sans-serif";
   const widths = segments.map(s => segWidth(c, s, size));
-  const w = widths.reduce((a, b) => a + b, 0) + 18, h = size + 11;
-  c.save();
-  c.shadowColor = "rgba(20,50,66,.28)"; c.shadowBlur = 7; c.shadowOffsetY = 2.5;
-  c.fillStyle = opts.bg || "rgba(255,255,255,.92)";
-  c.strokeStyle = opts.border || "rgba(255,255,255,.95)"; c.lineWidth = 1.4;
-  c.beginPath(); c.roundRect(x - w / 2, y - h / 2, w, h, h / 2); c.fill(); c.stroke();
-  c.restore();
+  const padX = opts.noBg ? 4 : 9;
+  const w = widths.reduce((a, b) => a + b, 0) + padX * 2, h = size + (opts.noBg ? 6 : 11);
+  if (!opts.noBg) {
+    c.save();
+    c.shadowColor = "rgba(20,50,66,.28)"; c.shadowBlur = 7; c.shadowOffsetY = 2.5;
+    c.fillStyle = opts.bg || "rgba(255,255,255,.92)";
+    c.strokeStyle = opts.border || "rgba(255,255,255,.95)"; c.lineWidth = 1.4;
+    c.beginPath(); c.roundRect(x - w / 2, y - h / 2, w, h, h / 2); c.fill(); c.stroke();
+    c.restore();
+  }
   c.textAlign = "left"; c.textBaseline = "middle";
-  let cx = x - w / 2 + 9;
+  let cx = x - w / 2 + padX;
   segments.forEach((s, i) => {
     if (s.badgeTier) {
       drawSiteBadge(c, cx + widths[i] / 2, y, s.badgeTier, size + 4);
       c.font = (opts.weight || 700) + " " + size + "px 'PingFang SC','Microsoft YaHei',sans-serif";
       c.textAlign = "left"; c.textBaseline = "middle";
+    } else if (opts.noBg) {
+      c.save();
+      c.lineJoin = "round";
+      c.lineWidth = 3.8;
+      c.strokeStyle = "rgba(255,255,255,.95)";
+      c.strokeText(s.text, cx, y + .5);
+      c.shadowColor = "rgba(15,35,48,.28)"; c.shadowBlur = 3; c.shadowOffsetY = 1;
+      c.fillStyle = s.color || "#17323e";
+      c.fillText(s.text, cx, y + .5);
+      c.restore();
     } else {
       c.fillStyle = s.color || "#22485c";
       c.fillText(s.text, cx, y + .5);
@@ -2865,27 +2894,29 @@ function render(time) {
   /* ---- 标签层（屏幕空间）：人物 > 场所 > 门牌，自动避让不重叠 ---- */
   const inView = q => q.x > -26 && q.x < view.w + 26 && q.y > 34 && q.y < view.h - 28;
   const labelJobs = [];
-  const addLabel = (x, y, segments, opts, prio) => {
+  const addLabel = (x, y, segments, opts, prio, tagId) => {
     if (!inView({ x, y })) return;
-    labelJobs.push({ x, y, segments, opts, prio,
-      w: pillWidth(ctx, segments, opts.size || 12, opts.weight), h: (opts.size || 12) + 11 });
+    labelJobs.push({ x, y, segments, opts, prio, tagId: tagId || null,
+      w: pillWidth(ctx, segments, opts.size || 12, opts.weight) - (opts.noBg ? 10 : 0),
+      h: (opts.size || 12) + (opts.noBg ? 6 : 11) });
   };
   zone.plots.forEach(p => {
     const q = project(p.gate.gx + p.gate.dx * .62, p.gate.gy + p.gate.dy * .62, 0);
+    const code = plotCode(p);
     if (p.vip) addLabel(q.x, q.y + 15, [
       { badgeTier: (p.occupied && p.ownerTier) ? p.ownerTier : "m" },
-      { text: " #" + p.id + " ", color: "#8a5a00" },
+      { text: " " + code + " ", color: "#8a5a00" },
       { text: p.occupied ? p.owner : "待入住", color: "#6d4500" }],
       { bg: "#fff4d2", border: "#e79b00", size: 11.5 }, 1);
     else if (p.occupied) addLabel(q.x, q.y + 15, [
-      { text: "#" + p.id + " · ", color: "#9a7a55" }, { text: p.owner, color: "#17323e" }]
+      { text: code + " · ", color: "#9a7a55" }, { text: p.owner, color: "#17323e" }]
       .concat(p.ownerTier ? [{ text: " ", color: "#17323e" }, { badgeTier: p.ownerTier }] : []),
       { bg: "rgba(255,248,234,.94)", border: "rgba(220,190,145,.8)", size: 11 }, 1);
     else if (pickMode && !state.myPlotId) addLabel(q.x, q.y + 15, [
-      { text: "#" + p.id + " · 待入住", color: "#0f6b3a" }],
+      { text: code + " · 可安家", color: "#0f6b3a" }],
       { bg: "#e3fbe9", border: "#22b35e", size: 12, weight: 800 }, 3);
     else addLabel(q.x, q.y + 15, [
-      { text: "#" + p.id + " · 待入住", color: "#7d95a3" }],
+      { text: code + " · 可安家", color: "#5f7d6e" }],
       { bg: "rgba(255,255,255,.82)", size: 11 }, 1);
   });
   zone.venues.forEach(v => {
@@ -2907,34 +2938,45 @@ function render(time) {
   const addName = pl => {
     const q = project(pl.x, pl.y, 3.05);
     if (!inView(q)) return;
-    const segs = [{ text: pl.name, color: "#17323e" }];
+    const segs = [{ text: pl.name, color: pl.id === "me" ? "#0b5b7a" : "#17323e" }];
     const bTier = normTier(pl.tier || pl.badge);
     if (bTier) { segs.push({ text: " ", color: "#17323e" }); segs.push({ badgeTier: bTier }); }
-    addLabel(q.x, q.y, segs, { size: 12, weight: 800,
-      bg: "rgba(255,248,234,.96)", border: pl.id === "me" ? "#3db6e8" : "rgba(220,190,145,.85)" }, 3);
+    addLabel(q.x, q.y, segs, { size: 12.5, weight: 800, noBg: true }, pl.id === "me" ? 4 : 3, "pl:" + pl.id);
     nameJobs.push({ pl, x: q.x, y: q.y });
   };
   state.players.filter(pl => pl.zone === state.zone).forEach(addName);
   addName(me);
   labelJobs.sort((a, b) => b.prio - a.prio);
   const placed = [];
+  const placedByTag = new Map();
+  const CANDS = [[0, 0], [0, -22], [0, 22], [-44, -14], [44, -14], [-44, 14], [44, 14],
+                 [0, -44], [0, 44], [-72, 0], [72, 0], [0, -66], [0, 66]];
+  const overlapArea = (a, b) => {
+    const ox = Math.max(0, Math.min(a.x + a.w + 4, b.x + b.w + 4) - Math.max(a.x, b.x));
+    const oy = Math.max(0, Math.min(a.y + a.h + 4, b.y + b.h + 4) - Math.max(a.y, b.y));
+    return ox * oy;
+  };
   labelJobs.forEach(job => {
-    let chosen = null;
-    for (const dy of [0, 27, -27, 54, -54]) {
-      const x = clamp(job.x, job.w / 2 + 9, view.w - job.w / 2 - 9);
+    let chosen = null, bestOverlap = Infinity;
+    for (const [dx, dy] of CANDS) {
+      const x = clamp(job.x + dx, job.w / 2 + 9, view.w - job.w / 2 - 9);
       const y = clamp(job.y + dy, 74, view.h - 96);
       const rect = { x: x - job.w / 2, y: y - job.h / 2, w: job.w, h: job.h };
-      const hit = placed.some(r => rect.x < r.x + r.w + 3 && rect.x + rect.w + 3 > r.x &&
-                                   rect.y < r.y + r.h + 3 && rect.y + rect.h + 3 > r.y);
-      if (!hit) { chosen = { x, y, rect }; break; }
-      if (!chosen) chosen = { x, y, rect };
+      let ov = 0;
+      for (const r of placed) ov += overlapArea(rect, r);
+      if (ov === 0) { chosen = { x, y, rect }; break; }
+      if (ov < bestOverlap) { bestOverlap = ov; chosen = { x, y, rect }; }
     }
     placed.push(chosen.rect);
+    if (job.tagId) placedByTag.set(job.tagId, chosen);
     pill(ctx, chosen.x, chosen.y, job.segments, job.opts);
   });
   nameJobs.forEach(({ pl, x, y }) => {
     const b = bubbles.get(pl.id);
-    if (b && time < b.until) drawBubble(ctx, x, y - 30, b.text);
+    if (b && time < b.until) {
+      const pos = placedByTag.get("pl:" + pl.id);
+      drawBubble(ctx, pos ? pos.x : x, (pos ? pos.y : y) - 24, b.text);
+    }
   });
   /* 阳光暖罩 + 远景微雾 */
   const vg = ctx.createRadialGradient(view.w / 2, view.h * .42, Math.min(view.w, view.h) * .45,
@@ -3024,8 +3066,9 @@ function loop(gen) {
     view.panGX = lerp(view.panGX, ptx, pk);
     view.panGY = lerp(view.panGY, pty, pk);
   } else if (!pointers.size && (Math.abs(view.panVX) > .02 || Math.abs(view.panVY) > .02)) {
-    view.panGX = clamp(view.panGX + view.panVX * dt, -16, 16);
-    view.panGY = clamp(view.panGY + view.panVY * dt, -16, 16);
+    view.panGX += view.panVX * dt;
+    view.panGY += view.panVY * dt;
+    clampPan();
     const decay = Math.exp(-dt * 4.2);
     view.panVX *= decay; view.panVY *= decay;
   }
@@ -3226,7 +3269,7 @@ let quickCtx = { npc: null, plot: null, venue: null, feature: null }, quickKey =
 function updateQuick() {
   const me = state.myPlayer, zone = ZONES[state.zone];
   const walking = animOf(me).path.length > 0;
-  let npc = null, nd = walking ? 1.7 : 3.1;
+  let npc = null, nd = walking ? 3.5 : 4.6;
   state.players.forEach(pl => {
     if (pl.zone !== state.zone) return;
     const d = Math.hypot(pl.x - me.x, pl.y - me.y);
@@ -3256,18 +3299,32 @@ function updateQuick() {
   $("quick").classList.toggle("show", show);
   if (show) {
     $("hint").style.opacity = "0";
-    $("qEnterText").textContent = plot ? "进院 #" + plot.id
+    $("qEnterText").textContent = plot ? "进院 " + plotCode(plot)
       : venue ? (venue.reserved ? "看看" : "进入")
       : feature ? (feature.key === "station" ? "去车站" : "看看") : "进院";
   } else if (!hintHidden) $("hint").style.opacity = "1";
 }
 const GREET_REPLIES = ["你好呀！今天小镇天气真好", "Hi! 一起去咖啡馆坐坐？", "你好！我刚练完今天的英语", "Hello! 这边风景超棒的"];
-$("qGreet").addEventListener("click", () => {
-  const npc = quickCtx.npc;
-  if (!npc) { toast("附近没有邻居，走近一点再打招呼吧"); return; }
+function findNearestNpc(maxDist) {
+  const me = state.myPlayer;
+  let best = null, bd = maxDist || 5.0;
+  state.players.forEach(pl => {
+    if (pl.zone !== state.zone) return;
+    const d = Math.hypot(pl.x - me.x, pl.y - me.y);
+    if (d < bd) { bd = d; best = pl; }
+  });
+  return best;
+}
+function doGreetNpc(npc) {
+  if (!npc) return;
   sayBubble("me", "你好，" + npc.name + "！");
   window.TownApp.onGreet(npc.id);
   setTimeout(() => sayBubble(npc.id, GREET_REPLIES[Math.random() * GREET_REPLIES.length | 0], 7), 750);
+}
+$("qGreet").addEventListener("click", () => {
+  const npc = quickCtx.npc || findNearestNpc(5.2);
+  if (!npc) { toast("附近没有邻居，走近一点再打招呼吧"); return; }
+  doGreetNpc(npc);
 });
 $("qSay").addEventListener("click", () => {
   $("sayBar").classList.add("show");
@@ -3328,7 +3385,7 @@ function buildMinimap() {
       c.font = "800 11px sans-serif"; c.textAlign = "center"; c.textBaseline = "middle";
       c.strokeStyle = "rgba(255,255,255,.85)"; c.lineWidth = 3;
       c.strokeText("#" + p.id, lx, ly);
-      c.fillStyle = "#5a3d14"; c.fillText("#" + p.id, lx, ly);
+      c.fillStyle = "#5a3d14"; c.fillText(plotCode(p), lx, ly);
     });
     zone.venues.forEach(v => {
       diamond(v.x + .15, v.y + .15, v.w - .3, v.h - .3,
@@ -3412,7 +3469,7 @@ function goHome() {
   window.TownApp.onGoHome();
   const go = () => {
     walkNear(home.gate.gx + home.gate.dx * .8, home.gate.gy + home.gate.dy * .8);
-    toast("到家啦，#" + home.id + " · " + ZONE_META[home.zone].name);
+    toast("到家啦，" + plotCode(home) + " · " + ZONE_META[home.zone].name);
   };
   if (state.zone !== zoneId) switchZone(zoneId, { spawn: ZONE_META[zoneId].arrival || ZONE_META[zoneId].spawn, then: go });
   else go();
@@ -3511,8 +3568,9 @@ canvas.addEventListener("pointermove", e => {
     const ddx = (e.clientX - prev.x) / (TW / 2 * view.zoom);
     const ddy = (e.clientY - prev.y) / (TH / 2 * view.zoom);
     const mx = -(ddx + ddy) / 2, my = -(ddy - ddx) / 2;
-    view.panGX = clamp(view.panGX + mx, -16, 16);
-    view.panGY = clamp(view.panGY + my, -16, 16);
+    view.panGX += mx;
+    view.panGY += my;
+    clampPan();
     view.panVX = mx * 14; view.panVY = my * 14;      // 松手惯性
     view.following = false;
   }
@@ -3534,13 +3592,19 @@ canvas.addEventListener("wheel", e => {
 function handleClick(sx, sy) {
   const zone = ZONES[state.zone];
   const w = screenToWorld(sx, sy);
-  /* 人物 */
+  /* 人物（优先于建筑与车站命中） */
   for (const pl of state.players) {
     if (pl.zone !== state.zone) continue;
-    const s = project(pl.x, pl.y, 1.7);
-    if (Math.hypot(s.x - sx, s.y - sy) < 36) {
-      walkNear(pl.x, pl.y);
-      toast(pl.name + (pl.badge ? " [" + pl.badge + "]" : "") + " · 走近了打个招呼吧");
+    const sBody = project(pl.x, pl.y, 1.3);
+    const sHead = project(pl.x, pl.y, 2.3);
+    if (Math.hypot(sBody.x - sx, sBody.y - sy) < 44 || Math.hypot(sHead.x - sx, sHead.y - sy) < 44) {
+      const dist = Math.hypot(pl.x - state.myPlayer.x, pl.y - state.myPlayer.y);
+      if (dist <= 5.0) {
+        doGreetNpc(pl);
+      } else {
+        walkNear(pl.x, pl.y);
+        toast(pl.name + (pl.badge ? " [" + pl.badge + "]" : "") + " · 走近了打个招呼吧");
+      }
       return;
     }
   }

@@ -392,6 +392,12 @@
       d = pendMerge(d, t0);
       S.me = d.me; S.plots = d.plots || []; S.basket = d.basket || []; S.claims = d.claims || []; S.seedChests = d.seed_chests || []; S.unread = d.unread || 0;
       if (S.me && S.me.style) { S.localStyle = S.me.style; try { localStorage.setItem('tl_farm_style', S.me.style); } catch (_) {} }
+      try {
+        if (S.me && S.me.points != null && window.appState && window.appState.currentUser) {
+          window.appState.currentUser.points = +S.me.points;
+          if (typeof window.syncCurrentUserToUI === 'function') window.syncCurrentUserToUI();
+        }
+      } catch (_) {}
       gate(null); render();
     }, function (e) {
       S.loading = false;
@@ -876,7 +882,7 @@
       case 'home': house(false); break;
       case 'help': openHelp(); break;
       case 'seedchest': openSeedChest(t.getAttribute('data-id')); break;
-      case 'claim': act('farm_claim', {}, function (r) { var s = []; if (r.seeds) s.push('🌰+' + r.seeds); if (r.advanced_seeds) s.push('🌟+' + r.advanced_seeds); if (r.seeds_stored === false) s.push(tr('（种子袋满了，种子已放进宝箱）', '(seed bag full — seeds saved in a chest)')); if (r.rare_seeds) s.push('✨+' + r.rare_seeds); if (r.water) s.push('💧+' + r.water); if (r.fertilizer) s.push('🧪+' + r.fertilizer); return tr('学习奖励到账：', 'Study rewards: ') + s.join(' '); }); break;
+      case 'claim': act('farm_claim', {}, function (r) { S.claims = []; render(); var s = []; if (r.seeds) s.push('🌰+' + r.seeds); if (r.advanced_seeds) s.push('🌟+' + r.advanced_seeds); if (r.seeds_stored === false) s.push(tr('（种子袋满了，种子已放进宝箱）', '(seed bag full — seeds saved in a chest)')); if (r.rare_seeds) s.push('✨+' + r.rare_seeds); if (r.water) s.push('💧+' + r.water); if (r.fertilizer) s.push('🧪+' + r.fertilizer); return tr('学习奖励到账：', 'Study rewards: ') + s.join(' '); }); break;
       case 'pest': closeSheet();
         if (PEND.plots[i] || !S.plots[i]) { act('farm_clear_pest', { p_plot: i + 1 }, tr('虫子赶跑啦 🐛', 'Pests gone 🐛')); break; }
         quick('farm_clear_pest', { p_plot: i + 1 }, tr('虫子赶跑啦 🐛', 'Pests gone 🐛'), function () {
@@ -948,7 +954,7 @@
   window.__farmSeedDropHtml = function (d) {
     try { var t = d ? seedText(d) : ''; if (!t) return ''; return '<div class="nm">' + esc(t) + (d.stored === false ? esc(tr('（种子袋满，已放进家园宝箱）', ' (seed bag full — saved in a home chest)')) : '') + '</div>'; } catch (_) { return ''; }
   };
-  window.tlFarm = { reload: load, visit: visit, house: house, styles: STYLES, plots: PLOTS, crops: CROPS, state: S, layout: layout, open: window.tlFarmOpen };
+  window.tlFarm = { reload: function () { S.view = 'mine'; S.friend = null; return load(); }, visit: visit, house: house, styles: STYLES, plots: PLOTS, crops: CROPS, state: S, layout: layout, open: window.tlFarmOpen };
 
   /* i18n for the renamed tab (zh: 家园) */
   try {

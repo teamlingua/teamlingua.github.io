@@ -26,6 +26,8 @@
     zone: "center",
     plots: [],
     myPlot: null,
+    plotLoaded: false,
+    dressSavedInSession: false,
     friends: [],
     vouchers: 0,
     seeds: 0,
@@ -37,7 +39,7 @@
     yardOwner: null,
     cafe: false,
     dialog: null,
-    cafeLeft: 60,
+    cafeLeft: 180,
     cafeTick: null,
     lastPlotFetch: 0,
     ch: null
@@ -173,14 +175,45 @@
     openSheet(html);
     S.profTarget = { plotId: plotId, row: row, uiPlot: uiPlot, mine: mine };
   }
+  function outfitCacheKey() {
+    return "tl_town_chat_outfit_" + (uid() || "guest");
+  }
+  function normChatOutfit(o) {
+    if (!o || (o.gender !== "f" && o.gender !== "m")) return null;
+    try {
+      if (window.TLChat && window.TLChat._t && typeof window.TLChat._t.normOutfit === "function") {
+        return window.TLChat._t.normOutfit(o);
+      }
+    } catch (_) {}
+    var g = o.gender;
+    var okSlug = function (v) { return typeof v === "string" && /^[a-z0-9_]{1,32}$/.test(v); };
+    return {
+      gender: g,
+      hair: okSlug(o.hair) ? o.hair : (g === "f" ? "bob" : "buzz"),
+      top: okSlug(o.top) ? o.top : "tee",
+      bot: okSlug(o.bot) ? o.bot : (g === "f" ? "dshorts" : "khaki"),
+      shoe: okSlug(o.shoe) ? o.shoe : "none"
+    };
+  }
   function defaultChatOutfit() {
-    return { gender: "m", hair: "buzz", top: "tee", bot: "khaki", shoe: "none" };
+    return { gender: "f", hair: "bob", top: "tee", bot: "dshorts", shoe: "none" };
   }
   function resolveChatOutfit() {
-    if (S.chatOutfit && (S.chatOutfit.gender === "f" || S.chatOutfit.gender === "m")) return S.chatOutfit;
-    var cached = lsGet("tl_town_chat_outfit", null);
-    if (cached && (cached.gender === "f" || cached.gender === "m")) return cached;
-    return defaultChatOutfit();
+    if (S.chatOutfit) {
+      var n0 = normChatOutfit(S.chatOutfit);
+      if (n0) return n0;
+    }
+    try {
+      var crMe = window.TLChat && window.TLChat._t && window.TLChat._t.S && window.TLChat._t.S.me;
+      if (crMe && crMe.outfit) {
+        var n1 = normChatOutfit(crMe.outfit);
+        if (n1) return n1;
+      }
+    } catch (_) {}
+    var cached = lsGet(outfitCacheKey(), null);
+    var n2 = normChatOutfit(cached);
+    if (n2) return n2;
+    return S.chatOutfitLoaded ? defaultChatOutfit() : null;
   }
   function petRecordToTownPet(pet) {
     if (!pet || !pet.species) return null;
@@ -336,7 +369,7 @@
       districtNo: S.district,
       myPlotId: S.myPlot ? +S.myPlot.plot_no : null,
       myHome: S.myPlot && S.myPlot.plot_no ? { zoneId: S.myPlot.zone || zoneOfPlot(S.myPlot.plot_no), plotId: +S.myPlot.plot_no } : null,
-      showUnhomedPrompt: !(S.myPlot && S.myPlot.plot_no),
+      showUnhomedPrompt: !!(S.plotLoaded && !(S.myPlot && S.myPlot.plot_no)),
       myPlayer: myPlayer
     };
 
@@ -392,9 +425,12 @@
     if (!uid()) {
       var localMine = lsGet("tl_town_my_plot", null);
       if (localMine && localMine.plot_no) S.myPlot = localMine;
+      S.plotLoaded = true;
+      S.chatOutfitLoaded = true;
       syncToTownApp({ silent: true });
       return;
     }
+    S.plotLoaded = false;
     syncToTownApp({ silent: true });
     rpc("my_membership_status").then(function (d) {
       if (d && (d.period || d.tier)) {
@@ -409,26 +445,32 @@
         if (d.my_plot && d.my_plot.plot_no) S.myPlot = d.my_plot;
       }
       return refreshPlots(true);
+    }).then(function () {
+      S.plotLoaded = true;
+      syncToTownApp({ silent: true });
     }).catch(function () {
+      S.plotLoaded = true;
       syncToTownApp({ silent: true });
     });
     rpc("farm_friends").then(function (rows) {
       if (Array.isArray(rows)) S.friends = rows;
     }).catch(function () {});
     rpc("dress_get_state").then(function (r) {
-      var o = r && (r.outfit || r.saved || r.sel || (r.gender ? r : null));
-      if (o && (o.gender === "f" || o.gender === "m")) {
-        S.chatOutfit = {
-          gender: o.gender,
-          hair: o.hair || (o.gender === "f" ? "bob" : "buzz"),
-          top: o.top || "tee",
-          bot: o.bot || (o.gender === "f" ? "dshorts" : "khaki"),
-          shoe: o.shoe || "none"
-        };
-        lsSet("tl_town_chat_outfit", S.chatOutfit);
-        syncToTownApp({ silent: true });
+      S.chatOutfitLoaded = true;
+      if (r && r.points != null && window.appState && window.appState.currentUser) {
+        window.appState.currentUser.points = +r.points;
       }
-    }).catch(function () {});
+      var o = r && (r.outfit || r.saved || (r.gender ? r : null));
+      var norm = normChatOutfit(o);
+      if (norm) {
+        S.chatOutfit = norm;
+        lsSet(outfitCacheKey(), S.chatOutfit);
+      }
+      syncToTownApp({ silent: true });
+    }).catch(function () {
+      S.chatOutfitLoaded = true;
+      syncToTownApp({ silent: true });
+    });
     if (!resolveMyPet()) {
       var rid = (window.appState && window.appState.currentRoomId) || null;
       rpc("get_my_pet", { p_room_id: rid }).then(function (d) {
@@ -586,6 +628,7 @@
     var farm = $("tlFarm"); if (farm) { farm.hidden = true; farm.style.zIndex = ""; farm.style.display = ""; }
     var yard = $("ttYard"); if (yard) { yard.hidden = true; yard.innerHTML = ""; yard.classList.remove("tt-in"); }
     try { if (window.tlFarm && window.tlFarm.house) window.tlFarm.house(false); } catch (_) {}
+    syncToTownApp({ silent: true });
     showTownAfterFarm();
   }
 
@@ -598,9 +641,10 @@
     cafe.classList.remove("tt-in"); void cafe.offsetWidth; cafe.classList.add("tt-in");
     var cast = $("ttCafeCast");
     if (cast) {
+      var meFig = figHtml(resolveChatOutfit(), "tt-cafe-av") || '<span class="tt-cafe-fallback">' + esc(String(meName())[0] || "我") + "</span>";
       cast.innerHTML =
-        '<div class="tt-person"><div class="nm">' + esc(meName()) + "</div></div>" +
-        '<div class="tt-person"><div class="nm">Qiqi</div></div>';
+        '<div class="tt-person"><div class="tt-cafe-fig">' + meFig + '</div><div class="nm">' + esc(meName()) + "</div></div>" +
+        '<div class="tt-person"><div class="tt-cafe-fig"><img class="tt-cafe-qiqi" src="img/life/qiqi-avatar.png" alt="Qiqi"></div><div class="nm">Qiqi</div></div>';
     }
     startDialog(role || "cafe");
   }
@@ -620,7 +664,7 @@
       return;
     }
     S.dialog = { role: role, i: 0, lines: DIALOGS[role] || DIALOGS.cafe, started: false, rewarded: false };
-    S.cafeLeft = 60;
+    S.cafeLeft = 180;
     if (!isVip()) {
       S.aiLeft -= 1;
       var k = "tl_town_ai_" + aucklandDay();
@@ -635,14 +679,18 @@
     if (!d || !dlg) return;
     if (!d.started) {
       dlg.innerHTML =
-        "<p><b>Qiqi 语言咖啡馆 · 1 分钟新西兰生活口语</b></p>" +
+        "<p><b>Qiqi 语言咖啡馆 · 3 分钟新西兰生活口语</b></p>" +
         "<p>" + t("点开始后和 Qiqi 练一轮日常英语对话，完成可领 +15 金币和 +1 种子。", "Complete a short English chat with Qiqi for +15 coins and +1 seed.") + "</p>" +
-        '<div class="row"><button type="button" class="tt-btn pri" data-tt="startchat">开始 1 分钟练习</button>' +
+        '<div class="row"><button type="button" class="tt-btn pri" data-tt="startchat">开始 3 分钟练习</button>' +
         '<button type="button" class="tt-btn" data-tt="leavecafe">离开</button></div>';
       return;
     }
+    if (S.cafeLeft <= 0) {
+      timeoutCafePractice();
+      return;
+    }
     var step = d.lines[d.i];
-    if (!step || S.cafeLeft <= 0) {
+    if (!step) {
       finishCafePractice();
       return;
     }
@@ -687,6 +735,26 @@
     try { if (window.tlLifePano && window.tlLifePano.refreshDaily) window.tlLifePano.refreshDaily(); } catch (_) {}
     toast(awarded ? t("+15 金币 · +1 种子 · 每日小镇任务已完成", "+15 coins · +1 seed · Done") : t("今日咖啡馆奖励已达上限 · 每日任务已完成", "Daily cap reached"));
   }
+  function timeoutCafePractice() {
+    clearInterval(S.cafeTick); S.cafeTick = null;
+    var dlg = $("ttCafeDlg");
+    if (dlg) {
+      dlg.innerHTML =
+        "<p><b>" + t("时间到啦！", "Time's up!") + "</b></p>" +
+        "<p>" + t("别着急，再来一轮把对话说完就能领 +15 金币和 +1 种子。", "No rush — finish a full round to earn +15 coins and +1 seed.") + "</p>" +
+        '<div class="row"><button type="button" class="tt-btn pri" data-tt="retrycafe">' + t("再练一次", "Try again") + "</button>" +
+        '<button type="button" class="tt-btn" data-tt="leavecafe">' + t("离开", "Leave") + "</button></div>";
+    }
+  }
+  function startCafeTimer() {
+    clearInterval(S.cafeTick);
+    S.cafeTick = setInterval(function () {
+      S.cafeLeft -= 1;
+      if (S.cafeLeft <= 0) { timeoutCafePractice(); return; }
+      var tm = document.querySelector("#ttCafeDlg .tt-timer");
+      if (tm) tm.textContent = "⏱ " + S.cafeLeft + "s";
+    }, 1000);
+  }
   function finishCafePractice() {
     clearInterval(S.cafeTick); S.cafeTick = null;
     var dlg = $("ttCafeDlg");
@@ -711,6 +779,11 @@
   }
 
   /* ---------------- Shop & Venues ---------------- */
+  function updateShopBalanceUi() {
+    var bal = $("ttShopBal");
+    if (bal) bal.textContent = coinsNow().toLocaleString("en-NZ") + " " + t("金币", "coins");
+    try { if (typeof window.syncCurrentUserToUI === "function") window.syncCurrentUserToUI(); } catch (_) {}
+  }
   function buyItem(k) {
     var it = SHOP.filter(function (x) { return x.k === k; })[0];
     if (!it) return;
@@ -723,6 +796,7 @@
       else lsSet("tl_town_coins", c - it.price);
       if (k === "voucher") { S.vouchers += 1; lsSet("tl_town_vouchers", S.vouchers); }
       syncToTownApp({ silent: true });
+      updateShopBalanceUi();
       toast(t("购买成功：" + it.zh, "Purchased"));
     }
     if (uid() && S.backend) {
@@ -734,6 +808,7 @@
         if (r && r.points != null && window.appState && window.appState.currentUser) window.appState.currentUser.points = r.points;
         if (k === "voucher") S.vouchers += 1;
         syncToTownApp({ silent: true });
+        updateShopBalanceUi();
         toast(t("购买成功：" + it.zh, "Purchased"));
       }).catch(localBuy);
     } else {
@@ -749,12 +824,21 @@
   function openVenue(venueKey) {
     if (venueKey === "cafe") { closeSheet(); openCafe("cafe"); return; }
     if (venueKey === "shop") {
-      var html = "<h3>小镇商店</h3><p>当前金币：<b>" + coinsNow().toLocaleString("en-NZ") + " 金币</b> · 用金币兑换种子、家具和搬家券。</p>";
+      var html = '<h3>小镇商店</h3><p>当前金币：<b id="ttShopBal">' + coinsNow().toLocaleString("en-NZ") + " 金币</b> · 用金币兑换种子、家具和搬家券。</p>";
       SHOP.forEach(function (it) {
         html += '<div class="row"><button type="button" class="tt-btn' + (it.vip ? " gold" : " pri") + '" data-tt="buy" data-k="' + it.k + '">' + it.zh + " · " + it.price + " 金币</button></div>";
       });
       html += '<div class="row"><button type="button" class="tt-btn" data-tt="close">关闭</button></div>';
       openSheet(html);
+      if (uid()) {
+        rpc("dress_get_state").then(function (r) {
+          if (r && r.points != null && window.appState && window.appState.currentUser) {
+            window.appState.currentUser.points = +r.points;
+            syncToTownApp({ silent: true });
+            updateShopBalanceUi();
+          }
+        }).catch(function () {});
+      }
       return;
     }
     if (venueKey === "learn") {
@@ -797,7 +881,7 @@
           avatarColor: "#58b368",
           title: fName,
           badge: (window.tlMemberTier && window.tlMemberTier(f.id)) || "",
-          sub: plot ? ("住在 #" + plot.plot_no + " · 点去 TA 的院子") : "去 TA 的院子串门",
+          sub: plot ? ("住在 " + zoneNameOf(plot.plot_no) + " #" + plot.plot_no + " · 点去 TA 的院子") : "去 TA 的院子串门",
           btnText: "进院",
           onClick: function () { enterYard(plot || { owner_id: f.id, owner_name: fName }, plot || { zone: "bay", owner_id: f.id, owner_name: fName }); }
         });
@@ -837,15 +921,33 @@
   function reloadMyOutfit() {
     if (!uid()) return;
     rpc("dress_get_state").then(function (r) {
-      var o = r && (r.outfit || r.saved || (r.gender ? r : null));
-      if (o && (o.gender === "f" || o.gender === "m")) {
-        S.chatOutfit = { gender: o.gender, hair: o.hair || (o.gender === "f" ? "bob" : "buzz"), top: o.top || "tee",
-          bot: o.bot || (o.gender === "f" ? "dshorts" : "khaki"), shoe: o.shoe || "none" };
-        lsSet("tl_town_chat_outfit", S.chatOutfit);
-        syncToTownApp({ silent: true });
+      if (r && r.points != null && window.appState && window.appState.currentUser) {
+        window.appState.currentUser.points = +r.points;
       }
+      var o = r && (r.outfit || r.saved || (r.gender ? r : null));
+      var norm = normChatOutfit(o);
+      if (norm) {
+        S.chatOutfit = norm;
+        lsSet(outfitCacheKey(), S.chatOutfit);
+      }
+      syncToTownApp({ silent: true });
     }).catch(function () {});
   }
+  window.addEventListener("tl-dress-saved", function (ev) {
+    var det = ev && ev.detail;
+    if (!det) return;
+    S.dressSavedInSession = true;
+    var norm = normChatOutfit(det.outfit);
+    if (norm) {
+      S.chatOutfit = norm;
+      S.chatOutfitLoaded = true;
+      lsSet(outfitCacheKey(), S.chatOutfit);
+    }
+    if (det.points != null && window.appState && window.appState.currentUser) {
+      window.appState.currentUser.points = +det.points;
+    }
+    syncToTownApp({ silent: true });
+  });
   function setDressBackLabel(fromTown) {
     var b = document.querySelector("#crDress .cr-dtop [data-cr-act='dclose']");
     if (!b) return;
@@ -872,6 +974,8 @@
     try { C.openDress(); } catch (_) { return false; }
     var d = $("crDress");
     if (!d) return false;
+    var preSnap = S.chatOutfit ? Object.assign({}, S.chatOutfit) : resolveChatOutfit();
+    S.dressSavedInSession = false;
     setCls("tltown-dress", true);
     S.dressFromTown = true;
     setDressBackLabel(true);
@@ -883,6 +987,10 @@
         S.dressFromTown = false;
         setCls("tltown-dress", false);
         setDressBackLabel(false);
+        if (!S.dressSavedInSession && preSnap) {
+          S.chatOutfit = Object.assign({}, preSnap);
+          syncToTownApp({ silent: true });
+        }
         reloadMyOutfit();
       }
     });
@@ -965,13 +1073,17 @@
       if (!S.dialog) return;
       S.dialog.started = true;
       paintDialog();
-      clearInterval(S.cafeTick);
-      S.cafeTick = setInterval(function () {
-        S.cafeLeft -= 1;
-        if (S.cafeLeft <= 0) { finishCafePractice(); return; }
-        var tm = document.querySelector("#ttCafeDlg .tt-timer");
-        if (tm) tm.textContent = "⏱ " + S.cafeLeft + "s";
-      }, 1000);
+      startCafeTimer();
+      return;
+    }
+    if (act === "retrycafe") {
+      if (!S.dialog) return;
+      S.dialog.i = 0;
+      S.dialog.started = true;
+      S.dialog.rewarded = false;
+      S.cafeLeft = 180;
+      paintDialog();
+      startCafeTimer();
       return;
     }
     if (act === "nextline") {
@@ -1070,17 +1182,6 @@
     window.TownApp.onOutfitChange = function (o) {
       if (!o) return;
       lsSet("tl_town_outfit_mia", o);
-      if (uid()) {
-        rpc("dress_save", {
-          p_gender: "f",
-          p_hair: HAIR_MAP[o.hairStyle] || "cap",
-          p_top: o.outfit || "#2f9be8",
-          p_bot: "#3d5a80",
-          p_shoe: "#ffffff",
-          p_request_id: String(Date.now()),
-          p_expected_coins: coinsNow()
-        }).catch(function () {});
-      }
     };
 
     window.TownApp.onNavTab = function (tabKey) {
@@ -1116,7 +1217,7 @@
     "出题失败，请稍后再试": "Couldn't load a question. Please try again.", "请先选一句英文问候，或写一句英文留言": "Pick an English greeting or write a short English message first",
     "留言请控制在 80 个字符以内": "Please keep your message within 80 characters", "留言请用简短英文（字母、数字和常见标点）": "Please write a short English message (letters, numbers and common punctuation)",
     "金币不够，买不了这份小零食": "Not enough coins for this snack",
-    "Qiqi 语言咖啡馆 · 1 分钟新西兰生活口语": "Qiqi's Language Café · 1-minute NZ life English", "用金币兑换种子、家具和搬家券。": "Trade coins for seeds, furniture and relocation vouchers.",
+    "Qiqi 语言咖啡馆 · 3 分钟新西兰生活口语": "Qiqi's Language Café · 3-minute NZ life English", "再练一次": "Try again", "用金币兑换种子、家具和搬家券。": "Trade coins for seeds, furniture and relocation vouchers.",
     "临海庄园 · 木栈道 · VIP": "Seaside estates · boardwalk · VIP", "樱花大道 · 山顶庄园 · VIP": "Cherry blossom lane · hilltop estates · VIP", "庄园": "estates",
     "当前金币：": "Coins: ", "临海庄园": "Seaside estates", "木栈道": "boardwalk", "樱花大道": "hilltop estates", "山顶庄园": "hilltop estates", "广场喷泉": "Plaza fountain", "松林": "Pine woods", "小溪木桥": "creek bridge",
     "🐾 宠物公园": "🐾 Pet Park", "← 返回": "← Back", "· 用金币兑换种子、家具和搬家券。": "· Trade coins for seeds, furniture and relocation vouchers.", "樱花大道": "Cherry blossom lane",
@@ -1162,7 +1263,7 @@
     "敬请期待": "Coming soon", "筹备中，敬请期待": "Coming soon", "返回大厅": "Back to Lobby", "返回小镇": "Back to Town",
     "← 返回小镇": "← Back to Town", "← 返回街道": "← Back to street", "返回": "Back",
     "喂宠物": "Feed pet", "帮浇水": "Water plants", "❤️ 点赞": "❤️ Like", "关闭": "Close", "了解会员": "See membership", "离开": "Leave",
-    "发送并继续": "Send & continue", "开始 1 分钟练习": "Start 1-minute practice", "面试英语": "Interview English", "我的人生主线": "My life story",
+    "发送并继续": "Send & continue", "开始 3 分钟练习": "Start 3-minute practice", "面试英语": "Interview English", "我的人生主线": "My life story",
     "种子礼包": "Seed pack", "随机家具": "Random furniture", "搬家券": "Relocation voucher", "确认搬家": "Confirm move", "取消": "Cancel",
     "小镇场景，点击小路走动": "Town scene, tap a path to walk", "返回 TeamLingua 首页": "Back to TeamLingua home", "返回首页": "Back to home", "小地图": "Mini map",
     "放大": "Zoom in", "缩小": "Zoom out", "回到我身边": "Recenter on me", "说点什么…": "Say something…", "说话内容": "Message", "小镇菜单": "Town menu",

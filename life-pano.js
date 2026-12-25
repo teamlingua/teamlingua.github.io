@@ -527,7 +527,10 @@
         wrong: !!serverDailyState.wrong,
         town: !!serverDailyState.town
       };
-      var count = (eff.main ? 1 : 0) + (eff.farm ? 1 : 0) + (eff.pet ? 1 : 0) + (eff.wrong ? 1 : 0);
+      var townLocalSrv = false;
+      try { townLocalSrv = JSON.parse(localStorage.getItem('tl_town_daily_done_' + aucklandTodayStr()) || 'false') === true; } catch (_) {}
+      if (townLocalSrv) eff.town = true;
+      var count = (eff.main ? 1 : 0) + (eff.farm ? 1 : 0) + (eff.pet ? 1 : 0) + (eff.wrong ? 1 : 0) + (eff.town ? 1 : 0);
       return {
         eff: eff,
         count: count,
@@ -538,7 +541,7 @@
     var townLocal = false;
     try { townLocal = JSON.parse(localStorage.getItem('tl_town_daily_done_' + aucklandTodayStr()) || 'false') === true; } catch (_) {}
     var eff0 = { main: false, farm: false, pet: false, wrong: wrong === 0, town: townLocal };
-    var count0 = eff0.wrong ? 1 : 0;
+    var count0 = (eff0.wrong ? 1 : 0) + (eff0.town ? 1 : 0);
     return {
       eff: eff0,
       count: count0,
@@ -729,7 +732,7 @@
       bonusHtml =
         '<div class="tl212-bonus-bar">' +
           '<span>🪙 全部完成额外奖励 <b>+50 金币</b>（每日 1 次）</span>' +
-          '<span>' + ds.count + '/4</span>' +
+          '<span>' + ds.count + '/5</span>' +
         '</div>';
     }
     return (

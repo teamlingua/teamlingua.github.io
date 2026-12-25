@@ -34556,7 +34556,7 @@ window.CR_ASSET_BASE = window.CR_ASSET_BASE || "cr/";
 
   /* ---------------- dress-up (我的形象) ---------------- */
   function openDress() { build(); $('crDress').hidden = false; closeCard(); loadDress(); }
-  function closeDress() { $('crDress').hidden = true; }
+  function closeDress() { if (S.dress) { var base = S.dress.saved || normOutfit((S.dress.defaults && S.dress.defaults.m) || DEF.m); S.dress.sel = Object.assign({}, base); S.dress.req = null; } $('crDress').hidden = true; }
   function loadDress() {
     var el = $('crDress');
     el.innerHTML = '<div class="cr-dtop"><button type="button" class="cr-cb" data-cr-act="dclose" aria-label="' + T('返回') + '">‹</button><div><h2>' + T('我的形象') + '</h2></div></div><div class="cr-dload">' + T('正在打开衣橱…') + '</div>';
@@ -34653,6 +34653,7 @@ window.CR_ASSET_BASE = window.CR_ASSET_BASE || "cr/";
         renderDress();
         toast(r.spent ? T('已解锁并保存，花了 {n} 积分', { n: r.spent }) : T('形象已保存'));
         if (S.me) { S.me.outfit = d.saved; drawPerson(S.me.id); }
+        try { window.dispatchEvent(new CustomEvent('tl-dress-saved', { detail: { outfit: Object.assign({}, d.saved), points: d.points } })); } catch (_) {}
         if (r.points != null) { d.points = +r.points; try { $('crPts').textContent = T('⭐ {n} 积分', { n: d.points }); } catch (_) {} }
         try { if (window.CR_SYNC_POINTS !== false && r.points != null && window.appState && window.appState.currentUser) { window.appState.currentUser.points = +r.points; if (typeof upsertMember === 'function') upsertMember(window.appState.currentUser); if (typeof syncCurrentUserToUI === 'function') syncCurrentUserToUI(); } } catch (_) {}
         if (S.ch && !S.muted && S.me) { try { var x = S.ch.send({ type: 'broadcast', event: 'outfit', payload: { id: S.me.id, outfit: d.saved } }); if (x && x.catch) x.catch(function () {}); } catch (_) {} track(false); }
@@ -39312,12 +39313,12 @@ html[lang^="th"] [data-pw1-entry] .t2::after{content:"สำหรับสม�
 <!-- ===== pk-entry end ===== -->
 <!-- farm-home r2 -->
 <link rel="stylesheet" href="farm/farm.css?v=f14">
-<script src="farm/farm.js?v=t214215" defer></script>
+<script src="farm/farm.js?v=t225" defer></script>
 <!-- town-home: walkable Sims-style town replaces the Home street; yards still use farm -->
-<link rel="stylesheet" href="town/town.css?v=t223">
-<script src="town/mia-town.js?v=t223" defer></script>
+<link rel="stylesheet" href="town/town.css?v=t225">
+<script src="town/mia-town.js?v=t225" defer></script>
 <link rel="stylesheet" href="town/pet-park.css?v=t221">
-<script src="town/town.js?v=t223" defer></script>
+<script src="town/town.js?v=t225" defer></script>
 <script src="town/pet-park.js?v=t223" defer></script>
 <script id="t205-shared-feed">/* t205: 搭档共享院里「喂食」喂的是共养宠物（partner_feed_pet，不扣积分），原来误走个人宠物买食物 buy_pet_food（扣积分、只加个人宠物饱食度） */
 (function () {
@@ -39838,7 +39839,7 @@ html[lang^="th"] [data-pw1-entry] .t2::after{content:"สำหรับสม�
 
 <!-- t212-life-panorama -->
 <link rel="stylesheet" href="life-pano.css?v=t214215">
-<script src="life-pano.js?v=town20" defer></script>
+<script src="life-pano.js?v=t225" defer></script>
 <script src="life-extra.js?v=t214215" defer></script>
 <script src="t215.js?v=t214215" defer></script>
 </body></html>
