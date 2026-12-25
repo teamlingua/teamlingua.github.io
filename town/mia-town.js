@@ -164,7 +164,6 @@ function makeZone(id) {
     rect(x + Math.floor(w / 2), y, 1, h, "path");
     rect(x, y + Math.floor(h / 2), w, 1, "path");
     z.decor.push({ kind: "picnic", x: x + 3.4, y: y + h - 3.4 });
-    z.decor.push({ kind: "bench", x: x + w - 1.6, y: y + 1.5 });   // 公园草坪角，避开十字园路
     z.decor.push({ kind: "planter", x: x + Math.floor(w / 2) + 1.5, y: y + Math.floor(h / 2) + 1.5 });
   };
   const gardenBlock = (x, y, w, h) => {                     // 区块边条花园 + 园路
@@ -203,7 +202,6 @@ function makeZone(id) {
       const b = plot(ids[rows + i], 28, y, 9, hh, "W"); pathTo(b, 5);
       if (i < ys.length - 1) { garden(3, y + hh, 9, 1); garden(28, y + hh, 9, 1); }
     });
-    decorAt("bench", 14.5, 24.5); decorAt("bench", 25.5, 24.5);
     decorAt("planter", 14.5, 36.5); decorAt("planter", 25.5, 36.5);
   };
   const crossRoads = spine => {                             // 十字主路骨架（spine: road/steps/stream）
@@ -237,7 +235,6 @@ function makeZone(id) {
     rect(5, 13, 2, 2, "boardwalk");                         // 西平交道口
     rect(5, 15, 13, 2, "plaza");                            // 站前广场直连中央大道
     for (let j = 5; j < 11; j++) for (let i = 6; i < 16; i++) z.blocked.add(i + "," + j);
-    decorAt("bench", 8.5, 12.4); decorAt("bench", 13.5, 12.4);
     decorAt("planter", 5.6, 15.6); decorAt("planter", 14.4, 15.6);
     decorAt("fox", 17.3, 15.7);                             // Qiqi 在站前迎客
     z.features.push({ key: "station", x: 5, y: 4, w: 12, h: 9,
@@ -251,7 +248,6 @@ function makeZone(id) {
     for (let j = 6; j < 11; j++) for (let i = 25; i < 33; i++) z.blocked.add(i + "," + j);
     rect(23, 14, 12, 3, "plaza");                           // 市集广场
     rect(22, 17, 14, 1, "path");
-    decorAt("bench", 26.5, 13.2); decorAt("bench", 31.5, 13.2);
     [["花市", 25.5], ["小吃", 29.5], ["手作", 33]].forEach(([label, sx]) => {
       z.decor.push({ kind: "stall", x: sx, y: 15.5, s: 1.18, label });
       z.features.push({ key: "market-stall", x: sx - 1.1, y: 14.4, w: 2.2, h: 2.2,
@@ -271,7 +267,6 @@ function makeZone(id) {
     [[6, 25], [13, 25], [5, 26], [14, 26], [5, 33], [14, 33], [6, 34], [13, 34]]
       .forEach(([cx2, cy2]) => tiles[cy2][cx2] = "sand");   // 圆角湖岸
     rect(11, 29, 6, 2, "boardwalk");                        // 钓鱼木栈道伸入湖面
-    decorAt("bench", 8.5, 23.4); decorAt("bench", 15.2, 27.4);   // 湖畔东岸：从步道移到沙岸，面向湖面
     decorAt("planter", 16.9, 33.5);
     z.features.push({ key: "fishing", x: 10.6, y: 28.4, w: 3.4, h: 3.2,
       walk: [12.5, 29.5], label: "湖畔钓鱼点", labelAt: [12.4, 29.5], labelZ: 2.6 });
@@ -284,7 +279,6 @@ function makeZone(id) {
     [[24, 31], [25, 31], [24, 32], [25, 32]].forEach(([cx2, cy2]) => z.blocked.add(cx2 + "," + cy2));
     z.blocked.add("28,26");                                 // 大树树干
     decorAt("picnic", 24.6, 25.4); decorAt("picnic", 31.8, 24.6);
-    decorAt("bench", 26.4, 27.6); decorAt("bench", 30.6, 27.6);
     decorAt("planter", 23.4, 23.4); decorAt("planter", 33.6, 33.6);
     z.features.push({ key: "wishing-tree", x: 25.8, y: 23.8, w: 5.4, h: 5.2,
       walk: [27.5, 28.5], label: "许愿大树", labelAt: [28.5, 26.5], labelZ: 6.4 });
@@ -321,7 +315,6 @@ function makeZone(id) {
       const p = plot(pid, 1, y, 12, 12, "E", true);   // 西侧 #3/#4 与临海庄园同级大地块，房子同尺寸
       driveway(p, 4); drivewayOut(p, 3);
     });
-    decorAt("bench", 24.5, 14.5); decorAt("bench", 24.5, 23.5);
     decorAt("planter", 12.5, 15.5); decorAt("planter", 12.5, 23.5);
     z.portals.push({ x: 29.2, y: 20, axis: "gx", to: "market", label: "中心商业街" });
     lampsAt([[19.5, 4.5], [19.5, 13.5], [19.5, 27.5], [19.5, 37.5],
@@ -355,7 +348,8 @@ function makeZone(id) {
     rect(9, 13, 6, 1, "path");                              // 宠物公园入园路直达广场
     rect(23, 16, 16, 1, "path"); rect(1, 16, 14, 1, "path");
     housingSouth([7, 8, 9, 10, 11, 12], 3);
-    decorAt("planter", 11.5, 11.5); decorAt("bench", 14.4, 11.6);   // 小公园草坪角，不再和花坛重叠
+    decorAt("planter", 11.5, 11.5);
+
     decorAt("stall", 16.5, 16.5); decorAt("stall", 23.5, 23.5);
     z.decor.push({ kind: "umbrella", x: 23.5, y: 16.5, color: "#ff8fab" });
     z.decor.push({ kind: "umbrella", x: 16.5, y: 23.5, color: "#5cc8ee" });
@@ -382,7 +376,6 @@ function makeZone(id) {
       const b = plot(28 + i, 28, y, 9, 4, "W"); pathTo(b, 5);
       if (i < 2) { garden(3, y + 4, 9, 1); garden(28, y + 4, 9, 1); }
     });
-    decorAt("bench", 13.6, 13.4); decorAt("bench", 26.4, 13.4);   // 溪畔花园，避开桥头路面
     decorAt("planter", 14.5, 1.5); decorAt("planter", 25.5, 1.5);
     housingSouth([13, 14, 15, 16, 17, 18], 3);
     z.decor.forEach(d => {
@@ -416,7 +409,6 @@ function makeZone(id) {
     const v24 = plot(24, 26, 2, 12, 11, "W", true);
     driveway(v23, 4); driveway(v24, 4); drivewayOut(v23, 4); drivewayOut(v24, 4);
     housingSouth([19, 20, 21, 22], 2);
-    decorAt("bench", 8.5, 14.5); decorAt("bench", 31.5, 14.5);
     z.portals.push({ x: 20, y: 36.8, axis: "gy", to: "bay", label: "海景湾" });
     lampsAt([[17.5, 14.5], [22.5, 11.5], [17.5, 25.5], [22.5, 31.5],
              [8.5, 17.5], [31.5, 22.5]]);
@@ -2478,7 +2470,6 @@ function drawHouse(c, p, time) {
     drawTree(c, { x: p.x + p.w - 1.35, y: p.y + 1.1, type: "round", s: .54 }, time);
     walkStrip(c, p.gate.gx - p.gate.dx * .15, p.gate.gy - p.gate.dy * .15, cx, cy + .25, 25);
     steppingStones(c, p.gate.gx - p.gate.dx * .6, p.gate.gy - p.gate.dy * .6, cx, cy + .25, 3);
-    drawBench(c, cx - .15, cy - .35);
     flowers(c, p.x + .7, p.y + .7, p.w - 1.4, p.h - 1.4, p.id * 3, 12);
     flowers(c, cx - 2.1, cy + .5, 1.8, .9, p.id * 7 + 5, 6);
     flowers(c, cx + .8, cy + .5, 1.8, .9, p.id * 11 + 3, 6);
@@ -2806,7 +2797,6 @@ function drawDecor(c, d) {
   const p = P(d.x, d.y);
   if (d.kind === "fox") drawSprite(c, "fox", d.x, d.y, 42, { shadowAlpha: .25 });
   else if (d.kind === "bush") bush(c, d.x, d.y, 11 + (d.s || 1) * 5, "#57ab5e");
-  else if (d.kind === "bench") drawBench(c, d.x, d.y);
   else if (d.kind === "planter") drawPlanter(c, d.x, d.y);
   else if (d.kind === "picnic") {
     if (drawSprite(c, "yard-picnic", d.x, d.y + .55, 142, { shadowAlpha: .18 })) {
@@ -5496,9 +5486,6 @@ function render(time) {
   }
   if (state.scene === "town" && state.zone === "market") {
     ents.push({ d: 40.6, draw: c => drawFountain(c, time) });
-    [[16.6, 20.2], [23.4, 20.2]].forEach(([bx, by]) => {
-      ents.push({ d: bx + by, draw: c => drawBench(c, bx, by) });
-    });
   }
   if (state.scene === "town" && state.zone === "forest") {
     ents.push({ d: 17 + 18.12 + 3, draw: c => drawRail(c, 17, 18.12, 23, 18.12, "#a8743f") });
