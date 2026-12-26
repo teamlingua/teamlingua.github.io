@@ -1016,54 +1016,239 @@
     toast("预留空地筹备中，敬请期待");
   }
 
-  /* ---------------- Friends List (farm_friends + Town neighbors) ---------------- */
-  function openFriendsList() {
-    if (!window.TownApp || typeof window.TownApp.openList !== "function") return;
-    function render(friends) {
-      var rows = [];
-      var list = Array.isArray(friends) ? friends : [];
-      list.forEach(function (f) {
-        var plot = (S.plots || []).filter(function (p) { return p.owner_id && String(p.owner_id) === String(f.id); })[0];
-        var fName = f.name || f.username || t("好友", "Friend");
-        rows.push({
-          avatarText: fName[0] || "友",
-          avatarColor: "#58b368",
-          title: fName,
-          badge: (window.tlMemberTier && window.tlMemberTier(f.id)) || "",
-          sub: plot ? ("住在 " + zoneNameOf(plot.plot_no) + " #" + plot.plot_no + " · 点去 TA 的院子") : "去 TA 的院子串门",
-          btnText: "进院",
-          onClick: function () { enterYard(plot || { owner_id: f.id, owner_name: fName }, plot || { zone: "bay", owner_id: f.id, owner_name: fName }); }
-        });
+  /* ---------------- Friends List (existing Town neighbors + platform friends + recommendations) ---------------- */
+  var FM = { friends: null, sugg: null, loading: false, sent: {}, seq: 0 };
+  function fmId(f) { return f && (f.id || f.user_id || f.friend_id) ? String(f.id || f.user_id || f.friend_id) : ""; }
+  function fmName(f) { return String((f && (f.name || f.username || f.friend_name || f.display_name)) || t("好友", "Friend")); }
+  function fmPlotOf(id, name) {
+    var plots = S.plots || [];
+    var p = id ? plots.filter(function (q) { return q.owner_id && String(q.owner_id) === String(id); })[0] : null;
+    if (!p && name) p = plots.filter(function (q) { return q.owner_id && q.owner_name && String(q.owner_name).toLowerCase() === String(name).toLowerCase(); })[0];
+    return p || null;
+  }
+  function fmTier(f, plot) {
+    var tr = normTier(f && (f.tier || f.owner_tier || f.membership_tier));
+    if (!tr && plot) tr = normTier(plot.owner_tier);
+    if (!tr && f && fmId(f) && typeof window.tlMemberTier === "function") { try { tr = normTier(window.tlMemberTier(fmId(f)) || ""); } catch (_) {} }
+    return tr;
+  }
+  function fmPlotHint(plot) {
+    if (!plot) return "";
+    var n = +plot.plot_no;
+    var code = ({ bay: "海", market: "商", forest: "溪", hill: "山" }[zoneOfPlot(n)] || "") + "#" + n;
+    return zoneNameOf(n) + " · " + code;
+  }
+  function fmAvatar(f, plot, color) {
+    var outfit = (plot && plot.owner_outfit) || (f && (f.outfit || f.owner_outfit || f.chat_outfit)) || null;
+    var fig = outfit && typeof outfit === "object" ? figHtml(outfit) : "";
+    if (fig) return '<span class="tf-av fig">' + fig + "</span>";
+    var url = f && (f.avatar_url || f.photo_url || (typeof f.avatar === "string" && /^(https?:|data:image|\/)/.test(f.avatar) ? f.avatar : ""));
+    if (url) return '<span class="tf-av"><img alt="" src="' + esc(url) + '" onerror="this.remove()"></span>';
+    var nm = fmName(f);
+    return '<span class="tf-av" style="background:' + esc(color || "#58b368") + '">' + esc(nm[0] || "友") + "</span>";
+  }
+  function fmPartnerList() {
+    var rels = [];
+    try { rels = (window.tlPartnerRelations && window.tlPartnerRelations()) || []; } catch (_) { rels = []; }
+    return rels.map(function (r) {
+      var p = (r && r.partner) || {};
+      var id = p.id || p.user_id || r.partner_id || "";
+      return { id: id ? String(id) : "", name: p.name || t("同学", "Learner"), avatar: p.avatar || "", tier: p.tier || "", _partner: r.kind === "couple" ? "couple" : "friend" };
+    }).filter(function (x) { return x.id || x.name; });
+  }
+  function fmMergedFriends() {
+    var me = uid() ? String(uid()) : "";
+    var out = [], seenId = {}, seenName = {};
+    function add(f, src) {
+      if (!f) return;
+      var id = fmId(f), nm = fmName(f);
+      if (id && me && id === me) return;
+      if (id && seenId[id]) return;
+      if (!id && seenName[nm.toLowerCase()]) return;
+      if (id) seenId[id] = 1;
+      seenName[nm.toLowerCase()] = 1;
+      out.push({ raw: f, id: id, name: nm, src: src });
+    }
+    (Array.isArray(FM.friends) ? FM.friends : (S.friends || [])).forEach(function (f) { add(f, "farm"); });
+    fmPartnerList().forEach(function (f) { add(f, "partner"); });
+    return out;
+  }
+  function fmClose() {
+    var o = document.querySelector("#tlTown #listOverlay");
+    if (o) o.classList.remove("open");
+  }
+  function fmVisit(id, name) {
+    fmClose();
+    visitHomeByUser(id || null, name);
+  }
+  function fmFind(plotNo, name) {
+    fmClose();
+    if (window.TownApp && typeof window.TownApp.walkToPlot === "function") window.TownApp.walkToPlot(+plotNo);
+    toast(t("去 " + name + " 家门口看看吧", "Heading to " + name + "'s house"));
+  }
+  function fmRealRow(item) {
+    var f = item.raw, plot = fmPlotOf(item.id, item.name);
+    var tier = fmTier(f, plot);
+    var hint = plot ? fmPlotHint(plot) : (item.src === "partner" ? (f._partner === "couple" ? t("情侣学习搭档", "Couple study partner") : t("好友学习搭档", "Study partner")) : t("平台好友", "Platform friend"));
+    var acts = '<button type="button" class="tf-b pri" data-fm="visit" data-id="' + esc(item.id) + '" data-name="' + esc(item.name) + '">' + t("进院", "Visit") + "</button>";
+    if (plot) acts += '<button type="button" class="tf-b" data-fm="find" data-plot="' + (+plot.plot_no) + '" data-name="' + esc(item.name) + '">' + t("找TA", "Find") + "</button>";
+    return '<div class="tf-row" data-fm-id="' + esc(item.id) + '">' + fmAvatar(f, plot, "#58b368") +
+      '<span class="tf-main"><b>' + esc(item.name) + badgeHtml(tier) + '</b><small>' + esc(hint) + "</small></span>" +
+      '<span class="tf-acts">' + acts + "</span></div>";
+  }
+  function fmNeighborRow(pl) {
+    var zoneNm = "";
+    try { zoneNm = ({ center: "小镇中心", bay: "海景湾", market: "中心商业街", forest: "森林溪谷", hill: "山丘庄园" })[pl.zone] || "小镇"; } catch (_) {}
+    return '<div class="tf-row tf-nb">' + fmAvatar({ name: pl.name, outfit: pl.chatOutfit }, null, pl.outfit || "#58b368") +
+      '<span class="tf-main"><b>' + esc(pl.name) + badgeHtml(pl.tier || pl.badge) + '</b><small>' + esc(t("在" + zoneNm + "逛街 · 小镇邻居", "Strolling · Town neighbor")) + "</small></span>" +
+      '<span class="tf-acts"><button type="button" class="tf-b" data-fm="nb" data-nb="' + esc(pl.id) + '">' + t("去找他", "Find") + "</button></span></div>";
+  }
+  function fmSuggRow(f, hintOverride) {
+    var id = fmId(f), nm = fmName(f), plot = fmPlotOf(id, nm);
+    var tier = fmTier(f, plot);
+    var hint = hintOverride || (plot ? fmPlotHint(plot) : (f && f.fof ? t("朋友的朋友", "Friend of a friend") : t("同城学友", "Fellow learner")));
+    var sent = id && FM.sent[id];
+    var addBtn = sent
+      ? '<button type="button" class="tf-b done" disabled>' + esc(sent === "friend" ? t("已是好友", "Friends") : t("已申请", "Sent")) + "</button>"
+      : '<button type="button" class="tf-b add" data-fm="add" data-id="' + esc(id) + '" data-name="' + esc(nm) + '">＋ ' + t("加好友", "Add") + "</button>";
+    var visitBtn = '<button type="button" class="tf-b pri" data-fm="visit" data-id="' + esc(id) + '" data-name="' + esc(nm) + '">' + t("进院", "Visit") + "</button>";
+    return '<div class="tf-row tf-sg" data-fm-id="' + esc(id) + '">' + fmAvatar(f, plot, "#f0a35e") +
+      '<span class="tf-main"><b>' + esc(nm) + badgeHtml(tier) + '</b><small>' + esc(hint) + "</small></span>" +
+      '<span class="tf-acts">' + addBtn + visitBtn + "</span></div>";
+  }
+  function fmRender() {
+    var body = document.querySelector("#tlTown #listBody");
+    if (!body) return;
+    var title = document.querySelector("#tlTown #listTitle"), sub = document.querySelector("#tlTown #listSub");
+    if (title) title.textContent = t("好友", "Friends");
+    var real = fmMergedFriends();
+    if (sub) sub.textContent = t("我的好友 " + real.length + " 位 · 也可以看看推荐认识的人", real.length + " friends · see people you may know");
+    var h = "";
+    h += '<div class="tf-sec"><h3>👥 ' + t("我的好友", "My friends") + '<small>' + real.length + "</small></h3></div>";
+    if (FM.loading && !real.length) h += '<p class="tf-empty">' + t("正在加载好友…", "Loading friends…") + "</p>";
+    else if (!real.length) h += '<p class="tf-empty">' + (uid() ? t("还没有平台好友，从下面「推荐认识的人」加几个吧", "No platform friends yet — add some from recommendations below") : t("登录后这里会显示你之前加过的好友", "Log in to see friends you added before")) + "</p>";
+    else h += '<div class="tf-list">' + real.map(fmRealRow).join("") + "</div>";
+    var players = [];
+    try { players = (window.TownApp.getState().players || []); } catch (_) {}
+    var friendIds = {}, friendNames = {};
+    real.forEach(function (x) { if (x.id) friendIds[x.id] = 1; friendNames[x.name.toLowerCase()] = 1; });
+    var me = uid() ? String(uid()) : "", myNm = String(meName() || "").toLowerCase();
+    var sugg = (Array.isArray(FM.sugg) ? FM.sugg : []).filter(function (f) {
+      var id = fmId(f), nm = fmName(f).toLowerCase();
+      if (id && (id === me || friendIds[id])) return false;
+      if (nm && (friendNames[nm] || nm === myNm)) return false;
+      return true;
+    });
+    var extra = [];
+    if (sugg.length < 3) {
+      var have = {};
+      sugg.forEach(function (f) { have[fmId(f)] = 1; });
+      (S.plots || []).forEach(function (p) {
+        if (!p.owner_id || String(p.owner_id).indexOf("sim-") === 0) return;
+        var id = String(p.owner_id);
+        if (id === me || friendIds[id] || have[id]) return;
+        if (p.owner_name && friendNames[String(p.owner_name).toLowerCase()]) return;
+        have[id] = 1;
+        extra.push({ id: id, name: p.owner_name || t("邻居", "Neighbor"), tier: p.owner_tier, _plotHint: t("小镇邻居", "Town neighbor") + " · " + fmPlotHint(p) });
       });
-      if (!rows.length) {
-        var st = window.TownApp.getState();
-        (st.players || []).forEach(function (pl) {
-          rows.push({
-            avatarText: pl.name[0] || "?",
-            avatarColor: pl.outfit || "#58b368",
-            title: pl.name,
-            badge: pl.badge || "",
-            sub: t("在小镇逛街 · 点去打招呼", "Strolling in Town · tap to say hi"),
-            btnText: "去找他",
-            onClick: function () {
-              var go = function () { window.TownApp.walkNear(pl.x, pl.y); toast("去和 " + pl.name + " 打个招呼吧"); };
-              if (st.zone !== pl.zone) window.TownApp.switchZone(pl.zone, { then: go }); else go();
-            }
-          });
-        });
+    }
+    var all = sugg.map(function (f) { return { f: f }; }).concat(extra.map(function (f) { return { f: f, hint: f._plotHint }; }));
+    h += '<div class="tf-sec rec"><h3>✨ ' + t("推荐认识的人", "People you may know") + '<small>' + all.length + "</small></h3>" +
+      '<button type="button" class="tf-refresh" data-fm="refresh">🔄 ' + t("换一批", "Refresh") + "</button></div>";
+    if (!uid()) h += '<p class="tf-empty">' + t("登录后可以看到推荐认识的人，并加为好友", "Log in to see people you may know and add friends") + "</p>";
+    else if (FM.loading && !all.length) h += '<p class="tf-empty">' + t("正在找推荐…", "Finding people…") + "</p>";
+    else if (!all.length) h += '<p class="tf-empty">' + t("暂时没有推荐，稍后再来看看", "No recommendations right now") + "</p>";
+    else h += '<div class="tf-list">' + all.slice(0, 12).map(function (x) { return fmSuggRow(x.f, x.hint); }).join("") + "</div>";
+    h += '<div class="tf-sec sub"><h3>🏘️ ' + t("小镇邻居", "Town neighbors") + '<small>' + players.length + "</small></h3></div>";
+    h += '<div class="tf-list">' + players.map(fmNeighborRow).join("") + "</div>";
+    var y = body.scrollTop;
+    body.innerHTML = '<div class="tf-friends">' + h + "</div>";
+    body.scrollTop = y;
+    if (!body.__fmBound) {
+      body.__fmBound = true;
+      body.addEventListener("click", fmClick);
+    }
+  }
+  function fmClick(ev) {
+    var b = ev.target && ev.target.closest ? ev.target.closest("[data-fm]") : null;
+    if (!b) return;
+    ev.preventDefault(); ev.stopPropagation();
+    var act = b.getAttribute("data-fm");
+    if (act === "visit") { fmVisit(b.getAttribute("data-id"), b.getAttribute("data-name")); return; }
+    if (act === "find") { fmFind(b.getAttribute("data-plot"), b.getAttribute("data-name")); return; }
+    if (act === "nb") {
+      var nid = b.getAttribute("data-nb"), st = window.TownApp.getState();
+      var pl = (st.players || []).filter(function (p) { return String(p.id) === String(nid); })[0];
+      if (!pl) return;
+      fmClose();
+      var go = function () { window.TownApp.walkNear(pl.x, pl.y); toast("去和 " + pl.name + " 打个招呼吧"); };
+      if (st.zone !== pl.zone && window.TownApp.switchZone) window.TownApp.switchZone(pl.zone, { then: go }); else go();
+      return;
+    }
+    if (act === "refresh") { fmLoad(true); return; }
+    if (act === "add") {
+      var id = b.getAttribute("data-id"), nm = b.getAttribute("data-name") || "";
+      if (!uid()) {
+        toast(t("请先登录，再加好友", "Please log in to add friends"));
+        var lb = document.getElementById("tl69LLogin");
+        if (lb) { try { lb.click(); } catch (_) {} }
+        return;
       }
-      var anyNeighbor = !list.length && rows.length > 0;
-      window.TownApp.openList(anyNeighbor ? "好友 · 小镇邻居" : "好友",
-        list.length ? "点一位好友，直接去 TA 的院子串门" : (anyNeighbor ? "暂无好友 · 下面是小镇邻居，先去拜访打个招呼吧" : "暂无好友 · 小镇里暂时没有可拜访的邻居"), rows);
+      if (!id) return;
+      b.disabled = true;
+      rpc("farm_add_friend", { p_friend: id }).then(function (r) {
+        if (r && r.ok === false) {
+          b.disabled = false;
+          toast(r.error === "friend_limit" ? t("好友已满 50 人", "Friend limit reached (50)") : t("加好友失败，请稍后再试", "Could not add friend"));
+          return;
+        }
+        var pending = !!(r && (r.pending || r.status === "pending" || r.requested));
+        FM.sent[id] = pending ? "sent" : "friend";
+        b.outerHTML = '<button type="button" class="tf-b done" disabled>' + (pending ? t("已申请", "Sent") : t("已是好友", "Friends")) + "</button>";
+        toast(pending ? t("好友申请已发送", "Friend request sent") : t("已和 " + nm + " 成为好友 👥", "You and " + nm + " are now friends 👥"));
+        if (!pending) {
+          var cur = Array.isArray(FM.friends) ? FM.friends.slice() : (S.friends || []).slice();
+          if (!cur.some(function (f) { return fmId(f) === String(id); })) cur.push({ id: id, name: nm });
+          FM.friends = cur; S.friends = cur;
+          rpc("farm_friends").then(function (rows) { if (Array.isArray(rows) && rows.length) { FM.friends = rows; S.friends = rows; } fmRender(); }).catch(function () { fmRender(); });
+        }
+      }).catch(function () { b.disabled = false; toast(t("加好友失败，请稍后再试", "Could not add friend")); });
     }
-    if (uid() && S.backend && !S.friends.length) {
-      rpc("farm_friends").then(function (rows) {
-        S.friends = Array.isArray(rows) ? rows : [];
-        render(S.friends);
-      }).catch(function () { render([]); });
-    } else {
-      render(S.friends);
-    }
+  }
+  function fmLoad(refreshSugg) {
+    var seq = ++FM.seq;
+    if (!uid()) { FM.loading = false; fmRender(); return; }
+    FM.loading = true;
+    fmRender();
+    var jobs = [
+      rpc("farm_friends").catch(function () { return null; }),
+      rpc("farm_suggestions", { p_exclude: refreshSugg ? (FM.sugg || []).map(fmId).filter(Boolean) : [] }).catch(function () { return null; }),
+      (function () {
+        try {
+          if (window.tlPartnerLoaded && window.tlPartnerLoaded()) return Promise.resolve();
+          if (typeof window.tlPartnerReload === "function") return Promise.resolve(window.tlPartnerReload(true)).catch(function () {});
+        } catch (_) {}
+        return Promise.resolve();
+      })()
+    ];
+    Promise.all(jobs).then(function (rs) {
+      if (seq !== FM.seq) return;
+      if (Array.isArray(rs[0])) { FM.friends = rs[0]; S.friends = rs[0]; }
+      var items = rs[1] && Array.isArray(rs[1].items) ? rs[1].items : (Array.isArray(rs[1]) ? rs[1] : null);
+      if (items) FM.sugg = items;
+      FM.loading = false;
+      fmRender();
+    });
+  }
+  function openFriendsList() {
+    if (!window.TownApp) return;
+    var ov = document.querySelector("#tlTown #listOverlay");
+    if (!ov) return;
+    var body = document.querySelector("#tlTown #listBody");
+    if (body) body.scrollTop = 0;
+    fmRender();
+    ov.classList.add("open");
+    fmLoad(false);
   }
 
   /* ---------------- Chatroom dress-up over Town ---------------- */
@@ -1319,6 +1504,7 @@
     };
     window.TownApp.onOpenVenue = openVenue;
     window.TownApp.onOpenFriends = openFriendsList;
+    openFriendsList.__tl = true;
 
     window.TownApp.onOpenOutfit = function () {
       return openChatDress();

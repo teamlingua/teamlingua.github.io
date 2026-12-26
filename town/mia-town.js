@@ -7715,7 +7715,7 @@ function setBottomNav(setKey, activeKey) {
       window.TownApp.onNavTab(tab);
       if (tab === "zone") { buildMinimap(); openOverlay("mapOverlay"); }
       else if (tab === "home") goHome();
-      else if (tab === "friends") openFriends();
+      else if (tab === "friends") { if (window.TownApp.onOpenFriends && window.TownApp.onOpenFriends.__tl) window.TownApp.onOpenFriends(); else openFriends(); }
       else if (tab === "study") openStudy();
       else if (tab === "farm") {
         const emptyPlaced = state.home.plots.findIndex((p, i) => p.status === "empty" && farmPlotItem(i));
@@ -8729,6 +8729,13 @@ window.TownApp = {
     }
   },
   openMinimap() { buildMinimap(); openOverlay("mapOverlay"); },
+  walkToPlot(plotId) {
+    const p = ALL_PLOTS.find(q => +q.id === +plotId);
+    if (!p || !p.gate) return false;
+    const go = () => walkNear(p.gate.gx + p.gate.dx * .5, p.gate.gy + p.gate.dy * .5);
+    if (state.scene !== "town" || state.zone !== p.zone) switchZone(p.zone, { then: go }); else go();
+    return true;
+  },
   openList(title, sub, rows) {
     $("listTitle").textContent = title;
     $("listSub").textContent = sub || "";
