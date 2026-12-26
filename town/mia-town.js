@@ -647,8 +647,13 @@ const state = {
       member: [{ id: "house", kind: "house", x: 9, y: 9 }],
       normal: [{ id: "house", kind: "house", x: 8, y: 9 }]   // 初始在可用半区
     },
-    /* T244: 新搬入小镇的院子仓库为空，不送菜地和初始摆件 */
-    yardWarehouse: [],
+    /* T244b: 新搬入小镇的院子仓库只放初始 4 块菜地，不送其他摆件；院子本身仍只有草地、房子和栏杆 */
+    yardWarehouse: [
+      { id: "farm-0", kind: "farmplot", plotIndex: 0 },
+      { id: "farm-1", kind: "farmplot", plotIndex: 1 },
+      { id: "farm-2", kind: "farmplot", plotIndex: 2 },
+      { id: "farm-3", kind: "farmplot", plotIndex: 3 }
+    ],
     /* T244: 新搬入小镇不送室内家具 */
     furnitureWarehouse: [],
     market: { listings: [], myListings: [] },

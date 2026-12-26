@@ -94,10 +94,32 @@
   function stripRugs(list) {
     return Array.isArray(list) ? list.filter(function (f) { return !(f && f.kind === "rug"); }) : list;
   }
+  var starterFarmsDoneKey = null;
+  /* T244b: 初始 4 块菜地（0–3）若不在院子里也不在仓库，补进院子仓库；不摆到草地上 */
+  function ensureStarterFarms(h) {
+    var yl = (h.yardLayouts && typeof h.yardLayouts === "object") ? h.yardLayouts : {};
+    var placed = [].concat(Array.isArray(yl.normal) ? yl.normal : [], Array.isArray(yl.member) ? yl.member : [],
+                           Array.isArray(h.layout) ? h.layout : [], Array.isArray(h.yardItems) ? h.yardItems : []);
+    if (!Array.isArray(h.yardWarehouse)) h.yardWarehouse = [];
+    for (var i = 0; i < 4; i++) {
+      var has = function (it) { return it && it.kind === "farmplot" && (Math.floor(+it.plotIndex) || 0) === i; };
+      if (placed.some(has) || h.yardWarehouse.some(has)) continue;
+      h.yardWarehouse.push({ id: "farm-" + i, kind: "farmplot", plotIndex: i });
+    }
+  }
   function migrateHomeV244(saved) {
     var key = homeStorageKey();
     var h = (saved && typeof saved === "object") ? saved : {};
-    if (h.yardResetV244) { yardResetDoneKey = key; return (saved && typeof saved === "object") ? saved : h; }
+    if (h.yardResetV244) {
+      yardResetDoneKey = key;
+      if (!h.starterFarmsV244b) {
+        ensureStarterFarms(h);
+        h.starterFarmsV244b = true;
+        starterFarmsDoneKey = key;
+        lsSet(key, h);
+      } else starterFarmsDoneKey = key;
+      return h;
+    }
     var id = uid();
     var keep = !!(id && KEEP_YARD_USER_IDS.indexOf(String(id)) >= 0);
     if (!keep) {
@@ -116,6 +138,9 @@
       if (Array.isArray(h.furnitureLayouts.member)) h.furnitureLayouts.member = stripRugs(h.furnitureLayouts.member);
     }
     if (Array.isArray(h.furniture)) h.furniture = stripRugs(h.furniture);
+    ensureStarterFarms(h);
+    h.starterFarmsV244b = true;
+    starterFarmsDoneKey = key;
     h.yardResetV244 = true;
     yardResetDoneKey = key;
     lsSet(key, h);
@@ -146,7 +171,8 @@
         furnitureLayouts: h.furnitureLayouts,
         furnitureWarehouse: h.furnitureWarehouse,
         market: h.market,
-        yardResetV244: yardResetDoneKey === homeStorageKey() ? true : undefined
+        yardResetV244: yardResetDoneKey === homeStorageKey() ? true : undefined,
+        starterFarmsV244b: starterFarmsDoneKey === homeStorageKey() ? true : undefined
       });
       if (Number.isFinite(+st.coins)) {
         S.lastCoins = +st.coins;
