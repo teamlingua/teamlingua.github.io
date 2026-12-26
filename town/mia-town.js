@@ -598,7 +598,13 @@ const YARD_CATALOG = [
   { kind: "flowercart", name: "鲜花推车", cat: "景观", price: 160, value: 110, color: "#b98a58", w: 2.4, d: 1.5 },
   { kind: "birdbath", name: "鸟浴池", cat: "景观", price: 110, value: 85, color: "#bfe9f7", w: 1.4, d: 1.4 },
   { kind: "windmill", name: "风车摆件", cat: "景观", price: 260, value: 160, color: "#e2725b", w: 1.8, d: 1.8 },
-  { kind: "stonelantern", name: "日式石灯笼", cat: "灯光", price: 95, value: 80, color: "#ffc93c", w: 1, d: 1 }
+  { kind: "stonelantern", name: "日式石灯笼", cat: "灯光", price: 95, value: 80, color: "#ffc93c", w: 1, d: 1 },
+  { kind: "greenhouse", name: "法式玻璃花房", cat: "景观", price: 680, value: 320, color: "#f3e6cf", w: 3.4, d: 2.8, memberOnly: true },
+  { kind: "hottub", name: "露天按摩温泉池", cat: "休闲", price: 620, value: 300, color: "#63cdf0", w: 3.2, d: 2.8, memberOnly: true },
+  { kind: "marblefountain", name: "天使雕像喷泉", cat: "景观", price: 580, value: 280, color: "#f3e6cf", w: 2.8, d: 2.8, memberOnly: true },
+  { kind: "gardenbar", name: "庭院香槟吧台", cat: "休闲", price: 520, value: 250, color: "#e8c9a0", w: 3.2, d: 2.2, memberOnly: true },
+  { kind: "cabana", name: "度假纱幔躺床", cat: "休闲", price: 480, value: 230, color: "#f6efe2", w: 3.0, d: 2.6, memberOnly: true },
+  { kind: "goldlamp", name: "欧式镀金双头灯", cat: "灯光", price: 360, value: 180, color: "#d4a84b", w: 1.2, d: 1.2, memberOnly: true }
 ];
 const YARD_CATS = ["全部", "休闲", "景观", "灯光", "宠物", "季节"];
 const yardCatalogItem = kind => YARD_CATALOG.find(i => i.kind === kind);
@@ -1143,6 +1149,7 @@ const KIT_NAMES = [
   "yard-pumpkin","yard-wishtree","yard-umbrella","yard-planter",
   "yard-teaset","yard-eggchair","yard-tent","yard-firepit","yard-flowercart","yard-birdbath",
   "yard-windmill","yard-stonelantern",
+  "yard-greenhouse","yard-hottub","yard-marblefountain","yard-gardenbar","yard-cabana","yard-goldlamp",
   "furn-sofa","furn-tv","furn-table","furn-rug","furn-dining","furn-kitchen","furn-bed",
   "furn-wardrobe","furn-mirror","furn-bookshelf","furn-desk","furn-chair","furn-piano",
   "furn-plant","furn-lamp","furn-cattree","furn-toybox","furn-cushion","furn-sidetable","furn-shelf",
@@ -3519,9 +3526,12 @@ function drawYardItem(c, it, time) {
     pumpkin:["yard-pumpkin",88], wishtree:["yard-wishtree",150], planter:["yard-planter",122],
     teaset:["yard-teaset",150], eggchair:["yard-eggchair",120], tent:["yard-tent",160],
     firepit:["yard-firepit",160], flowercart:["yard-flowercart",140], birdbath:["yard-birdbath",90],
-    windmill:["yard-windmill",120], stonelantern:["yard-stonelantern",70] }[it.kind];
+    windmill:["yard-windmill",120], stonelantern:["yard-stonelantern",70],
+    greenhouse:["yard-greenhouse",210], hottub:["yard-hottub",175], marblefountain:["yard-marblefountain",165],
+    gardenbar:["yard-gardenbar",175], cabana:["yard-cabana",175], goldlamp:["yard-goldlamp",85] }[it.kind];
   if (kitKind && clayReady(kitKind[0])) {
-    const stoneKinds = ["gazebo","bbq","pethouse","bench","arch","firepit","stonelantern"];
+    const stoneKinds = ["gazebo","bbq","pethouse","bench","arch","firepit","stonelantern",
+      "marblefountain","hottub","goldlamp"];
     const pad = groundPatch(c, it.x + .04, it.y + .04, it.w - .08, it.d - .08, .2,
       stoneKinds.includes(it.kind) ? "rgba(231,216,180,.72)" : "rgba(190,230,160,.34)",
       stoneKinds.includes(it.kind) ? "rgba(170,138,92,.58)" : "rgba(105,165,80,.42)", 2.2);
@@ -7413,7 +7423,7 @@ function buildDecorate() {
         "买下 · " + item.price + " 金币", () => buyYardItem(item))));
     body.appendChild(grid);
     body.appendChild(el("p", "ruleNote",
-      "买下先进仓库，在布置页摆进院子；摆好后可拖动、旋转、收回。泳池/喷泉/凉亭/许愿树是会员专属，普通院子只能摆可用半区。"));
+      "买下先进仓库，在布置页摆进院子；摆好后可拖动、旋转、收回。泳池/喷泉/凉亭/许愿树和奢华会员家具是会员专属，普通院子只能摆可用半区。"));
   } else if (tab === "furnitureShop") {
     body.appendChild(catChips(FURNITURE_CATS, state.home.furnitureCat, cat => {
       state.home.furnitureCat = cat; buildDecorate();
