@@ -520,36 +520,69 @@
   var serverDailyFetchedAt = 0;
   var serverDailyInFlight = false;
 
+  function getPetDisplayName() {
+    try {
+      var rec = (typeof window.currentPetRecord === 'function' ? window.currentPetRecord() : null) ||
+        (window.appState && window.appState.petStatus && window.appState.petStatus.pet) || null;
+      if (rec && rec.name && String(rec.name).trim()) return String(rec.name).trim();
+    } catch (_) {}
+    try {
+      if (window.TownApp && typeof window.TownApp.getState === 'function') {
+        var tst = window.TownApp.getState();
+        if (tst && tst.home && tst.home.pet && tst.home.pet.name) return String(tst.home.pet.name).trim();
+      }
+    } catch (_) {}
+    return '团团';
+  }
+
+  function markLocalDailyTask(taskKey) {
+    if (!taskKey) return;
+    var day = aucklandTodayStr();
+    if (taskKey === 'town') {
+      try { localStorage.setItem('tl_town_daily_done_' + day, 'true'); } catch (_) {}
+    } else {
+      var dt = loadDailyTasks();
+      dt.done[taskKey] = true;
+      saveDailyTasks(dt);
+    }
+    renderAllHome();
+  }
+
   function getEffectiveDailyState() {
     var wrong = getWrongCount();
+    var localDt = loadDailyTasks();
+    var ld = (localDt && localDt.done) || {};
+    var townLocal = false;
+    try { townLocal = JSON.parse(localStorage.getItem('tl_town_daily_done_' + aucklandTodayStr()) || 'false') === true; } catch (_) {}
     if (serverDailyState && serverDailyState.day === aucklandTodayStr()) {
       var eff = {
-        main: !!serverDailyState.main,
-        farm: !!serverDailyState.farm,
-        pet: !!serverDailyState.pet,
-        wrong: !!serverDailyState.wrong,
-        town: !!serverDailyState.town
+        main: !!serverDailyState.main || !!ld.main,
+        farm: !!serverDailyState.farm || !!ld.farm,
+        pet: !!serverDailyState.pet || !!ld.pet,
+        wrong: !!serverDailyState.wrong || !!ld.wrong || wrong === 0,
+        town: !!serverDailyState.town || townLocal
       };
-      var townLocalSrv = false;
-      try { townLocalSrv = JSON.parse(localStorage.getItem('tl_town_daily_done_' + aucklandTodayStr()) || 'false') === true; } catch (_) {}
-      if (townLocalSrv) eff.town = true;
       var count = (eff.main ? 1 : 0) + (eff.farm ? 1 : 0) + (eff.pet ? 1 : 0) + (eff.wrong ? 1 : 0) + (eff.town ? 1 : 0);
       return {
         eff: eff,
         count: count,
-        allDone: !!serverDailyState.all_done,
+        allDone: !!serverDailyState.all_done || count >= 5,
         claimed: !!serverDailyState.claimed
       };
     }
-    var townLocal = false;
-    try { townLocal = JSON.parse(localStorage.getItem('tl_town_daily_done_' + aucklandTodayStr()) || 'false') === true; } catch (_) {}
-    var eff0 = { main: false, farm: false, pet: false, wrong: wrong === 0, town: townLocal };
-    var count0 = (eff0.wrong ? 1 : 0) + (eff0.town ? 1 : 0);
+    var eff0 = {
+      main: !!ld.main,
+      farm: !!ld.farm,
+      pet: !!ld.pet,
+      wrong: !!ld.wrong || wrong === 0,
+      town: townLocal
+    };
+    var count0 = (eff0.main ? 1 : 0) + (eff0.farm ? 1 : 0) + (eff0.pet ? 1 : 0) + (eff0.wrong ? 1 : 0) + (eff0.town ? 1 : 0);
     return {
       eff: eff0,
       count: count0,
-      allDone: false,
-      claimed: false
+      allDone: count0 >= 5,
+      claimed: !!localDt.bonusClaimed
     };
   }
 
@@ -694,22 +727,25 @@
   }
 
   function buildQiqiCardHTML(stage, ev) {
+    var ds = getEffectiveDailyState();
+    var st = loadState();
+    var mainDone = !!(ds.eff && ds.eff.main) || (Array.isArray(st.completed) && st.completed.indexOf(ev.id) >= 0);
     return (
-      '<div class="tl212-qiqi-card" data-tl212="open-pano" role="button" tabindex="0">' +
+      '<div class="tl212-qiqi-card' + (mainDone ? ' is-done' : '') + '" data-tl212="open-pano" role="button" tabindex="0">' +
         '<div class="tl212-qiqi-head">' +
           '<div class="tl212-qiqi-av"><img src="img/life/qiqi-avatar.png" alt="Qiqi"></div>' +
           '<div class="tl212-qiqi-meta">' +
-            '<div class="tl212-qiqi-title">Qiqi 急找你</div>' +
+            '<div class="tl212-qiqi-title">' + (mainDone ? 'Qiqi 主线已推进' : 'Qiqi 急找你') + '</div>' +
             '<div class="tl212-qiqi-sub">' + esc(ev.cardSub || (stage.name + '章节')) + '</div>' +
           '</div>' +
-          '<span class="tl212-qiqi-badge">待处理</span>' +
+          '<span class="tl212-qiqi-badge' + (mainDone ? ' done' : '') + '" style="' + (mainDone ? 'background:#DCFCE7;color:#166534;border-color:#86EFAC' : '') + '">' + (mainDone ? '✓ 已完成' : '待处理') + '</span>' +
         '</div>' +
         '<div class="tl212-qiqi-bubble">' +
           '<div class="en">' + esc(ev.quote) + '</div>' +
           '<div class="zh">' + esc(ev.zh) + '</div>' +
         '</div>' +
         '<button type="button" class="tl212-qiqi-cta" data-tl212="open-pano">' +
-          esc(ev.cardCta || '帮 Qiqi 处理 · 进入我的人生') + ' ›' +
+          esc(mainDone ? '继续下一段主线 · 进入我的人生' : (ev.cardCta || '帮 Qiqi 处理 · 进入我的人生')) + ' ›' +
         '</button>' +
         '<div class="tl212-qiqi-foot">一局 3 分钟 · 进入我的人生</div>' +
       '</div>'
@@ -752,8 +788,8 @@
           (ds.eff.farm ? '<span class="tl212-tag done">✓ 已完成</span>' : '<span class="tl212-tag side">支线</span>') +
         '</button>' +
         '<button type="button" class="tl212-task' + (ds.eff.pet ? ' done' : '') + '" data-tl212="go-pet">' +
-          '<div class="tl212-ico"><img src="img/life/pet-kiwi.webp" alt="奇奇"></div>' +
-          '<div class="tl212-t"><b>去喂一下奇奇</b><small>家园 · 宠物</small></div>' +
+          '<div class="tl212-ico"><img src="img/life/pet-kiwi.webp" alt="' + esc(getPetDisplayName()) + '"></div>' +
+          '<div class="tl212-t"><b>去喂一下' + esc(getPetDisplayName()) + '</b><small>家园 · 宠物</small></div>' +
           (ds.eff.pet ? '<span class="tl212-tag done">✓ 已完成</span>' : '<span class="tl212-tag side">支线</span>') +
         '</button>' +
         '<button type="button" class="tl212-task' + (ds.eff.wrong ? ' done' : '') + '" data-tl212="go-wrong">' +
@@ -1021,6 +1057,7 @@
       return false;
     }
     if (kind === 'farm') {
+      markLocalDailyTask('farm');
       setTimeout(function () {
         try { if (window.tlTown && window.tlTown.enterYard) window.tlTown.enterYard(null, { zone: 'bay', owner_name: '' }); } catch (_) {}
       }, 280);
@@ -1281,6 +1318,8 @@
       P.qIdx = 0;
       P.answered = false;
       P.wrongNotes = [];
+      P.stepResults = [];
+      P.lastEarnedCoins = 0;
       P.roundChoices = [];
       startServerMainRound(ev.id);
     }
@@ -1342,13 +1381,42 @@
     renderPanorama();
   }
 
+  function awardMainNodeCoins(stage, ev) {
+    var results = Array.isArray(P.stepResults) ? P.stepResults : [];
+    var correctSteps = 0;
+    for (var i = 0; i < results.length; i++) if (results[i]) correctSteps++;
+    if (!results.length) {
+      var total = (P.roundQuestions && P.roundQuestions.length) || 3;
+      correctSteps = Math.max(0, total - (P.wrongNotes ? P.wrongNotes.length : 0));
+    }
+    /* Every main-story node awards at least +1 coin (1–3 coins by accuracy), never 0 coins */
+    var earned = Math.max(1, Math.min(3, correctSteps || 1));
+    P.lastEarnedCoins = earned;
+    try {
+      var u = getUser(), a = getApp();
+      if (u && typeof u.points === 'number') u.points += earned;
+      if (a && typeof a.userPoints === 'number') a.userPoints += earned;
+      if (typeof window.syncCurrentUserToUI === 'function') window.syncCurrentUserToUI();
+    } catch (_) {}
+    try {
+      var st = loadState();
+      if (!Array.isArray(st.completed)) st.completed = [];
+      if (ev && ev.id && st.completed.indexOf(ev.id) < 0) st.completed.push(ev.id);
+      saveState(st);
+    } catch (_) {}
+    markLocalDailyTask('main');
+  }
+
   function advanceRound() {
     P.answered = false;
     if (P.qIdx + 1 < P.roundQuestions.length) {
       P.qIdx += 1;
       renderPanorama();
     } else {
+      var s = STAGES[P.stageIdx] || STAGES[0];
+      var ev = (s && s.events && s.events[P.eventIdx]) || null;
       P.mode = 'done';
+      awardMainNodeCoins(s, ev);
       completeServerMainRound();
       renderPanorama();
     }
@@ -1373,6 +1441,8 @@
     P.qIdx = 0;
     P.answered = false;
     P.wrongNotes = [];
+    P.stepResults = [];
+    P.lastEarnedCoins = 0;
     P.roundChoices = [];
     startServerMainRound(ne.id);
     renderAllHome();
@@ -1442,8 +1512,9 @@
         ? '<div class="tlp-mem-note"><span>✨ 会员纠错小结：本段 ' + (P.wrongNotes.length ? (P.wrongNotes.length + ' 处可更地道') : '表达全部过关！') + '</span></div>'
         : '<div class="tlp-mem-note"><span>✨ 完整奇奇追问与练后纠错小结为会员专享</span><button type="button" data-pano="open-mem">查看会员 ›</button></div>';
 
+      var coinNote = '🪙 本段奖励 +' + Math.max(1, P.lastEarnedCoins || 1) + ' 金币';
       panel.innerHTML =
-        '<div class="tlp-who">' + esc(ev.doneTag || ('主线完成 · ' + ev.title)) + '</div>' +
+        '<div class="tlp-who">' + esc(ev.doneTag || ('主线完成 · ' + ev.title)) + ' · ' + coinNote + '</div>' +
         '<div class="tlp-say">' + esc(ev.doneTitle) + '<small>趁下一件事来之前，家里还有两件事。</small></div>' +
         '<div class="tlp-rows">' +
           '<button type="button" class="tlp-row" data-pano="go-farm">' +
@@ -1452,8 +1523,8 @@
             '<div class="go">去 ›</div>' +
           '</button>' +
           '<button type="button" class="tlp-row" data-pano="go-pet">' +
-            '<img src="img/life/pet-kiwi.webp" style="object-fit:contain;background:rgba(255,255,255,.14)" alt="奇奇">' +
-            '<div class="t"><b>去喂奇奇</b><small>喂完回到这里</small></div>' +
+            '<img src="img/life/pet-kiwi.webp" style="object-fit:contain;background:rgba(255,255,255,.14)" alt="' + esc(getPetDisplayName()) + '">' +
+            '<div class="t"><b>去喂' + esc(getPetDisplayName()) + '</b><small>喂完回到这里</small></div>' +
             '<div class="go">去 ›</div>' +
           '</button>' +
           '<button type="button" class="tlp-row" data-pano="continue-main">' +
@@ -1496,7 +1567,7 @@
       fbHtml +
       '<div class="tlp-quest">' +
         '<button type="button" data-pano="go-farm"><b>支线</b>' + (harvest > 0 ? ('菜地有 ' + harvest + ' 块可以收 ›') : '去家园收菜 ›') + '</button>' +
-        '<button type="button" data-pano="go-pet"><b>支线</b>奇奇在等你喂 ›</button>' +
+        '<button type="button" data-pano="go-pet"><b>支线</b>' + esc(getPetDisplayName()) + '在等你喂 ›</button>' +
       '</div>';
   }
 
@@ -1773,6 +1844,8 @@
     _followupChoices: followupChoices,
     sync: syncAll,
     refreshDaily: function () { refreshServerDailyStatus(true); renderAllHome(); },
+    markDaily: markLocalDailyTask,
+    getPetName: getPetDisplayName,
     openLevelModal: openLevelModal
   };
 })();

@@ -448,7 +448,11 @@
       homePayload.pet = Object.assign({}, homePayload.pet || {}, petPatch);
     }
     if (Array.isArray(S.friends) && S.friends.length) {
-      homePayload.visitors = S.friends.slice(0, 20).map(function (f) {
+      var realFriends = S.friends.filter(function (f) {
+        var nm = f && (f.username || f.friend_name || f.display_name || f.name || "");
+        return !(typeof window.tlIsTestUsername === "function" && window.tlIsTestUsername(nm));
+      });
+      homePayload.visitors = realFriends.slice(0, 20).map(function (f) {
         var nm = f.username || f.friend_name || f.display_name || f.name || t("好友", "Friend");
         var fTier = normTier(f.tier || (f.user_id && window.tlMemberTier ? window.tlMemberTier(f.user_id) : ""));
         return {
@@ -798,6 +802,10 @@
   /* ---------------- Qiqi Language Cafe ---------------- */
   function openCafe(role) {
     S.cafe = true;
+    try {
+      lsSet("tl_town_daily_done_" + aucklandDay(), true);
+      if (window.tlLifePano && typeof window.tlLifePano.markDaily === "function") window.tlLifePano.markDaily("town");
+    } catch (_) {}
     var cafe = $("ttCafe");
     if (!cafe) return;
     cafe.hidden = false;
@@ -1601,8 +1609,16 @@
     ].forEach(function (cb) {
       window.TownApp[cb] = function () { saveLocalHome(); };
     });
+    ["onPlant", "onWater", "onHarvest"].forEach(function (cb) {
+      var prev = window.TownApp[cb];
+      window.TownApp[cb] = function () {
+        if (typeof prev === "function") prev.apply(this, arguments);
+        try { if (window.tlLifePano && typeof window.tlLifePano.markDaily === "function") window.tlLifePano.markDaily("farm"); } catch (_) {}
+      };
+    });
     window.TownApp.onFeedPet = function (satiety) {
       saveLocalHome();
+      try { if (window.tlLifePano && typeof window.tlLifePano.markDaily === "function") window.tlLifePano.markDaily("pet"); } catch (_) {}
       try {
         var sat = Math.max(0, Math.min(100, Math.round(+satiety || 0)));
         var rec = (typeof window.currentPetRecord === "function" ? window.currentPetRecord() : null) ||

@@ -609,9 +609,13 @@
     FR.tab = 'friends';
     FR.loading = true;
     sheet(FR.title, '<div class="tf-empty">…</div>');
+    var isTestNm = function (f) {
+      var nm = (f && (f.name || f.username || f.display_name || (f.owner && f.owner.name))) || '';
+      return typeof window.tlIsTestUsername === 'function' ? window.tlIsTestUsername(nm) : /^(reviewtest|advisortest|roomtest|tlptn|testuser|qatest|qa_test)/i.test(String(nm));
+    };
     Promise.all([rpc('farm_friends'), rpc('farm_suggestions', { p_exclude: [] })]).then(function (rs) {
-      FR.friends = rs[0] || [];
-      var items = (rs[1] && rs[1].items) || [];
+      FR.friends = (rs[0] || []).filter(function (f) { return !isTestNm(f); });
+      var items = ((rs[1] && rs[1].items) || []).filter(function (f) { return !isTestNm(f); });
       FR.sugg = items; FR.seen = items.map(function (f) { return f.id; }); FR.loading = false;
       sheet(FR.title, friendsHtml());
     }, function (e) { closeSheet(); fail(e); });
@@ -630,7 +634,7 @@
       var sh = $('tfSheet');
       if (sh && !sh.hidden && FR.title === $('tfSheetT').textContent) {
         FR.sugg = FR.sugg.filter(function (f) { return f.id !== id; });
-        rpc('farm_friends').then(function (list) { FR.friends = list || []; paintFriends(); });
+        rpc('farm_friends').then(function (list) { FR.friends = (list || []).filter(function (f) { var nm = (f && (f.name || f.username || f.display_name)) || ''; return !(typeof window.tlIsTestUsername === 'function' && window.tlIsTestUsername(nm)); }); paintFriends(); });
       }
     }, function (e) { if (btn) btn.disabled = false; fail(e); });
   }

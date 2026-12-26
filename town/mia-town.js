@@ -813,7 +813,11 @@ function normalizeOwnedItems() {
   state.home.furnitureWarehouse.forEach(enrichFurniture);
 }
 normalizeOwnedItems();
-const yardItems = () => state.home.yardLayouts[state.home.membership] || [];
+const yardItems = () => {
+  if (!state.home.yardLayouts) state.home.yardLayouts = { normal: [], member: [] };
+  if (!Array.isArray(state.home.yardLayouts[state.home.membership])) state.home.yardLayouts[state.home.membership] = [];
+  return state.home.yardLayouts[state.home.membership];
+};
 function homeVisitor() {
   const v = state.home.visitors[0];
   if (!v) return null;
@@ -5911,8 +5915,14 @@ function loop(gen) {
 /* ---------------- UI 基础 ---------------- */
 const $ = id => rootEl.querySelector("#" + id);
 let toastTimer = 0;
+function clearToast() {
+  clearTimeout(toastTimer); toastTimer = 0;
+  const el = $("toast");
+  if (el) el.classList.remove("show");
+}
 function toast(msg) {
-  const el = $("toast"); el.textContent = msg; el.classList.add("show");
+  const el = $("toast"); if (!el) return;
+  el.textContent = msg; el.classList.add("show");
   clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
   console.log("[TownApp]", msg);
 }
@@ -6529,7 +6539,7 @@ function homeZoom() {
   const spec = yardSpec();
   return view.w > 760 ? spec.zoomDesktop : spec.zoomMobile;
 }
-function enterHome() {
+function enterHome() { clearToast();
   preloadSceneAssets("home");
   if (state.scene === "home") { toast("已经在家啦"); return; }
   if (state.scene === "cottage") { exitCottage(); return; }
@@ -6548,7 +6558,7 @@ function enterHome() {
     window.TownApp.onEnterHome(homeTownPlot().id);
   });
 }
-function exitHomeTo(zoneId, opts) {
+function exitHomeTo(zoneId, opts) { clearToast();
   if (visitState) { leaveVisit("town"); return; }
   opts = opts || {};
   const hp = homeTownPlot();
@@ -6701,18 +6711,62 @@ function switchMembership(membership) {
   };
   if (state.scene === "home" || state.scene === "cottage") sceneFade(apply); else apply();
 }
-function feedPet() {
+function feedPetWith(foodKey) {
   const pet = state.home.pet;
   if (pet.satiety >= 90) { toast(pet.name + "已经吃得很饱啦"); return; }
-  const berry = state.home.basket.find(b => b.seedKey === "strawberry" && b.count > 0);
-  if (berry) { berry.count--; if (!berry.count) state.home.basket = state.home.basket.filter(b => b.count > 0); }
-  pet.satiety = Math.min(100, pet.satiety + 45);
+  let label = "宠物零食", gain = 30;
+  if (foodKey && foodKey !== "snack") {
+    const item = state.home.basket.find(b => b.seedKey === foodKey && b.count > 0);
+    const seed = SEEDS[foodKey];
+    if (item && seed) {
+      item.count--;
+      if (!item.count) state.home.basket = state.home.basket.filter(b => b.count > 0);
+      label = seed.cn;
+      gain = foodKey === "strawberry" ? 45 : 35;
+    }
+  }
+  pet.satiety = Math.min(100, pet.satiety + gain);
   pet.tx = state.myPlayer.x + .8; pet.ty = state.myPlayer.y + .8;
   if (state.scene === "cottage") { const ph = cottagePetHome(); pet.tx = ph[0]; pet.ty = ph[1]; }
   refreshHomeUI();
-  toast(berry ? "喂了" + pet.name + "一颗草莓，饱食度 " + pet.satiety + "%"
-              : "给" + pet.name + "吃了宠物零食，饱食度 " + pet.satiety + "%");
+  toast("喂了" + pet.name + "一份" + label + "，饱食度 " + pet.satiety + "%");
   window.TownApp.onFeedPet(pet.satiety);
+}
+function feedPet(foodKey) {
+  const pet = state.home.pet;
+  if (pet.satiety >= 90) { toast(pet.name + "已经吃得很饱啦"); return; }
+  if (typeof foodKey === "string" && foodKey) { feedPetWith(foodKey); return; }
+  const crops = state.home.basket.filter(b => b.count > 0 && SEEDS[b.seedKey]);
+  if (!crops.length) { feedPetWith("snack"); return; }
+  /* Show food choice modal when user has harvested crops so they can pick what to feed */
+  const ov = $("infoOverlay");
+  if (!ov) { feedPetWith(crops[0].seedKey); return; }
+  $("infoTitle").textContent = "选择喂给" + pet.name + "的食物";
+  const body = $("infoBody");
+  body.innerHTML = "";
+  const p = document.createElement("p");
+  p.textContent = pet.name + "当前饱食度 " + pet.satiety + "%，选一种食物喂它吧：";
+  body.appendChild(p);
+  const row = document.createElement("div");
+  row.style.cssText = "display:flex;flex-wrap:wrap;gap:8px;margin-top:10px";
+  crops.forEach(b => {
+    const s = SEEDS[b.seedKey];
+    const gain = b.seedKey === "strawberry" ? 45 : 35;
+    const btn = document.createElement("button");
+    btn.type = "button"; btn.className = "btn primary";
+    btn.textContent = s.cn + " ×" + b.count + " (+" + gain + "%)";
+    btn.onclick = () => { closeOverlay("infoOverlay"); feedPetWith(b.seedKey); };
+    row.appendChild(btn);
+  });
+  const snackBtn = document.createElement("button");
+  snackBtn.type = "button"; snackBtn.className = "btn";
+  snackBtn.textContent = "宠物零食 (+30%)";
+  snackBtn.onclick = () => { closeOverlay("infoOverlay"); feedPetWith("snack"); };
+  row.appendChild(snackBtn);
+  body.appendChild(row);
+  const act = $("infoAct");
+  if (act) { act.textContent = "取消"; act.onclick = () => closeOverlay("infoOverlay"); }
+  openOverlay("infoOverlay");
 }
 function harvestPlot(i) {
   const pl = state.home.plots[i];
@@ -7084,8 +7138,16 @@ function placeYardFromWarehouse(id) {
   if (!spot) { toast("院子摆不下啦，先收回一件设施"); return; }
   state.home.yardWarehouse.splice(idx, 1);
   item.x = spot[0]; item.y = spot[1];
+  if (item.kind === "farmplot") {
+    const pi = Math.max(0, Math.min(11, Math.floor(+item.plotIndex) || 0));
+    item.plotIndex = pi;
+    if (!state.home.plots[pi] || state.home.plots[pi].status === "locked" || state.home.plots[pi].status === "invite") {
+      state.home.plots[pi] = { status: "empty" };
+    }
+  }
   yardItems().push(item);
   refreshHomeBlocked();
+  focusHome(item.x + item.w / 2, item.y + item.d / 2);
   enterArrangeMode("yard", item);
   toast("「" + item.name + "」摆进院子啦，拖到喜欢的位置");
   window.TownApp.onPlaceYardItem(item);
@@ -8589,8 +8651,10 @@ window.TownApp = {
     }
     if (data.home) {
       const h = data.home;
+      const prevMem = state.home.membership;
       if (["normal", "member"].includes(h.membership)) state.home.membership = h.membership;
       else if (h.membership === "vip" || h.membership === "svip") state.home.membership = "member";
+      const memChanged = prevMem !== state.home.membership;
       if (h.theme && HOME_THEMES[h.theme]) state.home.theme = h.theme;
       if (state.home.membership === "normal") state.home.theme = "chinese";
       if (Number.isFinite(+h.stars)) state.home.stars = Math.max(0, +h.stars);
@@ -8720,6 +8784,7 @@ window.TownApp = {
           state.home.market.myListings = h.market.myListings.slice(0, 40).map(cleanListing)
             .filter(l => l.item);
       }
+      if (memChanged && !h.yardLayouts && !h.layout && !h.yardItems) syncFarmOnSwitch();
       ensureFarmWarehouse();
       normalizeOwnedItems();           // 同步两套规格布局与物品属性
       refreshCottageBlocked();
@@ -8789,7 +8854,7 @@ window.TownApp = {
   visitHome, leaveVisit, isVisiting,
   openVisitors, openSeedPanel, openDecorate, openInvite, sellBasket,
   harvestPlot, waterPlot, plantSeed, unlockPlot, claimInvitePlot,
-  feedPet, applyHomeTheme, homeValue, floor2State,
+  feedPet, feedPetWith, clearToast, applyHomeTheme, homeValue, floor2State,
   openMembership, enterPaveMode, exitPaveMode,
   toast, sayBubble, pickFreePlot,
   closeOverlays() { rootEl.querySelectorAll(".overlay.open").forEach(o => o.classList.remove("open")); wakeLoop(); },

@@ -129,17 +129,102 @@
       speakFallback(text);
     }
   }
+  var SPEAK_CONTRACT = {
+    im: 'i am', ive: 'i have', id: 'i would', ill: 'i will', youre: 'you are', youve: 'you have',
+    dont: 'do not', doesnt: 'does not', didnt: 'did not', cant: 'can not', couldnt: 'could not',
+    wont: 'will not', wouldnt: 'would not', isnt: 'is not', arent: 'are not', its: 'it is',
+    thats: 'that is', theres: 'there is', whats: 'what is', were: 'we are', weve: 'we have',
+    lets: 'let us', hes: 'he is', shes: 'she is', theyre: 'they are'
+  };
+  var SPEAK_NUMS = {
+    '0': 'zero', '1': 'one', '2': 'two', '3': 'three', '4': 'four', '5': 'five', '6': 'six', '7': 'seven',
+    '8': 'eight', '9': 'nine', '10': 'ten', '11': 'eleven', '12': 'twelve', '13': 'thirteen', '14': 'fourteen',
+    '15': 'fifteen', '16': 'sixteen', '17': 'seventeen', '18': 'eighteen', '19': 'nineteen', '20': 'twenty'
+  };
+  var SPEAK_STOP = { a:1, an:1, the:1, to:1, of:1, and:1, or:1, in:1, on:1, for:1, at:1, is:1, are:1, am:1, be:1, i:1, you:1, it:1, my:1, me:1, we:1, our:1, your:1, this:1, that:1, very:1, just:1, really:1, please:1, hi:1, hello:1, hey:1, well:1, so:1 };
+  var SPEAK_SYN_GROUPS = [
+    ['available', 'free', 'open', 'ready'],
+    ['tomorrow', 'next'],
+    ['quick', 'short', 'brief', 'fast'],
+    ['chat', 'call', 'talk', 'conversation', 'speak', 'phone'],
+    ['help', 'assist', 'support', 'hand'],
+    ['check', 'look', 'see', 'review', 'inspect'],
+    ['great', 'good', 'fine', 'sure', 'awesome', 'perfect', 'sounds', 'works', 'ok', 'okay', 'yes', 'yeah', 'yep'],
+    ['problem', 'issue', 'trouble', 'matter'],
+    ['fix', 'repair', 'sort', 'handle', 'resolve'],
+    ['thanks', 'thank', 'appreciate', 'grateful'],
+    ['sorry', 'apologise', 'apologize', 'pardon'],
+    ['need', 'want', 'require', 'looking', 'would'],
+    ['stay', 'live', 'living', 'staying', 'located'],
+    ['near', 'close', 'around', 'by', 'beside'],
+    ['confirm', 'sure', 'verify', 'make'],
+    ['schedule', 'book', 'arrange', 'set', 'plan'],
+    ['reschedule', 'move', 'change', 'shift', 'postpone'],
+    ['email', 'message', 'note', 'mail', 'text'],
+    ['send', 'forward', 'share', 'pass', 'give'],
+    ['role', 'position', 'job', 'opening', 'opportunity'],
+    ['experience', 'background', 'skills', 'work'],
+    ['happy', 'glad', 'pleased', 'excited', 'delighted'],
+    ['completely', 'totally', 'fully', 'very', 'all'],
+    ['cold', 'freezing', 'chilly'],
+    ['mainly', 'mostly', 'primarily', 'focused'],
+    ['reach', 'contact', 'call', 'get'],
+    ['best', 'good', 'right', 'main'],
+    ['number', 'phone', 'mobile', 'cell'],
+    ['questions', 'ask', 'queries', 'anything'],
+    ['bags', 'luggage', 'suitcases', 'suitcase'],
+    ['university', 'campus', 'uni', 'college'],
+    ['weeks', 'week', 'fortnight'],
+    ['bond', 'deposit']
+  ];
+  var SPEAK_SYN_MAP = {};
+  SPEAK_SYN_GROUPS.forEach(function (g, gi) {
+    var tag = '__syn_' + gi;
+    g.forEach(function (w) { (SPEAK_SYN_MAP[w] = SPEAK_SYN_MAP[w] || []).push(tag); });
+  });
+  function stemWord(w) {
+    if (w.length <= 3) return w;
+    if (w.slice(-3) === 'ing' && w.length > 5) return w.slice(0, -3);
+    if (w.slice(-2) === 'ed' && w.length > 4) return w.slice(0, -2);
+    if (w.slice(-2) === 'es' && w.length > 4) return w.slice(0, -2);
+    if (w.slice(-1) === 's' && w.length > 3 && w.slice(-2) !== 'ss') return w.slice(0, -1);
+    return w;
+  }
   function normWords(s) {
-    return String(s || '').toLowerCase().replace(/[’']/g, '').replace(/[^a-z0-9 ]+/g, ' ').split(/\s+/).filter(Boolean);
+    var raw = String(s || '').toLowerCase().replace(/[’']/g, '').replace(/[^a-z0-9 ]+/g, ' ').split(/\s+/).filter(Boolean);
+    var out = [];
+    raw.forEach(function (w) {
+      if (SPEAK_NUMS[w]) w = SPEAK_NUMS[w];
+      if (SPEAK_CONTRACT[w]) SPEAK_CONTRACT[w].split(' ').forEach(function (p) { out.push(p); });
+      else out.push(w);
+    });
+    return out;
+  }
+  function wordTags(w) {
+    var st = stemWord(w);
+    var tags = [w, st];
+    var g1 = SPEAK_SYN_MAP[w] || SPEAK_SYN_MAP[st];
+    if (g1) g1.forEach(function (t) { tags.push(t); });
+    return tags;
   }
   function overlap(target, said) {
     var T = normWords(target), S = normWords(said);
-    if (!T.length) return 0;
-    var bag = {};
-    S.forEach(function (w) { bag[w] = (bag[w] || 0) + 1; });
-    var hit = 0;
-    T.forEach(function (w) { if (bag[w]) { hit++; bag[w]--; } });
-    return hit / T.length;
+    if (!T.length || !S.length) return 0;
+    var sSet = {};
+    S.forEach(function (w) { wordTags(w).forEach(function (t) { sSet[t] = true; }); });
+    var allHit = 0;
+    var contentTotal = 0, contentHit = 0;
+    T.forEach(function (w) {
+      var matched = wordTags(w).some(function (t) { return !!sSet[t]; });
+      if (matched) allHit++;
+      if (!SPEAK_STOP[w]) {
+        contentTotal++;
+        if (matched) contentHit++;
+      }
+    });
+    var rawScore = allHit / T.length;
+    var contentScore = contentTotal > 0 ? (contentHit / contentTotal) : rawScore;
+    return Math.max(rawScore, contentScore);
   }
   function quotedEnglish(quote) {
     var m = String(quote || '').match(/[“"]([^”"]+)[”"]/);
@@ -166,6 +251,30 @@
   }
 
   /* ---------------- 2. mixed main-line round ---------------- */
+  /* T-237: scene-matched step 3 overrides so job_call / job_coffee never jump to unrelated November emails or barista paragraphs */
+  var SCENE_STEP3 = {
+    job_call: {
+      kind: 'read',
+      context: 'Calendar invite from HR: "Hi! Thanks for confirming. Our 15-minute phone screen is booked for tomorrow at 10:30 AM. Please make sure your phone number is reachable and feel free to prepare 1–2 questions about the role."',
+      sub: '读一下 HR 刚发来的日程邮件，明天 10:30 的通话需要准备什么？',
+      choices: [
+        { k: 'A', text: 'Keep your phone reachable at 10:30 AM tomorrow and prepare 1–2 questions.', ok: true },
+        { k: 'B', text: 'Go to the office in person at 10:30 AM tomorrow.', ok: false },
+        { k: 'C', text: 'Submit a new application email from November.', ok: false }
+      ],
+      explain: 'HR 确认了明天上午 10:30 的 15 分钟电话初面，提醒保持电话畅通并可准备 1–2 个问题。'
+    },
+    job_coffee: {
+      kind: 'write',
+      choices: [],
+      prompt: '喝完咖啡后给前辈发一条简短的英文感谢消息，感谢对方的建议，并提到你对运营/项目协调员（coordinator）岗位很感兴趣。',
+      minWords: 8,
+      keywords: ['thank', 'thanks', 'coffee', 'advice', 'coordinator', 'role', 'roles', 'chat', 'time'],
+      sample: 'Thanks so much for meeting me for coffee today. I really appreciate your advice on project coordinator roles, and I will keep you updated!',
+      explain: '礼貌致谢并自然回扣刚才聊到的 coordinator 岗位方向。'
+    }
+  };
+
   function buildMixedRound(stage, ev, base) {
     var lv = level();
     var cfg = EVENT_BANK[ev.id] || {};
@@ -189,10 +298,14 @@
       prompt: f === q1 ? '' : (f.quote || ''),
       target: best.text
     });
-    var k3 = cfg.step3 || 'reading';
-    var bq = pickFrom(cfg[k3], lv, 0) || pickFrom(cfg[k3 === 'reading' ? 'writing' : 'reading'], lv, 0);
-    if (bq) steps.push(bankStep(bq));
-    else if (base[2]) steps.push({ kind: 'choice', quote: base[2].quote, sub: base[2].sub, choices: base[2].choices });
+    if (SCENE_STEP3[ev.id]) {
+      steps.push(JSON.parse(JSON.stringify(SCENE_STEP3[ev.id])));
+    } else {
+      var k3 = cfg.step3 || 'reading';
+      var bq = pickFrom(cfg[k3], lv, 0) || pickFrom(cfg[k3 === 'reading' ? 'writing' : 'reading'], lv, 0);
+      if (bq) steps.push(bankStep(bq));
+      else if (base[2]) steps.push({ kind: 'choice', quote: base[2].quote, sub: base[2].sub, choices: base[2].choices });
+    }
     return steps;
   }
 
@@ -405,7 +518,11 @@
     if (p.mode === 'extra') { X.n++; if (c.ok) X.correct++; }
     else {
       recordMain(i);
-      if (!c.ok && !c.soft && q.scene) p.wrongNotes.push({ quote: q.lead, chosen: c.text, tip: c.tip });
+      if (!Array.isArray(p.stepResults)) p.stepResults = [];
+      p.stepResults[p.qIdx] = !!c.ok;
+      if (!c.ok && !c.soft) {
+        p.wrongNotes.push({ quote: q.lead || q.sub || q.context || '', chosen: c.text, tip: c.tip || q.explain || '' });
+      }
     }
     rerender();
   }
@@ -414,9 +531,9 @@
     var q = curStep();
     var score = overlap(q.target, said);
     X.said = said;
-    if (score >= 0.6) {
+    if (score >= 0.5) {
       X.answered = true;
-      X.result = { ok: true, msg: '说得不错，听得出这句。' + (typed ? '（打字代替）' : '') + (q.explain ? ' ' + q.explain : '') };
+      X.result = { ok: true, msg: '说得不错，意思很自然！' + (typed ? '（打字代替）' : '') + (q.explain ? ' ' + q.explain : '') };
     } else {
       X.tries = (X.tries || 0) + 1;
       if (X.tries >= 2 || typed) {
@@ -430,7 +547,14 @@
       X.tries = 0;
       var p = P();
       if (p.mode === 'extra') { X.n++; if (X.result.ok) X.correct++; }
-      else recordMain(0);
+      else {
+        recordMain(0);
+        if (!Array.isArray(p.stepResults)) p.stepResults = [];
+        p.stepResults[p.qIdx] = !!X.result.ok;
+        if (!X.result.ok) {
+          p.wrongNotes.push({ quote: q.target || q.prompt || '', chosen: said || '', tip: '参考说法：' + (q.target || '') });
+        }
+      }
     }
     rerender();
   }
@@ -503,7 +627,14 @@
     };
     var p = P();
     if (p.mode === 'extra') { X.n++; if (kwHit) X.correct++; }
-    else recordMain(0);
+    else {
+      recordMain(0);
+      if (!Array.isArray(p.stepResults)) p.stepResults = [];
+      p.stepResults[p.qIdx] = !!kwHit;
+      if (!kwHit) {
+        p.wrongNotes.push({ quote: q.prompt || '', chosen: text, tip: q.sample ? ('参考：' + q.sample) : '注意包含关键要点' });
+      }
+    }
     rerender();
   }
 
@@ -784,11 +915,24 @@
       '</div>' +
       (chestResult ? '<div class="tl213-chest-result">' + esc(chestResult) + '</div>' : '');
   }
+  function mergeBonusState(next) {
+    if (!next || typeof next !== 'object') return;
+    /* T-237: prevent stale out-of-order responses from jumping progress backwards (e.g. 2/5 -> 0/5 -> 1/5) */
+    if (bonusState && typeof bonusState.answered === 'number' && typeof next.answered === 'number') {
+      var sameDay = !bonusState.day || !next.day || bonusState.day === next.day;
+      if (sameDay && next.answered < bonusState.answered) return;
+    }
+    var copy = Object.assign({}, next);
+    if (typeof copy.answered === 'number') {
+      copy.progress = typeof copy.progress === 'number' ? Math.max(0, Math.min(SET_SIZE - 1, copy.progress)) : (copy.answered % SET_SIZE);
+    }
+    bonusState = copy;
+  }
   function refreshBonus() {
     try {
       if (!window.sb || !window.sb.rpc) return;
       window.sb.rpc('tl213_more_practice_bonus_status').then(function (res) {
-        if (res && !res.error && res.data) { bonusState = res.data; paintBonus(); paintTier(); }
+        if (res && !res.error && res.data) { mergeBonusState(res.data); paintBonus(); paintTier(); }
       }).catch(function () {});
     } catch (_) {}
   }
@@ -810,6 +954,9 @@
           var a = window.appState;
           if (a && typeof a.userPoints === 'number') a.userPoints = d.points;
         }
+        try { if (typeof window.syncCurrentUserToUI === 'function') window.syncCurrentUserToUI(); } catch (_) {}
+        try { if (typeof window.tlq1SyncChestOpened === 'function') window.tlq1SyncChestOpened(d); } catch (_) {}
+        try { if (window.tlLifePano && typeof window.tlLifePano.refreshDaily === 'function') window.tlLifePano.refreshDaily(); } catch (_) {}
       } else if (d && d.reason === 'no_chest') {
         bonusState = d;
         chestResult = '现在没有可以打开的宝箱。';
@@ -844,11 +991,18 @@
         try {
           var mp = res && res.data && res.data.more_practice;
           if (mp) {
+            var hadBefore = !!bonusState;
             var before = bonusState && bonusState.chests_total || 0;
-            bonusState = mp;
-            if ((mp.chests_total || 0) > before && mp.chests_unopened > 0) var dropped = mp.chests_total - before;
-            var dropName = chestName(mp.chests_total);
-            chestResult = '🎁 答满 5 题，掉落了 1 个' + dropName + '！点「打开' + chestName(nextUnopenedNo(mp)) + '」看看有多少金币。';
+            mergeBonusState(mp);
+            var dropped = hadBefore && (mp.chests_total || 0) > before && (mp.chests_unopened || 0) > 0;
+            if (dropped) {
+              var dropName = chestName(mp.chests_total);
+              var openNo = nextUnopenedNo(mp);
+              var openName = chestName(openNo);
+              chestResult = openNo === mp.chests_total
+                ? ('🎁 答满 5 题，掉落了 1 个' + dropName + '！点「打开' + openName + '」看看有多少金币。')
+                : ('🎁 答满 5 题，掉落了 1 个' + dropName + '！你还有更早的' + openName + '待开，先点「打开' + openName + '」领取金币。');
+            }
             paintBonus();
           }
         } catch (_) {}

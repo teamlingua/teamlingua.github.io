@@ -4772,7 +4772,7 @@ html.tl97-land-lock,html.tl97-land-lock body{overflow:hidden}
                         <div id="feedbackIcon" class="mt-0.5 shrink-0"></div>
                         <div class="flex-1">
                             <h4 id="feedbackTitle" class="font-bold mb-1"></h4>
-                            <p id="feedbackExplanation" class="text-xs sm:text-sm leading-relaxed opacity-90"></p>
+                            <p id="feedbackExplanation" class="text-xs sm:text-sm leading-relaxed opacity-90" style="white-space:normal;overflow:visible;text-overflow:unset;-webkit-line-clamp:unset;max-height:none;word-break:break-word"></p>
                             <div id="grammarFeedbackBox" class="hidden mt-3 p-3 rounded-xl bg-white/80 border border-slate-200/80 text-xs text-slate-700 leading-relaxed min-w-0"></div>
                             <div class="mt-3 flex flex-wrap items-center gap-2">
                                 <button type="button" onclick="loadNextAdaptiveQuestion()" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition flex items-center gap-1.5 cursor-pointer">
@@ -5156,11 +5156,12 @@ html.tl97-land-lock,html.tl97-land-lock body{overflow:hidden}
 
         /* r924-hide-test-accounts: same rule as private.r922_is_test_username; skip filter if the viewer is a test account; ranks recomputed after filter */
         window.tlIsTestUsername = function (name) {
-            var s = String(name == null ? '' : name);
+            var s = String(name == null ? '' : name).trim();
             var low = s.toLowerCase();
+            if (!low) return false;
             if (low === 'reviewtest1120' || low === 'test' || low === 'roomtest1206' || low === 'tong')
                 return true;
-            return low.indexOf('tlptn') === 0 || low.indexOf('roomtest') === 0 || low.indexOf('reviewtest') === 0;
+            return /^(tlptn|roomtest|reviewtest|advisortest|testuser|qatest|qa_test|demo_test|playwright|bot_test)/.test(low);
         };
         window.tlViewerIsTest = function () {
             try {
@@ -9128,7 +9129,10 @@ html.tl97-land-lock,html.tl97-land-lock body{overflow:hidden}
                 }
             }
             if (!list) return;
-            const targets = data.targets || [];
+            const targets = (data.targets || []).filter(function (tgt) {
+                var nm = (tgt && (tgt.name || tgt.username || tgt.display_name)) || '';
+                return !window.tlIsTestUsername(nm);
+            });
             if (!targets.length) {
                 list.innerHTML = `<div class="text-[11px] text-slate-500 p-3 rounded-2xl border border-slate-100 bg-slate-50">${t("今天没有可偷的队友。")}</div>`;
                 list.classList.remove('tl-list-expanded');
@@ -12531,13 +12535,18 @@ html.tl97-land-lock,html.tl97-land-lock body{overflow:hidden}
             return out.replace(/[\u2018\u2019\u201A\u201B\u2032]/g, "'");
         }
 
+        const TL_DICT_NUM_MAP = {
+            zero:'0', one:'1', two:'2', three:'3', four:'4', five:'5', six:'6', seven:'7', eight:'8', nine:'9', ten:'10',
+            eleven:'11', twelve:'12', thirteen:'13', fourteen:'14', fifteen:'15', sixteen:'16', seventeen:'17', eighteen:'18', nineteen:'19', twenty:'20'
+        };
         function normalizeDictationToken(raw) {
             let w = normalizeDictationApostrophe(raw).toLowerCase();
             w = w.replace(/[^a-z0-9']+/g, '');
             w = w.replace(/^'+|'+$/g, '');
             if (!w) return '';
             if (/^\d+$/.test(w)) return String(Number(w));
-            if (DICTATION_NUMBERS[w] != null) return DICTATION_NUMBERS[w];
+            if (TL_DICT_NUM_MAP[w] != null) return TL_DICT_NUM_MAP[w];
+            if (typeof DICTATION_NUMBERS === 'object' && DICTATION_NUMBERS[w] != null) return String(DICTATION_NUMBERS[w]);
             return w;
         }
 
@@ -12640,10 +12649,9 @@ html.tl97-land-lock,html.tl97-land-lock body{overflow:hidden}
                     return '<span class="tl-dict-chip tl-dict-ok" title="' + escapeHTML(t("正确的词")) + '">' + escapeHTML(tok.expected) + '</span>';
                 }
                 if (tok.type === 'wrong') {
-                    // Show the typed word as wrong and the expected word as missing.
-                    /* r115: one aligned slot per word: what you wrote (struck) above the correct word */
+                    /* T-237: never style an untyped/expected correction as tl-dict-ok (green "正确的词") */
                     return '<span class="tl-dict-pair"><span class="tl-dict-chip tl-dict-bad" title="' + escapeHTML(t("写错的词")) + '">' + escapeHTML(tok.typed) + '</span>' +
-                        '<span class="tl-dict-chip tl-dict-ok tl-dict-fix" title="' + escapeHTML(t("正确的词")) + '">' + escapeHTML(tok.expected) + '</span></span>';
+                        '<span class="tl-dict-chip tl-dict-miss tl-dict-fix" title="' + escapeHTML(t("参考词")) + '">' + escapeHTML(tok.expected) + '</span></span>';
                 }
                 if (tok.type === 'missing') {
                     return '<span class="tl-dict-chip tl-dict-miss" title="' + escapeHTML(t("漏写的词")) + '">' + escapeHTML(tok.expected) + '</span>';
@@ -13868,25 +13876,116 @@ html.tl97-land-lock,html.tl97-land-lock body{overflow:hidden}
             if (opts && opts.speech && r && Array.isArray(r.matches)) r.matches = r.matches.filter(m => !r67IsCasingOrPunctMatch(m));
             return r;
         }
+        const TL_UK_NZ_WHITELIST = new Set([
+            'neighbour','neighbours','neighbouring','neighbourhood','neighbourhoods',
+            'colour','colours','coloured','colourful','colouring',
+            'favourite','favourites','favour','favours','favoured','favourable',
+            'organise','organises','organised','organising','organisation','organisations','organisational',
+            'centre','centres','centred','centring',
+            'travelling','travelled','traveller','travellers',
+            'programme','programmes','programmed','programming',
+            'practice','practise','practised','practising',
+            'realise','realises','realised','realising',
+            'recognise','recognises','recognised','recognising',
+            'apologise','apologises','apologised','apologising',
+            'behaviour','behaviours','honour','honours','honoured','humour','labour','flavour','flavours',
+            'metre','metres','litre','litres','theatre','theatres','cheque','cheques','grey','tyre','tyres',
+            'catalogue','catalogues','dialogue','dialogues','cancelled','cancelling','cancellation',
+            'fulfil','fulfils','fulfilled','fulfilling','skilful','enrol','enrols','enrolled','enrolment',
+            'learnt','spelt','dreamt','burnt','defence','licence','offence','pretence',
+            'analyse','analysed','analysing','criticise','emphasise','prioritise','summarise','utilise',
+            'customise','specialise','minimise','maximise','optimise','categorise','authorise','standardise','memorise'
+        ]);
+        function tlLocalGrammarChecks(src, existing) {
+            const added = [];
+            const hasOverlap = (off, len) => existing.some(m => {
+                const a = m.offset || 0, b = a + (m.length || 0);
+                return off < b && (off + len) > a;
+            });
+            const rules = [
+                {
+                    re: /\b(drive|drives|driving|drove)\s+(slow)\b/gi,
+                    msg: 'Use the adverb "slowly" after the verb instead of "slow".',
+                    shortMessage: 'Adverb needed',
+                    replace: m => m[1] + ' slowly',
+                    id: 'TL_LOCAL_ADVERB_SLOW'
+                },
+                {
+                    re: /\b(walk|walks|walking|walked|speak|speaks|speaking|spoke|talk|talks|talking|talked)\s+(slow)\b/gi,
+                    msg: 'Use the adverb "slowly" after the verb.',
+                    shortMessage: 'Adverb needed',
+                    replace: m => m[1] + ' slowly',
+                    id: 'TL_LOCAL_ADVERB_SLOW'
+                }
+            ];
+            rules.forEach(rule => {
+                let m;
+                while ((m = rule.re.exec(src)) !== null) {
+                    const off = m.index, len = m[0].length;
+                    if (!hasOverlap(off, len)) {
+                        added.push({
+                            message: rule.msg,
+                            shortMessage: rule.shortMessage,
+                            offset: off,
+                            length: len,
+                            replacements: [{ value: rule.replace(m) }],
+                            rule: { id: rule.id, issueType: 'grammar', category: { id: 'GRAMMAR' } }
+                        });
+                    }
+                }
+            });
+            return added;
+        }
+        function tlSanitizeGrammarMatches(src, rawMatches) {
+            const out = [];
+            (Array.isArray(rawMatches) ? rawMatches : []).forEach(m => {
+                if (!m) return;
+                const piece = src.slice(m.offset || 0, (m.offset || 0) + (m.length || 0));
+                const wordLow = piece.trim().toLowerCase().replace(/^[^a-z]+|[^a-z]+$/g, '');
+                const rule = m.rule || {};
+                const issue = String(rule.issueType || '').toLowerCase();
+                const cat = String((rule.category && rule.category.id) || '').toUpperCase();
+                if ((issue === 'misspelling' || cat === 'TYPOS') && TL_UK_NZ_WHITELIST.has(wordLow)) return;
+                const clone = Object.assign({}, m);
+                if (Array.isArray(m.replacements)) {
+                    clone.replacements = m.replacements.map(r => {
+                        if (!r || !r.value) return r;
+                        if (/\bsplay\b/i.test(r.value) && /\bplay\b/i.test(src)) {
+                            return Object.assign({}, r, { value: r.value.replace(/\bsplay\b/gi, 'play') });
+                        }
+                        return r;
+                    }).filter(r => r && r.value && !(/\bsplay\b/i.test(r.value)));
+                }
+                out.push(clone);
+            });
+            return out.concat(tlLocalGrammarChecks(src, out));
+        }
+        window.tlSanitizeGrammarMatches = tlSanitizeGrammarMatches;
         async function checkEnglishGrammarRaw(text) {
             const src = String(text || '').trim();
             if (src.length < 4) return { matches: [], skipped: true };
             try {
-                const body = 'text=' + encodeURIComponent(src) + '&language=en-US';
+                const body = 'text=' + encodeURIComponent(src) + '&language=en-NZ';
                 const res = await fetch('https://api.languagetool.org/v2/check', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
                     body
                 });
                 if (res.status === 429) {
+                    const localOnly = tlLocalGrammarChecks(src, []);
+                    if (localOnly.length) return { matches: localOnly };
                     return { error: t("语法检查暂时繁忙（免费接口限额已用完），本次先跳过，不影响本题提交。") };
                 }
                 if (!res.ok) {
+                    const localOnly = tlLocalGrammarChecks(src, []);
+                    if (localOnly.length) return { matches: localOnly };
                     return { error: t("语法检查暂时不可用（服务返回 ") + res.status + t("），本次先跳过。") };
                 }
                 const data = await res.json();
-                return { matches: Array.isArray(data.matches) ? data.matches : [] };
+                return { matches: tlSanitizeGrammarMatches(src, data.matches) };
             } catch (e) {
+                const localOnly = tlLocalGrammarChecks(src, []);
+                if (localOnly.length) return { matches: localOnly };
                 return { error: t("语法检查暂时不可用（网络限制或接口无法访问），本次先跳过。") };
             }
         }
@@ -14109,8 +14208,8 @@ html.tl97-land-lock,html.tl97-land-lock body{overflow:hidden}
                                 <span id="recordSpeechBtnLabel">${t("开始录音")}</span>
                             </button>
                             <button type="button" id="speechMarkBtn" onclick="completeSpeakingSelfCheck()"
-                                class="px-3.5 py-2.5 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs font-semibold transition cursor-pointer">
-                                ${t("标记已练习")}
+                                class="px-3.5 py-2.5 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs font-semibold transition cursor-pointer hidden">
+                                ${t("提交录音练习")}
                             </button>
                         </div>
                         <p id="speechStatusLine" class="${speechEnvProblem() ? 'text-[11px] leading-relaxed text-rose-600' : (isIosStandaloneSpeaking() ? 'text-[11px] leading-relaxed text-amber-800' : 'text-[11px] text-slate-500 leading-relaxed')}">${speechEnvProblem() ? escapeHTML(speechEnvProblem() + ' ' + t("麦克风暂时用不了？可以先点喇叭听示范、大声跟读，再点「标记已练习」完成本题（无录音不计分）。")) : escapeHTML(isIosStandaloneSpeaking() ? t("点击「开始录音」跟读并回听，或在下方手动输入句子来打分。") : t("点击「开始录音」，跟读上面的句子，再点「点击停止」。若浏览器不支持语音识别，仍可录音试听后标记练习。"))}</p>
@@ -14573,16 +14672,9 @@ html.tl97-land-lock,html.tl97-land-lock body{overflow:hidden}
             const attempted = !!(appState.latestSpeechTranscript || appState.hasRecordedSpeech);
             const canCapture = !!(getSpeechRecognitionCtor() || (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) || window.MediaRecorder);
             if (!attempted) {
-                if (!canCapture) {
-                    appState.questionAnswered = true;
-                    await finalizeExerciseResult(false, (window.r106DeskMic ? window.r106DeskMic(t("当前浏览器无法录音或识别。已记录为练习，未评分、未获得积分。请用 Safari 或 Chrome 打开后再练口语。 ")) : t("当前浏览器无法录音或识别。已记录为练习，未评分、未获得积分。请用 Safari 或 Chrome 打开后再练口语。 ")) + (questionExplanation(q)), { skipScoring: true });
-                    return;
-                }
-                if (appState.speechFallbackReason || appState.speechRequesting) {
-                    await window.markSpeakingManually();
-                    return;
-                }
-                showToast(t("请先点击「开始录音」跟读一次后再标记完成；未跟读不会获得积分"), 'warning');
+                var nomicBox = document.querySelector('[data-tl79="nommic"]');
+                if (nomicBox) { try { nomicBox.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (_) {} }
+                showToast(t("请先点击「开始录音」跟读，或勾选下方「无麦跟读自评」两项后再标记练习"), 'warning');
                 return;
             }
             appState.lastUserAnswer = appState.latestSpeechTranscript || t("已开口练习（本地录音）");
@@ -14722,7 +14814,7 @@ html.tl97-land-lock,html.tl97-land-lock body{overflow:hidden}
             var set = tl92EnSet();
             var x = String(w || '').replace(/'/g, '');
             if (!x) return false;
-            if (set[x] || set[tl92Stem(x)]) return true;
+            if (set[x] || set[tl92Stem(x)] || (typeof TL_UK_NZ_WHITELIST !== 'undefined' && TL_UK_NZ_WHITELIST.has(x))) return true;
             if (/^\d+$/.test(x)) return true;
             if (x.length < 4) return false;
             var buck = tl92Buckets()[x.slice(0, 3)] || [];
@@ -14829,11 +14921,18 @@ html.tl97-land-lock,html.tl97-land-lock body{overflow:hidden}
                 return result;
             }
             if (gram && !gram.error && !gram.skipped && Array.isArray(gram.matches)) {
-                var m = gram.matches.length;
-                var dens = m / Math.max(1, toks.length);
-                if (toks.length >= 8 && ((m >= 6 && dens >= 0.45) || (m >= 8 && dens >= 0.4))) {
+                var realErrs = gram.matches.filter(function (mt) {
+                    if (!mt) return false;
+                    if (typeof r67IsCasingOrPunctMatch === 'function' && r67IsCasingOrPunctMatch(mt)) return false;
+                    var rule = mt.rule || {};
+                    var issue = String(rule.issueType || '').toLowerCase();
+                    var cat = String((rule.category && rule.category.id) || '').toUpperCase();
+                    if (issue === 'style' && cat !== 'GRAMMAR') return false;
+                    return true;
+                });
+                if (realErrs.length >= 1) {
                     result.reasonKey = 'grammar';
-                    result.reason = '语法错误有点多，请修改后再提交。';
+                    result.reason = '发现 ' + realErrs.length + ' 处拼写或语法错误，请根据下方建议修改后再提交。';
                     result.genuine = true;
                     return result;
                 }
@@ -16274,7 +16373,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     'bg-amber-600': '#D97706', 'bg-rose-600': '#E11D48', 'bg-teal-600': '#0D9488', 'bg-fuchsia-600': '#C026D3',
     'bg-pink-600': '#DB2777', 'bg-orange-600': '#EA580C', 'bg-cyan-600': '#0891B2', 'bg-blue-600': '#2563EB', 'bg-purple-600': '#9333EA' };
   var S = { ov: null, view: 'home', relId: null, board: { kind: 'couple', track: 'normal', period: 'total' }, busy: false,
-            loading: null, lastLoad: 0, timer: null, answerTimer: null, invite: { kind: 'couple' }, seenNotice: {}, helpOpen: false, introShownSession: false };
+            loading: null, lastLoad: 0, timer: null, answerTimer: null, invite: { kind: 'friend' }, seenNotice: {}, helpOpen: false, introShownSession: false };
   window.__tlPartner = S;
 
   function T(k, v) { try { return (typeof t === 'function') ? t(k, v) : k; } catch (e) { return k; } }
@@ -16908,7 +17007,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   async function openInvite(kind) {
     var ov = S.ov || (await load());
     if (!ov) return;
-    kind = kind || (couple() ? 'friend' : 'couple');
+    kind = kind || 'friend';
     S.invite = { kind: kind, data: null };
     renderInvite();
     await createInvite();
@@ -16926,8 +17025,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   function renderInvite() {
     var k = S.invite.kind, d = S.invite.data;
     var h = '<h3>' + E(T('邀请学习搭档')) + '</h3><div class="tlp-lead">' + E(T('先选标签，再把邀请发给对方。成为搭档后，对方第一次学习（做 5 道题），你们各得 +50 积分。')) + '</div>' +
-      '<div class="tlp-seg"><button type="button" class="' + (k === 'couple' ? 'on' : '') + '" data-tlp="ikind" data-v="couple">💕 ' + E(T('情侣')) + '</button>' +
-      '<button type="button" class="' + (k === 'friend' ? 'on fr' : '') + '" data-tlp="ikind" data-v="friend">🤝 ' + E(T('好友')) + '</button></div>' +
+      '<div class="tlp-seg"><button type="button" class="' + (k === 'friend' ? 'on fr' : '') + '" data-tlp="ikind" data-v="friend">🤝 ' + E(T('好友')) + '</button>' +
+      '<button type="button" class="' + (k === 'couple' ? 'on' : '') + '" data-tlp="ikind" data-v="couple">💕 ' + E(T('情侣')) + '</button></div>' +
       '<ul class="tlp-feats"><li>🔥 ' + E(T('双人火苗：两人一起打卡，火苗才算数')) + '</li>' +
       '<li>🏆 ' + E(T('PK 排行榜：按做题数比一比，看谁练得更多')) + '</li>' +
       '<li>🐾 ' + E(T('共养宠物：一起喂养，情侣还有专属装扮')) + '</li></ul>';
@@ -18525,6 +18624,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   }
   function setTab(t) {
     if (['learn', 'pet', 'chat', 'partner', 'me'].indexOf(t) < 0) t = 'learn'; /* cr93-chatroom */
+    try { if (window.TownApp && typeof window.TownApp.clearToast === 'function') window.TownApp.clearToast(); } catch (_) {}
     tab = t;
     ['learn', 'pet', 'chat', 'partner', 'me'].forEach(function (x) { document.body.classList.toggle('tl69-tab-' + x, x === t); }); /* cr93-chatroom */
     document.body.classList.remove('tl69-focus');
@@ -24037,9 +24137,7 @@ body.tl69-tab-partner #tl77PlazaLbHost #colLeaderboard,
     var o = window.completeSpeakingSelfCheck;
     window.completeSpeakingSelfCheck = async function () {
       if (A().questionAnswered) return o.apply(this, arguments);
-      if (A().tl79NoMicReady || A().speechFallbackReason) {
-        return window.tl79MarkNoMic();
-      }
+      /* T-237: never bypass no-mic checkboxes; only the checked no-mic button calls tl79MarkNoMic */
       return o.apply(this, arguments);
     };
     window.completeSpeakingSelfCheck.__r79 = true;
@@ -33618,7 +33716,11 @@ window.CR_ASSET_BASE = window.CR_ASSET_BASE || "cr/";
       Object.keys(S.people).forEach(function (id) { if (!keep[id]) removePerson(id); });
       upsertPerson(S.me.id, { name: S.me.name, outfit: S.me.outfit, pet: S.me.pet, x: pos.x, y: pos.y, facing: (r.spawn && r.spawn.facing) || 'right', isMe: true });
       S.msgs = []; S.msgIds = {}; $('crMsgs').innerHTML = '';
-      (r.messages || []).forEach(function (m) { addMsg(m, true); });
+      (r.messages || []).slice().sort(function (a, b) {
+        var ta = Date.parse(a && a.created_at) || 0, tb = Date.parse(b && b.created_at) || 0;
+        if (ta !== tb) return ta - tb;
+        return (Number(a && a.id) || 0) - (Number(b && b.id) || 0);
+      }).forEach(function (m) { addMsg(m, true); });
       showState(null); renderTopic(); renderTopicPin(); loadPts(); renderOnline(r.online, r.cap); renderHallBanner(); renderComposer(); scrollMsgs(); camSync(!keepPos);
       subscribeLobby(gen);
       if (S.qiqiGreetedFor !== S.me.id) { S.qiqiGreetedFor = S.me.id; S.qiqiGreeted = true; qiqiAsk('greet'); }
@@ -33950,8 +34052,27 @@ window.CR_ASSET_BASE = window.CR_ASSET_BASE || "cr/";
     setMentionText(w.querySelector('.t'), m.text || '');
     if (!mine && S.me && mentionsMe(m.text)) w.classList.add('at-me');
     if (gloss(m.text_zh)) w.querySelector('.zh').textContent = gloss(m.text_zh);
-    $('crMsgs').appendChild(w);
-    S.msgs.push(m);
+    var mTs = Date.parse(m.created_at) || Date.now();
+    w.setAttribute('data-ts', String(mTs));
+    var crBox = $('crMsgs');
+    var inserted = false;
+    for (var ci = S.msgs.length - 1; ci >= 0; ci--) {
+      var prevTs = Date.parse(S.msgs[ci] && S.msgs[ci].created_at) || 0;
+      if (prevTs <= mTs) {
+        if (ci === S.msgs.length - 1) { crBox.appendChild(w); S.msgs.push(m); }
+        else {
+          var nextEl = crBox.querySelector('[data-mid="' + S.msgs[ci + 1].id + '"]');
+          if (nextEl) crBox.insertBefore(w, nextEl); else crBox.appendChild(w);
+          S.msgs.splice(ci + 1, 0, m);
+        }
+        inserted = true;
+        break;
+      }
+    }
+    if (!inserted) {
+      if (crBox.firstChild) crBox.insertBefore(w, crBox.firstChild); else crBox.appendChild(w);
+      S.msgs.unshift(m);
+    }
     if (host) qiqiTyping(false);                             /* 奇奇的回复到了，提示消失 */
     if (S.msgs.length > 200) { var old = S.msgs.shift(); var oe = $('crMsgs').querySelector('[data-mid="' + old.id + '"]'); if (oe) oe.remove(); }
     if (!initial) {
@@ -36153,6 +36274,16 @@ window.CR_ASSET_BASE = window.CR_ASSET_BASE || "cr/";
     document.body.appendChild(o); return o;
   }
   var busy = false;
+  window.tlq1SyncChestOpened = function (d) {
+    try {
+      var s = getSt();
+      if (!s) return;
+      s.opened = true;
+      if (d && d.amount) s.reward = '+' + d.amount + ' 金币';
+      saveSt(s);
+      paintCard();
+    } catch (_) {}
+  };
   function openChest() {
     var s = getSt(); if (!s || s.opened || busy || doneCount(s) < 3) return;
     busy = true; var key = sKey();
@@ -39018,7 +39149,7 @@ html[lang^="th"] [data-pw1-entry] .t2::after{content:"สำหรับสม�
 #pw1Qiqi .qq499-inline .qq499-inote{margin:8px 0 0;font-size:12px;color:#8A7460;text-align:center;font-weight:650}
 #pw1Qiqi .qq499-inline .qq499-ilogin{display:block;margin:10px auto 0;padding:4px 8px;border:0;background:none;font:inherit;font-size:12.5px;color:#6B5A45;text-decoration:underline;cursor:pointer}
 /* qq499 前端补齐：小结按钮、小结卡、限制提示、付款状态 */
-#pw1Qiqi .qq499-sumbtn{flex:none;margin-right:8px;padding:8px 12px;border:1.5px solid #FF8FB1;border-radius:999px;background:#FFF0F5;color:#C4316A;font:inherit;font-size:13px;font-weight:900;cursor:pointer;white-space:nowrap}
+#pw1Qiqi .qq499-sumbtn{flex:none;margin-right:8px;padding:8px 12px;border:1.5px solid #BE185D;border-radius:999px;background:#FFE4EE;color:#831843;font:inherit;font-size:13px;font-weight:900;cursor:pointer;white-space:nowrap}
 #pw1Qiqi .qq499-sumbtn:disabled{opacity:.6;cursor:wait}
 #pw1Qiqi .pw1-compose:not([hidden]){display:flex;align-items:flex-end;gap:6px}
 #pw1Qiqi .pw1-compose textarea{flex:1;min-width:0}
@@ -39279,7 +39410,12 @@ html[lang^="th"] [data-pw1-entry] .t2::after{content:"สำหรับสม�
     var orig = f.invoke;
     f.invoke = function (name, opts) {
       var priv = name === 'qiqi-chat' && opts && opts.body && opts.body.mode === 'private';
-      if (priv) { opts.body.session_id = session(); opts.body.lang = lang(); }
+      if (priv) {
+        opts.body.session_id = session();
+        opts.body.lang = lang();
+        opts.body.spelling = 'en-NZ';
+        opts.body.style_rules = 'Use New Zealand/British English spelling (e.g. colour, favourite, organise). Only comment on or praise words the user actually wrote in this conversation.';
+      }
       return Promise.resolve(orig.call(this, name, opts)).then(async function (r) {
         if (!priv) return r;
         var d = await readErr(r);
@@ -39321,13 +39457,19 @@ html[lang^="th"] [data-pw1-entry] .t2::after{content:"สำหรับสม�
     box.innerHTML = h; body.appendChild(box); body.scrollTop = body.scrollHeight;
   }
   async function getSummary(b) {
+    if (b.disabled) return;
     b.disabled = true; b.textContent = ST().loading;
     try {
-      var r = await window.sb.functions.invoke('qiqi-chat', { body: { mode: 'summary', session_id: session(), lang: lang() } });
+      var invokeP = window.sb.functions.invoke('qiqi-chat', { body: { mode: 'summary', session_id: session(), lang: lang(), spelling: 'en-NZ' } });
+      var timeoutP = new Promise(function (_, rej) { setTimeout(function () { rej(new Error('timeout')); }, 15000); });
+      var r = await Promise.race([invokeP, timeoutP]);
       var d = await readErr(r); if (!d) d = r && r.data;
       renderSummary(d);
-    } catch (_) { renderSummary(null); }
-    b.disabled = false; b.textContent = ST().sum;
+    } catch (_) {
+      renderSummary({ ok: false, message: ST().fail });
+    } finally {
+      b.disabled = false; b.textContent = ST().sum;
+    }
   }
 
   /* ---- 付款返回：?paid=1 时显示原有 paidOk 提示并刷新会员状态（不依赖 #subscribe） ---- */
@@ -39416,12 +39558,12 @@ html[lang^="th"] [data-pw1-entry] .t2::after{content:"สำหรับสม�
 <!-- ===== pk-entry end ===== -->
 <!-- farm-home r2 -->
 <link rel="stylesheet" href="farm/farm.css?v=f14">
-<script src="farm/farm.js?v=t225" defer></script>
+<script src="farm/farm.js?v=t238" defer></script>
 <!-- town-home: walkable Sims-style town replaces the Home street; yards still use farm -->
-<link rel="stylesheet" href="town/town.css?v=t237">
-<script src="town/mia-town.js?v=t237" defer></script>
-<link rel="stylesheet" href="town/pet-park.css?v=t237">
-<script src="town/town.js?v=t237" defer></script>
+<link rel="stylesheet" href="town/town.css?v=t238">
+<script src="town/mia-town.js?v=t238" defer></script>
+<link rel="stylesheet" href="town/pet-park.css?v=t238">
+<script src="town/town.js?v=t238" defer></script>
 <script src="town/pet-park.js?v=t223" defer></script>
 <script id="t205-shared-feed">/* t205: 搭档共享院里「喂食」喂的是共养宠物（partner_feed_pet，不扣积分），原来误走个人宠物买食物 buy_pet_food（扣积分、只加个人宠物饱食度） */
 (function () {
@@ -39946,7 +40088,7 @@ html[lang^="th"] [data-pw1-entry] .t2::after{content:"สำหรับสม�
 
 <!-- t212-life-panorama -->
 <link rel="stylesheet" href="life-pano.css?v=t214215">
-<script src="life-pano.js?v=t225" defer></script>
-<script src="life-extra.js?v=t214215" defer></script>
+<script src="life-pano.js?v=t238" defer></script>
+<script src="life-extra.js?v=t238" defer></script>
 <script src="t215.js?v=t214215" defer></script>
 </body></html>
