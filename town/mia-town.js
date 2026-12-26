@@ -1165,7 +1165,7 @@ const SPRITE_URL = {};
 CLAY_NAMES.forEach(n => { SPRITE_URL[n] = "town/assets/clay/" + n + ".webp"; });
 ISO_NAMES.forEach(n => { SPRITE_URL[n] = "town/assets/clay-iso/" + n + ".webp"; });
 KIT_NAMES.forEach(n => { SPRITE_URL[n] = "town/assets/clay-kit/" + n + ".webp"; });
-let texReadyCount = 0;
+let texReadyCount = 0, texBatchVer = 0, texBatchTimer = 0;
 function ensureClay(n) {
   if (clayImg[n]) return clayImg[n];
   const url = SPRITE_URL[n];
@@ -1173,7 +1173,16 @@ function ensureClay(n) {
   const im = new Image();
   im.decoding = "async";
   if (n.startsWith("tex-")) {
-    im.addEventListener("load", () => { texReadyCount++; });
+    im.addEventListener("load", () => {
+      texReadyCount++;
+      if (!texBatchTimer) {
+        texBatchTimer = setTimeout(() => {
+          texBatchTimer = 0;
+          texBatchVer++;
+          wakeLoop();
+        }, 350);
+      }
+    });
   }
   im.src = url;
   clayImg[n] = im;
@@ -1469,7 +1478,7 @@ function rectPath(x, y, w, h) {
    每帧只贴一张底图，镜头拖动与人物动画不卡。 */
 const groundCache = new WeakMap();
 function drawGround(c, zone, time) {
-  const texReady = texReadyCount;
+  const texReady = texBatchVer;
   const key = zone.id + ":" + texReady + ":" + (zone.themeKey || "") + ":" +
     (zone.membership || "") + ":" + (zone.theme || "");
   let entry = groundCache.get(zone);
@@ -3294,7 +3303,7 @@ function drawCharacter(c, pl, time) {
   if (!actorAnim.has(pl.id)) actorAnim.set(pl.id, a);
   drawTrailingPet(c, pl, a, time);
 
-  const fallbackOutfit = pl.chatOutfit || { gender: "m", hair: "buzz", top: "tee", bot: "khaki", shoe: "white" };
+  const fallbackOutfit = pl.chatOutfit || { gender: "f", hair: "bob", top: "dr_plaid", bot: "dshorts", shoe: "white" };
   const chatUrls = chatLayerUrls(fallbackOutfit);
   if (chatUrls && chatUrls.length) {
     const recs = chatUrls.map(getExtImg);
@@ -4821,7 +4830,7 @@ function renderCottage(time) {
     label(U.x + 2.4, U.y + 15.0, 1.1, "阅读角", "rgba(224,242,248,.92)");
   }
   label(pet.x, pet.y, 2.2, pet.name + (pet.satiety < 50 ? " · 饿了" : ""));
-  const mq = project(me.x, me.y, 3.05);
+  const mq = project(me.x, me.y, 2.48);
   pill(ctx, mq.x, mq.y, [{ text: me.name, color: "#17323e" }],
        { size: 12, weight: 800, bg: "rgba(255,248,234,.96)", border: "#3db6e8" });
   const b = bubbles.get("me");
@@ -5689,12 +5698,12 @@ function render(time) {
   }
   const nameJobs = [];
   const addName = pl => {
-    const q = project(pl.x, pl.y, 3.05);
+    const q = project(pl.x, pl.y, 2.48);
     if (!inView(q)) return;
     const segs = [{ text: pl.name, color: pl.id === "me" ? "#0d5575" : "#17323e" }];
     const bTier = normTier(pl.tier || pl.badge);
     if (bTier) { segs.push({ text: " ", color: "#17323e" }); segs.push({ badgeTier: bTier }); }
-    addLabel(q.x, q.y, segs, { size: 12, weight: 800, noBg: true }, 3, "pl:" + pl.id);
+    addLabel(q.x, q.y, segs, { size: 12, weight: 800, noBg: true, noAvoid: true }, 5, "pl:" + pl.id);
     nameJobs.push({ pl, x: q.x, y: q.y });
   };
   if (state.scene === "town") state.players.filter(pl => pl.zone === state.zone).forEach(addName);
@@ -6010,11 +6019,18 @@ function snapCamera() {
 }
 function switchZone(zoneId, opts) {
   opts = opts || {};
-  if (!ZONES[zoneId] || switching) return;
+  if (!ZONES[zoneId]) return;
   if (state.scene !== "town") { exitHomeTo(zoneId, opts); return; }
-  if (zoneId === state.zone && !opts.force) { toast("已经在" + ZONE_META[zoneId].name + "啦"); return; }
+  if (zoneId === state.zone && !opts.force) {
+    snapCamera();
+    try { if (typeof render === "function") render(performance.now() / 1000); } catch (_) {}
+    wakeLoop();
+    toast("已经在" + ZONE_META[zoneId].name + "啦");
+    return;
+  }
+  rootEl.querySelectorAll(".overlay.open").forEach(o => o.classList.remove("open"));
   switching = true;
-  const fade = $("fade"); fade.style.opacity = "1";
+  const fade = $("fade"); if (fade) fade.style.opacity = "1";
   setTimeout(() => {
     state.scene = "town"; state.zone = zoneId;
     const me = state.myPlayer;
@@ -6022,11 +6038,15 @@ function switchZone(zoneId, opts) {
     const spawn = opts.spawn || ZONE_META[zoneId].spawn;
     me.x = spawn[0]; me.y = spawn[1];
     animOf(me).path = []; destMarker = null;
+    view.zoom = view.targetZoom = view.w > 760 ? .8 : .52;
     snapCamera(); refreshZoneUI(); setBottomNav("town");
-    fade.style.opacity = "0"; switching = false;
+    try { if (typeof render === "function") render(performance.now() / 1000); } catch (_) {}
+    if (fade) fade.style.opacity = "0";
+    switching = false;
+    wakeLoop();
     window.TownApp.onSwitchZone(zoneId);
     if (opts.then) setTimeout(opts.then, 380);
-  }, 340);
+  }, 220);
 }
 
 /* ---------------- 信息卡（地块 / 场所） ---------------- */
@@ -8088,14 +8108,35 @@ function handleClick(sx, sy) {
   const w = screenToWorld(sx, sy);
   const tx0 = Math.floor(w.gx), ty0 = Math.floor(w.gy);
   const clickedRoad = walkableAt(zone, tx0, ty0);
-  /* 人物（最高优先，仅直接点中人物本体） */
+  /* 人物（最高优先：覆盖身体、头部与名牌，点击立刻触发对话气泡） */
+  const NPC_LINES = {
+    hana:  ["Hi! Welcome to town! 今天也要一起练英语哦～", "你好呀！去咖啡馆点杯拿铁聊两句吧 ☕", "Nice to see you! 今天的目标完成了吗？"],
+    sofia: ["Hello! 集市这边有咖啡馆、商店和英语擂台～", "你好呀！刚逛完小镇商店，新家具超好看 ✨", "Hey! 要不要一起去语言咖啡馆练口语？"],
+    lucas: ["Hi! 舞台晚上有活动，记得来看看！", "今天练了几道题？一起冲榜吧！"],
+    ruby:  ["你好呀！今天小镇的阳光真舒服 ☀️", "Hi there! 喜欢我的新穿搭吗？"],
+    emma:  ["草坪好舒服～刚背完今天的单词！", "Hi! 一起去宠物公园看看小家伙吧 🐾"],
+    ben:   ["Hey! 刚打完一局擂台，超刺激！", "你好呀！沿着小路逛逛小镇吧～"],
+    mia:   ["海风好舒服！欢迎来海湾街区做客 🌊", "Hi! 海边的落日超美哦～"],
+    ken:   ["森林溪谷好安静，适合练听力 🌲", "你好！听着溪水声背单词很放松～"],
+    ava:   ["山顶花园的樱花开啦 🌸 欢迎来玩！", "Hi! 从山顶看整个小镇超好看～"],
+    anan:  ["你好呀！要不要去集市逛逛？", "Hi! 今天的每日任务别忘了做哦～"]
+  };
   for (const pl of state.players) {
     if (pl.zone !== state.zone) continue;
     const sBody = project(pl.x, pl.y, 1.25);
     const sHead = project(pl.x, pl.y, 2.2);
-    if (Math.hypot(sBody.x - sx, sBody.y - sy) < 34 || Math.hypot(sHead.x - sx, sHead.y - sy) < 30) {
+    const sTag  = project(pl.x, pl.y, 2.65);
+    if (Math.hypot(sBody.x - sx, sBody.y - sy) < 42 ||
+        Math.hypot(sHead.x - sx, sHead.y - sy) < 38 ||
+        Math.hypot(sTag.x - sx, sTag.y - sy) < 34) {
       walkNear(pl.x, pl.y);
-      toast(pl.name + " · 走近了打个招呼吧");
+      const pool = NPC_LINES[pl.id] || GREET_REPLIES;
+      const idx = (pl._dlgIdx || 0) % pool.length;
+      pl._dlgIdx = idx + 1;
+      const line = pool[idx];
+      sayBubble(pl.id, line, 8);
+      toast(pl.name + "：「" + line + "」");
+      try { window.TownApp.onGreet(pl.id); } catch (_) {}
       return;
     }
   }
@@ -8127,32 +8168,42 @@ function handleClick(sx, sy) {
       return;
     }
   }
-  /* 建筑本体（仅公共场所 & 已建房屋的住宅，严格限定在建筑精灵轮廓内，点路绝不弹信息卡） */
-  const hits = [
-    ...zone.venues.map(v => ({ v, d: v.x + v.y })),
-    ...zone.plots.filter(p => p.occupied || p.id === state.myHome.plotId).map(p => ({ p, d: p.x + p.y }))
-  ].sort((a, b) => b.d - a.d);
+  /* 公共场所（最高建筑优先：点屋顶、招牌、大门或占地内都直接进入，绝不误报「草地不能踩」） */
+  const venueHits = [...zone.venues].sort((a, b) => (b.x + b.y) - (a.x + a.y));
+  for (const v of venueHits) {
+    const ctr = project(v.x + v.w / 2, v.y + v.h / 2);
+    const bw = (v.key === "petpark" ? 310 : 300) * view.zoom;
+    const baseY = ctr.y + 34 * view.zoom;
+    const inSprite = Math.abs(sx - ctr.x) < bw * .56 &&
+                     sy > baseY - bw * 1.18 && sy < baseY + 18 * view.zoom;
+    const inFootprint = w.gx >= v.x - .45 && w.gx <= v.x + v.w + .45 &&
+                        w.gy >= v.y - .45 && w.gy <= v.y + v.h + .45;
+    if (inSprite || inFootprint) {
+      openVenueInfo(v);
+      return;
+    }
+  }
+  /* 已建房屋的住宅本体 */
+  const hits = zone.plots
+    .filter(p => p.occupied || p.id === state.myHome.plotId)
+    .map(p => ({ p, d: p.x + p.y }))
+    .sort((a, b) => b.d - a.d);
   for (const hit of hits) {
-    const o = hit.v || hit.p;
+    const o = hit.p;
     const ctr = project(o.x + o.w / 2, o.y + o.h / 2);
-    const isVipHouse = !!(hit.p && hit.p.vip);
-    const bw = (isVipHouse ? 330 : hit.v ? 230 : 190) * view.zoom;
-    const baseY = ctr.y + (isVipHouse ? 38 : hit.v ? 22 : 18) * view.zoom;
+    const isVipHouse = !!o.vip;
+    const bw = (isVipHouse ? 330 : 190) * view.zoom;
+    const baseY = ctr.y + (isVipHouse ? 38 : 18) * view.zoom;
     const inHouseSprite = Math.abs(sx - ctr.x) < bw * .44 &&
                           sy > baseY - bw * .95 && sy < baseY + 4 * view.zoom;
     if (inHouseSprite) {
       if (clickedRoad && sy > ctr.y - (isVipHouse ? 22 : 12) * view.zoom) continue;
-      if (hit.v) openVenueInfo(hit.v); else openPlotInfo(hit.p);
+      openPlotInfo(o);
       return;
     }
   }
-  /* 公共场所占地内（非道路） */
+  /* 住宅地块内部（非道路） */
   if (!clickedRoad) {
-    for (const v of zone.venues) {
-      if (w.gx >= v.x && w.gx < v.x + v.w && w.gy >= v.y && w.gy < v.y + v.h) {
-        openVenueInfo(v); return;
-      }
-    }
     /* 住宅地块内部（已入住房屋院内或「可安家」空地内部；移除 gateD 避免点院门外小路误弹） */
     for (const p of zone.plots) {
       if (w.gx >= p.x + .12 && w.gx < p.x + p.w - .12 && w.gy >= p.y + .12 && w.gy < p.y + p.h - .12) {
@@ -8771,6 +8822,8 @@ window.TownApp = {
   setActive(on) {
     if (on) {
       resize();
+      snapCamera();
+      try { if (typeof render === "function") render(performance.now() / 1000); } catch (_) {}
       if (!activeLoop) {
         activeLoop = true;
         lastT = performance.now();
@@ -8809,15 +8862,14 @@ if (backHomeBtn) backHomeBtn.addEventListener("click", () => {
 
 /* ---------------- 素材预加载 ---------------- */
 (function preload() {
-  const imgs = Object.values(clayImg);
-  let done = 0;
-  const finish = () => { const el = $("loading"); if (el) el.classList.add("done"); };
-  const tick = () => { if (++done >= imgs.length) finish(); };
-  imgs.forEach(im => {
-    if (im.complete) tick();
-    else { im.addEventListener("load", tick); im.addEventListener("error", tick); }
-  });
-  setTimeout(finish, 3200);
+  const finish = () => {
+    const el = $("loading");
+    if (el) el.classList.add("done");
+    try { if (typeof render === "function") render(performance.now() / 1000); } catch (_) {}
+  };
+  /* T236: progressive render — never block island behind loading curtain */
+  requestAnimationFrame(finish);
+  setTimeout(finish, 180);
 })();
 
 /* 初始化（支持预览定位：?zone=hill / ?scene=home&yard=normal|member&theme=chinese|seaside|sakura|forest /

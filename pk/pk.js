@@ -125,7 +125,7 @@ function renderPk() {
   var t = tierOf(me ? me.rating : 0), st = me ? me.streak : 0, days = '';
   for (var i = 1; i <= 7; i++) days += '<span class="' + (i <= Math.min(st, 7) ? 'on' : '') + '">' + i + '</span>';
   $('tab-pk').innerHTML =
-    '<div class="card"><div class="rank"><div class="badge rbx">' + t.icon + '</div><div style="flex:1"><div class="muted">当前段位 · 段位分 ' + (me ? me.rating : 0) + '</div><div style="font-size:22px;font-weight:900">' + t.name + ' ' + t.sub + '</div><div class="bar" style="margin-top:6px"><i style="width:' + Math.round(t.pct * 100) + '%"></i></div><div class="muted" style="margin-top:4px">' + (t.idx === 5 ? '已是最高段位' : '再得 ' + t.toNext + ' 段位分升 ' + TIERS[t.idx + 1][0]) + (me ? ' · ' + me.wins + ' 胜 ' + me.losses + ' 负' : '') + '</div><div class="muted">题库：' + ['', '简单词', '简单 + 面试词', '简单 + 面试 + 进阶词'][myCap()] + (myCap() < 3 ? '（升到' + (myCap() === 1 ? '黄金解锁面试词' : '钻石解锁进阶词') + '）' : '') + (me && me.badges && me.badges.length ? ' · 🏅 徽章 ' + me.badges.length : '') + '</div></div></div>' +
+    '<div class="card"><div class="rank"><div class="badge rbx">' + t.icon + '</div><div style="flex:1"><div class="muted">当前段位 · 段位分 ' + (me && (me.wins > 0 || me.losses > 0) ? me.rating : 0) + '</div><div style="font-size:22px;font-weight:900">' + t.name + ' ' + t.sub + '</div><div class="bar" style="margin-top:6px"><i style="width:' + Math.round(t.pct * 100) + '%"></i></div><div class="muted" style="margin-top:4px">' + (t.idx === 5 ? '已是最高段位' : '再得 ' + t.toNext + ' 段位分升 ' + TIERS[t.idx + 1][0]) + (me ? ' · ' + me.wins + ' 胜 ' + me.losses + ' 负' : '') + '</div><div class="muted">题库：' + ['', '简单词', '简单 + 面试词', '简单 + 面试 + 进阶词'][myCap()] + (myCap() < 3 ? '（升到' + (myCap() === 1 ? '黄金解锁面试词' : '钻石解锁进阶词') + '）' : '') + (me && me.badges && me.badges.length ? ' · 🏅 徽章 ' + me.badges.length : '') + '</div></div></div>' +
     '<div class="tiers">' + TIERS.map(function (x, k) { return k === t.idx ? '<b>' + x[0] + '</b>' : '<span>' + x[0] + '</span>'; }).join('') + '</div></div>' +
     '<div class="card"><div class="fire"><div class="flame" style="' + (st ? '' : 'filter:grayscale(1);opacity:.5') + '">🔥</div><div style="flex:1"><div style="font-size:20px;font-weight:900">连胜火焰 ' + st + ' 天</div><div class="muted">' + (me && me.played_today ? '今天已点燃，明天继续' : (st ? '今天再打 1 局，火焰不灭' : '每天打 1 局点燃火焰，断一天清零')) + '</div><div class="days">' + days + '</div></div></div></div>' +
     '<div class="modes mb"><div class="mode m1" id="goHp">闪电对决<small>实时 PK · 打到对方归零</small><span class="e">🥊</span></div><div class="mode m2" id="goScore">发起挑战卡<small>20 题 · 24 小时等人应战</small><span class="e">📨</span></div><div class="mode m3" id="goBoss">奇奇 Boss 战<small>全站一起打 · 每天 3 次</small><span class="e">👾</span></div><div class="mode m4" id="goTower">无尽之塔<small>答错即止 · 最高 ' + (me ? me.best_tower : 0) + ' 层</small><span class="e">🗼</span></div></div>' +
@@ -143,8 +143,13 @@ function renderPk() {
     Array.prototype.forEach.call($('rivals').querySelectorAll('[data-c]'), function (b) { b.onclick = function () { loadChallenge(b.getAttribute('data-c')); }; });
   }).catch(function () { $('rivals').innerHTML = '<div class="empty">加载失败</div>'; });
   rpc('pk_leaderboard').then(function (rows) {
-    if (!rows || !rows.length) { $('lbList').innerHTML = '<div class="empty">本周还没有人上榜，打一局就能上榜</div>'; return; }
-    $('lbList').innerHTML = '<div class="list">' + rows.map(function (r, i) { var tt = tierOf(r.rating); return '<div class="it ' + (['g', 's', 'b'][i] || '') + (me && r.id === me.id ? ' me' : '') + '"><span class="no">' + (i + 1) + '</span><span class="nm2">' + nm(r.name, r.m) + (i === 0 ? ' 👑' : '') + ' <span class="tag">' + rb(tt.idx, 'in') + tt.name + '</span></span><span class="sc">' + r.pts + '</span></div>'; }).join('') + '</div><div class="muted tc mt">按本周获得的段位分排名</div>';
+    var list = (rows || []).filter(function (r) {
+      if (!r || !(Number(r.pts) > 0)) return false;
+      if (me && r.id === me.id && !(Number(me.wins) > 0 || Number(me.losses) > 0)) return false;
+      return true;
+    });
+    if (!list.length) { $('lbList').innerHTML = '<div class="empty">本周还没有人上榜，打一局就能上榜</div>'; return; }
+    $('lbList').innerHTML = '<div class="list">' + list.map(function (r, i) { var tt = tierOf(r.rating); return '<div class="it ' + (['g', 's', 'b'][i] || '') + (me && r.id === me.id ? ' me' : '') + '"><span class="no">' + (i + 1) + '</span><span class="nm2">' + nm(r.name, r.m) + (i === 0 ? ' 👑' : '') + ' <span class="tag">' + rb(tt.idx, 'in') + tt.name + '</span></span><span class="sc">' + r.pts + '</span></div>'; }).join('') + '</div><div class="muted tc mt">按本周获得的段位分排名</div>';
   }).catch(function () { $('lbList').innerHTML = '<div class="empty">榜单加载失败</div>'; });
 }
 function renderTower() {

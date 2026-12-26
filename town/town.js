@@ -61,7 +61,8 @@
   }
   function meName() {
     var u = (window.appState || {}).currentUser;
-    return (u && (u.name || u.username)) || t("WeiWei", "Me");
+    if (window.tlCanonicalName && u) return window.tlCanonicalName(u);
+    return (u && (u.name || u.display_name || u.username)) || t("WeiWei", "Me");
   }
   function lsGet(k, d) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (_) { return d; } }
   function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} }
@@ -234,15 +235,21 @@
     return {
       gender: g,
       hair: okSlug(o.hair) ? o.hair : (g === "f" ? "bob" : "buzz"),
-      top: okSlug(o.top) ? o.top : "tee",
+      top: okSlug(o.top) ? o.top : (g === "f" ? "dr_plaid" : "tee_yellow"),
       bot: okSlug(o.bot) ? o.bot : (g === "f" ? "dshorts" : "khaki"),
-      shoe: okSlug(o.shoe) ? o.shoe : "none"
+      shoe: okSlug(o.shoe) ? o.shoe : "white"
     };
   }
   function defaultChatOutfit() {
-    return { gender: "f", hair: "bob", top: "tee", bot: "dshorts", shoe: "none" };
+    return { gender: "f", hair: "bob", top: "dr_plaid", bot: "dshorts", shoe: "white" };
   }
   function resolveChatOutfit() {
+    try {
+      if (window.__tlSavedChatOutfit) {
+        var ns = normChatOutfit(window.__tlSavedChatOutfit);
+        if (ns) { S.chatOutfit = ns; return ns; }
+      }
+    } catch (_) {}
     if (S.chatOutfit) {
       var n0 = normChatOutfit(S.chatOutfit);
       if (n0) return n0;
@@ -251,13 +258,13 @@
       var crMe = window.TLChat && window.TLChat._t && window.TLChat._t.S && window.TLChat._t.S.me;
       if (crMe && crMe.outfit) {
         var n1 = normChatOutfit(crMe.outfit);
-        if (n1) return n1;
+        if (n1) { S.chatOutfit = n1; return n1; }
       }
     } catch (_) {}
-    var cached = lsGet(outfitCacheKey(), null);
+    var cached = lsGet(outfitCacheKey(), null) || lsGet("tl_chat_outfit_v1_" + (uid() || "guest"), null) || lsGet("tl_chat_outfit_v1_last", null);
     var n2 = normChatOutfit(cached);
-    if (n2) return n2;
-    return S.chatOutfitLoaded ? defaultChatOutfit() : null;
+    if (n2) { S.chatOutfit = n2; return n2; }
+    return defaultChatOutfit();
   }
   function petRecordToTownPet(pet) {
     if (!pet || !pet.species) return null;
@@ -425,11 +432,20 @@
       homePayload.membership = isVip() ? "member" : "normal";
       if (!isVip()) homePayload.theme = "chinese";
     }
-    if (S.myPet && S.myPet.src) {
-      homePayload.pet = Object.assign({}, homePayload.pet || {}, {
-        name: S.myPet.name || (homePayload.pet && homePayload.pet.name) || "团团",
-        src: S.myPet.src
-      });
+    var livePetRec = null;
+    try {
+      livePetRec = (typeof window.currentPetRecord === "function" ? window.currentPetRecord() : null) ||
+        (window.appState && window.appState.petStatus && window.appState.petStatus.pet) || null;
+    } catch (_) {}
+    if ((S.myPet && S.myPet.src) || livePetRec) {
+      var petPatch = {
+        name: (livePetRec && livePetRec.name) || (S.myPet && S.myPet.name) || (homePayload.pet && homePayload.pet.name) || "团团"
+      };
+      if (S.myPet && S.myPet.src) petPatch.src = S.myPet.src;
+      if (livePetRec && livePetRec.fullness != null && isFinite(+livePetRec.fullness)) {
+        petPatch.satiety = Math.max(0, Math.min(100, Math.round(+livePetRec.fullness)));
+      }
+      homePayload.pet = Object.assign({}, homePayload.pet || {}, petPatch);
     }
     if (Array.isArray(S.friends) && S.friends.length) {
       homePayload.visitors = S.friends.slice(0, 20).map(function (f) {
@@ -1585,6 +1601,20 @@
     ].forEach(function (cb) {
       window.TownApp[cb] = function () { saveLocalHome(); };
     });
+    window.TownApp.onFeedPet = function (satiety) {
+      saveLocalHome();
+      try {
+        var sat = Math.max(0, Math.min(100, Math.round(+satiety || 0)));
+        var rec = (typeof window.currentPetRecord === "function" ? window.currentPetRecord() : null) ||
+          (window.appState && window.appState.petStatus && window.appState.petStatus.pet) || null;
+        if (rec) {
+          rec.fullness = sat;
+          if (sat >= 50 && rec.mood === "hungry") rec.mood = "happy";
+        }
+        if (typeof window.renderPetPanel === "function") window.renderPetPanel();
+        if (typeof window.tl69Schedule === "function") window.tl69Schedule();
+      } catch (_) {}
+    };
   }
 
 

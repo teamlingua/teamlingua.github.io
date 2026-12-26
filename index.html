@@ -7227,9 +7227,9 @@ html.tl97-land-lock,html.tl97-land-lock body{overflow:hidden}
                         <span>${t("错 {v0} 次", {"v0": it.times_wrong || 1})}</span>
                         <span class="${it.mastered ? 'text-emerald-600 font-semibold' : (due ? 'text-amber-700 font-semibold' : '')}">${escapeStatusText(status)}</span>
                     </div>
-                    <div class="flex flex-wrap gap-2">
-                        ${!it.mastered ? `<button type="button" data-tl72-retry="${it.id}" onclick="startWrongBookReview('${it.id}')" class="px-3 py-1.5 rounded-lg bg-indigo-600 text-white text-[11px] font-semibold cursor-pointer">${t("立即重练")}</button>` : ''}
-                        <button type="button" onclick="removeWrongAnswer('${it.id}')" class="px-2.5 py-1 rounded-lg border border-slate-200 text-slate-600 text-[11px] font-semibold cursor-pointer">${t("移除")}</button>
+                    <div class="flex items-center justify-between gap-3 pt-1 border-t border-slate-100">
+                        <div>${!it.mastered ? `<button type="button" data-tl72-retry="${it.id}" onclick="startWrongBookReview('${it.id}')" class="px-3.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-semibold cursor-pointer">${t("立即重练")}</button>` : ''}</div>
+                        <button type="button" data-wrong-remove="${it.id}" onclick="removeWrongAnswer('${it.id}', this)" class="ml-auto px-2.5 py-1 rounded-lg border border-slate-200 text-slate-400 hover:text-rose-600 hover:border-rose-200 text-[11px] font-medium cursor-pointer transition-colors">${t("移除")}</button>
                     </div>
                 </div>`;
             }).join('');
@@ -7300,8 +7300,33 @@ html.tl97-land-lock,html.tl97-land-lock body{overflow:hidden}
         };
         window.openWrongBook = function() { window.setPracticeTab('wrongbook'); };
 
-        window.removeWrongAnswer = async function(id) {
-            if (!sb || !id) return;
+        window.removeWrongAnswer = async function(id, btnEl) {
+            if (!id) return;
+            if (btnEl && btnEl.dataset) {
+                if (btnEl.dataset.confirmArmed !== '1') {
+                    btnEl.dataset.confirmArmed = '1';
+                    btnEl.textContent = t("确认移除？");
+                    btnEl.className = "ml-auto px-2.5 py-1 rounded-lg bg-rose-600 text-white text-[11px] font-semibold cursor-pointer";
+                    clearTimeout(btnEl._armTimer);
+                    btnEl._armTimer = setTimeout(() => {
+                        if (!btnEl || !btnEl.dataset) return;
+                        delete btnEl.dataset.confirmArmed;
+                        btnEl.textContent = t("移除");
+                        btnEl.className = "ml-auto px-2.5 py-1 rounded-lg border border-slate-200 text-slate-400 hover:text-rose-600 hover:border-rose-200 text-[11px] font-medium cursor-pointer transition-colors";
+                    }, 4000);
+                    return;
+                }
+                clearTimeout(btnEl._armTimer);
+                delete btnEl.dataset.confirmArmed;
+            } else if (typeof window.confirm === 'function' && !window.confirm(t("确定要从错题本移除这道题吗？"))) {
+                return;
+            }
+            if (!sb) {
+                appState.wrongAnswers = (appState.wrongAnswers || []).filter(it => it.id !== id);
+                renderWrongBookUI();
+                showToast(t("已从错题本移除"), 'info');
+                return;
+            }
             const { error } = await sb.from('wrong_answers').delete().eq('id', id);
             if (error) {
                 showToast(t("移除失败：") + (error.message || error), 'error');
@@ -7352,7 +7377,17 @@ html.tl97-land-lock,html.tl97-land-lock body{overflow:hidden}
             appState.reviewQueue = queue;
             appState.reviewIndex = 0;
             appState.practiceTab = 'practice';
-            window.setPracticeTab('practice');
+            /* T236: keep learn tab + focus mode active so #quizCard is never hidden behind homepage */
+            try {
+                if (!document.body.classList.contains('tl69-tab-learn') && typeof window.tl69SetTab === 'function') {
+                    window.tl69SetTab('learn');
+                }
+            } catch (_) {}
+            window.setPracticeTab('practice', { noLoad: true });
+            try {
+                if (typeof window.tl69SetFocus === 'function') window.tl69SetFocus(true);
+                document.body.classList.add('tl69-focus', 'tl213-more');
+            } catch (_) {}
             const book = document.getElementById('wrongBookPanel');
             if (book) book.classList.add('hidden');
             const quiz = document.getElementById('quizCard');
@@ -7360,6 +7395,7 @@ html.tl97-land-lock,html.tl97-land-lock body{overflow:hidden}
             const reminder = document.getElementById('reviewReminderBanner');
             if (reminder) reminder.classList.add('hidden');
             loadReviewQuestionAt(0);
+            try { if (quiz && quiz.scrollIntoView) quiz.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (_) {}
         };
 
         function loadReviewQuestionAt(index) {
@@ -9284,7 +9320,8 @@ html.tl97-land-lock,html.tl97-land-lock body{overflow:hidden}
         }
         function petDisplayMood(pet) {
             if (!pet) return 'normal';
-            if (pet.mood === 'hungry' || (pet.fullness != null && pet.fullness < 30)) return 'hungry';
+            if (pet.fullness != null && pet.fullness < 30) return 'hungry';
+            if (pet.mood === 'hungry' && (pet.fullness == null || pet.fullness < 50)) return 'hungry';
             if (petDaysSinceFed(pet) >= 1) return 'missing';
             const h = aucklandHour();
             if (h >= 22 || h < 7) return 'sleepy';
@@ -10236,7 +10273,7 @@ html.tl97-land-lock,html.tl97-land-lock body{overflow:hidden}
 
             const user = appState.currentUser || {};
             const streak = window.tlStudyStreak ? window.tlStudyStreak(user) : ((pet.checkin_streak != null) ? pet.checkin_streak : (user.checkinStreak || user.streak || 0));
-            const points = (appState.petStatus && appState.petStatus.points != null) ? appState.petStatus.points : (user.points || 0);
+            const points = (user && user.points != null) ? user.points : ((appState.petStatus && appState.petStatus.points != null) ? appState.petStatus.points : 0);
             const title = (typeof getMemberNobleTitle === 'function') ? getMemberNobleTitle(user) : null;
             const titleName = (typeof titleLabelOf === 'function') ? titleLabelOf(title) : ((title && title.name) || '');
             const lang = (typeof getLang === 'function' && getLang()) || 'zh';
@@ -10679,7 +10716,7 @@ html.tl97-land-lock,html.tl97-land-lock body{overflow:hidden}
             const growthText = next ? t("{growth} / {next}（下一阶段：{v2}）", {"growth": pet.growth, "next": next, "v2": nextName}) : t("{growth}（已成年）", {"growth": pet.growth});
             if (badge) {
                 badge.textContent = stageLabel + ' · ' + t(mood.label);
-                badge.className = 'shrink-0 px-2 py-0.5 rounded-full text-[11px] font-bold ' + (pet.mood === 'happy' ? 'bg-emerald-100 text-emerald-800' : (pet.mood === 'hungry' ? 'bg-rose-100 text-rose-800' : 'bg-amber-100 text-amber-800'));
+                badge.className = 'shrink-0 px-2 py-0.5 rounded-full text-[11px] font-bold ' + (displayMoodId === 'happy' ? 'bg-emerald-100 text-emerald-800' : (displayMoodId === 'hungry' ? 'bg-rose-100 text-rose-800' : 'bg-amber-100 text-amber-800'));
             }
             const moodHtml = `<span id="petMoodOverlay" class="absolute -bottom-1 -right-1 w-8 h-8 rounded-full bg-white border border-slate-200 flex items-center justify-center text-lg shadow-xs z-10">${mood.emoji}</span>`;
             const avatar = petAvatarHtml(pet, {
@@ -12045,6 +12082,13 @@ html.tl97-land-lock,html.tl97-land-lock body{overflow:hidden}
             if (goalText) goalText.textContent = t197Pct >= 100 ? t("已达标 🎉") : `${t197Pct}%`;
             if (bar) bar.style.width = `${t197Pct}%`;
             if (ptsText) ptsText.textContent = pts;
+            try { if (appState.petStatus && u && u.points != null) appState.petStatus.points = u.points; } catch (_) {}
+            if (!window.tlCanonicalName) {
+                window.tlCanonicalName = function(usr) {
+                    if (!usr) return '';
+                    return String(usr.name || usr.display_name || usr.username || '').trim();
+                };
+            }
             if (solvedEl) solvedEl.textContent = (typeof window.tl81TodayCount === 'function') ? window.tl81TodayCount(u) : solved; // release81: single source: any answered question (even wrong) advances the 20-question ring
             if (accEl) accEl.textContent = acc;
             if (streakEl) streakEl.textContent = t("{v0} 天", {"v0": (window.tlStudyStreak ? window.tlStudyStreak(u) : (u.streak || 1))});
@@ -18374,7 +18418,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     var sc = (window.tlTitleScore ? window.tlTitleScore(me()) : 0) || pts; /* r91-title */
     for (var j = 0; j < asc.length; j++) { if (sc >= asc[j].minPoints) cur = asc[j]; else { next = asc[j]; break; } }
     /* r115: the next title unlocks when the live balance reaches it (peak only keeps the current badge), so show live points */
-    var pct = next ? Math.max(0, Math.min(100, Math.round(100 * (pts - cur.minPoints) / Math.max(1, next.minPoints - cur.minPoints)))) : 100;
+    var pct = next ? Math.max(0, Math.min(100, Math.floor(100 * pts / Math.max(1, next.minPoints)))) : 100;
     return { cur: cur, next: next, pct: pct, sc: pts, need: next ? Math.max(0, next.minPoints - pts) : 0 };
   }
   function actIcon(kind) {
@@ -19169,7 +19213,7 @@ body.tl69-tab-pet .tl71-house.open #petHouse{display:block !important}
     var sc = (window.tlTitleScore ? window.tlTitleScore(me()) : 0) || pts; /* r91-title */
     for (var i = 0; i < L.length; i++) { if (sc >= L[i].minPoints) cur = L[i]; else { next = L[i]; break; } }
     /* r115: the next title unlocks when the live balance reaches it (peak only keeps the current badge), so show live points */
-    var pct = next ? Math.max(0, Math.min(100, Math.round(100 * (pts - cur.minPoints) / Math.max(1, next.minPoints - cur.minPoints)))) : 100;
+    var pct = next ? Math.max(0, Math.min(100, Math.floor(100 * pts / Math.max(1, next.minPoints)))) : 100;
     return { cur: cur, next: next, pct: pct, sc: pts, need: next ? Math.max(0, next.minPoints - pts) : 0 };
   }
   function enhanceMe() {
@@ -25581,8 +25625,9 @@ html.tl81-sess body.tl69-landing:not(.tl69-auth) #tl69Landing{display:none !impo
     var sc0 = (u.lastActiveDate === d) ? (Number(u.solvedCount) || 0) : 0;
     var srv0 = (SRV.uid === (u.id || 'guest') && SRV.day === d) ? SRV.n : 0;
     var bk = 'tl115_b_' + (u.id || 'guest') + '_' + d, bHas = false; try { bHas = localStorage.getItem(bk) != null; } catch (_) {}
-    var b0 = (bHas ? readNum(bk) : Math.max(0, sc0 - 1)) + 1; /* every recorded answer on this device today (incl. repeats the server doesn't count) */
-    var n = Math.max(b0, sc0, srv0, hw0);
+    var base0 = Math.max(hw0, sc0, srv0, bHas ? readNum(bk) : 0);
+    var b0 = base0 + 1; /* T236: every answered question increments today's count cleanly */
+    var n = b0;
     try { localStorage.setItem(bk, String(b0)); } catch (_) {}
     try { localStorage.setItem(hwKey(u, d), String(n)); localStorage.setItem('tl79_goal_' + (u.id || 'guest') + '_' + d, String(n)); } catch (_) {}
     u.todayDate = d;
@@ -33342,7 +33387,7 @@ window.CR_ASSET_BASE = window.CR_ASSET_BASE || "cr/";
   var EMOJI = ['😊', '👍', '🎉', '❤️', '🔥', '😄', '🙌', '⭐', '😂', '🤔', '👋', '🌟'];
   var PHRASES = ['I agree!', 'Nice one!', 'Could you say that again?', 'How do you say…?'];
   var ITEMS = [["buzz","hair","清爽寸头","u",0],["bob","hair","波波头","f",0],["spiky","hair","蓬松短发","u",80],["pony","hair","高马尾","f",80],["curly","hair","棕色卷发","u",150],["bun","hair","丸子头","u",150],["side","hair","侧分油头","m",150],["twin","hair","双马尾","f",150],["wavy","hair","长卷发","f",150],["tee","top","白色T恤","u",0],["hoodie_mint","top","薄荷卫衣","u",80],["hoodie_pink","top","粉色卫衣","u",80],["stripe","top","条纹长袖","u",80],["knit_stripe","top","条纹针织衫","u",80],["knit_orange","top","橙色针织衫","u",150],["denim","top","牛仔外套","u",150],["varsity","top","薄荷棒球夹克","u",150],["blazer","top","校服西装","u",300],["khaki","bot","卡其短裤","u",0],["dshorts","bot","牛仔短裤","u",0],["jeans","bot","牛仔裤","u",80],["olive","bot","橄榄长裤","u",150],["grey","bot","灰色西裤","u",150],["plaid","bot","格纹百褶裙","f",150],["tennis","bot","白色网球裙","f",150],["yellow","bot","黄色A字裙","f",150],["none","shoe","光脚","u",0],["white","shoe","小白鞋","u",80],["mint","shoe","薄荷板鞋","u",80],["canvas","shoe","藏青帆布鞋","u",80],["red","shoe","红色帆布鞋","u",80],["orange","shoe","橙色运动鞋","u",150],["loafer","shoe","乐福鞋","u",150],["boots","shoe","棕色短靴","u",150],["mary","shoe","玛丽珍","f",150],["pink","shoe","粉色芭蕾鞋","f",150],["crop","hair","碎盖短发","m",80],["curtain","hair","中分刘海","m",150],["blond","hair","金色蓬松短发","m",150],["straight","hair","黑长直","f",150],["braid","hair","侧编麻花辫","f",150],["lowpony","hair","低马尾","f",80],["hoodie_grey","top","灰色卫衣","u",80],["cardigan","top","米白针织开衫","u",150],["tee_yellow","top","柠檬黄T恤","u",0],["navy","bot","藏青休闲裤","m",80],["cargo","bot","工装长裤","m",150],["sport","bot","运动短裤","m",0],["dskirt","bot","牛仔短裙","f",80],["tutu","bot","粉色蓬蓬纱裙","f",150],["culottes","bot","米色阔腿裤","f",150],["black","shoe","黑色帆布鞋","u",80],["rain","shoe","黄色雨靴","u",150],["dr_plaid","top","红绿格连衣裙","f",0],["dr_floral","top","碎花夏日裙","f",80],["dr_pinafore","top","牛仔背带裙","f",80],["dr_black","top","经典小黑裙","f",150],["dr_sweater","top","针织毛衣裙","f",150],["dr_resort","top","长款度假裙","f",150],["hoodie_starry","top","星空卫衣","u",200],["dr_velvet","top","丝绒小礼裙","f",300],["star_skirt","bot","星点短裙","f",200],["gold_boots","shoe","鎏金短靴","u",200]] /* memitems:begin */ /* memitems:end */;
-  var DEF = { m: { gender: 'm', hair: 'buzz', top: 'tee', bot: 'khaki', shoe: 'none' }, f: { gender: 'f', hair: 'bob', top: 'tee', bot: 'dshorts', shoe: 'none' } };
+  var DEF = { m: { gender: 'm', hair: 'buzz', top: 'tee_yellow', bot: 'khaki', shoe: 'white' }, f: { gender: 'f', hair: 'bob', top: 'dr_plaid', bot: 'dshorts', shoe: 'white' } };
   var SLOTS = [['hair', '发型'], ['top', '上衣'], ['bot', '下装'], ['shoe', '鞋子']];
   var GB = { u: '通用', f: '仅女生', m: '仅男生' };
   /* 地面可走区域（scene_hall.webp 的相对坐标，0,0 = 左上角）。服务端 spawn 落在外面时夹到区域内。 */
@@ -34624,8 +34669,23 @@ window.CR_ASSET_BASE = window.CR_ASSET_BASE || "cr/";
   }
   function dressGender(g) {
     var d = S.dress; if (d.sel.gender === g) return;
-    var fell = [], defs = normOutfit((d.defaults && d.defaults[g]) || DEF[g]);
-    SLOTS.forEach(function (s) { var it = dItem(s[0], d.sel[s[0]]); if (!it || !(it.gender === 'u' || it.gender === g)) { if (it) fell.push(it.name); d.sel[s[0]] = defs[s[0]]; } });
+    var oldG = d.sel.gender;
+    var oldDefs = normOutfit((d.defaults && d.defaults[oldG]) || DEF[oldG]);
+    var fell = [], defs = normOutfit(DEF[g]);
+    if (!dOwned(dItem('shoe', defs.shoe))) defs.shoe = 'none';
+    SLOTS.forEach(function (s) {
+      var k = s[0], curId = d.sel[k], it = dItem(k, curId);
+      var isGenericStarter = (k === 'hair' && (curId === 'buzz' || curId === 'bob' || curId === oldDefs.hair)) ||
+                             (k === 'top' && (curId === 'tee' || curId === 'tee_yellow' || curId === 'dr_plaid' || curId === oldDefs.top)) ||
+                             (k === 'bot' && (curId === 'khaki' || curId === 'dshorts' || curId === oldDefs.bot)) ||
+                             (k === 'shoe' && curId === 'none' && dOwned(dItem('shoe', 'white')));
+      if (!it || !(it.gender === 'u' || it.gender === g)) {
+        if (it) fell.push(it.name);
+        d.sel[k] = defs[k];
+      } else if (isGenericStarter) {
+        d.sel[k] = defs[k];
+      }
+    });
     d.sel.gender = g; d.req = null; renderDress(); drawDressFig(true);
     if (fell.length) toast(T(g === 'm' ? '「{names}」是女生专属，已换回默认' : '「{names}」是男生专属，已换回默认', { names: fell.map(function (x) { return T(x); }).join(isZh() ? '、' : ', ') }));
   }
@@ -34653,6 +34713,13 @@ window.CR_ASSET_BASE = window.CR_ASSET_BASE || "cr/";
         renderDress();
         toast(r.spent ? T('已解锁并保存，花了 {n} 积分', { n: r.spent }) : T('形象已保存'));
         if (S.me) { S.me.outfit = d.saved; drawPerson(S.me.id); }
+        try {
+          window.__tlSavedChatOutfit = Object.assign({}, d.saved);
+          var uid0 = (S.me && S.me.id) || (me() && me().id) || 'guest';
+          localStorage.setItem('tl_chat_outfit_v1_' + uid0, JSON.stringify(d.saved));
+          localStorage.setItem('tl_chat_outfit_v1_last', JSON.stringify(d.saved));
+          localStorage.setItem('tl_town_chat_outfit_' + uid0, JSON.stringify(d.saved));
+        } catch (_) {}
         try { window.dispatchEvent(new CustomEvent('tl-dress-saved', { detail: { outfit: Object.assign({}, d.saved), points: d.points } })); } catch (_) {}
         if (r.points != null) { d.points = +r.points; try { $('crPts').textContent = T('⭐ {n} 积分', { n: d.points }); } catch (_) {} }
         try { if (window.CR_SYNC_POINTS !== false && r.points != null && window.appState && window.appState.currentUser) { window.appState.currentUser.points = +r.points; if (typeof upsertMember === 'function') upsertMember(window.appState.currentUser); if (typeof syncCurrentUserToUI === 'function') syncCurrentUserToUI(); } } catch (_) {}
@@ -39032,22 +39099,50 @@ html[lang^="th"] [data-pw1-entry] .t2::after{content:"สำหรับสม�
   /* qq499q2:begin 月度 / 季度 / 年度 */
   var PLANS = { m: { item: 'ai_qiqi_nzd_m', price: 'NZ$4.99' }, q: { item: 'ai_qiqi_nzd_q', price: 'NZ$11.99' }, y: { item: 'ai_qiqi_nzd_y', price: 'NZ$39.99' } };
   var PC = {
-    zh: { m: '月度', q: '季度', y: '年度', dm: '1 个月', dq: '3 个月', dy: '12 个月', sq: '约省 20%', sy: '约省 33%', buy: '开通会员 ' },
-    en: { m: 'Monthly', q: 'Quarterly', y: 'Yearly', dm: '1 month', dq: '3 months', dy: '12 months', sq: 'Save ~20%', sy: 'Save ~33%', buy: 'Become a member ' }
+    zh: { m: '月度', q: '季度', y: '年度', dm: '1 个月', dq: '3 个月', dy: '12 个月', sq: '约省 20%', sy: '约省 33%', buy: '开通会员 ', renew: '续费当前套餐 ', upgrade: '升级套餐 ', sw: '切换套餐 ', cur: '当前套餐' },
+    en: { m: 'Monthly', q: 'Quarterly', y: 'Yearly', dm: '1 month', dq: '3 months', dy: '12 months', sq: 'Save ~20%', sy: 'Save ~33%', buy: 'Become a member ', renew: 'Renew current plan ', upgrade: 'Upgrade plan ', sw: 'Switch plan ', cur: 'Current plan' }
   };
-  var planSel = 'm';
+  var PLAN_RANK = { m: 1, q: 2, y: 3 };
+  function activeTier() {
+    try {
+      var u = (window.appState || {}).currentUser;
+      if (u && u.id && typeof window.tlMemberTier === 'function') {
+        var t0 = window.tlMemberTier(u.id);
+        if (t0 === 'm' || t0 === 'q' || t0 === 'y') return t0;
+      }
+      var st = window.__tlMemST && window.__tlMemST.data;
+      if (st && (st.is_member || st.active)) {
+        var p = String(st.plan || st.tier || '').toLowerCase();
+        if (p === 'y' || p === 'svip' || p.indexOf('year') >= 0 || p.indexOf('_y') >= 0) return 'y';
+        if (p === 'q' || p === 'vip+' || p.indexOf('quarter') >= 0 || p.indexOf('_q') >= 0) return 'q';
+        if (p === 'm' || p === 'vip' || p.indexOf('month') >= 0 || p.indexOf('_m') >= 0) return 'm';
+        return 'm';
+      }
+    } catch (_) {}
+    return '';
+  }
+  var planSel = 'm', planPickedByUser = false;
   try { var ps0 = sessionStorage.getItem('qq499_plan'); if (ps0 && PLANS[ps0]) planSel = ps0; } catch (_) {}
-  function setPlan(k) { if (!PLANS[k]) return; planSel = k; try { sessionStorage.setItem('qq499_plan', k); } catch (_) {} }
+  function setPlan(k) { if (!PLANS[k]) return; planSel = k; planPickedByUser = true; try { sessionStorage.setItem('qq499_plan', k); } catch (_) {} }
   function plansHtml() {
-    var c = PC[lang()];
+    var c = PC[lang()], cur = activeTier();
     return '<div class="qq499-plans" role="radiogroup">' + ['m', 'q', 'y'].map(function (k) {
-      var on = k === planSel;
-      return '<button type="button" class="qq499-plan" role="radio" aria-checked="' + on + '" data-qq499-plan="' + k + '">' +
-        (k === 'm' ? '' : '<span class="pl-s">' + esc(k === 'q' ? c.sq : c.sy) + '</span>') +
+      var on = k === planSel, isCur = cur && k === cur;
+      var topBadge = isCur
+        ? '<span class="pl-s" style="background:#16a34a;color:#fff">' + esc(c.cur) + '</span>'
+        : (k === 'm' ? '' : '<span class="pl-s">' + esc(k === 'q' ? c.sq : c.sy) + '</span>');
+      return '<button type="button" class="qq499-plan' + (isCur ? ' is-current' : '') + '" role="radio" aria-checked="' + on + '" data-qq499-plan="' + k + '">' +
+        topBadge +
         '<span class="pl-n">' + esc(c[k]) + '</span><span class="pl-p">' + PLANS[k].price + '</span><span class="pl-d">' + esc(c['d' + k]) + '</span></button>';
     }).join('') + '</div>';
   }
-  function buyLabel() { return PC[lang()].buy + PLANS[planSel].price; }
+  function buyLabel() {
+    var c = PC[lang()], cur = activeTier();
+    if (!cur) return c.buy + PLANS[planSel].price;
+    if (planSel === cur) return c.renew + PLANS[planSel].price;
+    if (PLAN_RANK[planSel] > PLAN_RANK[cur]) return c.upgrade + PLANS[planSel].price;
+    return c.sw + PLANS[planSel].price;
+  }
   function paintPlans() {
     var c = PC[lang()];
     var box = document.querySelector('#qq499Ov .qq499-plans');
@@ -39076,7 +39171,15 @@ html[lang^="th"] [data-pw1-entry] .t2::after{content:"สำหรับสม�
     html += '<!--' + planSel + lang() + '-->';
     if (g.getAttribute('data-qq499-sig') !== html) { g.innerHTML = html; g.setAttribute('data-qq499-sig', html); }
   }
-  function open() { paint(); var ov = document.getElementById('qq499Ov'); ov.hidden = false; document.documentElement.style.overflow = 'hidden'; }
+  function open() {
+    var cur = activeTier();
+    if (cur && !planPickedByUser) planSel = cur;
+    paint();
+    var ov = document.getElementById('qq499Ov');
+    ov.hidden = false;
+    document.documentElement.style.overflow = 'hidden';
+    try { if (typeof window.tl212RefreshTrialBox === 'function') window.tl212RefreshTrialBox(); } catch (_) {}
+  }
   function close() { var ov = document.getElementById('qq499Ov'); ov.hidden = true; document.documentElement.style.overflow = ''; if (location.hash === '#qiqi499') { try { history.replaceState(null, '', location.pathname + location.search); } catch (_) {} } }
   window.qq499Open = open;
   document.addEventListener('click', function (e) {
@@ -39315,10 +39418,10 @@ html[lang^="th"] [data-pw1-entry] .t2::after{content:"สำหรับสม�
 <link rel="stylesheet" href="farm/farm.css?v=f14">
 <script src="farm/farm.js?v=t225" defer></script>
 <!-- town-home: walkable Sims-style town replaces the Home street; yards still use farm -->
-<link rel="stylesheet" href="town/town.css?v=t236">
-<script src="town/mia-town.js?v=t236" defer></script>
-<link rel="stylesheet" href="town/pet-park.css?v=t236">
-<script src="town/town.js?v=t236" defer></script>
+<link rel="stylesheet" href="town/town.css?v=t237">
+<script src="town/mia-town.js?v=t237" defer></script>
+<link rel="stylesheet" href="town/pet-park.css?v=t237">
+<script src="town/town.js?v=t237" defer></script>
 <script src="town/pet-park.js?v=t223" defer></script>
 <script id="t205-shared-feed">/* t205: 搭档共享院里「喂食」喂的是共养宠物（partner_feed_pet，不扣积分），原来误走个人宠物买食物 buy_pet_food（扣积分、只加个人宠物饱食度） */
 (function () {

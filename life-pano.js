@@ -418,6 +418,9 @@
   }
   function getStreak() {
     var u = getUser(), a = getApp();
+    try {
+      if (u && typeof window.tlStudyStreak === 'function') return window.tlStudyStreak(u) || 0;
+    } catch (_) {}
     if (u && typeof u.streak === 'number') return u.streak;
     if (typeof a.streak === 'number') return a.streak;
     var el = $('tl69Streak');
@@ -1378,11 +1381,13 @@
 
   function isUserMemberCached() {
     try {
-      if (window.__MEMITEMS && typeof window.__MEMITEMS.isMember === 'function') {
-        var st = window.__tlMemST;
-        if (st && st.data && typeof st.data.is_member === 'boolean') return st.data.is_member;
-      }
       if (window.__TL_PW1_MEMBER_MOCK === true) return true;
+      var u = getUser();
+      if (u && u.id && typeof window.tlMemberTier === 'function' && window.tlMemberTier(u.id)) return true;
+      var st = window.__tlMemST;
+      if (st && st.data && (st.data.is_member === true || st.data.active === true || st.data.plan)) return true;
+      if (window.__MEMITEMS && typeof window.__MEMITEMS.isMember === 'function' && window.__MEMITEMS.isMember() === true) return true;
+      if (window.TLPW1 && window.TLPW1.state && window.TLPW1.state.is_member === true) return true;
     } catch (_) {}
     return false;
   }
@@ -1619,12 +1624,12 @@
     var isMem = isUserMemberCached();
     var coins = getCoins();
     var wrap = document.createElement('div');
-    wrap.className = 'tl212-trial-box';
+    wrap.className = 'tl212-trial-box' + (isMem ? ' is-member' : '');
     wrap.innerHTML =
       '<div class="th">🪙 300 金币兑换 3 天体验会员</div>' +
       '<div class="ts">每人每月限 1 次 · 仅 3 天体验（非整月，不自动续费）· 现有会员不可兑换</div>' +
-      '<button type="button" class="tb"' + (isMem ? ' disabled' : '') + '>' +
-        (isMem ? '你已是会员，无需兑换' : '立即兑换（当前 ' + coins + ' 金币）') +
+      '<button type="button" class="tb"' + (isMem ? ' disabled style="opacity:.52;cursor:not-allowed;filter:grayscale(.6)"' : '') + '>' +
+        (isMem ? '已是会员，暂无需兑换（当前 ' + coins + ' 金币）' : '立即兑换（当前 ' + coins + ' 金币）') +
       '</button>' +
       '<div class="ts tl212-trial-msg"></div>';
     var btn = wrap.querySelector('.tb');
@@ -1640,14 +1645,19 @@
 
   function mountTrialExchange() {
     var subCard = document.querySelector('#qq499Ov .qq499-card');
-    if (subCard && !subCard.querySelector('.tl212-trial-box')) {
+    if (subCard) {
+      var old1 = subCard.querySelector('.tl212-trial-box');
+      if (old1) old1.remove();
       subCard.appendChild(buildTrialBox());
     }
     var pw1Mem = $('pw1Mem');
-    if (pw1Mem && !pw1Mem.querySelector('.tl212-trial-box')) {
+    if (pw1Mem) {
+      var old2 = pw1Mem.querySelector('.tl212-trial-box');
+      if (old2) old2.remove();
       pw1Mem.appendChild(buildTrialBox());
     }
   }
+  window.tl212RefreshTrialBox = mountTrialExchange;
 
   /* ---------------- 5. COINS TERMINOLOGY: 积分 -> 金币 (SAFE USER-FACING ONLY) ---------------- */
   function replaceCoinsText(root) {
