@@ -590,7 +590,15 @@ const YARD_CATALOG = [
   { kind: "lights", name: "灯串", cat: "灯光", price: 120, value: 90, color: "#ffd166", w: 4, d: 1 },
   { kind: "pethouse", name: "宠物屋", cat: "宠物", price: 180, value: 120, color: "#e2725b", w: 1.8, d: 1.8 },
   { kind: "snowman", name: "雪人", cat: "季节", price: 80, value: 75, color: "#eaf6fb", w: 1.4, d: 1.4 },
-  { kind: "pumpkin", name: "南瓜灯", cat: "季节", price: 65, value: 65, color: "#f28c28", w: 1.3, d: 1.3 }
+  { kind: "pumpkin", name: "南瓜灯", cat: "季节", price: 65, value: 65, color: "#f28c28", w: 1.3, d: 1.3 },
+  { kind: "teaset", name: "花园茶座", cat: "休闲", price: 150, value: 105, color: "#c99a63", w: 2.6, d: 2.2 },
+  { kind: "eggchair", name: "吊篮椅", cat: "休闲", price: 210, value: 135, color: "#c99a63", w: 1.8, d: 1.8 },
+  { kind: "tent", name: "露营帐篷", cat: "休闲", price: 230, value: 145, color: "#e8b4c8", w: 2.8, d: 2.6 },
+  { kind: "firepit", name: "篝火石圈", cat: "休闲", price: 170, value: 115, color: "#e2725b", w: 3.2, d: 1.8 },
+  { kind: "flowercart", name: "鲜花推车", cat: "景观", price: 160, value: 110, color: "#b98a58", w: 2.4, d: 1.5 },
+  { kind: "birdbath", name: "鸟浴池", cat: "景观", price: 110, value: 85, color: "#bfe9f7", w: 1.4, d: 1.4 },
+  { kind: "windmill", name: "风车摆件", cat: "景观", price: 260, value: 160, color: "#e2725b", w: 1.8, d: 1.8 },
+  { kind: "stonelantern", name: "日式石灯笼", cat: "灯光", price: 95, value: 80, color: "#ffc93c", w: 1, d: 1 }
 ];
 const YARD_CATS = ["全部", "休闲", "景观", "灯光", "宠物", "季节"];
 const yardCatalogItem = kind => YARD_CATALOG.find(i => i.kind === kind);
@@ -1133,6 +1141,8 @@ const KIT_NAMES = [
   "yard-bench","yard-swing","yard-picnic","yard-hammock","yard-bbq","yard-gazebo",
   "yard-flowerbed","yard-arch","yard-yardlamp","yard-lights","yard-pethouse","yard-snowman",
   "yard-pumpkin","yard-wishtree","yard-umbrella","yard-planter",
+  "yard-teaset","yard-eggchair","yard-tent","yard-firepit","yard-flowercart","yard-birdbath",
+  "yard-windmill","yard-stonelantern",
   "furn-sofa","furn-tv","furn-table","furn-rug","furn-dining","furn-kitchen","furn-bed",
   "furn-wardrobe","furn-mirror","furn-bookshelf","furn-desk","furn-chair","furn-piano",
   "furn-plant","furn-lamp","furn-cattree","furn-toybox","furn-cushion","furn-sidetable","furn-shelf",
@@ -3506,9 +3516,12 @@ function drawYardItem(c, it, time) {
     hammock:["yard-hammock",158], bbq:["yard-bbq",104], gazebo:["yard-gazebo",218],
     flowerbed:["yard-flowerbed",122], arch:["yard-arch",122], yardlamp:["yard-yardlamp",62],
     lights:["yard-lights",164], pethouse:["yard-pethouse",122], snowman:["yard-snowman",92],
-    pumpkin:["yard-pumpkin",88], wishtree:["yard-wishtree",150], planter:["yard-planter",122] }[it.kind];
+    pumpkin:["yard-pumpkin",88], wishtree:["yard-wishtree",150], planter:["yard-planter",122],
+    teaset:["yard-teaset",150], eggchair:["yard-eggchair",120], tent:["yard-tent",160],
+    firepit:["yard-firepit",160], flowercart:["yard-flowercart",140], birdbath:["yard-birdbath",90],
+    windmill:["yard-windmill",120], stonelantern:["yard-stonelantern",70] }[it.kind];
   if (kitKind && clayReady(kitKind[0])) {
-    const stoneKinds = ["gazebo","bbq","pethouse","bench","arch"];
+    const stoneKinds = ["gazebo","bbq","pethouse","bench","arch","firepit","stonelantern"];
     const pad = groundPatch(c, it.x + .04, it.y + .04, it.w - .08, it.d - .08, .2,
       stoneKinds.includes(it.kind) ? "rgba(231,216,180,.72)" : "rgba(190,230,160,.34)",
       stoneKinds.includes(it.kind) ? "rgba(170,138,92,.58)" : "rgba(105,165,80,.42)", 2.2);
