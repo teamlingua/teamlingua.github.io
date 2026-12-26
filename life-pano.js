@@ -757,20 +757,21 @@
     var wrong = getWrongCount();
     var ds = getEffectiveDailyState();
     var bonusHtml = '';
+    var en = tl212IsEn();
     if (ds.claimed) {
-      bonusHtml = '<div class="tl212-bonus-bar claimed"><span>🎉 今日任务全部完成，已额外奖励 <b>+50 金币</b></span></div>';
+      bonusHtml = '<div class="tl212-bonus-bar claimed"><span style="display:inline-flex;align-items:center;gap:6px"><span>🎉</span><span>' + (en ? 'All daily tasks done! Bonus claimed: <b>+50 Coins</b>' : '今日任务全部完成，已额外奖励 <b>+50 金币</b>') + '</span></span></div>';
     } else if (ds.allDone) {
       bonusHtml =
         '<div class="tl212-bonus-bar">' +
-          '<span>' + esc(bonusClaimInFlight ? '正在发放 +50 金币…' : (bonusLastErr || '今日任务已全部完成，额外奖励 +50 金币')) + '</span>' +
+          '<span>' + esc(bonusClaimInFlight ? (en ? 'Sending +50 Coins…' : '正在发放 +50 金币…') : (bonusLastErr || (en ? 'All daily tasks done! Claim +50 Coins' : '今日任务已全部完成，额外奖励 +50 金币'))) + '</span>' +
           '<button type="button" class="tl212-bonus-btn" data-tl212="claim-daily-bonus"' + (bonusClaimInFlight ? ' disabled' : '') + '>' +
-            (bonusClaimInFlight ? '发放中…' : '领取 +50 金币') +
+            (bonusClaimInFlight ? (en ? 'Claiming…' : '发放中…') : (en ? 'Claim +50 Coins' : '领取 +50 金币')) +
           '</button>' +
         '</div>';
     } else {
       bonusHtml =
         '<div class="tl212-bonus-bar">' +
-          '<span>🪙 全部完成额外奖励 <b>+50 金币</b>（每日 1 次）</span>' +
+          '<span style="display:inline-flex;align-items:center;gap:6px"><span style="flex:none;line-height:1">🪙</span><span>' + (en ? 'Finish all for bonus <b>+50 Coins</b> (1×/day)' : '全部完成额外奖励 <b>+50 金币</b>（每日 1 次）') + '</span></span>' +
           '<span>' + ds.count + '/5</span>' +
         '</div>';
     }
@@ -1618,6 +1619,12 @@
     }
   }
 
+  function tl212IsEn() {
+    try {
+      var l = (document.documentElement && document.documentElement.lang) || localStorage.getItem('tl_lang') || (window.getLang && window.getLang()) || 'zh';
+      return String(l).toLowerCase().indexOf('en') === 0;
+    } catch (_) { return false; }
+  }
   /* ---------------- 4. 300 金币 -> 3-DAY TRIAL MEMBERSHIP ---------------- */
   function openSubscribeModal() {
     var ov = $('qq499Ov');
@@ -1694,13 +1701,16 @@
   function buildTrialBox() {
     var isMem = isUserMemberCached();
     var coins = getCoins();
+    var en = tl212IsEn();
     var wrap = document.createElement('div');
     wrap.className = 'tl212-trial-box' + (isMem ? ' is-member' : '');
     wrap.innerHTML =
-      '<div class="th">🪙 300 金币兑换 3 天体验会员</div>' +
-      '<div class="ts">每人每月限 1 次 · 仅 3 天体验（非整月，不自动续费）· 现有会员不可兑换</div>' +
+      '<div class="th" style="display:inline-flex;align-items:center;gap:6px"><span>🪙</span><span>' + (en ? 'Redeem 300 Coins for 3-Day Trial VIP' : '300 金币兑换 3 天体验会员') + '</span></div>' +
+      '<div class="ts">' + (en ? 'Limit 1×/month · 3-day trial only (no auto-renewal) · Not available to active members' : '每人每月限 1 次 · 仅 3 天体验（非整月，不自动续费）· 现有会员不可兑换') + '</div>' +
       '<button type="button" class="tb"' + (isMem ? ' disabled style="opacity:.52;cursor:not-allowed;filter:grayscale(.6)"' : '') + '>' +
-        (isMem ? '已是会员，暂无需兑换（当前 ' + coins + ' 金币）' : '立即兑换（当前 ' + coins + ' 金币）') +
+        (isMem
+          ? (en ? 'Active member · No redemption needed (' + coins + ' coins)' : '已是会员，暂无需兑换（当前 ' + coins + ' 金币）')
+          : (en ? 'Redeem now (' + coins + ' coins)' : '立即兑换（当前 ' + coins + ' 金币）')) +
       '</button>' +
       '<div class="ts tl212-trial-msg"></div>';
     var btn = wrap.querySelector('.tb');

@@ -25,7 +25,7 @@
    目前均为装饰 + toast「功能即将开放」，真实功能想好后接 onOpenFeature 即可。
    家园（整体方案）：普通与会员地基同为整个岛面 34×34，普通另一半雾面
    锁定（不可布置/走入，点击弹会员权益），会员全开；庭院风格整套融合进
-   院子（地面/步道/围栏/植物/装饰/水景），非会员默认中式小院，海边/樱花/
+   院子（地面/步道/围栏/植物/装饰/水景），非会员默认田园小院，海边/樱花/
    森林为会员专享。初始青草地 + 可用半区一角的房子，外圈木栏杆、院门临路；
    房子、菜地、设施、树木、留言牌、邮箱、稻草人全部可移动（拖动网格吸附/
    占地碰撞/旋转/收回仓库，onMoveItem 含 house；普通只能摆可用半区），
@@ -531,7 +531,7 @@ const SEEDS = {
   pumpkin:    { word: "pumpkin",    cn: "南瓜", growSec: 120, price: 16, sell: 16, yield: 2, color: "#e8762d", leaf: "#3f9e4d" }
 };
 const HOME_THEMES = {
-  chinese: { name: "中式小院", desc: "青石板、松树红花、石灯笼与红灯笼，非会员默认", tree: "pine", tree2: "round",
+  chinese: { name: "田园小院", desc: "青石小径、绿树繁花与暖光庭院灯，非会员默认", tree: "pine", tree2: "round",
              memberOnly: false, tint: "rgba(72,128,92,.10)", path: "#9db8a4",
              fence: ["#6d4a2f", "#8a5a3b", "#c94f3d"],
              swatch: "linear-gradient(160deg,#e8dcc2 0 30%,#9db8a4 30% 55%,#5da843 55%)" },
@@ -688,10 +688,8 @@ const state = {
       { id: "f-shelf2", kind: "bookshelf", floor: 2, x: 30.3, y: 17.3 },
       { id: "f-piano", kind: "piano", floor: 2, x: 27.3, y: 22.3 },
       { id: "f-mirror", kind: "mirror", floor: 2, x: 13.7, y: 25.7 },
-      { id: "f-rug2", kind: "rug", floor: 2, x: 19.7, y: 23.7 },
       { id: "f-chair2", kind: "chair", floor: 2, x: 23.9, y: 28.9 },
       { id: "f-lamp2", kind: "lamp", floor: 2, x: 18.9, y: 20.3 },
-      { id: "f-cat", kind: "cattree", floor: 2, x: 31.1, y: 28.3 },
       { id: "f-toy2", kind: "toybox", floor: 2, x: 28.7, y: 31.7 },
       { id: "f-plant2", kind: "plant", floor: 2, x: 32.5, y: 32.3 }
     ],
@@ -710,9 +708,7 @@ const state = {
       { id: "nf-desk", kind: "desk", floor: 2, x: 23.4, y: 14.8 },
       { id: "nf-piano", kind: "piano", floor: 2, x: 21.8, y: 19.6 },
       { id: "nf-mirror", kind: "mirror", floor: 2, x: 13.7, y: 21.8 },
-      { id: "nf-rug2", kind: "rug", floor: 2, x: 16.8, y: 19.8 },
       { id: "nf-chair", kind: "chair", floor: 2, x: 17.8, y: 22.4 },
-      { id: "nf-cat", kind: "cattree", floor: 2, x: 24.9, y: 24.9 },
       { id: "nf-plant2", kind: "plant", floor: 2, x: 26.5, y: 24.6 }
     ]
     }
@@ -1010,18 +1006,18 @@ function inRoomLocked(gx, gy) {
 }
 const cottageZoom = () => view.w > 760 ? .7 : Math.min(.31, Math.max(.22, (view.w - 22) / 1500));   // 总轮廓一致，手机端完整显示不裁切
 const cottageSpawn = () => { const u = roomRect().usable; return [u.x + 2.3, u.y + u.h - 2.1]; };
-const cottagePetHome = () => { const u = roomRect().usable; return [u.x + u.w - 2.3, u.y + u.h - 2.3]; };
+const cottagePetHome = () => { const u = roomRect().usable; return [u.x + u.w * 0.54, u.y + u.h * 0.62]; };
 function cottagePetAnchors() {
   const u = roomRect().usable;
-  return [[u.x + u.w - 2.3, u.y + u.h - 2.3], [u.x + u.w - 5.2, u.y + u.h - 3.4],
-          [u.x + 4.6, u.y + u.h - 4.2], [u.x + u.w / 2 + 1.5, u.y + u.h / 2 + 3.4]];
+  return [[u.x + u.w * 0.54, u.y + u.h * 0.62], [u.x + u.w * 0.36, u.y + u.h * 0.68],
+          [u.x + u.w * 0.64, u.y + u.h * 0.52], [u.x + u.w * 0.48, u.y + u.h * 0.74]];
 }
 /* 楼梯：北拐角窄 L 形黏土梯，不占房间中心。沿西北墙上行 -> 拐角
    转角平台 -> 沿东北墙上行到二楼；两层楼梯口同位置。stairRect 为
    包围盒（点击/标签），实际占地是两条窄梯段（stairBlockRects）。 */
 function stairRect() {
   const u = roomRect().usable;
-  return { x: u.x + .25, y: u.y + .25, w: 3.6, h: 3.6 };
+  return { x: u.x + .55, y: u.y + .55, w: 3.3, h: 3.3 };
 }
 function stairBlockRects() {
   const s = stairRect();
@@ -4504,15 +4500,15 @@ function drawStairs(c, time) {
     if (runner === "a") runnerTop(x + .32, y + .05, .41, d - .1, h + 2.5);
     else if (runner === "b") runnerTop(x + .05, y + .32, w - .1, .41, h + 2.5);
   };
-  /* 下行梯段：沿西北墙由南向北上行（5 级窄梯） */
+  /* 下行梯段：沿西北墙由南向北上行（5 级窄梯，与墙面留出安全间距防穿墙） */
   for (let i = 0; i < 5; i++)
-    tread(x0, y0 + 3.6 - (i + 1) * .46, 1.05, .5, 16 + i * 10, i, "a");
+    tread(x0, y0 + 3.3 - (i + 1) * .42, 1.0, .46, 14 + i * 9, i, "a");
   /* 转角平台 */
-  isoBox(c, x0, y0, 1.3, 1.3, 66, "#f0d2a0", "#c99a63", "#a87a4c");
-  runnerTop(x0 + .3, y0 + .3, .7, .7, 68.5);
-  /* 上行梯段：沿东北墙由西向东上行到二楼（5 级窄梯） */
+  isoBox(c, x0, y0, 1.2, 1.2, 58, "#f0d2a0", "#c99a63", "#a87a4c");
+  runnerTop(x0 + .28, y0 + .28, .64, .64, 60.5);
+  /* 上行梯段：沿东北墙由西向东上行到二楼（5 级窄梯，高度低于墙顶不撞墙） */
   for (let i = 0; i < 5; i++)
-    tread(x0 + 1.3 + i * .46, y0, .5, 1.05, 76 + i * 10, i, "b");
+    tread(x0 + 1.2 + i * .42, y0, .46, 1.0, 66 + i * 7, i, "b");
   /* 内侧扶手：圆头立柱 + 双层扶手杆，沿 L 形内边走 */
   const rail = pts => {
     pts.forEach(([gx, gy, baseH, topH]) => {
@@ -6680,7 +6676,7 @@ function switchMembership(membership) {
   }
   const apply = () => {
     state.home.membership = membership;
-    if (membership === "normal") state.home.theme = "chinese";   // 非会员默认中式小院
+    if (membership === "normal") state.home.theme = "chinese";   // 非会员默认田园小院
     state.home.decorateMode = false; state.home.paveMode = false; selectOwnedItem(null, null);
     normalizeOwnedItems();               // 同步当前规格的院子/家具布局
     syncFarmOnSwitch();                  // 已摆菜地在另一规格也有一份位置
@@ -7582,7 +7578,7 @@ function openMembership(reason) {
     : reason === "house-expansion" || reason === "cottage"
       ? "屋里另一半已锁定，开通会员解锁更大面积，室内扩大一倍"
     : themeKey && HOME_THEMES[themeKey]
-      ? "「" + HOME_THEMES[themeKey].name + "」是会员专享风格，非会员默认中式小院"
+      ? "「" + HOME_THEMES[themeKey].name + "」是会员专享风格，非会员默认田园小院"
       : "会员专享内容，开通后立即解锁";
   const body = $("membershipBody"); body.innerHTML = "";
   const hero = el("div", "memberHero");
@@ -7594,7 +7590,7 @@ function openMembership(reason) {
   const grid = el("div", "benefitGrid");
   [["地基另一半解锁", "34×34 整院都能布置、走动和铺路，房子想摆哪就摆哪"],
    ["室内扩大一倍", "普通可用一半不变、另一半锁定，会员一楼二楼整间全开，多出餐厨/阅读/宠物分区"],
-   ["四种庭院风格", "中式小院之外，海边、樱花、森林整套装饰落进院子"],
+   ["四种庭院风格", "田园小院之外，海边、樱花、森林整套装饰落进院子"],
    ["会员设施", "泳池、喷泉、凉亭、许愿树都能摆进院子"]].forEach(([t, d]) => {
     const card = el("div", "benefitCard");
     card.append(el("b", null, t), el("span", null, d));
@@ -7678,7 +7674,7 @@ function buildTheme() {
   const note = el("p", "ruleNote",
     isMemberYard()
       ? "会员地基 34×34 整块全开，室内面积是普通 2 倍且全部开放；四种庭院风格都能换。房子、菜地、设施可移动，石头路可自铺。"
-      : "普通地基同为 34×34，可用一半、另一半锁定；房子外面和会员一样，进屋后可用一半不变、另一半锁定，开通会员解锁更大面积。非会员默认中式小院。");
+      : "普通地基同为 34×34，可用一半、另一半锁定；房子外面和会员一样，进屋后可用一半不变、另一半锁定，开通会员解锁更大面积。非会员默认田园小院。");
   note.style.margin = "0 2px 13px";
   specBox.appendChild(note);
   const grid = $("themeGrid"); grid.innerHTML = "";
@@ -8163,6 +8159,7 @@ function handleCottageClick(sx, sy) {
   }
   toast(state.home.floor === 2 ? "点地板走动，点拐角楼梯回一楼" : "点地板走动，点拐角楼梯上下楼，点房门回院子");
 }
+function isEnLang() { try { var l = (window.getLang && window.getLang()) || localStorage.getItem("tl_lang") || document.documentElement.lang || "zh"; return String(l).toLowerCase().indexOf("en") === 0; } catch (_) { return false; } }
 function handleClick(sx, sy) {
   if (state.scene === "home") { handleHomeClick(sx, sy); return; }
   if (state.scene === "cottage") { handleCottageClick(sx, sy); return; }
@@ -8208,11 +8205,35 @@ function handleClick(sx, sy) {
     if (Math.hypot(po.x - w.gx, po.y - w.gy) < 1.5 ||
         Math.hypot(sign.x - sx, sign.y - sy) < 56 * view.zoom + 14) { switchZone(po.to); return; }
   }
-  /* 小镇中心四区方向牌：纯装饰指示，点击不跳转、不弹面板、也不触发行走 */
+  /* 小镇中心四区方向牌：点击显示各区方向导览提示 */
   if (state.zone === "center") {
     const sp = project(22.6, 16.6);
     if (Math.abs(sx - sp.x) < 64 * view.zoom &&
-        sy > sp.y - 140 * view.zoom && sy < sp.y + 10 * view.zoom) return;
+        sy > sp.y - 140 * view.zoom && sy < sp.y + 10 * view.zoom) {
+      toast(isEnLang()
+        ? "🧭 Town Signpost: N Hilltop Garden · W Seaview Bay · E Market Street · S Forest Valley"
+        : "🧭 小镇中心路标：北去山顶花园 · 西去海景湾 · 东去中心商业街 · 南去森林溪谷");
+      return;
+    }
+  }
+  /* 中心广场与街区装饰地标（喷泉、野餐垫、花坛、迎客 Qiqi、摊位等）点击有友好互动反馈 */
+  const DECOR_INFO = {
+    fountain: ["⛲ 中心许愿喷泉：听着水声背单词，今天也会好运满满！", "⛲ Central Wishing Fountain: Take a breather and make a wish!"],
+    picnic:   ["🧺 草坪野餐垫：阳光正好，坐下来歇一会儿吧～", "🧺 Picnic Blanket: Sunny spot to relax between practice sessions!"],
+    planter:  ["🌸 街区花坛：小镇居民一起打理的四季花坛。", "🌸 Town Flowerbed: Seasonal blooms cared for by town neighbors."],
+    fox:      ["🦊 奇奇在这里迎客：欢迎来到 TeamLingua 小镇！", "🦊 Qiqi welcomes you to TeamLingua Town!"],
+    stall:    ["🎪 集市小摊：逛逛小镇集市，每天都有新鲜好物。", "🎪 Market Stall: Browse the town market for daily surprises!"]
+  };
+  for (const d of (zone.decor || [])) {
+    const info = DECOR_INFO[d.kind];
+    if (!info) continue;
+    const dp = project(d.x, d.y);
+    const hitR = (d.kind === "fountain" || d.kind === "stall") ? 56 * view.zoom : 40 * view.zoom;
+    if (Math.hypot(sx - dp.x, sy - (dp.y - 18 * view.zoom)) < hitR || Math.hypot(w.gx - d.x, w.gy - d.y) < 1.35) {
+      walkNear(d.x, d.y);
+      toast(isEnLang() ? info[1] : info[0]);
+      return;
+    }
   }
   /* 小镇中心：车站传送点 + 装饰功能（靠南的优先，避免误吞前方小路） */
   const featureHits = [...zone.features].sort((a, b) => (b.y + b.h) - (a.y + a.h));

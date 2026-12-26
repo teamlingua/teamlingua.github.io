@@ -44,18 +44,18 @@
       title: 'How it works & coin rules',
       how: 'How it works',
       howL: [
-        'Tap 「想多练」(Practice more) under Today\'s tasks on the home page. Filter by listening, speaking, reading, writing or dictation; with no filter, questions are mixed, and there is no question limit. You can also open 「我的人生」 from the Qiqi card and practise through the story.',
+        'Tap "Practice more" under Today\'s tasks on the home page. Filter by listening, speaking, reading, writing or dictation; with no filter, questions are mixed, and there is no question limit. You can also open "My Life" from the Qiqi card and practise through the story.',
         'Finishing any 1 question keeps your streak 🔥.',
         'At the same level, after 15 questions you move up if your last-15 accuracy is 80% or more, and down if it is below 40% (same-day repeats and wrong-book reviews do not count). There are 5 levels, each with 3 sub-levels: Lv.1 (A1) to Lv.5 (C1).',
-        'For speaking, speak first and then tap 「标记已练习」 to earn coins. Without a microphone you can use self-assessed read-along, which does not count for speaking stats or coins.',
-        'New to English? Start with 「🌱 零基础」.',
+        'For speaking, speak first and then tap "Mark as practiced" to earn coins. Without a microphone you can use self-assessed read-along, which does not count for speaking stats or coins.',
+        'New to English? Start with "🌱 Beginner".',
         'Wrong answers go to the wrong-answer book. Retry right away or review on the 1/3/7/14-day plan.'
       ],
       coin: 'How to earn coins',
       coinL: [
         '+1 coin for each correct answer. The same question answered again on the same day (NZ time) earns nothing; coins from answers are capped at 300 per day.',
         'There are four daily tasks: main story, harvesting, feeding your pet, and reviewing mistakes. Finish all four to get +50 coins, once a day.',
-        'Every 5 questions in 「想多练」 drops a coin chest worth 3–10 coins at random. Chest tiers by set of 5: 1st iron, 2nd copper, 3rd silver, 4th gold, 5th and later platinum.',
+        'Every 5 questions in "Practice more" drops a coin chest worth 3–10 coins at random. Chest tiers by set of 5: 1st iron, 2nd copper, 3rd silver, 4th gold, 5th and later platinum.',
         'Study 20 minutes in a day to get +10 coins.',
         'Streaks: +20 coins every 7 days, +100 more every 30 days; each milestone is rewarded once.',
         'Chat room: +1 for an English message of 5+ words, +5 for answering a topic, +1 when liked. Daily cap: 20 coins, 40 for members.',

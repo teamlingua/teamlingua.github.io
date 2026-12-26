@@ -206,10 +206,54 @@ function renderCards() {
     };
     $('tab-cards').onkeydown = function (e) { if (e.key === 'Enter') { var el = e.target.closest && e.target.closest('.mini[data-w]'); if (el) showCard(+el.getAttribute('data-w')); } };
     /* card-modal end */
-    if (!me.is_guest) rpc('pk_my_wrong').then(function (ids) { $('wrongBox').innerHTML = ids && ids.length ? '<div class="wrongs">' + ids.map(function (id) { var w = W[id - 1]; return w ? '<span><b>' + esc(w[0]) + '</b> ' + esc(w[1]) + '</span>' : ''; }).join('') + '</div>' : '<div class="empty">还没有错词，继续保持</div>'; }).catch(function () { $('wrongBox').innerHTML = '<div class="empty">加载失败</div>'; });
+    if (!me.is_guest) rpc('pk_my_wrong').then(function (ids) {
+      var list = (ids || []).filter(function (id) { return !!W[id - 1]; });
+      if (!list.length) { $('wrongBox').innerHTML = '<div class="empty">还没有错词，继续保持</div>'; return; }
+      $('wrongBox').innerHTML = '<div class="wrongs">' + list.map(function (id) { var w = W[id - 1]; return '<span><b>' + esc(w[0]) + '</b> ' + esc(w[1]) + '</span>'; }).join('') + '</div>' +
+        '<div class="wrong-rev-bar"><span style="font-size:12.5px;color:#6B5744">共 ' + list.length + ' 个错词</span><button type="button" class="wrong-rev-btn" id="pkWrongReviewBtn">🔁 开始复习</button></div>';
+      var rb = $('pkWrongReviewBtn');
+      if (rb) rb.onclick = function () { startWrongReview(list); };
+    }).catch(function () { $('wrongBox').innerHTML = '<div class="empty">加载失败</div>'; });
   }).catch(function (e) { $('tab-cards').innerHTML = '<div class="card empty">' + errMsg(e) + '</div>'; });
 }
 /* card-modal begin */
+
+/* t239: interactive wrong-words review modal */
+function startWrongReview(ids) {
+  var list = (ids || []).filter(function (id) { return !!W[id - 1]; });
+  if (!list.length) { toast('还没有错词'); return; }
+  var idx = 0, revealed = false;
+  function paint(box, close) {
+    var w = W[list[idx] - 1];
+    var ex = w[3] || ('I am reviewing the word "' + w[0] + '".');
+    box.innerHTML = '<div class="cmodal" style="text-align:center">' +
+      '<div style="font-size:12px;color:#6B5744;margin-bottom:6px">错词复习 · ' + (idx + 1) + ' / ' + list.length + '</div>' +
+      '<div class="wcard big"><div class="en">' + esc(w[0]) + '</div>' +
+      (revealed ? '<div class="zh">' + esc(w[1]) + '</div>' : '<div class="zh" style="opacity:.45">点击下方显示释义</div>') +
+      '</div>' +
+      '<div style="display:flex;gap:8px;justify-content:center;margin-top:10px">' +
+        '<button type="button" class="btn g sm" id="wrSpk" style="width:auto;padding:8px 14px">🔊 听发音</button>' +
+        (!revealed ? '<button type="button" class="btn p sm" id="wrRev" style="width:auto;padding:8px 16px">显示释义</button>'
+                   : '<button type="button" class="btn p sm" id="wrNext" style="width:auto;padding:8px 16px">' + (idx + 1 < list.length ? '下一个 ›' : '完成复习 ✓') + '</button>') +
+      '</div>' +
+      (revealed ? '<div class="cex" style="margin-top:10px"><div class="e">' + esc(ex) + '</div></div>' : '') +
+      '<button type="button" class="btn sm mt" id="wrClose" style="background:#EFE6D5;color:#5C4A36;margin-top:10px">结束复习</button></div>';
+    box.querySelector('#wrSpk').onclick = function () { speak(w[0]); };
+    box.querySelector('#wrClose').onclick = close;
+    var rv = box.querySelector('#wrRev');
+    if (rv) rv.onclick = function () { revealed = true; paint(box, close); };
+    var nx = box.querySelector('#wrNext');
+    if (nx) nx.onclick = function () {
+      if (idx + 1 < list.length) { idx++; revealed = false; paint(box, close); speak(W[list[idx] - 1][0]); }
+      else { close(); toast('🎉 本轮 ' + list.length + ' 个错词复习完成！'); }
+    };
+  }
+  modal('<div id="wrHost"></div>', function (box, close) {
+    paint(box, close);
+    speak(W[list[0] - 1][0]);
+  });
+}
+
 function showCard(id) {
   var w = W[id - 1]; if (!w) return;
   var rar = RAR[id] || 'n', ex = w[3] || ('I learned the word "' + w[0] + '" today.'), exz = w[3] ? (w[4] || '') : ('我今天学了「' + w[1] + '」这个词。');

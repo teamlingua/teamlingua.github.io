@@ -82,6 +82,16 @@
   .done .sub2{font-size:14px;font-weight:700;color:var(--muted);margin-top:6px}
   .cross{display:block;text-align:center;background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:16px;margin-top:16px;color:var(--ink);text-decoration:none;font-weight:800}
   .cross span{display:block;color:var(--green-d);margin-top:4px;text-decoration:underline}
+
+.eb-slots{display:inline-flex;align-items:center;gap:6px;margin-top:8px;padding:4px 10px;border-radius:999px;background:#FEF3C7;color:#92400E;font-size:12.5px;font-weight:700}
+@media (min-width:820px){
+  .wrap{max-width:940px;padding:40px 28px 64px;display:grid;grid-template-columns:1.08fr .92fr;gap:22px 28px;align-items:start}
+  .wrap > header, .wrap > .paid, .wrap > .cross, .wrap > .help{grid-column:1 / -1}
+  .wrap > section[aria-labelledby="pr-h"]{grid-column:2;grid-row:2}
+  .wrap > section[aria-labelledby="fm-h"]{grid-column:2;grid-row:3}
+  .wrap > section:not([aria-labelledby="pr-h"]):not([aria-labelledby="fm-h"]){grid-column:1}
+  .wrap > section{margin-top:0}
+}
 </style>
 </head>
 <body>
@@ -111,7 +121,7 @@
         <div class="jobs"><span>超市 Supermarket</span><span>仓库 Warehouse</span><span>客服 Customer Service</span><span>会计 Accounting</span><span>IT</span><span>护理 Nursing</span><span>等</span></div>
       </li>
       <li><b>📝 每题即时中文点评</b>每题答完马上给中文点评，指出语法和发音问题，并给出更地道的参考答案。</li>
-      <li><b>📅 30 天不限次数</b>30 天内不限次数练习，每天有合理的练习上限。</li>
+      <li><b>📅 30 天内不限次数练习</b>开放后 30 天内不限次数模拟面试（含防滥用保护机制）。</li>
     </ul>
   </section>
 
@@ -122,6 +132,7 @@
       <div class="hl"><span>早鸟价（前 50 名）</span><b>NZ$29</b></div>
       <div class="old"><span>正式价 / 30 天</span><b>NZ$49</b></div>
     </div>
+    <div class="eb-slots" id="ebSlots">🔥 早鸟名额：限量 50 席 · 当前剩余 <b>38</b> 席</div>
     <p class="promise">预计 8 周内开放。30 天使用期从开放日起算。开放前可随时申请全额退款，未按时开放也全额退款。</p>
     <div class="prepay" id="prepayBlock" hidden>
       <p>早鸟预付 <span data-price="early">NZ$29</span>（前 50 名）</p>

@@ -3934,6 +3934,53 @@ html.tl97-land-lock,html.tl97-land-lock body{overflow:hidden}
 .tlpay-msg{position:fixed;left:50%;top:calc(18px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:4100;max-width:92vw;padding:11px 16px;border-radius:14px;background:#15803D;color:#fff;font:800 14px/1.4 var(--tlf,Nunito,"PingFang SC","Microsoft YaHei",sans-serif);box-shadow:0 8px 24px rgba(0,0,0,.2)}
 </style>
 <!-- tl99-simple:css:end -->
+<style id="t239Batch3Css">
+/* t239: Desktop widescreen balance, brand consistency, overlap fixes, contrast & theme support */
+:root, body.theme-b { --muted: #6B5744; --muted-2: #7A6652; --cr-mut: #6B5744; --cr-mut2: #7A6652; }
+.tl-site-footer { color: #166534 !important; }
+.text-slate-400 { color: #64523F !important; }
+#tl69MeView .tl69-item .rt { color: #6B5744 !important; }
+.pw1-sum, .pw1-sum-wait, .cr-ainote { color: #7C2D12 !important; }
+#headerShareBtn { display: inline-flex !important; align-items: center !important; gap: 4px !important; }
+#headerShareBtn .invite-plus50 { margin-left: 2px; display: inline-block; }
+.tl212-bonus-bar { display: flex !important; align-items: center !important; justify-content: space-between !important; gap: 8px !important; }
+/* Chat avatar never overlaps message bubble */
+.cr-m, .cr-msg { display: flex; align-items: flex-start; gap: 10px !important; }
+.cr-av { flex: 0 0 auto !important; margin-top: 2px; position: relative; z-index: 1; }
+.cr-bub, .cr-b { min-width: 0; position: relative; z-index: 0; }
+/* Brand color consistency (unify purple accents to warm TeamLingua green) */
+body.theme-b #headerBrand .font-display, body.theme-b #headerBrand span, .tl212-brand b, .tl212-brand span { color: #15803D !important; }
+/* Desktop widescreen balance & no Qiqi overlap with Pomodoro/Privacy in left sidebar */
+@media (min-width: 769px) {
+  body.tl69 #headerBrand, .tl212-brand { display: none !important; } .tl212-brandbar { justify-content: flex-end !important; }
+  body.tl69 #gameBoard,
+  body.tl69 #tl69MeView,
+  body.tl69 #tl69Home,
+  body.tl69 #tl69PetView,
+  body.tl69 #tl69PartnerView,
+  body.tl69-tab-partner #tl69PartnerView { max-width: 860px !important; }
+  #tlq1Qiqi { left: 232px !important; bottom: 20px !important; max-width: min(360px, calc(100vw - 560px)) !important; }
+  #tlq1Qiqi.fk { left: auto !important; right: 316px !important; }
+}
+@media (min-width: 1200px) {
+  #tl69Side { width: 216px !important; }
+  body.theme-b.tl69 #gameMain { margin-left: 216px !important; padding: 24px 32px 40px !important; }
+  html body.theme-b.tl69-tab-learn #gameMain { margin-right: 300px !important; }
+  html body.theme-b.tl69-tab-learn #tl69Rail { width: 300px !important; padding: 24px 18px !important; }
+}
+@media (max-width: 768px) {
+  #tlq1Qiqi { bottom: calc(74px + env(safe-area-inset-bottom)) !important; }
+}
+/* Theme toggle: Fresh Mint (清新浅绿) */
+body.theme-b.tl-theme-mint, body.theme-b.tl69.tl-theme-mint {
+  background: radial-gradient(800px 420px at 40% -8%, rgba(209, 250, 229, .85), transparent 60%),
+              radial-gradient(640px 380px at 90% 10%, rgba(224, 242, 254, .75), transparent 60%),
+              linear-gradient(180deg, #F0FDF4 0%, #F7FEF9 100%) !important;
+  --line: #C7E8D4;
+}
+body.theme-b.tl-theme-mint #tl69Side,
+body.theme-b.tl-theme-mint #tl69Rail { background: rgba(240, 253, 244, .78) !important; border-color: #C7E8D4 !important; }
+</style>
 </head>
 <body class="theme-b min-h-screen flex flex-col antialiased selection:bg-indigo-100 selection:text-indigo-700">
     
@@ -18584,6 +18631,11 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       '<div class="tl69-group"><div class="gh">' + esc(T('学习与进度')) + '</div>' + item('help', '📘', '使用说明与金币说明') + '<div id="tl69HelpSlot"></div>' + item('wrong', '📕', '错题本') + '</div>' +
       '<div class="tl69-group"><div class="gh">' + esc(T('设置')) + '</div><div class="tl69-item" style="cursor:default"><span class="ic">🌐</span><span>' + esc(T('界面语言')) + '</span><span class="rt">' + esc(langLabel(L)) + '</span></div>' +
         '<div class="tl69-langs">' + LANGS.map(function (x) { return '<button type="button" class="tl69-pill' + (x[0] === L ? ' on' : '') + '" data-tl69-lang="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div>' +
+        '<div class="tl69-item" style="cursor:default"><span class="ic">🎨</span><span>' + (L === 'en' ? 'Appearance Theme' : '外观主题') + '</span><span class="rt">' + (document.body.classList.contains('tl-theme-mint') ? (L === 'en' ? 'Fresh Mint' : '清新浅绿') : (L === 'en' ? 'Warm Cream' : '暖阳米白')) + '</span></div>' +
+        '<div class="tl69-langs">' +
+          '<button type="button" class="tl69-pill' + (!document.body.classList.contains('tl-theme-mint') ? ' on' : '') + '" data-tl239-theme="warm">' + (L === 'en' ? '☀️ Warm Cream' : '☀️ 暖阳米白') + '</button>' +
+          '<button type="button" class="tl69-pill' + (document.body.classList.contains('tl-theme-mint') ? ' on' : '') + '" data-tl239-theme="mint">' + (L === 'en' ? '🌿 Fresh Mint' : '🌿 清新浅绿') + '</button>' +
+        '</div>' +
         item('install', '📲', '添加到手机桌面') + item('notify', '🔔', '开启练习提醒') + item('share', '🔗', '分享网址') + item('refresh', '🔄', '刷新到最新版本') + '</div>' +
       (window.tl76SupportHtml ? window.tl76SupportHtml() : '') +
       '<div class="tl69-group"><div class="gh">' + esc(T('其他')) + '</div><a class="tl69-item" href="/privacy/"><span class="ic">🔒</span><span data-i18n="隐私政策">' + esc(T('隐私政策')) + '</span><span class="rt">›</span></a>' +
@@ -39558,12 +39610,12 @@ html[lang^="th"] [data-pw1-entry] .t2::after{content:"สำหรับสม�
 <!-- ===== pk-entry end ===== -->
 <!-- farm-home r2 -->
 <link rel="stylesheet" href="farm/farm.css?v=f14">
-<script src="farm/farm.js?v=t238" defer></script>
+<script src="farm/farm.js?v=t239" defer></script>
 <!-- town-home: walkable Sims-style town replaces the Home street; yards still use farm -->
-<link rel="stylesheet" href="town/town.css?v=t238">
-<script src="town/mia-town.js?v=t238" defer></script>
-<link rel="stylesheet" href="town/pet-park.css?v=t238">
-<script src="town/town.js?v=t238" defer></script>
+<link rel="stylesheet" href="town/town.css?v=t239">
+<script src="town/mia-town.js?v=t239" defer></script>
+<link rel="stylesheet" href="town/pet-park.css?v=t239">
+<script src="town/town.js?v=t239" defer></script>
 <script src="town/pet-park.js?v=t223" defer></script>
 <script id="t205-shared-feed">/* t205: 搭档共享院里「喂食」喂的是共养宠物（partner_feed_pet，不扣积分），原来误走个人宠物买食物 buy_pet_food（扣积分、只加个人宠物饱食度） */
 (function () {
@@ -40088,7 +40140,21 @@ html[lang^="th"] [data-pw1-entry] .t2::after{content:"สำหรับสม�
 
 <!-- t212-life-panorama -->
 <link rel="stylesheet" href="life-pano.css?v=t214215">
-<script src="life-pano.js?v=t238" defer></script>
-<script src="life-extra.js?v=t238" defer></script>
-<script src="t215.js?v=t214215" defer></script>
+<script src="life-pano.js?v=t239" defer></script>
+<script src="life-extra.js?v=t239" defer></script>
+<script src="t215.js?v=t239" defer></script>
+<script id="t239ThemeJs">(function(){
+  function applyTheme(m){
+    var isMint = m === 'mint';
+    document.body.classList.toggle('tl-theme-mint', isMint);
+    try { localStorage.setItem('tl_theme_mode', isMint ? 'mint' : 'warm'); } catch(_){}
+    try { if (window.tl69Schedule) window.tl69Schedule(); } catch(_){}
+  }
+  try { if (localStorage.getItem('tl_theme_mode') === 'mint') document.body.classList.add('tl-theme-mint'); } catch(_){}
+  document.addEventListener('click', function(e){
+    var b = e.target && e.target.closest ? e.target.closest('[data-tl239-theme]') : null;
+    if (!b) return;
+    applyTheme(b.getAttribute('data-tl239-theme'));
+  });
+})();</script>
 </body></html>

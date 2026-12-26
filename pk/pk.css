@@ -281,3 +281,23 @@ img.rb.in{width:1.6em;height:1.6em;vertical-align:-.45em;margin:0 .12em 0 -.15em
 .invnote{font-size:12px;line-height:1.5;opacity:.85;margin-top:4px}
 #invReg{display:block;text-align:center;text-decoration:none}
 /* pkbug3-1216 end */
+
+
+/* t239: TeamLingua palette alignment, desktop width, username readability & Boss ring balance */
+:root{--bg1:#FFFBF2;--bg2:#FEF3C7;--gold:#D97706;--gold2:#B45309;--pink:#EA580C;--cyan:#0D9488;--green:#16A34A;--red:#DC2626}
+body{color:#3F2F1E;background:radial-gradient(900px 480px at 50% -10%,#FEF3C7 0%,#FFFBF2 55%,#F7EFE1 100%) !important}
+.app{max-width:720px !important}
+.card{background:rgba(255,255,255,.94) !important;color:#3F2F1E !important;border:1.5px solid #E8D9BE !important;box-shadow:0 4px 14px rgba(92,60,20,.08) !important}
+.card h3,.nm,.top,.empty,.perk{color:#3F2F1E !important}
+.empty{color:#6B5744 !important}
+.top #mePill{max-width:68% !important;color:#3F2F1E !important;background:#fff !important;border:1.5px solid #E8D9BE !important}
+.tabs button,.nav button{color:#5C4A36 !important}
+.tabs button.on,.nav button.on{background:#16A34A !important;color:#fff !important}
+.boss{height:172px !important}
+.bossav{width:132px !important;height:132px !important;background:radial-gradient(circle at 50% 40%,#FEF3C7,#FDE68A 70%,#F59E0B) !important;border:3px solid #D97706 !important;box-shadow:0 8px 20px rgba(217,119,6,.25) !important}
+.bossav img.qiqi{width:94% !important;height:94% !important;object-fit:contain !important;transform:scale(1.06)}
+.wrongs{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.wrongs span{background:#FFF8EB;border:1px solid #E8D9BE;color:#3F2F1E;border-radius:10px;padding:5px 9px;font-size:13px}
+.wrong-rev-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px}
+.wrong-rev-btn{background:#16A34A !important;color:#fff !important;border:0;border-radius:12px;padding:9px 16px;font-weight:800;font-size:13.5px;cursor:pointer;box-shadow:0 3px 0 #15803D}
+.modal .card{background:#FFFDF8 !important;color:#3F2F1E !important}
