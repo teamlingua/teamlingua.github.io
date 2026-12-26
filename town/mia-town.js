@@ -8157,6 +8157,7 @@ function handleCottageClick(sx, sy) {
   toast(state.home.floor === 2 ? "点地板走动，点拐角楼梯回一楼" : "点地板走动，点拐角楼梯上下楼，点房门回院子");
 }
 function isEnLang() { try { var l = (window.getLang && window.getLang()) || localStorage.getItem("tl_lang") || document.documentElement.lang || "zh"; return String(l).toLowerCase().indexOf("en") === 0; } catch (_) { return false; } }
+const townSpriteAlphaCache = new Map();
 function handleClick(sx, sy) {
   if (state.scene === "home") { handleHomeClick(sx, sy); return; }
   if (state.scene === "cottage") { handleCottageClick(sx, sy); return; }
@@ -8250,56 +8251,132 @@ function handleClick(sx, sy) {
     const bw = (f.w + f.h) * 28 * view.zoom;
     const tall = f.key === "station" ? 195 : f.key === "stage" ? 175 :
                  f.key === "wishing-tree" ? 210 : 105;
-    const inRect = w.gx >= f.x && w.gx < f.x + f.w && w.gy >= f.y && w.gy < f.y + f.h;
-    const inScreen = !clickedRoad && Math.abs(sx - ctr.x) < bw * .46 &&
-                     sy > ctr.y - tall * view.zoom && sy < ctr.y + 10 * view.zoom;
-    if (inRect || inScreen) {
+    const inRect = w.gx >= f.x && w.gx <= f.x + f.w && w.gy >= f.y && w.gy <= f.y + f.h;
+    let onSprite = false;
+    if (f.key === "station") onSprite = hitsBuildingSprite("station", { x: 6, y: 4.54, w: 10, h: 6 }, 410);
+    else if (f.key === "stage") onSprite = hitsBuildingSprite("stage", { x: 25, y: 6, w: 8, h: 5 }, 404, { oy: -.1 });
+    if ((inRect || onSprite) && !outsidePropHit(f.x, f.y, f.w, f.h)) {
       if (f.key === "station") { walkNear(f.walk[0], f.walk[1]); openStation(); }
       else openFeature(f);
       return;
     }
   }
-  /* 公共场所（最高建筑优先：点屋顶、招牌、大门或占地内都直接进入，绝不误报「草地不能踩」） */
+  /* 点击只认地面等距占地，以及建筑精灵的不透明像素。
+     旧逻辑用屏幕轴对齐大矩形，旁边的路灯、马路、灌木也会弹出地块/房屋信息。 */
+  const inGroundRect = (x, y, rw, rh) =>
+    w.gx >= x && w.gx <= x + rw && w.gy >= y && w.gy <= y + rh;
+  
+  function spriteAlphaAt(name, ix, iy) {
+    let data = townSpriteAlphaCache.get(name);
+    const img = clayImg[name];
+    if (!img || !img.complete || !img.naturalWidth) return 0;
+    if (!data) {
+      try {
+        const off = document.createElement("canvas");
+        off.width = img.naturalWidth; off.height = img.naturalHeight;
+        const og = off.getContext("2d", { willReadFrequently: true });
+        og.drawImage(img, 0, 0);
+        data = og.getImageData(0, 0, off.width, off.height);
+        townSpriteAlphaCache.set(name, data);
+      } catch (_) { return 0; }
+    }
+    const px = Math.floor(ix), py = Math.floor(iy);
+    if (px < 0 || py < 0 || px >= data.width || py >= data.height) return 0;
+    return data.data[(py * data.width + px) * 4 + 3];
+  }
+  function hitsBuildingSprite(name, rect, width, opts) {
+    if (!name || !clayReady(name)) return false;
+    opts = opts || {};
+    const img = clayImg[name];
+    const cx = rect.x + rect.w / 2 + (opts.ox || 0);
+    const cy = rect.y + rect.h / 2 + (opts.oy || 0);
+    const ctr = P(cx, cy);
+    const g = footprintGeom(name, width, opts.flip);
+    const offX = (g.fcx - .5) * width, offY = (g.fcy - 1) * g.h;
+    const anchorX = ctr.x - (g.m[0] * offX + g.m[2] * offY);
+    const anchorY = ctr.y - (g.m[1] * offX + g.m[3] * offY);
+    let x = (sx - view.w / 2) / view.zoom - anchorX;
+    let y = (sy - view.h * .5) / view.zoom - anchorY;
+    if (opts.flip) x = -x;
+    const m = g.m;
+    const det = m[0] * m[3] - m[2] * m[1];
+    if (!det) return false;
+    const u = (m[3] * x - m[2] * y) / det;
+    const v = (-m[1] * x + m[0] * y) / det;
+    if (u < -width / 2 || u > width / 2 || v < -g.h || v > 0) return false;
+    const ix = (u + width / 2) / width * img.naturalWidth;
+    const iy = (v + g.h) / g.h * img.naturalHeight;
+    return spriteAlphaAt(name, ix, iy) > 36;
+  }
+  function hitsPropSprite(name, gx, gy, width) {
+    if (!name || !clayReady(name)) return false;
+    const img = clayImg[name];
+    const h = width * img.naturalHeight / img.naturalWidth;
+    const base = P(gx, gy);
+    const x = (sx - view.w / 2) / view.zoom - base.x;
+    const y = (sy - view.h * .5) / view.zoom - base.y;
+    if (x < -width / 2 || x > width / 2 || y < -h || y > 0) return false;
+    const ix = (x + width / 2) / width * img.naturalWidth;
+    const iy = (y + h) / h * img.naturalHeight;
+    return spriteAlphaAt(name, ix, iy) > 36;
+  }
+  function propBlocks(gx, gy, front) {
+    return (gx + gy) > front - 0.15;
+  }
+  function outsidePropHit(x, y, rw, rh) {
+    const front = x + rw + y + rh;
+    for (const l of zone.lamps) {
+      if (l.x >= x && l.x <= x + rw && l.y >= y && l.y <= y + rh) continue;
+      
+      if (hitsPropSprite("lamp", l.x, l.y, 26)) return true;
+    }
+    for (const t of zone.trees) {
+      if (t.x >= x && t.x <= x + rw && t.y >= y && t.y <= y + rh) continue;
+      if (!propBlocks(t.x, t.y, front)) continue;
+      const s0 = t.s || 1;
+      const width = (t.type === "pine" ? 80 : t.type === "palm" ? 86 : 92) * s0;
+      const name = { round: "tree-round", pine: "tree-pine", cherry: "tree-cherry", palm: "tree-palm" }[t.type];
+      if (hitsPropSprite(name, t.x, t.y, width)) return true;
+    }
+    return false;
+  }
+  function houseSpriteHit(o) {
+    if (!(o.occupied || o.id === state.myHome.plotId)) return false;
+    if (o.vip) {
+      const L = vipLayout(o);
+      const sprite = o.id === 1 ? "house-sea" : o.zone === "hill" ? "house-hill" : "house-estate";
+      return hitsBuildingSprite(sprite, o, L.width, {
+        flip: L.east, ox: L.hu - o.w / 2, oy: L.hv - o.h / 2
+      });
+    }
+    const sprite = HOUSE_SPRITES[(o.variant + o.id) % 3];
+    const width = o.h >= 6 ? 238 : 216;
+    const oy = o.h >= 6 ? -.32 : -.2;
+    return hitsBuildingSprite(sprite, o, width, { flip: o.gateSide === "E", oy });
+  }
+  function venueSpriteHit(v) {
+    if (v.reserved) return false;
+    if (v.key === "petpark") return hitsBuildingSprite("venue-petpark", v, 284);
+    const sprite = { cafe: "venue-cafe", shop: "venue-shop", learn: "venue-learn", arena: "venue-arena" }[v.key];
+    return hitsBuildingSprite(sprite, v, 268, { oy: -.25 });
+  }
+  /* 公共场所：占地菱形内，或点在建筑不透明像素上 */
   const venueHits = [...zone.venues].sort((a, b) => (b.x + b.y) - (a.x + a.y));
   for (const v of venueHits) {
-    const ctr = project(v.x + v.w / 2, v.y + v.h / 2);
-    const bw = (v.key === "petpark" ? 310 : 300) * view.zoom;
-    const baseY = ctr.y + 34 * view.zoom;
-    const inSprite = Math.abs(sx - ctr.x) < bw * .56 &&
-                     sy > baseY - bw * 1.18 && sy < baseY + 18 * view.zoom;
-    const inFootprint = w.gx >= v.x - .45 && w.gx <= v.x + v.w + .45 &&
-                        w.gy >= v.y - .45 && w.gy <= v.y + v.h + .45;
-    if (inSprite || inFootprint) {
+    if ((inGroundRect(v.x, v.y, v.w, v.h) || venueSpriteHit(v)) && !outsidePropHit(v.x, v.y, v.w, v.h)) {
       openVenueInfo(v);
       return;
     }
   }
-  /* 已建房屋的住宅本体 */
+  /* 住宅：院子占地内，或点在房屋不透明像素上（屋顶可点，院外路灯/马路不可点） */
   const hits = zone.plots
-    .filter(p => p.occupied || p.id === state.myHome.plotId)
     .map(p => ({ p, d: p.x + p.y }))
     .sort((a, b) => b.d - a.d);
   for (const hit of hits) {
     const o = hit.p;
-    const ctr = project(o.x + o.w / 2, o.y + o.h / 2);
-    const isVipHouse = !!o.vip;
-    const bw = (isVipHouse ? 330 : 190) * view.zoom;
-    const baseY = ctr.y + (isVipHouse ? 38 : 18) * view.zoom;
-    const inHouseSprite = Math.abs(sx - ctr.x) < bw * .44 &&
-                          sy > baseY - bw * .95 && sy < baseY + 4 * view.zoom;
-    if (inHouseSprite) {
-      if (clickedRoad && sy > ctr.y - (isVipHouse ? 22 : 12) * view.zoom) continue;
+    if ((inGroundRect(o.x, o.y, o.w, o.h) || houseSpriteHit(o)) && !outsidePropHit(o.x, o.y, o.w, o.h)) {
       openPlotInfo(o);
       return;
-    }
-  }
-  /* 住宅地块内部（非道路） */
-  if (!clickedRoad) {
-    /* 住宅地块内部（已入住房屋院内或「可安家」空地内部；移除 gateD 避免点院门外小路误弹） */
-    for (const p of zone.plots) {
-      if (w.gx >= p.x + .12 && w.gx < p.x + p.w - .12 && w.gy >= p.y + .12 && w.gy < p.y + p.h - .12) {
-        openPlotInfo(p); return;
-      }
     }
   }
   /* 道路行走 */
