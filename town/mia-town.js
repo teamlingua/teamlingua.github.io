@@ -910,7 +910,7 @@ function makeHomeZone() {
   rect(Y.x, Y.y, Y.w, Y.h, "parkgrass");
   /* 院门外岛唇不再铺步道，与院内草地连成一片 */
   /* 院门外岛唇上两盏灯，院内不预置任何固定物 */
-  if (visitState)   // T243: 自己的院子院门外不放路灯
+  if (false)   // T244c: 别人的院子院门外也不放路灯
     z.lamps.push({ x: Y.x - .45, y: spec.walkY - 1.7 }, { x: Y.x - .45, y: spec.walkY + 1.9 });
   HOME_ZONE = z;
   refreshHomeBlocked();
@@ -2421,7 +2421,7 @@ function drawHomeHouseItem(c, it, time) {
   drawSmoke(c, { id: src.id, vip: memberHouse }, houseW, !!it.rot, time, [cx, cy]);
   /* 门前欢迎垫 + 两侧盆栽，房门一眼可辨（随旋转换边） */
   const door = houseDoor(it);
-  if (!visitState) return;   // T243: 自己的房子不带门垫、盆栽和花
+  return;   // T244c: 别人的房子也不带门垫、盆栽和花
   const doorQ = P(door[0], door[1]);
   ellipse(c, doorQ.x, doorQ.y + 2, 30, 13, "rgba(232,93,106,.85)", "rgba(255,255,255,.7)", 2);
   ellipse(c, doorQ.x, doorQ.y + 2, 19, 8, "rgba(255,248,234,.9)");
@@ -3931,7 +3931,7 @@ function drawHomeMailbox(c, item) {
   flowers(c, gx - .45, gy + .18, .9, .35, 55, 3);
 }
 function drawFootprints(c) {
-  if (!visitState) return;   // T243
+  return;   // T244c: 别人的院子也不画脚印
   const spec = yardSpec();
   for (let i = 0; i < 5; i++) {
     const gx = spec.yard.x + .9 + i * .72, gy = spec.walkY + (i % 2 ? .34 : -.3);
@@ -4930,7 +4930,7 @@ function drawBubble(c, x, y, text) {
    地面材质/步道/围栏在 drawThemeGround + woodFenceRun，植物与装饰小物
    在这里按风格排布（普通只落可用半区，会员整院）；与房子同黏土材质。 */
 function themeDecorLayout() {
-  if (!visitState) return [];   // T243: 自己的院子不落风格装饰（树/灌木/灯笼/池塘等）
+  return [];   // T244c: 别人的院子也不落风格装饰（树/灌木/灯笼/池塘等）
   const D = (kind, x, y, s, w, d) => ({ kind, x, y, s: s || 1, w, d });
   const layouts = {
     chinese: {
@@ -5162,7 +5162,7 @@ function drawThemeDecor(c, d, time) {
   }
 }
 function drawThemeGround(c, time) {
-  if (!visitState) return;   // T243: 自己的院子保持整片干净草地
+  return;   // T244c: 别人的院子也保持整片干净草地
   const spec = yardSpec(), U = spec.usable, theme = HOME_THEMES[state.home.theme] || HOME_THEMES.chinese;
   const usablePath = rectPath(U.x, U.y, U.w, U.h);
   c.save(); c.clip(usablePath);
@@ -5314,7 +5314,7 @@ function drawYardGrassStatic(c, time) {
   c.restore();
   drawThemeGround(c, time);              // 风格地面整套落院（只在可用区）
   /* 草丛 + 野花（确定性散布，避开院门通道；不散进院子锁定半区） */
-  for (let gy = Y.y + .6; visitState && gy < Y.y + Y.h - .4; gy += 1.35)   // T243: 自己的院子不撒草丛野花
+  for (let gy = Y.y + .6; false && gy < Y.y + Y.h - .4; gy += 1.35)   // T244c: 别人的院子也不撒草丛野花
     for (let gx = Y.x + .6; gx < spec.usable.x + spec.usable.w - .4; gx += 1.35) {
       const h1 = hash(Math.round(gx * 2), Math.round(gy * 2), 701);
       if (Math.abs(gy - spec.walkY) < .8 && gx < Y.x + 3) continue;
@@ -5434,7 +5434,7 @@ function render(time) {
     const visitor = homeVisitor();
     if (visitor) ents.push({ d: visitor.x + visitor.y, draw: c => drawCharacter(c, visitor, time) });
     const door = houseDoor();
-    if (door && visitState) ents.push({ d: door[0] + 1.9 + door[1] + .5,   // T243: 自己的院子不放门边狐狸
+    if (false && door && visitState) ents.push({ d: door[0] + 1.9 + door[1] + .5,   // T243: 自己的院子不放门边狐狸
       draw: c => drawSprite(c, "fox", door[0] + 1.9, door[1] + .5, 38, { shadowAlpha: .25 }) });
     /* 屋檐灯串：房子 -> 凉亭/庭院灯（摆了才有，初始草地保持干净） */
     const house = houseItem();
@@ -8322,6 +8322,7 @@ function visitZoneTheme(zone) {
   return zone === "bay" ? "seaside" : zone === "forest" ? "forest" : zone === "hill" ? "sakura" : "chinese";
 }
 function defaultVisitHome(info) {
+  /* T244c: 别人的院子默认也只有草地、房子和一圈栏杆，不预置摆件、菜地和石头路 */
   const h = cloneJson(DEFAULT_HOME_T233);
   const member = info.membership === "member";
   h.membership = member ? "member" : "normal";
@@ -8330,39 +8331,10 @@ function defaultVisitHome(info) {
   h.stars = 0;
   h.floor2Unlocked = null;
   h.pet = Object.assign({}, h.pet, { name: "团团", satiety: 70, src: "" });
-  if (member) {
-    h.yardLayouts.member = [
-      { id: "house", kind: "house", x: 9, y: 9 },
-      { id: "v-lamp1", kind: "yardlamp", x: 15.6, y: 15.4 },
-      { id: "v-flower1", kind: "flowerbed", x: 16.2, y: 9.2 },
-      { id: "v-tree1", kind: "tree-cherry", x: 5.2, y: 6.2 },
-      { id: "v-tree2", kind: info.zone === "bay" ? "tree-palm" : "tree-round", x: 30.5, y: 6 },
-      { id: "v-fountain", kind: "fountain", x: 24.5, y: 12 },
-      { id: "v-pet", kind: "pethouse", x: 6, y: 24.5 },
-      { id: "v-flower2", kind: "flowerbed", x: 10, y: 26.5 },
-      { id: "v-tree3", kind: "tree-round", x: 31, y: 27 },
-      { id: "v-lamp2", kind: "yardlamp", x: 27, y: 24 },
-      { id: "v-farm0", kind: "farmplot", plotIndex: 0, x: 21, y: 29.5 },
-      { id: "v-farm1", kind: "farmplot", plotIndex: 1, x: 23.4, y: 29.5 },
-      { id: "v-farm2", kind: "farmplot", plotIndex: 2, x: 25.8, y: 29.5 }
-    ];
-    h.pathTiles.member = {};
-    [[15, 17], [15, 18], [15, 19], [15, 20], [14, 20], [13, 20], [12, 20], [11, 20], [10, 20], [9, 20], [8, 20], [7, 20], [6, 20], [5, 20], [4, 20], [3, 20]]
-      .forEach(([x, y]) => { h.pathTiles.member[x + "," + y] = "slab"; });
-  } else {
-    h.yardLayouts.normal = [
-      { id: "house", kind: "house", x: 8, y: 9 },
-      { id: "v-lamp1", kind: "yardlamp", x: 14.6, y: 15.2 },
-      { id: "v-flower1", kind: "flowerbed", x: 4.4, y: 16.2 },
-      { id: "v-tree1", kind: "tree-round", x: 15.6, y: 6.2 },
-      { id: "v-pet", kind: "pethouse", x: 5, y: 25 },
-      { id: "v-flower2", kind: "flowerbed", x: 14.8, y: 26 },
-      { id: "v-farm0", kind: "farmplot", plotIndex: 0, x: 8.2, y: 27.5 },
-      { id: "v-farm1", kind: "farmplot", plotIndex: 1, x: 10.6, y: 27.5 }
-    ];
-  }
-  h.yardWarehouse = h.yardWarehouse.filter(it => it.kind !== "farmplot" ||
-    !(member ? [0, 1, 2] : [0, 1]).includes(it.plotIndex));
+  h.yardLayouts.member = [{ id: "house", kind: "house", x: 9, y: 9 }];
+  h.yardLayouts.normal = [{ id: "house", kind: "house", x: 8, y: 9 }];
+  h.pathTiles.member = {};
+  h.pathTiles.normal = {};
   return h;
 }
 function savedVisitHome(ownerId) {
