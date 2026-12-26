@@ -647,73 +647,16 @@ const state = {
       member: [{ id: "house", kind: "house", x: 9, y: 9 }],
       normal: [{ id: "house", kind: "house", x: 8, y: 9 }]   // 初始在可用半区
     },
-    yardWarehouse: [
-      { id: "farm-0", kind: "farmplot", plotIndex: 0 },
-      { id: "farm-1", kind: "farmplot", plotIndex: 1 },
-      { id: "farm-2", kind: "farmplot", plotIndex: 2 },
-      { id: "farm-3", kind: "farmplot", plotIndex: 3 },
-      { id: "yw-board", kind: "board" },
-      { id: "yw-mailbox", kind: "mailbox" },
-      { id: "yw-scarecrow", kind: "scarecrow" },
-      { id: "yw-bench", kind: "bench" },
-      { id: "yw-flower", kind: "flowerbed" },
-      { id: "yw-arch", kind: "arch" },
-      { id: "yw-pumpkin", kind: "pumpkin" }
-    ],
-    furnitureWarehouse: [
-      { id: "fw-chair", kind: "chair" },
-      { id: "fw-toybox", kind: "toybox" }
-    ],
+    /* T244: 新搬入小镇的院子仓库为空，不送菜地和初始摆件 */
+    yardWarehouse: [],
+    /* T244: 新搬入小镇不送室内家具 */
+    furnitureWarehouse: [],
     market: { listings: [], myListings: [] },
     visitors: [],
     /* 室内家具：普通可用 15×15 不变（另一半锁定），会员整间 21.2×21.2 全开多分区，两套布局各存一份 */
     furniture: [],
-    furnitureLayouts: {
-    member: [
-      { id: "f-sofa", kind: "sofa", floor: 1, x: 15.3, y: 23.1 },
-      { id: "f-tv", kind: "tv", floor: 1, x: 25.5, y: 23.7, rot: 1 },
-      { id: "f-shelf", kind: "bookshelf", floor: 1, x: 13.7, y: 20.9 },
-      { id: "f-rug", kind: "rug", floor: 1, x: 19.5, y: 23.3 },
-      { id: "f-table", kind: "table", floor: 1, x: 21.1, y: 24.5 },
-      { id: "f-kitchen", kind: "kitchen", floor: 1, x: 20.7, y: 13.45, rot: 1 },
-      { id: "f-dining", kind: "dining", floor: 1, x: 26.7, y: 15.3 },
-      { id: "f-lamp", kind: "lamp", floor: 1, x: 18.7, y: 22 },
-      { id: "f-desk1", kind: "desk", floor: 1, x: 14.1, y: 28.3 },
-      { id: "f-chair1", kind: "chair", floor: 1, x: 17.1, y: 28.5 },
-      { id: "f-cat1", kind: "cattree", floor: 1, x: 30.7, y: 29.7 },
-      { id: "f-toy1", kind: "toybox", floor: 1, x: 28.4, y: 31.5 },
-      { id: "f-plant", kind: "plant", floor: 1, x: 32.4, y: 13.8 },
-      { id: "f-plant3", kind: "plant", floor: 1, x: 32.5, y: 32.3 },
-      { id: "f-bed", kind: "bed", floor: 2, x: 14.7, y: 19.9 },
-      { id: "f-wardrobe", kind: "wardrobe", floor: 2, x: 20.7, y: 13.5 },
-      { id: "f-desk", kind: "desk", floor: 2, x: 26.7, y: 14.7 },
-      { id: "f-shelf2", kind: "bookshelf", floor: 2, x: 30.3, y: 17.3 },
-      { id: "f-piano", kind: "piano", floor: 2, x: 27.3, y: 22.3 },
-      { id: "f-mirror", kind: "mirror", floor: 2, x: 13.7, y: 25.7 },
-      { id: "f-chair2", kind: "chair", floor: 2, x: 23.9, y: 28.9 },
-      { id: "f-lamp2", kind: "lamp", floor: 2, x: 18.9, y: 20.3 },
-      { id: "f-toy2", kind: "toybox", floor: 2, x: 28.7, y: 31.7 },
-      { id: "f-plant2", kind: "plant", floor: 2, x: 32.5, y: 32.3 }
-    ],
-    normal: [
-      { id: "nf-sofa", kind: "sofa", floor: 1, x: 13.6, y: 19.4, rot: 1 },
-      { id: "nf-tv", kind: "tv", floor: 1, x: 21.6, y: 19.9, rot: 1 },
-      { id: "nf-rug", kind: "rug", floor: 1, x: 15.9, y: 19.6 },
-      { id: "nf-table", kind: "table", floor: 1, x: 17.4, y: 20.8 },
-      { id: "nf-kitchen", kind: "kitchen", floor: 1, x: 18.8, y: 13.35, rot: 1 },
-      { id: "nf-dining", kind: "dining", floor: 1, x: 23.6, y: 15.4 },
-      { id: "nf-shelf", kind: "bookshelf", floor: 1, x: 13.6, y: 23.0 },
-      { id: "nf-lamp", kind: "lamp", floor: 1, x: 24.8, y: 20.6 },
-      { id: "nf-plant", kind: "plant", floor: 1, x: 26.4, y: 13.7 },
-      { id: "nf-bed", kind: "bed", floor: 2, x: 13.8, y: 17.2 },
-      { id: "nf-wardrobe", kind: "wardrobe", floor: 2, x: 18.6, y: 13.4 },
-      { id: "nf-desk", kind: "desk", floor: 2, x: 23.4, y: 14.8 },
-      { id: "nf-piano", kind: "piano", floor: 2, x: 21.8, y: 19.6 },
-      { id: "nf-mirror", kind: "mirror", floor: 2, x: 13.7, y: 21.8 },
-      { id: "nf-chair", kind: "chair", floor: 2, x: 17.8, y: 22.4 },
-      { id: "nf-plant2", kind: "plant", floor: 2, x: 26.5, y: 24.6 }
-    ]
-    }
+    /* T244: 新搬入小镇的房子一楼、二楼都不摆默认家具和地毯 */
+    furnitureLayouts: { member: [], normal: [] }
   },
   myPlayer: { id: "me", name: "我", badge: "", tier: "", zone: "center", x: 19.5, y: 21.5,
               outfit: "#2f9be8", hair: "#3a2a20", hairStyle: 0, skin: "#ffd9b3", chatOutfit: null, pet: null },
@@ -877,6 +820,8 @@ function farmGardenRect() {
 /* 解锁的菜地若不在院里也不在仓库，补进仓库等用户摆放 */
 function ensureFarmWarehouse() {
   state.home.plots.forEach((pl, i) => {
+    /* T244: 初始开放的 4 块菜地不再自动补进院子仓库 */
+    if (i < 4) return;
     if (pl.status === "locked" || pl.status === "invite") return;
     if (farmPlotItem(i)) return;
     if (state.home.yardWarehouse.some(it => it.kind === "farmplot" && it.plotIndex === i)) return;
@@ -4664,11 +4609,8 @@ function renderCottage(time) {
     : (floor2
       ? [{ x: U.x + .5, y: U.y + 3.6, w: 6.4, h: 5.4, c: "rgba(255,217,232,.32)" }]
       : [{ x: U.x + 9.6, y: U.y + 1.2, w: 5.0, h: 4.4, c: "rgba(255,233,163,.34)" }]);
-  patches.forEach(pt => {
-    const pp = groundPatch(ctx, pt.x, pt.y, pt.w, pt.h, .3, pt.c,
-      "rgba(217,176,120,.55)", 2.2);
-    fillPatternPath(ctx, pp, "tex-rug", 4.2, .22, [pt.x, pt.y, pt.w, pt.h]);
-  });
+  /* T244: 一楼、二楼不再画印在地板上的分区地毯，只留木地板 */
+  void patches;
   ctx.save(); ctx.clip(roomPath);
   for (let i = Math.ceil(room.x); i < room.x + room.w; i++)
     line(ctx, P(i, room.y), P(i, room.y + room.h), "rgba(150,105,60,.2)", 1.6);
@@ -6662,6 +6604,8 @@ function syncFarmOnSwitch() {
     if (farmPlotItem(i)) return;
     if (state.home.yardWarehouse.some(it => it.kind === "farmplot" && it.plotIndex === i)) return;
     const src = other.find(it => it.kind === "farmplot" && it.plotIndex === i);
+    /* T244: 只把另一规格里已经拥有的菜地同步过来，不凭空生成菜地 */
+    if (!src) return;
     const item = enrichYardItem({ id: "farm-" + i, kind: "farmplot", plotIndex: i,
       x: src ? src.x : 0, y: src ? src.y : 0, rot: src ? src.rot : 0 });
     const spot = yardRectValid(item, item.x, item.y, item.id)
@@ -8107,7 +8051,7 @@ function handleHomeClick(sx, sy) {
     if (item.kind === "farmplot") { if (visitState) { toast("参观中，只能看看哦"); return; } homePlotAction(item.plotIndex); return; }
     if (item.kind === "board" || item.kind === "mailbox") { if (visitState) { toast("参观中，只能看看哦"); return; } openVisitors("visitors"); return; }
     selectOwnedItem("yard", item);
-    toast("「" + item.name + "」" + (item.value ? " · 家园值 +" + item.value : "") +
+    if (!visitState) toast("「" + item.name + "」" + (item.value ? " · 家园值 +" + item.value : "") +
           "，点底部「布置」可拖动");
     return;
   }
@@ -8400,13 +8344,8 @@ function refreshVisitChrome() {
     badge.id = "visitBadge"; badge.className = "glass";
     const stage = $("stage"); if (stage) stage.appendChild(badge);
   }
-  if (badge) {
-    badge.hidden = !on;
-    if (on) {
-      const txt = "👀 参观中 · 只看不改";
-      if (badge.textContent !== txt) badge.textContent = txt;
-    }
-  }
+  /* T244: 参观别人院子时不再显示「参观中 · 只看不改」 */
+  if (badge) badge.hidden = true;
 }
 function visitHome(info) {
   info = info || {};
@@ -8817,7 +8756,7 @@ window.TownApp = {
             .filter(l => l.item);
       }
       if (memChanged && !h.yardLayouts && !h.layout && !h.yardItems) syncFarmOnSwitch();
-      ensureFarmWarehouse();
+      /* T244: 读取存档时不自动把菜地补进院子仓库 */
       normalizeOwnedItems();           // 同步两套规格布局与物品属性
       refreshCottageBlocked();
       HOME_ZONE = makeHomeZone();

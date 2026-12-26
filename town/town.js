@@ -74,9 +74,55 @@
     }
   }
   function homeStorageKey() { return "tl_home_v3_" + (uid() || "guest"); }
+  /* T244: 一次性清空非保留账号的院子商品、院子仓库和铺路；所有账号去掉室内已摆的地毯。之后新买的保留。 */
+  var KEEP_YARD_USER_IDS = [
+    "bf15779c-39bf-4495-9356-ca5f10291e2b",
+    "d7c33a27-a838-4b6b-bead-464cf72503fb",
+    "35461ae4-7ef7-4726-99c8-1832e9dfbc41",
+    "b6df9924-dafb-42d3-8b72-7834687a8016",
+    "9372164b-5e70-494e-9f60-4ad5d4a093ad",
+    "b2807c93-ff89-436c-99d1-b88536672537",
+    "ab0944ca-c5eb-46d6-b1ac-d851af8c4a5b",
+    "5a4bc956-7938-4631-ba35-cd676401f72b",
+    "913f661b-f184-49c7-b86c-b1a64f74c5b8"
+  ];
+  var yardResetDoneKey = null;
+  function houseOnly(list, fallback) {
+    var house = Array.isArray(list) ? list.filter(function (it) { return it && it.kind === "house"; })[0] : null;
+    return [house || fallback];
+  }
+  function stripRugs(list) {
+    return Array.isArray(list) ? list.filter(function (f) { return !(f && f.kind === "rug"); }) : list;
+  }
+  function migrateHomeV244(saved) {
+    var key = homeStorageKey();
+    var h = (saved && typeof saved === "object") ? saved : {};
+    if (h.yardResetV244) { yardResetDoneKey = key; return (saved && typeof saved === "object") ? saved : h; }
+    var id = uid();
+    var keep = !!(id && KEEP_YARD_USER_IDS.indexOf(String(id)) >= 0);
+    if (!keep) {
+      var yl = (h.yardLayouts && typeof h.yardLayouts === "object") ? h.yardLayouts : {};
+      h.yardLayouts = {
+        normal: houseOnly(yl.normal || h.layout || h.yardItems, { id: "house", kind: "house", x: 8, y: 9 }),
+        member: houseOnly(yl.member, { id: "house", kind: "house", x: 9, y: 9 })
+      };
+      delete h.layout;
+      delete h.yardItems;
+      h.yardWarehouse = [];
+      h.pathTiles = { normal: {}, member: {} };
+    }
+    if (h.furnitureLayouts && typeof h.furnitureLayouts === "object") {
+      if (Array.isArray(h.furnitureLayouts.normal)) h.furnitureLayouts.normal = stripRugs(h.furnitureLayouts.normal);
+      if (Array.isArray(h.furnitureLayouts.member)) h.furnitureLayouts.member = stripRugs(h.furnitureLayouts.member);
+    }
+    if (Array.isArray(h.furniture)) h.furniture = stripRugs(h.furniture);
+    h.yardResetV244 = true;
+    yardResetDoneKey = key;
+    lsSet(key, h);
+    return h;
+  }
   function loadLocalHome() {
-    var saved = lsGet(homeStorageKey(), null);
-    return (saved && typeof saved === "object") ? saved : null;
+    return migrateHomeV244(lsGet(homeStorageKey(), null));
   }
   function saveLocalHome() {
     if (!window.TownApp || typeof window.TownApp.getState !== "function") return;
@@ -99,7 +145,8 @@
         pathTiles: h.pathTiles,
         furnitureLayouts: h.furnitureLayouts,
         furnitureWarehouse: h.furnitureWarehouse,
-        market: h.market
+        market: h.market,
+        yardResetV244: yardResetDoneKey === homeStorageKey() ? true : undefined
       });
       if (Number.isFinite(+st.coins)) {
         S.lastCoins = +st.coins;
@@ -421,8 +468,10 @@
     var homePayload = {
       membership: isVip() ? "member" : "normal"
     };
+    if (S.homeHydrated && S.homeHydratedKey !== homeStorageKey()) S.homeHydrated = false;
     if (!S.homeHydrated) {
       S.homeHydrated = true;
+      S.homeHydratedKey = homeStorageKey();
       var savedHome = loadLocalHome();
       if (savedHome) {
         Object.keys(savedHome).forEach(function (k) {
