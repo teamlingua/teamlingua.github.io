@@ -48,6 +48,7 @@
    furniture/furnitureLayouts, furnitureWarehouse, market, floor,
    floor2Unlocked, floor2RequiredPoints }。
    ===================================================================== */
+let visitState = null;   // T233 参观别人的新版家园（提前声明：初始状态构建时就会用到）
 const TW = 64, TH = 32, GRID = 40;              // 2:1 标准等距 tile
 const REDUCED = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const iso = (gx, gy, z) => ({ x: (gx - gy) * TW / 2, y: (gx + gy) * TH / 2 - (z || 0) * 30 });
@@ -622,8 +623,9 @@ const state = {
     basket: [{ seedKey: "strawberry", count: 1 }],
     focus: [20, 20], todayDismissed: false, decorateMode: false,
     paveMode: false, paveTool: "slab",
+    /* T243: 初始院子不预置石头路，只留草地、房子和栏杆；用户自铺的照常保留 */
     pathTiles: {
-      normal: { "6,23": "slab", "7,23": "slab", "8,23": "slab", "8,24": "slab", "8,25": "stepping" },
+      normal: {},
       member: {}
     },
     selectedFurniture: null, selectedItem: null, seedPlotIndex: null,
@@ -958,7 +960,8 @@ function makeHomeZone() {
   rect(Y.x, Y.y, Y.w, Y.h, "parkgrass");
   /* 院门外岛唇不再铺步道，与院内草地连成一片 */
   /* 院门外岛唇上两盏灯，院内不预置任何固定物 */
-  z.lamps.push({ x: Y.x - .45, y: spec.walkY - 1.7 }, { x: Y.x - .45, y: spec.walkY + 1.9 });
+  if (visitState)   // T243: 自己的院子院门外不放路灯
+    z.lamps.push({ x: Y.x - .45, y: spec.walkY - 1.7 }, { x: Y.x - .45, y: spec.walkY + 1.9 });
   HOME_ZONE = z;
   refreshHomeBlocked();
   return z;
@@ -2468,6 +2471,7 @@ function drawHomeHouseItem(c, it, time) {
   drawSmoke(c, { id: src.id, vip: memberHouse }, houseW, !!it.rot, time, [cx, cy]);
   /* 门前欢迎垫 + 两侧盆栽，房门一眼可辨（随旋转换边） */
   const door = houseDoor(it);
+  if (!visitState) return;   // T243: 自己的房子不带门垫、盆栽和花
   const doorQ = P(door[0], door[1]);
   ellipse(c, doorQ.x, doorQ.y + 2, 30, 13, "rgba(232,93,106,.85)", "rgba(255,255,255,.7)", 2);
   ellipse(c, doorQ.x, doorQ.y + 2, 19, 8, "rgba(255,248,234,.9)");
@@ -3977,6 +3981,7 @@ function drawHomeMailbox(c, item) {
   flowers(c, gx - .45, gy + .18, .9, .35, 55, 3);
 }
 function drawFootprints(c) {
+  if (!visitState) return;   // T243
   const spec = yardSpec();
   for (let i = 0; i < 5; i++) {
     const gx = spec.yard.x + .9 + i * .72, gy = spec.walkY + (i % 2 ? .34 : -.3);
@@ -4970,6 +4975,7 @@ function drawBubble(c, x, y, text) {
    地面材质/步道/围栏在 drawThemeGround + woodFenceRun，植物与装饰小物
    在这里按风格排布（普通只落可用半区，会员整院）；与房子同黏土材质。 */
 function themeDecorLayout() {
+  if (!visitState) return [];   // T243: 自己的院子不落风格装饰（树/灌木/灯笼/池塘等）
   const D = (kind, x, y, s, w, d) => ({ kind, x, y, s: s || 1, w, d });
   const layouts = {
     chinese: {
@@ -5201,6 +5207,7 @@ function drawThemeDecor(c, d, time) {
   }
 }
 function drawThemeGround(c, time) {
+  if (!visitState) return;   // T243: 自己的院子保持整片干净草地
   const spec = yardSpec(), U = spec.usable, theme = HOME_THEMES[state.home.theme] || HOME_THEMES.chinese;
   const usablePath = rectPath(U.x, U.y, U.w, U.h);
   c.save(); c.clip(usablePath);
@@ -5352,7 +5359,7 @@ function drawYardGrassStatic(c, time) {
   c.restore();
   drawThemeGround(c, time);              // 风格地面整套落院（只在可用区）
   /* 草丛 + 野花（确定性散布，避开院门通道；不散进院子锁定半区） */
-  for (let gy = Y.y + .6; gy < Y.y + Y.h - .4; gy += 1.35)
+  for (let gy = Y.y + .6; visitState && gy < Y.y + Y.h - .4; gy += 1.35)   // T243: 自己的院子不撒草丛野花
     for (let gx = Y.x + .6; gx < spec.usable.x + spec.usable.w - .4; gx += 1.35) {
       const h1 = hash(Math.round(gx * 2), Math.round(gy * 2), 701);
       if (Math.abs(gy - spec.walkY) < .8 && gx < Y.x + 3) continue;
@@ -5472,7 +5479,7 @@ function render(time) {
     const visitor = homeVisitor();
     if (visitor) ents.push({ d: visitor.x + visitor.y, draw: c => drawCharacter(c, visitor, time) });
     const door = houseDoor();
-    if (door) ents.push({ d: door[0] + 1.9 + door[1] + .5,
+    if (door && visitState) ents.push({ d: door[0] + 1.9 + door[1] + .5,   // T243: 自己的院子不放门边狐狸
       draw: c => drawSprite(c, "fox", door[0] + 1.9, door[1] + .5, 38, { shadowAlpha: .25 }) });
     /* 屋檐灯串：房子 -> 凉亭/庭院灯（摆了才有，初始草地保持干净） */
     const house = houseItem();
@@ -5964,7 +5971,6 @@ window.addEventListener("keydown", e => {
 
 /* ---------------- 街区切换 ---------------- */
 let switching = false;
-let visitState = null;   // T233 参观别人的新版家园：{ name, ownerId, plotId, zone, snap, raw }
 const isVisiting = () => !!visitState;
 function refreshZoneUI() {
   updateUnhomedBanner();
@@ -8776,6 +8782,11 @@ window.TownApp = {
           });
           state.home.pathTiles[m] = out;
         });
+        /* T243: 旧存档里原样保存的初始预置石头路（用户没改过）一并清掉 */
+        const legacy = { "6,23": "slab", "7,23": "slab", "8,23": "slab", "8,24": "slab", "8,25": "stepping" };
+        const pn = state.home.pathTiles.normal || {};
+        const pk = Object.keys(pn);
+        if (!visitState && pk.length === 5 && pk.every(k => legacy[k] === pn[k])) state.home.pathTiles.normal = {};
       }
       if (h.furnitureLayouts && typeof h.furnitureLayouts === "object") {
         if (Array.isArray(h.furnitureLayouts.normal))
