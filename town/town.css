@@ -600,3 +600,29 @@ body.arranging #tlTown #hint { display: none !important; }
   text-shadow: none;
   box-shadow: 0 2px 6px rgba(80, 56, 24, .12);
 }
+
+/* T233: 房屋/玩家资料卡分层形象叠放成一个完整小人 */
+.tt-sheet .tt-prof{display:flex;align-items:center;gap:14px;margin:2px 0 6px}
+.tt-sheet .tt-prof-fig{flex:none;width:104px;height:138px;display:flex;align-items:flex-end;justify-content:center}
+.tt-sheet .tt-prof-fig .tt-fig{position:relative;display:block;width:104px;height:138px}
+.tt-sheet .tt-prof-fig .tt-fig img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:bottom center;pointer-events:none}
+.tt-sheet .tt-prof-fig .tt-fig-txt{display:grid;place-items:center;border-radius:50%;width:72px;height:72px;margin:auto;background:linear-gradient(180deg,#e8f7ee,#bfe6cd);color:#2f7a4a;font-size:30px;font-weight:900}
+.tt-sheet .tt-prof-main{min-width:0;flex:1}
+.tt-sheet .tt-prof-name{display:flex;align-items:center;flex-wrap:wrap;gap:4px;font-size:17px}
+.tt-sheet .tt-prof-sub{font-size:13px;color:#4a6b7c;margin-top:3px}
+.tt-sheet .tt-prof-friend{display:inline-flex;align-items:center;padding:6px 10px;border-radius:999px;background:#eef7f0;color:#2f7a4a;font-weight:800;font-size:13px}
+@media (max-width:480px){
+  .tt-sheet .tt-prof-fig,.tt-sheet .tt-prof-fig .tt-fig{width:88px;height:117px}
+  .tt-sheet .tt-prof{gap:10px}
+}
+
+/* T233: 参观别人的新版家园 */
+#tlTown #visitMineBtn{position:absolute;z-index:24;right:10px;top:calc(env(safe-area-inset-top,0px) + 62px);border:0;border-radius:999px;padding:7px 13px;font-size:13px;font-weight:900;color:#2c5a72;pointer-events:auto;cursor:pointer}
+#tlTown #visitBadge{position:absolute;z-index:23;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 62px);border-radius:999px;padding:6px 12px;font-size:12.5px;font-weight:900;color:#8a4b12;background:rgba(255,244,214,.92);pointer-events:none;white-space:nowrap}
+#tlTown #visitMineBtn[hidden],#tlTown #visitBadge[hidden]{display:none!important}
+body.tl-visiting #tlTown #themeBtn, body.tl-visiting #tlTown #todayCard, body.tl-visiting #tlTown #yardToggle, body.tl-visiting #tlTown #arrangeBar, body.tl-visiting #tlTown #paveBar{display:none!important}
+@media (max-width:640px){
+  #tlTown #visitMineBtn{display:none!important}
+  #tlTown #visitMineBtn{right:8px;top:calc(env(safe-area-inset-top,0px) + 96px);padding:6px 10px;font-size:12px}
+  #tlTown #visitBadge{top:calc(env(safe-area-inset-top,0px) + 96px);font-size:12px;padding:5px 10px}
+}

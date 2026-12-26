@@ -79,6 +79,7 @@
   }
   function saveLocalHome() {
     if (!window.TownApp || typeof window.TownApp.getState !== "function") return;
+    if (typeof window.TownApp.isVisiting === "function" && window.TownApp.isVisiting()) return;   // T233 参观别人家园时不写自己的存档
     try {
       var st = window.TownApp.getState();
       if (!st || !st.home) return;
@@ -478,6 +479,7 @@
       payload.plots = mapped;
     }
 
+    if (typeof window.TownApp.isVisiting === "function" && window.TownApp.isVisiting()) { delete payload.home; delete payload.myHome; }
     window.TownApp.setState(payload);
     var cn = $("coinNum") || document.querySelector("#tlTown #coinNum");
     if (cn && payload.myPlayer.coins == null) cn.textContent = "…";
@@ -662,8 +664,53 @@
     setCls("tltown-yard-farm", false);
   }
 
+  function ownerIsMember(owner, plotNo) {
+    var tier = normTier((owner && (owner.owner_tier || owner.tier)) || "");
+    if (!tier && owner && owner.owner_id && window.tlMemberTier) {
+      try { tier = normTier(window.tlMemberTier(owner.owner_id) || ""); } catch (_) {}
+    }
+    return !!(plotNo && vipPrime(plotNo)) || !!tier;
+  }
+  function visitOtherHome(owner, plot) {
+    owner = owner || {}; plot = plot || owner || {};
+    var ownerId = owner.owner_id || plot.owner_id || null;
+    var plotNo = +(plot.plot_no || owner.plot_no || plot.plotId || 0) || null;
+    if (!plotNo && ownerId) {
+      var found = (S.plots || []).filter(function (p) { return p.owner_id && String(p.owner_id) === String(ownerId); })[0];
+      if (found) { plotNo = +found.plot_no; if (!owner.owner_tier) owner = Object.assign({}, owner, { owner_tier: found.owner_tier }); }
+    }
+    var name = owner.owner_name || plot.owner_name || owner.name || t("邻居", "Neighbor");
+    if (ownerId && uid() && String(ownerId) === String(uid())) {
+      if (window.TownApp && typeof window.TownApp.enterHome === "function") { syncToTownApp({ silent: true }); window.TownApp.enterHome(); }
+      return;
+    }
+    if (window.TownApp && typeof window.TownApp.visitHome === "function") {
+      window.TownApp.visitHome({
+        ownerId: ownerId,
+        name: name,
+        plotId: plotNo,
+        zone: plotNo ? zoneOfPlot(plotNo) : (plot.zone || owner.zone || "bay"),
+        membership: ownerIsMember(owner, plotNo) ? "member" : "normal"
+      });
+      return;
+    }
+  }
+  function visitHomeByUser(id, name) {
+    var plot = (S.plots || []).filter(function (p) { return p.owner_id && String(p.owner_id) === String(id); })[0];
+    var owner = plot ? Object.assign({}, plot) : { owner_id: id, owner_name: name || t("邻居", "Neighbor") };
+    if (!owner.owner_name) owner.owner_name = name || t("邻居", "Neighbor");
+    if (!S.open) show();
+    if (id && uid() && String(id) === String(uid())) { enterYard(null, S.myPlot || null); return; }
+    visitOtherHome(owner, owner);
+  }
+
   function enterYard(owner, plot) {
     var mine = !owner;
+    if (owner && owner.owner_id && uid() && String(owner.owner_id) === String(uid())) mine = true;
+    if (!mine && window.TownApp && typeof window.TownApp.visitHome === "function") {
+      visitOtherHome(owner, plot);
+      return;
+    }
     if (mine && window.TownApp && typeof window.TownApp.enterHome === "function") {
       syncToTownApp({ silent: true });
       window.TownApp.enterHome();
@@ -1211,6 +1258,7 @@
   /* ---------------- Wire all window.TownApp callbacks ---------------- */
   function wireTownApp() {
     if (!window.TownApp) return;
+    window.TownApp.__ownHomeKey = homeStorageKey;
 
     window.TownApp.onExitTown = function () {
       exitToHome();
@@ -1642,6 +1690,7 @@
     inYard: function () { return S.yard; },
     state: S,
     enterYard: enterYard,
+    visitHomeByUser: visitHomeByUser,
     leaveYard: leaveYard,
     myTier: myTier
   };

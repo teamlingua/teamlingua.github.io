@@ -719,6 +719,7 @@ const state = {
     { id: "anan",  name: "陈安安", badge: "",    tier: "",  zone: "market", x: 23.5, y: 17.5, outfit: "#3fc1c9", hair: "#2a2a32", hairStyle: 1, skin: "#ffd9b3", chatOutfit: { gender: "f", hair: "bob", top: "knit_stripe", bot: "plaid", shoe: "white" } }
   ]
 };
+const DEFAULT_HOME_T233 = JSON.parse(JSON.stringify(state.home));   // T233 参观别人家园时的默认布置底稿
 /* ---------------- 家园场景（同一等距引擎） ----------------
    普通与会员同为 34×34 整个岛面地基：普通可用一半、另一半锁定，会员全开；
    外圈木栏杆围合、院门临路。房子/菜地/设施/树木全部可拖动布置，
@@ -5925,6 +5926,8 @@ window.addEventListener("keydown", e => {
 
 /* ---------------- 街区切换 ---------------- */
 let switching = false;
+let visitState = null;   // T233 参观别人的新版家园：{ name, ownerId, plotId, zone, snap, raw }
+const isVisiting = () => !!visitState;
 function refreshZoneUI() {
   updateUnhomedBanner();
   document.body.dataset.scene = state.scene;
@@ -5940,7 +5943,12 @@ function refreshZoneUI() {
     b.textContent = short;
     el.append(a, b);
   };
-  if (state.scene === "home") {
+  if (state.scene === "home" && visitState) {
+    setZoneTitle("参观中 · " + visitState.name + " 的院子", "参观中 · " + visitState.name + " 的院子");
+  } else if (state.scene === "cottage" && visitState) {
+    const vt = "参观中 · " + visitState.name + " 的" + (state.home.floor === 2 ? "小屋二楼" : "小屋");
+    setZoneTitle(vt, vt);
+  } else if (state.scene === "home") {
     const hp = homeTownPlot();
     setZoneTitle(
       "院子 · " + (HOME_THEMES[state.home.theme] || HOME_THEMES.chinese).name + " " + plotCode(hp),
@@ -5956,6 +5964,7 @@ function refreshZoneUI() {
     $("zoneName").innerHTML = (meta.tag ? "<small>" + meta.tag + "</small>" : "") + meta.name;
   }
   $("coinNum").textContent = state.coins.toLocaleString("en-NZ");
+  refreshVisitChrome();
   if (state.scene === "town") {
     $("hint").textContent = state.zone === "center"
       ? "点车站去各街区 · 点小路走动 · 拖动逛小镇"
@@ -6356,7 +6365,7 @@ function todayTasks() {
 }
 function renderToday() {
   const card = $("todayCard"), list = $("todayList");
-  const showToday = state.scene === "home" && !state.home.todayDismissed;
+  const showToday = state.scene === "home" && !state.home.todayDismissed && !visitState;
   card.classList.toggle("show", showToday);
   if (showToday) {
     if (view.w <= 640 && state.home.todayMobileCollapsed == null) state.home.todayMobileCollapsed = true;
@@ -6426,7 +6435,13 @@ function refreshHomeUI() {
   paveBar.querySelectorAll("[data-pave]").forEach(b =>
     b.classList.toggle("active", b.dataset.pave === state.home.paveTool));
   renderToday();
-  if (state.scene === "home") {
+  if (state.scene === "home" && visitState) {
+    $("hint").textContent = "参观中 · 点草地走动 · 点房门进屋 · 点院门返回小镇";
+    $("hint").style.opacity = "1";
+  } else if (state.scene === "cottage" && visitState) {
+    $("hint").textContent = state.home.floor === 2 ? "参观中 · 点拐角楼梯回一楼" : "参观中 · 点地板走动 · 点拐角楼梯上下楼 · 点房门回院子";
+    $("hint").style.opacity = "1";
+  } else if (state.scene === "home") {
     $("hint").textContent = state.home.paveMode
       ? "铺路模式：选材质后点按或拖动格子铺设，擦除恢复草地"
       : state.home.decorateMode
@@ -6491,6 +6506,7 @@ function enterHome() {
   });
 }
 function exitHomeTo(zoneId, opts) {
+  if (visitState) { leaveVisit("town"); return; }
   opts = opts || {};
   const hp = homeTownPlot();
   const targetZone = ZONES[zoneId] ? zoneId : hp.zone;
@@ -6573,6 +6589,7 @@ function enterFloor(floor) {
   });
 }
 function showFloor2Locked() {
+  if (visitState) { toast("TA 的二楼还没有开放"); return; }
   const f2 = floor2State();
   showInfo("二楼还差 " + f2.need + " 积分",
     "家园值积分 " + f2.points.toLocaleString("en-NZ") + " / " + f2.required.toLocaleString("en-NZ") +
@@ -7663,9 +7680,19 @@ const NAV_ICONS = {
 const NAV_SETS = {
   town: [["zone", "街区"], ["home", "我家"], ["friends", "好友"], ["study", "学习"]],
   home: [["decorate", "布置"], ["shop", "商店"], ["farm", "菜地"], ["cottage", "小屋"], ["visitors", "访客"], ["town", "回小镇"]],
-  cottage: [["yard", "回院子"], ["decorate", "布置"], ["shop", "商店"], ["floor", "二楼"], ["town", "回小镇"]]
+  cottage: [["yard", "回院子"], ["decorate", "布置"], ["shop", "商店"], ["floor", "二楼"], ["town", "回小镇"]],
+  visitHome: [["cottage", "小屋"], ["town", "返回小镇"], ["mine", "回我家"]],
+  visitCottage: [["yard", "回院子"], ["floor", "二楼"], ["town", "返回小镇"], ["mine", "回我家"]]
 };
 function navSets() {
+  if (visitState) {
+    return {
+      town: NAV_SETS.town, home: NAV_SETS.visitHome,
+      cottage: NAV_SETS.visitCottage.map(([tab, label]) =>
+        tab === "floor" ? [tab, state.home.floor === 2 ? "一楼" : "二楼"] : [tab, label]),
+      visitHome: NAV_SETS.visitHome, visitCottage: NAV_SETS.visitCottage
+    };
+  }
   return {
     town: NAV_SETS.town, home: NAV_SETS.home,
     cottage: NAV_SETS.cottage.map(([tab, label]) =>
@@ -7707,6 +7734,7 @@ function setBottomNav(setKey, activeKey) {
       else if (tab === "decorate") openDecorate("arrange");
       else if (tab === "shop") openDecorate(state.scene === "cottage" ? "furnitureShop" : "yardShop");
       else if (tab === "floor") enterFloor(state.home.floor === 2 ? 1 : 2);
+      else if (tab === "mine") leaveVisit("mine");
     });
     nav.appendChild(btn);
   });
@@ -7940,7 +7968,7 @@ function yardItemAt(sx, sy) {
 function handleHomeClick(sx, sy) {
   const w = screenToWorld(sx, sy), pet = state.home.pet, spec = yardSpec();
   if (state.home.paveMode) return;       // 铺路已在 pointerdown/move 处理
-  if (inLockedYard(w.gx, w.gy)) { openMembership("yard"); return; }
+  if (inLockedYard(w.gx, w.gy)) { if (visitState) { toast("这里是 TA 还没开放的半区"); return; } openMembership("yard"); return; }
   if (state.home.decorateMode) {
     const item = yardItemAt(sx, sy);
     if (item) {
@@ -7951,12 +7979,13 @@ function handleHomeClick(sx, sy) {
   }
   const petQ = project(pet.x, pet.y, 1.4);
   if (Math.hypot(petQ.x - sx, petQ.y - sy) < 44) {
+    if (visitState) { toast(pet.name + "好奇地看着你"); return; }
     walkNear(pet.x, pet.y);
     if (pet.satiety < 50) feedPet();
     else { toast(pet.name + "蹭了蹭你，饱食度 " + pet.satiety + "%"); sayBubble("me", pet.name + "!", 3); }
     return;
   }
-  const visitor = homeVisitor();
+  const visitor = visitState ? null : homeVisitor();
   if (visitor) { const vQ = project(visitor.x, visitor.y, 1.7); if (Math.hypot(vQ.x - sx, vQ.y - sy) < 42) { openVisitors("visitors"); return; } }
   if (false) { openVisitors("visitors"); return; }
   if (Math.hypot(HOME_YARD.gate.gx - w.gx, HOME_YARD.gate.gy - w.gy) < 1.6) {
@@ -7968,8 +7997,8 @@ function handleHomeClick(sx, sy) {
       const door = houseDoor(item);
       walkNear(door[0], door[1]); enterCottage(); return;
     }
-    if (item.kind === "farmplot") { homePlotAction(item.plotIndex); return; }
-    if (item.kind === "board" || item.kind === "mailbox") { openVisitors("visitors"); return; }
+    if (item.kind === "farmplot") { if (visitState) { toast("参观中，只能看看哦"); return; } homePlotAction(item.plotIndex); return; }
+    if (item.kind === "board" || item.kind === "mailbox") { if (visitState) { toast("参观中，只能看看哦"); return; } openVisitors("visitors"); return; }
     selectOwnedItem("yard", item);
     toast("「" + item.name + "」" + (item.value ? " · 家园值 +" + item.value : "") +
           "，点底部「布置」可拖动");
@@ -7986,7 +8015,7 @@ function handleHomeClick(sx, sy) {
 }
 function handleCottageClick(sx, sy) {
   const w = screenToWorld(sx, sy), pet = state.home.pet, room = roomRect();
-  if (inRoomLocked(w.gx, w.gy)) { openMembership("cottage"); return; }
+  if (inRoomLocked(w.gx, w.gy)) { if (visitState) { toast("这里是 TA 还没开放的半区"); return; } openMembership("cottage"); return; }
   if (state.home.decorateMode) {
     const f = furnitureAt(sx, sy);
     if (f) {
@@ -8010,6 +8039,7 @@ function handleCottageClick(sx, sy) {
   }
   const petQ = project(pet.x, pet.y, 1.4);
   if (Math.hypot(petQ.x - sx, petQ.y - sy) < 44) {
+    if (visitState) { toast(pet.name + "好奇地看着你"); return; }
     if (pet.satiety < 50) feedPet();
     else toast(pet.name + "在屋里打滚，饱食度 " + pet.satiety + "%");
     return;
@@ -8120,6 +8150,210 @@ function handleClick(sx, sy) {
    真实业务对接：直接覆盖 onXxx 回调即可（壳子内部已完成切区/行走/弹窗，
    回调在动作发生时被调用）；用 setState 注入真实地块与玩家数据。
    ===================================================================== */
+
+/* ---------------- T233 参观别人的新版家园（只读） ---------------- */
+const cloneJson = v => JSON.parse(JSON.stringify(v));
+function visitZoneTheme(zone) {
+  return zone === "bay" ? "seaside" : zone === "forest" ? "forest" : zone === "hill" ? "sakura" : "chinese";
+}
+function defaultVisitHome(info) {
+  const h = cloneJson(DEFAULT_HOME_T233);
+  const member = info.membership === "member";
+  h.membership = member ? "member" : "normal";
+  h.theme = member ? visitZoneTheme(info.zone) : "chinese";
+  h.visitors = [];
+  h.stars = 0;
+  h.floor2Unlocked = null;
+  h.pet = Object.assign({}, h.pet, { name: "团团", satiety: 70, src: "" });
+  if (member) {
+    h.yardLayouts.member = [
+      { id: "house", kind: "house", x: 9, y: 9 },
+      { id: "v-lamp1", kind: "yardlamp", x: 15.6, y: 15.4 },
+      { id: "v-flower1", kind: "flowerbed", x: 16.2, y: 9.2 },
+      { id: "v-tree1", kind: "tree-cherry", x: 5.2, y: 6.2 },
+      { id: "v-tree2", kind: info.zone === "bay" ? "tree-palm" : "tree-round", x: 30.5, y: 6 },
+      { id: "v-fountain", kind: "fountain", x: 24.5, y: 12 },
+      { id: "v-pet", kind: "pethouse", x: 6, y: 24.5 },
+      { id: "v-flower2", kind: "flowerbed", x: 10, y: 26.5 },
+      { id: "v-tree3", kind: "tree-round", x: 31, y: 27 },
+      { id: "v-lamp2", kind: "yardlamp", x: 27, y: 24 },
+      { id: "v-farm0", kind: "farmplot", plotIndex: 0, x: 21, y: 29.5 },
+      { id: "v-farm1", kind: "farmplot", plotIndex: 1, x: 23.4, y: 29.5 },
+      { id: "v-farm2", kind: "farmplot", plotIndex: 2, x: 25.8, y: 29.5 }
+    ];
+    h.pathTiles.member = {};
+    [[15, 17], [15, 18], [15, 19], [15, 20], [14, 20], [13, 20], [12, 20], [11, 20], [10, 20], [9, 20], [8, 20], [7, 20], [6, 20], [5, 20], [4, 20], [3, 20]]
+      .forEach(([x, y]) => { h.pathTiles.member[x + "," + y] = "slab"; });
+  } else {
+    h.yardLayouts.normal = [
+      { id: "house", kind: "house", x: 8, y: 9 },
+      { id: "v-lamp1", kind: "yardlamp", x: 14.6, y: 15.2 },
+      { id: "v-flower1", kind: "flowerbed", x: 4.4, y: 16.2 },
+      { id: "v-tree1", kind: "tree-round", x: 15.6, y: 6.2 },
+      { id: "v-pet", kind: "pethouse", x: 5, y: 25 },
+      { id: "v-flower2", kind: "flowerbed", x: 14.8, y: 26 },
+      { id: "v-farm0", kind: "farmplot", plotIndex: 0, x: 8.2, y: 27.5 },
+      { id: "v-farm1", kind: "farmplot", plotIndex: 1, x: 10.6, y: 27.5 }
+    ];
+  }
+  h.yardWarehouse = h.yardWarehouse.filter(it => it.kind !== "farmplot" ||
+    !(member ? [0, 1, 2] : [0, 1]).includes(it.plotIndex));
+  return h;
+}
+function savedVisitHome(ownerId) {
+  if (!ownerId || String(ownerId).indexOf("sim-") === 0 || ownerId === "local-me") return null;
+  try {
+    const raw = localStorage.getItem("tl_home_v3_" + ownerId);
+    const v = raw ? JSON.parse(raw) : null;
+    return v && typeof v === "object" ? v : null;
+  } catch (_) { return null; }
+}
+function refreshVisitChrome() {
+  const on = !!visitState;
+  document.body.classList.toggle("tl-visiting", on);
+  const back = $("backHomeBtn");
+  if (back) {
+    const span = back.querySelector("span");
+    if (on) {
+      if (!back.hasAttribute("data-visit-label") && span) back.setAttribute("data-visit-label", span.textContent);
+      if (span && span.textContent !== "返回小镇") span.textContent = "返回小镇";
+    } else if (back.hasAttribute("data-visit-label")) {
+      if (span) span.textContent = back.getAttribute("data-visit-label") || "首页";
+      back.removeAttribute("data-visit-label");
+    }
+  }
+  let mine = $("visitMineBtn");
+  if (on && !mine) {
+    mine = document.createElement("button");
+    mine.type = "button"; mine.id = "visitMineBtn"; mine.className = "glass";
+    mine.textContent = "↩ 回我家";
+    mine.addEventListener("click", () => leaveVisit("mine"));
+    const stage = $("stage"); if (stage) stage.appendChild(mine);
+  }
+  if (mine) mine.hidden = !on;
+  let badge = $("visitBadge");
+  if (on && !badge) {
+    badge = document.createElement("div");
+    badge.id = "visitBadge"; badge.className = "glass";
+    const stage = $("stage"); if (stage) stage.appendChild(badge);
+  }
+  if (badge) {
+    badge.hidden = !on;
+    if (on) {
+      const txt = "👀 参观中 · 只看不改";
+      if (badge.textContent !== txt) badge.textContent = txt;
+    }
+  }
+}
+function visitHome(info) {
+  info = info || {};
+  if (visitState) restoreVisit(false);
+  let raw = null;
+  try { raw = window.TownApp.__ownHomeKey ? localStorage.getItem(window.TownApp.__ownHomeKey()) : null; } catch (_) {}
+  visitState = null;
+  const snap = {
+    home: cloneJson(state.home),
+    myHome: cloneJson(state.myHome),
+    scene: state.scene, zone: state.zone,
+    px: state.myPlayer.x, py: state.myPlayer.y,
+    raw
+  };
+  const plotId = Number.isFinite(+info.plotId) && +info.plotId > 0 ? +info.plotId : null;
+  const plot = plotId ? ALL_PLOTS.find(p => p.id === plotId) : null;
+  const zone = plot ? plot.zone : (info.zone || "bay");
+  const saved = info.home && typeof info.home === "object" ? info.home : savedVisitHome(info.ownerId);
+  let home;
+  if (saved) {
+    home = Object.assign(defaultVisitHome({ membership: info.membership, zone }), cloneJson(saved));
+    if (!saved.yardLayouts && !saved.layout && !saved.yardItems) home.yardLayouts = defaultVisitHome({ membership: home.membership || info.membership, zone }).yardLayouts;
+    if (!saved.furnitureLayouts && !saved.furniture) home.furnitureLayouts = cloneJson(DEFAULT_HOME_T233.furnitureLayouts);
+  } else {
+    home = defaultVisitHome({ membership: info.membership, zone });
+  }
+  home.visitors = [];
+  home.floor = 1;
+  delete home.furniture;            // 初始 furniture 是空数组，传进去会把当前规格的室内家具清空
+  if (plot) state.myHome = { zoneId: plot.zone, plotId: plot.id };
+  else state.myHome = { zoneId: zone, plotId: null };
+  window.TownApp.setState({ silent: true, home });
+  visitState = { name: String(info.name || "邻居").slice(0, 24), ownerId: info.ownerId || null,
+                 plotId, zone, snap, fromScene: snap.scene };
+  state.home.decorateMode = false; state.home.paveMode = false; selectOwnedItem(null, null);
+  state.home.todayDismissed = false;
+  const enter = () => {
+    state.scene = "home";
+    HOME_ZONE = makeHomeZone();
+    const spec = yardSpec(), me = state.myPlayer;
+    me.x = spec.spawn[0]; me.y = spec.spawn[1]; animOf(me).path = []; destMarker = null;
+    const pet = state.home.pet;
+    pet.x = pet.tx = spec.petHome[0]; pet.y = pet.ty = spec.petHome[1];
+    state.home.focus = spec.focus.slice();
+    view.targetZoom = homeZoom();
+    setBottomNav("home", null);
+    refreshVisitChrome();
+  };
+  if (!sceneFade(enter)) { enter(); snapCamera(); refreshZoneUI(); }
+  return true;
+}
+function restoreVisit(keepScene) {
+  if (!visitState) return null;
+  const v = visitState, snap = v.snap;
+  visitState = null;
+  state.home = state.home; 
+  const restored = cloneJson(snap.home);
+  Object.keys(state.home).forEach(k => { if (!(k in restored)) delete state.home[k]; });
+  Object.assign(state.home, restored);
+  state.myHome = cloneJson(snap.myHome);
+  state.home.decorateMode = false; state.home.paveMode = false; selectOwnedItem(null, null);
+  syncFurnitureLayout();
+  normalizeOwnedItems();
+  refreshCottageBlocked();
+  HOME_ZONE = makeHomeZone();
+  document.body.classList.remove("tl-visiting");
+  refreshVisitChrome();
+  try {
+    if (window.TownApp.__ownHomeKey) {
+      const key = window.TownApp.__ownHomeKey();
+      const now = localStorage.getItem(key);
+      if (snap.raw == null) { if (now != null) localStorage.removeItem(key); }
+      else if (now !== snap.raw) localStorage.setItem(key, snap.raw);
+    }
+  } catch (_) {}
+  return { v, snap };
+}
+function leaveVisit(dest) {
+  if (!visitState) return;
+  const r = restoreVisit(false);
+  const snap = r.snap;
+  sceneFade(() => {
+    const me = state.myPlayer;
+    animOf(me).path = []; destMarker = null;
+    if (dest === "mine") {
+      state.scene = "home";
+      HOME_ZONE = makeHomeZone();
+      const spec = yardSpec();
+      me.x = spec.spawn[0]; me.y = spec.spawn[1];
+      const pet = state.home.pet;
+      pet.x = pet.tx = spec.petHome[0]; pet.y = pet.ty = spec.petHome[1];
+      state.home.focus = spec.focus.slice();
+      view.targetZoom = homeZoom();
+      setBottomNav("home", null);
+    } else {
+      state.scene = "town";
+      const zoneId = ZONES[r.v.zone] ? r.v.zone : snap.zone;
+      state.zone = zoneId; me.zone = zoneId;
+      const plot = r.v.plotId ? ALL_PLOTS.find(p => p.id === r.v.plotId) : null;
+      const spawn = plot && plot.gate ? [plot.gate.gx + plot.gate.dx * 1.2, plot.gate.gy + plot.gate.dy * 1.2]
+        : (snap.scene === "town" && snap.zone === zoneId ? [snap.px, snap.py] : ZONE_META[zoneId].arrival);
+      me.x = spawn[0]; me.y = spawn[1];
+      view.targetZoom = view.w > 760 ? .8 : .52;
+      setBottomNav("town", "home");
+      window.TownApp.onExitHome(zoneId);
+    }
+    refreshVisitChrome();
+  });
+}
+
 window.TownApp = {
   version: "2.0.0",
   onSwitchZone(zoneId) { toast("已来到" + ZONE_META[zoneId].name); },
@@ -8218,6 +8452,7 @@ window.TownApp = {
   setState(data) {
     if (!data) return;
     if (Number.isFinite(+data.districtNo)) state.districtNo = +data.districtNo;
+    if (visitState && data.home) { data = Object.assign({}, data); delete data.home; delete data.myHome; }
     if ("myPlotId" in data) {
       state.myPlotId = data.myPlotId ? +data.myPlotId : null;
       if (state.myPlotId) pickMode = false;
@@ -8477,6 +8712,7 @@ window.TownApp = {
   },
   switchZone, walkTo, walkNear, openStation, goHome,
   enterHome, exitHome, enterCottage, exitCottage, enterFloor, switchMembership,
+  visitHome, leaveVisit, isVisiting,
   openVisitors, openSeedPanel, openDecorate, openInvite, sellBasket,
   harvestPlot, waterPlot, plantSeed, unlockPlot, claimInvitePlot,
   feedPet, applyHomeTheme, homeValue, floor2State,
@@ -8536,6 +8772,7 @@ if (lowFxBtn) {
 }
 const backHomeBtn = $("backHomeBtn");
 if (backHomeBtn) backHomeBtn.addEventListener("click", () => {
+  if (visitState) { leaveVisit("town"); return; }
   if (state.scene !== "town") { exitHome(); return; }
   if (window.TownApp && typeof window.TownApp.onExitTown === "function") window.TownApp.onExitTown();
 });

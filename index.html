@@ -39315,10 +39315,10 @@ html[lang^="th"] [data-pw1-entry] .t2::after{content:"สำหรับสม�
 <link rel="stylesheet" href="farm/farm.css?v=f14">
 <script src="farm/farm.js?v=t225" defer></script>
 <!-- town-home: walkable Sims-style town replaces the Home street; yards still use farm -->
-<link rel="stylesheet" href="town/town.css?v=t232">
-<script src="town/mia-town.js?v=t232" defer></script>
-<link rel="stylesheet" href="town/pet-park.css?v=t232">
-<script src="town/town.js?v=t232" defer></script>
+<link rel="stylesheet" href="town/town.css?v=t233">
+<script src="town/mia-town.js?v=t233" defer></script>
+<link rel="stylesheet" href="town/pet-park.css?v=t233">
+<script src="town/town.js?v=t233" defer></script>
 <script src="town/pet-park.js?v=t223" defer></script>
 <script id="t205-shared-feed">/* t205: 搭档共享院里「喂食」喂的是共养宠物（partner_feed_pet，不扣积分），原来误走个人宠物买食物 buy_pet_food（扣积分、只加个人宠物饱食度） */
 (function () {
@@ -39605,13 +39605,17 @@ html[lang^="th"] [data-pw1-entry] .t2::after{content:"สำหรับสม�
   window.tl203OpenProfile = open;
   window.tl203CloseProfile = close;
 
-  function goHome(id) {
+  function goHome(id, nm) {
     close();
     if (!id) return;
     try { if (window.closePartnerPage) { var tp = $('tlpPage'); if (tp && !tp.classList.contains('hidden')) window.closePartnerPage(); } } catch (_) {}
     try { window.tl69SetTab('pet'); } catch (_) {}
     var tries = 0;
     (function go() {
+      if (window.tlTown && typeof window.tlTown.visitHomeByUser === 'function') {
+        try { window.tlTown.visitHomeByUser(id, nm); } catch (_) {}
+        return;
+      }
       if (window.tlFarm && typeof window.tlFarm.visit === 'function') {
         try { if (window.tlFarm.house) window.tlFarm.house(false); } catch (_) {}
         setTimeout(function () { try { window.tlFarm.visit(id); } catch (_) {} }, 150);
@@ -39628,7 +39632,7 @@ html[lang^="th"] [data-pw1-entry] .t2::after{content:"สำหรับสม�
     var a = b.getAttribute('data-tl203'), id = cur.id, nm = cur.name, p = partnerOf(id, nm);
     switch (a) {
       case 'close': close(); break;
-      case 'home': goHome(id); break;
+      case 'home': goHome(id, nm); break;
       case 'addfriend':
         if (!id) return; b.disabled = true;
         rpc('farm_add_friend', { p_friend: id }).then(function (r) {
