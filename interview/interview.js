@@ -106,15 +106,38 @@
     renderHistory();
   }
 
-  function apiCall(payload) {
+  // T-242: read the teamlingua.app Supabase Auth session (logged-in user) from localStorage
+  function getSiteAccessToken() {
+    try {
+      var raw = localStorage.getItem('sb-abcwiryhsqenehhrvojs-auth-token');
+      if (!raw) {
+        for (var i = 0; i < localStorage.length; i++) {
+          var k = localStorage.key(i);
+          if (k && /^sb-.*-auth-token$/.test(k)) { raw = localStorage.getItem(k); break; }
+        }
+      }
+      if (!raw) return '';
+      if (raw.indexOf('base64-') === 0) {
+        try { raw = decodeURIComponent(escape(atob(raw.slice(7)))); } catch (e2) { raw = atob(raw.slice(7)); }
+      }
+      var obj = JSON.parse(raw);
+      if (obj && obj.currentSession) obj = obj.currentSession;
+      if (Array.isArray(obj)) obj = obj[0];
+      return (obj && typeof obj.access_token === 'string') ? obj.access_token : '';
+    } catch (e) { return ''; }
+  }
+
+  function apiCall(payload, accessToken) {
     payload.client_id = getClientId();
     if (state.pass && state.pass.pass_token) payload.pass_token = state.pass.pass_token;
+    var headers = {
+      'Content-Type': 'application/json',
+      'apikey': SUPABASE_ANON_KEY
+    };
+    if (accessToken) headers['Authorization'] = 'Bearer ' + accessToken;
     return fetch(EDGE_URL, {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'apikey': SUPABASE_ANON_KEY
-      },
+      headers: headers,
       body: JSON.stringify(payload)
     }).then(function (r) {
       return r.json().then(function (data) {
@@ -254,10 +277,11 @@
       var days = state.pass.days_left != null ? state.pass.days_left : Math.max(1, Math.ceil((new Date(state.pass.expires_at).getTime() - Date.now()) / 86400000));
       if (pill) {
         pill.className = 'pass-pill active';
-        pill.textContent = '✓ 30 天畅练生效中 · 剩 ' + days + ' 天';
+        pill.textContent = days > 3650 ? '✓ 永久畅练生效中' : ('✓ 30 天畅练生效中 · 剩 ' + days + ' 天');
       }
       if (startBtn) startBtn.textContent = '开始 5 题完整模拟面试';
       if (buyBtn) buyBtn.hidden = true;
+      setRecoverVisible(false);
     } else {
       if (pill) {
         pill.className = 'pass-pill';
@@ -265,7 +289,27 @@
       }
       if (startBtn) startBtn.textContent = '免费试答第 1 题';
       if (buyBtn) buyBtn.hidden = false;
+      setRecoverVisible(true);
     }
+  }
+
+  function setRecoverVisible(show) {
+    var b = $('openRecoverBtn');
+    if (b) b.hidden = !show;
+  }
+
+  function isPermanent(p) {
+    return !!(p && p.days_left != null && p.days_left > 3650);
+  }
+
+  function applyPassResult(res) {
+    savePass({
+      pass_token: res.pass_token,
+      email: res.email,
+      starts_at: res.starts_at,
+      expires_at: res.expires_at,
+      days_left: res.days_left
+    });
   }
 
   function renderStageBar(qIndex) {
@@ -551,7 +595,7 @@
       });
       closeRecoverModal();
       $('paidBanner').hidden = true;
-      showToast('✓ 30 天畅练权限已开通（剩 ' + res.days_left + ' 天）！');
+      showToast(isPermanent(res) ? '✓ 永久畅练权限已开通！' : ('✓ 30 天畅练权限已开通（剩 ' + res.days_left + ' 天）！'));
       if (state.session && !$('paywallCard').hidden) {
         $('paywallCard').hidden = true;
         showToast('已解锁！可直接开始完整 5 题模拟面试。');
@@ -565,15 +609,46 @@
     });
   }
 
+  function cleanPaidParams() {
+    try {
+      var u = new URL(window.location.href);
+      u.searchParams.delete('session_id');
+      u.searchParams.delete('paid');
+      history.replaceState(null, '', u.pathname + (u.search || '') + u.hash);
+    } catch (e) {}
+  }
+
+  // T-242: logged-in members are unlocked automatically, no email recovery needed
+  function unlockFromLogin() {
+    var tok = getSiteAccessToken();
+    if (!tok) return Promise.resolve(false);
+    var payload = { action: 'verify_access' };
+    if (state.pass && state.pass.pass_token) payload.pass_token = state.pass.pass_token;
+    return apiCall(payload, tok).then(function (res) {
+      if (res && res.active && res.pass_token) {
+        applyPassResult(res);
+        if ($('paidBanner')) $('paidBanner').hidden = true;
+        return true;
+      }
+      return false;
+    }).catch(function () { return false; });
+  }
+
   function initPassFromUrlOrStorage() {
     var saved = loadSavedPass();
     if (saved) {
       state.pass = saved;
       renderPassUI();
       apiCall({ action: 'verify_access', pass_token: saved.pass_token }).then(function (res) {
-        if (!res.active) savePass(null);
-        else savePass(Object.assign({}, saved, { days_left: res.days_left, expires_at: res.expires_at }));
+        if (!res.active) {
+          savePass(null);
+          unlockFromLogin();
+        } else {
+          savePass(Object.assign({}, saved, { days_left: res.days_left, expires_at: res.expires_at, pass_token: res.pass_token || saved.pass_token }));
+        }
       }).catch(function () {});
+    } else {
+      unlockFromLogin();
     }
 
     var params = new URLSearchParams(window.location.search);
@@ -582,19 +657,27 @@
 
     if (sessionId) {
       apiCall({ action: 'activate_pass', session_id: sessionId }).then(function (res) {
-        savePass({
-          pass_token: res.pass_token,
-          email: res.email,
-          starts_at: res.starts_at,
-          expires_at: res.expires_at,
-          days_left: res.days_left
-        });
-        showToast('🎉 付款确认成功！30 天畅练权限已自动解锁。');
+        applyPassResult(res);
+        showToast(isPermanent(res) ? '🎉 付款确认成功！永久畅练权限已自动解锁。' : '🎉 付款确认成功！30 天畅练权限已自动解锁。');
+        cleanPaidParams();
       }).catch(function () {
-        $('paidBanner').hidden = false;
+        // Payment may still be processing: retry once, then fall back to login check / email recovery
+        setTimeout(function () {
+          apiCall({ action: 'activate_pass', session_id: sessionId }).then(function (res) {
+            applyPassResult(res);
+            showToast('🎉 付款确认成功！30 天畅练权限已自动解锁。');
+            cleanPaidParams();
+          }).catch(function () {
+            unlockFromLogin().then(function (ok) {
+              if (!ok && !state.pass) $('paidBanner').hidden = false;
+            });
+          });
+        }, 3000);
       });
     } else if (paid && !state.pass) {
-      $('paidBanner').hidden = false;
+      unlockFromLogin().then(function (ok) {
+        if (!ok && !state.pass) $('paidBanner').hidden = false;
+      });
     }
   }
 

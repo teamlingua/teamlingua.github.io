@@ -714,3 +714,20 @@ textarea:focus, input:focus {
 }
 .toast[hidden] { display: none; }
 [hidden] { display: none !important; }
+
+/* T-242: email recovery kept only as a subtle secondary fallback */
+.btn-link-subtle {
+  appearance: none;
+  background: none;
+  border: 0;
+  padding: 4px 2px;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  color: #9A8F80;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+.btn-link-subtle:hover { color: var(--green); }
+.btn-link-subtle[hidden] { display: none !important; }

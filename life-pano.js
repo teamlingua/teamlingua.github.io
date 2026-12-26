@@ -811,11 +811,11 @@
   function buildInterviewHTML() {
     return (
       '<div class="tl212-sec tl212-iv-sec">' +
-        '<div class="tl212-sec-h"><b>AI 面试预约</b><span>早鸟预约中</span></div>' +
+        '<div class="tl212-sec-h"><b>AI 英语面试官</b><span>已上线</span></div>' +
         '<a class="tl212-task tl212-iv-link" href="https://teamlingua.app/interview/?src=home_app_mid">' +
           '<div class="tl212-ico">🎙️</div>' +
-          '<div class="tl212-t"><b>AI 英文面试教练 · 早鸟预约中</b><small>真实英文面试模拟 · 抢先锁定早鸟名额</small></div>' +
-          '<span class="tl212-tag main">去预约 ›</span>' +
+          '<div class="tl212-t"><b>AI 英语面试官 · 免费试 1 题</b><small>真实英文面试模拟 · 立即体验</small></div>' +
+          '<span class="tl212-tag main">免费试练 1 题 ›</span>' +
         '</a>' +
       '</div>'
     );
