@@ -4850,6 +4850,7 @@ function drawSiteBadge(c, cx, cy, tier, h) {
   return bw;
 }
 function segWidth(c, s, size) {
+  if (s.onlineDot) return 12;
   if (s.badgeTier) {
     const bh = (size || 12) + 4;
     return bh * (normTier(s.badgeTier) === "m" ? 1.52 : 1.75) + 4;
@@ -4875,7 +4876,14 @@ function pill(c, x, y, segments, opts) {
   c.textAlign = "left"; c.textBaseline = "middle";
   let cx = x - w / 2 + padX;
   segments.forEach((s, i) => {
-    if (s.badgeTier) {
+    if (s.onlineDot) {
+      c.save();
+      c.beginPath(); c.arc(cx + 4.5, y + .5, 4.2, 0, Math.PI * 2);
+      c.fillStyle = "#fff"; c.fill();
+      c.beginPath(); c.arc(cx + 4.5, y + .5, 3.1, 0, Math.PI * 2);
+      c.fillStyle = "#2ecc71"; c.fill();
+      c.restore();
+    } else if (s.badgeTier) {
       drawSiteBadge(c, cx + widths[i] / 2, y, s.badgeTier, size + 4);
       c.font = (opts.weight || 700) + " " + size + "px 'PingFang SC','Microsoft YaHei',sans-serif";
       c.textAlign = "left"; c.textBaseline = "middle";
@@ -5538,8 +5546,9 @@ function render(time) {
       } });
     });
   }
-  if (state.scene === "town") state.players.filter(pl => pl.zone === state.zone)
+  if (state.scene === "town") state.players.filter(pl => pl.zone === state.zone && !liveNpcHidden(pl))
     .forEach(pl => ents.push({ d: pl.x + pl.y, draw: c => drawCharacter(c, pl, time) }));
+  if (state.scene === "town") remotePlayers().forEach(pl => ents.push({ d: pl.x + pl.y, draw: c => drawCharacter(c, pl, time) }));   // T247 实时在线玩家
   const me = state.myPlayer;
   ents.push({ d: me.x + me.y + .01, draw: c => drawCharacter(c, me, time) });
   ents.sort((a, b) => a.d - b.d).forEach(e => e.draw(ctx));
@@ -5654,13 +5663,14 @@ function render(time) {
   const addName = pl => {
     const q = project(pl.x, pl.y, 2.48);
     if (!inView(q)) return;
-    const segs = [{ text: pl.name, color: pl.id === "me" ? "#0d5575" : "#17323e" }];
+    const segs = pl.remote ? [{ onlineDot: true }, { text: pl.name, color: "#17323e" }] : [{ text: pl.name, color: pl.id === "me" ? "#0d5575" : "#17323e" }];
     const bTier = normTier(pl.tier || pl.badge);
     if (bTier) { segs.push({ text: " ", color: "#17323e" }); segs.push({ badgeTier: bTier }); }
     addLabel(q.x, q.y, segs, { size: 12, weight: 800, noBg: true, noAvoid: true }, 5, "pl:" + pl.id);
     nameJobs.push({ pl, x: q.x, y: q.y });
   };
-  if (state.scene === "town") state.players.filter(pl => pl.zone === state.zone).forEach(addName);
+  if (state.scene === "town") state.players.filter(pl => pl.zone === state.zone && !liveNpcHidden(pl)).forEach(addName);
+  if (state.scene === "town") remotePlayers().forEach(addName);
   addName(me);
   labelJobs.sort((a, b) => b.prio - a.prio);
   const placed = [];
@@ -5706,6 +5716,37 @@ function render(time) {
 }
 
 /* ---------------- 移动与镜头跟随 ---------------- */
+/* ---------------- T247 实时在线玩家（数据来自 town-presence.js） ---------------- */
+function remotePlayers() {
+  try {
+    const P = window.TLTownPresence;
+    return P && typeof P.list === "function" ? P.list() : [];
+  } catch (_) { return []; }
+}
+function liveNpcHidden(pl) {           // 静态居民若对应真实用户当前在线，则隐藏静态形象避免重复
+  if (!pl || !pl.userId) return false;
+  try {
+    const P = window.TLTownPresence;
+    return !!(P && typeof P.liveUserIds === "function" && P.liveUserIds().has(String(pl.userId)));
+  } catch (_) { return false; }
+}
+function stepRemote(pl, dt) {
+  const a = animOf(pl);
+  const gx = Number.isFinite(pl.rx) ? pl.rx : pl.tx, gy = Number.isFinite(pl.ry) ? pl.ry : pl.ty;
+  let tx = Number.isFinite(pl.tx) ? pl.tx : gx, ty = Number.isFinite(pl.ty) ? pl.ty : gy;
+  // 先追发送方当前坐标；已追上且对方仍在走，则继续朝其目的地前进，画面更连贯
+  let dx = gx - pl.x, dy = gy - pl.y, dist = Math.hypot(dx, dy);
+  if (dist < .08) { dx = tx - pl.x; dy = ty - pl.y; dist = Math.hypot(dx, dy); }
+  if (dist > 9) { pl.x = gx; pl.y = gy; a.moving = false; return; }
+  if (dist < .03) { a.moving = false; return; }
+  const speed = Math.max(3.4, Math.min(7, dist * 2.5));
+  const step = speed * dt;
+  a.moving = true; a.phase += dt * 11;
+  if (Math.abs(dx - dy) > .01) a.dir = dx - dy > 0 ? 1 : -1;
+  else if (pl.dir) a.dir = pl.dir < 0 ? -1 : 1;
+  if (dist <= step) { pl.x += dx; pl.y += dy; }
+  else { pl.x += dx / dist * step; pl.y += dy / dist * step; }
+}
 function animOf(pl) {
   if (!actorAnim.has(pl.id)) actorAnim.set(pl.id, { moving: false, dir: 1, phase: 0, path: [], thinkAt: 0 });
   return actorAnim.get(pl.id);
@@ -5781,6 +5822,7 @@ function loop(gen) {
   lastT = now;
   const time = now / 1000, me = state.myPlayer, zone = activeZone();
   stepActor(me, dt, 3.4, time);
+  if (state.scene === "town") remotePlayers().forEach(pl => stepRemote(pl, dt));
   if (state.scene === "town") state.players.forEach(pl => {
     if (pl.zone !== state.zone) return;
     const a = animOf(pl);
@@ -8135,8 +8177,19 @@ function handleClick(sx, sy) {
     ava:   ["山顶花园的樱花开啦 🌸 欢迎来玩！", "Hi! 从山顶看整个小镇超好看～"],
     anan:  ["你好呀！要不要去集市逛逛？", "Hi! 今天的每日任务别忘了做哦～"]
   };
+  for (const pl of remotePlayers()) {          // T247 实时在线玩家：点击打开资料卡
+    const sBody = project(pl.x, pl.y, 1.25);
+    const sHead = project(pl.x, pl.y, 2.2);
+    const sTag  = project(pl.x, pl.y, 2.65);
+    if (Math.hypot(sBody.x - sx, sBody.y - sy) < 42 ||
+        Math.hypot(sHead.x - sx, sHead.y - sy) < 38 ||
+        Math.hypot(sTag.x - sx, sTag.y - sy) < 34) {
+      try { if (window.TLTownPresence && window.TLTownPresence.openCard) window.TLTownPresence.openCard(pl); } catch (_) {}
+      return;
+    }
+  }
   for (const pl of state.players) {
-    if (pl.zone !== state.zone) continue;
+    if (pl.zone !== state.zone || liveNpcHidden(pl)) continue;
     const sBody = project(pl.x, pl.y, 1.25);
     const sHead = project(pl.x, pl.y, 2.2);
     const sTag  = project(pl.x, pl.y, 2.65);
@@ -8826,6 +8879,18 @@ window.TownApp = {
     };
   },
   switchZone, walkTo, walkNear, openStation, goHome,
+  wake() { try { wakeLoop(); } catch (_) {} },
+  presenceSnapshot() {
+    const me = state.myPlayer, a = actorAnim.get(me.id);
+    const path = a && Array.isArray(a.path) ? a.path : [];
+    const end = path.length ? path[path.length - 1] : null;
+    return {
+      scene: state.scene, zone: state.zone, district: state.districtNo || 1, visiting: !!visitState,
+      me: { x: me.x, y: me.y, tx: end ? end.x : me.x, ty: end ? end.y : me.y,
+            dir: a && a.dir < 0 ? -1 : 1, moving: !!(a && a.moving),
+            name: me.name, tier: me.tier || me.badge || "", chatOutfit: me.chatOutfit || null }
+    };
+  },
   enterHome, exitHome, enterCottage, exitCottage, enterFloor, switchMembership,
   visitHome, leaveVisit, isVisiting,
   openVisitors, openSeedPanel, openDecorate, openInvite, sellBasket,
