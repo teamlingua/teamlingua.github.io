@@ -2034,6 +2034,55 @@
     }, 3000);
   }
 
+  /* T248: 宠物入口 —— 小镇 / 自己院子 / 自己小屋左侧常驻「宠物」，打开原「我的宠物」页（#tl69PetView），参观别人院子时隐藏 */
+  function petEntrySync() {
+    var root = $("tlTown");
+    if (!root) return;
+    var btn = $("tlPetEntryBtn");
+    if (!btn) {
+      btn = document.createElement("button");
+      btn.type = "button";
+      btn.id = "tlPetEntryBtn";
+      btn.className = "glass";
+      btn.setAttribute("aria-label", "宠物");
+      btn.title = "我的宠物";
+      btn.innerHTML = '<span class="peIco" aria-hidden="true">🐾</span><span class="peTxt">宠物</span>';
+      btn.addEventListener("click", function (e) { e.stopPropagation(); openPetEntry(); });
+      root.appendChild(btn);
+    }
+    var hide = !S.open || root.hidden || document.body.classList.contains("tl-visiting") ||
+      document.body.classList.contains("tl-petentry-open") || document.body.classList.contains("tlpetpark-on");
+    btn.hidden = !!hide;
+    var back = $("tlPetEntryBack");
+    if (!back) {
+      back = document.createElement("button");
+      back.type = "button";
+      back.id = "tlPetEntryBack";
+      back.innerHTML = '<span aria-hidden="true">←</span> <span>返回小镇</span>';
+      back.addEventListener("click", function () { closePetEntry(); });
+      document.body.appendChild(back);
+    }
+    back.hidden = !document.body.classList.contains("tl-petentry-open");
+    var backTxt = back.querySelector("span:last-child");
+    if (backTxt) { var want = isEnTown() ? "Back to Town" : "返回小镇"; if (backTxt.textContent !== want) backTxt.textContent = want; }
+  }
+  function openPetEntry() {
+    if (document.body.classList.contains("tl-visiting")) return;
+    var v = $("tl69PetView");
+    if (!v) return;
+    document.body.classList.add("tl-petentry-open");
+    try { if (typeof window.refreshPetPanel === "function") { var pr = window.refreshPetPanel(); if (pr && pr.catch) pr.catch(function () {}); } } catch (_) {}
+    try { window.scrollTo(0, 0); v.scrollTop = 0; } catch (_) {}
+    petEntrySync();
+    scheduleTownLang();
+  }
+  function closePetEntry() {
+    document.body.classList.remove("tl-petentry-open");
+    petEntrySync();
+  }
+  window.tlPetEntry = { open: openPetEntry, close: closePetEntry };
+  setInterval(petEntrySync, 500);
+
   function watch() {
     var mo = new MutationObserver(syncTab);
     mo.observe(document.body, { attributes: true, attributeFilter: ["class"] });
