@@ -217,6 +217,14 @@
   function isAnnualVip() {
     return myTier() === "y";
   }
+  function isPointsBlocked() {
+    var id = uid();
+    if (!id) return false;
+    if (S.pointsBlocked === true) return true;
+    return !!(window.appState && window.appState.tl85PointsBlockedUid === id);
+  }
+  var COINS_BLOCKED_ZH = "该账号金币受限，暂时不能使用金币";
+  var COINS_BLOCKED_EN = "Coins are restricted on this account";
   function annualOnlyPlot(n) {
     return +n === 1;   // 海#1 年费 VIP（SVIP）专用地块
   }
@@ -485,6 +493,7 @@
       tier: tr,
       badge: badgeOf(tr),
       coins: coinsForHud(),
+      pointsBlocked: isPointsBlocked(),
       chatOutfit: resolveChatOutfit(),
       pet: resolveMyPet()
     };
@@ -505,7 +514,13 @@
         });
       }
       homePayload.membership = isVip() ? "member" : "normal";
-      if (!isVip()) homePayload.theme = "chinese";
+      if (!isVip() && (!uid() || S.tierLoaded)) homePayload.theme = "chinese";
+    } else if (S.tierLoaded && isVip()) {
+      var savedAfterTier = loadLocalHome();
+      if (savedAfterTier && savedAfterTier.theme && savedAfterTier.theme !== "chinese" && !S.themeRestoredAfterTier) {
+        S.themeRestoredAfterTier = true;
+        homePayload.theme = savedAfterTier.theme;
+      }
     }
     var livePetRec = null;
     try {
@@ -616,13 +631,20 @@
       return;
     }
     S.plotLoaded = false;
+    S.tierLoaded = false;
     syncToTownApp({ silent: true });
+    rpc("tl85_my_points_status").then(function (st) {
+      S.pointsBlocked = !!(st && st.points_blocked);
+      if (S.pointsBlocked && window.appState) window.appState.tl85PointsBlockedUid = uid();
+      syncToTownApp({ silent: true });
+    }).catch(function () {});
     rpc("my_membership_status").then(function (d) {
+      S.tierLoaded = true;
       if (d && (d.period || d.tier)) {
         S.tier = normTier(d.period || d.tier) || d.period || d.tier;
-        syncToTownApp({ silent: true });
       }
-    }).catch(function () {});
+      syncToTownApp({ silent: true });
+    }).catch(function () { S.tierLoaded = true; });
     rpc("town_vip_grace").catch(function () {});
     rpc("town_bootstrap").then(function (d) {
       if (d && d.ok) {
@@ -1035,6 +1057,7 @@
   function buyItem(k) {
     var it = SHOP.filter(function (x) { return x.k === k; })[0];
     if (!it) return;
+    if (isPointsBlocked()) { toast(t(COINS_BLOCKED_ZH, COINS_BLOCKED_EN)); return; }
     if (it.vip && !isVip()) { toast(t("仅限会员购买", "VIP only")); return; }
     function localBuy() {
       var c = coinsNow();
@@ -1050,7 +1073,7 @@
     if (uid() && S.backend) {
       rpc("town_buy", { p_item: k }).then(function (r) {
         if (r && r.ok === false) {
-          toast(r.error === "not_enough_points" ? t("金币不够", "Not enough coins") : t("购买失败", "Purchase failed"));
+          toast(r.error === "points_blocked" ? t(COINS_BLOCKED_ZH, COINS_BLOCKED_EN) : r.error === "not_enough_points" ? t("金币不够", "Not enough coins") : t("购买失败", "Purchase failed"));
           return;
         }
         if (r && r.points != null && window.appState && window.appState.currentUser) window.appState.currentUser.points = r.points;
@@ -1537,6 +1560,29 @@
       if (targetPlot) claimPlot(targetPlot, true);
       return;
     }
+    if (act === "confirmclaim") {
+      var claimNo = +btn.getAttribute("data-plot");
+      closeSheet();
+      if (claimNo) claimPlot(claimNo, false);
+      return;
+    }
+    if (act === "yardpet_feed") {
+      closeSheet();
+      if (window.TownApp && typeof window.TownApp.feedPet === "function") window.TownApp.feedPet();
+      return;
+    }
+    if (act === "yardpet_pat") {
+      closeSheet();
+      var pname = btn.getAttribute("data-name") || "团团";
+      toast(t("摸了摸" + pname + "的头，它开心地蹭了蹭你 🐾", "You patted " + pname + " 🐾"));
+      if (window.TownApp && typeof window.TownApp.sayBubble === "function") window.TownApp.sayBubble("me", "乖乖～", 3);
+      return;
+    }
+    if (act === "yardpet_full") {
+      closeSheet();
+      openFullPetView();
+      return;
+    }
   }
 
   /* ---------------- Wire all window.TownApp callbacks ---------------- */
@@ -1590,7 +1636,13 @@
           '<button type="button" class="tt-btn" data-tt="close">取消</button></div>'
         );
       } else {
-        claimPlot(plotId, false);
+        openSheet(
+          "<h3>" + t("免费认领 #" + plotId + " 安家？", "Claim plot #" + plotId + " for free?") + (vipPrime(plotId) ? " " + badgeHtml("m") : "") + "</h3>" +
+          "<p>" + t("确认后这块地将成为你的专属院子，随时可以在这里种菜、装修和养宠物。", "Once confirmed, this plot becomes your home yard.") + "</p>" +
+          '<div class="row">' +
+          '<button type="button" class="tt-btn pri" data-tt="confirmclaim" data-plot="' + plotId + '">' + t("确认安家", "Confirm") + "</button>" +
+          '<button type="button" class="tt-btn" data-tt="close">' + t("取消", "Cancel") + "</button></div>"
+        );
       }
     };
 
@@ -1671,6 +1723,86 @@
           toast(t("已复制邀请链接，发给好友吧", "Invite link copied!"));
         }).catch(function () {});
       }
+    };
+
+    window.TownApp.onSpendCoins = function (amount, reason, onOk, onFail) {
+      amount = Math.round(+amount || 0);
+      if (amount <= 0) { if (onOk) onOk(coinsNow()); return; }
+      if (isPointsBlocked()) {
+        toast(t(COINS_BLOCKED_ZH, COINS_BLOCKED_EN));
+        if (onFail) onFail("points_blocked");
+        return;
+      }
+      if (!uid()) {
+        var cur = coinsNow();
+        if (cur < amount) { toast(t("金币不够", "Not enough coins")); if (onFail) onFail("not_enough_points"); return; }
+        lsSet("tl_town_coins", cur - amount);
+        S.lastCoins = cur - amount;
+        if (onOk) onOk(cur - amount);
+        return;
+      }
+      rpc("town_yard_spend", { p_amount: amount, p_reason: String(reason || "yard_buy") }).then(function (r) {
+        if (!r || r.ok === false) {
+          var err = (r && r.error) || "error";
+          if (err === "points_blocked") { S.pointsBlocked = true; toast(t(COINS_BLOCKED_ZH, COINS_BLOCKED_EN)); }
+          else if (err === "not_enough_points") toast(t("金币不够啦，先卖菜篮或去学习赚金币", "Not enough coins"));
+          else toast(t("购买失败，请稍后再试", "Purchase failed"));
+          if (r && r.points != null && window.appState && window.appState.currentUser) {
+            window.appState.currentUser.points = +r.points;
+            S.lastCoins = +r.points;
+          }
+          syncToTownApp({ silent: true });
+          if (onFail) onFail(err);
+          return;
+        }
+        if (r.points != null) {
+          S.lastCoins = +r.points;
+          lsSet("tl_town_coins_last", S.lastCoins);
+          if (window.appState && window.appState.currentUser) {
+            window.appState.currentUser.points = +r.points;
+            try { if (typeof window.syncCurrentUserToUI === "function") window.syncCurrentUserToUI(); } catch (_) {}
+          }
+        }
+        if (onOk) onOk(r.points);
+        saveLocalHome();
+      }).catch(function () {
+        toast(t("网络开小差了，请稍后再试", "Network error"));
+        if (onFail) onFail("network");
+      });
+    };
+    window.TownApp.onEarnCoins = function (amount, reason, onOk, onFail) {
+      amount = Math.round(+amount || 0);
+      if (amount <= 0) return;
+      if (isPointsBlocked()) {
+        toast(t(COINS_BLOCKED_ZH, COINS_BLOCKED_EN));
+        if (onFail) onFail("points_blocked");
+        return;
+      }
+      if (!uid()) {
+        var cur = coinsNow() + amount;
+        lsSet("tl_town_coins", cur);
+        S.lastCoins = cur;
+        if (onOk) onOk(cur);
+        return;
+      }
+      rpc("town_yard_earn", { p_amount: Math.min(2000, amount), p_reason: String(reason || "crop_sell") }).then(function (r) {
+        if (!r || r.ok === false) {
+          if (r && r.error === "points_blocked") { S.pointsBlocked = true; toast(t(COINS_BLOCKED_ZH, COINS_BLOCKED_EN)); }
+          syncToTownApp({ silent: true });
+          if (onFail) onFail((r && r.error) || "error");
+          return;
+        }
+        if (r.points != null) {
+          S.lastCoins = +r.points;
+          lsSet("tl_town_coins_last", S.lastCoins);
+          if (window.appState && window.appState.currentUser) {
+            window.appState.currentUser.points = +r.points;
+            try { if (typeof window.syncCurrentUserToUI === "function") window.syncCurrentUserToUI(); } catch (_) {}
+          }
+        }
+        if (onOk) onOk(r.points);
+        saveLocalHome();
+      }).catch(function () {});
     };
 
     [
@@ -2064,10 +2196,16 @@
     }
     back.hidden = !document.body.classList.contains("tl-petentry-open");
     var backTxt = back.querySelector("span:last-child");
-    if (backTxt) { var want = isEnTown() ? "Back to Town" : "返回小镇"; if (backTxt.textContent !== want) backTxt.textContent = want; }
+    if (backTxt) {
+      var stScene = "";
+      try { stScene = window.TownApp && window.TownApp.getState ? window.TownApp.getState().scene : ""; } catch (_) {}
+      var want = stScene === "home" ? (isEnTown() ? "Back to Yard" : "返回院子")
+        : stScene === "cottage" ? (isEnTown() ? "Back to House" : "返回小屋")
+        : (isEnTown() ? "Back to Town" : "返回小镇");
+      if (backTxt.textContent !== want) backTxt.textContent = want;
+    }
   }
-  function openPetEntry() {
-    if (document.body.classList.contains("tl-visiting")) return;
+  function openFullPetView() {
     var v = $("tl69PetView");
     if (!v) return;
     document.body.classList.add("tl-petentry-open");
@@ -2075,6 +2213,29 @@
     try { window.scrollTo(0, 0); v.scrollTop = 0; } catch (_) {}
     petEntrySync();
     scheduleTownLang();
+  }
+  function openPetEntry() {
+    if (document.body.classList.contains("tl-visiting")) return;
+    var st = null;
+    try { st = window.TownApp && window.TownApp.getState ? window.TownApp.getState() : null; } catch (_) {}
+    if (st && (st.scene === "home" || st.scene === "cottage") && st.home && st.home.pet) {
+      var pet = st.home.pet;
+      var pname = pet.name || "团团";
+      var sat = Math.max(0, Math.min(100, Math.round(+pet.satiety || 0)));
+      var statusTxt = sat < 50 ? t("有点饿了，快喂点吃的吧", "Hungry — time for a snack!") : t("精神满满，正在院子里撒欢", "Happy and full of energy");
+      openSheet(
+        '<h3>🐾 ' + esc(pname) + '</h3>' +
+        '<p>' + esc(t("饱食度：", "Fullness: ")) + '<b>' + sat + '%</b> · ' + esc(statusTxt) + '</p>' +
+        '<div class="row">' +
+        '<button type="button" class="tt-btn pri" data-tt="yardpet_feed">' + esc(t("喂食", "Feed")) + '</button>' +
+        '<button type="button" class="tt-btn" data-tt="yardpet_pat" data-name="' + esc(pname) + '">' + esc(t("摸摸它", "Pat")) + '</button>' +
+        '<button type="button" class="tt-btn" data-tt="yardpet_full">' + esc(t("宠物屋 / 串门", "Pet House")) + '</button>' +
+        '<button type="button" class="tt-btn" data-tt="close">' + esc(t("关闭", "Close")) + '</button>' +
+        '</div>'
+      );
+      return;
+    }
+    openFullPetView();
   }
   function closePetEntry() {
     document.body.classList.remove("tl-petentry-open");

@@ -41,7 +41,7 @@
     unlock_in_order: ['菜地要按顺序解锁，先解锁前一块哦', 'Unlock plots in order — open the previous one first'],
     invite_only: ['这块地要邀请好友才能开', 'This plot opens with a friend invite'],
     already_open: ['这块地已经开好了', 'This plot is already open'],
-    points_blocked: ['该账号积分受限，暂时不能解锁', 'Points are restricted on this account'],
+    points_blocked: ['该账号金币受限，暂时不能使用金币', 'Coins are restricted on this account'],
     points_failed: ['扣积分没成功，请稍后再试', 'Could not spend points, please try again'],
     members_only: ['这是会员专属种子，开通 AI 会员后就能种 🌷', 'Members-only seed — available with AI membership 🌷'],
     no_seed: ['普通种子不够啦：每做满 5 题开普通宝箱、学满 20 分钟都能得普通种子', 'Out of ordinary seeds — open a chest every 5 questions or study 20 min'],

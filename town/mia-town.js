@@ -1052,6 +1052,7 @@ function screenToWorld(sx, sy) {
 
 /* ---------------- 基础绘制原语 ---------------- */
 function shade(hex, f) {
+  if (!hex || typeof hex !== "string" || hex[0] !== "#") hex = "#58b368";
   const n = parseInt(hex.slice(1), 16);
   const r = clamp(((n >> 16) & 255) * f, 0, 255), g = clamp(((n >> 8) & 255) * f, 0, 255), b = clamp((n & 255) * f, 0, 255);
   return "rgb(" + (r | 0) + "," + (g | 0) + "," + (b | 0) + ")";
@@ -1562,10 +1563,22 @@ function drawGroundRaw(c, zone, time) {
            "rgba(70,50,30,.4)", 3);
   }
   if (zone.id === "home" && zone.theme === "seaside") {
-    const sea = rectPath(B.lo - 20, B.lo - 20, B.hi - B.lo + 40, B.hi - B.lo + 40);
-    c.fillStyle = "#3fb6d9"; c.fill(sea);
-    fillPatternPath(c, sea, "tex-sea", 3.4, .34,
-      [B.lo - 20, B.lo - 20, B.hi - B.lo + 40, B.hi - B.lo + 40]);
+    const mid = P((B.lo + B.hi) / 2, (B.lo + B.hi) / 2);
+    const rx = (B.hi - B.lo + 28) * TW * .52, ry = rx * .54;
+    c.save();
+    c.translate(mid.x, mid.y);
+    c.scale(1, ry / rx);
+    const sg = c.createRadialGradient(0, 0, rx * .36, 0, 0, rx);
+    sg.addColorStop(0, "rgba(63,182,217,.96)");
+    sg.addColorStop(.68, "rgba(86,198,230,.72)");
+    sg.addColorStop(1, "rgba(168,220,242,0)");
+    c.fillStyle = sg;
+    c.beginPath(); c.arc(0, 0, rx, 0, Math.PI * 2); c.fill();
+    c.restore();
+    const seaOval = new Path2D();
+    seaOval.ellipse(mid.x, mid.y, rx * .74, ry * .74, 0, 0, Math.PI * 2);
+    fillPatternPath(c, seaOval, "tex-sea", 3.4, .26,
+      [B.lo - 16, B.lo - 16, B.hi - B.lo + 32, B.hi - B.lo + 32]);
   }
   /* 主题 rim 顶面（海边沙滩 / 商业街石板边 / 溪谷林缘 / 山顶花坡） */
   c.fillStyle = rimTheme.rim; c.fill(islandPath);
@@ -3007,11 +3020,15 @@ function drawNoticeBoard(c, gx, gy) {
 function drawSignpost(c, gx, gy) {
   const p = P(gx, gy);
   if (drawSprite(c, "prop-signpost", gx, gy + .18, 150, { shadowAlpha: .22 })) {
-    const labels = [["海景湾", 18, -215], ["中心商业街", -19, -180],
-                    ["森林溪谷", 18, -144], ["山顶花园", -19, -110]];
-    c.fillStyle = "#fffaf0"; c.font = "900 13.5px 'PingFang SC','Microsoft YaHei',sans-serif";
+    const labels = [["海景湾 →", 38, -224, "#2f9be8"], ["← 中心商业街", -44, -186, "#e2725b"],
+                    ["森林溪谷 →", 40, -148, "#3d8a4c"], ["← 山顶花园", -40, -110, "#e05a8a"]];
+    c.font = "800 12.5px 'PingFang SC','Microsoft YaHei',sans-serif";
     c.textAlign = "center"; c.textBaseline = "middle";
-    labels.forEach(([text, dx, dy]) => c.fillText(text, p.x + dx, p.y + dy));
+    labels.forEach(([text, dx, dy, bg]) => {
+      const tw = c.measureText(text).width + 16, lx = p.x + dx, ly = p.y + dy;
+      c.fillStyle = bg; c.beginPath(); c.roundRect(lx - tw / 2, ly - 11, tw, 22, 11); c.fill();
+      c.fillStyle = "#fffaf0"; c.fillText(text, lx, ly + .5);
+    });
     return;
   }
   shadow(c, gx, gy + .25, 30, 13, .24);
@@ -3281,6 +3298,9 @@ function drawCharacter(c, pl, time) {
       return;
     }
   }
+  if (!pl.outfit) pl.outfit = "#58b368";
+  if (!pl.hair) pl.hair = "#4a3322";
+  if (!pl.skin) pl.skin = "#f9d6b8";
   scaled(c, pl.x, pl.y, p => {
     const bob = a.moving ? Math.abs(Math.sin(a.phase)) * 5.5 : Math.sin(time * 2.2 + pl.x * 2) * 1.4;
     const swing = a.moving ? Math.sin(a.phase) : 0;
@@ -4764,9 +4784,9 @@ function renderCottage(time) {
     pill(ctx, clamp(q.x, 58, view.w - 58), q.y, [{ text, color: "#17323e" }],
          { bg: bg || "rgba(255,248,234,.95)", border: "rgba(220,190,145,.85)", size: 11.5 });
   };
-  if (state.home.floor !== 2) label(U.x, U.y + U.h - 1.7, 4.4, "房门 · 回院子");
+  if (state.home.floor !== 2) label(U.x - .5, U.y + U.h - 2.3, 5.6, "房门 · 回院子");
   const f2 = floor2State();
-  label(sr.x + 1.8, sr.y + 1.8, 5.6,
+  label(sr.x + .6, sr.y + .4, 6.4,
         state.home.floor === 1
           ? (f2.unlocked ? "拐角楼梯上二楼" : "二楼差" + f2.need + "分")
           : "拐角楼梯回一楼",
@@ -4781,7 +4801,7 @@ function renderCottage(time) {
     label(U.x + 16.6, U.y + 1.6, 1.1, "餐厨区", "rgba(255,243,205,.92)");
     label(U.x + 2.4, U.y + 15.0, 1.1, "阅读角", "rgba(224,242,248,.92)");
   }
-  label(pet.x, pet.y, 2.2, pet.name + (pet.satiety < 50 ? " · 饿了" : ""));
+  label(pet.x, pet.y, 3.25, pet.name + (pet.satiety < 50 ? " · 饿了" : ""));
   const mq = project(me.x, me.y, 2.48);
   pill(ctx, mq.x, mq.y, [{ text: me.name, color: "#17323e" }],
        { size: 12, weight: 800, bg: "rgba(255,248,234,.96)", border: "#3db6e8" });
@@ -4930,7 +4950,7 @@ function drawBubble(c, x, y, text) {
    地面材质/步道/围栏在 drawThemeGround + woodFenceRun，植物与装饰小物
    在这里按风格排布（普通只落可用半区，会员整院）；与房子同黏土材质。 */
 function themeDecorLayout() {
-  return [];   // T244c: 别人的院子也不落风格装饰（树/灌木/灯笼/池塘等）
+  if (!state.home.theme || state.home.theme === "chinese") return [];
   const D = (kind, x, y, s, w, d) => ({ kind, x, y, s: s || 1, w, d });
   const layouts = {
     chinese: {
@@ -4973,8 +4993,10 @@ function themeDecorLayout() {
     }
   };
   const set = layouts[state.home.theme] || layouts.chinese;
-  if (isMemberYard()) return set.west.concat(set.east);
-  return set.west.filter(d => d.x < 19.4);
+  const rawList = isMemberYard() ? set.west.concat(set.east) : set.west.filter(d => d.x < 19.4);
+  const placed = yardItems();
+  return rawList.filter(d => !placed.some(it =>
+    d.x >= it.x - .8 && d.x <= it.x + it.w + .8 && d.y >= it.y - .8 && d.y <= it.y + it.d + .8));
 }
 function themeDecorBlockers() {
   const sizes = { "tree-pine":[1.8,1.8], "tree-palm":[1.8,1.8], "tree-cherry":[1.8,1.8],
@@ -5655,7 +5677,7 @@ function render(time) {
       addLabel(vq.x, vq.y, [{ text: visitor.name + " 来串门", color: "#17323e" }],
         { noBg: true, size: 11, weight: 800 }, 3);
     }
-    const pet = state.home.pet, pq = project(pet.x, pet.y, 2.25);
+    const pet = state.home.pet, pq = project(pet.x, pet.y, 3.35);
     addLabel(pq.x, pq.y, [{ text: pet.name + (pet.satiety < 50 ? " · 饿了" : ""), color: "#17323e" }],
       { bg: "rgba(255,248,234,.96)", border: "#ffb7c9", size: 11.5 }, 3);
   }
@@ -6473,6 +6495,8 @@ function refreshHomeUI() {
   const bar = $("arrangeBar"), sel = selectedOwnedItem();
   bar.classList.toggle("show", !!state.home.decorateMode && !state.home.paveMode &&
     (state.scene === "home" || state.scene === "cottage"));
+  const apBtn = $("arrangePave");
+  if (apBtn) apBtn.style.display = state.scene === "cottage" ? "none" : "";
   $("arrangeSelName").textContent = sel ? sel.name : "布置模式 · 点一件物品";
   const paveBar = $("paveBar");
   paveBar.classList.toggle("show", !!state.home.paveMode && state.scene === "home");
@@ -6784,29 +6808,65 @@ function waterPlot(i) {
   toast("浇好啦，" + (SEEDS[pl.seedKey] || SEEDS.strawberry).cn + "长得更快了");
   window.TownApp.onWater(i);
 }
+function checkCoinsNotBlocked() {
+  if (state.pointsBlocked) {
+    toast("该账号金币受限，暂时不能使用金币");
+    return false;
+  }
+  return true;
+}
+function spendYardCoins(amount, reason, onSuccess) {
+  if (!checkCoinsNotBlocked()) return;
+  if (state.coins < amount) { toast("金币不够啦，先卖菜篮或去学习赚金币"); return; }
+  if (typeof window.TownApp.onSpendCoins === "function") {
+    window.TownApp.onSpendCoins(amount, reason, newPts => {
+      if (newPts != null && Number.isFinite(+newPts)) state.coins = +newPts;
+      else state.coins = Math.max(0, state.coins - amount);
+      onSuccess();
+    }, () => { refreshZoneUI(); });
+    return;
+  }
+  state.coins -= amount;
+  onSuccess();
+}
+function earnYardCoins(amount, reason, onSuccess) {
+  if (!checkCoinsNotBlocked()) return;
+  if (typeof window.TownApp.onEarnCoins === "function") {
+    window.TownApp.onEarnCoins(amount, reason, newPts => {
+      if (newPts != null && Number.isFinite(+newPts)) state.coins = +newPts;
+      else state.coins += amount;
+      if (onSuccess) onSuccess();
+    }, () => { refreshZoneUI(); });
+    return;
+  }
+  state.coins += amount;
+  if (onSuccess) onSuccess();
+}
 function plantSeed(seedKey) {
   const i = state.home.seedPlotIndex;
   const seed = SEEDS[seedKey];
   if (i == null || !seed || state.home.plots[i].status !== "empty") {
     toast("先点一块空地，再选种子种下"); return;
   }
-  if (state.coins < seed.price) { toast("金币不够啦，先卖菜篮或去学习赚金币"); return; }
-  state.coins -= seed.price;
-  state.home.plots[i] = { status: "growing", seedKey, thirsty: false,
-                          readyAt: Date.now() + seed.growSec * 1000 };
-  closeOverlay("seedOverlay");
-  const fc = farmCenter(); focusHome(fc[0], fc[1]); refreshZoneUI();
-  toast("种下 " + seed.word + "（" + seed.cn + "），" + fmtRemain(seed.growSec) + "后成熟");
-  sayBubble("me", seed.word, 4);
-  window.TownApp.onPlant(seedKey, i);
+  spendYardCoins(seed.price, "seed:" + seedKey, () => {
+    state.home.plots[i] = { status: "growing", seedKey, thirsty: false,
+                            readyAt: Date.now() + seed.growSec * 1000 };
+    closeOverlay("seedOverlay");
+    const fc = farmCenter(); focusHome(fc[0], fc[1]); refreshZoneUI();
+    toast("种下 " + seed.word + "（" + seed.cn + "），" + fmtRemain(seed.growSec) + "后成熟");
+    sayBubble("me", seed.word, 4);
+    window.TownApp.onPlant(seedKey, i);
+  });
 }
 function sellBasket() {
   if (!basketCount()) { toast("菜篮是空的，先收获一点作物吧"); return; }
   const value = basketValue(), count = basketCount();
-  state.coins += value; state.home.basket = [];
-  refreshZoneUI(); buildSeedPanel();
-  toast("卖出 " + count + " 份作物，金币 +" + value);
-  window.TownApp.onSellBasket(value, count);
+  earnYardCoins(value, "crop_sell", () => {
+    state.home.basket = [];
+    refreshZoneUI(); buildSeedPanel();
+    toast("卖出 " + count + " 份作物，金币 +" + value);
+    window.TownApp.onSellBasket(value, count);
+  });
 }
 function unlockPlot(i) {
   const pl = state.home.plots[i];
@@ -6995,36 +7055,79 @@ function yardRectValid(it, x, y, ignoreId) {
     other.kind !== "picnic" && other.kind !== "lights" &&
     rectsOverlap(rect, { x: other.x, y: other.y, w: other.w, h: other.d }, .08));
 }
-function furnitureRectValid(f, x, y, floor, ignoreId) {
+function yardRectReason(it, x, y, ignoreId) {
+  const spec = yardSpec(), Y = spec.yard, U = spec.usable;
+  const rect = { x, y, w: it.w, h: it.d };
+  if (x < U.x + .25 || y < U.y + .25 || x + it.w > U.x + U.w - .25 || y + it.d > U.y + U.h - .25)
+    return "超出院子可用范围，往里面挪一点吧";
+  if (rectsOverlap(rect, { x: Y.x, y: spec.walkY - .85, w: 1.7, h: 1.7 }, 0))
+    return "院门通道不能挡住，换个位置吧";
+  if (themeDecorBlockers().some(r => rectsOverlap(rect, r, .04)))
+    return "这里有风格装饰（树/水景等），换个空位吧";
+  const hit = yardItems().find(other => other.id !== ignoreId &&
+    it.kind !== "picnic" && it.kind !== "lights" &&
+    other.kind !== "picnic" && other.kind !== "lights" &&
+    rectsOverlap(rect, { x: other.x, y: other.y, w: other.w, h: other.d }, .08));
+  if (hit) return "这里被「" + (hit.name || "其他设施") + "」挡住了，换个位置吧";
+  return null;
+}
+function furnitureRectReason(f, x, y, floor, ignoreId) {
   const room = roomRect(), rect = { x, y, w: f.w, h: f.d }, U = room.usable;
-  /* 普通只能摆可用 15×15（锁定半区不可布置），会员整间全开摆满 */
-  if (x < U.x + .2 || y < U.y + .2 || x + f.w > U.x + U.w - .2 || y + f.d > U.y + U.h - .2)
-    return false;
-  if (f.kind !== "rug" && stairBlockRects().some(r => rectsOverlap(rect, r, .05))) return false;
-  if (f.kind !== "rug" && rectsOverlap(rect,
-      { x: U.x, y: U.y + U.h - 3.3, w: 1.3, h: 3.3 }, 0)) return false;
-  return !state.home.furniture.some(other => other.id !== ignoreId &&
+  if (x < U.x + .8 || y < U.y + .8 || x + f.w > U.x + U.w - .6 || y + f.d > U.y + U.h - .6)
+    return "离墙边太近了，往房间里面挪一点吧";
+  if (stairBlockRects().some(r => rectsOverlap(rect, r, .15)))
+    return "楼梯附近不能放家具，换个位置吧";
+  if (f.kind !== "rug" && rectsOverlap(rect, { x: U.x, y: U.y + U.h - 3.3, w: 1.5, h: 3.3 }, 0))
+    return "房门通道不能挡住，换个位置吧";
+  const hit = state.home.furniture.find(other => other.id !== ignoreId &&
     other.floor === floor && f.kind !== "rug" && other.kind !== "rug" &&
-    rectsOverlap(rect, { x: other.x, y: other.y, w: other.w, h: other.d }, .06));
+    rectsOverlap(rect, { x: other.x, y: other.y, w: other.w, h: other.d }, .12));
+  if (hit) return "这里被「" + (hit.name || "其他家具") + "」挡住了，换个位置吧";
+  return null;
+}
+function furnitureRectValid(f, x, y, floor, ignoreId) {
+  return !furnitureRectReason(f, x, y, floor, ignoreId);
 }
 function findYardSpot(it) {
-  /* 优先落在可用区中部偏南的空位：摆出来一眼可见、方便马上拖动 */
   const U = yardSpec().usable;
   const tx = U.x + U.w / 2 - it.w / 2, ty = U.y + U.h / 2 + 1.5 - it.d / 2;
-  let best = null, bestScore = Infinity;
-  for (let y = U.y + .5; y + it.d <= U.y + U.h - .25; y += .5)
-    for (let x = U.x + .5; x + it.w <= U.x + U.w - .25; x += .5) {
-      if (!yardRectValid(it, x, y, it.id)) continue;
-      const score = Math.hypot(x - tx, y - ty);
-      if (score < bestScore) { bestScore = score; best = [x, y]; }
-    }
-  return best;
+  const others = yardItems().filter(o => o.id !== it.id);
+  for (const pad of [1.1, .45, .08]) {
+    let best = null, bestScore = Infinity;
+    for (let y = U.y + .5; y + it.d <= U.y + U.h - .3; y += .5)
+      for (let x = U.x + .5; x + it.w <= U.x + U.w - .3; x += .5) {
+        if (!yardRectValid(it, x, y, it.id)) continue;
+        const rect = { x, y, w: it.w, h: it.d };
+        if (pad > .08 && others.some(o => rectsOverlap(rect, { x: o.x, y: o.y, w: o.w, h: o.d }, pad))) continue;
+        const score = Math.hypot(x - tx, y - ty);
+        if (score < bestScore) { bestScore = score; best = [x, y]; }
+      }
+    if (best) return best;
+  }
+  return null;
 }
 function findFurnitureSpot(f, floor) {
   const U = roomRect().usable;
-  for (let y = U.y + .6; y + f.d <= U.y + U.h - .2; y += .5)
-    for (let x = U.x + .6; x + f.w <= U.x + U.w - .2; x += .5)
-      if (furnitureRectValid(f, x, y, floor, f.id)) return [x, y];
+  const others = state.home.furniture.filter(o => o.id !== f.id && o.floor === floor);
+  const cxTarget = U.x + U.w * .55, cyTarget = U.y + U.h * .55;
+  for (const pad of [1.2, .55, .12]) {
+    let best = null, bestScore = -Infinity;
+    for (let y = U.y + 1.0; y + f.d <= U.y + U.h - .7; y += .5)
+      for (let x = U.x + 1.0; x + f.w <= U.x + U.w - .7; x += .5) {
+        if (!furnitureRectValid(f, x, y, floor, f.id)) continue;
+        const rect = { x, y, w: f.w, h: f.d };
+        if (pad > .12 && others.some(o => rectsOverlap(rect, { x: o.x, y: o.y, w: o.w, h: o.d }, pad))) continue;
+        let minDist = 99;
+        others.forEach(o => {
+          const d = Math.hypot((x + f.w / 2) - (o.x + o.w / 2), (y + f.d / 2) - (o.y + o.d / 2));
+          if (d < minDist) minDist = d;
+        });
+        const distCenter = Math.hypot((x + f.w / 2) - cxTarget, (y + f.d / 2) - cyTarget);
+        const score = minDist * 3 - distCenter * .35;
+        if (score > bestScore) { bestScore = score; best = [x, y]; }
+      }
+    if (best) return best;
+  }
   return null;
 }
 function enterArrangeMode(type, item) {
@@ -7042,7 +7145,7 @@ function exitArrangeMode() {
   state.home.decorateMode = false;
   selectOwnedItem(null, null);
   refreshHomeBlocked(); refreshCottageBlocked(); refreshHomeUI();
-  toast("布置完成，院子按你的想法摆好啦");
+  toast(state.scene === "cottage" ? "布置完成，房间按你的想法摆好啦" : "布置完成，院子按你的想法摆好啦");
   window.TownApp.onDecorate("arrange-end", null);
 }
 function rotateSelected() {
@@ -7092,26 +7195,26 @@ function storeSelected() {
   window.TownApp.onDecorate("store", item);
 }
 function buyYardItem(catItem) {
-  if (state.coins < catItem.price) { toast("金币不够啦，先卖菜篮或去市场卖点东西"); return; }
-  const before = floor2State().unlocked;
-  state.coins -= catItem.price;
-  const item = enrichYardItem({ id: "y-" + Date.now(), kind: catItem.kind });
-  state.home.yardWarehouse.push(item);
-  refreshZoneUI(); buildDecorate(); checkFloor2Unlock(before);
-  toast("买下「" + item.name + "」进仓库，家园值 +" + item.value + "，去布置页摆放吧");
-  window.TownApp.onBuyYardItem(item);
+  spendYardCoins(catItem.price, "yard:" + catItem.kind, () => {
+    const before = floor2State().unlocked;
+    const item = enrichYardItem({ id: "y-" + Date.now(), kind: catItem.kind });
+    state.home.yardWarehouse.push(item);
+    refreshZoneUI(); buildDecorate(); checkFloor2Unlock(before);
+    toast("买下「" + item.name + "」进仓库，家园值 +" + item.value + "，去布置页摆放吧");
+    window.TownApp.onBuyYardItem(item);
+  });
 }
 function buyFurniture(catItem) {
-  if (state.coins < catItem.price) { toast("金币不够啦，先卖菜篮或去市场卖点东西"); return; }
-  const before = floor2State().unlocked;
-  state.coins -= catItem.price;
-  const item = enrichFurniture({ id: "f-" + Date.now(), kind: catItem.kind,
-                                 floor: state.scene === "cottage" ? state.home.floor : 1 });
-  state.home.furnitureWarehouse.push(item);
-  refreshZoneUI(); buildDecorate(); checkFloor2Unlock(before);
-  toast("买下「" + item.name + "」进仓库，家园值 +" + item.value + "，去布置页摆放吧");
-  window.TownApp.onBuyFurniture(item);
-  window.TownApp.onDecorate("buy", item);
+  spendYardCoins(catItem.price, "furn:" + catItem.kind, () => {
+    const before = floor2State().unlocked;
+    const item = enrichFurniture({ id: "f-" + Date.now(), kind: catItem.kind,
+                                   floor: state.scene === "cottage" ? state.home.floor : 1 });
+    state.home.furnitureWarehouse.push(item);
+    refreshZoneUI(); buildDecorate(); checkFloor2Unlock(before);
+    toast("买下「" + item.name + "」进仓库，家园值 +" + item.value + "，去布置页摆放吧");
+    window.TownApp.onBuyFurniture(item);
+    window.TownApp.onDecorate("buy", item);
+  });
 }
 function placeYardFromWarehouse(id) {
   const idx = state.home.yardWarehouse.findIndex(it => it.id === id);
@@ -7180,8 +7283,8 @@ function marketSources() {
     const seed = SEEDS[b.seedKey];
     if (!seed) return;
     sources.push({ key: "crop:" + b.seedKey, type: "crop", seedKey: b.seedKey,
-      item: { id: "crop-" + b.seedKey, kind: b.seedKey, name: seed.cn + " ×" + b.count,
-              count: b.count, price: Math.round(seed.sell * b.count / .6),
+      item: { id: "crop-" + b.seedKey, kind: b.seedKey, seedKey: b.seedKey, name: seed.cn + " ×" + b.count,
+              count: b.count, price: seed.sell * b.count,
               value: 0, color: seed.color },
       where: "菜篮" });
   });
@@ -7215,9 +7318,19 @@ function restoreMarketListing(listing) {
     else state.home.basket.push({ seedKey: listing.seedKey, count: listing.count });
   }
 }
+const MAX_MARKET_PRICE = 100000;
 function listMarketItem(source, price) {
-  price = Math.max(1, Math.round(+price) || 0);
-  if (!price) { toast("定个价格再上架吧"); return; }
+  if (!checkCoinsNotBlocked()) return;
+  const rawPrice = Number(price);
+  if (!Number.isFinite(rawPrice) || rawPrice < 1) {
+    toast("请输入大于 0 的有效价格（至少 1 金币）");
+    return;
+  }
+  if (rawPrice > MAX_MARKET_PRICE) {
+    toast("挂单价格不能超过 " + MAX_MARKET_PRICE.toLocaleString("en-NZ") + " 金币");
+    return;
+  }
+  price = Math.round(rawPrice);
   removeMarketSource(source);
   const listing = { id: "my-" + Date.now(), seller: state.myPlayer.name,
     type: source.type, kind: source.item.kind, name: source.item.name,
@@ -7229,6 +7342,14 @@ function listMarketItem(source, price) {
   state.home.marketPreselect = null;
   selectOwnedItem(null, null);
   refreshZoneUI(); buildDecorate();
+  try {
+    const db = $("decorateBody");
+    if (db) {
+      db.scrollTop = 0;
+      db.querySelectorAll(".priceRow .sellBtn").forEach(b => { b.disabled = true; });
+      setTimeout(() => { db.querySelectorAll(".priceRow .sellBtn").forEach(b => { b.disabled = false; }); }, 450);
+    }
+  } catch (_) {}
   toast("「" + listing.name + "」上架市场啦，标价 " + price + " 金币");
   window.TownApp.onListMarketItem(listing);
   scheduleMarketSale(listing.id);
@@ -7237,36 +7358,40 @@ function scheduleMarketSale(listingId) {
   setTimeout(() => {
     const idx = state.home.market.myListings.findIndex(l => l.id === listingId);
     if (idx < 0) return;
-    const listing = state.home.market.myListings.splice(idx, 1)[0];
+    const listing = state.home.market.myListings[idx];
+    const fairCap = Math.max(100, Math.round((listing.originalPrice || 100) * 1.5));
+    if (listing.price > fairCap || state.pointsBlocked) return;
+    state.home.market.myListings.splice(idx, 1);
     const buyers = ["Sofia", "Ken", "Mia", "Hana", "Emma", "Lucas"];
     const buyer = buyers[Math.floor(Math.random() * buyers.length)];
-    state.coins += listing.price;
-    refreshZoneUI();
-    if ($("decorateOverlay").classList.contains("open") &&
-        state.home.decorateTab === "market") buildDecorate();
-    toast(buyer + " 买走了你的「" + listing.name + "」，金币 +" + listing.price);
-    sayBubble("me", "卖出啦 +" + listing.price, 4);
-    window.TownApp.onMarketSold(listing, buyer);
+    earnYardCoins(listing.price, "market_sell", () => {
+      refreshZoneUI();
+      if ($("decorateOverlay").classList.contains("open") &&
+          state.home.decorateTab === "market") buildDecorate();
+      toast(buyer + " 买走了你的「" + listing.name + "」，金币 +" + listing.price);
+      sayBubble("me", "卖出啦 +" + listing.price, 4);
+      window.TownApp.onMarketSold(listing, buyer);
+    });
   }, 9000);
 }
 function buyMarketItem(listing) {
-  if (state.coins < listing.price) { toast("金币不够啦，先卖点自己的东西"); return; }
-  const before = floor2State().unlocked;
-  state.coins -= listing.price;
-  state.home.market.listings = state.home.market.listings.filter(l => l.id !== listing.id);
-  if (listing.type === "yard")
-    state.home.yardWarehouse.push(enrichYardItem({ id: "y-" + Date.now(), kind: listing.kind }));
-  else if (listing.type === "furniture")
-    state.home.furnitureWarehouse.push(enrichFurniture({ id: "f-" + Date.now(), kind: listing.kind }));
-  else if (listing.type === "crop") {
-    const found = state.home.basket.find(b => b.seedKey === listing.seedKey);
-    if (found) found.count += listing.count || 1;
-    else state.home.basket.push({ seedKey: listing.seedKey, count: listing.count || 1 });
-  }
-  refreshZoneUI(); buildDecorate(); checkFloor2Unlock(before);
-  toast("买下 " + listing.seller + " 的「" + listing.name + "」，已进" +
-        (listing.type === "crop" ? "菜篮" : "仓库"));
-  window.TownApp.onBuyMarketItem(listing);
+  spendYardCoins(listing.price, "market_buy:" + listing.kind, () => {
+    const before = floor2State().unlocked;
+    state.home.market.listings = state.home.market.listings.filter(l => l.id !== listing.id);
+    if (listing.type === "yard")
+      state.home.yardWarehouse.push(enrichYardItem({ id: "y-" + Date.now(), kind: listing.kind }));
+    else if (listing.type === "furniture")
+      state.home.furnitureWarehouse.push(enrichFurniture({ id: "f-" + Date.now(), kind: listing.kind }));
+    else if (listing.type === "crop") {
+      const found = state.home.basket.find(b => b.seedKey === listing.seedKey);
+      if (found) found.count += listing.count || 1;
+      else state.home.basket.push({ seedKey: listing.seedKey, count: listing.count || 1 });
+    }
+    refreshZoneUI(); buildDecorate(); checkFloor2Unlock(before);
+    toast("买下 " + listing.seller + " 的「" + listing.name + "」，已进" +
+          (listing.type === "crop" ? "菜篮" : "仓库"));
+    window.TownApp.onBuyMarketItem(listing);
+  });
 }
 /* ---- 邀请好友开菜地 ---- */
 function openInvite(plotIndex) {
@@ -7274,7 +7399,7 @@ function openInvite(plotIndex) {
   const body = $("inviteBody"); body.innerHTML = "";
   const invited = state.home.invitedFriends;
   const invitePlots = state.home.plots.map((p, i) => ({ p, i })).filter(x => x.p.status === "invite");
-  const next = invitePlots[0];
+  const next = invitePlots.find(x => invited < (x.p.requiredInvites || 1));
   const codeBox = el("div", "inviteCode");
   const grow = el("div", "grow");
   grow.append(el("b", null, "邀请码 " + state.myPlayer.name.toUpperCase() + "-HOME"),
@@ -7293,7 +7418,7 @@ function openInvite(plotIndex) {
   vb.appendChild(el("div", null, invitePlots.length
     ? "菜园里还有 " + invitePlots.length + " 块邀请地" +
       (next ? "，开好后进仓库自己摆位置；下一块需要邀请 " + (next.p.requiredInvites || 1) + " 位（还差 " +
-        Math.max(0, (next.p.requiredInvites || 1) - invited) + " 位）" : "")
+        Math.max(0, (next.p.requiredInvites || 1) - invited) + " 位）" : "，已达标，可以直接点下方「开地」啦")
     : "邀请菜地都开完啦，菜园满员"));
   body.appendChild(vb);
   invitePlots.forEach(({ p, i }) => {
@@ -7305,9 +7430,11 @@ function openInvite(plotIndex) {
         else toast("再邀请 " + (need - invited) + " 位好友就能开这块地");
       }, kitSrc("prop-invite")));
   });
-  const simBtn = el("button", "bigAction warm", "模拟一位好友加入（演示）");
-  simBtn.addEventListener("click", simulateFriendJoin);
-  body.appendChild(simBtn);
+  if (window.TownApp && window.TownApp.isDemoMode === true) {
+    const simBtn = el("button", "bigAction warm", "模拟一位好友加入（演示）");
+    simBtn.addEventListener("click", simulateFriendJoin);
+    body.appendChild(simBtn);
+  }
   body.appendChild(el("p", "ruleNote",
     "规则：邀请地共 4 块，分别需要邀请 1/2/3/4 位好友；好友安家后双方各得一块地 + 200 金币。星星地和邀请地分开，拉新和学习两条线都能扩菜园。"));
   openOverlay("inviteOverlay");
@@ -7527,20 +7654,24 @@ function buildDecorate() {
     });
     body.appendChild(el("div", "sectionTitle", "出售自己的物品"));
     marketSources().forEach(source => {
-      const suggested = Math.max(1, Math.round((source.item.price || 100) * .6));
+      const suggested = source.type === "crop"
+        ? Math.max(1, Math.round(source.item.price || 1))
+        : Math.max(1, Math.round((source.item.price || 100) * .6));
       const row = el("div", "listRow");
       const av = el("span", "thumb");
       const avImg = document.createElement("img");
       avImg.src = itemSpriteSrc(source.item); avImg.alt = source.item.name; avImg.loading = "lazy";
       av.appendChild(avImg);
       const grow = el("span", "grow");
-      const subSpan = el("span", null, source.where + " · 原价 " + (source.item.price || suggested) + " · 建议价 " + suggested + " ");
-      const pct = el("span", "nowrap", "（原价60%）");
+      const subSpan = el("span", null, source.type === "crop"
+        ? source.where + " · 菜篮收购价 " + (source.item.price || suggested) + " 金币 · 建议价 " + suggested + " "
+        : source.where + " · 原价 " + (source.item.price || suggested) + " · 建议价 " + suggested + " ");
+      const pct = el("span", "nowrap", source.type === "crop" ? "（同收购价）" : "（原价60%）");
       subSpan.appendChild(pct);
       grow.append(el("b", null, source.item.name), subSpan);
       const priceRow = el("div", "priceRow");
       const input = el("input");
-      input.type = "number"; input.min = "1"; input.value = suggested;
+      input.type = "number"; input.min = "1"; input.max = "100000"; input.value = suggested;
       input.setAttribute("aria-label", source.item.name + "定价");
       const sellBtn = el("button", "sellBtn", "上架");
       sellBtn.addEventListener("click", () => listMarketItem(source, input.value));
@@ -7807,6 +7938,7 @@ function setBottomNav(setKey, activeKey) {
     btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">' +
       NAV_ICONS[tab] + "</svg>" + label;
     btn.addEventListener("click", () => {
+      rootEl.querySelectorAll(".overlay.open").forEach(o => o.classList.remove("open"));
       if (tab !== "decorate") exitPaveMode(false);
       nav.querySelectorAll("button").forEach(b => b.classList.remove("active"));
       btn.classList.add("active");
@@ -7838,6 +7970,11 @@ function setBottomNav(setKey, activeKey) {
   });
 }
 function goHome() {
+  if (!state.myPlotId && !isVisiting() && state.showUnhomedPrompt !== false) {
+    if (typeof window.TownApp.onNeedHome === "function") window.TownApp.onNeedHome();
+    else pickFreePlot();
+    return;
+  }
   window.TownApp.onGoHome();
   enterHome();
 }
@@ -7920,8 +8057,9 @@ canvas.addEventListener("pointerdown", e => {
     dragStart = { x: e.clientX, y: e.clientY, t: performance.now() }; moved = false;
     if (state.home.paveMode && state.scene === "home") {
       moved = true;                       // 铺路拖刷不触发点击/平移
-      paintStroke = { material: state.home.paveTool, cells: [], lockedShown: false };
+      paintStroke = { material: state.home.paveTool, cells: [], lockedShown: false, lastX: null, lastY: null };
       const w = screenToWorld(e.clientX, e.clientY);
+      paintStroke.lastX = w.gx; paintStroke.lastY = w.gy;
       paintPathAt(w.gx, w.gy, paintStroke);
     } else if (state.home.decorateMode && (state.scene === "home" || state.scene === "cottage")) {
       const type = state.scene === "home" ? "yard" : "furniture";
@@ -7954,7 +8092,14 @@ canvas.addEventListener("pointermove", e => {
   if (dragStart && Math.hypot(e.clientX - dragStart.x, e.clientY - dragStart.y) > 7) moved = true;
   if (paintStroke) {
     const w = screenToWorld(e.clientX, e.clientY);
-    paintPathAt(w.gx, w.gy, paintStroke);
+    const lx = paintStroke.lastX == null ? w.gx : paintStroke.lastX;
+    const ly = paintStroke.lastY == null ? w.gy : paintStroke.lastY;
+    const dist = Math.hypot(w.gx - lx, w.gy - ly);
+    const steps = Math.max(1, Math.ceil(dist / .35));
+    for (let k = 1; k <= steps; k++) {
+      paintPathAt(lx + (w.gx - lx) * k / steps, ly + (w.gy - ly) * k / steps, paintStroke);
+    }
+    paintStroke.lastX = w.gx; paintStroke.lastY = w.gy;
     return;
   }
   if (dragItem && moved) {
@@ -8000,11 +8145,14 @@ function endPointer(e) {
       const intoRoomLocked = type === "furniture" && roomRect().lockedRects.some(r =>
         rectsOverlap({ x: item.x, y: item.y, w: item.w, h: item.d }, r, 0));
       item.x = origX; item.y = origY;
+      const why = type === "yard"
+        ? yardRectReason(item, item.x, item.y, item.id)
+        : furnitureRectReason(item, item.x, item.y, item.floor, item.id);
       toast(intoRoomLocked
         ? "屋里另一半已锁定，开通会员解锁更大面积"
         : intoLocked
         ? "普通院子只能摆在可用半区，开通会员解锁另一半"
-        : "这里放不下「" + item.name + "」，避开风格装饰换个位置吧");
+        : (why || "这里放不下「" + item.name + "」，换个位置试试"));
     } else {
       toast("「" + item.name + "」放好啦");
       if (type === "yard") {
@@ -8368,13 +8516,18 @@ function handleClick(sx, sy) {
       return;
     }
   }
-  /* 住宅：院子占地内，或点在房屋不透明像素上（屋顶可点，院外路灯/马路不可点） */
+  /* 住宅：院子占地内，或点在房屋不透明像素上（选空地模式下扩大命中范围并支持点「可安家」标签） */
   const hits = zone.plots
     .map(p => ({ p, d: p.x + p.y }))
     .sort((a, b) => b.d - a.d);
   for (const hit of hits) {
     const o = hit.p;
-    if ((inGroundRect(o.x, o.y, o.w, o.h) || houseSpriteHit(o)) && !outsidePropHit(o.x, o.y, o.w, o.h)) {
+    const labelHit = pickMode && !state.myPlotId && !o.occupied && (() => {
+      const lq = project(o.x + o.w / 2, o.y + o.h / 2, 0);
+      return Math.abs(sx - lq.x) < 72 && Math.abs(sy - (lq.y + 15)) < 26;
+    })();
+    const pickHit = pickMode && !state.myPlotId && !o.occupied && (inGroundRect(o.x - .9, o.y - .9, o.w + 1.8, o.h + 1.8) || labelHit);
+    if (pickHit || ((inGroundRect(o.x, o.y, o.w, o.h) || houseSpriteHit(o)) && !outsidePropHit(o.x, o.y, o.w, o.h))) {
       openPlotInfo(o);
       return;
     }
@@ -8700,6 +8853,7 @@ window.TownApp = {
     if (data.myPlayer) {
       const mp = data.myPlayer;
       if (mp.coins != null && Number.isFinite(+mp.coins)) state.coins = +mp.coins;
+      if (mp.pointsBlocked != null) state.pointsBlocked = !!mp.pointsBlocked;
       Object.assign(state.myPlayer, mp);
       state.myPlayer.x = Number.isFinite(+state.myPlayer.x)
         ? clamp(+state.myPlayer.x, 1, GRID - 1) : ZONE_META[state.zone].spawn[0];
