@@ -1125,7 +1125,7 @@ const clayImg = {};
 const SPRITE_URL = {};
 CLAY_NAMES.forEach(n => { SPRITE_URL[n] = "town/assets/clay/" + n + ".webp"; });
 ISO_NAMES.forEach(n => { SPRITE_URL[n] = "town/assets/clay-iso/" + n + ".webp"; });
-KIT_NAMES.forEach(n => { SPRITE_URL[n] = "town/assets/clay-kit/" + n + ".webp" + (n === "furn-rug" ? "?v=t251h" : ""); });
+KIT_NAMES.forEach(n => { SPRITE_URL[n] = "town/assets/clay-kit/" + n + ".webp" + (n === "furn-rug" ? "?v=t251h2" : ""); });
 let texReadyCount = 0, texBatchVer = 0, texBatchTimer = 0;
 function ensureClay(n) {
   if (clayImg[n]) return clayImg[n];
