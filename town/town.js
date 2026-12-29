@@ -510,6 +510,7 @@
       var savedHome = loadLocalHome();
       if (savedHome) {
         Object.keys(savedHome).forEach(function (k) {
+          if (k === "market" || k === "basket") return; // server-authoritative via town_yard_state
           if (savedHome[k] != null) homePayload[k] = savedHome[k];
         });
       }
@@ -521,6 +522,14 @@
         S.themeRestoredAfterTier = true;
         homePayload.theme = savedAfterTier.theme;
       }
+    }
+    if (S.yardState && S.yardState.ok) {
+      homePayload.basket = Array.isArray(S.yardState.basket) ? S.yardState.basket : [];
+      homePayload.invitedFriends = +S.yardState.invitedFriends || 0;
+      homePayload.market = {
+        myListings: Array.isArray(S.yardState.myListings) ? S.yardState.myListings : [],
+        listings: Array.isArray(S.yardState.listings) ? S.yardState.listings : []
+      };
     }
     var livePetRec = null;
     try {
@@ -616,13 +625,26 @@
 
   function loadState(force) {
     var nowLs = Date.now();
-    if (!force && S.lastStateLoad && nowLs - S.lastStateLoad < 30000) { syncToTownApp({ silent: true }); return; }
-    S.lastStateLoad = nowLs;
+    var curUid = uid() || "";
+    if (!force && S.lastStateLoad && S.lastStateLoadUid === curUid && nowLs - S.lastStateLoad < 30000) { syncToTownApp({ silent: true }); return; }
     S.vouchers = lsGet("tl_town_vouchers", 0) || 0;
     S.seeds = lsGet("tl_town_seeds", 0) || 0;
     var used = lsGet("tl_town_ai_" + aucklandDay(), 0) || 0;
     S.aiLeft = Math.max(0, 3 - used);
-    if (!uid()) {
+    if (!curUid) {
+      if (hasStoredSession()) {
+        S.plotLoaded = false;
+        syncToTownApp({ silent: true });
+        if (!S._authRetryTimer) {
+          S._authRetryTimer = setTimeout(function () {
+            S._authRetryTimer = null;
+            if (S.open && !S.plotLoaded) loadState(true);
+          }, 400);
+        }
+        return;
+      }
+      S.lastStateLoad = nowLs;
+      S.lastStateLoadUid = "";
       var localMine = lsGet("tl_town_my_plot", null);
       if (localMine && localMine.plot_no) S.myPlot = localMine;
       S.plotLoaded = true;
@@ -630,6 +652,8 @@
       syncToTownApp({ silent: true });
       return;
     }
+    S.lastStateLoad = nowLs;
+    S.lastStateLoadUid = curUid;
     S.plotLoaded = false;
     S.tierLoaded = false;
     syncToTownApp({ silent: true });
@@ -646,7 +670,7 @@
       syncToTownApp({ silent: true });
     }).catch(function () { S.tierLoaded = true; });
     rpc("town_vip_grace").catch(function () {});
-    rpc("town_bootstrap").then(function (d) {
+    S.plotLoadPromise = rpc("town_bootstrap").then(function (d) {
       if (d && d.ok) {
         S.backend = true;
         if (d.my_plot && d.my_plot.plot_no) S.myPlot = d.my_plot;
@@ -663,18 +687,21 @@
       if (Array.isArray(rows)) S.friends = rows;
     }).catch(function () {});
     rpc("town_yard_state").then(function (ys) {
-      if (ys && ys.ok && window.TownApp && typeof window.TownApp.setState === "function") {
-        window.TownApp.setState({
-          silent: true,
-          home: {
-            basket: Array.isArray(ys.basket) ? ys.basket : [],
-            invitedFriends: +ys.invitedFriends || 0,
-            market: {
-              myListings: Array.isArray(ys.myListings) ? ys.myListings : [],
-              listings: Array.isArray(ys.listings) ? ys.listings : []
+      if (ys && ys.ok) {
+        S.yardState = ys;
+        if (window.TownApp && typeof window.TownApp.setState === "function") {
+          window.TownApp.setState({
+            silent: true,
+            home: {
+              basket: Array.isArray(ys.basket) ? ys.basket : [],
+              invitedFriends: +ys.invitedFriends || 0,
+              market: {
+                myListings: Array.isArray(ys.myListings) ? ys.myListings : [],
+                listings: Array.isArray(ys.listings) ? ys.listings : []
+              }
             }
-          }
-        });
+          });
+        }
       }
     }).catch(function () {});
     rpc("dress_get_state").then(function (r) {
@@ -766,12 +793,31 @@
   }
 
   function handleNeedHome() {
-    // T223: 不再自动分配房子；引导用户自己点选空地，选中并确认后走 town_claim_plot 持久化
-    if (window.TownApp && typeof window.TownApp.pickFreePlot === "function") {
-      window.TownApp.pickFreePlot();
+    var proceed = function () {
+      if (S.myPlot && S.myPlot.plot_no) {
+        syncToTownApp({ silent: true });
+        if (window.TownApp && typeof window.TownApp.enterHome === "function") {
+          window.TownApp.enterHome();
+          return;
+        }
+      }
+      if (window.TownApp && typeof window.TownApp.pickFreePlot === "function") {
+        window.TownApp.pickFreePlot();
+        return;
+      }
+      toast(t("点击任意空地即可免费安家", "Tap any empty plot to move in for free"));
+    };
+    if (uid()) {
+      if (S.myPlot && S.myPlot.plot_no) { proceed(); return; }
+      if (!S.plotLoaded) {
+        if (!S.plotLoadPromise) loadState(true);
+        if (S.plotLoadPromise) { S.plotLoadPromise.then(proceed, proceed); return; }
+      }
+    } else if (hasStoredSession()) {
+      toast(t("正在加载你的家园数据，请稍候…", "Loading your home data…"));
       return;
     }
-    toast(t("点击任意空地即可免费安家", "Tap any empty plot to move in for free"));
+    proceed();
   }
 
   /* ---------------- Yard Integration (Farm) ---------------- */

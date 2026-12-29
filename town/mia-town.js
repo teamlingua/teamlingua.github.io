@@ -1564,21 +1564,20 @@ function drawGroundRaw(c, zone, time) {
   }
   if (zone.id === "home" && zone.theme === "seaside") {
     const mid = P((B.lo + B.hi) / 2, (B.lo + B.hi) / 2);
-    const rx = (B.hi - B.lo + 28) * TW * .52, ry = rx * .54;
+    const span = Math.max(view.w, view.h) / Math.max(view.zoom, 0.25) + 1800;
     c.save();
-    c.translate(mid.x, mid.y);
-    c.scale(1, ry / rx);
-    const sg = c.createRadialGradient(0, 0, rx * .36, 0, 0, rx);
-    sg.addColorStop(0, "rgba(63,182,217,.96)");
-    sg.addColorStop(.68, "rgba(86,198,230,.72)");
-    sg.addColorStop(1, "rgba(168,220,242,0)");
-    c.fillStyle = sg;
-    c.beginPath(); c.arc(0, 0, rx, 0, Math.PI * 2); c.fill();
+    const og = c.createLinearGradient(mid.x, mid.y - span * .65, mid.x, mid.y + span * .65);
+    og.addColorStop(0, "rgba(165,222,244,0)");
+    og.addColorStop(.26, "rgba(116,208,236,.52)");
+    og.addColorStop(.48, "rgba(63,182,217,.92)");
+    og.addColorStop(1, "rgba(50,166,205,.96)");
+    c.fillStyle = og;
+    c.fillRect(mid.x - span, mid.y - span * .65, span * 2, span * 1.4);
     c.restore();
-    const seaOval = new Path2D();
-    seaOval.ellipse(mid.x, mid.y, rx * .74, ry * .74, 0, 0, Math.PI * 2);
-    fillPatternPath(c, seaOval, "tex-sea", 3.4, .26,
-      [B.lo - 16, B.lo - 16, B.hi - B.lo + 32, B.hi - B.lo + 32]);
+    const seaRect = new Path2D();
+    seaRect.rect(mid.x - span, mid.y - span * .38, span * 2, span * 1.15);
+    fillPatternPath(c, seaRect, "tex-sea", 3.6, .18,
+      [B.lo - 40, B.lo - 40, B.hi - B.lo + 80, B.hi - B.lo + 80]);
   }
   /* 主题 rim 顶面（海边沙滩 / 商业街石板边 / 溪谷林缘 / 山顶花坡） */
   c.fillStyle = rimTheme.rim; c.fill(islandPath);
@@ -3020,12 +3019,14 @@ function drawNoticeBoard(c, gx, gy) {
 function drawSignpost(c, gx, gy) {
   const p = P(gx, gy);
   if (drawSprite(c, "prop-signpost", gx, gy + .18, 150, { shadowAlpha: .22 })) {
-    const labels = [["海景湾 →", 38, -224, "#2f9be8"], ["← 中心商业街", -44, -186, "#e2725b"],
-                    ["森林溪谷 →", 40, -148, "#3d8a4c"], ["← 山顶花园", -40, -110, "#e05a8a"]];
+    const labels = [["海景湾 →", 1, -252, "#2f9be8"], ["← 中心商业街", -1, -208, "#e2725b"],
+                    ["森林溪谷 →", 1, -164, "#3d8a4c"], ["← 山顶花园", -1, -120, "#e05a8a"]];
     c.font = "800 12.5px 'PingFang SC','Microsoft YaHei',sans-serif";
     c.textAlign = "center"; c.textBaseline = "middle";
-    labels.forEach(([text, dx, dy, bg]) => {
-      const tw = c.measureText(text).width + 16, lx = p.x + dx, ly = p.y + dy;
+    labels.forEach(([text, dir, dy, bg]) => {
+      const tw = c.measureText(text).width + 18;
+      const lx = dir > 0 ? p.x + 12 + tw / 2 : p.x - 12 - tw / 2;
+      const ly = p.y + dy;
       c.fillStyle = bg; c.beginPath(); c.roundRect(lx - tw / 2, ly - 11, tw, 22, 11); c.fill();
       c.fillStyle = "#fffaf0"; c.fillText(text, lx, ly + .5);
     });
@@ -4217,7 +4218,6 @@ function drawFurniture(c, f, time) {
            "rgba(255,255,255,.42)", 3);
     return;
   }
-  shadow(c, cx, cy + .25, Math.max(34, (f.w + f.d) * 15), Math.max(14, (f.w + f.d) * 6.5), .2);
   const furnKit = { sofa:["furn-sofa",176], tv:["furn-tv",154], table:["furn-table",108],
     dining:["furn-dining",158], kitchen:["furn-kitchen",170], bed:["furn-bed",182],
     wardrobe:["furn-wardrobe",136], mirror:["furn-mirror",98], bookshelf:["furn-bookshelf",122],
@@ -4236,6 +4236,7 @@ function drawFurniture(c, f, time) {
     }
     return;
   }
+  shadow(c, cx, cy + .25, Math.max(34, (f.w + f.d) * 15), Math.max(14, (f.w + f.d) * 6.5), .2);
   if (f.kind === "sofa") {
     isoBox(c, f.x, f.y + .35, f.w, f.d - .35, 34, shade(f.color, 1.12), f.color, shade(f.color, .86));
     isoBox(c, f.x, f.y, f.w, .42, 66, shade(f.color, 1.05), shade(f.color, .94), shade(f.color, .8));
@@ -4995,8 +4996,15 @@ function themeDecorLayout() {
   const set = layouts[state.home.theme] || layouts.chinese;
   const rawList = isMemberYard() ? set.west.concat(set.east) : set.west.filter(d => d.x < 19.4);
   const placed = yardItems();
-  return rawList.filter(d => !placed.some(it =>
-    d.x >= it.x - .8 && d.x <= it.x + it.w + .8 && d.y >= it.y - .8 && d.y <= it.y + it.d + .8));
+  const dSizes = { "tree-pine":[2.4,2.4], "tree-palm":[2.4,2.4], "tree-cherry":[2.4,2.4],
+    redbush:[1.8,1.5], bush:[1.6,1.4], "stone-lantern":[1.2,1.2], "red-lantern":[1.1,1.1],
+    "pink-lantern":[1.1,1.1], lifebuoy:[1.1,1.1], umbrella:[2.4,2.4], arch:[3.0,1.6],
+    picnic:[2.4,2.2], mushroom:[1.0,1.0], log:[2.4,1.3], rock:[1.5,1.3], shell:[1,1], starfish:[1,1] };
+  return rawList.filter(d => {
+    const [dw, dh] = d.kind === "pond" ? [(d.w || 4) + 1.4, (d.d || 3) + 1.4] : (dSizes[d.kind] || [1.6, 1.6]);
+    const dr = { x: d.x - dw / 2, y: d.y - dh / 2, w: dw, h: dh };
+    return !placed.some(it => rectsOverlap(dr, { x: it.x, y: it.y, w: it.w, h: it.d }, it.kind === "farmplot" ? 1.0 : 0.6));
+  });
 }
 function themeDecorBlockers() {
   const sizes = { "tree-pine":[1.8,1.8], "tree-palm":[1.8,1.8], "tree-cherry":[1.8,1.8],
@@ -5950,7 +5958,7 @@ let unhomedDismissed = false, pickMode = false;
 function updateUnhomedBanner() {
   const b = $("unhomedBanner");
   if (!b) return;
-  const shouldShow = state.scene === "town" && !state.myPlotId && !unhomedDismissed && (state.showUnhomedPrompt !== false);
+  const shouldShow = state.scene === "town" && !state.myPlotId && !unhomedDismissed && (state.showUnhomedPrompt === true);
   b.hidden = !shouldShow;
 }
 function pickFreePlot() {
@@ -6897,7 +6905,7 @@ function claimInvitePlot(i) {
   toast("邀请菜地开好啦，已进仓库，去布置页摆进院子任意位置");
   window.TownApp.onClaimInvitePlot(i);
 }
-function homePlotAction(i) {
+function homePlotAction(i, fromCanvas) {
   const pl = state.home.plots[i], r = farmPlotRect(i);
   if (!r) {                              // 还在仓库/未解锁：去布置页摆放或解锁
     if (pl.status === "locked") unlockPlot(i);
@@ -6907,7 +6915,7 @@ function homePlotAction(i) {
     } else { toast("这块菜地在仓库里，先摆进院子再种菜"); openDecorate("arrange"); }
     return;
   }
-  focusHome(r.x + r.w / 2, r.y + r.h / 2);
+  if (!fromCanvas) focusHome(r.x + r.w / 2, r.y + r.h / 2);
   walkNear(r.x + r.w / 2, r.y + r.h + .8);
   if (pl.status === "mature") harvestPlot(i);
   else if (pl.status === "growing") {
@@ -7075,15 +7083,16 @@ function yardRectReason(it, x, y, ignoreId) {
 }
 function furnitureRectReason(f, x, y, floor, ignoreId) {
   const room = roomRect(), rect = { x, y, w: f.w, h: f.d }, U = room.usable;
-  if (x < U.x + .8 || y < U.y + .8 || x + f.w > U.x + U.w - .6 || y + f.d > U.y + U.h - .6)
+  const backPad = f.kind === "rug" ? 0.9 : 1.45;
+  if (x < U.x + backPad || y < U.y + backPad || x + f.w > U.x + U.w - .7 || y + f.d > U.y + U.h - .7)
     return "离墙边太近了，往房间里面挪一点吧";
-  if (stairBlockRects().some(r => rectsOverlap(rect, r, .15)))
+  if (rectsOverlap(rect, stairRect(), f.kind === "rug" ? .35 : .45))
     return "楼梯附近不能放家具，换个位置吧";
   if (f.kind !== "rug" && rectsOverlap(rect, { x: U.x, y: U.y + U.h - 3.3, w: 1.5, h: 3.3 }, 0))
     return "房门通道不能挡住，换个位置吧";
   const hit = state.home.furniture.find(other => other.id !== ignoreId &&
     other.floor === floor && f.kind !== "rug" && other.kind !== "rug" &&
-    rectsOverlap(rect, { x: other.x, y: other.y, w: other.w, h: other.d }, .12));
+    rectsOverlap(rect, { x: other.x, y: other.y, w: other.w, h: other.d }, .35));
   if (hit) return "这里被「" + (hit.name || "其他家具") + "」挡住了，换个位置吧";
   return null;
 }
@@ -7639,7 +7648,9 @@ function buildDecorate() {
     YARD_CATALOG.filter(it => state.home.yardCat === "全部" || it.cat === state.home.yardCat)
       .forEach(item => grid.appendChild(shopCard(item,
         item.cat + " · 占地 " + item.w + "×" + item.d + " · 家园值 +" + item.value,
-        "买下 · " + item.price + " 金币", () => buyYardItem(item))));
+        "买下 · " + item.price + " 金币", () => showInfo("确认购买「" + item.name + "」？",
+          "将花费 " + item.price + " 金币，买下后进入院子仓库（家园值 +" + item.value + "）。",
+          "确认买下 · " + item.price + " 金币", () => buyYardItem(item)))));
     body.appendChild(grid);
     body.appendChild(el("p", "ruleNote",
       "买下先进仓库，在布置页摆进院子；摆好后可拖动、旋转、收回。泳池/喷泉/凉亭/许愿树和奢华会员家具是会员专属，普通院子只能摆可用半区。"));
@@ -7651,7 +7662,9 @@ function buildDecorate() {
     FURNITURE_CATALOG.filter(it => state.home.furnitureCat === "全部" || it.cat === state.home.furnitureCat)
       .forEach(item => grid.appendChild(shopCard(item,
         item.cat + " · 家园值 +" + item.value,
-        "买下 · " + item.price + " 金币", () => buyFurniture(item))));
+        "买下 · " + item.price + " 金币", () => showInfo("确认购买「" + item.name + "」？",
+          "将花费 " + item.price + " 金币，买下后进入家具仓库（家园值 +" + item.value + "）。",
+          "确认买下 · " + item.price + " 金币", () => buyFurniture(item)))));
     body.appendChild(grid);
     body.appendChild(el("p", "ruleNote",
       "买下先进仓库，进屋后在布置页摆到一楼或二楼；摆好后可拖动、旋转、收回。"));
@@ -7927,14 +7940,15 @@ const NAV_ICONS = {
   yard: '<path d="M5 12 3 10l9-7 9 7-2 2"/><path d="M7 10v10h10V10"/><path d="M3 21h18"/>',
   decorate: '<path d="M4 20h16"/><path d="M6 20v-6a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v6"/><path d="M8 12V7a4 4 0 0 1 8 0v5"/>',
   shop: '<path d="M4 7 5.5 3.5h13L20 7"/><path d="M4 7v13h16V7"/><path d="M4 7a2.7 2.7 0 0 0 5.3 0 2.7 2.7 0 0 0 5.4 0 2.7 2.7 0 0 0 5.3 0"/><path d="M9.5 20v-6h5v6"/>',
-  floor: '<path d="M3 20h6v-4h5v-4h7"/><path d="M14 5h7v7"/><path d="m21 5-6.5 6.5"/>'
+  floor: '<path d="M3 20h6v-4h5v-4h7"/><path d="M14 5h7v7"/><path d="m21 5-6.5 6.5"/>',
+  mine: '<path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9.5V20h13V9.5"/><path d="M9.5 20v-6h5v6"/>'
 };
 const NAV_SETS = {
   town: [["zone", "街区"], ["home", "我家"], ["friends", "好友"], ["study", "学习"]],
   home: [["decorate", "布置"], ["shop", "商店"], ["farm", "菜地"], ["cottage", "小屋"], ["visitors", "访客"], ["town", "回小镇"]],
   cottage: [["yard", "回院子"], ["decorate", "布置"], ["shop", "商店"], ["floor", "二楼"], ["town", "回小镇"]],
-  visitHome: [["cottage", "小屋"], ["town", "返回小镇"], ["mine", "回我家"]],
-  visitCottage: [["yard", "回院子"], ["floor", "二楼"], ["town", "返回小镇"], ["mine", "回我家"]]
+  visitHome: [["cottage", "小屋"], ["mine", "回我家"]],
+  visitCottage: [["yard", "回院子"], ["floor", "二楼"], ["mine", "回我家"]]
 };
 function navSets() {
   if (visitState) {
@@ -7993,10 +8007,9 @@ function setBottomNav(setKey, activeKey) {
   });
 }
 function goHome() {
-  if (!state.myPlotId && !isVisiting() && state.showUnhomedPrompt !== false) {
-    if (typeof window.TownApp.onNeedHome === "function") window.TownApp.onNeedHome();
-    else pickFreePlot();
-    return;
+  if (!state.myPlotId && !isVisiting()) {
+    if (typeof window.TownApp.onNeedHome === "function") { window.TownApp.onNeedHome(); return; }
+    if (state.showUnhomedPrompt === true) { pickFreePlot(); return; }
   }
   window.TownApp.onGoHome();
   enterHome();
@@ -8217,14 +8230,24 @@ function furnitureAt(sx, sy) {
 }
 function yardItemAt(sx, sy) {
   const w = screenToWorld(sx, sy);
-  const sorted = [...yardItems()].sort((a, b) => (b.x + b.y) - (a.x + a.y));
-  for (const it of sorted) {
-    if (it.kind === "house") continue;   // 房子最后按精灵范围命中，不抢前方小物
-    const ctr = project(it.x + it.w / 2, it.y + it.d / 2, 1.6);
-    const inRect = w.gx >= it.x - .2 && w.gx < it.x + it.w + .2 &&
-                   w.gy >= it.y - .2 && w.gy < it.y + it.d + .2;
-    if (inRect || Math.hypot(ctr.x - sx, ctr.y - sy) < 54 * view.zoom + 16) return it;
+  const items = yardItems().filter(it => it.kind !== "house");
+  let bestIn = null, bestInDist = Infinity;
+  for (const it of items) {
+    if (w.gx >= it.x - .25 && w.gx < it.x + it.w + .25 && w.gy >= it.y - .25 && w.gy < it.y + it.d + .25) {
+      const d = Math.hypot(w.gx - (it.x + it.w / 2), w.gy - (it.y + it.d / 2));
+      if (d < bestInDist) { bestInDist = d; bestIn = it; }
+    }
   }
+  if (bestIn) return bestIn;
+  let bestNear = null, bestNearDist = Infinity;
+  const maxR = 44 * view.zoom + 12;
+  for (const it of items) {
+    const z = (it.kind === "farmplot" || it.kind === "picnic" || it.kind === "pond") ? 0.25 : 1.4;
+    const ctr = project(it.x + it.w / 2, it.y + it.d / 2, z);
+    const d = Math.hypot(ctr.x - sx, ctr.y - sy);
+    if (d < maxR && d < bestNearDist) { bestNearDist = d; bestNear = it; }
+  }
+  if (bestNear) return bestNear;
   const house = houseItem();
   if (house) {
     const ctr = project(house.x + house.w / 2, house.y + house.d / 2);
@@ -8266,7 +8289,7 @@ function handleHomeClick(sx, sy) {
       const door = houseDoor(item);
       walkNear(door[0], door[1]); enterCottage(); return;
     }
-    if (item.kind === "farmplot") { if (visitState) { toast("参观中，只能看看哦"); return; } homePlotAction(item.plotIndex); return; }
+    if (item.kind === "farmplot") { if (visitState) { toast("参观中，只能看看哦"); return; } homePlotAction(item.plotIndex, true); return; }
     if (item.kind === "board" || item.kind === "mailbox") { if (visitState) { toast("参观中，只能看看哦"); return; } openVisitors("visitors"); return; }
     selectOwnedItem("yard", item);
     if (!visitState) toast("「" + item.name + "」" + (item.value ? " · 家园值 +" + item.value : "") +
@@ -8620,7 +8643,7 @@ function refreshVisitChrome() {
     mine.addEventListener("click", () => leaveVisit("mine"));
     const stage = $("stage"); if (stage) stage.appendChild(mine);
   }
-  if (mine) mine.hidden = !on;
+  if (mine) mine.hidden = true;
   let badge = $("visitBadge");
   if (on && !badge) {
     badge = document.createElement("div");
@@ -8966,16 +8989,44 @@ window.TownApp = {
             color: safeColor(it.color) }, membership));
       };
       const cleanFurniture = (list, placed, membership) => {
-        const rm = roomRect(membership || state.home.membership).usable;
-        return (Array.isArray(list) ? list.slice(0, 60) : [])
-        .filter(f => f && furnitureCatalogItem(f.kind))
-        .map((f, i) => enrichFurniture({ id: String(f.id || "f-" + i), kind: f.kind,
-          x: placed && Number.isFinite(+f.x) ? clamp(+f.x, rm.x + .2, rm.x + rm.w - 1) : rm.x + rm.w / 2,
-          y: placed && Number.isFinite(+f.y) ? clamp(+f.y, rm.y + .2, rm.y + rm.h - 1) : rm.y + rm.h / 2,
-          rot: f.rot ? 1 : 0, floor: f.floor === 2 ? 2 : 1,
-          price: Number.isFinite(+f.price) ? +f.price : undefined,
-          value: Number.isFinite(+f.value) ? +f.value : undefined,
-          color: safeColor(f.color) }));
+        const mem = membership || state.home.membership;
+        const rm = roomRect(mem).usable;
+        const st = { x: rm.x + .55, y: rm.y + .55, w: 3.3, h: 3.3 };
+        const items = (Array.isArray(list) ? list.slice(0, 60) : [])
+          .filter(f => f && furnitureCatalogItem(f.kind))
+          .map((f, i) => enrichFurniture({ id: String(f.id || "f-" + i), kind: f.kind,
+            x: placed && Number.isFinite(+f.x) ? clamp(+f.x, rm.x + (f.kind === "rug" ? 0.9 : 1.45), rm.x + rm.w - 1) : rm.x + rm.w / 2,
+            y: placed && Number.isFinite(+f.y) ? clamp(+f.y, rm.y + (f.kind === "rug" ? 0.9 : 1.45), rm.y + rm.h - 1) : rm.y + rm.h / 2,
+            rot: f.rot ? 1 : 0, floor: f.floor === 2 ? 2 : 1,
+            price: Number.isFinite(+f.price) ? +f.price : undefined,
+            value: Number.isFinite(+f.value) ? +f.value : undefined,
+            color: safeColor(f.color) }));
+        if (!placed) return items;
+        const accepted = [];
+        const isSpotOk = (it, x, y) => {
+          const backPad = it.kind === "rug" ? 0.9 : 1.45;
+          if (x < rm.x + backPad || y < rm.y + backPad || x + it.w > rm.x + rm.w - .7 || y + it.d > rm.y + rm.h - .7) return false;
+          const rect = { x, y, w: it.w, h: it.d };
+          if (rectsOverlap(rect, st, it.kind === "rug" ? .35 : .45)) return false;
+          if (it.kind !== "rug" && rectsOverlap(rect, { x: rm.x, y: rm.y + rm.h - 3.3, w: 1.5, h: 3.3 }, 0)) return false;
+          return !accepted.some(o => o.floor === it.floor && it.kind !== "rug" && o.kind !== "rug" &&
+            rectsOverlap(rect, { x: o.x, y: o.y, w: o.w, h: o.d }, .35));
+        };
+        items.forEach(it => {
+          if (!isSpotOk(it, it.x, it.y)) {
+            let best = null, bestD = Infinity;
+            for (let yy = rm.y + 1.0; yy + it.d <= rm.y + rm.h - .7; yy += .5) {
+              for (let xx = rm.x + 1.0; xx + it.w <= rm.x + rm.w - .7; xx += .5) {
+                if (!isSpotOk(it, xx, yy)) continue;
+                const d = Math.hypot(xx - it.x, yy - it.y);
+                if (d < bestD) { bestD = d; best = [xx, yy]; }
+              }
+            }
+            if (best) { it.x = best[0]; it.y = best[1]; }
+          }
+          accepted.push(it);
+        });
+        return accepted;
       };
       if (Array.isArray(h.layout))
         state.home.yardLayouts[state.home.membership] =
@@ -9023,21 +9074,34 @@ window.TownApp = {
       if (Array.isArray(h.furnitureWarehouse))
         state.home.furnitureWarehouse = cleanFurniture(h.furnitureWarehouse, false);
       if (h.market && typeof h.market === "object") {
-        const cleanListing = (l, i) => ({
-          id: String(l.id || "m-" + i), seller: String(l.seller || "邻居").slice(0, 24),
-          type: ["yard", "furniture", "crop"].includes(l.type) ? l.type : "furniture",
-          kind: String(l.kind || "plant"), name: String(l.name || "物品").slice(0, 24),
-          seedKey: SEEDS[l.seedKey] ? l.seedKey : null,
-          count: Math.max(1, Math.floor(+l.count) || 1),
-          price: Math.max(1, Math.round(+l.price) || 1),
-          originalPrice: Math.max(1, Math.round(+l.originalPrice) || Math.round(+l.price) || 1),
-          value: Math.max(0, +l.value || 0), color: safeColor(l.color),
-          item: l.item && typeof l.item === "object" ? l.item : null });
+        const cleanListing = (l, i) => {
+          const type = ["yard", "furniture", "crop"].includes(l.type) ? l.type : "furniture";
+          const seedKey = SEEDS[l.seedKey] ? l.seedKey : (type === "crop" && SEEDS[l.kind] ? l.kind : null);
+          const count = Math.max(1, Math.floor(+l.count) || 1);
+          const kind = String(l.kind || seedKey || "plant");
+          const cat = type === "yard" ? yardCatalogItem(kind) : type === "furniture" ? furnitureCatalogItem(kind) : null;
+          const seed = seedKey ? SEEDS[seedKey] : null;
+          const resolvedName = (l.name && l.name !== "物品") ? String(l.name).slice(0, 24)
+            : (seed ? seed.cn + " ×" + count : (cat ? cat.name : kind));
+          const origPrice = Math.max(1, Math.round(+l.originalPrice) || (seed ? seed.sell * count : (cat ? cat.price : Math.round(+l.price) || 1)));
+          const synthItem = l.item && typeof l.item === "object" ? l.item
+            : (type === "crop" && seed ? { id: "crop-" + seedKey, kind: seedKey, seedKey, name: resolvedName, count, price: origPrice, value: 0, color: seed.color }
+              : type === "yard" ? enrichYardItem({ id: "y-" + (l.id || i), kind })
+              : enrichFurniture({ id: "f-" + (l.id || i), kind, floor: 1 }));
+          return {
+            id: String(l.id || "m-" + i), seller: String(l.seller || "邻居").slice(0, 24),
+            type, kind, name: resolvedName, seedKey, count,
+            price: Math.max(1, Math.round(+l.price) || 1),
+            originalPrice: origPrice,
+            value: Math.max(0, +l.value || (cat ? cat.value : 0)),
+            color: safeColor(l.color || (seed && seed.color) || (cat && cat.color)),
+            item: synthItem
+          };
+        };
         if (Array.isArray(h.market.listings))
           state.home.market.listings = h.market.listings.slice(0, 40).map(cleanListing);
         if (Array.isArray(h.market.myListings))
-          state.home.market.myListings = h.market.myListings.slice(0, 40).map(cleanListing)
-            .filter(l => l.item);
+          state.home.market.myListings = h.market.myListings.slice(0, 40).map(cleanListing);
       }
       if (memChanged && !h.yardLayouts && !h.layout && !h.yardItems) syncFarmOnSwitch();
       /* T244: 读取存档时不自动把菜地补进院子仓库 */

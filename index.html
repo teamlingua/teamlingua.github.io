@@ -38728,7 +38728,7 @@ body.tl69-landing #tlTrialEntryApp,body.tl69-focus #tlTrialEntryApp{display:none
     return isFake(t) || FAKE_RE.test(t);
   }
   function pickRow(el) {
-    var lb = el.closest('.tl51-row, .tlp-lbrow, .pet-board-row');
+    var lb = el.closest('.tl51-row, .tlp-lbrow, .pet-board-row, .tl73-yrow');
     if (lb) return lb;
     var par = el.parentElement;
     if (par && par.querySelector('span.w-5') && /^\s*(🥇|🥈|🥉|#?\d+)\s*$/.test(par.querySelector('span.w-5').textContent)) {
@@ -39631,10 +39631,10 @@ html[lang^="th"] [data-pw1-entry] .t2::after{content:"สำหรับสม�
 <link rel="stylesheet" href="farm/farm.css?v=f14">
 <script src="farm/farm.js?v=t251" defer></script>
 <!-- town-home: walkable Sims-style town replaces the Home street; yards still use farm -->
-<link rel="stylesheet" href="town/town.css?v=t251">
-<script src="town/mia-town.js?v=t251b" defer></script>
+<link rel="stylesheet" href="town/town.css?v=t251c">
+<script src="town/mia-town.js?v=t251c" defer></script>
 <link rel="stylesheet" href="town/pet-park.css?v=t240">
-<script src="town/town.js?v=t251b" defer></script>
+<script src="town/town.js?v=t251c" defer></script>
 <script src="town/town-presence.js?v=t247" defer></script>
 <script src="town/pet-park.js?v=t223" defer></script>
 <script id="t205-shared-feed">/* t205: 搭档共享院里「喂食」喂的是共养宠物（partner_feed_pet，不扣积分），原来误走个人宠物买食物 buy_pet_food（扣积分、只加个人宠物饱食度） */

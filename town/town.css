@@ -726,7 +726,7 @@ body.tltown-on.tl-petentry-open #tl69PetView > *{max-width:680px;margin-left:aut
 
 /* #34: Visitor yard — single clean return control and unclipped bottom nav */
 body.tl-visiting #ttBackStreet { display: none !important; }
-body.tl-visiting #tlTown #bottomNav { bottom: max(12px, env(safe-area-inset-bottom, 12px)) !important; }
+body.tl-visiting #tlTown #bottomNav { bottom: max(20px, env(safe-area-inset-bottom, 20px)) !important; }
 
 /* #38: Prevent pet entry button overlapping todayCard at 250% zoom / ~500px width */
 #tlTown #todayCard { max-height: calc(100dvh - 210px); overflow-y: auto; }
