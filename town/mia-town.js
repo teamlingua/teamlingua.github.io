@@ -566,7 +566,7 @@ const FURNITURE_CATALOG = [
   { kind: "piano", name: "小钢琴", cat: "学习", price: 620, value: 260, color: "#3a3a44" },
   { kind: "plant", name: "龟背竹", cat: "装饰", price: 45, value: 60, color: "#3f9e4d" },
   { kind: "lamp", name: "暖光落地灯", cat: "装饰", price: 70, value: 75, color: "#ffc93c" },
-  { kind: "cattree", name: "团团爬架", cat: "宠物", price: 110, value: 95, color: "#e8b4c8" },
+  { kind: "cattree", name: "宠物爬架", cat: "宠物", price: 110, value: 95, color: "#e8b4c8" },
   { kind: "toybox", name: "宠物玩具箱", cat: "宠物", price: 55, value: 65, color: "#ffb03a" }
 ];
 const FURNITURE_CATS = ["全部", "客厅", "卧室", "学习", "装饰", "宠物"];
@@ -632,7 +632,7 @@ const state = {
     visitorTab: "visitors", decorateTab: "arrange",
     yardCat: "全部", furnitureCat: "全部",
     floor: 1, floor2Unlocked: null, floor2RequiredPoints: 4500,
-    pet: { name: "团团", x: 20.5, y: 23.5, tx: 20.5, ty: 23.5, satiety: 35, thinkAt: 0, dir: 1 },
+    pet: { adopted: false, name: "", src: "", x: 20.5, y: 23.5, tx: 20.5, ty: 23.5, satiety: 80, thinkAt: 0, dir: 1 },
     /* 菜地 12 块：初始开放4（在仓库，摆进院子任意位置）+ 星星解锁4 + 邀请好友解锁4 */
     plots: [
       { status: "empty" }, { status: "empty" }, { status: "empty" }, { status: "empty" },
@@ -644,16 +644,23 @@ const state = {
     /* 院子布置：初始只是一片青草地，房子在一角且可拖动；两种规格各存一份布局。
        菜地/留言牌/邮箱/稻草人/设施都在仓库，由用户自己取出来摆。 */
     yardLayouts: {
-      member: [{ id: "house", kind: "house", x: 9, y: 9 }],
-      normal: [{ id: "house", kind: "house", x: 8, y: 9 }]   // 初始在可用半区
+      member: [
+        { id: "house", kind: "house", x: 9, y: 9 },
+        { id: "farm-0", kind: "farmplot", plotIndex: 0, x: 9, y: 18 },
+        { id: "farm-1", kind: "farmplot", plotIndex: 1, x: 11.5, y: 18 },
+        { id: "farm-2", kind: "farmplot", plotIndex: 2, x: 9, y: 20.5 },
+        { id: "farm-3", kind: "farmplot", plotIndex: 3, x: 11.5, y: 20.5 }
+      ],
+      normal: [
+        { id: "house", kind: "house", x: 8, y: 9 },
+        { id: "farm-0", kind: "farmplot", plotIndex: 0, x: 8, y: 18 },
+        { id: "farm-1", kind: "farmplot", plotIndex: 1, x: 10.5, y: 18 },
+        { id: "farm-2", kind: "farmplot", plotIndex: 2, x: 8, y: 20.5 },
+        { id: "farm-3", kind: "farmplot", plotIndex: 3, x: 10.5, y: 20.5 }
+      ]
     },
-    /* T244b: 新搬入小镇的院子仓库只放初始 4 块菜地，不送其他摆件；院子本身仍只有草地、房子和栏杆 */
-    yardWarehouse: [
-      { id: "farm-0", kind: "farmplot", plotIndex: 0 },
-      { id: "farm-1", kind: "farmplot", plotIndex: 1 },
-      { id: "farm-2", kind: "farmplot", plotIndex: 2 },
-      { id: "farm-3", kind: "farmplot", plotIndex: 3 }
-    ],
+    /* 新居民院子初始直接摆好 4 块菜地（可移动/可收回仓库），仓库初始为空 */
+    yardWarehouse: [],
     /* T244: 新搬入小镇不送室内家具 */
     furnitureWarehouse: [],
     market: { listings: [], myListings: [] },
@@ -1562,23 +1569,7 @@ function drawGroundRaw(c, zone, time) {
               { x: facePts[i + 1].x, y: facePts[i + 1].y + THICK * taper(i + 1) },
            "rgba(70,50,30,.4)", 3);
   }
-  if (zone.id === "home" && zone.theme === "seaside") {
-    const mid = P((B.lo + B.hi) / 2, (B.lo + B.hi) / 2);
-    const span = Math.max(view.w, view.h) / Math.max(view.zoom, 0.25) + 1800;
-    c.save();
-    const og = c.createLinearGradient(mid.x, mid.y - span * .65, mid.x, mid.y + span * .65);
-    og.addColorStop(0, "rgba(165,222,244,0)");
-    og.addColorStop(.26, "rgba(116,208,236,.52)");
-    og.addColorStop(.48, "rgba(63,182,217,.92)");
-    og.addColorStop(1, "rgba(50,166,205,.96)");
-    c.fillStyle = og;
-    c.fillRect(mid.x - span, mid.y - span * .65, span * 2, span * 1.4);
-    c.restore();
-    const seaRect = new Path2D();
-    seaRect.rect(mid.x - span, mid.y - span * .38, span * 2, span * 1.15);
-    fillPatternPath(c, seaRect, "tex-sea", 3.6, .18,
-      [B.lo - 40, B.lo - 40, B.hi - B.lo + 80, B.hi - B.lo + 80]);
-  }
+
   /* 主题 rim 顶面（海边沙滩 / 商业街石板边 / 溪谷林缘 / 山顶花坡） */
   c.fillStyle = rimTheme.rim; c.fill(islandPath);
   fillPatternPath(c, islandPath, rimTheme.tex, 4.2, rimTheme.alpha, [B.lo, B.lo, B.hi - B.lo, B.hi - B.lo]);
@@ -4101,7 +4092,9 @@ function drawFarmPlot(c, i, time) {
     }
   }
 }
+const hasYardPet = () => !!(state.home.pet && state.home.pet.adopted && state.home.pet.name);
 function drawPet(c, time) {
+  if (!hasYardPet()) return;
   const pet = state.home.pet, p = P(pet.x, pet.y);
   const moving = Math.hypot(pet.tx - pet.x, pet.ty - pet.y) > .08;
   const bob = moving && !REDUCED ? Math.abs(Math.sin(time * 10)) * 4 : REDUCED ? 0 : Math.sin(time * 2.4) * 1.4;
@@ -4226,8 +4219,9 @@ function drawFurniture(c, f, time) {
     toybox:["furn-toybox",94], cushion:["furn-cushion",92], sidetable:["furn-sidetable",82],
     shelf:["furn-shelf",122] }[f.kind];
   if (furnKit && clayReady(furnKit[0])) {
+    shadow(c, cx, cy, Math.max(26, (f.w + f.d) * 13), Math.max(11, (f.w + f.d) * 5.5), .18);
     drawKitItem(c, furnKit[0], cx, cy, f.w, f.d, furnKit[1],
-      { flip: !!f.rot, anchor: .18, shadowAlpha: .16 });
+      { flip: !!f.rot, anchor: .18, shadow: false });
     if (f.kind === "lamp" && !REDUCED) {
       const lp = P(cx, cy);
       const lg = c.createRadialGradient(lp.x, lp.y - 78, 2, lp.x, lp.y - 78, 48);
@@ -4427,7 +4421,7 @@ function drawFurniture(c, f, time) {
     c.fillStyle = "rgba(255,255,255,.7)";
     c.beginPath(); c.arc(q.x, q.y - 57, 4, 0, 7); c.fill();
     c.fillStyle = "#fff"; c.font = "900 13.5px sans-serif"; c.textAlign = "center";
-    c.fillText("团团", q.x, q.y - 18);
+    c.fillText("PET", q.x, q.y - 18);
   } else {
     isoBox(c, f.x, f.y, f.w, f.d, 48, shade(f.color, 1.12), f.color, shade(f.color, .82));
   }
@@ -4771,7 +4765,7 @@ function renderCottage(time) {
     d: f.kind === "rug" ? -1 : f.x + f.w / 2 + f.y + f.d / 2,
     draw: c => drawFurniture(c, f, time) }));
   const pet = state.home.pet;
-  ents.push({ d: pet.x + pet.y, draw: c => drawPet(c, time) });
+  if (hasYardPet()) ents.push({ d: pet.x + pet.y, draw: c => drawPet(c, time) });
   const me = state.myPlayer;
   ents.push({ d: me.x + me.y + .01, draw: c => drawCharacter(c, me, time) });
   townPerf.drawnEntities = ents.length;
@@ -4799,15 +4793,15 @@ function renderCottage(time) {
     label(room.x + U.w / 2, U.y + U.h + (room.h - U.h) / 2, 3.2,
           "开通会员解锁更大面积", "#ffe9a3");
   if (member && !floor2) {
-    label(U.x + 16.6, U.y + 1.6, 1.1, "餐厨区", "rgba(255,243,205,.92)");
-    label(U.x + 2.4, U.y + 15.0, 1.1, "阅读角", "rgba(224,242,248,.92)");
+    label(U.x + 15.5, U.y + 3.2, 1.1, "餐厨区", "rgba(255,243,205,.92)");
+    label(U.x + 5.8, U.y + 16.2, 1.1, "阅读角", "rgba(224,242,248,.92)");
   }
-  label(pet.x, pet.y, 3.25, pet.name + (pet.satiety < 50 ? " · 饿了" : ""));
+  if (hasYardPet()) label(pet.x, pet.y, 3.25, pet.name + (pet.satiety < 50 ? " · 饿了" : ""));
   const mq = project(me.x, me.y, 2.48);
   pill(ctx, mq.x, mq.y, [{ text: me.name, color: "#17323e" }],
        { size: 12, weight: 800, bg: "rgba(255,248,234,.96)", border: "#3db6e8" });
   const b = bubbles.get("me");
-  if (b && time < b.until) drawBubble(ctx, mq.x, mq.y - 30, b.text);
+  if (b && time < b.until) drawBubble(ctx, mq.x, mq.y - 46, b.text);
   const vg = ctx.createRadialGradient(view.w / 2, view.h * .42, Math.min(view.w, view.h) * .45,
     view.w / 2, view.h / 2, Math.max(view.w, view.h) * .85);
   vg.addColorStop(0, "rgba(255,214,140,0)"); vg.addColorStop(1, "rgba(200,130,70,.16)");
@@ -4955,14 +4949,8 @@ function themeDecorLayout() {
   const D = (kind, x, y, s, w, d) => ({ kind, x, y, s: s || 1, w, d });
   const layouts = {
     chinese: {
-      west: [D("tree-pine",5,5,.95),D("tree-pine",17.8,5,.95),D("tree-pine",5,34.5,.95),D("tree-pine",17.8,34.5,.95),
-        D("redbush",7.3,5.3),D("redbush",15.5,5.3),D("redbush",7.3,33.7),D("redbush",15.5,33.7),
-        D("stone-lantern",6,16),D("stone-lantern",16.6,23.5),D("stone-lantern",6,27.5),
-        D("bush",5,12),D("bush",17.8,12),
-        D("pond",15.8,29.8,1,4.6,3)],
-      east: [D("tree-pine",24,5,.95),D("tree-pine",34.5,5,.95),D("tree-pine",34.5,34.5,.95),D("tree-pine",24,34.5,.95),
-        D("redbush",28.5,5.3),D("redbush",28.5,33.7),D("stone-lantern",23,16),D("stone-lantern",32,24),
-        D("pond",28.5,28.5,1,5.4,3.6)]
+      west: [],
+      east: []
     },
     seaside: {
       west: [D("tree-palm",5,5,1),D("tree-palm",17.8,5,1),D("tree-palm",5,34.5,1),D("tree-palm",17.8,34.5,1),
@@ -5368,11 +5356,18 @@ function render(time) {
     const sky = bg.createLinearGradient(0, 0, 0, view.h);
     if (state.scene === "home" && state.home.theme === "sakura") { sky.addColorStop(0, "#a8dcf2"); sky.addColorStop(.55, "#ffeef2"); sky.addColorStop(1, "#fff3da"); }
     else if (state.scene === "home" && state.home.theme === "forest") { sky.addColorStop(0, "#9fdcf0"); sky.addColorStop(.6, "#dcf2e4"); sky.addColorStop(1, "#fdf3da"); }
+    else if (state.scene === "home" && state.home.theme === "seaside") { sky.addColorStop(0, "#8ad4ee"); sky.addColorStop(.24, "#5ec4e4"); sky.addColorStop(.58, "#41b4d8"); sky.addColorStop(1, "#339ec4"); }
     else if (state.scene === "home" && state.home.theme === "chinese") { sky.addColorStop(0, "#a9d8e8"); sky.addColorStop(.58, "#e6f0dc"); sky.addColorStop(1, "#fff3da"); }
     else if (state.zone === "hill") { sky.addColorStop(0, "#a8dcf2"); sky.addColorStop(.55, "#e2f2f7"); sky.addColorStop(1, "#ffeef2"); }
     else if (state.zone === "forest") { sky.addColorStop(0, "#9fdcf0"); sky.addColorStop(.6, "#dcf2e4"); sky.addColorStop(1, "#fdf3da"); }
     else { sky.addColorStop(0, "#8fd8f2"); sky.addColorStop(.55, "#cdeef8"); sky.addColorStop(1, "#fff3da"); }
     bg.fillStyle = sky; bg.fillRect(0, 0, view.w, view.h);
+    if (state.scene === "home" && state.home.theme === "seaside" && clayReady("tex-sea")) {
+      bg.save();
+      const pat = bg.createPattern(clayImg["tex-sea"], "repeat");
+      if (pat) { bg.globalAlpha = .18; bg.fillStyle = pat; bg.fillRect(0, view.h * .12, view.w, view.h * .88); }
+      bg.restore();
+    }
     if (!lowFx) {
       const sun = bg.createRadialGradient(view.w * .85, view.h * .05, 8, view.w * .85, view.h * .05, view.w * .6);
       sun.addColorStop(0, "rgba(255,244,190,.9)"); sun.addColorStop(.25, "rgba(255,240,190,.35)");
@@ -5478,7 +5473,7 @@ function render(time) {
                        30, time);
     } });
     const pet = state.home.pet;
-    ents.push({ d: pet.x + pet.y, draw: c => drawPet(c, time) });
+    if (hasYardPet()) ents.push({ d: pet.x + pet.y, draw: c => drawPet(c, time) });
   } else {
     zone.plots.forEach(p => {
       if (!onScreen(p.x + p.w / 2, p.y + p.h / 2, 420)) return;
@@ -5685,9 +5680,11 @@ function render(time) {
       addLabel(vq.x, vq.y, [{ text: visitor.name + " 来串门", color: "#17323e" }],
         { noBg: true, size: 11, weight: 800 }, 3);
     }
-    const pet = state.home.pet, pq = project(pet.x, pet.y, 3.35);
-    addLabel(pq.x, pq.y, [{ text: pet.name + (pet.satiety < 50 ? " · 饿了" : ""), color: "#17323e" }],
-      { bg: "rgba(255,248,234,.96)", border: "#ffb7c9", size: 11.5 }, 3);
+    if (hasYardPet()) {
+      const pet = state.home.pet, pq = project(pet.x, pet.y, 3.35);
+      addLabel(pq.x, pq.y, [{ text: pet.name + (pet.satiety < 50 ? " · 饿了" : ""), color: "#17323e" }],
+        { bg: "rgba(255,248,234,.96)", border: "#ffb7c9", size: 11.5 }, 3);
+    }
   }
   const nameJobs = [];
   const addName = pl => {
@@ -6097,7 +6094,7 @@ function openPlotInfo(p) {
   const code = plotCode(p);
   if (p.id === state.myHome.plotId) {
     showInfo("♛ " + code + " · " + state.myPlayer.name + " 的家",
-      zoneName + " · 这就是你在小镇的院子，菜地、" + state.home.pet.name + "和小屋都在里面",
+      zoneName + " · 这就是你在小镇的院子，菜地" + (hasYardPet() ? "、" + state.home.pet.name : "") + "和小屋都在里面",
       "进入家园", () => enterHome());
     return;
   }
@@ -6425,10 +6422,10 @@ function todayTasks() {
     { key: "visitors", done: !unread, icon: "客",
       text: unread ? unread + " 位访客来过，留了话给你" : "访客留言都看完了",
       action: unread ? "看访客留言" : "", run: () => openVisitors("visitors") },
-    { key: "pet", done: pet.satiety >= 50, icon: "宠",
+    ...(hasYardPet() ? [{ key: "pet", done: pet.satiety >= 50, icon: "宠",
       text: pet.satiety < 50 ? pet.name + "饿了，饱食度 " + pet.satiety + "%" : pet.name + "吃饱了，正在院里玩",
       action: pet.satiety < 50 ? "喂" + pet.name : "",
-      run: () => { focusHome(pet.x, pet.y); feedPet(); } }
+      run: () => { focusHome(pet.x, pet.y); feedPet(); } }] : [])
   ];
   if (claimable >= 0) tasks.push({
     key: "invite", done: false, icon: "邀",
@@ -7086,9 +7083,9 @@ function furnitureRectReason(f, x, y, floor, ignoreId) {
   const backPad = f.kind === "rug" ? 0.9 : 1.45;
   if (x < U.x + backPad || y < U.y + backPad || x + f.w > U.x + U.w - .7 || y + f.d > U.y + U.h - .7)
     return "离墙边太近了，往房间里面挪一点吧";
-  if (rectsOverlap(rect, stairRect(), f.kind === "rug" ? .35 : .45))
+  if (rectsOverlap(rect, stairRect(), f.kind === "rug" ? 1.4 : .55))
     return "楼梯附近不能放家具，换个位置吧";
-  if (f.kind !== "rug" && rectsOverlap(rect, { x: U.x, y: U.y + U.h - 3.3, w: 1.5, h: 3.3 }, 0))
+  if (f.kind !== "rug" && rectsOverlap(rect, { x: U.x, y: U.y + U.h - 4.8, w: 4.8, h: 4.8 }, 0))
     return "房门通道不能挡住，换个位置吧";
   const hit = state.home.furniture.find(other => other.id !== ignoreId &&
     other.floor === floor && f.kind !== "rug" && other.kind !== "rug" &&
@@ -7103,7 +7100,7 @@ function findYardSpot(it) {
   const U = yardSpec().usable;
   const tx = U.x + U.w / 2 - it.w / 2, ty = U.y + U.h / 2 + 1.5 - it.d / 2;
   const others = yardItems().filter(o => o.id !== it.id);
-  for (const pad of [1.1, .45, .08]) {
+  for (const pad of [2.2, 1.4, .85, .35]) {
     let best = null, bestScore = Infinity;
     for (let y = U.y + .5; y + it.d <= U.y + U.h - .3; y += .5)
       for (let x = U.x + .5; x + it.w <= U.x + U.w - .3; x += .5) {
@@ -7159,9 +7156,18 @@ function exitArrangeMode() {
   toast(state.scene === "cottage" ? "布置完成，房间按你的想法摆好啦" : "布置完成，院子按你的想法摆好啦");
   window.TownApp.onDecorate("arrange-end", null);
 }
+const SYMMETRIC_ROT_KINDS = new Set([
+  "hottub", "yardlamp", "goldlamp", "stonelantern", "marblefountain",
+  "firepit", "birdbath", "flowerbed", "plant", "lamp", "cattree",
+  "snowman", "pumpkin", "wishtree", "table", "umbrella"
+]);
 function rotateSelected() {
   const sel = state.home.selectedItem, item = selectedOwnedItem();
   if (!item) { toast("先点选一件物品再旋转"); return; }
+  if (SYMMETRIC_ROT_KINDS.has(item.kind) && Math.abs((item.w || 1) - (item.d || 1)) < 0.05) {
+    toast("「" + item.name + "」四面朝向一致，无需旋转");
+    return;
+  }
   const cx = item.x + item.w / 2, cy = item.y + item.d / 2;
   const oldRot = item.rot;
   item.rot = oldRot ? 0 : 1;
@@ -7369,6 +7375,8 @@ function listMarketItem(source, price) {
       value: source.item.value || 0, color: source.item.color,
       item: Object.assign({}, source.item) };
     state.home.market.myListings.push(listing);
+    if (!state.home._justListed) state.home._justListed = [];
+    state.home._justListed.push({ key: source.key, name: source.item.name, sprite: itemSpriteSrc(source.item), price });
     state.home.marketPreselect = null;
     selectOwnedItem(null, null);
     refreshZoneUI(); buildDecorate();
@@ -7689,6 +7697,20 @@ function buildDecorate() {
         }, itemSpriteSrc(listing)));
     });
     body.appendChild(el("div", "sectionTitle", "出售自己的物品"));
+    const justListed = Array.isArray(state.home._justListed) ? state.home._justListed : [];
+    justListed.forEach(jl => {
+      const row = el("div", "listRow");
+      const av = el("span", "thumb");
+      const avImg = document.createElement("img");
+      avImg.src = jl.sprite; avImg.alt = jl.name; avImg.loading = "lazy";
+      av.appendChild(avImg);
+      const grow = el("span", "grow");
+      grow.append(el("b", null, jl.name), el("span", null, "已标价 " + jl.price + " 金币上架"));
+      const doneBtn = el("button", "sellBtn", "✓ 已上架");
+      doneBtn.disabled = true; doneBtn.style.opacity = "0.55";
+      row.append(av, grow, doneBtn);
+      body.appendChild(row);
+    });
     marketSources().forEach(source => {
       const suggested = source.type === "crop"
         ? Math.max(1, Math.round(source.item.price || 1))
@@ -7729,6 +7751,7 @@ function buildDecorate() {
   }
 }
 function openDecorate(tab) {
+  state.home._justListed = [];
   state.home.decorateTab = tab || "arrange";
   buildDecorate(); openOverlay("decorateOverlay");
   window.TownApp.onDecorate("open", null);
@@ -8180,10 +8203,11 @@ function endPointer(e) {
         rectsOverlap({ x: item.x, y: item.y, w: item.w, h: item.d }, lockedYardRect(), 0);
       const intoRoomLocked = type === "furniture" && roomRect().lockedRects.some(r =>
         rectsOverlap({ x: item.x, y: item.y, w: item.w, h: item.d }, r, 0));
+      const dropX = item.x, dropY = item.y;
       item.x = origX; item.y = origY;
       const why = type === "yard"
-        ? yardRectReason(item, item.x, item.y, item.id)
-        : furnitureRectReason(item, item.x, item.y, item.floor, item.id);
+        ? yardRectReason(item, dropX, dropY, item.id)
+        : furnitureRectReason(item, dropX, dropY, item.floor, item.id);
       toast(intoRoomLocked
         ? "屋里另一半已锁定，开通会员解锁更大面积"
         : intoLocked
@@ -8225,6 +8249,10 @@ function furnitureAt(sx, sy) {
     const inRect = w.gx >= f.x - .25 && w.gx < f.x + f.w + .25 &&
                    w.gy >= f.y - .25 && w.gy < f.y + f.d + .25;
     if (inRect || Math.hypot(ctr.x - sx, ctr.y - sy) < 52 * view.zoom + 16) return f;
+  }
+  for (const f of sorted) {
+    if (f.kind !== "rug") continue;
+    if (w.gx >= f.x - .3 && w.gx < f.x + f.w + .3 && w.gy >= f.y - .3 && w.gy < f.y + f.d + .3) return f;
   }
   return null;
 }
@@ -8270,7 +8298,7 @@ function handleHomeClick(sx, sy) {
     return;
   }
   const petQ = project(pet.x, pet.y, 1.4);
-  if (Math.hypot(petQ.x - sx, petQ.y - sy) < 44) {
+  if (hasYardPet() && Math.hypot(petQ.x - sx, petQ.y - sy) < 44) {
     if (visitState) { toast(pet.name + "好奇地看着你"); return; }
     walkNear(pet.x, pet.y);
     if (pet.satiety < 50) feedPet();
@@ -8330,7 +8358,7 @@ function handleCottageClick(sx, sy) {
     enterFloor(state.home.floor === 2 ? 1 : 2); return;
   }
   const petQ = project(pet.x, pet.y, 1.4);
-  if (Math.hypot(petQ.x - sx, petQ.y - sy) < 44) {
+  if (hasYardPet() && Math.hypot(petQ.x - sx, petQ.y - sy) < 44) {
     if (visitState) { toast(pet.name + "好奇地看着你"); return; }
     if (pet.satiety < 50) feedPet();
     else toast(pet.name + "在屋里打滚，饱食度 " + pet.satiety + "%");
@@ -8606,7 +8634,7 @@ function defaultVisitHome(info) {
   h.visitors = [];
   h.stars = 0;
   h.floor2Unlocked = null;
-  h.pet = Object.assign({}, h.pet, { name: "团团", satiety: 70, src: "" });
+  h.pet = Object.assign({}, h.pet, { adopted: false, name: "", satiety: 80, src: "" });
   h.yardLayouts.member = [{ id: "house", kind: "house", x: 9, y: 9 }];
   h.yardLayouts.normal = [{ id: "house", kind: "house", x: 8, y: 9 }];
   h.pathTiles.member = {};
@@ -8675,6 +8703,8 @@ function visitHome(info) {
     home = Object.assign(defaultVisitHome({ membership: info.membership, zone }), cloneJson(saved));
     if (!saved.yardLayouts && !saved.layout && !saved.yardItems) home.yardLayouts = defaultVisitHome({ membership: home.membership || info.membership, zone }).yardLayouts;
     if (!saved.furnitureLayouts && !saved.furniture) home.furnitureLayouts = cloneJson(DEFAULT_HOME_T233.furnitureLayouts);
+    if (info.pet && typeof info.pet === "object") home.pet = Object.assign({}, home.pet || {}, info.pet);
+    else if (home.pet && (!home.pet.adopted || home.pet.name === "团团")) home.pet = Object.assign({}, home.pet, { adopted: false, name: "", src: "" });
   } else {
     home = defaultVisitHome({ membership: info.membership, zone });
   }
@@ -8941,7 +8971,10 @@ window.TownApp = {
         .filter(b => b && SEEDS[b.seedKey] && +b.count > 0)
         .map(b => ({ seedKey: b.seedKey, count: Math.floor(+b.count) }));
       if (h.pet) {
-        if (h.pet.name) state.home.pet.name = String(h.pet.name).slice(0, 12);
+        if ("adopted" in h.pet) state.home.pet.adopted = !!h.pet.adopted;
+        if ("name" in h.pet) state.home.pet.name = h.pet.name ? String(h.pet.name).slice(0, 12) : "";
+        if (!("adopted" in h.pet) && h.pet.name && h.pet.name !== "团团") state.home.pet.adopted = true;
+        if (state.home.pet.name === "团团") { state.home.pet.adopted = false; state.home.pet.name = ""; }
         if ("src" in h.pet) state.home.pet.src = h.pet.src ? String(h.pet.src) : "";
         if (Number.isFinite(+h.pet.satiety))
           state.home.pet.satiety = clamp(+h.pet.satiety, 0, 100);
@@ -9007,8 +9040,8 @@ window.TownApp = {
           const backPad = it.kind === "rug" ? 0.9 : 1.45;
           if (x < rm.x + backPad || y < rm.y + backPad || x + it.w > rm.x + rm.w - .7 || y + it.d > rm.y + rm.h - .7) return false;
           const rect = { x, y, w: it.w, h: it.d };
-          if (rectsOverlap(rect, st, it.kind === "rug" ? .35 : .45)) return false;
-          if (it.kind !== "rug" && rectsOverlap(rect, { x: rm.x, y: rm.y + rm.h - 3.3, w: 1.5, h: 3.3 }, 0)) return false;
+          if (rectsOverlap(rect, st, it.kind === "rug" ? 1.4 : .55)) return false;
+          if (it.kind !== "rug" && rectsOverlap(rect, { x: rm.x, y: rm.y + rm.h - 4.8, w: 4.8, h: 4.8 }, 0)) return false;
           return !accepted.some(o => o.floor === it.floor && it.kind !== "rug" && o.kind !== "rug" &&
             rectsOverlap(rect, { x: o.x, y: o.y, w: o.w, h: o.d }, .35));
         };

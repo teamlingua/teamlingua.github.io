@@ -23252,9 +23252,11 @@ body.tl69-tab-partner #tl77PlazaLbHost #colLeaderboard,
     var cards = speciesList().map(function (sp) {
       return '<button type="button" class="tl78-sp' + (pick === sp.id ? ' on' : '') + '" data-tl78="pick" data-sp="' + esc(sp.id) + '"><span class="im">' + petThumb(sp) + '</span><span class="nm">' + esc(T(sp.key || sp.id)) + '</span></button>';
     }).join('');
-    var enough = more ? pts >= 100 : pts >= adoptNeed();
-    var lead = more ? T('选一只宠物，给它起个名字（再领养一只需 100 积分）。') : T('选一只宠物，给它起个名字（免费，不扣积分）。');
-    var cta = more ? T('领养 · 100 积分') : T('免费领养');
+    var isMemPet = (pick === 'penguin' || pick === 'alpaca');
+    var cost = isMemPet ? 150 : (more ? 100 : 0);
+    var enough = cost > 0 ? pts >= cost : pts >= adoptNeed();
+    var lead = isMemPet ? '选一只宠物，给它起个名字（会员专属宠物需 150 积分）。' : (more ? T('选一只宠物，给它起个名字（再领养一只需 100 积分）。') : T('选一只宠物，给它起个名字（免费，不扣积分）。'));
+    var cta = isMemPet ? '领养 · 150 积分' : (more ? T('领养 · 100 积分') : T('免费领养'));
     return '<div class="tl78-adopt"><h3>🐾 ' + esc(T('领养新宠物')) + '</h3>' +
       '<p class="lead">' + esc(lead) + '</p>' +
       '<div class="tl78-grid">' + cards + '</div>' +
@@ -23298,7 +23300,11 @@ body.tl69-tab-partner #tl77PlazaLbHost #colLeaderboard,
         A().petPick = sp;
         try { if (typeof window.pickPetSpecies === 'function') window.pickPetSpecies(sp); } catch (_) {}
         var root = $('tl78Adopt');
-        if (root) root.querySelectorAll('[data-tl78="pick"]').forEach(function (b) { b.classList.toggle('on', b === pick); });
+        if (root) {
+          var curNm = (root.querySelector('#petNameInput') || {}).value || '';
+          var bd = root.querySelector('[data-tl78-body]');
+          if (bd) { bd.innerHTML = renderAdoptBody(); var ni = root.querySelector('#petNameInput'); if (ni && curNm) ni.value = curNm; }
+        }
         return;
       }
       var go = t.closest('[data-tl78="confirm-adopt"], #petAdoptBtn, #petAdoptMoreBtn');
@@ -33322,7 +33328,7 @@ button.cr-row:hover{background:#FFF8EB}
 .cr-dcard{background:#fff;border:1.5px solid var(--cr-line);border-radius:22px;box-shadow:0 3px 0 #F0E6D2;overflow:hidden}
 .cr-dgrid>.cr-dcard:first-child{position:sticky;top:6px;z-index:4;align-self:start}
 .cr-dstage{position:relative;height:300px;background:radial-gradient(closest-side at 50% 72%,#FDE8C4,#FFF3DC 70%,#FFFBF2)}
-.cr-dstage .fig{position:absolute;left:50%;bottom:6px;height:96%;aspect-ratio:3/4;transform:translateX(-50%)}
+.cr-dstage .fig{position:absolute;left:50%;bottom:74px;height:72%;aspect-ratio:3/4;transform:translateX(-50%)}
 .cr-dstage .fig img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 .cr-dstage .fig.pop{animation:crFig .3s ease-out}
 @keyframes crFig{from{transform:translateX(-50%) scale(.96)}to{transform:translateX(-50%) scale(1)}}
@@ -39631,10 +39637,10 @@ html[lang^="th"] [data-pw1-entry] .t2::after{content:"สำหรับสม�
 <link rel="stylesheet" href="farm/farm.css?v=f14">
 <script src="farm/farm.js?v=t251" defer></script>
 <!-- town-home: walkable Sims-style town replaces the Home street; yards still use farm -->
-<link rel="stylesheet" href="town/town.css?v=t251c">
-<script src="town/mia-town.js?v=t251c" defer></script>
+<link rel="stylesheet" href="town/town.css?v=t251e">
+<script src="town/mia-town.js?v=t251e" defer></script>
 <link rel="stylesheet" href="town/pet-park.css?v=t240">
-<script src="town/town.js?v=t251c" defer></script>
+<script src="town/town.js?v=t251e" defer></script>
 <script src="town/town-presence.js?v=t247" defer></script>
 <script src="town/pet-park.js?v=t223" defer></script>
 <script id="t205-shared-feed">/* t205: 搭档共享院里「喂食」喂的是共养宠物（partner_feed_pet，不扣积分），原来误走个人宠物买食物 buy_pet_food（扣积分、只加个人宠物饱食度） */

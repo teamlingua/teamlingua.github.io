@@ -700,9 +700,10 @@ body.tltown-on.tl-petentry-open #tl69PetView > *{max-width:680px;margin-left:aut
 }
 #tlTown .shopCard .buyBtn:active, #tlTown .shopCard button:active { transform: scale(.97); }
 
-/* #07: Bottom nav clickable in 1 tap above overlay backdrop */
-#tlTown #bottomNav { z-index: 46 !important; max-width: calc(100vw - 16px); box-sizing: border-box; }
-#tlTown .overlay { z-index: 42; }
+/* #51 & #54: Dialogs always above bottomNav; confirmation overlay (#infoOverlay) always above shop */
+#tlTown #bottomNav { z-index: 20 !important; max-width: calc(100vw - 16px); box-sizing: border-box; justify-content: center !important; align-items: center !important; }
+#tlTown .overlay { z-index: 52 !important; }
+#tlTown #infoOverlay { z-index: 68 !important; }
 
 /* #27 & #29: Narrow / mobile viewport fit — top bar, resource pills, bottom nav, and dialogs */
 #tlTown .overlay { padding: 12px; box-sizing: border-box; }
@@ -719,17 +720,23 @@ body.tltown-on.tl-petentry-open #tl69PetView > *{max-width:680px;margin-left:aut
   #tlTown #topLeftWrap { max-width: calc(100vw - 16px); flex: 1 1 auto; min-width: 0; }
   #tlTown #homeResources { max-width: calc(100vw - 16px); flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
   #tlTown #homeResources::-webkit-scrollbar { display: none; }
-  #tlTown #bottomNav { bottom: max(8px, env(safe-area-inset-bottom, 8px)) !important; padding: 5px 6px; gap: 2px; overflow-x: auto; scrollbar-width: none; }
+  #tlTown #bottomNav { bottom: max(8px, env(safe-area-inset-bottom, 8px)) !important; padding: 5px 6px; gap: 2px; width: min(calc(100vw - 16px), 440px) !important; justify-content: center !important; overflow-x: hidden; }
   #tlTown #bottomNav::-webkit-scrollbar { display: none; }
-  #tlTown #bottomNav button { min-width: 52px; padding: 5px 6px; font-size: 11px; flex: 0 0 auto; }
+  #tlTown #bottomNav button { flex: 1 1 0 !important; min-width: 0 !important; padding: 6px 3px !important; font-size: 11px !important; justify-content: center !important; }
 }
 
 /* #34: Visitor yard — single clean return control and unclipped bottom nav */
 body.tl-visiting #ttBackStreet { display: none !important; }
 body.tl-visiting #tlTown #bottomNav { bottom: max(20px, env(safe-area-inset-bottom, 20px)) !important; }
 
-/* #38: Prevent pet entry button overlapping todayCard at 250% zoom / ~500px width */
-#tlTown #todayCard { max-height: calc(100dvh - 210px); overflow-y: auto; }
-@media (max-width: 560px) {
-  #tlTown #tlPetEntryBtn { left: auto !important; right: 10px !important; bottom: 86px !important; top: auto !important; }
+/* #38 & #55: Pet button never overlaps todayCard at 250%-300% zoom; keep location visible on narrow headers */
+#tlTown #todayCard { max-height: calc(100dvh - 180px); overflow-y: auto; }
+@media (max-width: 680px), (max-height: 520px) {
+  #tlTown #tlPetEntryBtn { left: auto !important; right: 58px !important; bottom: 80px !important; top: auto !important; }
+  #tlTown #todayCard { max-height: calc(100dvh - 175px); }
+}
+@media (max-width: 640px) {
+  #tlTown #zoneName .znFull { display: inline !important; }
+  #tlTown #zoneName .znShort { display: none !important; }
+  #tlTown #zoneName { flex: 1 1 auto !important; min-width: 0 !important; max-width: calc(100vw - 150px) !important; overflow: hidden !important; text-overflow: ellipsis !important; }
 }

@@ -124,14 +124,27 @@
     var keep = !!(id && KEEP_YARD_USER_IDS.indexOf(String(id)) >= 0);
     if (!keep) {
       var yl = (h.yardLayouts && typeof h.yardLayouts === "object") ? h.yardLayouts : {};
+      var starterFarms = function (bx) {
+        return [
+          { id: "farm-0", kind: "farmplot", plotIndex: 0, x: bx, y: 18 },
+          { id: "farm-1", kind: "farmplot", plotIndex: 1, x: bx + 2.5, y: 18 },
+          { id: "farm-2", kind: "farmplot", plotIndex: 2, x: bx, y: 20.5 },
+          { id: "farm-3", kind: "farmplot", plotIndex: 3, x: bx + 2.5, y: 20.5 }
+        ];
+      };
       h.yardLayouts = {
-        normal: houseOnly(yl.normal || h.layout || h.yardItems, { id: "house", kind: "house", x: 8, y: 9 }),
-        member: houseOnly(yl.member, { id: "house", kind: "house", x: 9, y: 9 })
+        normal: houseOnly(yl.normal || h.layout || h.yardItems, { id: "house", kind: "house", x: 8, y: 9 }).concat(starterFarms(8)),
+        member: houseOnly(yl.member, { id: "house", kind: "house", x: 9, y: 9 }).concat(starterFarms(9))
       };
       delete h.layout;
       delete h.yardItems;
       h.yardWarehouse = [];
       h.pathTiles = { normal: {}, member: {} };
+      if (!saved) {
+        h.furnitureLayouts = { normal: [], member: [] };
+        h.furniture = [];
+        h.furnitureWarehouse = [];
+      }
     }
     if (h.furnitureLayouts && typeof h.furnitureLayouts === "object") {
       if (Array.isArray(h.furnitureLayouts.normal)) h.furnitureLayouts.normal = stripRugs(h.furnitureLayouts.normal);
@@ -190,13 +203,10 @@
   }
   function coinsForHud() {
     var u = (window.appState || {}).currentUser;
-    if (u && u.id && u.points != null && Number.isFinite(+u.points)) { S.lastCoins = +u.points; lsSet("tl_town_coins_last", S.lastCoins); return S.lastCoins; }
+    if (u && u.id && u.points != null && Number.isFinite(+u.points)) { S.lastCoins = +u.points; return S.lastCoins; }
     if (S.lastCoins != null) return S.lastCoins;
-    // 登录态尚未恢复（直接打开 ?town=1）：先沿用上次已知余额，没有就暂显示上次缓存
-    var saved = lsGet("tl_town_coins_last", null);
-    if (saved != null && Number.isFinite(+saved)) return +saved;
     if (!u && !hasStoredSession()) { S.lastCoins = coinsNow(); return S.lastCoins; }
-    return null; // 余额未知：不显示 0
+    return null; // 49 P0: never show stale localStorage balance before server responds
   }
   function hasStoredSession() {
     try { for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (/^sb-.*-auth-token$/.test(k || "")) return true; } } catch (_) {}
@@ -536,15 +546,21 @@
       livePetRec = (typeof window.currentPetRecord === "function" ? window.currentPetRecord() : null) ||
         (window.appState && window.appState.petStatus && window.appState.petStatus.pet) || null;
     } catch (_) {}
-    if ((S.myPet && S.myPet.src) || livePetRec) {
+    if ((S.myPet && S.myPet.src && S.myPet.name) || (livePetRec && livePetRec.name)) {
       var petPatch = {
-        name: (livePetRec && livePetRec.name) || (S.myPet && S.myPet.name) || (homePayload.pet && homePayload.pet.name) || "团团"
+        adopted: true,
+        name: (livePetRec && livePetRec.name) || (S.myPet && S.myPet.name) || ""
       };
       if (S.myPet && S.myPet.src) petPatch.src = S.myPet.src;
+      else if (livePetRec && livePetRec.species) {
+        petPatch.src = "pets3d/pet-" + livePetRec.species + "-" + (livePetRec.stage || "baby") + ".webp";
+      }
       if (livePetRec && livePetRec.fullness != null && isFinite(+livePetRec.fullness)) {
         petPatch.satiety = Math.max(0, Math.min(100, Math.round(+livePetRec.fullness)));
       }
       homePayload.pet = Object.assign({}, homePayload.pet || {}, petPatch);
+    } else {
+      homePayload.pet = { adopted: false, name: "", src: "" };
     }
     if (Array.isArray(S.friends) && S.friends.length) {
       var realFriends = S.friends.filter(function (f) {
@@ -686,11 +702,29 @@
     rpc("farm_friends").then(function (rows) {
       if (Array.isArray(rows)) S.friends = rows;
     }).catch(function () {});
+    rpc("town_owner_pet", { p_owner_id: uid() }).then(function (pr) {
+      if (pr && pr.adopted && pr.name) {
+        var psrc = pr.species ? ("pets3d/pet-" + pr.species + "-" + (pr.stage || "baby") + ".webp") : "";
+        S.myPet = { name: pr.name, src: psrc, satiety: pr.fullness != null ? +pr.fullness : 80 };
+        if (window.TownApp && typeof window.TownApp.setState === "function" && !(typeof window.TownApp.isVisiting === "function" && window.TownApp.isVisiting())) {
+          window.TownApp.setState({ silent: true, home: { pet: { adopted: true, name: pr.name, src: psrc, satiety: S.myPet.satiety } } });
+        }
+      } else {
+        S.myPet = null;
+        if (window.TownApp && typeof window.TownApp.setState === "function" && !(typeof window.TownApp.isVisiting === "function" && window.TownApp.isVisiting())) {
+          window.TownApp.setState({ silent: true, home: { pet: { adopted: false, name: "", src: "" } } });
+        }
+      }
+    }).catch(function () {});
     rpc("town_yard_state").then(function (ys) {
       if (ys && ys.ok) {
         S.yardState = ys;
+        if (ys.points != null && Number.isFinite(+ys.points)) {
+          S.lastCoins = +ys.points;
+          if (window.appState && window.appState.currentUser) window.appState.currentUser.points = +ys.points;
+        }
         if (window.TownApp && typeof window.TownApp.setState === "function") {
-          window.TownApp.setState({
+          var ysPayload = {
             silent: true,
             home: {
               basket: Array.isArray(ys.basket) ? ys.basket : [],
@@ -700,7 +734,17 @@
                 listings: Array.isArray(ys.listings) ? ys.listings : []
               }
             }
-          });
+          };
+          if (ys.points != null && Number.isFinite(+ys.points)) {
+            ysPayload.coins = +ys.points;
+            ysPayload.myPlayer = { coins: +ys.points };
+            var cnEl = $("coinNum") || document.querySelector("#tlTown #coinNum");
+            var hcnEl = $("homeCoinNum") || document.querySelector("#tlTown #homeCoinNum");
+            var fmtC = (+ys.points).toLocaleString("en-NZ");
+            if (cnEl) cnEl.textContent = fmtC;
+            if (hcnEl) hcnEl.textContent = fmtC;
+          }
+          window.TownApp.setState(ysPayload);
         }
       }
     }).catch(function () {});
@@ -868,8 +912,20 @@
         name: name,
         plotId: plotNo,
         zone: plotNo ? zoneOfPlot(plotNo) : (plot.zone || owner.zone || "bay"),
-        membership: ownerIsMember(owner, plotNo) ? "member" : "normal"
+        membership: ownerIsMember(owner, plotNo) ? "member" : "normal",
+        pet: { adopted: false, name: "", src: "" }
       });
+      if (ownerId && uid()) {
+        rpc("town_owner_pet", { p_owner_id: ownerId }).then(function (pr) {
+          if (!window.TownApp || typeof window.TownApp.isVisiting !== "function" || !window.TownApp.isVisiting()) return;
+          if (pr && pr.adopted && pr.name) {
+            var psrc = pr.species ? ("pets3d/pet-" + pr.species + "-" + (pr.stage || "baby") + ".webp") : "";
+            window.TownApp.setState({ silent: true, home: { pet: { adopted: true, name: pr.name, src: psrc, satiety: pr.fullness != null ? +pr.fullness : 80 } } });
+          } else {
+            window.TownApp.setState({ silent: true, home: { pet: { adopted: false, name: "", src: "" } } });
+          }
+        }).catch(function () {});
+      }
       return;
     }
   }
@@ -1634,7 +1690,7 @@
     }
     if (act === "yardpet_pat") {
       closeSheet();
-      var pname = btn.getAttribute("data-name") || "团团";
+      var pname = btn.getAttribute("data-name") || "宠物";
       toast(t("摸了摸" + pname + "的头，它开心地蹭了蹭你 🐾", "You patted " + pname + " 🐾"));
       if (window.TownApp && typeof window.TownApp.sayBubble === "function") window.TownApp.sayBubble("me", "乖乖～", 3);
       return;
@@ -2291,7 +2347,7 @@
     try { st = window.TownApp && window.TownApp.getState ? window.TownApp.getState() : null; } catch (_) {}
     if (st && (st.scene === "home" || st.scene === "cottage") && st.home && st.home.pet) {
       var pet = st.home.pet;
-      var pname = pet.name || "团团";
+      var pname = pet.name || "宠物";
       var sat = Math.max(0, Math.min(100, Math.round(+pet.satiety || 0)));
       var statusTxt = sat < 50 ? t("有点饿了，快喂点吃的吧", "Hungry — time for a snack!") : t("精神满满，正在院子里撒欢", "Happy and full of energy");
       openSheet(
