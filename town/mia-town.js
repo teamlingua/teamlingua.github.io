@@ -7142,10 +7142,14 @@ function repairFurnitureOnActors() {
     list.forEach((f, i) => {
       if (!f || f.kind === "rug") return;
       const floor = f.floor === 2 ? 2 : 1;
-      const nearActor = furnitureTooCloseToActors(f, f.x, f.y);
+      /* t251i: 读取存档时只挪真正重叠的家具。之前按「离人物一格内」和精灵外接框（含透明边角）判断，
+         而且加载时场景还在小镇、人物坐标不是小屋里的位置，导致没重叠的沙发/钢琴每次刷新都被挪走。 */
+      const rect = { x: f.x, y: f.y, w: f.w, h: f.d };
       const hitOther = list.some((o, j) => j < i && o && o.kind !== "rug" && (o.floor === 2 ? 2 : 1) === floor &&
-        screenBoxesOverlap(furnitureScreenBox(f, f.x, f.y), furnitureScreenBox(o, o.x, o.y), 6));
-      if (!nearActor && !hitOther) return;
+        rectsOverlap(rect, { x: o.x, y: o.y, w: o.w, h: o.d }, 0));
+      const spawn = cottageSpawn();
+      const onSpawn = spawn[0] > f.x && spawn[0] < f.x + f.w && spawn[1] > f.y && spawn[1] < f.y + f.d;
+      if (!hitOther && !onSpawn) return;
       const spot = findFurnitureSpot(f, floor);
       if (spot) { f.x = spot[0]; f.y = spot[1]; }
     });

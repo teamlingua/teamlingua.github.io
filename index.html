@@ -3468,7 +3468,7 @@ body.tl69 button.bg-indigo-600:not([id^="speedBtn_"]),body.tl69 button.bg-violet
 @media (max-width:768px){
  body.theme-b.tl69 #gameMain{padding:16px 16px calc(84px + env(safe-area-inset-bottom)) !important}
  #tl69Tabs{display:grid;grid-template-columns:repeat(4,1fr);position:fixed;left:0;right:0;bottom:0;z-index:40;height:calc(62px + env(safe-area-inset-bottom));padding:4px 8px calc(10px + env(safe-area-inset-bottom));background:rgba(255,251,242,.96);border-top:1.5px solid var(--line);backdrop-filter:blur(10px)}
- body.tl69 #firstQBanner{bottom:calc(62px + env(safe-area-inset-bottom)) !important}
+ body.tl69 #firstQBanner{bottom:auto !important;top:calc(64px + env(safe-area-inset-top)) !important}
 body.tl69-tab-pet #firstQBanner{display:none !important}
  /* home: hide practice until focus */
  html body.theme-b.tl69-tab-learn:not(.tl69-focus) #quizCard,html body.theme-b.tl69-tab-learn:not(.tl69-focus) #wrongBookPanel,html body.theme-b.tl69-tab-learn:not(.tl69-focus) #zeroStagePanel{display:none !important}
@@ -4301,7 +4301,7 @@ body.theme-b.tl-theme-mint #tl69Rail { background: rgba(240, 253, 244, .78) !imp
       .border-emerald-300{--tw-border-opacity:1;border-color:rgb(110 231 183/var(--tw-border-opacity,1))}.resize-none{resize:none}
     </style>
     <!-- release25: first-question onboarding -->
-    <div id="firstQBanner" class="hidden fixed inset-x-0 bottom-0 z-[58] flex justify-center p-3 pointer-events-none">
+    <div id="firstQBanner" class="hidden fixed inset-x-0 top-0 z-[58] flex justify-center p-3 pointer-events-none" style="top:calc(64px + env(safe-area-inset-top));bottom:auto">
         <div class="pointer-events-auto bg-emerald-50 border border-emerald-300 rounded-2xl shadow-xl max-w-md w-full px-4 py-3 flex items-start gap-3">
             <div class="flex-1 min-w-0">
                 <div class="text-sm font-bold text-emerald-900" data-i18n="🌱 先做第一道题">🌱 先做第一道题</div>
@@ -11696,6 +11696,14 @@ body.theme-b.tl-theme-mint #tl69Rail { background: rgba(240, 253, 244, .78) !imp
             const u = appState.currentUser;
             if (!u || !u.id) return 0;
             if ((u.solvedCount || 0) > 0) return u.solvedCount;
+            /* t251i: 老账号 questions_done 可能仍是 0；有积分、学习记录或已布置过家园的都算做过题/用过，不再弹新手横幅 */
+            if ((u.correctCount || 0) > 0 || (u.points || 0) > 0 || (u.titlePeak || 0) > 0) return 1;
+            if (u.lastStudyDate || (u.studyStreak || 0) > 0) return 1;
+            try {
+                const hk = 'tl_home_v3_' + u.id;
+                const hh = JSON.parse(localStorage.getItem(hk) || 'null');
+                if (hh && ((hh.furnitureLayouts && Object.values(hh.furnitureLayouts).some(l => Array.isArray(l) && l.length)) || (Array.isArray(hh.furniture) && hh.furniture.length))) return 1;
+            } catch (_) {}
             if (!sb) return 0;
             try {
                 const res = await sb.from('daily_question_answers').select('question_id', { count: 'exact', head: true }).eq('user_id', u.id);
@@ -12066,6 +12074,17 @@ body.theme-b.tl-theme-mint #tl69Rail { background: rgba(240, 253, 244, .78) !imp
         }
 
         window.logoutUser = async function() {
+            /* t251i: 退出一开始就盖住并清掉账号界面，不等后面的保存、登出和刷新 */
+            try {
+                if (!document.getElementById('tlLogoutCover')) {
+                    const cover = document.createElement('div');
+                    cover.id = 'tlLogoutCover';
+                    cover.setAttribute('aria-hidden', 'true');
+                    cover.style.cssText = 'position:fixed;inset:0;z-index:2147483646;background:#fdf8ee;';
+                    document.body.appendChild(cover);
+                }
+                ['navUserName','navUserLevel','navUserAvatar'].forEach(id => { const el = document.getElementById(id); if (el) el.textContent = ''; });
+            } catch (_) {}
             try { if (typeof hideSetupSuggest === 'function') hideSetupSuggest(); } catch (_) {}
             try { if (typeof stopSetupSuggestTimer === 'function') stopSetupSuggestTimer(); } catch (_) {}
             try { await persistProfile(); } catch (_) {}
@@ -39660,12 +39679,12 @@ html[lang^="th"] [data-pw1-entry] .t2::after{content:"สำหรับสม�
 <!-- ===== pk-entry end ===== -->
 <!-- farm-home r2 -->
 <link rel="stylesheet" href="farm/farm.css?v=f14">
-<script src="farm/farm.js?v=t251h" defer></script>
+<script src="farm/farm.js?v=t251i" defer></script>
 <!-- town-home: walkable Sims-style town replaces the Home street; yards still use farm -->
-<link rel="stylesheet" href="town/town.css?v=t251h">
-<script src="town/mia-town.js?v=t251h" defer></script>
+<link rel="stylesheet" href="town/town.css?v=t251i">
+<script src="town/mia-town.js?v=t251i" defer></script>
 <link rel="stylesheet" href="town/pet-park.css?v=t240">
-<script src="town/town.js?v=t251h" defer></script>
+<script src="town/town.js?v=t251i" defer></script>
 <script src="town/town-presence.js?v=t247" defer></script>
 <script src="town/pet-park.js?v=t223" defer></script>
 <script id="t205-shared-feed">/* t205: 搭档共享院里「喂食」喂的是共养宠物（partner_feed_pet，不扣积分），原来误走个人宠物买食物 buy_pet_food（扣积分、只加个人宠物饱食度） */
@@ -40191,8 +40210,8 @@ html[lang^="th"] [data-pw1-entry] .t2::after{content:"สำหรับสม�
 
 <!-- t212-life-panorama -->
 <link rel="stylesheet" href="life-pano.css?v=t214215">
-<script src="life-pano.js?v=t251h" defer></script>
-<script src="life-extra.js?v=t251h" defer></script>
+<script src="life-pano.js?v=t251i" defer></script>
+<script src="life-extra.js?v=t251i" defer></script>
 <script src="t215.js?v=t251" defer></script>
 <script id="t239ThemeJs">(function(){
   function applyTheme(m){
