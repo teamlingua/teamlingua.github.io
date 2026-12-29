@@ -662,6 +662,21 @@
     rpc("farm_friends").then(function (rows) {
       if (Array.isArray(rows)) S.friends = rows;
     }).catch(function () {});
+    rpc("town_yard_state").then(function (ys) {
+      if (ys && ys.ok && window.TownApp && typeof window.TownApp.setState === "function") {
+        window.TownApp.setState({
+          silent: true,
+          home: {
+            basket: Array.isArray(ys.basket) ? ys.basket : [],
+            invitedFriends: +ys.invitedFriends || 0,
+            market: {
+              myListings: Array.isArray(ys.myListings) ? ys.myListings : [],
+              listings: Array.isArray(ys.listings) ? ys.listings : []
+            }
+          }
+        });
+      }
+    }).catch(function () {});
     rpc("dress_get_state").then(function (r) {
       S.chatOutfitLoaded = true;
       if (r && r.points != null && window.appState && window.appState.currentUser) {
@@ -1725,84 +1740,94 @@
       }
     };
 
-    window.TownApp.onSpendCoins = function (amount, reason, onOk, onFail) {
-      amount = Math.round(+amount || 0);
-      if (amount <= 0) { if (onOk) onOk(coinsNow()); return; }
-      if (isPointsBlocked()) {
-        toast(t(COINS_BLOCKED_ZH, COINS_BLOCKED_EN));
-        if (onFail) onFail("points_blocked");
-        return;
+    function applyServerPoints(pts) {
+      if (pts == null || !Number.isFinite(+pts)) return;
+      S.lastCoins = +pts;
+      lsSet("tl_town_coins_last", S.lastCoins);
+      if (window.appState && window.appState.currentUser) {
+        window.appState.currentUser.points = +pts;
+        try { if (typeof window.syncCurrentUserToUI === "function") window.syncCurrentUserToUI(); } catch (_) {}
       }
-      if (!uid()) {
-        var cur = coinsNow();
-        if (cur < amount) { toast(t("金币不够", "Not enough coins")); if (onFail) onFail("not_enough_points"); return; }
-        lsSet("tl_town_coins", cur - amount);
-        S.lastCoins = cur - amount;
-        if (onOk) onOk(cur - amount);
-        return;
-      }
-      rpc("town_yard_spend", { p_amount: amount, p_reason: String(reason || "yard_buy") }).then(function (r) {
-        if (!r || r.ok === false) {
-          var err = (r && r.error) || "error";
-          if (err === "points_blocked") { S.pointsBlocked = true; toast(t(COINS_BLOCKED_ZH, COINS_BLOCKED_EN)); }
-          else if (err === "not_enough_points") toast(t("金币不够啦，先卖菜篮或去学习赚金币", "Not enough coins"));
-          else toast(t("购买失败，请稍后再试", "Purchase failed"));
-          if (r && r.points != null && window.appState && window.appState.currentUser) {
-            window.appState.currentUser.points = +r.points;
-            S.lastCoins = +r.points;
-          }
-          syncToTownApp({ silent: true });
-          if (onFail) onFail(err);
-          return;
-        }
-        if (r.points != null) {
-          S.lastCoins = +r.points;
-          lsSet("tl_town_coins_last", S.lastCoins);
-          if (window.appState && window.appState.currentUser) {
-            window.appState.currentUser.points = +r.points;
-            try { if (typeof window.syncCurrentUserToUI === "function") window.syncCurrentUserToUI(); } catch (_) {}
-          }
-        }
-        if (onOk) onOk(r.points);
+    }
+    function handleYardRpcErr(r, onFail) {
+      var err = (r && r.error) || "error";
+      if (err === "points_blocked") { S.pointsBlocked = true; toast(t(COINS_BLOCKED_ZH, COINS_BLOCKED_EN)); }
+      else if (err === "not_enough_points") toast(t("金币不够啦，先卖菜篮或去学习赚金币", "Not enough coins"));
+      else if (err === "empty_basket") toast(t("菜篮里还没有已收获的作物哦", "No harvested crops in basket"));
+      else if (err === "not_ready") toast(t("作物还没成熟，再等一下哦", "Crop isn't ready yet"));
+      else if (err === "not_owned") toast(t("仓库/菜篮里没有这件可上架的物品", "Item not found in server inventory"));
+      else if (err === "cannot_buy_own") toast(t("不能买自己上架的物品哦", "Cannot buy your own listing"));
+      else if (err === "not_found") toast(t("这笔挂单已经卖掉或下架了", "Listing no longer available"));
+      else if (err === "invalid_price") toast(t("请输入 1 到 100,000 之间的有效价格", "Invalid price"));
+      else toast(t("操作未完成，请稍后再试", "Action failed, please try again"));
+      if (r && r.points != null) applyServerPoints(r.points);
+      syncToTownApp({ silent: true });
+      if (onFail) onFail(err);
+    }
+    window.TownApp.onYardBuyCatalog = function (itemType, kind, onOk, onFail) {
+      if (isPointsBlocked()) { toast(t(COINS_BLOCKED_ZH, COINS_BLOCKED_EN)); if (onFail) onFail("points_blocked"); return; }
+      if (!uid()) { toast(t("请先登录后再购买", "Please log in first")); if (onFail) onFail("login_required"); return; }
+      rpc("town_yard_buy_catalog", { p_item_type: itemType, p_kind: kind }).then(function (r) {
+        if (!r || r.ok === false) return handleYardRpcErr(r, onFail);
+        applyServerPoints(r.points);
+        if (onOk) onOk(r);
         saveLocalHome();
-      }).catch(function () {
-        toast(t("网络开小差了，请稍后再试", "Network error"));
-        if (onFail) onFail("network");
-      });
+      }).catch(function () { toast(t("网络开小差了，请稍后再试", "Network error")); if (onFail) onFail("network"); });
     };
-    window.TownApp.onEarnCoins = function (amount, reason, onOk, onFail) {
-      amount = Math.round(+amount || 0);
-      if (amount <= 0) return;
-      if (isPointsBlocked()) {
-        toast(t(COINS_BLOCKED_ZH, COINS_BLOCKED_EN));
-        if (onFail) onFail("points_blocked");
-        return;
-      }
-      if (!uid()) {
-        var cur = coinsNow() + amount;
-        lsSet("tl_town_coins", cur);
-        S.lastCoins = cur;
-        if (onOk) onOk(cur);
-        return;
-      }
-      rpc("town_yard_earn", { p_amount: Math.min(2000, amount), p_reason: String(reason || "crop_sell") }).then(function (r) {
-        if (!r || r.ok === false) {
-          if (r && r.error === "points_blocked") { S.pointsBlocked = true; toast(t(COINS_BLOCKED_ZH, COINS_BLOCKED_EN)); }
-          syncToTownApp({ silent: true });
-          if (onFail) onFail((r && r.error) || "error");
-          return;
-        }
-        if (r.points != null) {
-          S.lastCoins = +r.points;
-          lsSet("tl_town_coins_last", S.lastCoins);
-          if (window.appState && window.appState.currentUser) {
-            window.appState.currentUser.points = +r.points;
-            try { if (typeof window.syncCurrentUserToUI === "function") window.syncCurrentUserToUI(); } catch (_) {}
-          }
-        }
-        if (onOk) onOk(r.points);
+    window.TownApp.onYardPlant = function (plotIdx, seedKey, onOk, onFail) {
+      if (isPointsBlocked()) { toast(t(COINS_BLOCKED_ZH, COINS_BLOCKED_EN)); if (onFail) onFail("points_blocked"); return; }
+      if (!uid()) { toast(t("请先登录后再种菜", "Please log in first")); if (onFail) onFail("login_required"); return; }
+      rpc("town_yard_plant", { p_plot_idx: +plotIdx, p_seed_key: seedKey }).then(function (r) {
+        if (!r || r.ok === false) return handleYardRpcErr(r, onFail);
+        applyServerPoints(r.points);
+        if (onOk) onOk(r);
         saveLocalHome();
-      }).catch(function () {});
+      }).catch(function () { toast(t("网络开小差了，请稍后再试", "Network error")); if (onFail) onFail("network"); });
+    };
+    window.TownApp.onYardHarvest = function (plotIdx, onOk, onFail) {
+      if (!uid()) { if (onOk) onOk(null); return; }
+      rpc("town_yard_harvest", { p_plot_idx: +plotIdx }).then(function (r) {
+        if (!r || r.ok === false) return handleYardRpcErr(r, onFail);
+        if (onOk) onOk(r);
+        saveLocalHome();
+      }).catch(function () { toast(t("网络开小差了，请稍后再试", "Network error")); if (onFail) onFail("network"); });
+    };
+    window.TownApp.onYardSellBasket = function (onOk, onFail) {
+      if (isPointsBlocked()) { toast(t(COINS_BLOCKED_ZH, COINS_BLOCKED_EN)); if (onFail) onFail("points_blocked"); return; }
+      if (!uid()) { toast(t("请先登录后再卖出作物", "Please log in first")); if (onFail) onFail("login_required"); return; }
+      rpc("town_yard_sell_basket", {}).then(function (r) {
+        if (!r || r.ok === false) return handleYardRpcErr(r, onFail);
+        applyServerPoints(r.points);
+        if (onOk) onOk(r);
+        saveLocalHome();
+      }).catch(function () { toast(t("网络开小差了，请稍后再试", "Network error")); if (onFail) onFail("network"); });
+    };
+    window.TownApp.onYardMarketList = function (itemType, kind, price, qty, onOk, onFail) {
+      if (isPointsBlocked()) { toast(t(COINS_BLOCKED_ZH, COINS_BLOCKED_EN)); if (onFail) onFail("points_blocked"); return; }
+      if (!uid()) { toast(t("请先登录后再上架", "Please log in first")); if (onFail) onFail("login_required"); return; }
+      rpc("town_yard_market_list", { p_item_type: itemType, p_kind: kind, p_price: +price, p_qty: +qty || 1 }).then(function (r) {
+        if (!r || r.ok === false) return handleYardRpcErr(r, onFail);
+        if (onOk) onOk(r);
+        saveLocalHome();
+      }).catch(function () { toast(t("网络开小差了，请稍后再试", "Network error")); if (onFail) onFail("network"); });
+    };
+    window.TownApp.onYardMarketCancel = function (listingId, onOk, onFail) {
+      if (!uid()) { if (onOk) onOk(null); return; }
+      rpc("town_yard_market_cancel", { p_listing_id: listingId }).then(function (r) {
+        if (!r || r.ok === false) return handleYardRpcErr(r, onFail);
+        if (onOk) onOk(r);
+        saveLocalHome();
+      }).catch(function () { toast(t("网络开小差了，请稍后再试", "Network error")); if (onFail) onFail("network"); });
+    };
+    window.TownApp.onYardMarketBuy = function (listingId, onOk, onFail) {
+      if (isPointsBlocked()) { toast(t(COINS_BLOCKED_ZH, COINS_BLOCKED_EN)); if (onFail) onFail("points_blocked"); return; }
+      if (!uid()) { toast(t("请先登录后再购买", "Please log in first")); if (onFail) onFail("login_required"); return; }
+      rpc("town_yard_market_buy", { p_listing_id: listingId }).then(function (r) {
+        if (!r || r.ok === false) return handleYardRpcErr(r, onFail);
+        applyServerPoints(r.points);
+        if (onOk) onOk(r);
+        saveLocalHome();
+      }).catch(function () { toast(t("网络开小差了，请稍后再试", "Network error")); if (onFail) onFail("network"); });
     };
 
     [

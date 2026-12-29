@@ -6789,15 +6789,26 @@ function harvestPlot(i) {
   const pl = state.home.plots[i];
   if (!pl || pl.status !== "mature") return;
   const seed = SEEDS[pl.seedKey] || SEEDS.strawberry;
-  const item = state.home.basket.find(b => b.seedKey === pl.seedKey);
-  if (item) item.count += seed.yield;
-  else state.home.basket.push({ seedKey: pl.seedKey, count: seed.yield });
-  state.home.plots[i] = { status: "empty" };
-  state.home.stars += 1;
-  refreshHomeUI();
-  toast("收获 " + seed.word + " ×" + seed.yield + "，进菜篮啦 · 星星 +1");
-  sayBubble("me", seed.word + "!", 4);
-  window.TownApp.onHarvest(i, pl.seedKey);
+  const finish = r => {
+    if (r && Array.isArray(r.basket)) state.home.basket = r.basket;
+    else {
+      const item = state.home.basket.find(b => b.seedKey === pl.seedKey);
+      if (item) item.count += seed.yield;
+      else state.home.basket.push({ seedKey: pl.seedKey, count: seed.yield });
+    }
+    state.home.plots[i] = { status: "empty" };
+    state.home.stars += 1;
+    refreshHomeUI();
+    const got = (r && r.qty_gained) || seed.yield;
+    toast("收获 " + seed.word + " ×" + got + "，进菜篮啦 · 星星 +1");
+    sayBubble("me", seed.word + "!", 4);
+    window.TownApp.onHarvest(i, pl.seedKey);
+  };
+  if (typeof window.TownApp.onYardHarvest === "function") {
+    window.TownApp.onYardHarvest(i, finish, () => refreshHomeUI());
+    return;
+  }
+  finish(null);
 }
 function waterPlot(i) {
   const pl = state.home.plots[i];
@@ -6815,58 +6826,49 @@ function checkCoinsNotBlocked() {
   }
   return true;
 }
-function spendYardCoins(amount, reason, onSuccess) {
-  if (!checkCoinsNotBlocked()) return;
-  if (state.coins < amount) { toast("金币不够啦，先卖菜篮或去学习赚金币"); return; }
-  if (typeof window.TownApp.onSpendCoins === "function") {
-    window.TownApp.onSpendCoins(amount, reason, newPts => {
-      if (newPts != null && Number.isFinite(+newPts)) state.coins = +newPts;
-      else state.coins = Math.max(0, state.coins - amount);
-      onSuccess();
-    }, () => { refreshZoneUI(); });
-    return;
-  }
-  state.coins -= amount;
-  onSuccess();
-}
-function earnYardCoins(amount, reason, onSuccess) {
-  if (!checkCoinsNotBlocked()) return;
-  if (typeof window.TownApp.onEarnCoins === "function") {
-    window.TownApp.onEarnCoins(amount, reason, newPts => {
-      if (newPts != null && Number.isFinite(+newPts)) state.coins = +newPts;
-      else state.coins += amount;
-      if (onSuccess) onSuccess();
-    }, () => { refreshZoneUI(); });
-    return;
-  }
-  state.coins += amount;
-  if (onSuccess) onSuccess();
-}
 function plantSeed(seedKey) {
   const i = state.home.seedPlotIndex;
   const seed = SEEDS[seedKey];
   if (i == null || !seed || state.home.plots[i].status !== "empty") {
     toast("先点一块空地，再选种子种下"); return;
   }
-  spendYardCoins(seed.price, "seed:" + seedKey, () => {
-    state.home.plots[i] = { status: "growing", seedKey, thirsty: false,
-                            readyAt: Date.now() + seed.growSec * 1000 };
+  if (!checkCoinsNotBlocked()) return;
+  if (state.coins < seed.price) { toast("金币不够啦，先卖菜篮或去学习赚金币"); return; }
+  const finish = r => {
+    if (r && r.points != null && Number.isFinite(+r.points)) state.coins = +r.points;
+    else state.coins = Math.max(0, state.coins - seed.price);
+    const readyMs = (r && r.ready_at) ? Date.parse(r.ready_at) : (Date.now() + seed.growSec * 1000);
+    state.home.plots[i] = { status: "growing", seedKey, thirsty: false, readyAt: readyMs };
     closeOverlay("seedOverlay");
     const fc = farmCenter(); focusHome(fc[0], fc[1]); refreshZoneUI();
     toast("种下 " + seed.word + "（" + seed.cn + "），" + fmtRemain(seed.growSec) + "后成熟");
     sayBubble("me", seed.word, 4);
     window.TownApp.onPlant(seedKey, i);
-  });
+  };
+  if (typeof window.TownApp.onYardPlant === "function") {
+    window.TownApp.onYardPlant(i, seedKey, finish, () => refreshZoneUI());
+    return;
+  }
+  finish(null);
 }
 function sellBasket() {
   if (!basketCount()) { toast("菜篮是空的，先收获一点作物吧"); return; }
+  if (!checkCoinsNotBlocked()) return;
+  if (typeof window.TownApp.onYardSellBasket === "function") {
+    window.TownApp.onYardSellBasket(r => {
+      if (r && r.points != null && Number.isFinite(+r.points)) state.coins = +r.points;
+      state.home.basket = [];
+      refreshZoneUI(); buildSeedPanel();
+      toast("卖出 " + ((r && r.sold_count) || 0) + " 份作物，金币 +" + ((r && r.earned) || 0));
+      window.TownApp.onSellBasket((r && r.earned) || 0, (r && r.sold_count) || 0);
+    }, () => { refreshZoneUI(); buildSeedPanel(); });
+    return;
+  }
   const value = basketValue(), count = basketCount();
-  earnYardCoins(value, "crop_sell", () => {
-    state.home.basket = [];
-    refreshZoneUI(); buildSeedPanel();
-    toast("卖出 " + count + " 份作物，金币 +" + value);
-    window.TownApp.onSellBasket(value, count);
-  });
+  state.coins += value; state.home.basket = [];
+  refreshZoneUI(); buildSeedPanel();
+  toast("卖出 " + count + " 份作物，金币 +" + value);
+  window.TownApp.onSellBasket(value, count);
 }
 function unlockPlot(i) {
   const pl = state.home.plots[i];
@@ -7195,26 +7197,44 @@ function storeSelected() {
   window.TownApp.onDecorate("store", item);
 }
 function buyYardItem(catItem) {
-  spendYardCoins(catItem.price, "yard:" + catItem.kind, () => {
+  if (!checkCoinsNotBlocked()) return;
+  if (state.coins < catItem.price) { toast("金币不够啦，先卖菜篮或去市场卖点东西"); return; }
+  const finish = r => {
+    if (r && r.points != null && Number.isFinite(+r.points)) state.coins = +r.points;
+    else state.coins = Math.max(0, state.coins - catItem.price);
     const before = floor2State().unlocked;
-    const item = enrichYardItem({ id: "y-" + Date.now(), kind: catItem.kind });
+    const item = enrichYardItem({ id: (r && r.item_id) || ("y-" + Date.now()), kind: catItem.kind });
     state.home.yardWarehouse.push(item);
     refreshZoneUI(); buildDecorate(); checkFloor2Unlock(before);
     toast("买下「" + item.name + "」进仓库，家园值 +" + item.value + "，去布置页摆放吧");
     window.TownApp.onBuyYardItem(item);
-  });
+  };
+  if (typeof window.TownApp.onYardBuyCatalog === "function") {
+    window.TownApp.onYardBuyCatalog("yard", catItem.kind, finish, () => refreshZoneUI());
+    return;
+  }
+  finish(null);
 }
 function buyFurniture(catItem) {
-  spendYardCoins(catItem.price, "furn:" + catItem.kind, () => {
+  if (!checkCoinsNotBlocked()) return;
+  if (state.coins < catItem.price) { toast("金币不够啦，先卖菜篮或去市场卖点东西"); return; }
+  const finish = r => {
+    if (r && r.points != null && Number.isFinite(+r.points)) state.coins = +r.points;
+    else state.coins = Math.max(0, state.coins - catItem.price);
     const before = floor2State().unlocked;
-    const item = enrichFurniture({ id: "f-" + Date.now(), kind: catItem.kind,
+    const item = enrichFurniture({ id: (r && r.item_id) || ("f-" + Date.now()), kind: catItem.kind,
                                    floor: state.scene === "cottage" ? state.home.floor : 1 });
     state.home.furnitureWarehouse.push(item);
     refreshZoneUI(); buildDecorate(); checkFloor2Unlock(before);
     toast("买下「" + item.name + "」进仓库，家园值 +" + item.value + "，去布置页摆放吧");
     window.TownApp.onBuyFurniture(item);
     window.TownApp.onDecorate("buy", item);
-  });
+  };
+  if (typeof window.TownApp.onYardBuyCatalog === "function") {
+    window.TownApp.onYardBuyCatalog("furniture", catItem.kind, finish, () => refreshZoneUI());
+    return;
+  }
+  finish(null);
 }
 function placeYardFromWarehouse(id) {
   const idx = state.home.yardWarehouse.findIndex(it => it.id === id);
@@ -7331,51 +7351,42 @@ function listMarketItem(source, price) {
     return;
   }
   price = Math.round(rawPrice);
-  removeMarketSource(source);
-  const listing = { id: "my-" + Date.now(), seller: state.myPlayer.name,
-    type: source.type, kind: source.item.kind, name: source.item.name,
-    seedKey: source.seedKey || null, count: source.item.count || 1,
-    price, originalPrice: source.item.price || price,
-    value: source.item.value || 0, color: source.item.color,
-    item: Object.assign({}, source.item) };
-  state.home.market.myListings.push(listing);
-  state.home.marketPreselect = null;
-  selectOwnedItem(null, null);
-  refreshZoneUI(); buildDecorate();
-  try {
-    const db = $("decorateBody");
-    if (db) {
-      db.scrollTop = 0;
-      db.querySelectorAll(".priceRow .sellBtn").forEach(b => { b.disabled = true; });
-      setTimeout(() => { db.querySelectorAll(".priceRow .sellBtn").forEach(b => { b.disabled = false; }); }, 450);
-    }
-  } catch (_) {}
-  toast("「" + listing.name + "」上架市场啦，标价 " + price + " 金币");
-  window.TownApp.onListMarketItem(listing);
-  scheduleMarketSale(listing.id);
-}
-function scheduleMarketSale(listingId) {
-  setTimeout(() => {
-    const idx = state.home.market.myListings.findIndex(l => l.id === listingId);
-    if (idx < 0) return;
-    const listing = state.home.market.myListings[idx];
-    const fairCap = Math.max(100, Math.round((listing.originalPrice || 100) * 1.5));
-    if (listing.price > fairCap || state.pointsBlocked) return;
-    state.home.market.myListings.splice(idx, 1);
-    const buyers = ["Sofia", "Ken", "Mia", "Hana", "Emma", "Lucas"];
-    const buyer = buyers[Math.floor(Math.random() * buyers.length)];
-    earnYardCoins(listing.price, "market_sell", () => {
-      refreshZoneUI();
-      if ($("decorateOverlay").classList.contains("open") &&
-          state.home.decorateTab === "market") buildDecorate();
-      toast(buyer + " 买走了你的「" + listing.name + "」，金币 +" + listing.price);
-      sayBubble("me", "卖出啦 +" + listing.price, 4);
-      window.TownApp.onMarketSold(listing, buyer);
-    });
-  }, 9000);
+  const finish = r => {
+    removeMarketSource(source);
+    const listing = { id: (r && r.listing_id) || ("my-" + Date.now()), seller: state.myPlayer.name,
+      type: source.type, kind: source.item.kind, name: source.item.name,
+      seedKey: source.seedKey || null, count: source.item.count || 1,
+      price, originalPrice: source.item.price || price,
+      value: source.item.value || 0, color: source.item.color,
+      item: Object.assign({}, source.item) };
+    state.home.market.myListings.push(listing);
+    state.home.marketPreselect = null;
+    selectOwnedItem(null, null);
+    refreshZoneUI(); buildDecorate();
+    try {
+      const db = $("decorateBody");
+      if (db) {
+        db.scrollTop = 0;
+        db.querySelectorAll(".priceRow .sellBtn").forEach(b => { b.disabled = true; });
+        setTimeout(() => { db.querySelectorAll(".priceRow .sellBtn").forEach(b => { b.disabled = false; }); }, 450);
+      }
+    } catch (_) {}
+    toast("「" + listing.name + "」上架市场啦，标价 " + price + " 金币（售出后金币自动到账）");
+    window.TownApp.onListMarketItem(listing);
+  };
+  if (typeof window.TownApp.onYardMarketList === "function") {
+    const k = source.type === "crop" ? source.seedKey : source.item.kind;
+    window.TownApp.onYardMarketList(source.type, k, price, source.item.count || 1, finish, () => refreshZoneUI());
+    return;
+  }
+  finish(null);
 }
 function buyMarketItem(listing) {
-  spendYardCoins(listing.price, "market_buy:" + listing.kind, () => {
+  if (!checkCoinsNotBlocked()) return;
+  if (state.coins < listing.price) { toast("金币不够啦，先卖点自己的东西"); return; }
+  const finish = r => {
+    if (r && r.points != null && Number.isFinite(+r.points)) state.coins = +r.points;
+    else state.coins = Math.max(0, state.coins - listing.price);
     const before = floor2State().unlocked;
     state.home.market.listings = state.home.market.listings.filter(l => l.id !== listing.id);
     if (listing.type === "yard")
@@ -7391,7 +7402,12 @@ function buyMarketItem(listing) {
     toast("买下 " + listing.seller + " 的「" + listing.name + "」，已进" +
           (listing.type === "crop" ? "菜篮" : "仓库"));
     window.TownApp.onBuyMarketItem(listing);
-  });
+  };
+  if (typeof window.TownApp.onYardMarketBuy === "function") {
+    window.TownApp.onYardMarketBuy(listing.id, finish, () => refreshZoneUI());
+    return;
+  }
+  finish(null);
 }
 /* ---- 邀请好友开菜地 ---- */
 function openInvite(plotIndex) {
@@ -7451,8 +7467,9 @@ function copyInvite() {
   window.TownApp.onCopyInvite(text);
 }
 function simulateFriendJoin() {
+  toast("邀请奖励需好友通过真实邀请链接注册并达标后由系统自动发放");
+  return;
   state.home.invitedFriends += 1;
-  state.coins += 200;
   const names = ["小雨", "阿杰", "Nora", "Ben", "Ruby"];
   const friend = names[(state.home.invitedFriends - 1) % names.length];
   refreshZoneUI();
@@ -7643,13 +7660,19 @@ function buildDecorate() {
     if (!state.home.market.myListings.length)
       body.appendChild(el("p", "ruleNote", "还没有上架的物品，从下面挑一件卖吧。"));
     state.home.market.myListings.forEach(listing => {
-      body.appendChild(listRow(listing.name[0], listing.color, listing.name, "",
+      const lname = listing.name || (listing.type === "crop" && SEEDS[listing.seedKey] ? SEEDS[listing.seedKey].cn + " ×" + (listing.count || 1) : listing.kind);
+      body.appendChild(listRow((lname || "物")[0], listing.color || "#58b368", lname, "",
         "标价 " + listing.price + " 金币 · 等邻居来买", "下架", () => {
-          state.home.market.myListings =
-            state.home.market.myListings.filter(l => l.id !== listing.id);
-          restoreMarketListing(listing);
-          refreshZoneUI(); buildDecorate();
-          toast("「" + listing.name + "」下架啦，已回到仓库/菜篮");
+          const doCancel = () => {
+            state.home.market.myListings =
+              state.home.market.myListings.filter(l => l.id !== listing.id);
+            restoreMarketListing(listing);
+            refreshZoneUI(); buildDecorate();
+            toast("「" + lname + "」下架啦，已回到仓库/菜篮");
+          };
+          if (typeof window.TownApp.onYardMarketCancel === "function") {
+            window.TownApp.onYardMarketCancel(listing.id, doCancel, () => refreshZoneUI());
+          } else doCancel();
         }, itemSpriteSrc(listing)));
     });
     body.appendChild(el("div", "sectionTitle", "出售自己的物品"));
