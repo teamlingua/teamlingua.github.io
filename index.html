@@ -5354,6 +5354,28 @@ body.theme-b.tl-theme-mint #tl69Rail { background: rgba(240, 253, 244, .78) !imp
                 auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
             });
             window.sb = sb;
+            /* t251h: 未登录时不发只该登录后调用的 RPC */
+            (function () {
+                var AUTH_ONLY = { is_member: 1, my_membership_status: 1, wb_status: 1, get_daily_tasks_status: 1 };
+                function hasSessionToken() {
+                    try {
+                        for (var i = 0; i < localStorage.length; i++) {
+                            var k = localStorage.key(i);
+                            if (/^sb-.*-auth-token$/.test(k) && localStorage.getItem(k)) return true;
+                        }
+                    } catch (_) {}
+                    return false;
+                }
+                var origRpc = sb.rpc.bind(sb);
+                sb.rpc = function (name, args, opts) {
+                    if (AUTH_ONLY[name] && !hasSessionToken()) {
+                        var skipped = Promise.resolve({ data: null, error: null, skipped: true });
+                        skipped.abortSignal = function () { return skipped; };
+                        return skipped;
+                    }
+                    return origRpc(name, args, opts);
+                };
+            })();
             /* release39: visit recording moved below the TL_* const declarations (was a TDZ ReferenceError, so record_visit never ran) */
         }
         const SYNTHETIC_EMAIL_DOMAIN = 'teamlingua.local';
@@ -39638,12 +39660,12 @@ html[lang^="th"] [data-pw1-entry] .t2::after{content:"สำหรับสม�
 <!-- ===== pk-entry end ===== -->
 <!-- farm-home r2 -->
 <link rel="stylesheet" href="farm/farm.css?v=f14">
-<script src="farm/farm.js?v=t251g" defer></script>
+<script src="farm/farm.js?v=t251h" defer></script>
 <!-- town-home: walkable Sims-style town replaces the Home street; yards still use farm -->
-<link rel="stylesheet" href="town/town.css?v=t251g">
-<script src="town/mia-town.js?v=t251g" defer></script>
+<link rel="stylesheet" href="town/town.css?v=t251h">
+<script src="town/mia-town.js?v=t251h" defer></script>
 <link rel="stylesheet" href="town/pet-park.css?v=t240">
-<script src="town/town.js?v=t251g" defer></script>
+<script src="town/town.js?v=t251h" defer></script>
 <script src="town/town-presence.js?v=t247" defer></script>
 <script src="town/pet-park.js?v=t223" defer></script>
 <script id="t205-shared-feed">/* t205: 搭档共享院里「喂食」喂的是共养宠物（partner_feed_pet，不扣积分），原来误走个人宠物买食物 buy_pet_food（扣积分、只加个人宠物饱食度） */
@@ -40169,8 +40191,8 @@ html[lang^="th"] [data-pw1-entry] .t2::after{content:"สำหรับสม�
 
 <!-- t212-life-panorama -->
 <link rel="stylesheet" href="life-pano.css?v=t214215">
-<script src="life-pano.js?v=t251g" defer></script>
-<script src="life-extra.js?v=t251g" defer></script>
+<script src="life-pano.js?v=t251h" defer></script>
+<script src="life-extra.js?v=t251h" defer></script>
 <script src="t215.js?v=t251" defer></script>
 <script id="t239ThemeJs">(function(){
   function applyTheme(m){

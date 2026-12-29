@@ -1125,7 +1125,7 @@ const clayImg = {};
 const SPRITE_URL = {};
 CLAY_NAMES.forEach(n => { SPRITE_URL[n] = "town/assets/clay/" + n + ".webp"; });
 ISO_NAMES.forEach(n => { SPRITE_URL[n] = "town/assets/clay-iso/" + n + ".webp"; });
-KIT_NAMES.forEach(n => { SPRITE_URL[n] = "town/assets/clay-kit/" + n + ".webp"; });
+KIT_NAMES.forEach(n => { SPRITE_URL[n] = "town/assets/clay-kit/" + n + ".webp" + (n === "furn-rug" ? "?v=t251h" : ""); });
 let texReadyCount = 0, texBatchVer = 0, texBatchTimer = 0;
 function ensureClay(n) {
   if (clayImg[n]) return clayImg[n];
@@ -7139,11 +7139,13 @@ function repairFurnitureOnActors() {
   const spawn = cottageSpawn();
   Object.values(layouts).forEach(list => {
     if (!Array.isArray(list)) return;
-    list.forEach(f => {
+    list.forEach((f, i) => {
       if (!f || f.kind === "rug") return;
-      const rect = { x: f.x, y: f.y, w: f.w, h: f.d };
-      if (!rectsOverlap(rect, { x: spawn[0] - 2.2, y: spawn[1] - 2.2, w: 4.4, h: 4.4 }, .2)) return;
       const floor = f.floor === 2 ? 2 : 1;
+      const nearActor = furnitureTooCloseToActors(f, f.x, f.y);
+      const hitOther = list.some((o, j) => j < i && o && o.kind !== "rug" && (o.floor === 2 ? 2 : 1) === floor &&
+        screenBoxesOverlap(furnitureScreenBox(f, f.x, f.y), furnitureScreenBox(o, o.x, o.y), 6));
+      if (!nearActor && !hitOther) return;
       const spot = findFurnitureSpot(f, floor);
       if (spot) { f.x = spot[0]; f.y = spot[1]; }
     });
@@ -7168,6 +7170,57 @@ function findYardSpot(it) {
   }
   return null;
 }
+
+/* t251h: 自动摆放按精灵可视范围判断，不只看占地。钢琴掀开的琴盖会向上伸出占地。 */
+const FURN_DRAW_W = { sofa:176, tv:154, table:108, dining:158, kitchen:170, bed:182, wardrobe:136, mirror:98, bookshelf:122, desk:122, chair:82, piano:190, plant:76, lamp:60, cattree:100, toybox:94, cushion:92, sidetable:82, shelf:122 };
+const FURN_DRAW_RATIO = { sofa:355/376, tv:406/322, table:289/319, dining:402/366, kitchen:375/377, bed:349/387, wardrobe:440/315, mirror:417/263, bookshelf:440/281, desk:435/360, chair:369/356, piano:440/368, plant:397/273, lamp:415/190, cattree:423/317, toybox:300/374, cushion:286/358, sidetable:407/245, shelf:412/336 };
+function screenBoxesOverlap(a, b, gap) {
+  const g = gap || 0;
+  return a.l < b.r + g && a.r + g > b.l && a.t < b.b + g && a.b + g > b.t;
+}
+function furnitureScreenBox(f, x, y) {
+  const w = f.w, d = f.d;
+  const cx = x + w / 2, cy = y + d / 2;
+  const width = FURN_DRAW_W[f.kind];
+  if (!width) {
+    const pts = [P(x, y), P(x + w, y), P(x, y + d), P(x + w, y + d)];
+    return { l: Math.min(...pts.map(p => p.x)), r: Math.max(...pts.map(p => p.x)), t: Math.min(...pts.map(p => p.y)), b: Math.max(...pts.map(p => p.y)) };
+  }
+  const name = "furn-" + f.kind;
+  const img = clayImg[name];
+  const ratio = (img && img.naturalWidth) ? img.naturalHeight / img.naturalWidth : (FURN_DRAW_RATIO[f.kind] || 1);
+  const h = width * ratio;
+  const gy = cy + (w + d) * 0.18;
+  const p = P(cx, gy);
+  return { l: p.x - width / 2, r: p.x + width / 2, t: p.y - h, b: p.y + 4 };
+}
+function actorScreenBox(x, y, halfW, up) {
+  const p = P(x, y);
+  return { l: p.x - halfW, r: p.x + halfW, t: p.y - up, b: p.y + 8 };
+}
+function furnitureTooCloseToActors(f, x, y) {
+  if (f.kind === "rug") return false;
+  const box = furnitureScreenBox(f, x, y);
+  const spawn = cottageSpawn();
+  const me = state.myPlayer;
+  const px = (state.scene === "cottage" && me && Number.isFinite(me.x)) ? me.x : spawn[0];
+  const py = (state.scene === "cottage" && me && Number.isFinite(me.y)) ? me.y : spawn[1];
+  const gap = 36; /* 约一格 */
+  if (screenBoxesOverlap(box, actorScreenBox(px, py, 30, 86), gap)) return true;
+  if (screenBoxesOverlap(box, actorScreenBox(spawn[0], spawn[1], 30, 86), gap)) return true;
+  const petNow = state.home.pet;
+  if (hasYardPet() && petNow && Number.isFinite(petNow.x) && screenBoxesOverlap(box, actorScreenBox(petNow.x, petNow.y, 26, 64), 28)) return true;
+  const petHome = cottagePetHome();
+  if (hasYardPet() && screenBoxesOverlap(box, actorScreenBox(petHome[0], petHome[1], 26, 64), 28)) return true;
+  return false;
+}
+function furnitureVisualHitsOther(f, x, y, floor) {
+  if (f.kind === "rug") return false;
+  const box = furnitureScreenBox(f, x, y);
+  return state.home.furniture.some(o => o.id !== f.id && o.floor === floor && o.kind !== "rug" &&
+    screenBoxesOverlap(box, furnitureScreenBox(o, o.x, o.y), 6));
+}
+
 function findFurnitureSpot(f, floor) {
   const U = roomRect().usable;
   const others = state.home.furniture.filter(o => o.id !== f.id && o.floor === floor);
@@ -7179,16 +7232,8 @@ function findFurnitureSpot(f, floor) {
         if (!furnitureRectValid(f, x, y, floor, f.id)) continue;
         const rect = { x, y, w: f.w, h: f.d };
         if (others.some(o => o.kind !== "rug" && f.kind !== "rug" && rectsOverlap(rect, { x: o.x, y: o.y, w: o.w, h: o.d }, Math.max(pad, .45)))) continue;
-        const spawn = cottageSpawn();
-        const me = state.myPlayer;
-        const px = (state.scene === "cottage" && me) ? me.x : spawn[0];
-        const py = (state.scene === "cottage" && me) ? me.y : spawn[1];
-        if (rectsOverlap(rect, { x: px - 2.2, y: py - 2.2, w: 4.4, h: 4.4 }, .4)) continue;
-        if (rectsOverlap(rect, { x: spawn[0] - 2.2, y: spawn[1] - 2.2, w: 4.4, h: 4.4 }, .4)) continue;
-        const petNow = state.home.pet;
-        if (hasYardPet() && petNow && rectsOverlap(rect, { x: petNow.x - 1.8, y: petNow.y - 1.8, w: 3.6, h: 3.6 }, .3)) continue;
-        const petHome = cottagePetHome();
-        if (hasYardPet() && rectsOverlap(rect, { x: petHome[0] - 1.8, y: petHome[1] - 1.8, w: 3.6, h: 3.6 }, .3)) continue;
+        if (furnitureVisualHitsOther(f, x, y, floor)) continue;
+        if (furnitureTooCloseToActors(f, x, y)) continue;
         let minDist = 99;
         others.forEach(o => {
           const d = Math.hypot((x + f.w / 2) - (o.x + o.w / 2), (y + f.d / 2) - (o.y + o.d / 2));
