@@ -550,7 +550,8 @@
     try {
       for (var i = 0; i < localStorage.length; i++) {
         var k = localStorage.key(i);
-        if (!/^tl_home_v3_/.test(k) || /_guest$/.test(k)) continue;
+        var uidNow = window.appState && window.appState.currentUser && window.appState.currentUser.id;
+        if (!uidNow || k !== 'tl_home_v3_' + uidNow) continue;
         var h = JSON.parse(localStorage.getItem(k) || 'null');
         var nm = h && h.pet && h.pet.name ? String(h.pet.name).trim() : '';
         if (nm && nm !== '团团') return true;

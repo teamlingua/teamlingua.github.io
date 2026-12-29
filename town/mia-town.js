@@ -1085,7 +1085,7 @@ function shadow(c, gx, gy, rx, ry, alpha) {
     g.addColorStop(0, "rgba(43,84,40," + a + ")"); g.addColorStop(1, "rgba(43,84,40,0)");
     shadowGrads.set(a, g);
   }
-  c.save(); c.translate(p.x + rx * .18, p.y + ry * .35); c.scale(rx, ry);
+  c.save(); c.translate(p.x, p.y); c.scale(rx, ry);
   c.fillStyle = g; c.beginPath(); c.arc(0, 0, 1, 0, 7); c.fill(); c.restore();
 }
 /* 在锚点处按纵深缩放整组绘制（建筑/树/人物远小近大） */
@@ -4219,9 +4219,9 @@ function drawRugSprite(c, f, cx, cy) {
 function drawFurniture(c, f, time) {
   const cx = f.x + f.w / 2, cy = f.y + f.d / 2;
   if (f.kind === "rug") {
+    if (drawRugSprite(c, f, cx, cy)) return;
     const rugPath = groundPatch(c, f.x, f.y, f.w, f.d, .35, f.color, "rgba(90,150,175,.55)", 2.4);
     fillPatternPath(c, rugPath, "tex-rug", 4.6, .62, [f.x, f.y, f.w, f.d]);
-    if (drawRugSprite(c, f, cx, cy)) return;
     groundPatch(c, f.x + .35, f.y + .35, f.w - .7, f.d - .7, .3, null, "rgba(255,255,255,.65)", 2.4);
     for (let i = 0; i < 4; i++)
       line(c, P(f.x + .55, f.y + .75 + i * .72), P(f.x + f.w - .55, f.y + .75 + i * .72),
@@ -7113,6 +7113,43 @@ function furnitureRectReason(f, x, y, floor, ignoreId) {
 function furnitureRectValid(f, x, y, floor, ignoreId) {
   return !furnitureRectReason(f, x, y, floor, ignoreId);
 }
+
+/* 旧存档里自动摆放留下的重叠：加载时把后放的一件挪到最近空位 */
+function repairYardOverlaps() {
+  const layouts = state.home.yardLayouts || {};
+  const current = state.home.membership;
+  Object.keys(layouts).forEach(key => {
+    const list = layouts[key];
+    if (!Array.isArray(list)) return;
+    state.home.membership = key;
+    for (let i = 0; i < list.length; i++) {
+      const it = list[i];
+      if (!it || it.kind === "house" || it.kind === "farmplot") continue;
+      const hit = list.some((o, j) => j < i && o && o.kind !== "house" && o.kind !== "farmplot" &&
+        rectsOverlap({ x: it.x, y: it.y, w: it.w, h: it.d }, { x: o.x, y: o.y, w: o.w, h: o.d }, 1.2));
+      if (!hit) continue;
+      const spot = findYardSpot(it);
+      if (spot) { it.x = spot[0]; it.y = spot[1]; }
+    }
+  });
+  state.home.membership = current;
+}
+function repairFurnitureOnActors() {
+  const layouts = state.home.furnitureLayouts || {};
+  const spawn = cottageSpawn();
+  Object.values(layouts).forEach(list => {
+    if (!Array.isArray(list)) return;
+    list.forEach(f => {
+      if (!f || f.kind === "rug") return;
+      const rect = { x: f.x, y: f.y, w: f.w, h: f.d };
+      if (!rectsOverlap(rect, { x: spawn[0] - 2.2, y: spawn[1] - 2.2, w: 4.4, h: 4.4 }, .2)) return;
+      const floor = f.floor === 2 ? 2 : 1;
+      const spot = findFurnitureSpot(f, floor);
+      if (spot) { f.x = spot[0]; f.y = spot[1]; }
+    });
+  });
+}
+
 function findYardSpot(it) {
   const U = yardSpec().usable;
   const tx = U.x + U.w / 2 - it.w / 2, ty = U.y + U.h / 2 + 1.5 - it.d / 2;
@@ -7123,7 +7160,7 @@ function findYardSpot(it) {
       for (let x = U.x + .5; x + it.w <= U.x + U.w - .3; x += .5) {
         if (!yardRectValid(it, x, y, it.id)) continue;
         const rect = { x, y, w: it.w, h: it.d };
-        if (others.some(o => rectsOverlap(rect, { x: o.x, y: o.y, w: o.w, h: o.d }, Math.max(pad, .55)))) continue;
+        if (others.some(o => rectsOverlap(rect, { x: o.x, y: o.y, w: o.w, h: o.d }, Math.max(pad, 1.6)))) continue;
         const score = Math.hypot(x - tx, y - ty);
         if (score < bestScore) { bestScore = score; best = [x, y]; }
       }
@@ -7142,10 +7179,16 @@ function findFurnitureSpot(f, floor) {
         if (!furnitureRectValid(f, x, y, floor, f.id)) continue;
         const rect = { x, y, w: f.w, h: f.d };
         if (others.some(o => o.kind !== "rug" && f.kind !== "rug" && rectsOverlap(rect, { x: o.x, y: o.y, w: o.w, h: o.d }, Math.max(pad, .45)))) continue;
+        const spawn = cottageSpawn();
         const me = state.myPlayer;
-        if (me && rectsOverlap(rect, { x: me.x - 1.3, y: me.y - 1.3, w: 2.6, h: 2.6 }, .2)) continue;
+        const px = (state.scene === "cottage" && me) ? me.x : spawn[0];
+        const py = (state.scene === "cottage" && me) ? me.y : spawn[1];
+        if (rectsOverlap(rect, { x: px - 2.2, y: py - 2.2, w: 4.4, h: 4.4 }, .4)) continue;
+        if (rectsOverlap(rect, { x: spawn[0] - 2.2, y: spawn[1] - 2.2, w: 4.4, h: 4.4 }, .4)) continue;
         const petNow = state.home.pet;
-        if (hasYardPet() && petNow && rectsOverlap(rect, { x: petNow.x - 1, y: petNow.y - 1, w: 2, h: 2 }, .15)) continue;
+        if (hasYardPet() && petNow && rectsOverlap(rect, { x: petNow.x - 1.8, y: petNow.y - 1.8, w: 3.6, h: 3.6 }, .3)) continue;
+        const petHome = cottagePetHome();
+        if (hasYardPet() && rectsOverlap(rect, { x: petHome[0] - 1.8, y: petHome[1] - 1.8, w: 3.6, h: 3.6 }, .3)) continue;
         let minDist = 99;
         others.forEach(o => {
           const d = Math.hypot((x + f.w / 2) - (o.x + o.w / 2), (y + f.d / 2) - (o.y + o.d / 2));
@@ -9173,6 +9216,8 @@ window.TownApp = {
       if (memChanged && !h.yardLayouts && !h.layout && !h.yardItems) syncFarmOnSwitch();
       /* T244: 读取存档时不自动把菜地补进院子仓库 */
       normalizeOwnedItems();           // 同步两套规格布局与物品属性
+      repairYardOverlaps();
+      repairFurnitureOnActors();
       refreshCottageBlocked();
       HOME_ZONE = makeHomeZone();
       if (state.scene === "home") {

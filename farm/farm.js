@@ -375,6 +375,7 @@
   /* ---------------- gate (logged out / backend not ready) ---------------- */
   function gate(kind) {
     var g = $('tfGate');
+    if (!g) return;
     if (!kind) { g.hidden = true; return; }
     g.hidden = false;
     if (kind === 'login') g.innerHTML = '<div class="tf-card"><b>🏡 ' + tr('登录后开垦你的家园', 'Sign in to start your home') + '</b><p>' + tr('学习得种子和水滴，种菜认单词，去好友家园串门、帮忙、偷菜。', 'Learn to earn seeds and water, grow word-crops, and visit friends.') + '</p><button type="button" class="tf-cta" data-tf="login">' + tr('登录 / 注册', 'Sign in / Sign up') + '</button><button type="button" class="tf-link" data-tf="style">🎨 ' + tr('先看看 6 种家园风格', 'Browse the 6 styles') + '</button></div>';
