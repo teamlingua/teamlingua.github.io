@@ -532,7 +532,31 @@
         if (tst && tst.home && tst.home.pet && tst.home.pet.name) return String(tst.home.pet.name).trim();
       }
     } catch (_) {}
-    return '团团';
+    return '宠物';
+  }
+
+  function hasAdoptedPetForTask() {
+    try {
+      var rec = (typeof window.currentPetRecord === 'function' ? window.currentPetRecord() : null) ||
+        (window.appState && window.appState.petStatus && window.appState.petStatus.pet) || null;
+      if (rec && rec.name && String(rec.name).trim() && String(rec.name).trim() !== '团团') return true;
+    } catch (_) {}
+    try {
+      if (window.TownApp && typeof window.TownApp.getState === 'function') {
+        var tst = window.TownApp.getState();
+        if (tst && tst.home && tst.home.pet && tst.home.pet.adopted && tst.home.pet.name && tst.home.pet.name !== '团团') return true;
+      }
+    } catch (_) {}
+    try {
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        if (!/^tl_home_v3_/.test(k) || /_guest$/.test(k)) continue;
+        var h = JSON.parse(localStorage.getItem(k) || 'null');
+        var nm = h && h.pet && h.pet.name ? String(h.pet.name).trim() : '';
+        if (nm && nm !== '团团') return true;
+      }
+    } catch (_) {}
+    return false;
   }
 
   function markLocalDailyTask(taskKey) {
@@ -790,7 +814,7 @@
         '</button>' +
         '<button type="button" class="tl212-task' + (ds.eff.pet ? ' done' : '') + '" data-tl212="go-pet">' +
           '<div class="tl212-ico"><img src="img/life/pet-kiwi.webp" alt="' + esc(getPetDisplayName()) + '"></div>' +
-          '<div class="tl212-t"><b>去喂一下' + esc(getPetDisplayName()) + '</b><small>家园 · 宠物</small></div>' +
+          '<div class="tl212-t"><b>' + (hasAdoptedPetForTask() ? ('去喂一下' + esc(getPetDisplayName())) : '去领养一只宠物') + '</b><small>家园 · 宠物</small></div>' +
           (ds.eff.pet ? '<span class="tl212-tag done">✓ 已完成</span>' : '<span class="tl212-tag side">支线</span>') +
         '</button>' +
         '<button type="button" class="tl212-task' + (ds.eff.wrong ? ' done' : '') + '" data-tl212="go-wrong">' +
@@ -1525,7 +1549,7 @@
           '</button>' +
           '<button type="button" class="tlp-row" data-pano="go-pet">' +
             '<img src="img/life/pet-kiwi.webp" style="object-fit:contain;background:rgba(255,255,255,.14)" alt="' + esc(getPetDisplayName()) + '">' +
-            '<div class="t"><b>去喂' + esc(getPetDisplayName()) + '</b><small>喂完回到这里</small></div>' +
+            '<div class="t"><b>' + (hasAdoptedPetForTask() ? ('去喂' + esc(getPetDisplayName())) : '去领养一只宠物') + '</b><small>' + (hasAdoptedPetForTask() ? '喂完回到这里' : '领养后可以喂它') + '</small></div>' +
             '<div class="go">去 ›</div>' +
           '</button>' +
           '<button type="button" class="tlp-row" data-pano="continue-main">' +
@@ -1568,7 +1592,7 @@
       fbHtml +
       '<div class="tlp-quest">' +
         '<button type="button" data-pano="go-farm"><b>支线</b>' + (harvest > 0 ? ('菜地有 ' + harvest + ' 块可以收 ›') : '去家园收菜 ›') + '</button>' +
-        '<button type="button" data-pano="go-pet"><b>支线</b>' + esc(getPetDisplayName()) + '在等你喂 ›</button>' +
+        '<button type="button" data-pano="go-pet"><b>支线</b>' + (hasAdoptedPetForTask() ? (esc(getPetDisplayName()) + '在等你喂 ›') : '去领养一只宠物 ›') + '</button>' +
       '</div>';
   }
 

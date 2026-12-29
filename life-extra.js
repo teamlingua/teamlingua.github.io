@@ -928,9 +928,19 @@
     }
     bonusState = copy;
   }
+  function hasAuthSession() {
+    try {
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        if (/^sb-.*-auth-token$/.test(k) && localStorage.getItem(k)) return true;
+      }
+    } catch (_) {}
+    return !!(window.appState && window.appState.currentUser);
+  }
   function refreshBonus() {
     try {
       if (!window.sb || !window.sb.rpc) return;
+      if (!hasAuthSession()) return;
       window.sb.rpc('tl213_more_practice_bonus_status').then(function (res) {
         if (res && !res.error && res.data) { mergeBonusState(res.data); paintBonus(); paintTier(); }
       }).catch(function () {});

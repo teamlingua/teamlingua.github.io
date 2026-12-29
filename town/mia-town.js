@@ -1110,7 +1110,7 @@ const KIT_NAMES = [
   "yard-pumpkin","yard-wishtree","yard-umbrella","yard-planter",
   "yard-teaset","yard-eggchair","yard-tent","yard-firepit","yard-flowercart","yard-birdbath",
   "yard-windmill","yard-stonelantern",
-  "yard-greenhouse","yard-hottub","yard-marblefountain","yard-gardenbar","yard-cabana","yard-goldlamp",
+  "yard-greenhouse","yard-hottub","yard-hottub-rot","yard-marblefountain","yard-gardenbar","yard-cabana","yard-goldlamp",
   "furn-sofa","furn-tv","furn-table","furn-rug","furn-dining","furn-kitchen","furn-bed",
   "furn-wardrobe","furn-mirror","furn-bookshelf","furn-desk","furn-chair","furn-piano",
   "furn-plant","furn-lamp","furn-cattree","furn-toybox","furn-cushion","furn-sidetable","furn-shelf",
@@ -3514,8 +3514,10 @@ function drawYardItem(c, it, time) {
       2.8, stoneKinds.includes(it.kind) ? .5 : .42, [it.x, it.y, it.w, it.d]);
     const sway = REDUCED ? 0 : (it.kind === "swing" ? Math.sin(time * 1.5) * .018 :
       it.kind === "hammock" ? Math.sin(time * 1.3) * .014 : 0);
-    drawKitItem(c, kitKind[0], cx, cy, it.w, it.d, kitKind[1],
-      { flip: !!it.rot, rot: sway, anchor: it.kind === "picnic" || it.kind === "flowerbed" ? .12 : .2 });
+    const tubRot = it.kind === "hottub" && !!it.rot;
+    drawKitItem(c, tubRot ? "yard-hottub-rot" : kitKind[0], cx, cy, it.w, it.d, kitKind[1],
+      { flip: tubRot ? false : !!it.rot, rot: sway, dy: tubRot ? 80 * kitKind[1] / 440 : 0,
+        anchor: it.kind === "picnic" || it.kind === "flowerbed" ? .12 : .2 });
     if (it.kind === "lights" && !REDUCED) {          // 灯串暖光晕（克制，不抢本体）
       const lp = P(cx, cy);
       c.save(); c.globalCompositeOperation = "lighter";
@@ -4059,8 +4061,7 @@ function drawFarmPlot(c, i, time) {
     return;
   }
   if (pl.status === "empty") {
-    drawSprite(c, "crop-seedling", cx - .42, cy + .22, 34, { shadowAlpha: .16 });
-    drawSprite(c, "prop-watering", cx + .52, cy + .34, 40, { shadowAlpha: .18 });
+    /* 空菜地只画土坑，不放洒水壶，避免看起来像已经长了小苗 */
     for (let k = 0; k < 6; k++) {
       const q = P(r.x + r.w * (.24 + (k % 3) * .26), r.y + r.h * (.3 + Math.floor(k / 3) * .4));
       ellipse(c, q.x, q.y, 4.6, 2.4, "rgba(255,236,190,.75)");
@@ -4198,13 +4199,29 @@ function isoBox(c, x, y, w, d, h, top, left, right) {
   line(c, b, e, "rgba(90,58,30,.24)", 2);
   return { a, b, e, n, ua: up(a), ub: up(b), ue: up(e), un: up(n) };
 }
+/* 海浪地毯精灵：图内菱形中心偏左，按实测角点对齐到占地菱形，避免看起来偏到右下、穿墙 */
+function drawRugSprite(c, f, cx, cy) {
+  const name = "furn-rug";
+  if (!clayReady(name)) return false;
+  const img = clayImg[name];
+  const iw = img.naturalWidth || 559, ih = img.naturalHeight || 249;
+  const contentW = 434, contentH = 236;
+  const footW = (f.w + f.d) * TW / 2;
+  const footH = (f.w + f.d) * TH / 2;
+  const scale = Math.min(footW / contentW, footH / contentH);
+  const dw = iw * scale;
+  const contentCx = 235, contentCy = 124;
+  const dx = -((contentCx - iw / 2) * scale) * (f.rot ? -1 : 1);
+  const dy = (ih - contentCy) * scale;
+  const gy = cy;
+  return drawSprite(c, name, cx, gy, dw, { flip: !!f.rot, anchor: 0, dx, dy, shadow: false });
+}
 function drawFurniture(c, f, time) {
   const cx = f.x + f.w / 2, cy = f.y + f.d / 2;
   if (f.kind === "rug") {
     const rugPath = groundPatch(c, f.x, f.y, f.w, f.d, .35, f.color, "rgba(90,150,175,.55)", 2.4);
     fillPatternPath(c, rugPath, "tex-rug", 4.6, .62, [f.x, f.y, f.w, f.d]);
-    if (drawKitItem(c, "furn-rug", cx, cy, f.w, f.d, Math.min(275, (f.w + f.d) * 31) * (559 / 359),
-        { flip: !!f.rot, anchor: .05, shadowAlpha: .1 })) return;
+    if (drawRugSprite(c, f, cx, cy)) return;
     groundPatch(c, f.x + .35, f.y + .35, f.w - .7, f.d - .7, .3, null, "rgba(255,255,255,.65)", 2.4);
     for (let i = 0; i < 4; i++)
       line(c, P(f.x + .55, f.y + .75 + i * .72), P(f.x + f.w - .55, f.y + .75 + i * .72),
@@ -6664,8 +6681,8 @@ function enterFloor(floor) {
 function showFloor2Locked() {
   if (visitState) { toast("TA 的二楼还没有开放"); return; }
   const f2 = floor2State();
-  showInfo("二楼还差 " + f2.need + " 积分",
-    "家园值积分 " + f2.points.toLocaleString("en-NZ") + " / " + f2.required.toLocaleString("en-NZ") +
+  showInfo("二楼还差 " + f2.need + " 家园值",
+    "家园值 " + f2.points.toLocaleString("en-NZ") + " / " + f2.required.toLocaleString("en-NZ") +
     "。买家具和院子设施、解锁菜地、换庭院风格都能涨家园值，达标后二楼自动开放。",
     "去商店涨家园值", () => openDecorate(state.scene === "cottage" ? "furnitureShop" : "yardShop"));
   window.TownApp.onEnterFloor(2);
@@ -7106,7 +7123,7 @@ function findYardSpot(it) {
       for (let x = U.x + .5; x + it.w <= U.x + U.w - .3; x += .5) {
         if (!yardRectValid(it, x, y, it.id)) continue;
         const rect = { x, y, w: it.w, h: it.d };
-        if (pad > .08 && others.some(o => rectsOverlap(rect, { x: o.x, y: o.y, w: o.w, h: o.d }, pad))) continue;
+        if (others.some(o => rectsOverlap(rect, { x: o.x, y: o.y, w: o.w, h: o.d }, Math.max(pad, .55)))) continue;
         const score = Math.hypot(x - tx, y - ty);
         if (score < bestScore) { bestScore = score; best = [x, y]; }
       }
@@ -7124,7 +7141,11 @@ function findFurnitureSpot(f, floor) {
       for (let x = U.x + 1.0; x + f.w <= U.x + U.w - .7; x += .5) {
         if (!furnitureRectValid(f, x, y, floor, f.id)) continue;
         const rect = { x, y, w: f.w, h: f.d };
-        if (pad > .12 && others.some(o => rectsOverlap(rect, { x: o.x, y: o.y, w: o.w, h: o.d }, pad))) continue;
+        if (others.some(o => o.kind !== "rug" && f.kind !== "rug" && rectsOverlap(rect, { x: o.x, y: o.y, w: o.w, h: o.d }, Math.max(pad, .45)))) continue;
+        const me = state.myPlayer;
+        if (me && rectsOverlap(rect, { x: me.x - 1.3, y: me.y - 1.3, w: 2.6, h: 2.6 }, .2)) continue;
+        const petNow = state.home.pet;
+        if (hasYardPet() && petNow && rectsOverlap(rect, { x: petNow.x - 1, y: petNow.y - 1, w: 2, h: 2 }, .15)) continue;
         let minDist = 99;
         others.forEach(o => {
           const d = Math.hypot((x + f.w / 2) - (o.x + o.w / 2), (y + f.d / 2) - (o.y + o.d / 2));
@@ -7307,13 +7328,8 @@ function marketSources() {
   /* 房子/菜地/留言牌/邮箱/稻草人是家园固定物品，不能上架出售 */
   state.home.yardWarehouse.filter(it => !isSpecialYard(it.kind)).forEach(it => sources.push({
     key: "yardWarehouse:" + it.id, type: "yard", item: it, where: "院子仓库" }));
-  yardItems().filter(it => !isSpecialYard(it.kind)).forEach(it => sources.push({
-    key: "yard:" + it.id, type: "yard", item: it, where: "院子里" }));
   state.home.furnitureWarehouse.forEach(f => sources.push({
     key: "furnitureWarehouse:" + f.id, type: "furniture", item: f, where: "家具仓库" }));
-  state.home.furniture.forEach(f => sources.push({
-    key: "furniture:" + f.id, type: "furniture", item: f,
-    where: f.floor === 2 ? "二楼" : "一楼" }));
   state.home.basket.forEach(b => {
     const seed = SEEDS[b.seedKey];
     if (!seed) return;
@@ -7355,6 +7371,7 @@ function restoreMarketListing(listing) {
 }
 const MAX_MARKET_PRICE = 100000;
 function listMarketItem(source, price) {
+  const listedIndex = Math.max(0, marketSources().findIndex(s => s.key === source.key));
   if (!checkCoinsNotBlocked()) return;
   const rawPrice = Number(price);
   if (!Number.isFinite(rawPrice) || rawPrice < 1) {
@@ -7375,15 +7392,22 @@ function listMarketItem(source, price) {
       value: source.item.value || 0, color: source.item.color,
       item: Object.assign({}, source.item) };
     state.home.market.myListings.push(listing);
-    if (!state.home._justListed) state.home._justListed = [];
-    state.home._justListed.push({ key: source.key, name: source.item.name, sprite: itemSpriteSrc(source.item), price });
+    if (!state.home._marketHold) state.home._marketHold = [];
+    const holdIdx = listedIndex;
+    state.home._marketHold.push({
+      key: source.key, listingId: listing.id, index: holdIdx,
+      name: source.item.name, sprite: itemSpriteSrc(source.item), price,
+      type: source.type, where: source.where, itemPrice: source.item.price
+    });
     state.home.marketPreselect = null;
     selectOwnedItem(null, null);
+    const dbBefore = $("decorateBody");
+    const keepScroll = dbBefore ? dbBefore.scrollTop : 0;
     refreshZoneUI(); buildDecorate();
     try {
       const db = $("decorateBody");
       if (db) {
-        db.scrollTop = 0;
+        db.scrollTop = keepScroll;
         db.querySelectorAll(".priceRow .sellBtn").forEach(b => { b.disabled = true; });
         setTimeout(() => { db.querySelectorAll(".priceRow .sellBtn").forEach(b => { b.disabled = false; }); }, 450);
       }
@@ -7677,41 +7701,30 @@ function buildDecorate() {
     body.appendChild(el("p", "ruleNote",
       "买下先进仓库，进屋后在布置页摆到一楼或二楼；摆好后可拖动、旋转、收回。"));
   } else if (tab === "market") {
-    body.appendChild(el("div", "sectionTitle", "我的上架"));
-    if (!state.home.market.myListings.length)
-      body.appendChild(el("p", "ruleNote", "还没有上架的物品，从下面挑一件卖吧。"));
-    state.home.market.myListings.forEach(listing => {
-      const lname = listing.name || (listing.type === "crop" && SEEDS[listing.seedKey] ? SEEDS[listing.seedKey].cn + " ×" + (listing.count || 1) : listing.kind);
-      body.appendChild(listRow((lname || "物")[0], listing.color || "#58b368", lname, "",
-        "标价 " + listing.price + " 金币 · 等邻居来买", "下架", () => {
-          const doCancel = () => {
-            state.home.market.myListings =
-              state.home.market.myListings.filter(l => l.id !== listing.id);
-            restoreMarketListing(listing);
-            refreshZoneUI(); buildDecorate();
-            toast("「" + lname + "」下架啦，已回到仓库/菜篮");
-          };
-          if (typeof window.TownApp.onYardMarketCancel === "function") {
-            window.TownApp.onYardMarketCancel(listing.id, doCancel, () => refreshZoneUI());
-          } else doCancel();
-        }, itemSpriteSrc(listing)));
-    });
     body.appendChild(el("div", "sectionTitle", "出售自己的物品"));
-    const justListed = Array.isArray(state.home._justListed) ? state.home._justListed : [];
-    justListed.forEach(jl => {
-      const row = el("div", "listRow");
-      const av = el("span", "thumb");
-      const avImg = document.createElement("img");
-      avImg.src = jl.sprite; avImg.alt = jl.name; avImg.loading = "lazy";
-      av.appendChild(avImg);
-      const grow = el("span", "grow");
-      grow.append(el("b", null, jl.name), el("span", null, "已标价 " + jl.price + " 金币上架"));
-      const doneBtn = el("button", "sellBtn", "✓ 已上架");
-      doneBtn.disabled = true; doneBtn.style.opacity = "0.55";
-      row.append(av, grow, doneBtn);
-      body.appendChild(row);
+    const holds = Array.isArray(state.home._marketHold) ? state.home._marketHold.slice() : [];
+    const sellRows = marketSources().map(source => ({ kind: "src", source }));
+    holds.sort((a, b) => a.index - b.index).forEach(h => {
+      const at = Math.max(0, Math.min(sellRows.length, h.index));
+      sellRows.splice(at, 0, { kind: "hold", hold: h });
     });
-    marketSources().forEach(source => {
+    sellRows.forEach(entry => {
+      if (entry.kind === "hold") {
+        const h = entry.hold;
+        const row = el("div", "listRow");
+        const av = el("span", "thumb");
+        const avImg = document.createElement("img");
+        avImg.src = h.sprite; avImg.alt = h.name; avImg.loading = "lazy";
+        av.appendChild(avImg);
+        const grow = el("span", "grow");
+        grow.append(el("b", null, h.name), el("span", null, "已标价 " + h.price + " 金币上架"));
+        const doneBtn = el("button", "sellBtn", "✓ 已上架");
+        doneBtn.disabled = true; doneBtn.style.opacity = "0.55";
+        row.append(av, grow, doneBtn);
+        body.appendChild(row);
+        return;
+      }
+      const source = entry.source;
       const suggested = source.type === "crop"
         ? Math.max(1, Math.round(source.item.price || 1))
         : Math.max(1, Math.round((source.item.price || 100) * .6));
@@ -7737,6 +7750,27 @@ function buildDecorate() {
       row.append(av, grow, priceRow);
       body.appendChild(row);
     });
+    body.appendChild(el("div", "sectionTitle", "我的上架"));
+    if (!state.home.market.myListings.length)
+      body.appendChild(el("p", "ruleNote", "还没有上架的物品，从下面挑一件卖吧。"));
+    state.home.market.myListings.forEach(listing => {
+      const lname = listing.name || (listing.type === "crop" && SEEDS[listing.seedKey] ? SEEDS[listing.seedKey].cn + " ×" + (listing.count || 1) : listing.kind);
+      body.appendChild(listRow((lname || "物")[0], listing.color || "#58b368", lname, "",
+        "标价 " + listing.price + " 金币 · 等邻居来买", "下架", () => {
+          const doCancel = () => {
+            state.home.market.myListings =
+              state.home.market.myListings.filter(l => l.id !== listing.id);
+            if (Array.isArray(state.home._marketHold))
+              state.home._marketHold = state.home._marketHold.filter(h => h.listingId !== listing.id);
+            restoreMarketListing(listing);
+            refreshZoneUI(); buildDecorate();
+            toast("「" + lname + "」下架啦，已回到仓库/菜篮");
+          };
+          if (typeof window.TownApp.onYardMarketCancel === "function") {
+            window.TownApp.onYardMarketCancel(listing.id, doCancel, () => refreshZoneUI());
+          } else doCancel();
+        }, itemSpriteSrc(listing)));
+    });
     body.appendChild(el("div", "sectionTitle", "邻居在卖"));
     if (!state.home.market.listings.length)
       body.appendChild(el("p", "ruleNote", "邻居的摊位卖完啦，过会儿再来看看。"));
@@ -7751,7 +7785,7 @@ function buildDecorate() {
   }
 }
 function openDecorate(tab) {
-  state.home._justListed = [];
+  state.home._marketHold = [];
   state.home.decorateTab = tab || "arrange";
   buildDecorate(); openOverlay("decorateOverlay");
   window.TownApp.onDecorate("open", null);

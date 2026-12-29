@@ -735,6 +735,9 @@ body.tl-visiting #tlTown #bottomNav { bottom: max(20px, env(safe-area-inset-bott
   #tlTown #tlPetEntryBtn { left: auto !important; right: 58px !important; bottom: 80px !important; top: auto !important; }
   #tlTown #todayCard { max-height: calc(100dvh - 175px); }
 }
+@media (max-height: 420px) {
+  #tlTown #todayCard { max-height: calc(100dvh - 236px); }
+}
 @media (max-width: 640px) {
   #tlTown #zoneName .znFull { display: inline !important; }
   #tlTown #zoneName .znShort { display: none !important; }

@@ -2345,7 +2345,7 @@
     if (document.body.classList.contains("tl-visiting")) return;
     var st = null;
     try { st = window.TownApp && window.TownApp.getState ? window.TownApp.getState() : null; } catch (_) {}
-    if (st && (st.scene === "home" || st.scene === "cottage") && st.home && st.home.pet) {
+    if (st && (st.scene === "home" || st.scene === "cottage") && st.home && st.home.pet && st.home.pet.adopted && st.home.pet.name) {
       var pet = st.home.pet;
       var pname = pet.name || "宠物";
       var sat = Math.max(0, Math.min(100, Math.round(+pet.satiety || 0)));
@@ -2357,6 +2357,17 @@
         '<button type="button" class="tt-btn pri" data-tt="yardpet_feed">' + esc(t("喂食", "Feed")) + '</button>' +
         '<button type="button" class="tt-btn" data-tt="yardpet_pat" data-name="' + esc(pname) + '">' + esc(t("摸摸它", "Pat")) + '</button>' +
         '<button type="button" class="tt-btn" data-tt="yardpet_full">' + esc(t("宠物屋 / 串门", "Pet House")) + '</button>' +
+        '<button type="button" class="tt-btn" data-tt="close">' + esc(t("关闭", "Close")) + '</button>' +
+        '</div>'
+      );
+      return;
+    }
+    if (st && (st.scene === "home" || st.scene === "cottage")) {
+      openSheet(
+        '<h3>🐾 ' + esc(t("你还没有宠物", "You don't have a pet yet")) + '</h3>' +
+        '<p>' + esc(t("去宠物屋领养一只，它才会出现在院子里。", "Adopt one in the pet house and it will appear in your yard.")) + '</p>' +
+        '<div class="row">' +
+        '<button type="button" class="tt-btn pri" data-tt="yardpet_full">' + esc(t("去领养", "Adopt")) + '</button>' +
         '<button type="button" class="tt-btn" data-tt="close">' + esc(t("关闭", "Close")) + '</button>' +
         '</div>'
       );

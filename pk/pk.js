@@ -447,7 +447,8 @@ function renderSlots(pop) {
 function randItem() { return G.items[Math.floor(Math.random() * G.items.length)]; }
 /* farm r7: 擂台宝箱题答对后，服务器按几率掉普通/高级/稀有种子（仅登录账号） */
 function seedDropText(d) { if (!d) return ''; var t = []; if (d.ordinary) t.push('🌰 普通种子 +' + d.ordinary); if (d.advanced) t.push('🌟 高级种子 +' + d.advanced); if (d.rare) t.push('✨ 稀有种子 +' + d.rare); return t.length ? t.join(' · ') + (d.stored === false ? '（种子袋满，已放进家园宝箱）' : '') : ''; }
-function seedDropChestQ() { try { var c = client(); if (!c) return; c.rpc('farm_arena_chestq_seed', {}).then(function (r) { var t = r && !r.error && r.data && r.data.ok ? seedDropText(r.data.seed_drop) : ''; if (t) toast('🎁 宝箱题：' + t); }, function () {}); } catch (_) {} }
+function hasAuthSession() { try { for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (/^sb-.*-auth-token$/.test(k) && localStorage.getItem(k)) return true; } } catch (_) {} return false; }
+function seedDropChestQ() { try { if (!hasAuthSession()) return; var c = client(); if (!c) return; c.rpc('farm_arena_chestq_seed', {}).then(function (r) { var t = r && !r.error && r.data && r.data.ok ? seedDropText(r.data.seed_drop) : ''; if (t) toast('🎁 宝箱题：' + t); }, function () {}); } catch (_) {} }
 function grant(it, why) {
   if (!G || !G.items.length || G.items.indexOf(it) < 0) return false;
   if (G.slots.length >= MAX_SLOTS) { toast('道具槽已满，先用掉一个'); return false; }
