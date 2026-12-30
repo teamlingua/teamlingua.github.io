@@ -3,7 +3,7 @@
   "use strict";
 
   var SHOP = [
-    { k: "seeds", zh: "种子礼包", en: "Seed pack", desc: "草莓+胡萝卜+番茄各1", price: null, vip: false },
+    { k: "seeds", zh: "种子礼包", en: "Seed pack", desc: "随机掉落1颗种子", price: null, vip: false },
     { k: "furniture", zh: "家具礼包", en: "Furniture pack", desc: "随机1件：盆栽/椅子/地毯/书架", price: null, vip: false },
     { k: "voucher", zh: "搬家券", en: "Relocation voucher", price: null, vip: false }
   ];
@@ -1192,7 +1192,12 @@
         syncToTownApp({ silent: true });
         updateShopBalanceUi();
         if (k === "furniture" && r && r.granted && r.granted.name) toast(t("购买成功：" + it.zh + "，获得" + r.granted.name + "，已放进小屋背包", "Purchased"));
-        else if (k === "seeds") toast(t("购买成功：" + it.zh + "，种子已放进菜地种子袋", "Purchased"));
+        else if (k === "seeds") {
+          var seedNames = { strawberry: "草莓", tomato: "番茄", carrot: "胡萝卜", blueberry: "蓝莓", sunflower: "向日葵", pumpkin: "南瓜", nightpea: "夜豌豆", moonmelon: "月瓜" };
+          var gotSeed = r && r.granted && Object.keys(r.granted)[0];
+          if (gotSeed && seedNames[gotSeed]) toast(t("获得：" + seedNames[gotSeed] + "种子 ×1", "Received: " + gotSeed + " seed ×1"));
+          else toast(t("购买成功：" + it.zh + "，种子已放进菜地种子袋", "Purchased"));
+        }
         else toast(t("购买成功：" + it.zh, "Purchased"));
       }).catch(function () {
         if (k === "seeds" || k === "furniture") { toast(t("网络开小差了，请刷新后查看购买结果", "Network error. Refresh to check your purchase")); return; }
@@ -2070,7 +2075,7 @@
     "← 返回小镇": "← Back to Town", "← 返回街道": "← Back to street", "返回": "Back",
     "喂宠物": "Feed pet", "帮浇水": "Water plants", "❤️ 点赞": "❤️ Like", "关闭": "Close", "了解会员": "See membership", "离开": "Leave",
     "发送并继续": "Send & continue", "开始 3 分钟练习": "Start 3-minute practice", "面试英语": "Interview English", "我的人生主线": "My life story",
-    "种子礼包": "Seed pack", "随机家具": "Random furniture", "家具礼包": "Furniture pack", "草莓+胡萝卜+番茄各1": "1 each of strawberry, carrot and tomato", "随机1件：盆栽/椅子/地毯/书架": "1 random item: plant/chair/rug/bookshelf", "搬家券": "Relocation voucher", "确认搬家": "Confirm move", "取消": "Cancel",
+    "种子礼包": "Seed pack", "随机家具": "Random furniture", "家具礼包": "Furniture pack", "随机掉落1颗种子": "1 random seed", "随机1件：盆栽/椅子/地毯/书架": "1 random item: plant/chair/rug/bookshelf", "搬家券": "Relocation voucher", "确认搬家": "Confirm move", "取消": "Cancel",
     "小镇场景，点击小路走动": "Town scene, tap a path to walk", "返回 TeamLingua 首页": "Back to TeamLingua home", "返回首页": "Back to home", "小地图": "Mini map",
     "放大": "Zoom in", "缩小": "Zoom out", "回到我身边": "Recenter on me", "说点什么…": "Say something…", "说话内容": "Message", "小镇菜单": "Town menu",
     "丸子头": "Bun", "长发": "Long hair", "棒球帽": "Cap", "公 告 栏": "Notice Board"

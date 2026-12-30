@@ -6995,7 +6995,7 @@ function buildSeedPanel() {
   sell.className = "sellBtn"; sell.textContent = "一键卖出"; sell.disabled = !basketCount();
   sell.addEventListener("click", sellBasket);
   wrap.append(grow, sell); bar.appendChild(wrap);
-  const ownedSeeds = ["strawberry", "carrot", "tomato"].filter(k => t259OwnedSeed(k) > 0);
+  const ownedSeeds = ["strawberry", "carrot", "tomato", "blueberry", "sunflower", "pumpkin", "nightpea", "moonmelon"].filter(k => t259OwnedSeed(k) > 0);
   if (ownedSeeds.length && window.appState && window.appState.currentUser) {
     const seedBag = document.createElement("div");
     seedBag.id = "t259SeedBag";
