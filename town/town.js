@@ -2194,7 +2194,7 @@
   /* ---------------- Open / Close Town ---------------- */
   function dismissLanding() {
     try {
-      if (!/[?&](town=1|town_preview=1)/.test(location.search)) return;
+      if (!/[?&](town=1|town=yard|town_preview=1)/.test(location.search)) return;
       setCls("tl69-landing", false);
       var L = $("tl69Landing");
       if (L) L.style.display = "none";
@@ -2382,6 +2382,114 @@
   }
   window.tlPetEntry = { open: openPetEntry, close: closePetEntry };
   setInterval(petEntrySync, 500);
+
+
+  /* Check-in reward links: always open the signed-in user's own yard. */
+  (function () {
+    var params = new URLSearchParams(location.search);
+    var target = params.get("open");
+    if (params.get("town") !== "yard" || ["pet", "plant", "shop"].indexOf(target) < 0) return;
+
+    var timer = null;
+    var opened = false;
+    var openingFor = null;
+    var loginPrompted = false;
+    var petResult = null;
+    var petRequested = false;
+    var entered = false;
+    var started = Date.now();
+
+    function finish() {
+      if (timer) clearInterval(timer);
+      timer = null;
+      try {
+        var url = new URL(location.href);
+        url.searchParams.delete("open");
+        url.searchParams.set("town", "1");
+        history.replaceState(history.state, "", url.pathname + url.search + url.hash);
+      } catch (_) {}
+    }
+
+    function tick() {
+      // Preserve the pending destination while the visitor signs in.
+      var user = uid();
+      if (!user) {
+        if (!loginPrompted && !hasStoredSession() && Date.now() - started > 1800) {
+          if (typeof window.tl69OpenAuth === "function") {
+            window.tl69OpenAuth("login");
+            loginPrompted = true;
+          }
+        }
+        return;
+      }
+      if (openingFor && openingFor !== user) {
+        finish();
+        return;
+      }
+      if (!window.TLMiaTown) return;
+      if (!opened) {
+        opened = true;
+        openingFor = user;
+        dismissLanding();
+        window.tlTownOpen();
+      }
+      if (!window.TownApp) return;
+      if (S.lastStateLoadUid !== user || !S.plotLoaded) return;
+
+      if (target === "pet" && !petRequested) {
+        petRequested = true;
+        rpc("town_owner_pet", { p_owner_id: user }).then(function (pr) {
+          petResult = pr || { adopted: false };
+        }).catch(function () {
+          petResult = { error: true };
+        });
+      }
+
+      if (window.TownApp.isVisiting && window.TownApp.isVisiting()) {
+        window.TownApp.leaveVisit("town");
+        return;
+      }
+      var st = window.TownApp.getState();
+      if (st.scene !== "home") {
+        if (!entered) {
+          entered = true;
+          enterYard(null, S.myPlot || null);
+        }
+        return;
+      }
+      // enterHome removes all overlays at the end of its transition; st.scene changes then.
+      var fade = document.querySelector("#tlTown #fade");
+      if (fade && fade.style.opacity === "1") return;
+
+      if (target === "pet") {
+        if (!petResult) return;
+        if (petResult.error) {
+          openFullPetView();
+        } else if (petResult.adopted && petResult.name && petResult.name !== "团团") {
+          var src = petResult.species
+            ? "pets3d/pet-" + petResult.species + "-" + (petResult.stage || "baby") + ".webp" : "";
+          window.TownApp.setState({ silent: true, home: { pet: {
+            adopted: true, name: petResult.name, src: src,
+            satiety: petResult.fullness != null ? +petResult.fullness : 80
+          } } });
+          openPetEntry();
+        } else if (typeof window.openPetAdoptModal === "function") {
+          window.openPetAdoptModal();
+        } else {
+          openFullPetView();
+        }
+      } else if (target === "plant") {
+        window.TownApp.openCheckinPlanting();
+      } else if (target === "shop") {
+        window.TownApp.openDecorate("yardShop");
+      }
+      finish();
+    }
+
+    function start() { timer = setInterval(tick, 250); }
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);
+    else start();
+  })();
 
   function watch() {
     var mo = new MutationObserver(syncTab);

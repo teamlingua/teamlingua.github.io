@@ -9368,6 +9368,16 @@ window.TownApp = {
   },
   enterHome, exitHome, enterCottage, exitCottage, enterFloor, switchMembership,
   visitHome, leaveVisit, isVisiting,
+  openCheckinPlanting() {
+    const idx = state.home.plots.findIndex((p, i) => p.status === "empty" && farmPlotItem(i));
+    if (state.home.plots.some((p, i) => farmPlotItem(i))) {
+      const c = farmCenter(); focusHome(c[0], c[1]);
+      openSeedPanel(idx >= 0 ? idx : null);
+    } else if (state.home.yardWarehouse.some(it => it.kind === "farmplot")) {
+      toast("菜地在仓库里，先摆进院子任意位置再种菜");
+      openDecorate("arrange");
+    } else openSeedPanel(null);
+  },
   openVisitors, openSeedPanel, openDecorate, openInvite, sellBasket,
   harvestPlot, waterPlot, plantSeed, unlockPlot, claimInvitePlot,
   feedPet, feedPetWith, clearToast, applyHomeTheme, homeValue, floor2State,
