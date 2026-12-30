@@ -5996,6 +5996,8 @@ body.theme-b.tl-theme-mint #tl69Rail { background: rgba(240, 253, 244, .78) !imp
         }
 
 
+        // Preserve the original entry context even after the check-in return parameters are cleared.
+        const tlInitialFromCheckin = new URLSearchParams(location.search).get('fromCheckin');
         const tlAuthNext = (function () {
             try {
                 const raw = new URLSearchParams(location.search).get('next');
@@ -6037,7 +6039,7 @@ body.theme-b.tl-theme-mint #tl69Rail { background: rgba(240, 253, 244, .78) !imp
             } catch (_) { return false; }
         })();
         async function tlEnterSessionExplicit(isNewUser) {
-            const view = new URLSearchParams(location.search).get('fromCheckin');
+            const view = tlInitialFromCheckin;
             if (!tlAuthNext || view === 'subscribe' || view === 'practice' || view === 'home' || view === 'town') {
                 await enterSession(isNewUser);
                 return;
@@ -6079,7 +6081,8 @@ body.theme-b.tl-theme-mint #tl69Rail { background: rgba(240, 253, 244, .78) !imp
         }
         function tlReturnAfterAuth() {
             if (!tlAuthNext || !appState.currentUser) return false;
-            const view = new URLSearchParams(location.search).get('fromCheckin');
+            if (window.tlCheckinReturnCleared) return false;
+            const view = tlInitialFromCheckin;
             if (view === 'subscribe') {
                 if (typeof window.qq499Open === 'function' && !sessionStorage.getItem('qq499_pending_buy')) window.qq499Open();
                 return false;
@@ -40523,6 +40526,7 @@ body.tl-checkin-return-active:not(.tltown-on):not(.t255-integrated-return) {
     function clearReturn() {
       if (cleared) return;
       cleared = true;
+      window.tlCheckinReturnCleared = true;
       try { clearInterval(timer); } catch (_) {}
       try { delete window.tlCheckinReturn; delete window.tlGoBackToCheckin; } catch (_) {
         window.tlCheckinReturn = null; window.tlGoBackToCheckin = null;
