@@ -643,3 +643,18 @@ body.tl69.tl213-more #gameMain { padding-bottom: 110px !important; }
 .tl213-tier-next { color: #9a8aa0; font-weight: 700; }
 .tl213-tier-count { margin-left: auto; color: #9a8aa0; font-weight: 700; }
 .tl213-tier-unopened { color: #6d28d9; font-weight: 800; }
+
+/* Restore the existing word book entry in its original Learn home position. */
+body.tl69.tl69-tab-learn:not(.tl69-focus):not(.tl69-landing) #tl69Home > #tl69Modes {
+  display: grid !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  gap: 10px;
+  margin: 0 0 86px !important;
+  padding-top: 10px;
+}
+body.tl69.tl69-tab-learn:not(.tl69-focus):not(.tl69-landing) #tl69Home > #tl69Modes > [data-tl69-mode]:not([data-tl69-mode="words"]) {
+  display: none !important;
+}
+body.tl69.tl69-tab-learn:not(.tl69-focus):not(.tl69-landing) #tl212Home {
+  padding-bottom: 4px;
+}
