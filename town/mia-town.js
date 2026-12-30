@@ -529,7 +529,9 @@ const SEEDS = {
   carrot:     { word: "carrot",     cn: "胡萝卜", growSec: 45, price: 7, sell: 5, yield: 4, color: "#f28c28", leaf: "#58b368" },
   blueberry:  { word: "blueberry",  cn: "蓝莓", growSec: 90, price: 14, sell: 11, yield: 3, color: "#5b6dd6", leaf: "#3d8a4c" },
   sunflower:  { word: "sunflower",  cn: "向日葵", growSec: 75, price: 12, sell: 12, yield: 2, color: "#ffc93c", leaf: "#4e9e52" },
-  pumpkin:    { word: "pumpkin",    cn: "南瓜", growSec: 120, price: 16, sell: 16, yield: 2, color: "#e8762d", leaf: "#3f9e4d" }
+  pumpkin:    { word: "pumpkin",    cn: "南瓜", growSec: 120, price: 16, sell: 16, yield: 2, color: "#e8762d", leaf: "#3f9e4d" },
+  nightpea:   { word: "nightpea",   cn: "夜豌豆", growSec: 28800, price: 20, sell: 3860, yield: 1, color: "#6d8f4e", leaf: "#3f9e4d", sprite: "tomato", overnight: true },
+  moonmelon:  { word: "moonmelon",  cn: "月瓜", growSec: 43200, price: 20, sell: 5780, yield: 1, color: "#c9b36a", leaf: "#3f9e4d", sprite: "pumpkin", overnight: true }
 };
 const HOME_THEMES = {
   chinese: { name: "田园小院", desc: "青石小径、绿树繁花与暖光庭院灯，非会员默认", tree: "pine", tree2: "round",
@@ -3444,7 +3446,7 @@ function fmtRemain(sec) {
   return sec >= 60 ? Math.floor(sec / 60) + "分" + String(sec % 60).padStart(2, "0") + "秒" : sec + "秒";
 }
 function drawCropPlant(c, gx, gy, seed, stage, idx) {
-  const sprite = stage === 0 ? "crop-seedling" : "crop-" + seed.word;
+  const sprite = stage === 0 ? "crop-seedling" : "crop-" + (seed.sprite || seed.word);
   if (clayReady(sprite)) {
     const w = stage === 2 ? 46 : stage === 1 ? 38 : 29;
     drawSprite(c, sprite, gx, gy + .08, w,
@@ -6982,12 +6984,12 @@ function buildSeedPanel() {
     pron.addEventListener("click", e => { e.stopPropagation(); speakWord(seed.word); });
     const fruit = document.createElement("div"); fruit.className = "seedFruit";
     const fruitImg = document.createElement("img");
-    fruitImg.src = kitSrc("crop-" + key); fruitImg.alt = seed.cn; fruitImg.loading = "lazy";
+    fruitImg.src = kitSrc("crop-" + (seed.sprite || key)); fruitImg.alt = seed.cn; fruitImg.loading = "lazy";
     fruit.appendChild(fruitImg);
     const word = document.createElement("span"); word.className = "word"; word.textContent = seed.word;
     const cn = document.createElement("span"); cn.className = "cn"; cn.textContent = seed.cn;
     const meta = document.createElement("div"); meta.className = "meta";
-    meta.textContent = "生长 " + fmtRemain(seed.growSec) + " · 收获 ×" + seed.yield + " · 卖价 " + seed.sell + "/份";
+    meta.textContent = "生长 " + fmtRemain(seed.growSec) + " · 收获 ×" + seed.yield + " · 卖价 " + seed.sell + "/份" + (seed.overnight ? " · 隔夜作物，晚收也不枯萎" : "");
     const price = document.createElement("div"); price.className = "price";
     price.textContent = state.home.seedPlotIndex == null ? "点空地后选种 · " + seed.price + " 金币"
       : "种下 · " + seed.price + " 金币";
@@ -9894,6 +9896,117 @@ function openRewardMailbox() {
     body.innerHTML = "<p>暂无待领奖励</p>";
   }).catch(() => { body.innerHTML = "<p>邮箱加载失败，请稍后再试</p>"; });
 }
+function t254Err(code) {
+  return ({
+    already_signed: "今天已经签到过了",
+    makeup_used: "本月的补签卡已经用过了",
+    no_missed_day: "昨天没有漏签",
+    not_friends: "只能给好友的院子浇水",
+    already_watered: "今天已经给这位好友浇过水了",
+    daily_limit: "今天已经给 5 位好友浇过水了",
+    own_yard: "不能给自己的院子投票",
+    already_voted: "本周已经投过票了",
+    not_winner: "上周没有进入前三名",
+    already_claimed: "上周的装饰已经领过了",
+    bad_friend: "不能给自己浇水"
+  })[code] || "操作失败，请稍后再试";
+}
+function openYardSignin() {
+  const ov = t252Panel("t254SigninOverlay", "院子签到");
+  ov.querySelector(".sub").textContent = "每天签到 1 次 · 连续 3 天种子包 · 7 天装饰 · 30 天稀有装饰 · 不送金币";
+  const body = ov.querySelector(".t252Body");
+  body.innerHTML = "<p>加载中…</p>";
+  ov.classList.add("open");
+  t252Rpc("town_yard_signin_status").then(d => {
+    if (!d || d.ok === false) { body.innerHTML = "<p>请先登录</p>"; return; }
+    body.innerHTML = "";
+    const p = document.createElement("p");
+    p.textContent = "连续签到 " + (+d.streak || 0) + " 天" + (d.signed_today ? " · 今天已签到" : "");
+    body.appendChild(p);
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "bigAction warm";
+    b.textContent = d.signed_today ? "今天已签到" : "今日签到";
+    b.disabled = !!d.signed_today;
+    b.addEventListener("click", () => {
+      t252Rpc("town_yard_signin").then(r => {
+        if (!r || r.ok === false) toast(t254Err(r && r.error));
+        else toast("签到成功，连续 " + r.streak + " 天" + ((r.granted && r.granted.length) ? "，获得奖励" : ""));
+        openYardSignin();
+      });
+    });
+    body.appendChild(b);
+    const m = document.createElement("button");
+    m.type = "button";
+    m.className = "bigAction";
+    m.style.marginLeft = "8px";
+    m.textContent = d.makeup_used ? "本月补签卡已用" : "使用本月补签卡";
+    m.disabled = !!d.makeup_used;
+    m.addEventListener("click", () => {
+      t252Rpc("town_yard_signin_makeup").then(r => {
+        if (!r || r.ok === false) toast(t254Err(r && r.error));
+        else toast("已补签 " + r.filled);
+        openYardSignin();
+      });
+    });
+    body.appendChild(m);
+    const note = document.createElement("p");
+    note.style.cssText = "font-size:12px;opacity:.8;margin-top:8px";
+    note.textContent = "每个自然月 1 张免费补签卡，可补上昨天漏掉的一天。奖励不包含金币。";
+    body.appendChild(note);
+  }).catch(() => { body.innerHTML = "<p>签到加载失败</p>"; });
+}
+function openYardContest() {
+  const ov = t252Panel("t254ContestOverlay", "每周院子评选");
+  ov.querySelector(".sub").textContent = "每位访客每周 1 票，不能投自己的院子。前三名获得装饰，不送金币。";
+  const body = ov.querySelector(".t252Body");
+  body.innerHTML = "<p>加载中…</p>";
+  ov.classList.add("open");
+  t252Rpc("town_yard_contest_status").then(d => {
+    if (!d || d.ok === false) { body.innerHTML = "<p>请先登录</p>"; return; }
+    let html = "<p>本周开始：" + t252Esc(d.week_start || "") + "</p>";
+    const board = d.board || [];
+    if (!board.length) html += "<p>本周还没有投票</p>";
+    board.forEach((row, i) => { html += "<p>" + (i + 1) + ". " + (+row.votes || 0) + " 票</p>"; });
+    body.innerHTML = html;
+    if (visitState && visitState.ownerId) {
+      const v = document.createElement("button");
+      v.type = "button";
+      v.className = "bigAction warm";
+      v.textContent = d.voted_owner ? "本周已投票" : "给这个院子投票";
+      v.disabled = !!d.voted_owner;
+      v.addEventListener("click", () => {
+        t252Rpc("town_yard_contest_vote", { p_owner: visitState.ownerId }).then(r => {
+          toast(!r || r.ok === false ? t254Err(r && r.error) : "投票成功");
+          openYardContest();
+        });
+      });
+      body.appendChild(v);
+    }
+    const c = document.createElement("button");
+    c.type = "button";
+    c.className = "bigAction";
+    c.style.marginLeft = "8px";
+    c.textContent = d.claimed_prev ? "上周奖励已领" : "领取上周前三装饰";
+    c.disabled = !!d.claimed_prev;
+    c.addEventListener("click", () => {
+      t252Rpc("town_yard_contest_claim").then(r => {
+        toast(!r || r.ok === false ? t254Err(r && r.error) : "领取成功");
+        openYardContest();
+      });
+    });
+    body.appendChild(c);
+  }).catch(() => { body.innerHTML = "<p>评选加载失败</p>"; });
+}
+function t254WaterFriend() {
+  if (!visitState || !visitState.ownerId) { toast("先去好友的院子"); return; }
+  t252Rpc("town_yard_water_friend", { p_owner: visitState.ownerId }).then(r => {
+    if (!r || r.ok === false) { toast(t254Err(r && r.error)); return; }
+    if (r.points != null) t252ApplyPoints(r.points);
+    toast("浇水完成，你获得 " + (+r.waterer_coins || 0) + " 金币，对方获得 " + (+r.owner_coins || 0) + " 金币");
+  }).catch(() => toast("网络开小差了，请稍后再试"));
+}
+
 function t253YardEntries() {
   let box = document.getElementById("t253YardEntries");
   if (!box) {
@@ -9912,10 +10025,30 @@ function t253YardEntries() {
     mk("会员卡", openMemberCard);
     mk("金币记录", openCoinHistory);
     mk("奖励邮箱", openRewardMailbox);
+    mk("院子签到", openYardSignin);
+    mk("院子评选", openYardContest);
     (rootEl || document.body).appendChild(box);
+  }
+  let visitBox = document.getElementById("t254VisitEntries");
+  if (!visitBox) {
+    visitBox = document.createElement("div");
+    visitBox.id = "t254VisitEntries";
+    visitBox.style.cssText = "position:absolute;left:10px;bottom:78px;z-index:6;display:none;flex-direction:column;gap:6px";
+    const mk2 = (label, fn) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.textContent = label;
+      b.style.cssText = "border:0;border-radius:999px;padding:7px 12px;background:#fff8ea;color:#6a4a22;font-weight:800;box-shadow:0 2px 0 rgba(140,100,50,.25);cursor:pointer";
+      b.addEventListener("click", fn);
+      visitBox.appendChild(b);
+    };
+    mk2("给好友浇水", t254WaterFriend);
+    mk2("给这个院子投票", openYardContest);
+    (rootEl || document.body).appendChild(visitBox);
   }
   const show = state.scene === "home" && t252LoggedIn() && !visitState;
   box.style.display = show ? "flex" : "none";
+  visitBox.style.display = (state.scene === "home" && t252LoggedIn() && visitState && visitState.ownerId) ? "flex" : "none";
 }
 const _t253RefreshZoneUI = refreshZoneUI;
 refreshZoneUI = function () {
