@@ -175,7 +175,7 @@
         floor: h.floor,
         floor2Unlocked: h.floor2 && h.floor2.unlocked ? true : null,
         basket: h.basket,
-        pet: { name: h.pet && h.pet.name, satiety: h.pet && h.pet.satiety },
+        pet: { name: "", adopted: false, satiety: h.pet && h.pet.satiety },
         plots: h.plots,
         yardLayouts: h.yardLayouts,
         yardWarehouse: h.yardWarehouse,
@@ -539,7 +539,9 @@
       livePetRec = (typeof window.currentPetRecord === "function" ? window.currentPetRecord() : null) ||
         (window.appState && window.appState.petStatus && window.appState.petStatus.pet) || null;
     } catch (_) {}
-    if ((S.myPet && S.myPet.src && S.myPet.name) || (livePetRec && livePetRec.name)) {
+    var meId = uid();
+    if (livePetRec && !(livePetRec.id && livePetRec.created_at && meId && String(livePetRec.user_id || '') === String(meId))) livePetRec = null;
+    if ((S.myPet && S.myPet.src && S.myPet.name) || livePetRec) {
       var petPatch = {
         adopted: true,
         name: (livePetRec && livePetRec.name) || (S.myPet && S.myPet.name) || ""

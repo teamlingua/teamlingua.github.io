@@ -8934,8 +8934,10 @@ function visitHome(info) {
     home = Object.assign(defaultVisitHome({ membership: info.membership, zone }), cloneJson(saved));
     if (!saved.yardLayouts && !saved.layout && !saved.yardItems) home.yardLayouts = defaultVisitHome({ membership: home.membership || info.membership, zone }).yardLayouts;
     if (!saved.furnitureLayouts && !saved.furniture) home.furnitureLayouts = cloneJson(DEFAULT_HOME_T233.furnitureLayouts);
-    if (info.pet && typeof info.pet === "object") home.pet = Object.assign({}, home.pet || {}, info.pet);
-    else if (home.pet && !home.pet.adopted) home.pet = Object.assign({}, home.pet, { adopted: false, name: "", src: "" });
+    // Visiting starts empty unless the visitor entry supplied the owner's server-side pet.
+    home.pet = info.pet && info.pet.adopted === true && info.pet.name
+      ? Object.assign({}, home.pet || {}, info.pet)
+      : Object.assign({}, home.pet || {}, { adopted: false, name: "", src: "" });
   } else {
     home = defaultVisitHome({ membership: info.membership, zone });
   }
@@ -9201,10 +9203,11 @@ window.TownApp = {
         .filter(b => b && SEEDS[b.seedKey] && +b.count > 0)
         .map(b => ({ seedKey: b.seedKey, count: Math.floor(+b.count) }));
       if (h.pet) {
-        if ("adopted" in h.pet) state.home.pet.adopted = !!h.pet.adopted;
+        if ("adopted" in h.pet) state.home.pet.adopted = h.pet.adopted === true;
+        else if ("name" in h.pet || "src" in h.pet) state.home.pet.adopted = false; // legacy save without adoption flag
         if ("name" in h.pet) state.home.pet.name = h.pet.name ? String(h.pet.name).slice(0, 12) : "";
-        if (!("adopted" in h.pet) && h.pet.name) state.home.pet.adopted = true;
-        if ("src" in h.pet) state.home.pet.src = h.pet.src ? String(h.pet.src) : "";
+        if (!state.home.pet.adopted) { state.home.pet.name = ""; state.home.pet.src = ""; }
+        if ("src" in h.pet && state.home.pet.adopted) state.home.pet.src = h.pet.src ? String(h.pet.src) : "";
         if (Number.isFinite(+h.pet.satiety))
           state.home.pet.satiety = clamp(+h.pet.satiety, 0, 100);
       }

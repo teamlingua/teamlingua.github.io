@@ -520,44 +520,42 @@
   var serverDailyFetchedAt = 0;
   var serverDailyInFlight = false;
 
-  function getPetDisplayName() {
+  // Only a server pet row (created by adopt_pet) counts. Local yard saves never prove adoption.
+  function adoptedPetRecord() {
     try {
+      var u = window.appState && window.appState.currentUser;
+      if (!u || !u.id) return null;
       var rec = (typeof window.currentPetRecord === 'function' ? window.currentPetRecord() : null) ||
         (window.appState && window.appState.petStatus && window.appState.petStatus.pet) || null;
-      if (rec && rec.name && String(rec.name).trim()) return String(rec.name).trim();
+      if (rec && rec.id && rec.created_at && String(rec.user_id || '') === String(u.id) && rec.adopted !== false) return rec;
     } catch (_) {}
+    return null;
+  }
+
+  function trustedTownPet() {
     try {
+      var u = window.appState && window.appState.currentUser;
+      if (!u || !u.id) return null;
+      // Once the main pet status is loaded, it is authoritative, including "no pet".
+      if (window.appState.petStatus && window.appState.petStatus.ok) return null;
       if (window.TownApp && typeof window.TownApp.getState === 'function') {
+        if (typeof window.TownApp.isVisiting === 'function' && window.TownApp.isVisiting()) return null;
         var tst = window.TownApp.getState();
-        if (tst && tst.home && tst.home.pet && tst.home.pet.name) return String(tst.home.pet.name).trim();
+        var pet = tst && tst.home && tst.home.pet;
+        if (pet && pet.adopted === true && pet.name) return pet;
       }
     } catch (_) {}
+    return null;
+  }
+
+  function getPetDisplayName() {
+    var pet = adoptedPetRecord() || trustedTownPet();
+    if (pet && pet.name && String(pet.name).trim()) return String(pet.name).trim();
     return '宠物';
   }
 
   function hasAdoptedPetForTask() {
-    try {
-      var rec = (typeof window.currentPetRecord === 'function' ? window.currentPetRecord() : null) ||
-        (window.appState && window.appState.petStatus && window.appState.petStatus.pet) || null;
-      if (rec && rec.name && String(rec.name).trim()) return true;
-    } catch (_) {}
-    try {
-      if (window.TownApp && typeof window.TownApp.getState === 'function') {
-        var tst = window.TownApp.getState();
-        if (tst && tst.home && tst.home.pet && tst.home.pet.adopted && tst.home.pet.name) return true;
-      }
-    } catch (_) {}
-    try {
-      for (var i = 0; i < localStorage.length; i++) {
-        var k = localStorage.key(i);
-        var uidNow = window.appState && window.appState.currentUser && window.appState.currentUser.id;
-        if (!uidNow || k !== 'tl_home_v3_' + uidNow) continue;
-        var h = JSON.parse(localStorage.getItem(k) || 'null');
-        var nm = h && h.pet && h.pet.name ? String(h.pet.name).trim() : '';
-        if (nm) return true;
-      }
-    } catch (_) {}
-    return false;
+    return !!(adoptedPetRecord() || trustedTownPet());
   }
 
   function markLocalDailyTask(taskKey) {
