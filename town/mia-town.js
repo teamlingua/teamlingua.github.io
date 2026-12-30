@@ -4620,6 +4620,74 @@ function drawRoomLockedFence(c, room, time) {
              72, { shadowAlpha: .22 });
   void time;
 }
+const interiorWallDecor = {};
+function drawCozyWallClock(c, x, y, time) {
+  c.save();
+  c.transform(1.05, -.525, 0, 1.05, x, y);
+  c.lineJoin = "round"; c.lineCap = "round";
+  const rr = (x, y, w, h, rad, fill, stroke, lw) => {
+    c.beginPath(); c.roundRect(x, y, w, h, rad);
+    if (fill) { c.fillStyle = fill; c.fill(); }
+    if (stroke) { c.strokeStyle = stroke; c.lineWidth = lw || 2.5; c.stroke(); }
+  };
+  const el = (x, y, rx, ry, fill, stroke, lw) => ellipse(c, x, y, rx, ry, fill, stroke, lw);
+  rr(-27, -22, 58, 58, 16, "rgba(104,70,39,.16)");
+  // Wooden pendulum.
+  const swing = REDUCED || lowFx ? 0 : Math.sin((time || 0) * 2.4) * 3;
+  c.beginPath(); c.moveTo(0, 24); c.lineTo(swing, 43);
+  c.strokeStyle = "#8b5d38"; c.lineWidth = 3.5; c.stroke();
+  el(swing, 45, 8, 8, "#e9bd68", "#8b5d38", 2.4);
+  el(swing - 2, 43, 2.5, 2.5, "#fff0c4");
+
+  rr(-31, -26, 62, 58, 13, "#c99158", "#865735", 3);
+  c.beginPath(); c.moveTo(-30, -24); c.lineTo(0, -47); c.lineTo(30, -24); c.closePath();
+  c.fillStyle = "#dca96d"; c.fill(); c.strokeStyle = "#865735"; c.lineWidth = 3; c.stroke();
+  c.beginPath(); c.moveTo(-39, -22); c.lineTo(-2, -54); c.lineTo(3, -54); c.lineTo(39, -22);
+  c.strokeStyle = "#7c9960"; c.lineWidth = 0;
+  c.beginPath();
+  c.moveTo(-39, -23); c.quadraticCurveTo(-20, -37, 0, -56);
+  c.quadraticCurveTo(20, -37, 39, -23); c.quadraticCurveTo(36, -17, 31, -20);
+  c.lineTo(0, -46); c.lineTo(-31, -20); c.quadraticCurveTo(-37, -17, -39, -23);
+  c.fillStyle = "#d98265"; c.fill(); c.strokeStyle = "#8c5539"; c.lineWidth = 2.7; c.stroke();
+
+  // Little bird peeking from the upper window.
+  c.beginPath(); c.moveTo(-7, -27); c.lineTo(-7, -32); c.arc(0, -32, 7, Math.PI, 0); c.lineTo(7, -27); c.closePath();
+  c.fillStyle = "#805638"; c.fill();
+  el(0, -31, 5.5, 5, "#8fc3b5", "#805638", 1.4);
+  el(2, -32.5, 1.1, 1.1, "#4e392a");
+  c.beginPath(); c.moveTo(4, -30); c.lineTo(9, -29); c.lineTo(4, -27.5); c.closePath();
+  c.fillStyle = "#f3c65c"; c.fill();
+
+  el(0, 3, 25, 25, "#fff9e9", "#8c5c37", 3);
+  el(0, 3, 21.5, 21.5, null, "#e8d6b2", 1.5);
+  for (let i = 0; i < 12; i++) {
+    const a = i * Math.PI / 6;
+    const r0 = i % 3 === 0 ? 16 : 18;
+    c.beginPath();
+    c.moveTo(Math.sin(a) * r0, 3 - Math.cos(a) * r0);
+    c.lineTo(Math.sin(a) * 19.5, 3 - Math.cos(a) * 19.5);
+    c.strokeStyle = i % 3 === 0 ? "#785438" : "#b99b72";
+    c.lineWidth = i % 3 === 0 ? 2.5 : 1.5; c.stroke();
+  }
+  const now = new Date();
+  const minute = now.getMinutes() + now.getSeconds() / 60;
+  const hour = (now.getHours() % 12) + minute / 60;
+  [[hour / 12, 11, 3.4], [minute / 60, 16.5, 2.5]].forEach(([v, len, lw]) => {
+    const a = v * Math.PI * 2;
+    c.beginPath(); c.moveTo(0, 3); c.lineTo(Math.sin(a) * len, 3 - Math.cos(a) * len);
+    c.strokeStyle = "#684b36"; c.lineWidth = lw; c.stroke();
+  });
+  el(0, 3, 3, 3, "#d98265", "#805638", 1.2);
+  [[-30, 26], [30, 26]].forEach(([fx, fy]) => {
+    for (let k = 0; k < 5; k++) {
+      const a = k * Math.PI * 2 / 5 - Math.PI / 2;
+      el(fx + Math.cos(a) * 3.6, fy + Math.sin(a) * 3.6, 3.2, 3.2, "#fff0dc", "#d9b28c", .8);
+    }
+    el(fx, fy, 2.6, 2.6, "#edbd58");
+  });
+  c.restore();
+}
+
 function renderCottage(time) {
   const floor2 = state.home.floor === 2;
   const room = roomRect(), U = room.usable, member = isMemberYard();
@@ -4649,19 +4717,6 @@ function renderCottage(time) {
       tileQuad(ctx, x, y, -.015, (x + y) % 2 ? "#dcb57f" : "#e2bc87");
   ctx.restore();
   fillPatternPath(ctx, roomPath, "tex-floor", 3.2, .68, [room.x, room.y, room.w, room.h]);
-  /* 分区地台：会员多分区（餐厨/阅读/宠物、卧室/学习），普通一处餐区 */
-  const patches = member
-    ? (floor2
-      ? [{ x: U.x + .5, y: U.y + 6.2, w: 6.8, h: 5.6, c: "rgba(255,217,232,.34)" },
-         { x: U.x + 12.6, y: U.y + .5, w: 8.2, h: 5.2, c: "rgba(191,233,247,.32)" }]
-      : [{ x: U.x + 12.6, y: U.y + 1.2, w: 8.0, h: 4.8, c: "rgba(255,233,163,.36)" },
-         { x: U.x + .5, y: U.y + 14.5, w: 6.6, h: 4.2, c: "rgba(191,233,247,.30)" },
-         { x: U.x + 14.8, y: U.y + 15.4, w: 6.2, h: 5.4, c: "rgba(255,217,232,.32)" }])
-    : (floor2
-      ? [{ x: U.x + .5, y: U.y + 3.6, w: 6.4, h: 5.4, c: "rgba(255,217,232,.32)" }]
-      : [{ x: U.x + 9.6, y: U.y + 1.2, w: 5.0, h: 4.4, c: "rgba(255,233,163,.34)" }]);
-  /* T244: 一楼、二楼不再画印在地板上的分区地毯，只留木地板 */
-  void patches;
   ctx.save(); ctx.clip(roomPath);
   for (let i = Math.ceil(room.x); i < room.x + room.w; i++)
     line(ctx, P(i, room.y), P(i, room.y + room.h), "rgba(150,105,60,.2)", 1.6);
@@ -4731,28 +4786,11 @@ function renderCottage(time) {
       ctx.closePath(); ctx.fill();
     });
   } else {
-    const cards = member
-      ? [[.3, 132, "home"], [.45, 112, "garden"], [.6, 132, "friend"]]
-      : [[.32, 132, "home"], [.52, 112, "garden"]];
-    cards.forEach(([t, hh, word]) => {
-      const cq = P(U.x + U.w * t, U.y);
-      ctx.save(); ctx.translate(cq.x, cq.y - hh); ctx.rotate(-.46);
-      ctx.fillStyle = "#fff8ea"; ctx.strokeStyle = "rgba(190,160,105,.7)"; ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.roundRect(-30, -17, 60, 34, 7); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = "#2c5a72"; ctx.font = "900 14px sans-serif";
-      ctx.textAlign = "center"; ctx.textBaseline = "middle";
-      ctx.fillText(word, 0, 1);
-      ctx.fillStyle = "#e85d8a"; ctx.beginPath(); ctx.arc(0, -17, 4.2, 0, 7); ctx.fill();
-      ctx.fillStyle = "rgba(255,255,255,.8)"; ctx.beginPath(); ctx.arc(-1.3, -18.3, 1.4, 0, 7); ctx.fill();
-      ctx.restore();
-    });
   }
   const clockQ = P(U.x, U.y + U.h * .58);
-  ctx.fillStyle = "#fff8ea"; ctx.strokeStyle = "#a8743f"; ctx.lineWidth = 4;
-  ctx.beginPath(); ctx.arc(clockQ.x + 8, clockQ.y - 142, 21, 0, 7); ctx.fill(); ctx.stroke();
-  line(ctx, { x: clockQ.x + 8, y: clockQ.y - 142 }, { x: clockQ.x + 8, y: clockQ.y - 155 }, "#33586b", 3.4);
-  line(ctx, { x: clockQ.x + 8, y: clockQ.y - 142 }, { x: clockQ.x + 19, y: clockQ.y - 138 }, "#33586b", 3.4);
-  /* 锁定半区墙面雾面：东北墙东段 + 西北墙南段与地板锁定区对齐 */
+  drawCozyWallClock(ctx, clockQ.x, clockQ.y - (floor2 ? 116 : 108), time);
+  if (!floor2 && interiorWallDecor.drawMemberCard) interiorWallDecor.drawMemberCard();
+  /* 锁定半区墙面雾面：  /* 锁定半区墙面雾面：东北墙东段 + 西北墙南段与地板锁定区对齐 */
   if (room.lockedRects.length) {
     const ne0 = P(U.x + U.w, room.y), ne1 = P(room.x + room.w, room.y);
     poly(ctx, [ne0, ne1, up(ne1), up(ne0)], "rgba(185,212,224,.42)");
@@ -4817,16 +4855,14 @@ function renderCottage(time) {
           ? (f2.unlocked ? "拐角楼梯上二楼" : "二楼差" + f2.need + "分")
           : "拐角楼梯回一楼",
         f2.unlocked || state.home.floor === 2 ? "rgba(255,248,234,.96)" : "#e8e2d8");
-  label(room.x + room.w / 2, room.y + .4, 6.6,
-        (floor2 ? "二楼" : "一楼") +
-        (member ? " · 会员面积×2 · 全开" : " · 另一半锁定"));
-  if (!member)
+  const floorLabelQ = project(room.x + room.w / 2, room.y + .4, 6.6);
+  if (floorLabelQ.x >= -30 && floorLabelQ.x <= view.w + 30 && floorLabelQ.y > 40 && floorLabelQ.y <= view.h - 30) {
+    pill(ctx, clamp(floorLabelQ.x, 58, view.w - 58), floor2 ? floorLabelQ.y : floorLabelQ.y - 22,
+         [{ text: (floor2 ? "二楼" : "一楼") + (member ? " · 会员面积×2 · 全开" : " · 另一半锁定"), color: "#17323e" }],
+         { bg: "rgba(255,248,234,.95)", border: "rgba(220,190,145,.85)", size: 11.5 });
+  }  if (!member)
     label(room.x + U.w / 2, U.y + U.h + (room.h - U.h) / 2, 3.2,
           "开通会员解锁更大面积", "#ffe9a3");
-  if (member && !floor2) {
-    label(U.x + 15.5, U.y + 3.2, 1.1, "餐厨区", "rgba(255,243,205,.92)");
-    label(U.x + 5.8, U.y + 16.2, 1.1, "阅读角", "rgba(224,242,248,.92)");
-  }
   if (hasYardPet()) label(pet.x, pet.y, 3.25, pet.name + (pet.satiety < 50 ? " · 饿了" : ""));
   const mq = project(me.x, me.y, 2.48);
   pill(ctx, mq.x, mq.y, [{ text: me.name, color: "#17323e" }],
@@ -9782,44 +9818,104 @@ function fulfilNeighborOrder(slot, btn) {
 
 /* ---- 会员卡 ---- */
 function t252MemberCardPos() {
-  // t253: hang on the east wall between the stairs and the window (window is .68–.9)
+  // East wall, midway between the corner stairs and the window.
   const room = roomRect();
-  // t254: hang on the west wall, above the door and clear of the east-wall word notes
-  const q = project(room.x, room.y + room.h * .34);
-  return { x: q.x, y: q.y - 96 * view.zoom };
+  const scale = Math.max(view.zoom, .46);
+  const half = 56 * scale / (TW / 2 || 32) / Math.max(view.zoom, .01);
+  const furniture = state.home.furniture.filter(f => f.floor === 1 && f.kind !== "rug");
+  const blocked = gx => furniture.some(f => {
+    const x = gx - room.x;
+    if (f.x + f.w < gx - half || f.x > gx + half) return false;
+    const depth = f.y - room.y;
+    const fw = FURN_DRAW_W[f.kind] || 120;
+    const ratio = FURN_DRAW_RATIO[f.kind] || 1;
+    const height = fw / ratio;
+    const top = height - depth * TH / 2;
+    void x;
+    return depth < 8 && top > 58;
+  });
+  const candidates = room.member ? [9.7, 6.8, 12.1, 5.6, 8.2, 11] : [9.4, 6.8, 11.8, 5.6, 8.2, 10.8];
+  const chosen = candidates.find(t => !blocked(room.x + t));
+  const q = project(room.x + (chosen == null ? candidates[0] : chosen), room.y);
+  return { x: q.x, y: q.y - 104 * view.zoom };
 }
 function drawMemberCardOnWall() {
   if (state.scene !== "cottage" || state.home.floor === 2) return;
+  const room = roomRect();
+  // Use the same chosen position as the click target.
   const p = t252MemberCardPos();
+  const x = (p.x - view.w / 2) / view.zoom;
+  const y = (p.y - view.h * .5) / view.zoom;
   const member = isMemberYard();
-  ctx.save();
-  ctx.translate(p.x, p.y);
-  ctx.rotate(.46);
-  line(ctx, { x: 0, y: -16 }, { x: 0, y: -4 }, "#a8743f", 2);
-  ctx.fillStyle = member ? "#fff1c2" : "#fff8ea";
-  ctx.strokeStyle = member ? "#c9962e" : "rgba(190,160,105,.8)";
-  ctx.lineWidth = 2.4;
-  ctx.beginPath(); ctx.roundRect(-34, -4, 68, 44, 7); ctx.fill(); ctx.stroke();
-  ctx.fillStyle = member ? "#8a5a00" : "#2c5a72";
-  ctx.font = "900 13px sans-serif";
-  ctx.textAlign = "center"; ctx.textBaseline = "middle";
-  ctx.fillText(member ? "会员卡" : "成为会员", 0, 13);
-  ctx.fillStyle = member ? "#e0a526" : "#e85d8a";
-  ctx.beginPath(); ctx.arc(0, -4, 4, 0, 7); ctx.fill();
-  ctx.font = "12px sans-serif";
-  ctx.fillText(member ? "👑" : "🎁", 0, 30 - 2);
-  ctx.restore();
+  let tier = "";
+  if (member) {
+    if (!visitState && window.tlTown && typeof window.tlTown.myTier === "function") tier = window.tlTown.myTier();
+    tier = normTier(tier) || (visitState ? "" : normTier(state.myPlayer.tier || state.myPlayer.badge));
+  }
+  const tierText = { m: "月度会员 · VIP", q: "季度会员 · VIP+", y: "年度会员 · SVIP" }[tier] || (member ? "家园会员" : "欢迎来到我的家");
+  const c = ctx;
+  const scale = Math.max(1, .46 / view.zoom);
+  c.save();
+  c.transform(scale, .5 * scale, 0, scale, x, y);
+  c.lineJoin = "round"; c.lineCap = "round";
+  const rr = (x,y,w,h,r,fill,stroke,lw) => {
+    c.beginPath(); c.roundRect(x,y,w,h,r);
+    if(fill){c.fillStyle=fill;c.fill();}
+    if(stroke){c.strokeStyle=stroke;c.lineWidth=lw||2;c.stroke();}
+  };
+  c.beginPath(); c.moveTo(-32,-29); c.lineTo(0,-48); c.lineTo(32,-29);
+  c.strokeStyle="#96704a"; c.lineWidth=2.5; c.stroke();
+  ellipse(c,0,-48,3.5,3.5,"#8c5c37");
+  rr(-51,-27,108,68,11,"rgba(104,70,39,.16)");
+  rr(-54,-31,108,68,10,"#c8955b","#825535",3);
+  rr(-47,-24,94,54,6,"#fff8e7","#e5c291",2);
+  c.setLineDash([3,4]);
+  rr(-43,-20,86,46,4,null,"#d8bd91",1.3);
+  c.setLineDash([]);
+
+  // Botanical sprigs and a small pink flower.
+  [-1,1].forEach(side=>{
+    c.save(); c.scale(side,1);
+    c.beginPath(); c.moveTo(48,-29); c.quadraticCurveTo(58,-20,52,-8);
+    c.strokeStyle="#78985a";c.lineWidth=2;c.stroke();
+    [[51,-30,-.7],[55,-21,.5],[53,-12,-.5]].forEach(([lx,ly,a])=>{
+      c.beginPath();c.ellipse(lx,ly,6,3.2,a,0,Math.PI*2);
+      c.fillStyle="#91b56c";c.fill();c.strokeStyle="#6d8e4e";c.lineWidth=1;c.stroke();
+    });
+    c.restore();
+  });
+  for(let k=0;k<5;k++){
+    const a=k*Math.PI*2/5-Math.PI/2;
+    ellipse(c,Math.cos(a)*4,-28+Math.sin(a)*4,3.5,3.5,"#efa7a0","#d58c80",.8);
+  }
+  ellipse(c,0,-28,2.7,2.7,"#f2cd70");
+
+  c.textAlign="center";c.textBaseline="middle";
+  c.fillStyle="#755031";
+  c.font="800 18px 'PingFang SC','Microsoft YaHei',sans-serif";
+  c.fillText(member?"会员卡":"成为会员",0,-7,78);
+  c.fillStyle=member?"#9a713e":"#65866c";
+  c.font="700 11px 'PingFang SC','Microsoft YaHei',sans-serif";
+  c.fillText(tierText,0,15,80);
+  // Wax seal at the bottom corner.
+  ellipse(c,38,32,8.5,8.5,member?"#d98770":"#86aa78","#9e6348",1.6);
+  c.beginPath();c.moveTo(38,36);
+  c.bezierCurveTo(31,31,35,26,38,30);
+  c.bezierCurveTo(41,26,45,31,38,36);
+  c.fillStyle="#fff5df";c.fill();
+  c.restore();
 }
-const _t252RenderCottage = renderCottage;
-renderCottage = function (time) {
-  _t252RenderCottage(time);
-  try { drawMemberCardOnWall(); } catch (_) {}
-};
+interiorWallDecor.drawMemberCard = drawMemberCardOnWall;
 const _t252HandleCottageClick = handleCottageClick;
 handleCottageClick = function (sx, sy) {
   if (state.home.floor !== 2 && !state.home.decorateMode && t252LoggedIn() && !visitState) {
     const p = t252MemberCardPos();
-    if (Math.abs(sx - p.x) < 44 && sy > p.y - 24 && sy < p.y + 52) { openMemberCard(); return; }
+    const scale = Math.max(view.zoom, .46);
+    const lx = (sx - p.x) / scale;
+    const ly = (sy - p.y - .5 * (sx - p.x)) / scale;
+    if (Math.abs(lx) < Math.max(58, 22 / scale) && ly > -Math.max(50, 30 / scale) && ly < Math.max(43, 30 / scale)) {
+      openMemberCard(); return;
+    }
   }
   return _t252HandleCottageClick(sx, sy);
 };
