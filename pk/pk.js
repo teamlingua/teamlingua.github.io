@@ -5,13 +5,10 @@ var SUPABASE_URL = 'https://abcwiryhsqenehhrvojs.supabase.co';
 var SUPABASE_KEY = 'sb_publishable_2AsdeQ-AiXXTCmBOIm8XMA_7X8THyv8';
 var SITE = 'https://teamlingua.app/';
 var W = window.PK_WORDS || [], SETS = window.PK_SETS || [], RAR = window.PK_RARITY || {};
-var TIERS = [['青铜', 0, '🥉'], ['白银', 100, '🥈'], ['黄金', 250, '🏆'], ['铂金', 500, '💠'], ['钻石', 900, '💎'], ['王者', 1500, '👑']];
-/* rank-badge begin: set A metal shield badges (static SVGs in pk/badges/) */
-var RB_FILES = ['1_bronze', '2_silver', '3_gold', '4_plat', '5_diamond', '6_king'];
-function rb(idx, cls) { idx = Math.max(0, Math.min(5, idx | 0)); return '<img class="rb' + (cls ? ' ' + cls : '') + '" src="badges/' + RB_FILES[idx] + '.svg?v=1" alt="' + TIERS[idx][0] + '" width="200" height="200" decoding="async">'; }
-function rbTier(rating) { var t = tierOf(rating || 0); return rb(t.idx, 'in') + t.name; }
-/* rank-badge end */
-var ROMAN = ['Ⅲ', 'Ⅱ', 'Ⅰ'];
+/* shared arena badge definitions begin */
+var TIERS = window.TLArenaBadges.TIERS, RB_FILES = window.TLArenaBadges.RB_FILES, rb = window.TLArenaBadges.rb, rbTier = window.TLArenaBadges.rbTier, tierOf = window.TLArenaBadges.tierOf;
+var ROMAN = window.TLArenaBadges.ROMAN;
+/* shared arena badge definitions end */
 var $ = function (id) { return document.getElementById(id); };
 var sb = null, me = null, chans = {}, inGame = false;
 var params = new URLSearchParams(location.search);
@@ -69,12 +66,6 @@ function uuid() { return (crypto.randomUUID ? crypto.randomUUID() : 'xxxxxxxx-xx
 function toast(t) { var el = $('toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast._t); toast._t = setTimeout(function () { el.classList.remove('on'); }, 2400); }
 function rng(seed) { var a = seed >>> 0; return function () { a = (a + 0x6D2B79F5) >>> 0; var t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 function shuffle(arr, r) { r = r || Math.random; for (var i = arr.length - 1; i > 0; i--) { var j = Math.floor(r() * (i + 1)); var t = arr[i]; arr[i] = arr[j]; arr[j] = t; } return arr; }
-function tierOf(rating) {
-  var k = 0; for (var i = 0; i < TIERS.length; i++) if (rating >= TIERS[i][1]) k = i;
-  var lo = TIERS[k][1], hi = k < TIERS.length - 1 ? TIERS[k + 1][1] : lo + 900;
-  var pct = Math.min(1, (rating - lo) / (hi - lo)), sub = Math.min(2, Math.floor(pct * 3));
-  return { name: TIERS[k][0], icon: rb(k), idx: k, sub: k === 5 ? '' : ROMAN[sub], pct: pct, toNext: k === 5 ? 0 : hi - rating };
-}
 function fmtMs(ms) { return (ms / 1000).toFixed(1) + 's'; }
 function show(id) { ['home', 'land', 'game', 'result'].forEach(function (s) { $(s).classList.toggle('on', s === id); }); window.scrollTo(0, 0); }
 function wordsByLevel(l) { var o = []; for (var i = 0; i < W.length; i++) if (W[i][2] === l) o.push(i + 1); return o; }
