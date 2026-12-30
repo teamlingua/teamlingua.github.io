@@ -6036,6 +6036,47 @@ body.theme-b.tl-theme-mint #tl69Rail { background: rgba(240, 253, 244, .78) !imp
                 return q.has('code') || q.has('token_hash') || h.has('access_token') || q.has('type') || h.has('type');
             } catch (_) { return false; }
         })();
+        async function tlEnterSessionExplicit(isNewUser) {
+            const view = new URLSearchParams(location.search).get('fromCheckin');
+            if (!tlAuthNext || view === 'subscribe' || view === 'practice' || view === 'home' || view === 'town') {
+                await enterSession(isNewUser);
+                return;
+            }
+            let finish;
+            const done = new Promise(function (resolve) { finish = resolve; });
+            let failureTimer = null;
+            const onDevice = function (e) {
+                if (e && e.detail && e.detail.ok) return;
+                if (!failureTimer) failureTimer = setTimeout(finish, 1000);
+            };
+            window.addEventListener('tl-device-registration-settled', onDevice);
+            const timer = setTimeout(finish, 4000);
+            try {
+                Promise.resolve().then(function () { return enterSession(isNewUser); })
+                    .catch(function (e) { console.warn('登录后初始化失败', e); })
+                    .finally(finish);
+                await done;
+                let stored = null;
+                try { stored = JSON.parse(localStorage.getItem('sb-abcwiryhsqenehhrvojs-auth-token') || 'null'); } catch (_) {}
+                if (stored && stored.access_token && stored.refresh_token) {
+                    try {
+                        localStorage.setItem(TL_SEEN_LOGIN_KEY, '1');
+                        if (!window.__tlDeviceRegistrationOk && stored.user && stored.user.id) {
+                            localStorage.setItem('tl_pending_device_registration', JSON.stringify({
+                                uid: stored.user.id, device: getDeviceId(), fp: window.__tlDeviceFingerprint || null, at: Date.now()
+                            }));
+                        }
+                    } catch (_) {}
+                    location.replace(tlAuthNext);
+                    return;
+                }
+                throw new Error('未获取到登录会话');
+            } finally {
+                clearTimeout(timer);
+                if (failureTimer) clearTimeout(failureTimer);
+                window.removeEventListener('tl-device-registration-settled', onDevice);
+            }
+        }
         function tlReturnAfterAuth() {
             if (!tlAuthNext || !appState.currentUser) return false;
             const view = new URLSearchParams(location.search).get('fromCheckin');
@@ -7877,7 +7918,15 @@ body.theme-b.tl-theme-mint #tl69Rail { background: rgba(240, 253, 244, .78) !imp
             if (userErr || !userData || !userData.user) throw new Error(userErr ? userErr.message : t("未获取到登录会话"));
             const authUser = userData.user;
             appState.tl85PointsBlockedUid = null; __tl85Base = null;
-            const tl85Res = await tl85RegisterDevice(isNewUser, authUser.id); // release85-device-points-guard
+            let tl85Res = null;
+            window.__tlDeviceRegistrationOk = false;
+            try {
+                tl85Res = await tl85RegisterDevice(isNewUser, authUser.id); // release85-device-points-guard
+                window.__tlDeviceRegistrationOk = !!(tl85Res && tl85Res.ok);
+                if (window.__tlDeviceRegistrationOk) { try { localStorage.removeItem('tl_pending_device_registration'); } catch (_) {} }
+            } finally {
+                try { window.dispatchEvent(new CustomEvent('tl-device-registration-settled', { detail: { ok: !!(tl85Res && tl85Res.ok) } })); } catch (_) {}
+            }
             // release15: the question bank is fetched only after sign-in (not on the logged-out landing)
             const bankPromise = window.__questionBankReady ? null : loadCloudQuestionBank().catch(() => 0);
             await ensureRoomAndJoin();
@@ -11319,6 +11368,7 @@ body.theme-b.tl-theme-mint #tl69Rail { background: rgba(240, 253, 244, .78) !imp
             if (!sb) return null;
             try {
                 const fp = await tl85DeviceFp();
+                window.__tlDeviceFingerprint = fp || null;
                 const call = sb.rpc('tl85_register_device', { p_device_id: getDeviceId(), p_fp: fp || null });
                 const res = await Promise.race([call, new Promise(r => setTimeout(() => r({ data: null, error: { message: 'timeout' } }), 10000))]);
                 const data = res && res.data;
@@ -12142,7 +12192,7 @@ body.theme-b.tl-theme-mint #tl69Rail { background: rgba(240, 253, 244, .78) !imp
                                     return;
                                 }
                             }
-                            await enterSession(true);
+                            await tlEnterSessionExplicit(true);
                             if (appState.currentUser) {
                                 postTeamActivity(appState.currentUser.name, appState.currentUser.color, t("刚刚注册加入了 TeamLingua 英语共学监督队！🎉"), 'system');
                                 tlAfterExplicitAuth();
@@ -12162,7 +12212,7 @@ body.theme-b.tl-theme-mint #tl69Rail { background: rgba(240, 253, 244, .78) !imp
                                 }
                                 return;
                             }
-                            await enterSession(false);
+                            await tlEnterSessionExplicit(false);
                             tlAfterExplicitAuth();
                         }
                     } catch (err) {
@@ -39907,10 +39957,10 @@ html[lang^="th"] [data-pw1-entry] .t2::after{content:"สำหรับสม�
 <script src="farm/farm.js?v=t254" defer></script>
 <!-- town-home: walkable Sims-style town replaces the Home street; yards still use farm -->
 <link rel="stylesheet" href="town/town.css?v=t254d">
-<script src="town/shop-prices.js?v=t250qa2" defer></script>
-<script src="town/mia-town.js?v=t250qa2" defer></script>
+<script src="town/shop-prices.js?v=t250qa3" defer></script>
+<script src="town/mia-town.js?v=t250qa3" defer></script>
 <link rel="stylesheet" href="town/pet-park.css?v=t240">
-<script src="town/town.js?v=t250qa2" defer></script>
+<script src="town/town.js?v=t250qa3" defer></script>
 <script src="town/town-presence.js?v=t247" defer></script>
 <script src="town/pet-park.js?v=t223" defer></script>
 <script id="t205-shared-feed">/* t205: 搭档共享院里「喂食」喂的是共养宠物（partner_feed_pet，不扣积分），原来误走个人宠物买食物 buy_pet_food（扣积分、只加个人宠物饱食度） */

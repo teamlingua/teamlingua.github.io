@@ -10120,7 +10120,18 @@ function openCoinHistory() {
   ov.classList.add("open");
   t252Rpc("town_coin_history").then(d => {
     if (!d || d.ok === false) { body.innerHTML = "<p>请先登录</p>"; return; }
-    const rows = d.rows || [];
+    const rows = (d.rows || []).slice().sort((a, b) => {
+      const ta = Date.parse(a.at) || 0, tb = Date.parse(b.at) || 0;
+      if (ta !== tb) return tb - ta;
+      const frac = v => ((String(v || "").match(/\.(\d+)/) || [])[1] || "").padEnd(6, "0").slice(3, 6);
+      const fa = frac(a.at), fb = frac(b.at);
+      if (fa !== fb) return fa < fb ? 1 : -1;
+      for (const k of ["id", "kind"]) {
+        const x = String(a[k] || ""), y = String(b[k] || "");
+        if (x !== y) return x < y ? 1 : -1;
+      }
+      return 0;
+    });
     if (!rows.length) { body.innerHTML = "<p>暂无金币记录</p>"; return; }
     let html = '<p style="font-size:12px;opacity:.8">当前金币 ' + (+d.points || 0) + '。每一笔余额在记录时保存，不会随之后的金币变动而改变。</p>';
     html += '<div style="display:grid;grid-template-columns:1.1fr 1.2fr .7fr .7fr;gap:4px 8px;font-size:13px">';
