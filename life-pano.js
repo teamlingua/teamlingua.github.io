@@ -801,7 +801,7 @@
         '</div>';
     }
     return (
-      '<div class="tl212-sec">' +
+      '<div class="tl212-sec" id="tl253Tasks">' +
         '<div class="tl212-sec-h"><b>今天的任务</b></div>' +
         '<button type="button" class="tl212-task' + (ds.eff.main ? ' done' : '') + '" data-tl212="open-pano">' +
           '<div class="tl212-ico">🏠</div>' +
@@ -829,6 +829,7 @@
           (ds.eff.town ? '<span class="tl212-tag done">✓ 已完成</span>' : '<span class="tl212-tag side">支线</span>') +
         '</button>' +
         bonusHtml +
+        '<button type="button" class="tl253-tasks-toggle" id="tlHomeTasksToggle" aria-expanded="false" aria-controls="tl253Tasks">查看全部</button>' +
       '</div>'
     );
   }
@@ -836,11 +837,10 @@
   function buildInterviewHTML() {
     return (
       '<div class="tl212-sec tl212-iv-sec">' +
-        '<div class="tl212-sec-h"><b>AI 英语面试官</b><span>已上线</span></div>' +
-        '<a class="tl212-task tl212-iv-link" href="https://teamlingua.app/interview/?src=home_app_mid">' +
+        '<a class="tl212-task tl212-iv-link" href="https://teamlingua.app/interview/?src=home_app_mid" title="已上线 · 真实英文面试模拟">' +
           '<div class="tl212-ico">🎙️</div>' +
-          '<div class="tl212-t"><b>AI 英语面试官 · 免费试 1 题</b><small>真实英文面试模拟 · 立即体验</small></div>' +
-          '<span class="tl212-tag main">免费试练 1 题 ›</span>' +
+          '<div class="tl212-t"><b>AI 英语面试官</b></div>' +
+          '<span class="tl212-tag main">免费试练 1 题</span>' +
         '</a>' +
       '</div>'
     );
@@ -868,6 +868,65 @@
   var lastHomeHtml = '';
   var lastRailHtml = '';
   var preloadedBg = '';
+  var homeTasksExpanded = false;
+  var homeModesMarker = null;
+
+  function restoreHomeModes() {
+    var modes = $('tl69Modes');
+    if (homeModesMarker && homeModesMarker.parentNode) {
+      var parent = homeModesMarker.parentNode;
+      if (modes && $('tl212Home') && $('tl212Home').contains(modes)) parent.insertBefore(modes, homeModesMarker);
+      parent.removeChild(homeModesMarker);
+    }
+    homeModesMarker = null;
+  }
+
+  function syncHomeTaskToggle(box) {
+    var sec = box && box.querySelector('#tl253Tasks');
+    if (!sec) return;
+    var count = 0;
+    Array.prototype.forEach.call(sec.children, function (child) {
+      if (child.matches('.tl212-task') && !child.matches('.tl213-more-entry')) {
+        count++;
+        child.classList.toggle('tl253-extra', count > 3);
+      }
+    });
+    sec.classList.toggle('tl253-expanded', homeTasksExpanded);
+    var toggle = sec.querySelector('#tlHomeTasksToggle');
+    if (toggle) {
+      var en = tl212IsEn();
+      var label = homeTasksExpanded ? (en ? 'Show less' : '收起') : (en ? 'View all' : '查看全部');
+      toggle.setAttribute('aria-expanded', homeTasksExpanded ? 'true' : 'false');
+      if (toggle.textContent !== label) toggle.textContent = label;
+    }
+  }
+
+  function placeHomeModes(homeHost, box) {
+    var modes = $('tl69Modes');
+    var story = box.querySelector('.tl212-qiqi-card');
+    var cl = document.body.classList;
+    var active = cl.contains('tl69') && cl.contains('tl69-tab-learn') && !cl.contains('tl69-focus') && !cl.contains('tl69-landing') && !cl.contains('tl213-more');
+    if (!modes || !story || !active) {
+      restoreHomeModes();
+      return;
+    }
+    if (story.nextElementSibling === modes) return;
+    if (modes.parentNode === homeHost) {
+      if (homeModesMarker && homeModesMarker.parentNode) homeModesMarker.parentNode.removeChild(homeModesMarker);
+      homeModesMarker = document.createElement('div');
+      homeModesMarker.id = 'tl253ModesAnchor';
+      homeModesMarker.hidden = true;
+      homeHost.insertBefore(homeModesMarker, modes);
+    }
+    story.insertAdjacentElement('afterend', modes);
+  }
+
+  document.addEventListener('click', function (e) {
+    var t = e.target;
+    if (!t || !t.closest || !t.closest('#tlHomeTasksToggle')) return;
+    homeTasksExpanded = !homeTasksExpanded;
+    syncHomeTaskToggle($('tl212Home'));
+  });
 
   function renderAllHome() {
     var homeHost = $('tl69Home');
@@ -893,14 +952,17 @@
       buildQiqiCardHTML(cur.stage, cur.event) +
       buildTasksHTML(cur.stage, cur.event) +
       buildInterviewHTML() +
-      '<div class="tl212-mobile-only">' +
+      '<div class="tl212-mobile-only tl253-duo">' +
         '<div class="tl212-expr"><div class="k">今日一句地道表达</div><div class="en">' + esc(expr.en) + '</div><div class="zh">' + esc(expr.zh) + '</div></div>' +
         buildArenaHTML() +
       '</div>';
     if (homeHtml !== lastHomeHtml) {
       lastHomeHtml = homeHtml;
+      restoreHomeModes();
       box.innerHTML = homeHtml;
     }
+    placeHomeModes(homeHost, box);
+    syncHomeTaskToggle(box);
 
     var railHost = $('tl69Rail');
     if (railHost) {
@@ -1820,6 +1882,7 @@
 
   /* ---------------- Boot & Sync ---------------- */
   function syncAll() {
+    if (!isLoggedIn()) restoreHomeModes();
     if (isLoggedIn()) {
       renderAllHome();
       mountQiqiInChatRoom();

@@ -36653,7 +36653,13 @@ window.CR_ASSET_BASE = window.CR_ASSET_BASE || "cr/";
     if (!home || !modes) return;
     var c = $('tlq1Card');
     if (!c) { c = document.createElement('div'); c.id = 'tlq1Card'; c.className = 'tl69-card tlq1-card'; c.addEventListener('click', onCard); lastHtml = ''; }
-    if (c.parentNode !== home || c.nextSibling !== modes) home.insertBefore(c, modes);
+    var anchor = modes.parentNode === home ? modes : $('tl253ModesAnchor');
+    if (!anchor || anchor.parentNode !== home) {
+      if (c.parentNode !== home) home.appendChild(c);
+      paintCard();
+      return;
+    }
+    if (c.parentNode !== home || c.nextSibling !== anchor) home.insertBefore(c, anchor);
     paintCard();
   }
   function onCard(e) {
@@ -40484,8 +40490,8 @@ html[lang^="th"] [data-pw1-entry] .t2::after{content:"สำหรับสม�
 </script>
 
 <!-- t212-life-panorama -->
-<link rel="stylesheet" href="life-pano.css?v=t250words2">
-<script src="life-pano.js?v=t254" defer></script>
+<link rel="stylesheet" href="life-pano.css?v=t253home">
+<script src="life-pano.js?v=t253home" defer></script>
 <script src="life-extra.js?v=t254" defer></script>
 <script src="t215.js?v=t251" defer></script>
 <script id="t239ThemeJs">(function(){
