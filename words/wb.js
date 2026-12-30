@@ -230,11 +230,20 @@
   function renderBook(id) {
     S.view = 'book';
     loadBook(id).then(function (b) {
+      if (location.hash !== '#book/' + id) return;
       if (!b) { go(''); return; }
+      setCurBook(id);
       var bm = bookMeta(id), list = b.entries;
+      var learned = b.entries.filter(function (e) { return !!S.progress[e.k]; }).length;
+      var today = (S.status && S.status.today) || nzToday();
+      var due = b.entries.filter(function (e) { var pr = S.progress[e.k]; return pr && pr.due_on <= today; }).length;
       if (S.tag) list = list.filter(function (e) { return e.tag === S.tag; });
+      var progressText = LANG === 'en' ? 'Learned ' + learned + ' / ' + b.entries.length + ' · Due for review ' + due
+        : LANG === 'ja' ? '学習済み ' + learned + ' / ' + b.entries.length + ' · 復習 ' + due
+        : '已学 ' + learned + ' / ' + b.entries.length + ' · 待复习 ' + due;
       var h = head(bookName(bm)) + '<main class="body"><div class="meta" style="font-size:12.5px">' + esc(bookDesc(bm)) + ' · ' + b.entries.length + ' ' + esc(b.kind === 'phrase' ? T('条') : T('词')) + '</div>' +
-        '<button class="btn" id="wbBookGo">' + esc(T('设为当前并开始')) + '</button>';
+        '<div id="wbBookProgress" class="card" style="padding:14px;margin:10px 0" data-book="' + esc(id) + '"><strong>' + esc(T('正在学：')) + esc(bookName(bm)) + '</strong><div class="meta" style="margin:6px 0">' + esc(progressText) + '</div><div class="bar"><i style="width:' + learnedPct(id) + '%"></i></div></div>' +
+        '<button class="btn" id="wbBookGo">' + esc(T(learned > 0 ? '继续背词' : '开始背词')) + '</button>';
       if (b.tags && b.tags.length) h += '<div class="chips" id="wbTags"><button class="chip tag' + (S.tag ? '' : ' on') + '" data-tag="">' + esc(T('全部')) + '</button>' + b.tags.map(function (t) { return '<button class="chip tag' + (S.tag === t ? ' on' : '') + '" data-tag="' + esc(t) + '">' + esc(t) + '</button>'; }).join('') + '</div>';
       h += '<div class="list" id="wbList">' + list.slice(0, S.listN).map(function (e) { return itemHTML(e, id); }).join('') + '</div>';
       if (list.length > S.listN) h += '<button class="btn ghost more" id="wbMore">' + esc(T('加载更多')) + ' (' + (list.length - S.listN) + ')</button>';
@@ -272,7 +281,9 @@
         queue = due.concat(fresh).slice(0, 30).map(function (s) { var e = findEntry(s.item_key) || savedEntry(s); return { e: e, book: 'mine', isNew: !S.progress[s.item_key] }; });
       } else {
         if (S.user) {
-          dueKeys().slice(0, DUE_CAP).forEach(function (k) { var pr = S.progress[k]; var e = findEntry(k, pr.book); if (e) queue.push({ e: e, book: pr.book, isNew: false }); });
+          dueKeys().filter(function (k) {
+            return kind.indexOf('book:') !== 0 || S.progress[k].book === id;
+          }).slice(0, DUE_CAP).forEach(function (k) { var pr = S.progress[k]; var e = findEntry(k, pr.book); if (e) queue.push({ e: e, book: pr.book, isNew: false }); });
         }
         var tried = {}; if (!S.user) { try { tried = JSON.parse(sessionStorage.getItem(LS_TRY) || '{}'); } catch (_) {} }
         var nw = S.user ? p.nw : NEW_PER_DAY;

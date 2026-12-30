@@ -12579,6 +12579,10 @@ body.theme-b.tl-theme-mint #tl69Rail { background: rgba(240, 253, 244, .78) !imp
         function zeroFinished(prog) { return zeroStageStats(ZERO_STAGES[ZERO_STAGES.length - 1].n, prog).passed; }
         function preferredPracticeTab() {
             try {
+                var routeParams = new URLSearchParams(location.search);
+                if (routeParams.get('fromCheckin') === 'practice' && ['listening', 'speaking'].indexOf(routeParams.get('skill') || '') >= 0) return 'practice';
+            } catch (_) {}
+            try {
                 if (localStorage.getItem(englishBaseKey()) === 'zero' && !loadZeroProgress().bridged) return 'zero';
             } catch (_) {}
             return 'practice';
@@ -18907,11 +18911,6 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       '<div class="tl69-group"><div class="gh">' + esc(T('学习与进度')) + '</div>' + item('help', '📘', '使用说明与金币说明') + '<div id="tl69HelpSlot"></div>' + item('wrong', '📕', '错题本') + '</div>' +
       '<div class="tl69-group"><div class="gh">' + esc(T('设置')) + '</div><div class="tl69-item" style="cursor:default"><span class="ic">🌐</span><span>' + esc(T('界面语言')) + '</span><span class="rt">' + esc(langLabel(L)) + '</span></div>' +
         '<div class="tl69-langs">' + LANGS.map(function (x) { return '<button type="button" class="tl69-pill' + (x[0] === L ? ' on' : '') + '" data-tl69-lang="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div>' +
-        '<div class="tl69-item" style="cursor:default"><span class="ic">🎨</span><span>' + (L === 'en' ? 'Appearance Theme' : '外观主题') + '</span><span class="rt">' + (document.body.classList.contains('tl-theme-mint') ? (L === 'en' ? 'Fresh Mint' : '清新浅绿') : (L === 'en' ? 'Warm Cream' : '暖阳米白')) + '</span></div>' +
-        '<div class="tl69-langs">' +
-          '<button type="button" class="tl69-pill' + (!document.body.classList.contains('tl-theme-mint') ? ' on' : '') + '" data-tl239-theme="warm">' + (L === 'en' ? '☀️ Warm Cream' : '☀️ 暖阳米白') + '</button>' +
-          '<button type="button" class="tl69-pill' + (document.body.classList.contains('tl-theme-mint') ? ' on' : '') + '" data-tl239-theme="mint">' + (L === 'en' ? '🌿 Fresh Mint' : '🌿 清新浅绿') + '</button>' +
-        '</div>' +
         item('install', '📲', '添加到手机桌面') + item('notify', '🔔', '开启练习提醒') + item('share', '🔗', '分享网址') + item('refresh', '🔄', '刷新到最新版本') + '</div>' +
       (window.tl76SupportHtml ? window.tl76SupportHtml() : '') +
       '<div class="tl69-group"><div class="gh">' + esc(T('其他')) + '</div><a class="tl69-item" href="/privacy/"><span class="ic">🔒</span><span data-i18n="隐私政策">' + esc(T('隐私政策')) + '</span><span class="rt">›</span></a>' +
@@ -40492,22 +40491,9 @@ html[lang^="th"] [data-pw1-entry] .t2::after{content:"สำหรับสม�
 <!-- t212-life-panorama -->
 <link rel="stylesheet" href="life-pano.css?v=t253home3">
 <script src="life-pano.js?v=t253home3" defer></script>
-<script src="life-extra.js?v=t254" defer></script>
+<script src="life-extra.js?v=t254-listening1" defer></script>
 <script src="t215.js?v=t251" defer></script>
-<script id="t239ThemeJs">(function(){
-  function applyTheme(m){
-    var isMint = m === 'mint';
-    document.body.classList.toggle('tl-theme-mint', isMint);
-    try { localStorage.setItem('tl_theme_mode', isMint ? 'mint' : 'warm'); } catch(_){}
-    try { if (window.tl69Schedule) window.tl69Schedule(); } catch(_){}
-  }
-  try { if (localStorage.getItem('tl_theme_mode') === 'mint') document.body.classList.add('tl-theme-mint'); } catch(_){}
-  document.addEventListener('click', function(e){
-    var b = e.target && e.target.closest ? e.target.closest('[data-tl239-theme]') : null;
-    if (!b) return;
-    applyTheme(b.getAttribute('data-tl239-theme'));
-  });
-})();</script>
+<script id="t239ThemeJs">(function(){ document.body.classList.remove("tl-theme-mint"); try { localStorage.removeItem("tl_theme_mode"); } catch(_){} })();</script>
 <script>
 (function () {
   try {
@@ -40536,12 +40522,21 @@ html[lang^="th"] [data-pw1-entry] .t2::after{content:"สำหรับสม�
       if (view === 'practice') {
         if (typeof window.tl69SetTab !== 'function') return false;
         var nav = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
-        if (nav && nav.type === 'reload') return true;
+        var reloadSkill = new URLSearchParams(location.search).get('skill');
+        if (nav && nav.type === 'reload' && reloadSkill !== 'listening' && reloadSkill !== 'speaking') return true;
         if (window.tlTown && window.tlTown.close) window.tlTown.close();
         window.tl69SetTab('learn');
         if (typeof window.setPracticeTab === 'function') window.setPracticeTab('practice', { noLoad: true });
         var L = document.getElementById('tl69Landing');
         if (L && window.appState && window.appState.currentUser) L.style.display = 'none';
+        var requestedSkill = new URLSearchParams(location.search).get('skill');
+        if (requestedSkill === 'listening' || requestedSkill === 'speaking') {
+          if (typeof window.setSkillFilter !== 'function' || typeof window.tl69SetFocus !== 'function') return false;
+          if (typeof window.tlOpenCheckinSkillPractice !== 'function') return false;
+          window.tlOpenCheckinSkillPractice(requestedSkill);
+          var quiz = document.getElementById('quizCard');
+          if (quiz) quiz.scrollIntoView({ block: 'start' });
+        }
         return true;
       }
       return true;

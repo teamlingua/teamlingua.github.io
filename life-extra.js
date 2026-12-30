@@ -793,6 +793,11 @@
     refreshBonus();
     try { window.scrollTo(0, 0); } catch (_) {}
   }
+  window.tlOpenCheckinSkillPractice = function (skill) {
+    openMorePractice();
+    if (typeof window.setSkillFilter === 'function') window.setSkillFilter(skill);
+    paintSkill(skill);
+  };
   function closeMorePractice() {
     document.body.classList.remove('tl213-more');
     try { if (typeof window.tl69SetFocus === 'function') window.tl69SetFocus(false); } catch (_) {}
