@@ -210,7 +210,7 @@ function renderCards() {
       var list = (ids || []).filter(function (id) { return !!W[id - 1]; });
       if (!list.length) { $('wrongBox').innerHTML = '<div class="empty">还没有错词，继续保持</div>'; return; }
       $('wrongBox').innerHTML = '<div class="wrongs">' + list.map(function (id) { var w = W[id - 1]; return '<span><b>' + esc(w[0]) + '</b> ' + esc(w[1]) + '</span>'; }).join('') + '</div>' +
-        '<div class="wrong-rev-bar"><span style="font-size:12.5px;color:#6B5744">共 ' + list.length + ' 个错词</span><button type="button" class="wrong-rev-btn" id="pkWrongReviewBtn">🔁 开始复习</button></div>';
+        '<div class="wrong-rev-bar"><span style="font-size:12.5px;color:#C4B5FD">共 ' + list.length + ' 个错词</span><button type="button" class="wrong-rev-btn" id="pkWrongReviewBtn">🔁 开始复习</button></div>';
       var rb = $('pkWrongReviewBtn');
       if (rb) rb.onclick = function () { startWrongReview(list); };
     }).catch(function () { $('wrongBox').innerHTML = '<div class="empty">加载失败</div>'; });
@@ -227,7 +227,7 @@ function startWrongReview(ids) {
     var w = W[list[idx] - 1];
     var ex = w[3] || ('I am reviewing the word "' + w[0] + '".');
     box.innerHTML = '<div class="cmodal" style="text-align:center">' +
-      '<div style="font-size:12px;color:#6B5744;margin-bottom:6px">错词复习 · ' + (idx + 1) + ' / ' + list.length + '</div>' +
+      '<div style="font-size:12px;color:#C4B5FD;margin-bottom:6px">错词复习 · ' + (idx + 1) + ' / ' + list.length + '</div>' +
       '<div class="wcard big"><div class="en">' + esc(w[0]) + '</div>' +
       (revealed ? '<div class="zh">' + esc(w[1]) + '</div>' : '<div class="zh" style="opacity:.45">点击下方显示释义</div>') +
       '</div>' +
@@ -237,7 +237,7 @@ function startWrongReview(ids) {
                    : '<button type="button" class="btn p sm" id="wrNext" style="width:auto;padding:8px 16px">' + (idx + 1 < list.length ? '下一个 ›' : '完成复习 ✓') + '</button>') +
       '</div>' +
       (revealed ? '<div class="cex" style="margin-top:10px"><div class="e">' + esc(ex) + '</div></div>' : '') +
-      '<button type="button" class="btn sm mt" id="wrClose" style="background:#EFE6D5;color:#5C4A36;margin-top:10px">结束复习</button></div>';
+      '<button type="button" class="btn sm mt" id="wrClose" style="background:rgba(43,27,107,.9);color:#fff;box-shadow:0 4px 0 #0005;margin-top:10px">结束复习</button></div>';
     box.querySelector('#wrSpk').onclick = function () { speak(w[0]); };
     box.querySelector('#wrClose').onclick = close;
     var rv = box.querySelector('#wrRev');
