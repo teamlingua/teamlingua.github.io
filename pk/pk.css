@@ -296,3 +296,8 @@ img.rb.in{width:1.6em;height:1.6em;vertical-align:-.45em;margin:0 .12em 0 -.15em
 .wrong-rev-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px}
 .wrong-rev-btn{background:linear-gradient(180deg,#FDE68A,#F59E0B) !important;color:#4A2600 !important;border:0;border-radius:12px;padding:9px 16px;font-weight:800;font-size:13.5px;cursor:pointer;box-shadow:0 3px 0 #B45309}
 .pkback{color:#4A2A00;background:linear-gradient(180deg,#FDE68A,#F59E0B);border-color:#FCD34D}
+/* Mobile header: keep the logo visible and truncate the user pill */
+@media (max-width: 600px) {
+ .top .logo{flex:1 0 auto}
+ .top #mePill{flex:0 1 auto;min-width:0;max-width:52% !important;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+}
