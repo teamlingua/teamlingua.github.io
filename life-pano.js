@@ -614,7 +614,8 @@
   async function refreshServerDailyStatus(force) {
     if (!window.sb || !window.sb.rpc || !getUser()) return;
     var now = Date.now();
-    if (!force && (serverDailyInFlight || now - serverDailyFetchedAt < 8000)) return;
+    if (!force && document.hidden) return; /* T-257: no background polling */
+    if (!force && (serverDailyInFlight || now - serverDailyFetchedAt < 60000)) return; /* T-257: 8s -> 60s */
     serverDailyInFlight = true;
     try {
       var res = await window.sb.rpc('get_daily_tasks_status');
@@ -1953,6 +1954,7 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
   window.addEventListener('load', function () { setTimeout(syncAll, 400); });
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) refreshServerDailyStatus(false); }); /* T-257 */
 
   window.tlLifePano = {
     open: openPanorama,
