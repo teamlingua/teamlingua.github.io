@@ -701,7 +701,9 @@ const SPECIAL_YARD = {
   farmplot:  { kind: "farmplot", name: "菜地", cat: "菜地", price: 0, value: 0, color: "#8a5f3d", w: 1.8, d: 1.8 },
   board:     { kind: "board", name: "访客留言牌", cat: "院子", price: 0, value: 0, color: "#b97f4a", w: 1.7, d: 1 },
   mailbox:   { kind: "mailbox", name: "邮箱", cat: "院子", price: 0, value: 0, color: "#e2725b", w: 1, d: 1 },
-  scarecrow: { kind: "scarecrow", name: "稻草人", cat: "菜地", price: 0, value: 0, color: "#5cc8ee", w: 1.2, d: 1.2 }
+  scarecrow: { kind: "scarecrow", name: "稻草人", cat: "菜地", price: 0, value: 0, color: "#5cc8ee", w: 1.2, d: 1.2 },
+  membermailbox: { kind: "membermailbox", name: "会员鎏金信箱", cat: "会员", price: 0, value: 120, color: "#d4a84b", w: 1.4, d: 1.4, memberOnly: true },
+  memberwreath:  { kind: "memberwreath",  name: "会员玫瑰花环座", cat: "会员", price: 0, value: 120, color: "#ffb7d5", w: 1.5, d: 1.5, memberOnly: true }
 };
 const yardItemDef = kind => yardCatalogItem(kind) || SPECIAL_YARD[kind] || null;
 const isSpecialYard = kind => !!SPECIAL_YARD[kind];
@@ -1111,6 +1113,7 @@ const KIT_NAMES = [
   "yard-teaset","yard-eggchair","yard-tent","yard-firepit","yard-flowercart","yard-birdbath",
   "yard-windmill","yard-stonelantern",
   "yard-greenhouse","yard-hottub","yard-hottub-rot","yard-marblefountain","yard-gardenbar","yard-cabana","yard-goldlamp",
+  "yard-membermailbox","yard-memberwreath",
   "furn-sofa","furn-tv","furn-table","furn-rug","furn-dining","furn-kitchen","furn-bed",
   "furn-wardrobe","furn-mirror","furn-bookshelf","furn-desk","furn-chair","furn-piano",
   "furn-plant","furn-lamp","furn-cattree","furn-toybox","furn-cushion","furn-sidetable","furn-shelf",
@@ -3484,6 +3487,7 @@ function drawYardItem(c, it, time) {
   if (it.kind === "farmplot") { drawFarmPlot(c, it.plotIndex, time); return; }
   if (it.kind === "board") { drawMessageBoard(c, time, it); return; }
   if (it.kind === "mailbox") { drawHomeMailbox(c, it); return; }
+  if (it.kind === "membermailbox" || it.kind === "memberwreath") { drawSprite(c, "yard-" + it.kind, cx, cy + it.d * .3, it.kind === "membermailbox" ? 92 : 104, { shadowAlpha: .2 }); return; }
   if (it.kind === "scarecrow") { drawScarecrow(c, cx, cy, time); return; }
   if (it.kind.startsWith("tree-")) {
     const pad = groundPatch(c, it.x + .15, it.y + .15, it.w - .3, it.d - .3, .3,
@@ -7622,6 +7626,7 @@ function itemSpriteSrc(item) {
   if (item.kind === "farmplot") return kitSrc("prop-veggiebed");
   if (item.kind === "board") return kitSrc("prop-message");
   if (item.kind === "mailbox") return kitSrc("prop-mailbox");
+  if (item.kind === "membermailbox" || item.kind === "memberwreath") return kitSrc("yard-" + item.kind);
   if (item.kind === "scarecrow") return kitSrc("prop-scarecrow");
   if (item.kind && item.kind.startsWith("tree-")) return "town/assets/clay/" + item.kind + ".webp";
   if (item.kind === "pool") return "town/assets/clay-iso/pool.webp";
@@ -9491,6 +9496,309 @@ if (backHomeBtn) backHomeBtn.addEventListener("click", () => {
     sayBubble("emma", "草坪好舒服", 9);
     sayBubble("lucas", "舞台晚上有活动哦", 9);
   }
+
+/* ================= t252: 每日邻居订单 + 会员卡 + 会员每月装饰 ================= */
+const T252_DECOR = {
+  membermailbox: { kind: "membermailbox", name: "会员鎏金信箱", cat: "会员", price: 0, value: 120, color: "#d4a84b", w: 1.4, d: 1.4, memberOnly: true },
+  memberwreath:  { kind: "memberwreath",  name: "会员玫瑰花环座", cat: "会员", price: 0, value: 120, color: "#ffb7d5", w: 1.5, d: 1.5, memberOnly: true }
+};
+Object.assign(SPECIAL_YARD, T252_DECOR);
+const T252_CROP_CN = { strawberry: "草莓", tomato: "番茄", carrot: "胡萝卜", blueberry: "蓝莓", sunflower: "向日葵", pumpkin: "南瓜" };
+let t252Lookup = null;
+const T252_ZH = { send: "发送；寄", half: "一半", warm: "温暖的", ratios: "比例", buses: "公交车", not: "不；没有", weekly: "每周的", cereal: "麦片", screen: "屏幕", team: "团队", outdoor: "户外的", your: "你的", customer: "顾客", thursday: "星期四", use: "使用", pool: "游泳池", write: "写", easier: "更容易的", "i'm": "我是", public: "公共的", my: "我的", closed: "关闭的", optometrist: "验光师", just: "刚刚；只是", brief: "简短的", weather: "天气", here: "这里", city: "城市", road: "道路", tuesday: "星期二", unless: "除非", doctor: "医生", book: "书；预订", recommends: "推荐", "check-out": "退房；结账", numbers: "数字", would: "会；愿意", if: "如果", our: "我们的", be: "是；在", track: "轨道；追踪", at: "在", to: "到；向", online: "在线的", wearing: "穿着", revised: "修订的", closes: "关闭", of: "……的", will: "将要", appointment: "预约", rural: "乡村的", walk: "步行", today: "今天", do: "做", mailbox: "邮箱", dairy: "乳制品", on: "在……上", and: "和", the: "这；那", stays: "停留", new: "新的", "thank you": "谢谢", could: "可以；能够", it: "它", frequent: "频繁的", hello: "你好", facilities: "设施", "i'll": "我将", apple: "苹果", share: "分享", contrast: "对比", this: "这个" };
+function t252WordMeaning(word) {
+  if (!t252Lookup) {
+    t252Lookup = fetch("words/data/lookup.json").then(r => r.json()).catch(() => ({}));
+  }
+  return t252Lookup.then(L => {
+    const k = String(word || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+    const hit = L && (L[k] || L[String(word || "").toLowerCase()]);
+    if (hit) return hit[1];
+    return T252_ZH[String(word || "").toLowerCase()] || "" ;
+  });
+}
+function t252Rpc(name, args) {
+  const sb = window.sb || window.supabaseClient;
+  if (!sb || typeof sb.rpc !== "function") return Promise.reject(new Error("no_supabase"));
+  return Promise.resolve(sb.rpc(name, args || {})).then(r => {
+    if (r && r.error) throw r.error;
+    return r ? r.data : null;
+  });
+}
+function t252LoggedIn() {
+  try { return !!(window.appState && window.appState.currentUser && window.appState.currentUser.id); } catch (_) { return false; }
+}
+function t252Esc(s) {
+  return String(s == null ? "" : s).replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
+}
+function t252Panel(id, title) {
+  let ov = document.getElementById(id);
+  if (!ov) {
+    ov = document.createElement("div");
+    ov.id = id;
+    ov.className = "overlay";
+    ov.innerHTML = '<div class="sheet glass" role="dialog"><div class="sheetHead"><div><h2></h2><p class="sub"></p></div>' +
+      '<button class="closeBtn" type="button" aria-label="关闭">✕</button></div><div class="t252Body"></div></div>';
+    ov.querySelector(".closeBtn").addEventListener("click", () => ov.classList.remove("open"));
+    ov.addEventListener("click", e => { if (e.target === ov) ov.classList.remove("open"); });
+    (rootEl || document.body).appendChild(ov);
+  }
+  ov.querySelector("h2").textContent = title;
+  return ov;
+}
+function t252ApplyPoints(pts) {
+  if (pts == null || !Number.isFinite(+pts)) return;
+  state.coins = +pts;
+  if (window.appState && window.appState.currentUser) window.appState.currentUser.points = +pts;
+  const fmt = (+pts).toLocaleString("en-NZ");
+  ["coinNum", "homeCoinNum"].forEach(id => { const e = $(id); if (e) e.textContent = fmt; });
+}
+
+/* ---- 邻居订单 ---- */
+function t252AddOrderButton() {
+  const bar = $("basketBar");
+  if (!bar || !t252LoggedIn()) return;
+  const wrap = bar.querySelector(".basketBar") || bar;
+  if (wrap.querySelector(".t252OrderBtn")) return;
+  const b = document.createElement("button");
+  b.type = "button";
+  b.className = "sellBtn t252OrderBtn";
+  b.textContent = "邻居订单";
+  b.style.marginLeft = "6px";
+  b.addEventListener("click", openNeighborOrders);
+  wrap.appendChild(b);
+}
+const _t252BuildSeedPanel = buildSeedPanel;
+buildSeedPanel = function () {
+  const r = _t252BuildSeedPanel.apply(this, arguments);
+  try { t252AddOrderButton(); } catch (_) {}
+  return r;
+};
+
+function openNeighborOrders() {
+  const ov = t252Panel("t252OrdersOverlay", "邻居订单");
+  ov.querySelector(".sub").textContent = "每天最多 3 单 · 订单价 = 正常卖价 × 1.5 · 每天额外奖励最多 30 金币";
+  const body = ov.querySelector(".t252Body");
+  body.innerHTML = '<p>加载中…</p>';
+  ov.classList.add("open");
+  t252Rpc("town_neighbor_orders").then(d => renderNeighborOrders(d)).catch(() => { body.innerHTML = "<p>订单加载失败，请稍后再试</p>"; });
+}
+function renderNeighborOrders(d) {
+  const ov = document.getElementById("t252OrdersOverlay");
+  if (!ov) return;
+  const body = ov.querySelector(".t252Body");
+  if (!d || d.ok === false) { body.innerHTML = "<p>请先登录</p>"; return; }
+  body.innerHTML = "";
+  const sum = document.createElement("p");
+  sum.className = "t252Summary";
+  sum.textContent = "今日订单额外奖励 " + (+d.bonus_used || 0) + " / 30 金币" + ((+d.bonus_left || 0) <= 0 ? " · 已达上限，之后订单按正常卖价结算" : "");
+  body.appendChild(sum);
+  (d.orders || []).forEach(o => {
+    const card = document.createElement("div");
+    card.className = "t252Order";
+    card.dataset.slot = o.slot;
+    card.style.cssText = "border:1.5px solid rgba(190,160,105,.55);border-radius:14px;padding:10px 12px;margin:8px 0;background:#fffaf0";
+    const base = +o.base || 0;
+    const left = +d.bonus_left || 0;
+    const bonus = Math.min(base * 0.5, left);
+    const pay = Math.round(base + bonus);
+    const cn = T252_CROP_CN[o.seedKey] || o.seedKey;
+    let html = '<div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><b>' + t252Esc(o.neighbor) + ' 的订单</b>' +
+      '<span>' + (o.fulfilled ? "已交付" : "可获 " + pay + " 金币") + '</span></div>' +
+      '<div style="margin-top:4px">需要 ' + t252Esc(cn) + ' ×' + o.qty + ' · 正常卖价 ' + base + ' 金币' +
+      (bonus < base * 0.5 ? ' · 额外奖励只剩 ' + bonus + ' 金币' : ' · 订单加价 +' + bonus + ' 金币') + '</div>' +
+      '<div style="font-size:12px;opacity:.8">菜篮里有 ' + t252Esc(cn) + ' ×' + (+o.have || 0) + '</div>';
+    if (o.wrongWord) {
+      html += '<div class="t252Word" style="margin-top:6px;padding:6px 8px;border-radius:10px;background:#eef7ff">📝 复习错词：<b>' + t252Esc(o.wrongWord) + '</b> <span class="t252Meaning"></span></div>';
+    }
+    card.innerHTML = html;
+    if (!o.fulfilled) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "bigAction warm t252Fulfil";
+      btn.style.marginTop = "8px";
+      btn.textContent = "交付订单";
+      btn.disabled = (+o.have || 0) < o.qty || !!d.points_blocked;
+      if (d.points_blocked) btn.textContent = "该账号金币受限，暂时不能交付";
+      btn.addEventListener("click", () => fulfilNeighborOrder(o.slot, btn));
+      card.appendChild(btn);
+    }
+    body.appendChild(card);
+    if (o.wrongWord) {
+      t252WordMeaning(o.wrongWord).then(m => {
+        const s = card.querySelector(".t252Meaning");
+        if (s) s.textContent = m ? "— " + m : "";
+      });
+    }
+  });
+}
+function fulfilNeighborOrder(slot, btn) {
+  if (state.pointsBlocked) { toast("该账号金币受限，暂时不能使用金币"); return; }
+  if (btn) btn.disabled = true;
+  t252Rpc("town_neighbor_order_fulfil", { p_slot: slot }).then(r => {
+    if (!r || r.ok === false) {
+      const e = r && r.error;
+      toast(e === "not_enough_crops" ? "菜篮里的作物不够交付这单" :
+        e === "already_fulfilled" ? "这单已经交付过了" :
+        e === "points_blocked" ? "该账号金币受限，暂时不能使用金币" : "交付失败，请稍后再试");
+      return t252Rpc("town_neighbor_orders").then(renderNeighborOrders);
+    }
+    t252ApplyPoints(r.points);
+    if (Array.isArray(r.basket)) state.home.basket = r.basket;
+    refreshZoneUI();
+    try { buildSeedPanel(); } catch (_) {}
+    toast("订单交付成功，金币 +" + r.paid + (Number(r.bonus) > 0 ? "（含额外奖励 " + (+r.bonus) + "）" : ""));
+    return t252Rpc("town_neighbor_orders").then(renderNeighborOrders);
+  }).catch(() => { toast("网络开小差了，请稍后再试"); if (btn) btn.disabled = false; });
+}
+
+/* ---- 会员卡 ---- */
+function t252MemberCardPos() {
+  const U = roomRect().usable;
+  const q = project(U.x + U.w * .8, U.y);
+  return { x: q.x, y: q.y - 118 * view.zoom };
+}
+function drawMemberCardOnWall() {
+  if (state.scene !== "cottage" || state.home.floor === 2) return;
+  const p = t252MemberCardPos();
+  const member = isMemberYard();
+  ctx.save();
+  ctx.translate(p.x, p.y);
+  ctx.rotate(.46);
+  line(ctx, { x: 0, y: -16 }, { x: 0, y: -4 }, "#a8743f", 2);
+  ctx.fillStyle = member ? "#fff1c2" : "#fff8ea";
+  ctx.strokeStyle = member ? "#c9962e" : "rgba(190,160,105,.8)";
+  ctx.lineWidth = 2.4;
+  ctx.beginPath(); ctx.roundRect(-34, -4, 68, 44, 7); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = member ? "#8a5a00" : "#2c5a72";
+  ctx.font = "900 13px sans-serif";
+  ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.fillText(member ? "会员卡" : "成为会员", 0, 13);
+  ctx.fillStyle = member ? "#e0a526" : "#e85d8a";
+  ctx.beginPath(); ctx.arc(0, -4, 4, 0, 7); ctx.fill();
+  ctx.font = "12px sans-serif";
+  ctx.fillText(member ? "👑" : "🎁", 0, 30 - 2);
+  ctx.restore();
+}
+const _t252RenderCottage = renderCottage;
+renderCottage = function (time) {
+  _t252RenderCottage(time);
+  try { drawMemberCardOnWall(); } catch (_) {}
+};
+const _t252HandleCottageClick = handleCottageClick;
+handleCottageClick = function (sx, sy) {
+  if (state.home.floor !== 2 && !state.home.decorateMode && t252LoggedIn() && !visitState) {
+    const p = t252MemberCardPos();
+    if (Math.abs(sx - p.x) < 44 && sy > p.y - 24 && sy < p.y + 52) { openMemberCard(); return; }
+  }
+  return _t252HandleCottageClick(sx, sy);
+};
+
+let t252Decor = null;
+function t252SyncDecor(st) {
+  if (!st || !st.ok || !Array.isArray(st.owned)) return;
+  let changed = false;
+  st.owned.forEach(kind => {
+    if (!T252_DECOR[kind]) return;
+    const id = "member-" + kind;
+    const inWh = state.home.yardWarehouse.some(it => it.id === id || it.kind === kind);
+    const placed = Object.values(state.home.yardLayouts || {}).some(list => Array.isArray(list) && list.some(it => it && (it.id === id || it.kind === kind)));
+    if (!inWh && !placed) {
+      state.home.yardWarehouse.push(enrichYardItem({ id, kind }));
+      changed = true;
+    }
+  });
+  if (changed) { refreshZoneUI(); try { if (window.TownApp && typeof window.TownApp.saveLocalHome === 'function') window.TownApp.saveLocalHome(); } catch (_) {} }
+}
+function openMemberCard() {
+  const ov = t252Panel("t252MemberOverlay", "会员卡");
+  const body = ov.querySelector(".t252Body");
+  body.innerHTML = "<p>加载中…</p>";
+  ov.classList.add("open");
+  Promise.all([
+    t252Rpc("my_membership_status").catch(() => null),
+    t252Rpc("town_member_decor_status").catch(() => null)
+  ]).then(([m, st]) => {
+    t252Decor = st;
+    t252SyncDecor(st);
+    renderMemberCard(m, st);
+  });
+}
+function renderMemberCard(m, st) {
+  const ov = document.getElementById("t252MemberOverlay");
+  if (!ov) return;
+  const body = ov.querySelector(".t252Body");
+  const member = !!(m && m.ok && m.is_member);
+  ov.querySelector("h2").textContent = member ? "会员卡" : "成为会员";
+  ov.querySelector(".sub").textContent = member ? "你的会员权益与到期日" : "开通会员，解锁更多家园权益";
+  const perks = [
+    "地基另一半解锁，整块院子都能布置",
+    "室内扩大一倍，一楼二楼整间全开",
+    "海边、樱花、森林会员庭院风格",
+    "泳池、喷泉、凉亭等会员设施",
+    "每月免费领取 1 件会员专属装饰"
+  ];
+  let html = '<ul style="margin:6px 0 10px 18px;line-height:1.7">' + perks.map(p => "<li>" + p + "</li>").join("") + "</ul>";
+  if (member) {
+    const classes = +(m.classes_per_month || 0);
+    if (classes > 0) html += '<p>套餐含每月 ' + classes + ' 节外教口语课</p>';
+    html += '<p class="t252Expiry"><b>到期日：</b>' + t252Esc(m.expires_day || "") + (m.days_left != null ? "（还剩 " + m.days_left + " 天）" : "") + "</p>";
+    body.innerHTML = html;
+    const box = document.createElement("div");
+    box.style.cssText = "display:flex;gap:10px;flex-wrap:wrap;margin-top:8px";
+    const claimed = !!(st && st.claimed_this_month);
+    [["membermailbox", "会员鎏金信箱"], ["memberwreath", "会员玫瑰花环座"]].forEach(([kind, name]) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "bigAction" + (claimed ? "" : " warm");
+      b.dataset.kind = kind;
+      b.style.flex = "1 1 140px";
+      const owned = st && Array.isArray(st.owned) && st.owned.includes(kind);
+      b.textContent = claimed ? (st.claimed_kind === kind ? "本月已领取" : "本月已领过") : (owned ? "再次领取 · " + name : "免费领取 · " + name);
+      b.disabled = claimed;
+      b.addEventListener("click", () => claimMemberDecor(kind));
+      box.appendChild(b);
+    });
+    body.appendChild(box);
+    const note = document.createElement("p");
+    note.style.cssText = "font-size:12px;opacity:.8;margin-top:6px";
+    note.textContent = "每月可免费领 1 件，不消耗金币。领到的装饰在院子「布置」仓库里。";
+    body.appendChild(note);
+  } else {
+    html += '<p>成为会员后，每月可免费领取 1 件会员专属装饰。</p>';
+    body.innerHTML = html;
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "bigAction warm t252Join";
+    b.textContent = "成为会员";
+    b.addEventListener("click", () => {
+      ov.classList.remove("open");
+      if (window.TownApp && typeof window.TownApp.onOpenMembership === "function") window.TownApp.onOpenMembership("member-card");
+    });
+    body.appendChild(b);
+  }
+}
+function claimMemberDecor(kind) {
+  t252Rpc("town_member_decor_claim", { p_kind: kind }).then(r => {
+    if (!r || r.ok === false) {
+      const e = r && r.error;
+      toast(e === "already_claimed" ? "本月已经领取过会员装饰了" : e === "members_only" ? "会员装饰仅限会员领取" : "领取失败，请稍后再试");
+    } else {
+      toast("领取成功：「" + (T252_DECOR[kind] ? T252_DECOR[kind].name : kind) + "」已放进院子仓库");
+    }
+    return t252Rpc("town_member_decor_status").then(st => {
+      t252Decor = st; t252SyncDecor(st);
+      return t252Rpc("my_membership_status").then(m => renderMemberCard(m, st));
+    });
+  }).catch(() => toast("网络开小差了，请稍后再试"));
+}
+function t252LoadDecor() {
+  if (!t252LoggedIn()) return;
+  t252Rpc("town_member_decor_status").then(st => { t252Decor = st; t252SyncDecor(st); }).catch(() => {});
+}
+setTimeout(t252LoadDecor, 4000);
+setTimeout(t252LoadDecor, 9000);
+
 })();
     return window.TownApp;
   }

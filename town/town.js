@@ -432,6 +432,7 @@
 
     if (window.TLMiaTown && typeof window.TLMiaTown.mount === "function") {
       window.TLMiaTown.mount(root);
+    if (window.TownApp) window.TownApp.saveLocalHome = saveLocalHome;
     }
 
     if (!$("ttBackStreet")) {
