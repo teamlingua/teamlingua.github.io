@@ -875,7 +875,14 @@
     var modes = $('tl69Modes');
     if (homeModesMarker && homeModesMarker.parentNode) {
       var parent = homeModesMarker.parentNode;
-      if (modes && $('tl212Home') && $('tl212Home').contains(modes)) parent.insertBefore(modes, homeModesMarker);
+      if (modes && $('tl212Home') && $('tl212Home').contains(modes)) {
+        parent.insertBefore(modes, homeModesMarker);
+        var home = $('tl212Home');
+        var ov = home.querySelector(':scope > #r104Overall');
+        if (ov) parent.insertBefore(ov, modes);
+        var entries = home.querySelector(':scope > .tl99-entries');
+        if (entries) modes.insertAdjacentElement('afterend', entries);
+      }
       parent.removeChild(homeModesMarker);
     }
     homeModesMarker = null;
