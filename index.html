@@ -3377,6 +3377,12 @@ body.tl69 button.bg-indigo-600:not([id^="speedBtn_"]),body.tl69 button.bg-violet
 #tl69Tabs{display:none}
 #tl69Tabs button{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:3px;color:#C4A990;font-size:10px;font-weight:800;letter-spacing:.01em;background:none;border:0;cursor:pointer;padding-top:6px;font-family:var(--tlf)}
 #tl69Tabs button.on{color:var(--green)}
+#tl69Side .nav a.tl-checkin-nav{display:flex;align-items:center;gap:10px;height:40px;padding:0 12px;border-radius:14px;font-size:14px;font-weight:800;color:var(--ink-2);text-decoration:none;box-sizing:border-box}
+#tl69Side .nav a.tl-checkin-nav svg{color:var(--muted)}
+#tl69Side .nav a.tl-checkin-nav:hover{background:var(--green-soft)}
+#tl69Tabs a.tl-checkin-nav{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:3px;color:#C4A990;font-size:10px;font-weight:800;text-decoration:none;padding-top:6px;min-width:0;white-space:nowrap}
+#tlHomeCheckin{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:12px 0;padding:12px 16px;border-radius:16px;background:#ecfdf5;border:1px solid #bbf7d0;color:#166534;text-decoration:none;font-weight:800;font-size:14px;grid-column:1/-1}
+#tlHomeCheckin[hidden]{display:none!important}
 
 /* ---- pet view (03-left) ---- */
 .tl69-show{height:170px;border-radius:24px;border:1.5px solid var(--line);background:radial-gradient(260px 150px at 50% 40%,rgba(255,255,255,.95),transparent 70%),linear-gradient(180deg,#FFF6E4 0%,#FDE8C4 100%);display:grid;place-items:center;overflow:hidden;box-shadow:var(--shadow),0 4px 0 #F0E6D2;position:relative}
@@ -5989,10 +5995,84 @@ body.theme-b.tl-theme-mint #tl69Rail { background: rgba(240, 253, 244, .78) !imp
             return '';
         }
 
+
+        const tlAuthNext = (function () {
+            try {
+                const raw = new URLSearchParams(location.search).get('next');
+                if (!raw || raw[0] !== '/' || raw[1] === '/' || raw.indexOf('\\') !== -1) return '';
+                if (/[\u0000-\u001f\u007f]/.test(raw)) return '';
+                const u = new URL(raw, location.origin);
+                if (u.origin !== location.origin || u.pathname[0] !== '/' || u.pathname[1] === '/') return '';
+                return u.pathname + u.search + u.hash;
+            } catch (_) { return ''; }
+        })();
+        function tlAfterExplicitAuth() {
+            if (tlReturnAfterAuth()) return true;
+            if (!appState.currentUser || tlAuthNext) return false;
+            // A specific destination (for example a membership hash) takes precedence.
+            if (location.hash === '#qiqi499' || sessionStorage.getItem('qq499_pending_buy')) return false;
+            try {
+                const u = new URL(location.href);
+                u.searchParams.delete('auth');
+                history.replaceState(history.state, '', u.pathname + u.search + u.hash);
+            } catch (_) {}
+            let tries = 0;
+            const timer = setInterval(function () {
+                tries++;
+                if (typeof window.tlTownOpen === 'function') {
+                    clearInterval(timer);
+                    window.tlTownOpen();
+                } else if (tries > 40) clearInterval(timer);
+            }, 100);
+            if (typeof window.tl69SetTab === 'function') window.tl69SetTab('pet');
+            return false;
+        }
+        const tlIsReload = (function () {
+            try { const n = performance.getEntriesByType('navigation')[0]; return !!n && n.type === 'reload'; } catch (_) { return false; }
+        })();
+        const tlWasEmailCallback = (function () {
+            try {
+                const q = new URLSearchParams(location.search), h = new URLSearchParams(location.hash.slice(1));
+                return q.has('code') || q.has('token_hash') || h.has('access_token') || q.has('type') || h.has('type');
+            } catch (_) { return false; }
+        })();
+        function tlReturnAfterAuth() {
+            if (!tlAuthNext || !appState.currentUser) return false;
+            const view = new URLSearchParams(location.search).get('fromCheckin');
+            if (view === 'subscribe') {
+                if (typeof window.qq499Open === 'function' && !sessionStorage.getItem('qq499_pending_buy')) window.qq499Open();
+                return false;
+            }
+            if (view === 'practice' || view === 'home' || view === 'town') return false;
+            location.replace(tlAuthNext);
+            return true;
+        }
+        (function () {
+            const p = new URLSearchParams(location.search);
+            if (!tlAuthNext) return;
+            const mode = p.get('auth');
+            if (mode !== 'register' && mode !== 'login') return;
+            let tries = 0;
+            const timer = setInterval(function () {
+                tries++;
+                if (appState.currentUser || tries > 40) { clearInterval(timer); return; }
+                if (typeof window.tl69OpenAuth === 'function') {
+                    clearInterval(timer);
+                    window.tl69OpenAuth(mode);
+                }
+            }, 250);
+        })();
+
         function getAuthRedirectTo() {
             // Never hardcode localhost. Use the current origin so confirmation
             // links work after the page is deployed to any https host (e.g. Netlify).
-            return getPublicAppUrl() || undefined;
+            const base = getPublicAppUrl();
+            if (base && tlAuthNext) {
+                const u = new URL(base);
+                u.searchParams.set('next', tlAuthNext);
+                return u.toString();
+            }
+            return base || undefined;
         }
 
         function getShareUrl() {
@@ -10595,9 +10675,27 @@ body.theme-b.tl-theme-mint #tl69Rail { background: rgba(240, 253, 244, .78) !imp
         window.buildPetWordGameQuestion = buildPetWordGameQuestion;
 
         function renderPetFoodButtons(points) {
+            const serverPrices = window.tlShopPricesData;
+            if (!serverPrices && !window.tlFoodPricesLoading && typeof window.tlLoadShopPrices === 'function') {
+                window.tlFoodPricesLoading = true;
+                setTimeout(function () {
+                    window.tlLoadShopPrices(false).then(function () {
+                        window.tlFoodPricesLoading = false;
+                        const grid = document.getElementById('petCareGrid');
+                        if (grid && appState.currentUser) {
+                            const snack = document.getElementById('petBuySnack'), meal = document.getElementById('petBuyMeal');
+                            const wrap = document.createElement('template');
+                            wrap.innerHTML = renderPetFoodButtons(appState.currentUser.points || 0);
+                            const fresh = Array.from(wrap.content.children);
+                            if (snack && fresh[0]) snack.replaceWith(fresh[0]);
+                            if (meal && fresh[1]) meal.replaceWith(fresh[1]);
+                        }
+                    }).catch(function () { window.tlFoodPricesLoading = false; });
+                }, 0);
+            }
             const items = [
-                { id: 'snack', title: t("🍪 小零食"), detail: t("5 积分 · 饱食 +15 · 心情 +5"), cost: 5 },
-                { id: 'meal', title: t("🍲 营养餐"), detail: t("15 积分 · 饱食 +50 · 心情 +8，不饿时成长 +20"), cost: 15 }
+                { id: 'snack', title: t("🍪 小零食"), detail: (serverPrices ? serverPrices.feed : "—") + " 积分 · 饱食 +15 · 心情 +5", cost: serverPrices ? Number(serverPrices.feed) : Infinity },
+                { id: 'meal', title: t("🍲 营养餐"), detail: (serverPrices ? serverPrices.meal : "—") + " 积分 · 饱食 +50 · 心情 +8，不饿时成长 +20", cost: serverPrices ? Number(serverPrices.meal) : Infinity }
             ];
             return items.map(function (item) {
                 const info = purchaseTitleFloorInfo(points, item.cost, appState.currentUser);
@@ -12044,6 +12142,7 @@ body.theme-b.tl-theme-mint #tl69Rail { background: rgba(240, 253, 244, .78) !imp
                             await enterSession(true);
                             if (appState.currentUser) {
                                 postTeamActivity(appState.currentUser.name, appState.currentUser.color, t("刚刚注册加入了 TeamLingua 英语共学监督队！🎉"), 'system');
+                                tlAfterExplicitAuth();
                             }
                         } else {
                             const { error } = await sb.auth.signInWithPassword({ email, password });
@@ -12061,6 +12160,7 @@ body.theme-b.tl-theme-mint #tl69Rail { background: rgba(240, 253, 244, .78) !imp
                                 return;
                             }
                             await enterSession(false);
+                            tlAfterExplicitAuth();
                         }
                     } catch (err) {
                         showToast(t("账号操作失败：") + (err.message || err), 'error');
@@ -12114,6 +12214,7 @@ body.theme-b.tl-theme-mint #tl69Rail { background: rgba(240, 253, 244, .78) !imp
 
 
         function syncCurrentUserToUI() {
+            try { window.dispatchEvent(new Event('tl-session-sync')); } catch (_) {}
             updateInviteLeaderboardBanner();
             const u = appState.currentUser;
             if (!u) return;
@@ -16427,6 +16528,7 @@ body.theme-b.tl-theme-mint #tl69Rail { background: rgba(240, 253, 244, .78) !imp
                         try {
                             window.__bfRestoring = true; /* bf91 */
                             await enterSession(false);
+                            if (!tlIsReload) tlReturnAfterAuth();
                         } catch (e) {
                             console.error('恢复会话失败:', e);
                             showToast(t("自动登录失败，请重新登录：") + (e.message || e), 'warning');
@@ -16457,6 +16559,62 @@ body.theme-b.tl-theme-mint #tl69Rail { background: rgba(240, 253, 244, .78) !imp
                 console.error('应用初始化异常:', err);
             }
         }
+
+
+        /* Restore the shared session on every main-site page without waiting for the main site's longer startup. */
+        (function () {
+            if (!sb) return;
+            let cancelled = false;
+            const key = 'sb-abcwiryhsqenehhrvojs-auth-token';
+            function storedId() {
+                try {
+                    const s = JSON.parse(localStorage.getItem(key) || 'null');
+                    return s && s.user && s.user.id || null;
+                } catch (_) { return null; }
+            }
+            sb.auth.onAuthStateChange(ev => { if (ev === 'SIGNED_OUT') cancelled = true; });
+
+            async function restoreTownSession() {
+                for (let attempt = 0; attempt < 3; attempt++) {
+                    if (cancelled || appState.currentUser || document.getElementById('tlLogoutCover')) return;
+                    const initialId = storedId();
+                    if (!initialId) return;
+                    try {
+                        const { data: userData, error: userError } = await sb.auth.getUser();
+                        if (userError || !userData || !userData.user) throw userError || new Error('no user');
+                        const id = userData.user.id;
+                        const [prof, points] = await Promise.all([
+                            sb.from('profiles').select('*').eq('id', id).maybeSingle(),
+                            Promise.resolve(sb.rpc('tl85_my_points_status')).catch(() => null)
+                        ]);
+                        if (prof.error) throw prof.error;
+                        if (cancelled || appState.currentUser || storedId() !== id || document.getElementById('tlLogoutCover')) return;
+                        if (!prof.data) return;
+                        if (points && points.data && points.data.points_blocked) appState.tl85PointsBlockedUid = id;
+                        appState.currentUser = profileToMember(prof.data);
+                        window.tlTownSessionRestored = id;
+                        if (tlAuthNext && !tlIsReload) {
+                            setTimeout(function () { tlReturnAfterAuth(); }, 0);
+                        }
+                        try {
+                            const lm = document.getElementById('loginModal');
+                            if (lm && !new URLSearchParams(location.search).get('auth')) lm.classList.add('hidden');
+                            syncCurrentUserToUI();
+                            if (typeof window.tl69Schedule === 'function') window.tl69Schedule();
+                            const landing = document.getElementById('tl69Landing');
+                            if (landing) landing.style.display = 'none';
+                            document.body.classList.remove('tl69-landing');
+                        } catch (e) { console.warn('[session] profile UI', e && e.message); }
+                        return;
+                    } catch (e) {
+                        if (attempt < 2) await new Promise(r => setTimeout(r, 700 * (attempt + 1)));
+                        else console.warn('[town] session restore', e && e.message);
+                    }
+                }
+            }
+            if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', restoreTownSession);
+            else setTimeout(restoreTownSession, 0);
+        })();
 
         if (document.readyState === 'loading') {
             document.addEventListener('DOMContentLoaded', bootApp);
@@ -18535,7 +18693,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   function petImg(p) { try { if (p && window.petImageSrc) return window.petImageSrc(p.species, p.stage) || CAT; } catch (_) {} return CAT; }
 
   /* ---------------- builders ---------------- */
-  function navBtns(tag) { return [['learn', '学习'], ['pet', '小镇'], ['chat', '聊天室'], ['partner', '搭档'], ['me', '我的']] /* town: Home tab opens the walkable town */.map(function (x) { return '<button type="button" data-tl69-tab="' + x[0] + '">' + I[x[0]] + '<span data-i18n="' + x[1] + '">' + esc(T(x[1])) + '</span></button>'; }).join(''); }
+  function navBtns(tag) { return [['learn', '学习'], ['pet', '小镇'], ['chat', '聊天室'], ['partner', '搭档'], ['checkin', '组队打卡'], ['me', '我的']] /* town: Home tab opens the walkable town */.map(function (x) { if (x[0] === 'checkin') return '<a href="/checkin/" class="tl-checkin-nav"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18m-13 5 3 3 5-5"/></svg><span data-i18n="组队打卡">' + esc(T('组队打卡')) + '</span></a>'; return '<button type="button" data-tl69-tab="' + x[0] + '">' + I[x[0]] + '<span data-i18n="' + x[1] + '">' + esc(T(x[1])) + '</span></button>'; }).join(''); }
   function langMenu() { var L = lang(); return '<div class="tl69-langmenu">' + LANGS.map(function (x) { return '<button type="button" data-tl69-lang="' + x[0] + '" class="' + (x[0] === L ? 'on' : '') + '">' + x[1] + '</button>'; }).join('') + '</div>'; }
 
   function buildShell() {
@@ -18557,6 +18715,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       '<div class="chips"><span class="tl69-pill" id="tl69Streak"></span><span class="tl69-pill" id="tl69Pts"></span><button type="button" class="tl69-pill clock" id="tl69Pomo" aria-label="Pomodoro">' + I.clock + '</button></div></div>' +
       '<div id="tl69Goal" class="tl69-card"><div id="tl69GoalRing"></div><div class="gt" data-i18n="今日目标">' + esc(T('今日目标')) + '</div><div class="gs" id="tl69GoalS"></div>' +
       '<button type="button" class="tl69-btn" id="tl69Go"><span data-i18n="继续练习">' + esc(T('继续练习')) + '</span>' + I.arrow + '</button></div>' +
+      '<a id="tlHomeCheckin" href="/checkin/" hidden><span>✅ 组队打卡</span><span style="font-weight:600">和队友一起坚持 →</span></a>' +
       '<div id="tl69Modes">' + modes.map(function (m) { return '<button type="button" class="tl69-pill" data-tl69-mode="' + m[0] + '" data-i18n="' + m[1] + '">' + esc(T(m[1])) + '</button>'; }).join('') + '</div>' +
       '<div id="tl69CatRow">' + img(CAT, '') + '<div class="tl69-bubble"><span data-i18n="答对就能喂我吃零食啦～">' + esc(T('答对就能喂我吃零食啦～')) + '</span><small><span data-i18n="今日一词">' + esc(T('今日一词')) + '</span> · <em class="tl69-word"></em></small><span class="tail"></span></div></div>' +
       '</div>'), chrome || quiz);
@@ -18581,6 +18740,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     var u = me(), h = new Date().getHours(), L = lang();
     var hi = h < 11 ? '早上好' : (h < 13 ? '中午好' : (h < 18 ? '下午好' : '晚上好'));
     var nm = u ? u.name : T('同学');
+    if ($('tlHomeCheckin')) $('tlHomeCheckin').hidden = !u;
     if ($('tl69Hi')) $('tl69Hi').textContent = T(hi) + (L === 'zh' ? '，' : ', ') + nm;
     var d = new Date();
     try { $('tl69Date').textContent = L === 'zh' ? (d.getMonth() + 1) + ' 月 ' + d.getDate() + ' 日 · 星期' + '日一二三四五六'[d.getDay()] : d.toLocaleDateString(L, { weekday: 'long', month: 'long', day: 'numeric' }); } catch (_) {}
@@ -18742,6 +18902,23 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     document.body.classList.remove('tl69-focus');
     document.querySelectorAll('[data-tl69-tab]').forEach(function (b) { if (b.tagName === 'BUTTON') b.classList.toggle('on', b.getAttribute('data-tl69-tab') === t); });
     try { sessionStorage.setItem('tl69_tab', t); } catch (_) {}
+    if (window.tl69TabsReady) {
+      try {
+        var route = new URL(location.href);
+        if (t === 'pet') {
+          if (route.searchParams.get('town') !== '1' && route.searchParams.get('town') !== 'yard') route.searchParams.set('town', '1');
+          route.searchParams.delete('tab');
+        } else {
+          if (route.searchParams.get('town') === '1' || route.searchParams.get('town') === 'yard') {
+            route.searchParams.delete('town');
+            route.searchParams.delete('open');
+          }
+          route.searchParams.set('tab', t);
+        }
+        var nextRoute = route.pathname + route.search + route.hash;
+        if (nextRoute !== location.pathname + location.search + location.hash) history.replaceState(history.state, '', nextRoute);
+      } catch (_) {}
+    }
     if (t === 'pet') {
       var modal = $('petNavModal'); if (modal && !modal.classList.contains('hidden')) call('closePetFromNav');
       var slot = $('petPanelSlot'), panel = $('petPanel'); if (slot && panel && panel.parentNode !== slot) slot.appendChild(panel);
@@ -18884,7 +19061,13 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     if (ok) try { bind(); } catch (e) { console.warn('[r69] bind', e); }
     try { buildLanding(); } catch (e) { console.warn('[r69] landing', e); }
     var start = 'learn'; try { start = sessionStorage.getItem('tl69_tab') || 'learn'; } catch (_) {}
+    var initialRoute = new URLSearchParams(location.search);
+    var routeTab = initialRoute.get('tab');
+    if (initialRoute.get('town') === '1' || initialRoute.get('town') === 'yard') start = 'pet';
+    else if (['learn', 'chat', 'partner', 'me'].indexOf(routeTab) >= 0) start = routeTab;
+    else if (location.hash === '#qiqi499' || initialRoute.get('fromCheckin') === 'practice' || initialRoute.get('fromCheckin') === 'home') start = 'learn';
     setTab(start);
+    window.tl69TabsReady = true;
     // language switches (from any switcher) re-render the clean UI
     var os = window.setLang;
     if (typeof os === 'function' && !os.__r69) { var ws = function () { var r = os.apply(this, arguments); try { rebuildLangUI(); renderAll(); } catch (_) {} return r; }; ws.__r69 = true; window.setLang = ws; }
@@ -20581,7 +20764,7 @@ body.tl69 #tl72PetSheet{z-index:90 !important}
   /* root cause of 错题本 back always landing on 学习: r71 read window.tl69GetTab, which never existed */
   if (typeof window.tl69GetTab !== 'function') {
     window.tl69GetTab = function () {
-      var m = (document.body.className || '').match(/tl69-tab-(learn|pet|partner|me)/);
+      var m = (document.body.className || '').match(/tl69-tab-(learn|pet|chat|partner|me)/);
       return m ? m[1] : 'learn';
     };
   }
@@ -33101,7 +33284,7 @@ body.tl69 #tl69RPet{display:none !important}
   var LOOK = null;
   function lookup() {
     if (LOOK) return Promise.resolve(LOOK);
-    return fetch('words/data/lookup.json?v=92.3').then(function (r) { return r.ok ? r.json() : {}; }).then(function (d) { LOOK = d || {}; return LOOK; }).catch(function () { LOOK = {}; return LOOK; });
+    return fetch('words/data/lookup.json?v=92.3-pte1').then(function (r) { return r.ok ? r.json() : {}; }).then(function (d) { LOOK = d || {}; return LOOK; }).catch(function () { LOOK = {}; return LOOK; });
   }
   function savedKeys(keys) {
     var u = user(), c = sb(); if (!u || !c || !keys.length) return Promise.resolve({});
@@ -33172,7 +33355,7 @@ body.tl69 #tl69RPet{display:none !important}
 <style id="cr93Css">
 /* cr93-chatroom: 公共聊天室（自由走动）+ 私聊 + 我的形象。只在 body.tl69-tab-chat 时显示 #crPage。 */
 #tl69Tabs [data-tl69-tab="pet"],#tl69Side [data-tl69-tab="pet"]{display:flex !important}
-@media (max-width:768px){#tl69Tabs{grid-template-columns:repeat(5,1fr) !important;padding-left:2px !important;padding-right:2px !important}#tl69Tabs button{min-width:0;white-space:nowrap}}
+@media (max-width:768px){#tl69Tabs{grid-template-columns:repeat(6,1fr) !important;padding-left:2px !important;padding-right:2px !important}#tl69Tabs button{min-width:0;white-space:nowrap}}
 body.tl69-tab-chat{overflow:hidden !important}
 #crPage{--cr-line:#EFE6D5;--cr-ink:#3F2F1E;--cr-ink2:#5C4A36;--cr-mut:#8A7460;--cr-mut2:#B89F86;--cr-g:#16A34A;--cr-g2:#22C55E;--cr-gd:#15803D;--cr-gs:#E6F9EE;--cr-hs:#FEF3C7;
   display:none;position:fixed;z-index:35;left:0;right:0;top:0;bottom:calc(62px + env(safe-area-inset-bottom));background:radial-gradient(800px 420px at 40% -8%,rgba(254,243,199,.9),transparent 60%),#FFFBF2;color:var(--cr-ink);font-family:var(--tlf,"Nunito","PingFang SC","Microsoft YaHei",sans-serif);flex-direction:column;overflow:hidden}
@@ -34978,6 +35161,21 @@ window.CR_ASSET_BASE = window.CR_ASSET_BASE || "cr/";
   }
 
   /* ---------------- tab integration ---------------- */
+  function resumeChatAfterLogin() {
+    if (S.open && me() && document.body.classList.contains('tl69-tab-chat')) {
+      var st = $('crState');
+      if (st && !st.hidden && st.textContent.indexOf(T('登录后就能进聊天室')) >= 0) open();
+    }
+  }
+  window.addEventListener('tl-session-sync', function () { setTimeout(resumeChatAfterLogin, 0); });
+  sbWatchChatSession();
+  function sbWatchChatSession() {
+    var n = 0;
+    var timer = setInterval(function () {
+      resumeChatAfterLogin();
+      if (++n >= 240) clearInterval(timer);
+    }, 500);
+  }
   function onTab(t) { if (t === 'chat') open(); else close(); }
   function wrapSetTab() {
     if (typeof window.tl69SetTab !== 'function' || window.tl69SetTab.__cr93) return !!window.tl69SetTab;
@@ -35654,6 +35852,7 @@ window.CR_ASSET_BASE = window.CR_ASSET_BASE || "cr/";
     var sess = null; try { var r = await c.auth.getSession(); sess = r && r.data && r.data.session; } catch (_) {}
     if (!sess || !sess.access_token) { askLogin(); return; }
     var body = btn.hasAttribute('data-tlpay-item') ? { item: btn.getAttribute('data-tlpay-item') } : { tier: btn.getAttribute('data-tlpay-tier'), period: btn.getAttribute('data-tlpay-period') };
+    if (window.tlCheckinReturn) body.return_to = window.tlCheckinReturn;
     var old = btn.textContent; btn.disabled = true; btn.textContent = T('paying');
     try {
       var res = await fetch(PAY_URL, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + sess.access_token, 'apikey': PAY_KEY }, body: JSON.stringify(body) });
@@ -39432,7 +39631,7 @@ html[lang^="th"] [data-pw1-entry] .t2::after{content:"สำหรับสม�
     document.documentElement.style.overflow = 'hidden';
     try { if (typeof window.tl212RefreshTrialBox === 'function') window.tl212RefreshTrialBox(); } catch (_) {}
   }
-  function close() { var ov = document.getElementById('qq499Ov'); ov.hidden = true; document.documentElement.style.overflow = ''; if (location.hash === '#qiqi499') { try { history.replaceState(null, '', location.pathname + location.search); } catch (_) {} } }
+  function close() { var ov = document.getElementById('qq499Ov'); if (ov && !ov.hidden && window.tlCloseSubscriptionToCheckin) window.tlCloseSubscriptionToCheckin(); ov.hidden = true; document.documentElement.style.overflow = ''; if (location.hash === '#qiqi499') { try { history.replaceState(null, '', location.pathname + location.search); } catch (_) {} } }
   window.qq499Open = open;
   document.addEventListener('click', function (e) {
     var el = e.target && e.target.closest ? e.target.closest('#pw1Qiqi [data-pw1="join"], #pw1Mem [data-pw1="join"], #pw1Mem [data-r99="sub"], #qq499Ov [data-qq499="close"]') : null;
@@ -39487,7 +39686,7 @@ html[lang^="th"] [data-pw1-entry] .t2::after{content:"สำหรับสม�
       var sess = null; try { var r = await window.sb.auth.getSession(); sess = r && r.data && r.data.session; } catch (_) {}
       if (!sess || !sess.access_token) { showLogin(); return; }
       toast(ST().paying);
-      var res = await fetch(PAY_URL, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + sess.access_token, 'apikey': PAY_KEY }, body: JSON.stringify({ item: PLANS[planSel].item }) });
+      var res = await fetch(PAY_URL, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + sess.access_token, 'apikey': PAY_KEY }, body: JSON.stringify(window.tlCheckinReturn ? { item: PLANS[planSel].item, return_to: window.tlCheckinReturn } : { item: PLANS[planSel].item }) });
       var j = await res.json().catch(function () { return {}; });
       if (res.status === 401) { showLogin(); return; } /* launch: 已登录但会话失效时不再记待购买，避免反复请求 */
       if (!res.ok || !j || !j.url) throw new Error('checkout');
@@ -39682,9 +39881,10 @@ html[lang^="th"] [data-pw1-entry] .t2::after{content:"สำหรับสม�
 <script src="farm/farm.js?v=t254" defer></script>
 <!-- town-home: walkable Sims-style town replaces the Home street; yards still use farm -->
 <link rel="stylesheet" href="town/town.css?v=t254d">
-<script src="town/mia-town.js?v=t254c" defer></script>
+<script src="town/shop-prices.js?v=t250shop" defer></script>
+<script src="town/mia-town.js?v=t250shop" defer></script>
 <link rel="stylesheet" href="town/pet-park.css?v=t240">
-<script src="town/town.js?v=t254c" defer></script>
+<script src="town/town.js?v=t250shop" defer></script>
 <script src="town/town-presence.js?v=t247" defer></script>
 <script src="town/pet-park.js?v=t223" defer></script>
 <script id="t205-shared-feed">/* t205: 搭档共享院里「喂食」喂的是共养宠物（partner_feed_pet，不扣积分），原来误走个人宠物买食物 buy_pet_food（扣积分、只加个人宠物饱食度） */
@@ -40227,4 +40427,129 @@ html[lang^="th"] [data-pw1-entry] .t2::after{content:"สำหรับสม�
     applyTheme(b.getAttribute('data-tl239-theme'));
   });
 })();</script>
+<script>
+(function () {
+  try {
+    var q = new URLSearchParams(location.search);
+    var raw = q.get('next');
+    var view = q.get('fromCheckin');
+    if (!view || !raw || raw.indexOf('/checkin/') !== 0 && view !== 'town') {
+      if (!view) return;
+    }
+    if (!view || !raw) return;
+    if (raw.charAt(0) !== '/' || raw.charAt(1) === '/' || raw.indexOf('\\') >= 0) return;
+    var u = new URL(raw, location.origin);
+    if (u.origin !== location.origin || u.pathname.indexOf('/checkin/') !== 0) return;
+    var back = u.pathname + u.search + u.hash;
+    window.tlCheckinReturn = back;
+    var initialHash = location.hash;
+
+    function goBack() { location.assign(back); }
+    window.tlGoBackToCheckin = goBack;
+
+    function openTarget() {
+      if (view === 'subscribe') {
+        if (typeof window.qq499Open === 'function') { window.qq499Open(); return true; }
+        return false;
+      }
+      if (view === 'practice') {
+        if (typeof window.tl69SetTab !== 'function') return false;
+        var nav = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
+        if (nav && nav.type === 'reload') return true;
+        if (window.tlTown && window.tlTown.close) window.tlTown.close();
+        window.tl69SetTab('learn');
+        if (typeof window.setPracticeTab === 'function') window.setPracticeTab('practice', { noLoad: true });
+        var L = document.getElementById('tl69Landing');
+        if (L && window.appState && window.appState.currentUser) L.style.display = 'none';
+        return true;
+      }
+      return true;
+    }
+
+    function addBar() {
+      if (document.getElementById('tlCheckinReturnBar')) return;
+      var a = document.createElement('a');
+      a.id = 'tlCheckinReturnBar';
+      a.href = back;
+      a.textContent = '‹ 返回组队打卡';
+      a.style.cssText = 'position:fixed;left:12px;top:calc(8px + env(safe-area-inset-top));z-index:2147483647;background:#15803d;color:#fff;padding:7px 12px;border-radius:999px;font:700 13px/1.3 system-ui,sans-serif;text-decoration:none;box-shadow:0 2px 10px rgba(0,0,0,.2);margin:0';
+      if (location.pathname.indexOf('/words/') === 0) {
+        a.style.top = 'auto';
+        a.style.bottom = 'calc(16px + env(safe-area-inset-bottom))';
+      }
+      document.body.appendChild(a);
+      var sub = document.querySelector('#qq499Box .qq499-card');
+      if (view === 'subscribe' && sub) {
+        var s = document.createElement('a');
+        s.id = 'tlCheckinSubscriptionReturn';
+        s.href = back;
+        s.textContent = '‹ 返回组队打卡';
+        s.style.cssText = 'display:block;text-align:center;margin-top:12px;color:#15803d;font-weight:700;padding:8px';
+        sub.appendChild(s);
+      }
+      if (location.pathname.indexOf('/pk/') === 0) {
+        var pk = document.querySelector('a.pkback');
+        if (pk) { pk.href = back; pk.textContent = '‹ 返回组队打卡'; pk.setAttribute('aria-label','返回组队打卡'); }
+      }
+    }
+
+    if (location.pathname.indexOf('/words/') === 0 || location.pathname.indexOf('/pk/') === 0) {
+      document.addEventListener('click', function (e) {
+        var link = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+        if (!link) return;
+        var h = link.getAttribute('href');
+        if (h !== '../' && h !== '/') return;
+        e.preventDefault();
+        var book = location.hash;
+        var dest = '/checkin/';
+        if (location.pathname.indexOf('/words/') === 0 && (link.id === 'wbLogin' || (link.textContent || '').indexOf(window.tlWordLoginText || '去登录') >= 0 || link.parentElement.classList.contains('login'))) {
+          dest = '/?auth=login&fromCheckin=words&next=' + encodeURIComponent(back);
+          // Login should bring the user back to the word book they were studying.
+        }
+        if (dest.indexOf('/?auth=login') === 0) {
+          var wordDest = location.pathname + '?fromCheckin=words&next=' + encodeURIComponent(back) + book;
+          location.assign('/?auth=login&next=' + encodeURIComponent(wordDest));
+        } else {
+          goBack();
+        }
+      }, true);
+    }
+
+    var opened = false, tries = 0, initialFinished = false;
+    function init() {
+      if (!document.body) return;
+      addBar();
+      tries++;
+      if (!opened && openTarget()) opened = true;
+      // Main-site startup can restore a previous tab; reopen the requested destination once the user is ready.
+      if (!initialFinished && window.appState && window.appState.currentUser) {
+        initialFinished = true;
+        setTimeout(function () {
+          if (view === 'subscribe') {
+            var ov = document.getElementById('qq499Ov');
+            if (!ov || !ov.hidden || window.__tlCheckinSubClosed) return;
+          }
+          openTarget();
+        }, 300);
+      }
+      if (tries >= 60) clearInterval(timer);
+    }
+    var timer = setInterval(init, 250);
+    document.addEventListener('DOMContentLoaded', init);
+    if (document.readyState !== 'loading') init();
+
+    if (view === 'subscribe') {
+      window.tlCloseSubscriptionToCheckin = function () { window.__tlCheckinSubClosed = true; };
+      window.addEventListener('click', function (e) {
+        if (!e.target || !e.target.closest) return;
+        if (e.target.closest('#qq499Ov [data-qq499="close"]') || e.target.id === 'qq499Ov') goBack();
+      }, true);
+      window.addEventListener('keydown', function (e) {
+        var ov = document.getElementById('qq499Ov');
+        if (e.key === 'Escape' && ov && !ov.hidden) goBack();
+      }, true);
+    }
+  } catch (e) { console.warn('[checkin return]', e); }
+})();
+</script>
 </body></html>

@@ -3,9 +3,9 @@
   "use strict";
 
   var SHOP = [
-    { k: "seeds", zh: "种子礼包", en: "Seed pack", price: 20, vip: false },
-    { k: "furniture", zh: "随机家具", en: "Random furniture", price: 40, vip: false },
-    { k: "voucher", zh: "搬家券", en: "Relocation voucher", price: 200, vip: false }
+    { k: "seeds", zh: "种子礼包", en: "Seed pack", price: null, vip: false },
+    { k: "furniture", zh: "随机家具", en: "Random furniture", price: null, vip: false },
+    { k: "voucher", zh: "搬家券", en: "Relocation voucher", price: null, vip: false }
   ];
 
   var DIALOGS = {
@@ -1175,6 +1175,7 @@
   function buyItem(k) {
     var it = SHOP.filter(function (x) { return x.k === k; })[0];
     if (!it) return;
+    if (it.price == null) { toast(t("商店价格尚未读取，请稍后重试", "Shop prices are not available yet")); return; }
     if (isPointsBlocked()) { toast(t(COINS_BLOCKED_ZH, COINS_BLOCKED_EN)); return; }
     if (it.vip && !isVip()) { toast(t("仅限会员购买", "VIP only")); return; }
     function localBuy() {
@@ -1215,10 +1216,30 @@
     if (venueKey === "shop") {
       var html = '<h3>小镇商店</h3><p>当前金币：<b id="ttShopBal">' + coinsNow().toLocaleString("en-NZ") + " 金币</b> · 用金币兑换种子、家具和搬家券。</p>";
       SHOP.forEach(function (it) {
-        html += '<div class="row"><button type="button" class="tt-btn' + (it.vip ? " gold" : " pri") + '" data-tt="buy" data-k="' + it.k + '">' + it.zh + " · " + it.price + " 金币</button></div>";
+        it.price = window.tlShopPricesData && window.tlShopPricesData.bundle ? window.tlShopPricesData.bundle[it.k] : null;
+        html += '<div class="row"><button type="button" class="tt-btn' + (it.vip ? " gold" : " pri") + '" data-tt="buy" data-k="' + it.k + '"' + (it.price == null ? " disabled" : "") + '>' + it.zh + " · " + (it.price == null ? "价格读取中…" : it.price + " 金币") + "</button></div>";
       });
+      html += window.tlShopCatalogHTML ? window.tlShopCatalogHTML(window.tlShopPricesData) : "";
+      html += '<p id="tlMapFeedPrice"></p>';
+      html += '<div class="row"><button type="button" class="tt-btn" data-tt="openYardSeeds">去院子种种子</button><button type="button" class="tt-btn" data-tt="openYardFurniture">去院子家具店</button></div>';
       html += '<div class="row"><button type="button" class="tt-btn" data-tt="close">关闭</button></div>';
       openSheet(html);
+      window.tlLoadShopPrices(true).then(function (d) {
+        var sheet = $("ttSheet");
+        if (!sheet || sheet.hidden || !sheet.querySelector("#tlSharedShopCatalog")) return;
+        SHOP.forEach(function (it) {
+          it.price = d.bundle[it.k];
+          var b = sheet.querySelector('[data-tt="buy"][data-k="' + it.k + '"]');
+          if (b) { b.textContent = it.zh + " · " + it.price + " 金币"; b.disabled = it.price == null; }
+        });
+        var catalog = sheet.querySelector("#tlSharedShopCatalog");
+        if (!catalog.querySelector("details")) catalog.outerHTML = window.tlShopCatalogHTML(d);
+        var feed = sheet.querySelector("#tlMapFeedPrice");
+        if (feed) feed.textContent = "宠物饲料（小零食） · " + d.feed + " 金币";
+      }).catch(function () {
+        var catalog = $("tlSharedShopCatalog");
+        if (catalog) catalog.textContent = "商店价格读取失败，请关闭后重试";
+      });
       if (uid()) {
         rpc("dress_get_state").then(function (r) {
           if (r && r.points != null && window.appState && window.appState.currentUser) {
@@ -1614,6 +1635,15 @@
       return;
     }
     if (act === "buy") { buyItem(btn.getAttribute("data-k")); return; }
+    if (act === "openYardSeeds" || act === "openYardFurniture") {
+      closeSheet();
+      var target = new URL(location.href);
+      target.searchParams.set("town", "yard");
+      target.searchParams.set("open", act === "openYardSeeds" ? "plant" : "shop");
+      if (act === "openYardFurniture") sessionStorage.setItem("tl_open_furniture_shop", "1");
+      location.assign(target.pathname + target.search + target.hash);
+      return;
+    }
     if (act === "interview") { closeSheet(); leaveTownThen("/interview/?src=town"); return; }
     if (act === "life") {
       closeSheet();
@@ -1748,7 +1778,7 @@
       if (S.myPlot && S.myPlot.plot_no) {
         openSheet(
           "<h3>搬家到 #" + plotId + (vipPrime(plotId) ? " " + badgeHtml("m") : "") + "？</h3>" +
-          "<p>你目前住在 #" + S.myPlot.plot_no + "。" + (isVip() ? "会员可免费搬家。" : "搬家需要 1 张搬家券（小镇商店 200 金币购买）。") + "</p>" +
+          "<p>你目前住在 #" + S.myPlot.plot_no + "。" + (isVip() ? "会员可免费搬家。" : "搬家需要 1 张搬家券（可在小镇商店购买）。") + "</p>" +
           '<div class="row">' +
           '<button type="button" class="tt-btn pri" data-tt="confirmmove" data-plot="' + plotId + '">确认搬家</button>' +
           '<button type="button" class="tt-btn" data-tt="close">取消</button></div>'
@@ -2481,7 +2511,9 @@
       } else if (target === "plant") {
         window.TownApp.openCheckinPlanting();
       } else if (target === "shop") {
-        window.TownApp.openDecorate("yardShop");
+        var furnitureShop = sessionStorage.getItem("tl_open_furniture_shop") === "1";
+        sessionStorage.removeItem("tl_open_furniture_shop");
+        window.TownApp.openDecorate(furnitureShop ? "furnitureShop" : "yardShop");
       }
       finish();
     }
@@ -2489,6 +2521,27 @@
     function start() { timer = setInterval(tick, 250); }
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);
     else start();
+  })();
+
+  /* Sync the town as soon as the shared session becomes available. */
+  (function () {
+    var town = new URLSearchParams(location.search).get("town");
+    if (town !== "1" && town !== "yard") return;
+    var tries = 0;
+    var timer = setInterval(function () {
+      tries++;
+      var u = uid();
+      if (u && S.open) {
+        if (S.lastStateLoadUid !== u) {
+          watchedUid = u;
+          S.myPlot = null;
+          S.backend = false;
+          loadState(true);
+          connectRealtime();
+        }
+        clearInterval(timer);
+      } else if (tries >= 240) clearInterval(timer);
+    }, 250);
   })();
 
   function watch() {

@@ -7017,7 +7017,7 @@ function buildSeedPanel() {
     meta.textContent = "生长 " + t254cRemain(seed.growSec) + " · 收获 ×" + seed.yield + " · 卖价 " + seed.sell + "/份" + (seed.overnight ? " · 隔夜作物，晚收也不枯萎" : "");
     const price = document.createElement("div"); price.className = "price";
     const costText = t254bFreeSeeds > 0 && typeof window.TownApp.onYardPlant === "function"
-      ? "免费 · 种子包剩 " + t254bFreeSeeds + " 次" : seed.price + " 金币";
+      ? "免费 · 种子包剩 " + t254bFreeSeeds + " 次" : (t250Price("seed", key) == null ? "价格读取中…" : t250Price("seed", key) + " 金币");
     price.textContent = state.home.seedPlotIndex == null ? "点空地后选种 · " + costText
       : "种下 · " + costText;
     card.append(pron, fruit, word, cn, meta, price);
@@ -7027,6 +7027,7 @@ function buildSeedPanel() {
   });
 }
 function openSeedPanel(plotIndex) {
+  t250LoadAndRender();
   exitPaveMode(false);
   state.home.seedPlotIndex = plotIndex == null ? null : plotIndex;
   $("seedTitle").textContent = plotIndex == null ? "菜篮与单词种子" : "选一颗单词种子种下";
@@ -7369,6 +7370,9 @@ function storeSelected() {
 }
 function buyYardItem(catItem) {
   if (!checkCoinsNotBlocked()) return;
+  const currentPrice = t250Price("yard", catItem.kind);
+  if (currentPrice == null) { toast("商店价格尚未读取，请稍后重试"); t250LoadAndRender(); return; }
+  catItem.price = currentPrice;
   if (state.coins < catItem.price) { toast("金币不够啦，先卖菜篮或去市场卖点东西"); return; }
   const finish = r => {
     if (r && r.points != null && Number.isFinite(+r.points)) state.coins = +r.points;
@@ -7388,6 +7392,9 @@ function buyYardItem(catItem) {
 }
 function buyFurniture(catItem) {
   if (!checkCoinsNotBlocked()) return;
+  const currentPrice = t250Price("furniture", catItem.kind);
+  if (currentPrice == null) { toast("商店价格尚未读取，请稍后重试"); t250LoadAndRender(); return; }
+  catItem.price = currentPrice;
   if (state.coins < catItem.price) { toast("金币不够啦，先卖菜篮或去市场卖点东西"); return; }
   const finish = r => {
     if (r && r.points != null && Number.isFinite(+r.points)) state.coins = +r.points;
@@ -7700,6 +7707,8 @@ function catChips(cats, current, onPick) {
   return row;
 }
 function buildDecorate() {
+  // Shared catalog prices are applied before rendering yard and furniture shops.
+  if (window.tlShopPricesData) t250ApplyShopPrices(window.tlShopPricesData);
   rootEl.querySelectorAll("#decorateTabs button").forEach(b =>
     b.classList.toggle("active", b.dataset.dtab === state.home.decorateTab));
   const titles = { arrange: ["布置", state.scene === "cottage"
@@ -7816,9 +7825,13 @@ function buildDecorate() {
     YARD_CATALOG.filter(it => state.home.yardCat === "全部" || it.cat === state.home.yardCat)
       .forEach(item => grid.appendChild(shopCard(item,
         item.cat + " · 占地 " + item.w + "×" + item.d + " · 家园值 +" + item.value,
-        "买下 · " + item.price + " 金币", () => showInfo("确认购买「" + item.name + "」？",
-          "将花费 " + item.price + " 金币，买下后进入院子仓库（家园值 +" + item.value + "）。",
-          "确认买下 · " + item.price + " 金币", () => buyYardItem(item)))));
+        (t250Price("yard", item.kind) == null ? "价格读取中…" : "买下 · " + t250Price("yard", item.kind) + " 金币"), () => {
+          const price = t250Price("yard", item.kind);
+          if (price == null) { toast("商店价格尚未读取，请稍后重试"); t250LoadAndRender(); return; }
+          showInfo("确认购买「" + item.name + "」？",
+          "将花费 " + price + " 金币，买下后进入院子仓库（家园值 +" + item.value + "）。",
+          "确认买下 · " + price + " 金币", () => buyYardItem(item));
+        })));
     body.appendChild(grid);
     body.appendChild(el("p", "ruleNote",
       "买下先进仓库，在布置页摆进院子；摆好后可拖动、旋转、收回。泳池/喷泉/凉亭/许愿树和奢华会员家具是会员专属，普通院子只能摆可用半区。"));
@@ -7830,9 +7843,13 @@ function buildDecorate() {
     FURNITURE_CATALOG.filter(it => state.home.furnitureCat === "全部" || it.cat === state.home.furnitureCat)
       .forEach(item => grid.appendChild(shopCard(item,
         item.cat + " · 家园值 +" + item.value,
-        "买下 · " + item.price + " 金币", () => showInfo("确认购买「" + item.name + "」？",
-          "将花费 " + item.price + " 金币，买下后进入家具仓库（家园值 +" + item.value + "）。",
-          "确认买下 · " + item.price + " 金币", () => buyFurniture(item)))));
+        (t250Price("furniture", item.kind) == null ? "价格读取中…" : "买下 · " + t250Price("furniture", item.kind) + " 金币"), () => {
+          const price = t250Price("furniture", item.kind);
+          if (price == null) { toast("商店价格尚未读取，请稍后重试"); t250LoadAndRender(); return; }
+          showInfo("确认购买「" + item.name + "」？",
+          "将花费 " + price + " 金币，买下后进入家具仓库（家园值 +" + item.value + "）。",
+          "确认买下 · " + price + " 金币", () => buyFurniture(item));
+        })));
     body.appendChild(grid);
     body.appendChild(el("p", "ruleNote",
       "买下先进仓库，进屋后在布置页摆到一楼或二楼；摆好后可拖动、旋转、收回。"));
@@ -7920,11 +7937,71 @@ function buildDecorate() {
       "上架后邻居会来看，成交后金币直接到账并通知你。"));
   }
 }
+function t250ApplyShopPrices(d) {
+  if (!d || !Array.isArray(d.catalog)) return;
+  d.catalog.forEach(function (x) {
+    const price = Number(x.price);
+    if (!Number.isFinite(price)) return;
+    const item = x.type === "seed" ? SEEDS[x.key] : x.type === "furniture" ? furnitureCatalogItem(x.key) : yardCatalogItem(x.key);
+    if (item) {
+      item.price = price;
+      if (x.type === "seed") {
+        if (x.growSec != null) item.growSec = Number(x.growSec);
+        if (x.sell != null) item.sell = Number(x.sell);
+        if (x.yield != null) item.yield = Number(x.yield);
+      }
+    }
+  });
+}
+function t250RefreshShopPrices() {
+  if (typeof window.tlLoadShopPrices !== "function") return;
+  window.tlLoadShopPrices(true).then(function (d) {
+    t250ApplyShopPrices(d);
+    // Update displayed catalog values in place, preserving the current panel.
+    document.querySelectorAll("[data-t250-catalog]").forEach(function (n) {
+      const type = n.getAttribute("data-t250-catalog");
+      const key = n.getAttribute("data-t250-key");
+      const x = d.catalog.find(c => c.type === type && c.key === key);
+      if (x) n.textContent = x.price + " 金币";
+    });
+    document.querySelectorAll("[data-t250-buy]").forEach(function (n) {
+      const type = n.getAttribute("data-t250-buy");
+      const key = n.getAttribute("data-t250-key");
+      const x = d.catalog.find(c => c.type === type && c.key === key);
+      n.textContent = x ? "买下 · " + x.price + " 金币" : "价格暂不可用";
+    });
+  }).catch(function () {});
+}
+function t250LoadAndRender() {
+  if (typeof window.tlLoadShopPrices !== "function") return;
+  window.tlLoadShopPrices(true).then(function (d) {
+    t250ApplyShopPrices(d);
+    const dec = $("decorateOverlay"), seeds = $("seedOverlay");
+    if (dec && dec.classList.contains("open") && (state.home.decorateTab === "yardShop" || state.home.decorateTab === "furnitureShop")) buildDecorate();
+    if (seeds && seeds.classList.contains("open")) buildSeedPanel();
+  }).catch(function () { toast("商店价格读取失败，请稍后重试"); });
+}
+window.addEventListener("tl-shop-prices", function (e) { if (e.detail) t250ApplyShopPrices(e.detail); });
+function t250LoadInitialShopPrices(attempt) {
+  if (typeof window.tlLoadShopPrices !== "function") return;
+  window.tlLoadShopPrices(false).then(t250ApplyShopPrices).catch(function () {
+    if (attempt < 8) setTimeout(function () { t250LoadInitialShopPrices(attempt + 1); }, 1000);
+  });
+}
+if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { t250LoadInitialShopPrices(0); });
+else setTimeout(function () { t250LoadInitialShopPrices(0); }, 0);
+function t250Price(type, key) {
+  const d = window.tlShopPricesData;
+  const x = d && d.catalog.find(c => c.type === type && c.key === key);
+  return x ? Number(x.price) : null;
+}
 function openDecorate(tab) {
+  if (window.tlShopPricesData) t250ApplyShopPrices(window.tlShopPricesData);
   state.home._marketHold = [];
   state.home.decorateTab = tab || "arrange";
   buildDecorate(); openOverlay("decorateOverlay");
   window.TownApp.onDecorate("open", null);
+  t250LoadAndRender();
 }
 /* ---- 会员权益面板：院子锁定半区 / 室内锁定半区 / 会员风格 / 会员设施共用 ---- */
 function openMembership(reason) {

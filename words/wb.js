@@ -3,7 +3,7 @@
   'use strict';
   var SUPABASE_URL = 'https://abcwiryhsqenehhrvojs.supabase.co';
   var SUPABASE_KEY = 'sb_publishable_2AsdeQ-AiXXTCmBOIm8XMA_7X8THyv8';
-  var V = '92.3', NEW_PER_DAY = 10, DUE_CAP = 60, LS_BOOK = 'tl_wb_book', LS_TRY = 'tl_wb_try';
+  var V = '92.3-pte1', NEW_PER_DAY = 10, DUE_CAP = 60, LS_BOOK = 'tl_wb_book', LS_TRY = 'tl_wb_try';
   var sb = null;
   try { sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false } }); } catch (e) { console.warn('[wb] supabase', e && e.message); }
   window.__wbSb = sb;
@@ -58,14 +58,14 @@
     chat: function (c, bg) { return '<span class="ic" style="background:' + bg + ';color:' + c + '"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M5 6.5A2.5 2.5 0 0 1 7.5 4h9A2.5 2.5 0 0 1 19 6.5v6a2.5 2.5 0 0 1-2.5 2.5H11l-4 3.5V15h0.5A2.5 2.5 0 0 1 5 12.5v-6z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 9h6M9 11.8h4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span>'; },
     globe: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.8"/><path d="M3.5 12h17M12 3.5c2.5 2.4 3.6 5.2 3.6 8.5s-1.1 6.1-3.6 8.5c-2.5-2.4-3.6-5.2-3.6-8.5S9.5 5.9 12 3.5z" stroke="currentColor" stroke-width="1.6"/></svg>'
   };
-  var BOOK_STYLE = { daily: ['#16A34A', '#E6F9EE', 'book'], ielts: ['#B45309', '#FEF3C7', 'book'], nz: ['#EA580C', '#FFF3E8', 'book'], phrases: ['#7C3AED', '#F3E8FF', 'chat'] };
+  var BOOK_STYLE = { daily: ['#16A34A', '#E6F9EE', 'book'], ielts: ['#B45309', '#FEF3C7', 'book'], pte: ['#0369A1', '#E0F2FE', 'book'], nz: ['#EA580C', '#FFF3E8', 'book'], phrases: ['#7C3AED', '#F3E8FF', 'chat'] };
 
   /* ---------- state ---------- */
   var S = { user: null, meta: null, books: {}, progress: {}, saved: [], status: null, view: 'home', cur: null, tag: '', listN: 60 };
   window.__wbState = S;
   function bookName(b) { return b ? (b.name[LANG] || b.name.zh) : ''; }
   function bookDesc(b) { return b ? (b.desc[LANG] || b.desc.zh) : ''; }
-  function curBookId() { var id = 'daily'; try { id = localStorage.getItem(LS_BOOK) || 'daily'; } catch (_) {} return /^(daily|ielts|nz|phrases)$/.test(id) ? id : 'daily'; }
+  function curBookId() { var id = 'daily'; try { id = localStorage.getItem(LS_BOOK) || 'daily'; } catch (_) {} return /^(daily|ielts|pte|nz|phrases)$/.test(id) ? id : 'daily'; }
   function setCurBook(id) { try { localStorage.setItem(LS_BOOK, id); } catch (_) {} }
   function fetchJSON(u) { return fetch(u, { cache: 'default' }).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }); }
   function loadMeta() { return S.meta ? Promise.resolve(S.meta) : fetchJSON('data/books.json?v=' + V).then(function (m) { S.meta = m; return m; }); }
