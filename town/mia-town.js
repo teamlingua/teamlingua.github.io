@@ -530,8 +530,8 @@ const SEEDS = {
   blueberry:  { word: "blueberry",  cn: "蓝莓", growSec: 90, price: 14, sell: 11, yield: 3, color: "#5b6dd6", leaf: "#3d8a4c" },
   sunflower:  { word: "sunflower",  cn: "向日葵", growSec: 75, price: 12, sell: 12, yield: 2, color: "#ffc93c", leaf: "#4e9e52" },
   pumpkin:    { word: "pumpkin",    cn: "南瓜", growSec: 120, price: 16, sell: 16, yield: 2, color: "#e8762d", leaf: "#3f9e4d" },
-  nightpea:   { word: "nightpea",   cn: "夜豌豆", growSec: 28800, price: 20, sell: 3860, yield: 1, color: "#6d8f4e", leaf: "#3f9e4d", sprite: "tomato", overnight: true },
-  moonmelon:  { word: "moonmelon",  cn: "月瓜", growSec: 43200, price: 20, sell: 5780, yield: 1, color: "#c9b36a", leaf: "#3f9e4d", sprite: "pumpkin", overnight: true }
+  nightpea:   { word: "nightpea",   cn: "夜豌豆", growSec: 28800, price: 20, sell: 35, yield: 1, color: "#6d8f4e", leaf: "#3f9e4d", sprite: "tomato", overnight: true },
+  moonmelon:  { word: "moonmelon",  cn: "月瓜", growSec: 43200, price: 30, sell: 45, yield: 1, color: "#c9b36a", leaf: "#3f9e4d", sprite: "pumpkin", overnight: true }
 };
 const HOME_THEMES = {
   chinese: { name: "田园小院", desc: "青石小径、绿树繁花与暖光庭院灯，非会员默认", tree: "pine", tree2: "round",
@@ -6861,15 +6861,16 @@ function plantSeed(seedKey) {
     toast("先点一块空地，再选种子种下"); return;
   }
   if (!checkCoinsNotBlocked()) return;
-  if (state.coins < seed.price) { toast("金币不够啦，先卖菜篮或去学习赚金币"); return; }
+  if (state.coins < seed.price && !(t254bFreeSeeds > 0 && typeof window.TownApp.onYardPlant === "function")) { toast("金币不够啦，先卖菜篮或去学习赚金币"); return; }
   const finish = r => {
+    t254bSetFreeSeeds(r);
     if (r && r.points != null && Number.isFinite(+r.points)) state.coins = +r.points;
     else state.coins = Math.max(0, state.coins - seed.price);
     const readyMs = (r && r.ready_at) ? Date.parse(r.ready_at) : (Date.now() + seed.growSec * 1000);
     state.home.plots[i] = { status: "growing", seedKey, thirsty: false, readyAt: readyMs };
     closeOverlay("seedOverlay");
     const fc = farmCenter(); focusHome(fc[0], fc[1]); refreshZoneUI();
-    toast("种下 " + seed.word + "（" + seed.cn + "），" + fmtRemain(seed.growSec) + "后成熟");
+    toast("种下 " + seed.word + "（" + seed.cn + "），" + fmtRemain(seed.growSec) + "后成熟" + (r && r.price === 0 && r.free_seeds != null ? " · 已使用免费种子包" : ""));
     sayBubble("me", seed.word, 4);
     window.TownApp.onPlant(seedKey, i);
   };
@@ -6957,6 +6958,10 @@ function speakWord(word) {
   } else toast("发音：" + word + "（真实音频待接入）");
   window.TownApp.onPronounce(word);
 }
+var t254bFreeSeeds = 0;
+function t254bSetFreeSeeds(d) {
+  if (d && d.ok !== false && d.free_seeds != null) t254bFreeSeeds = Math.max(0, +d.free_seeds || 0);
+}
 function buildSeedPanel() {
   const bar = $("basketBar"); bar.innerHTML = "";
   const wrap = document.createElement("div"); wrap.className = "basketBar";
@@ -6991,8 +6996,10 @@ function buildSeedPanel() {
     const meta = document.createElement("div"); meta.className = "meta";
     meta.textContent = "生长 " + fmtRemain(seed.growSec) + " · 收获 ×" + seed.yield + " · 卖价 " + seed.sell + "/份" + (seed.overnight ? " · 隔夜作物，晚收也不枯萎" : "");
     const price = document.createElement("div"); price.className = "price";
-    price.textContent = state.home.seedPlotIndex == null ? "点空地后选种 · " + seed.price + " 金币"
-      : "种下 · " + seed.price + " 金币";
+    const costText = t254bFreeSeeds > 0 && typeof window.TownApp.onYardPlant === "function"
+      ? "免费 · 种子包剩 " + t254bFreeSeeds + " 次" : seed.price + " 金币";
+    price.textContent = state.home.seedPlotIndex == null ? "点空地后选种 · " + costText
+      : "种下 · " + costText;
     card.append(pron, fruit, word, cn, meta, price);
     card.addEventListener("click", () => plantSeed(key));
     card.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") plantSeed(key); });
@@ -7005,6 +7012,16 @@ function openSeedPanel(plotIndex) {
   $("seedTitle").textContent = plotIndex == null ? "菜篮与单词种子" : "选一颗单词种子种下";
   buildSeedPanel(); openOverlay("seedOverlay");
   window.TownApp.onOpenSeedPanel(state.home.seedPlotIndex);
+  const seedSb = window.sb || window.supabaseClient;
+  if (window.appState && window.appState.currentUser && window.appState.currentUser.id && seedSb && typeof seedSb.rpc === "function") {
+    Promise.resolve(seedSb.rpc("town_yard_signin_status", {})).then(r => {
+      if (!r || r.error) return;
+      const d = r.data;
+      t254bSetFreeSeeds(d);
+      const ov = $("seedOverlay");
+      if (ov && ov.classList.contains("open")) buildSeedPanel();
+    }).catch(() => {});
+  }
 }
 function buildVisitors() {
   rootEl.querySelectorAll("#visitorTabs button").forEach(b =>
@@ -9971,9 +9988,14 @@ function openYardSignin() {
   t252Rpc("town_yard_signin_status").then(d => {
     if (!d || d.ok === false) { body.innerHTML = "<p>请先登录</p>"; return; }
     body.innerHTML = "";
+    t254bSetFreeSeeds(d);
     const p = document.createElement("p");
     p.textContent = "连续签到 " + (+d.streak || 0) + " 天" + (d.signed_today ? " · 今天已签到" : "");
     body.appendChild(p);
+    const free = document.createElement("p");
+    free.className = "t254bFreeSeeds";
+    free.textContent = "可用免费种子包：" + t254bFreeSeeds + "。每个种子包可免费种任意一种作物 1 次，下次播种时自动使用。";
+    body.appendChild(free);
     const b = document.createElement("button");
     b.type = "button";
     b.className = "bigAction warm";
