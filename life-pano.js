@@ -539,12 +539,12 @@
     try {
       var rec = (typeof window.currentPetRecord === 'function' ? window.currentPetRecord() : null) ||
         (window.appState && window.appState.petStatus && window.appState.petStatus.pet) || null;
-      if (rec && rec.name && String(rec.name).trim() && String(rec.name).trim() !== '团团') return true;
+      if (rec && rec.name && String(rec.name).trim()) return true;
     } catch (_) {}
     try {
       if (window.TownApp && typeof window.TownApp.getState === 'function') {
         var tst = window.TownApp.getState();
-        if (tst && tst.home && tst.home.pet && tst.home.pet.adopted && tst.home.pet.name && tst.home.pet.name !== '团团') return true;
+        if (tst && tst.home && tst.home.pet && tst.home.pet.adopted && tst.home.pet.name) return true;
       }
     } catch (_) {}
     try {
@@ -554,7 +554,7 @@
         if (!uidNow || k !== 'tl_home_v3_' + uidNow) continue;
         var h = JSON.parse(localStorage.getItem(k) || 'null');
         var nm = h && h.pet && h.pet.name ? String(h.pet.name).trim() : '';
-        if (nm && nm !== '团团') return true;
+        if (nm) return true;
       }
     } catch (_) {}
     return false;

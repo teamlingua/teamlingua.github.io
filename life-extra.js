@@ -883,7 +883,8 @@
     var el = $('tl213TierBar');
     if (!el) return;
     var st = bonusState;
-    var setNo = currentSetNo(st);
+    /* t261: name the chest the player will open next (oldest unopened), so the home bar matches 「想多练」 */
+    var setNo = (st && st.chests_unopened > 0) ? nextUnopenedNo(st) : currentSetNo(st);
     var tier = tierOfChest(setNo);
     var prog = st && typeof st.progress === 'number' ? Math.max(0, Math.min(SET_SIZE, st.progress)) : 0;
     var pct = Math.round(prog / SET_SIZE * 100);

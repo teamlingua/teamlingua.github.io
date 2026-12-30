@@ -8935,7 +8935,7 @@ function visitHome(info) {
     if (!saved.yardLayouts && !saved.layout && !saved.yardItems) home.yardLayouts = defaultVisitHome({ membership: home.membership || info.membership, zone }).yardLayouts;
     if (!saved.furnitureLayouts && !saved.furniture) home.furnitureLayouts = cloneJson(DEFAULT_HOME_T233.furnitureLayouts);
     if (info.pet && typeof info.pet === "object") home.pet = Object.assign({}, home.pet || {}, info.pet);
-    else if (home.pet && (!home.pet.adopted || home.pet.name === "团团")) home.pet = Object.assign({}, home.pet, { adopted: false, name: "", src: "" });
+    else if (home.pet && !home.pet.adopted) home.pet = Object.assign({}, home.pet, { adopted: false, name: "", src: "" });
   } else {
     home = defaultVisitHome({ membership: info.membership, zone });
   }
@@ -9203,8 +9203,7 @@ window.TownApp = {
       if (h.pet) {
         if ("adopted" in h.pet) state.home.pet.adopted = !!h.pet.adopted;
         if ("name" in h.pet) state.home.pet.name = h.pet.name ? String(h.pet.name).slice(0, 12) : "";
-        if (!("adopted" in h.pet) && h.pet.name && h.pet.name !== "团团") state.home.pet.adopted = true;
-        if (state.home.pet.name === "团团") { state.home.pet.adopted = false; state.home.pet.name = ""; }
+        if (!("adopted" in h.pet) && h.pet.name) state.home.pet.adopted = true;
         if ("src" in h.pet) state.home.pet.src = h.pet.src ? String(h.pet.src) : "";
         if (Number.isFinite(+h.pet.satiety))
           state.home.pet.satiety = clamp(+h.pet.satiety, 0, 100);

@@ -2500,7 +2500,7 @@
         if (!petResult) return;
         if (petResult.error) {
           openFullPetView();
-        } else if (petResult.adopted && petResult.name && petResult.name !== "团团") {
+        } else if (petResult.adopted && petResult.name) {
           var src = petResult.species
             ? "pets3d/pet-" + petResult.species + "-" + (petResult.stage || "baby") + ".webp" : "";
           window.TownApp.setState({ silent: true, home: { pet: {
