@@ -204,8 +204,9 @@
     h += '</div><p class="credit">' + esc(T('「日常高频」以 NGSL 1.2 词表为基础（Browne, Culligan & Phillips, 2013，CC BY-SA 4.0），释义和例句由 TeamLingua 编写。')) +
       ' <a href="https://www.newgeneralservicelist.com/" target="_blank" rel="noopener">newgeneralservicelist.com</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a><br>' + esc(T('其他词库与短语均为 TeamLingua 原创。音标为自动生成的英式音标，仅供参考。')) + '</p></main>';
     app.innerHTML = h;
+    ckPaintBanner();
     $('wbBack').onclick = function () { location.href = '../'; };
-    $('wbStart').onclick = function () { startSession('daily-task'); };
+    $('wbStart').onclick = function () { if (CK) startCheckinSession(); else startSession('daily-task'); };
     $('wbChange').onclick = function () { var el = document.querySelector('.books'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
     $('wbAddOpen').onclick = function () { $('wbAddForm').classList.add('show'); $('wbAddOpen').classList.add('hidden'); $('wbAddW').focus(); };
     $('wbAddCancel').onclick = function () { $('wbAddForm').classList.remove('show'); $('wbAddOpen').classList.remove('hidden'); };
@@ -249,8 +250,9 @@
       if (list.length > S.listN) h += '<button class="btn ghost more" id="wbMore">' + esc(T('加载更多')) + ' (' + (list.length - S.listN) + ')</button>';
       h += '</main>';
       app.innerHTML = h;
+      ckPaintBanner();
       $('wbBack').onclick = function () { S.tag = ''; S.listN = 60; go(''); };
-      $('wbBookGo').onclick = function () { setCurBook(id); startSession('book:' + id); };
+      $('wbBookGo').onclick = function () { setCurBook(id); if (CK) startCheckinSession(); else startSession('book:' + id); };
       if ($('wbMore')) $('wbMore').onclick = function () { S.listN += 120; renderBook(id); };
       Array.prototype.forEach.call(document.querySelectorAll('[data-tag]'), function (x) { x.onclick = function () { S.tag = x.getAttribute('data-tag'); S.listN = 60; renderBook(id); }; });
       bindList(b);
@@ -264,6 +266,92 @@
       if (t && t.hasAttribute('data-star')) { var e = b.map[t.getAttribute('data-star')]; toggleSave(e).then(function (ok) { if (ok) { var on = isSaved(e.k); t.classList.toggle('on', on); t.innerHTML = on ? I.starOn : I.star; } }); return; }
       var it = ev.target.closest('.item'); if (it) it.classList.toggle('open');
     };
+  }
+
+
+  /* check-in task: session sized to today's remaining words */
+  var CK = (function () {
+    try {
+      var q = new URLSearchParams(location.search);
+      if (q.get('fromCheckin') !== 'words') return null;
+      var room = q.get('ckRoom') || '';
+      var target = parseInt(q.get('ckTarget') || '', 10);
+      var next = q.get('next') || '/checkin/';
+      if (!room || !(target > 0)) return null;
+      if (next.charAt(0) !== '/' || next.charAt(1) === '/' || next.indexOf('/checkin') !== 0) next = '/checkin/';
+      return { room: room, target: target, next: next, done: 0, seen: {}, started: false, pending: [] };
+    } catch (_) { return null; }
+  })();
+  function ckProgressText() {
+    if (!CK) return '';
+    return '打卡进度 已背 ' + Math.min(CK.done, CK.target) + '/' + CK.target;
+  }
+  function ckBanner() {
+    if (!CK) return '';
+    return '<div id="wbCkProgress" style="margin:8px 12px 0;padding:8px 12px;border-radius:14px;background:#ecfdf5;color:#065f46;font-weight:800;font-size:14px;text-align:center">' + ckProgressText() + '</div>';
+  }
+  function ckRefresh() {
+    if (!CK || !sb || !S.user) return Promise.resolve();
+    return sb.rpc('ci_my_progress_today').then(function (r) {
+      var d = r && r.data;
+      if (!d || !d.ok) return;
+      CK.done = Number(d.vocab_words_today || 0);
+      CK.day = d.today;
+      return sb.from('wb_review_log').select('item_key').eq('day', d.today).then(function (logs) {
+        CK.seen = {};
+        (logs.data || []).forEach(function (row) { CK.seen[row.item_key] = 1; });
+        var el = document.getElementById('wbCkProgress');
+        if (el) el.textContent = ckProgressText();
+      });
+    }).catch(function (e) { console.warn('[wb] checkin progress', e && e.message); });
+  }
+  function ckReturnIfMet() {
+    if (!CK) return Promise.resolve(false);
+    return Promise.all(CK.pending.splice(0)).then(function () { return ckRefresh(); }).then(function () {
+      if (CK.done >= CK.target) {
+        location.assign(CK.next);
+        return true;
+      }
+      return false;
+    });
+  }
+  function startCheckinSession() {
+    if (!CK) return;
+    var id = curBookId();
+    var hash = location.hash.replace('#', '');
+    if (hash.indexOf('book/') === 0) id = hash.slice(5);
+    ckRefresh().then(function () {
+      if (CK.done >= CK.target) { location.assign(CK.next); return; }
+      var remaining = Math.max(1, CK.target - CK.done);
+      var need = [id].concat(Object.keys(S.progress).map(function (k) { return S.progress[k].book; }).filter(function (b, i, a) { return b !== 'mine' && a.indexOf(b) === i; }));
+      ['daily', 'ielts', 'pte', 'nz', 'phrases'].forEach(function (b) { if (need.indexOf(b) < 0) need.push(b); });
+      return Promise.all(need.map(loadBook)).then(function () {
+        var queue = [], used = {};
+        function take(e, book, isNew) {
+          if (!e || !e.k || used[e.k] || CK.seen[e.k] || queue.length >= remaining) return;
+          used[e.k] = 1;
+          queue.push({ e: e, book: book, isNew: isNew });
+        }
+        if (S.user) {
+          dueKeys().forEach(function (k) {
+            var pr = S.progress[k];
+            if (!pr || pr.book !== id) return;
+            take(findEntry(k, pr.book), pr.book, false);
+          });
+        }
+        var b = S.books[id];
+        if (b) b.entries.forEach(function (e) { if (!S.progress[e.k]) take(e, id, true); });
+        if (b) b.entries.forEach(function (e) { take(e, id, !S.progress[e.k]); });
+        need.forEach(function (bid) {
+          var bb = S.books[bid];
+          if (!bb) return;
+          bb.entries.forEach(function (e) { take(e, bid, !S.progress[e.k]); });
+        });
+        if (!queue.length) { toast(T('今天的词都背完了，明天再来～')); return; }
+        Q = { kind: 'checkin', items: queue, i: 0, total: queue.length, known: 0, seen: 0, again: {} };
+        go('study');
+      });
+    });
   }
 
   /* ---------- session ---------- */
@@ -309,7 +397,7 @@
     if (Q.i >= Q.items.length) { renderDone(); return; }
     var it = Q.items[Q.i], e = it.e, on = isSaved(e.k), phr = /\s/.test(e.w) && !e.ph;
     var bm = it.book === 'mine' ? { name: { zh: '生词本', en: 'My list', ja: 'マイ単語帳' } } : bookMeta(it.book);
-    var h = head((Math.min(Q.i + 1, Q.items.length)) + ' / ' + Q.items.length, { mid: true, right: '<button class="pillbtn' + (on ? ' on' : '') + '" id="wbFav">' + (on ? I.starOn : I.star) + esc(on ? T('已收藏') : T('收藏')) + '</button>' }) +
+    var h = ckBanner() + head((Math.min(Q.i + 1, Q.items.length)) + ' / ' + Q.items.length, { mid: true, right: '<button class="pillbtn' + (on ? ' on' : '') + '" id="wbFav">' + (on ? I.starOn : I.star) + esc(on ? T('已收藏') : T('收藏')) + '</button>' }) +
       '<div class="study"><section class="card fc" id="wbCard" role="button" tabindex="0"><div class="bk">' + esc(bookName(bm)) + (e.tag ? ' · ' + esc(e.tag) : '') + '</div>' +
       '<div class="word' + (phr ? ' phr' : '') + '">' + esc(e.w) + '</div>' + (e.ph ? '<div class="ph">' + esc(e.ph) + '</div>' : '') +
       '<button class="spk" id="wbSay" aria-label="' + esc(T('听发音')) + '">' + I.spk + '</button><div class="hint">' + esc(T('点一下卡片看释义')) + '</div>' +
@@ -331,11 +419,13 @@
     if (!it._graded) { Q.seen++; if (g === 2) Q.known++; it._graded = true; }
     if (g === 0 && (Q.again[it.e.k] || 0) < 2) { Q.again[it.e.k] = (Q.again[it.e.k] || 0) + 1; var copy = { e: it.e, book: it.book, isNew: false, _graded: true, repeat: true }; Q.items.splice(Math.min(Q.items.length, Q.i + 4), 0, copy); }
     if (S.user && !it.repeat) {
-      sb.rpc('wb_review', { p_key: it.e.k, p_book: it.book, p_grade: g }).then(function (r) {
+      var reviewCall = sb.rpc('wb_review', { p_key: it.e.k, p_book: it.book, p_grade: g }).then(function (r) {
         if (r.error || !r.data || !r.data.ok) { console.warn('[wb] review', r.error ? r.error.message : r.data && r.data.reason); return; }
         S.progress[it.e.k] = { item_key: it.e.k, book: it.book, interval_days: r.data.interval_days, due_on: r.data.due_on, last_grade: g };
         if (S.status) { S.status.reviewed_today = r.data.reviewed_today; if (r.data.was_new) S.status.new_today = (S.status.new_today || 0) + 1; }
+        if (CK && typeof r.data.reviewed_today === 'number') { CK.done = r.data.reviewed_today; var pel = document.getElementById('wbCkProgress'); if (pel) pel.textContent = ckProgressText(); }
       });
+      if (CK) CK.pending.push(reviewCall);
     } else if (!S.user) {
       try { var tr = JSON.parse(sessionStorage.getItem(LS_TRY) || '{}'); tr[it.e.k] = 1; sessionStorage.setItem(LS_TRY, JSON.stringify(tr)); } catch (_) {}
     }
@@ -346,14 +436,21 @@
   }
   function renderDone() {
     S.view = 'done';
-    var h = head(T('单词本')) + '<main class="body"><section class="card done"><div class="big">' + Q.known + '<span style="font-size:20px;color:var(--muted)"> / ' + Q.seen + '</span></div>' +
+    var h = ckBanner() + head(T('单词本')) + '<main class="body"><section class="card done"><div class="big">' + Q.known + '<span style="font-size:20px;color:var(--muted)"> / ' + Q.seen + '</span></div>' +
       '<div class="sub">' + esc(T('这组背完了！')) + ' ' + esc(T('共 {n} 张 · 认识 {k} 张', { n: Q.seen, k: Q.known })) + '</div><div class="pills" id="wbPills"></div></section>';
     if (!S.user) h += '<div class="login"><span>' + esc(T('登录后才能保存进度和领积分。试背的进度不会保存。')) + '</span><a href="../">' + esc(T('去登录')) + '</a></div>';
     h += '<button class="btn" id="wbAgain">' + esc(T('再背一组')) + '</button><button class="btn ghost" id="wbHome">' + esc(T('返回单词本')) + '</button></main>';
     app.innerHTML = h;
     var kind = Q.kind;
     $('wbBack').onclick = $('wbHome').onclick = function () { Q = null; go(''); };
-    $('wbAgain').onclick = function () { Q = null; startSession(kind === 'daily-task' ? 'book:' + curBookId() : kind); };
+    $('wbAgain').onclick = function () { Q = null; if (CK) startCheckinSession(); else startSession(kind === 'daily-task' ? 'book:' + curBookId() : kind); };
+    if (CK) {
+      ckReturnIfMet().then(function (left) {
+        if (left) return;
+        var again = $('wbAgain');
+        if (again) again.textContent = '继续背，完成打卡';
+      });
+    }
     if (!S.user) return;
     /* wait briefly for in-flight review RPCs, then refresh status and try the once-per-day claim (server decides) */
     setTimeout(function () {
@@ -373,12 +470,21 @@
 
   /* ---------- routing ---------- */
   function go(h) { if (location.hash.replace('#', '') === h) route(); else location.hash = h; }
+  function ckPaintBanner() {
+    if (!CK) return;
+    var old = document.getElementById('wbCkProgress');
+    if (old) { old.textContent = ckProgressText(); return; }
+    var host = document.getElementById('app') || document.querySelector('main') || document.body;
+    if (!host) return;
+    host.insertAdjacentHTML('afterbegin', ckBanner());
+  }
   function route() {
     var h = location.hash.replace('#', '');
     window.scrollTo(0, 0);
-    if (h === 'study') return Q ? renderStudy() : go('');
-    if (h.indexOf('book/') === 0) return renderBook(h.slice(5));
+    if (h === 'study') { if (Q) renderStudy(); else go(''); ckPaintBanner(); return; }
+    if (h.indexOf('book/') === 0) { renderBook(h.slice(5)); setTimeout(ckPaintBanner, 0); return; }
     renderHome();
+    ckPaintBanner();
   }
   window.addEventListener('hashchange', route);
   document.documentElement.lang = LANG === 'zh' ? 'zh-CN' : LANG;
@@ -386,7 +492,7 @@
   var boot = loadMeta().then(refreshUser).then(loadUserData).then(function () {
     /* preload the current book so % and the first session are instant */
     return loadBook(curBookId());
-  }).then(function () { if (location.hash === '#study') location.hash = ''; route(); window.__wbReady = true; })
+  }).then(function () { if (location.hash === '#study') location.hash = ''; route(); window.__wbReady = true; if (CK && !CK.started) { CK.started = true; startCheckinSession(); } })
     .catch(function (e) { console.error('[wb] boot', e); app.innerHTML = '<div class="loading">' + esc(T('网络不太好，请重试')) + '</div>'; window.__wbReady = true; });
   if (sb) sb.auth.onAuthStateChange(function (ev) { if (ev === 'SIGNED_OUT' || ev === 'SIGNED_IN') { boot.then(refreshUser).then(loadUserData).then(function () { if (S.view === 'home') renderHome(); }); } });
 })();
