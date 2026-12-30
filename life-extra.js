@@ -762,6 +762,14 @@
       if (b.getAttribute('data-tl213') === 'open-chest') { openChest(); return; }
       var sk = b.getAttribute('data-tl213-skill');
       if (sk) {
+        document.body.classList.add('tl69-focus', 'tl213-more');
+        var activeQuiz = $('quizCard');
+        if (activeQuiz) activeQuiz.classList.remove('hidden');
+        if (window.appState && !window.appState.reviewMode && window.appState.practiceTab === 'practice' &&
+            window.appState.skillFilter === sk && activeQuiz && getComputedStyle(activeQuiz).display !== 'none') {
+          paintSkill(sk);
+          return;
+        }
         try {
           if (window.appState && window.appState.reviewMode && typeof window.exitWrongBookReview === 'function') window.exitWrongBookReview();
           if (typeof window.setPracticeTab === 'function') window.setPracticeTab(sk === 'all' ? 'practice' : 'practice', { noLoad: true });

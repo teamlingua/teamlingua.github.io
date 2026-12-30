@@ -4782,12 +4782,12 @@ body.theme-b.tl-theme-mint #tl69Rail { background: rgba(240, 253, 244, .78) !imp
 
                 <!-- 听说读写四维技能筛选胶囊 -->
                 <div id="skillFilterWrap" class="grid grid-cols-3 sm:grid-cols-6 gap-1.5 p-1 bg-slate-100 rounded-2xl mb-4 text-[11px] sm:text-xs font-semibold">
-                    <button type="button" onclick="setSkillFilter('all')" id="skillBtnAll" class="py-2 rounded-xl bg-white text-indigo-600 shadow-2xs transition cursor-pointer" data-i18n="全部">全部</button>
-                    <button type="button" onclick="setSkillFilter('listening')" id="skillBtnListening" class="py-2 rounded-xl text-slate-600 hover:text-slate-900 transition cursor-pointer" data-i18n="🎧 听力">🎧 听力</button>
-                    <button type="button" onclick="setSkillFilter('speaking')" id="skillBtnSpeaking" class="py-2 rounded-xl text-slate-600 hover:text-slate-900 transition cursor-pointer" data-i18n="🗣️ 口语">🗣️ 口语</button>
-                    <button type="button" onclick="setSkillFilter('reading')" id="skillBtnReading" class="py-2 rounded-xl text-slate-600 hover:text-slate-900 transition cursor-pointer" data-i18n="📖 阅读">📖 阅读</button>
-                    <button type="button" onclick="setSkillFilter('writing')" id="skillBtnWriting" class="py-2 rounded-xl text-slate-600 hover:text-slate-900 transition cursor-pointer" data-i18n="✍️ 写作">✍️ 写作</button>
-                    <button type="button" onclick="setSkillFilter('dictation')" id="skillBtnDictation" class="py-2 rounded-xl text-slate-600 hover:text-slate-900 transition cursor-pointer" data-i18n="📝 听写">📝 听写</button>
+                    <button type="button" onclick="window.tlChooseSkill('all')" id="skillBtnAll" class="py-2 rounded-xl bg-white text-indigo-600 shadow-2xs transition cursor-pointer" data-i18n="全部">全部</button>
+                    <button type="button" onclick="window.tlChooseSkill('listening')" id="skillBtnListening" class="py-2 rounded-xl text-slate-600 hover:text-slate-900 transition cursor-pointer" data-i18n="🎧 听力">🎧 听力</button>
+                    <button type="button" onclick="window.tlChooseSkill('speaking')" id="skillBtnSpeaking" class="py-2 rounded-xl text-slate-600 hover:text-slate-900 transition cursor-pointer" data-i18n="🗣️ 口语">🗣️ 口语</button>
+                    <button type="button" onclick="window.tlChooseSkill('reading')" id="skillBtnReading" class="py-2 rounded-xl text-slate-600 hover:text-slate-900 transition cursor-pointer" data-i18n="📖 阅读">📖 阅读</button>
+                    <button type="button" onclick="window.tlChooseSkill('writing')" id="skillBtnWriting" class="py-2 rounded-xl text-slate-600 hover:text-slate-900 transition cursor-pointer" data-i18n="✍️ 写作">✍️ 写作</button>
+                    <button type="button" onclick="window.tlChooseSkill('dictation')" id="skillBtnDictation" class="py-2 rounded-xl text-slate-600 hover:text-slate-900 transition cursor-pointer" data-i18n="📝 听写">📝 听写</button>
                 </div>
 
             </div>
@@ -12536,6 +12536,17 @@ body.theme-b.tl-theme-mint #tl69Rail { background: rgba(240, 253, 244, .78) !imp
         };
 
 
+        window.tlChooseSkill = function(skill) {
+            const quiz = document.getElementById('quizCard');
+            const same = appState.skillFilter === skill && appState.practiceTab === 'practice' && !appState.reviewMode &&
+                document.body.classList.contains('tl69-focus') && quiz && !quiz.classList.contains('hidden') &&
+                getComputedStyle(quiz).display !== 'none';
+            document.body.classList.add('tl69-focus');
+            if (quiz) quiz.classList.remove('hidden');
+            if (same) return;
+            window.setSkillFilter(skill);
+        };
+
         // -------------------- release21: 零基础 (absolute beginner) track --------------------
         // 100 built-in items (qb_z_001..100, track:'zero'). Never mixed into 普通练习, and vice versa.
         var ZERO_QUESTION_BANK = []; /* r92.1: filled from qbank-data.js */
@@ -18988,10 +18999,23 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   window.tl69SetTab = setTab; window.tl69SetFocus = setFocus;
   function mode(m) {
     if (m === 'words') { try { location.href = 'words/'; } catch (_) {} return; } /* r92.3 */
+    if (m !== 'zero' && m !== 'wrong') {
+      var q = $('quizCard');
+      var same = document.body.classList.contains('tl69-focus') && document.body.classList.contains('tl69-tab-learn') &&
+        A().practiceTab === 'practice' && !A().reviewMode && A().skillFilter === m &&
+        q && !q.classList.contains('hidden') && getComputedStyle(q).display !== 'none';
+      if (same) return;
+    }
     if (m === 'zero') call('setPracticeTab', 'zero');
     else if (m === 'wrong') call('openWrongBook');
     else { if (A().practiceTab !== 'practice') call('setPracticeTab', 'practice'); call('setSkillFilter', m); }
-    setFocus(true); schedule();
+    setFocus(true);
+    document.body.classList.add('tl69-focus');
+    if (m !== 'zero' && m !== 'wrong') {
+      var quiz = $('quizCard');
+      if (quiz) quiz.classList.remove('hidden');
+    }
+    schedule();
   }
   function scrollToEl(id) { var e = $(id); if (e) try { e.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (_) {} }
   function act(a, src) {
@@ -40496,7 +40520,7 @@ html[lang^="th"] [data-pw1-entry] .t2::after{content:"สำหรับสม�
 <!-- t212-life-panorama -->
 <link rel="stylesheet" href="life-pano.css?v=t260tasks">
 <script src="life-pano.js?v=t261d" defer></script>
-<script src="life-extra.js?v=t261c" defer></script>
+<script src="life-extra.js?v=t266" defer></script>
 <script src="t215.js?v=t251" defer></script>
 <script id="t256YardThemeCleanup">(function(){
   try {
