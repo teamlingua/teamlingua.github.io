@@ -6052,6 +6052,9 @@ body.theme-b.tl-theme-mint #tl69Rail { background: rgba(240, 253, 244, .78) !imp
             if (!tlAuthNext) return;
             const mode = p.get('auth');
             if (mode !== 'register' && mode !== 'login') return;
+            const authStyle = document.createElement('style');
+            authStyle.textContent = 'body.tl69-auth #loginModal:not(.hidden){z-index:100000 !important}';
+            document.head.appendChild(authStyle);
             let tries = 0;
             const timer = setInterval(function () {
                 tries++;
@@ -16518,7 +16521,11 @@ body.theme-b.tl-theme-mint #tl69Rail { background: rgba(240, 253, 244, .78) !imp
             }, 150);
         });
         capturePendingInvite();
-                switchAuthMode(getPendingInvite() || !isReturningVisitor() ? 'register' : 'login');
+                switchAuthMode((function () {
+                    const requested = new URLSearchParams(location.search).get('auth');
+                    if (requested === 'register' || requested === 'login') return requested;
+                    return getPendingInvite() || !isReturningVisitor() ? 'register' : 'login';
+                })());
                 setCloudStatus('connecting');
                 const reachable = await probeCloud();
                 if (reachable && sb) {
@@ -19064,6 +19071,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     var initialRoute = new URLSearchParams(location.search);
     var routeTab = initialRoute.get('tab');
     if (initialRoute.get('town') === '1' || initialRoute.get('town') === 'yard') start = 'pet';
+    else if (['login', 'register'].indexOf(initialRoute.get('auth')) >= 0) start = 'learn';
     else if (['learn', 'chat', 'partner', 'me'].indexOf(routeTab) >= 0) start = routeTab;
     else if (location.hash === '#qiqi499' || initialRoute.get('fromCheckin') === 'practice' || initialRoute.get('fromCheckin') === 'home') start = 'learn';
     setTab(start);
@@ -20389,6 +20397,12 @@ body.tl69 #tl72PetSheet{z-index:90 !important}
     d.classList.add('on');
     return true;
   }
+  window.tlOpenCheckinPetFood = function () {
+    var c = petCtx();
+    if (!c.pet) { petToastNeed(c); return true; }
+    if (!$('petShop')) return false;
+    return openPetSheet('feed');
+  };
   function petToastNeed(c) {
     if (!c.logged) { toast(T('请先登录后再互动'), 'info'); return; }
     if (c.pts >= ADOPT()) { toast(T('积分够啦！打开「宠物小屋」免费领养你的第一只宠物'), 'success'); openHouse(true); }
@@ -39893,10 +39907,10 @@ html[lang^="th"] [data-pw1-entry] .t2::after{content:"สำหรับสม�
 <script src="farm/farm.js?v=t254" defer></script>
 <!-- town-home: walkable Sims-style town replaces the Home street; yards still use farm -->
 <link rel="stylesheet" href="town/town.css?v=t254d">
-<script src="town/shop-prices.js?v=t250price2" defer></script>
-<script src="town/mia-town.js?v=t250price2" defer></script>
+<script src="town/shop-prices.js?v=t250qa2" defer></script>
+<script src="town/mia-town.js?v=t250qa2" defer></script>
 <link rel="stylesheet" href="town/pet-park.css?v=t240">
-<script src="town/town.js?v=t250price2" defer></script>
+<script src="town/town.js?v=t250qa2" defer></script>
 <script src="town/town-presence.js?v=t247" defer></script>
 <script src="town/pet-park.js?v=t223" defer></script>
 <script id="t205-shared-feed">/* t205: 搭档共享院里「喂食」喂的是共养宠物（partner_feed_pet，不扣积分），原来误走个人宠物买食物 buy_pet_food（扣积分、只加个人宠物饱食度） */

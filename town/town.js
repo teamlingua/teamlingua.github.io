@@ -2418,7 +2418,7 @@
   (function () {
     var params = new URLSearchParams(location.search);
     var target = params.get("open");
-    if (params.get("town") !== "yard" || ["pet", "plant", "shop"].indexOf(target) < 0) return;
+    if (params.get("town") !== "yard" || ["pet", "plant", "shop", "feed"].indexOf(target) < 0) return;
 
     var timer = null;
     var opened = false;
@@ -2508,6 +2508,17 @@
         } else {
           openFullPetView();
         }
+      } else if (target === "feed") {
+        openFullPetView();
+        var feedTries = 0;
+        var feedTimer = setInterval(function () {
+          feedTries++;
+          var ps = window.appState && window.appState.petStatus;
+          if (typeof window.tlOpenCheckinPetFood === "function" && ps && (ps.pet || ps.ok === true)) {
+            if (window.tlOpenCheckinPetFood()) { clearInterval(feedTimer); return; }
+          }
+          if (feedTries >= 40) clearInterval(feedTimer);
+        }, 250);
       } else if (target === "plant") {
         window.TownApp.openCheckinPlanting();
       } else if (target === "shop") {

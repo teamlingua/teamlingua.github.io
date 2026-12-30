@@ -10079,10 +10079,33 @@ const T253_SOURCE = {
   yard_buy: "院子购买",
   r98_welcome_back: "回归奖励",
   daily_tasks_all_bonus: "每日任务",
-  more_practice_chest: "练习宝箱"
+  more_practice_chest: "练习宝箱",
+  checkin_deposit_debit: "打卡押金",
+  checkin_deposit_refund: "打卡押金退回",
+  checkin_makeup: "补卡",
+  checkin_team_bonus: "全队完成加成",
+  checkin_streak_bonus: "连续打卡奖励",
+  daily_goal_20: "每日完成 20 题",
+  roll_call_goal: "点名督促奖励",
+  team_challenge_reward: "组队挑战奖励",
+  admin_grant_owner: "管理员发放",
+  bind_email: "绑定邮箱",
+  r93_test_credit: "测试金币",
+  r98_streak_3: "连续 3 天奖励",
+  referral_invitee: "受邀奖励",
+  referral_inviter: "邀请好友奖励",
+  town_cafe_practice: "咖啡馆练习",
+  king_decree_complete: "国王令奖励",
+  king_decree_king: "国王令奖励",
+  skill_answer: "技能答题奖励",
+  award: "金币奖励"
 };
 function t253SourceName(src) {
-  return T253_SOURCE[src] || src || "金币变动";
+  src = String(src || "");
+  if (Object.prototype.hasOwnProperty.call(T253_SOURCE, src)) return T253_SOURCE[src];
+  if (/[\u3400-\u9fff]/.test(src) && !/[A-Za-z]+_[A-Za-z_]+/.test(src)) return src;
+  if (src.indexOf("spend_") === 0) return "商店消费";
+  return "其他金币变动";
 }
 function t253FmtTime(iso) {
   try {
