@@ -3442,6 +3442,26 @@ function findPath(zone, sx, sy, tx, ty) {
 function plotRemainingSec(pl) {
   return pl.status === "growing" && pl.readyAt ? Math.max(0, Math.ceil((pl.readyAt - Date.now()) / 1000)) : 0;
 }
+function t254cRemain(sec) {
+  sec = Math.max(0, Math.ceil(+sec || 0));
+  if (sec >= 3600) {
+    const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60);
+    return h + "小时" + (m ? m + "分" : "");
+  }
+  return fmtRemain(sec);
+}
+function t254cRipe(pl) {
+  if (!pl) return "";
+  if (pl.status === "mature" || (pl.readyAt && pl.readyAt <= Date.now())) return "已成熟，可以收获";
+  if (!pl.readyAt) return "生长中";
+  const seed = SEEDS[pl.seedKey] || SEEDS.strawberry;
+  const remain = pl._remaining ? 0 : plotRemainingSec(pl);
+  if (seed.overnight) {
+    const at = new Intl.DateTimeFormat("zh-CN", { timeZone: "Pacific/Auckland", month: "long", day: "numeric", hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date(pl.readyAt)).replace(",", "");
+    return seed.cn + " · " + at.replace(/\//g, "/") + "成熟";
+  }
+  return seed.cn + " · 还剩" + t254cRemain(remain);
+}
 function fmtRemain(sec) {
   return sec >= 60 ? Math.floor(sec / 60) + "分" + String(sec % 60).padStart(2, "0") + "秒" : sec + "秒";
 }
@@ -5673,13 +5693,13 @@ function render(time) {
       if (pl.status === "locked" && i !== firstLocked) return;
       if (pl.status === "invite" && i !== firstInvite &&
           state.home.invitedFriends < (pl.requiredInvites || 1)) return;
-      if (pl.status === "growing" && !pl.thirsty && plotRemainingSec(pl) > 45) return;
+      if (pl.status === "growing" && !pl.readyAt && !pl.thirsty && plotRemainingSec(pl) > 45) return;
       const r = farmPlotRect(i);
       if (!r) return;                    // 菜地还在仓库/未解锁，不在院里贴标签
       const q = project(r.x + r.w / 2, r.y + r.h / 2, 1.7);
       let text, bg = "rgba(255,248,234,.94)", ink = "#33586b";
       if (pl.status === "mature") { text = (SEEDS[pl.seedKey] || SEEDS.strawberry).cn + "熟了"; bg = "#ffd76a"; ink = "#6d4500"; }
-      else if (pl.status === "growing") text = pl.thirsty ? "浇水" : fmtRemain(plotRemainingSec(pl));
+      else if (pl.status === "growing") text = t254cRipe(pl) + (pl.thirsty ? " · 可浇水" : "");
       else if (pl.status === "locked") {
         const need = Math.max(0, (pl.requiredStars || 0) - state.home.stars);
         text = need ? "差" + need + "星" : "可解锁"; ink = "#62755a";
@@ -5689,7 +5709,7 @@ function render(time) {
         bg = "#ffe3ee"; ink = "#a83a63";
       }
       addLabel(q.x, q.y + ((i % 4) % 2 ? 11 : -11), [{ text, color: ink }],
-        { bg, border: "rgba(220,190,145,.8)", size: 9.5, noAvoid: true }, pl.status === "mature" ? 2 : 1);
+        { bg, border: "rgba(220,190,145,.8)", size: 9.5, noAvoid: pl.status !== "growing" }, pl.status === "mature" ? 2 : 1);
     });
     const lockedR = lockedYardRect();
     if (lockedR) {
@@ -6870,7 +6890,7 @@ function plantSeed(seedKey) {
     state.home.plots[i] = { status: "growing", seedKey, thirsty: false, readyAt: readyMs };
     closeOverlay("seedOverlay");
     const fc = farmCenter(); focusHome(fc[0], fc[1]); refreshZoneUI();
-    toast("种下 " + seed.word + "（" + seed.cn + "），" + fmtRemain(seed.growSec) + "后成熟" + (r && r.price === 0 && r.free_seeds != null ? " · 已使用免费种子包" : ""));
+    toast("种下 " + seed.word + "（" + seed.cn + "），" + t254cRemain(seed.growSec) + "后成熟" + (r && r.price === 0 && r.free_seeds != null ? " · 已使用免费种子包" : ""));
     sayBubble("me", seed.word, 4);
     window.TownApp.onPlant(seedKey, i);
   };
@@ -6941,7 +6961,7 @@ function homePlotAction(i, fromCanvas) {
   if (pl.status === "mature") harvestPlot(i);
   else if (pl.status === "growing") {
     if (pl.thirsty) waterPlot(i);
-    else toast((SEEDS[pl.seedKey] || SEEDS.strawberry).word + " 生长中，还剩 " + fmtRemain(plotRemainingSec(pl)));
+    else toast((SEEDS[pl.seedKey] || SEEDS.strawberry).word + " 生长中，还剩 " + t254cRemain(plotRemainingSec(pl)));
   } else if (pl.status === "empty") openSeedPanel(i);
   else if (pl.status === "locked") unlockPlot(i);
   else if (pl.status === "invite") {
@@ -6994,7 +7014,7 @@ function buildSeedPanel() {
     const word = document.createElement("span"); word.className = "word"; word.textContent = seed.word;
     const cn = document.createElement("span"); cn.className = "cn"; cn.textContent = seed.cn;
     const meta = document.createElement("div"); meta.className = "meta";
-    meta.textContent = "生长 " + fmtRemain(seed.growSec) + " · 收获 ×" + seed.yield + " · 卖价 " + seed.sell + "/份" + (seed.overnight ? " · 隔夜作物，晚收也不枯萎" : "");
+    meta.textContent = "生长 " + t254cRemain(seed.growSec) + " · 收获 ×" + seed.yield + " · 卖价 " + seed.sell + "/份" + (seed.overnight ? " · 隔夜作物，晚收也不枯萎" : "");
     const price = document.createElement("div"); price.className = "price";
     const costText = t254bFreeSeeds > 0 && typeof window.TownApp.onYardPlant === "function"
       ? "免费 · 种子包剩 " + t254bFreeSeeds + " 次" : seed.price + " 金币";
@@ -8138,6 +8158,39 @@ function navSets() {
       tab === "floor" ? [tab, state.home.floor === 2 ? "一楼" : "二楼"] : [tab, label])
   };
 }
+function t254cOpenFarm() {
+  let ov = document.getElementById("t254cFarmOverlay");
+  if (!ov) {
+    ov = document.createElement("div");
+    ov.id = "t254cFarmOverlay";
+    ov.className = "overlay";
+    ov.innerHTML = '<div class="sheet glass" role="dialog"><div class="sheetHead"><div><h2>我的菜地</h2><p class="sub"></p></div><button class="closeBtn" type="button" aria-label="关闭">✕</button></div><div class="t252Body"></div></div>';
+    ov.querySelector(".closeBtn").addEventListener("click", () => ov.classList.remove("open"));
+    ov.addEventListener("click", e => { if (e.target === ov) ov.classList.remove("open"); });
+    (rootEl || document.body).appendChild(ov);
+  }
+  const body = ov.querySelector(".t252Body");
+  body.innerHTML = "";
+  const placed = state.home.plots.map((pl, i) => ({ pl, i })).filter(x => x.pl && farmPlotItem(x.i));
+  const stored = (state.home.yardWarehouse || []).filter(it => it.kind === "farmplot").length;
+  ov.querySelector(".sub").textContent = "院子里已摆放 " + placed.length + " 块菜地" + (stored ? " · 仓库另有 " + stored + " 块" : "");
+  placed.forEach(({ pl, i }) => {
+    const row = document.createElement("div");
+    row.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid #e5d6bd";
+    const info = document.createElement("span");
+    const mature = pl.status === "mature" || (pl.status === "growing" && pl.readyAt && pl.readyAt <= Date.now());
+    info.textContent = "菜地 " + (i + 1) + "：" + (mature ? (SEEDS[pl.seedKey] || SEEDS.strawberry).cn + " · 已成熟" : t254cRipe(pl));
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "bigAction";
+    b.style.cssText = "width:auto;padding:6px 12px;flex:none";
+    b.textContent = mature ? "收获" : "查看";
+    b.addEventListener("click", () => { ov.classList.remove("open"); homePlotAction(i, false); });
+    row.append(info, b);
+    body.appendChild(row);
+  });
+  ov.classList.add("open");
+}
 function setBottomNav(setKey, activeKey) {
   const nav = $("bottomNav"); nav.innerHTML = "";
   nav.setAttribute("aria-label", setKey === "town" ? "小镇菜单" : setKey === "home" ? "家园菜单" : "小屋菜单");
@@ -8162,6 +8215,9 @@ function setBottomNav(setKey, activeKey) {
         if (emptyPlaced >= 0) {
           const c = farmCenter(); focusHome(c[0], c[1]);
           openSeedPanel(emptyPlaced);
+        } else if (state.home.plots.some((p, i) => p && farmPlotItem(i))) {
+          const c = farmCenter(); focusHome(c[0], c[1]);
+          t254cOpenFarm();
         } else if (state.home.yardWarehouse.some(it => it.kind === "farmplot")) {
           toast("菜地在仓库里，先摆进院子任意位置再种菜");
           openDecorate("arrange");
@@ -9866,38 +9922,56 @@ function t254OpenWordPractice(word) {
     const meaning = m || "（暂无释义）";
     const pool = Object.keys(T252_ZH).filter(k => k !== w.toLowerCase() && T252_ZH[k] && T252_ZH[k] !== meaning);
     const picks = [];
-    while (picks.length < 2 && pool.length) {
-      const i = Math.floor(Math.random() * pool.length);
-      picks.push(pool.splice(i, 1)[0]);
-    }
+    while (picks.length < 2 && pool.length) picks.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
     const opts = [meaning].concat(picks.map(k => T252_ZH[k]));
     for (let i = opts.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
-      const t = opts[i]; opts[i] = opts[j]; opts[j] = t;
+      [opts[i], opts[j]] = [opts[j], opts[i]];
     }
-    body.innerHTML = '<p style="font-size:28px;font-weight:900;margin:8px 0">' + t252Esc(w) + '</p>' +
-      '<p>意思：<b>' + t252Esc(meaning) + '</b></p>' +
-      '<p style="margin-top:10px">选出这个词的意思</p>' +
+    let answered = false;
+    body.innerHTML = '<p style="margin-top:10px">选出这个词的意思</p>' +
+      '<p style="font-size:28px;font-weight:900;margin:8px 0">' + t252Esc(w) + '</p>' +
       '<div class="t254Choices" style="display:flex;flex-direction:column;gap:6px;margin:8px 0"></div>' +
-      '<p style="margin-top:8px">再拼写这个词</p>' +
-      '<input class="t254Spell" type="text" autocomplete="off" style="width:100%;box-sizing:border-box;padding:8px 10px;border-radius:10px;border:1.5px solid rgba(190,160,105,.7)">' +
-      '<button type="button" class="t254SpellBtn" style="margin-top:8px">检查拼写</button>' +
-      '<p class="t254PracticeMsg" style="min-height:1.4em;margin-top:8px"></p>';
+      '<p class="t254PracticeMsg" style="min-height:1.4em;margin-top:8px"></p>' +
+      '<button type="button" class="bigAction warm t254Next" hidden>下一题：拼写</button>';
     const box = body.querySelector(".t254Choices");
     const msg = body.querySelector(".t254PracticeMsg");
+    const next = body.querySelector(".t254Next");
     opts.forEach(opt => {
       const b = document.createElement("button");
       b.type = "button";
       b.textContent = opt;
       b.style.cssText = "border:1.5px solid rgba(190,160,105,.7);border-radius:12px;padding:8px 10px;background:#fffaf0;text-align:left;cursor:pointer";
       b.addEventListener("click", () => {
-        msg.textContent = opt === meaning ? "选对了：" + w + " 是「" + meaning + "」" : "再看看，正确意思是「" + meaning + "」";
+        if (answered) return;
+        answered = true;
+        box.querySelectorAll("button").forEach(x => { x.disabled = true; });
+        msg.textContent = opt === meaning ? "选对了：" + w + " 是「" + meaning + "」" : "正确意思是「" + meaning + "」";
+        next.hidden = false;
       });
       box.appendChild(b);
     });
-    body.querySelector(".t254SpellBtn").addEventListener("click", () => {
-      const typed = String(body.querySelector(".t254Spell").value || "").trim().toLowerCase();
-      msg.textContent = typed === w.toLowerCase() ? "拼写正确" : "拼写不对，正确拼写是 " + w;
+    next.addEventListener("click", () => {
+      body.innerHTML = '<p>根据意思拼写这个词</p>' +
+        '<p style="font-size:24px;font-weight:900;margin:8px 0">' + t252Esc(meaning) + '</p>' +
+        '<p style="font-size:12px">共 ' + Array.from(w).length + ' 个字符</p>' +
+        '<input class="t254Spell" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="拼写单词" style="width:100%;box-sizing:border-box;padding:8px 10px;border-radius:10px;border:1.5px solid rgba(190,160,105,.7)">' +
+        '<button type="button" class="bigAction warm t254SpellBtn" style="margin-top:8px">检查拼写</button>' +
+        '<p class="t254PracticeMsg" style="min-height:1.4em;margin-top:8px"></p>';
+      const input = body.querySelector(".t254Spell");
+      const check = body.querySelector(".t254SpellBtn");
+      const submit = () => {
+        if (check.disabled) return;
+        const typed = String(input.value || "").trim().toLowerCase();
+        if (!typed) { input.focus(); return; }
+        check.disabled = true;
+        input.readOnly = true;
+        body.querySelector(".t254PracticeMsg").textContent =
+          (typed === w.toLowerCase() ? "拼写正确：" : "拼写不对，正确答案：") + w + " — " + meaning;
+      };
+      check.addEventListener("click", submit);
+      input.addEventListener("keydown", e => { if (e.key === "Enter") submit(); });
+      input.focus();
     });
   }).catch(() => { body.innerHTML = "<p>练习加载失败，请稍后再试</p>"; });
 }
@@ -9948,7 +10022,7 @@ function openCoinHistory() {
     if (!d || d.ok === false) { body.innerHTML = "<p>请先登录</p>"; return; }
     const rows = d.rows || [];
     if (!rows.length) { body.innerHTML = "<p>暂无金币记录</p>"; return; }
-    let html = '<p style="font-size:12px;opacity:.8">当前金币 ' + (+d.points || 0) + '。只有当时记下变动后余额的记录才显示余额，其余留空。</p>';
+    let html = '<p style="font-size:12px;opacity:.8">当前金币 ' + (+d.points || 0) + '。每一笔余额在记录时保存，不会随之后的金币变动而改变。</p>';
     html += '<div style="display:grid;grid-template-columns:1.1fr 1.2fr .7fr .7fr;gap:4px 8px;font-size:13px">';
     html += '<b>时间</b><b>来源</b><b>数量</b><b>余额</b>';
     rows.forEach(r => {
@@ -9989,6 +10063,38 @@ function t254Err(code) {
     bad_friend: "不能给自己浇水"
   })[code] || "操作失败，请稍后再试";
 }
+function t254cCalendar(d) {
+  const wrap = document.createElement("div");
+  wrap.className = "t254cCalendar";
+  const today = String(d.day || "");
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(today)) return wrap;
+  const [y, m] = today.split("-").map(Number);
+  const days = new Date(Date.UTC(y, m, 0)).getUTCDate();
+  const offset = (new Date(Date.UTC(y, m - 1, 1)).getUTCDay() + 6) % 7;
+  const signed = new Map((d.calendar || []).map(x => [String(x.day).slice(0, 10), x]));
+  const seeds = new Map();
+  (d.seed_rewards || []).forEach(x => {
+    const k = String(x.day).slice(0, 10);
+    seeds.set(k, (seeds.get(k) || 0) + 1);
+  });
+  let html = '<div style="font-weight:800;margin:10px 0 6px">' + y + '年' + m + '月签到日历（新西兰时间）</div>';
+  html += '<div class="t254cCalGrid">' + ["一","二","三","四","五","六","日"].map(x => '<b>' + x + '</b>').join("");
+  for (let i = 0; i < offset; i++) html += "<span></span>";
+  for (let i = 1; i <= days; i++) {
+    const k = today.slice(0, 8) + String(i).padStart(2, "0");
+    const rec = signed.get(k), seed = seeds.get(k) || 0;
+    const past = k < today;
+    const label = rec ? (rec.makeup ? "补签" : "已签到") : past ? "未签到" : k === today ? "今天未签到" : "未来";
+    html += '<span data-day="' + k + '" title="' + k + " " + label + (seed ? "，获得种子包" : "") + '" class="t254cDay' +
+      (rec ? " signed" : "") + (k === today ? " today" : "") + '"><span>' + i + '</span><small>' +
+      (seed ? "🌱" : rec ? (rec.makeup ? "补" : "✓") : "") + '</small></span>';
+  }
+  html += '</div><div style="font-size:12px;margin-top:5px">✓ 已签到　补 补签　🌱 获得种子包</div>';
+  const seedCount = (d.seed_rewards || []).length;
+  html += '<div style="font-size:12px;margin-top:3px">累计获得种子包：' + seedCount + (seedCount ? '（' + (d.seed_rewards || []).slice(-5).map(x => t252Esc(String(x.day).slice(5))).join("、") + '）' : '') + '</div>';
+  wrap.innerHTML = html;
+  return wrap;
+}
 function openYardSignin() {
   const ov = t252Panel("t254SigninOverlay", "院子签到");
   ov.querySelector(".sub").textContent = "每天签到 1 次 · 连续 3 天种子包 · 7 天装饰 · 30 天稀有装饰 · 不送金币";
@@ -10006,6 +10112,7 @@ function openYardSignin() {
     free.className = "t254bFreeSeeds";
     free.textContent = "可用免费种子包：" + t254bFreeSeeds + "。每个种子包可免费种任意一种作物 1 次，下次播种时自动使用。";
     body.appendChild(free);
+    body.appendChild(t254cCalendar(d));
     const b = document.createElement("button");
     b.type = "button";
     b.className = "bigAction warm";
@@ -10039,6 +10146,27 @@ function openYardSignin() {
     body.appendChild(note);
   }).catch(() => { body.innerHTML = "<p>签到加载失败</p>"; });
 }
+const T254C_AWARD_NAMES = { picnic: "野餐垫", flowerbed: "花坛", birdbath: "鸟浴池" };
+function t254cSyncAwards(awards) {
+  if (!Array.isArray(awards) || !state.home || visitState) return;
+  let changed = false;
+  awards.forEach(a => {
+    if (!a || !T254C_AWARD_NAMES[a.kind]) return;
+    const id = "contest-" + String(a.week_start) + "-" + String((window.appState.currentUser || {}).id || "");
+    const inWh = (state.home.yardWarehouse || []).some(it => it && it.id === id);
+    const placed = Object.values(state.home.yardLayouts || {}).some(list => Array.isArray(list) && list.some(it => it && it.id === id));
+    if (!inWh && !placed) {
+      const it = enrichYardItem({ id, kind: a.kind });
+      it.price = 0;
+      state.home.yardWarehouse.push(it);
+      changed = true;
+    }
+  });
+  if (changed) {
+    refreshZoneUI();
+    try { if (window.TownApp && typeof window.TownApp.saveLocalHome === "function") window.TownApp.saveLocalHome(); } catch (_) {}
+  }
+}
 function openYardContest() {
   const ov = t252Panel("t254ContestOverlay", "每周院子评选");
   ov.querySelector(".sub").textContent = "每位访客每周 1 票，不能投自己的院子。前三名获得装饰，不送金币。";
@@ -10047,10 +10175,28 @@ function openYardContest() {
   ov.classList.add("open");
   t252Rpc("town_yard_contest_status").then(d => {
     if (!d || d.ok === false) { body.innerHTML = "<p>请先登录</p>"; return; }
+    t254cSyncAwards(d.awards);
     let html = "<p>本周开始：" + t252Esc(d.week_start || "") + "</p>";
     const board = d.board || [];
     if (!board.length) html += "<p>本周还没有投票</p>";
-    board.forEach((row, i) => { html += "<p>" + (i + 1) + ". " + (+row.votes || 0) + " 票</p>"; });
+    board.forEach((row, i) => {
+      const name = row.name || "邻居";
+      html += '<div class="t254cRank"><span>' + (i + 1) + ". " + t252Esc(name) + " 的院子" + (row.is_me ? "（我）" : "") + '</span><b>' + (+row.votes || 0) + " 票</b></div>";
+    });
+    const prevEnd = d.next_week ? d.week_start : "";
+    let expiry = "";
+    if (d.next_week) {
+      const dt = new Date(String(d.next_week) + "T00:00:00Z");
+      dt.setUTCDate(dt.getUTCDate() + 7);
+      expiry = dt.toISOString().slice(0, 10);
+    }
+    html += '<p class="t254cContestInfo">第 1 名：野餐垫；第 2 名：花坛；第 3 名：鸟浴池。<br>' +
+      "本周前三名从 <b>" + t252Esc(d.next_week || "") + " 00:00</b>（新西兰时间周一）起，到这个页面点击「领取上周前三装饰」手动领取，请在 " + t252Esc(expiry) + " 00:00 前领取。<br>" +
+      "领取后，装饰会放入你的院子仓库，在「布置」中摆放。</p>";
+    const rank = +d.prev_rank || 0;
+    if (d.claimed_prev) html += "<p>你已领取上周奖励。</p>";
+    else if (rank >= 1 && rank <= 3) html += "<p><b>你上周排名第 " + rank + "，现在可以领取。</b></p>";
+    else html += "<p>你上周没有进入前三名，本周暂无可领取的评选奖励。</p>";
     body.innerHTML = html;
     if (visitState && visitState.ownerId) {
       const v = document.createElement("button");
@@ -10074,8 +10220,12 @@ function openYardContest() {
     c.disabled = !!d.claimed_prev;
     c.addEventListener("click", () => {
       t252Rpc("town_yard_contest_claim").then(r => {
-        toast(!r || r.ok === false ? t254Err(r && r.error) : "领取成功");
-        openYardContest();
+          if (!r || r.ok === false) toast(t254Err(r && r.error));
+          else {
+            t254cSyncAwards([{ week_start: r.week_start, rank: r.rank, kind: r.kind }]);
+            toast("领取成功，" + (T254C_AWARD_NAMES[r.kind] || "装饰") + "已放入院子仓库");
+          }
+          openYardContest();
       });
     });
     body.appendChild(c);
@@ -10083,11 +10233,43 @@ function openYardContest() {
 }
 function t254WaterFriend() {
   if (!visitState || !visitState.ownerId) { toast("先去好友的院子"); return; }
-  t252Rpc("town_yard_water_friend", { p_owner: visitState.ownerId }).then(r => {
-    if (!r || r.ok === false) { toast(t254Err(r && r.error)); return; }
-    if (r.points != null) t252ApplyPoints(r.points);
-    toast("浇水完成，你获得 " + (+r.waterer_coins || 0) + " 金币，对方获得 " + (+r.owner_coins || 0) + " 金币");
-  }).catch(() => toast("网络开小差了，请稍后再试"));
+  const owner = visitState.ownerId;
+  const ov = t252Panel("t254cWaterOverlay", "给好友浇水");
+  ov.querySelector(".sub").textContent = "每位好友每天可浇水 1 次";
+  const body = ov.querySelector(".t252Body");
+  body.innerHTML = "<p>加载中…</p>";
+  ov.classList.add("open");
+  t252Rpc("town_yard_water_status", { p_owner: owner }).then(d => {
+    if (!d || d.ok === false) { body.innerHTML = "<p>" + t252Esc(t254Err(d && d.error)) + "</p>"; return; }
+    body.innerHTML = '<p>好友浇水奖励：<b>你 +2 金币，好友 +2 金币</b></p>' +
+      '<p class="t254cWaterRemaining">今天还剩 <b>' + (+d.remaining || 0) + '</b> 次浇水（每天最多 5 次，已用 ' + (+d.watered_today || 0) + ' 次）</p>' +
+      '<p style="font-size:12px">每人每天浇水最多获得 10 金币。你今天已获得 ' + (+d.earned_today || 0) + ' 金币。</p>' +
+      '<p>本次预计获得：你 +' + (+d.waterer_coins || 0) + ' 金币，好友 +' + (+d.owner_coins || 0) + ' 金币</p>';
+    if (d.blocked) {
+      const note = document.createElement("p");
+      note.style.cssText = "font-size:12px;color:#8a4b12";
+      note.textContent = "这个账号暂时不能获得金币（同一设备多账号保护）。";
+      body.appendChild(note);
+    }
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "bigAction warm t254cWaterConfirm";
+    b.textContent = d.already_watered ? "今天已经浇过水了" :
+      (+d.remaining || 0) <= 0 ? "今天浇水次数已用完" :
+      !d.is_friend ? "只能给好友的院子浇水" : "确认浇水";
+    b.disabled = !!d.already_watered || (+d.remaining || 0) <= 0 || !d.is_friend;
+    b.addEventListener("click", () => {
+      if (b.disabled) return;
+      b.disabled = true;
+      t252Rpc("town_yard_water_friend", { p_owner: owner }).then(r => {
+        if (!r || r.ok === false) { toast(t254Err(r && r.error)); ov.classList.remove("open"); return; }
+        if (r.points != null) t252ApplyPoints(r.points);
+        toast("浇水完成，你获得 " + (+r.waterer_coins || 0) + " 金币，对方获得 " + (+r.owner_coins || 0) + " 金币");
+        ov.classList.remove("open");
+      }).catch(() => { b.disabled = false; toast("网络开小差了，请稍后再试"); });
+    });
+    body.appendChild(b);
+  }).catch(() => { body.innerHTML = "<p>浇水信息加载失败，请稍后再试</p>"; });
 }
 
 function t253YardEntries() {
@@ -10125,7 +10307,7 @@ function t253YardEntries() {
       b.addEventListener("click", fn);
       visitBox.appendChild(b);
     };
-    mk2("给好友浇水", t254WaterFriend);
+    mk2("给好友浇水 +2", t254WaterFriend);
     mk2("给这个院子投票", openYardContest);
     (rootEl || document.body).appendChild(visitBox);
   }
@@ -10142,6 +10324,7 @@ refreshZoneUI = function () {
 
 function t252LoadDecor() {
   if (!t252LoggedIn()) return;
+  t252Rpc("town_yard_contest_status").then(d => { if (d && d.ok) t254cSyncAwards(d.awards); }).catch(() => {});
   t252Rpc("town_member_decor_status").then(st => { t252Decor = st; t252SyncDecor(st); }).catch(() => {});
 }
 setTimeout(t252LoadDecor, 4000);
