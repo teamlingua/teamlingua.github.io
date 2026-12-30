@@ -39960,9 +39960,9 @@ html[lang^="th"] [data-pw1-entry] .t2::after{content:"สำหรับสม�
 <link rel="stylesheet" href="farm/farm.css?v=f14">
 <script src="farm/farm.js?v=t254" defer></script>
 <!-- town-home: walkable Sims-style town replaces the Home street; yards still use farm -->
-<link rel="stylesheet" href="town/town.css?v=t254d">
+<link rel="stylesheet" href="town/town.css?v=t255">
 <script src="town/shop-prices.js?v=t250qa3" defer></script>
-<script src="town/mia-town.js?v=t254-grow" defer></script>
+<script src="town/mia-town.js?v=t255" defer></script>
 <link rel="stylesheet" href="town/pet-park.css?v=t240">
 <script src="town/town.js?v=t250qa3" defer></script>
 <script src="town/town-presence.js?v=t247" defer></script>
@@ -40494,6 +40494,13 @@ html[lang^="th"] [data-pw1-entry] .t2::after{content:"สำหรับสม�
 <script src="life-extra.js?v=t254-listening1" defer></script>
 <script src="t215.js?v=t251" defer></script>
 <script id="t239ThemeJs">(function(){ document.body.classList.remove("tl-theme-mint"); try { localStorage.removeItem("tl_theme_mode"); } catch(_){} })();</script>
+<style id="tlCheckinReturnStyle">
+/* Reserve header space while the check-in return button is visible. */
+body.tl-checkin-return-active:not(.tltown-on):not(.t255-integrated-return) {
+  padding-top: calc(46px + env(safe-area-inset-top, 0px)) !important;
+  box-sizing: border-box;
+}
+</style>
 <script>
 (function () {
   try {
@@ -40510,11 +40517,40 @@ html[lang^="th"] [data-pw1-entry] .t2::after{content:"สำหรับสม�
     var back = u.pathname + u.search + u.hash;
     window.tlCheckinReturn = back;
     var initialHash = location.hash;
+    var cleared = false;
+    var initialPath = location.pathname;
 
-    function goBack() { location.assign(back); }
+    function clearReturn() {
+      if (cleared) return;
+      cleared = true;
+      try { clearInterval(timer); } catch (_) {}
+      try { delete window.tlCheckinReturn; delete window.tlGoBackToCheckin; } catch (_) {
+        window.tlCheckinReturn = null; window.tlGoBackToCheckin = null;
+      }
+      ['tlCheckinReturnBar', 'tlCheckinSubscriptionReturn'].forEach(function (id) {
+        var el = document.getElementById(id); if (el) el.remove();
+      });
+      if (document.body) document.body.classList.remove('tl-checkin-return-active', 't255-integrated-return');
+      try {
+        var route = new URL(location.href);
+        ['fromCheckin', 'next', 'return', 'returnTo', 'return_to'].forEach(function (key) {
+          if (key === 'next' || key === 'return' || key === 'returnTo' || key === 'return_to') {
+            var val = route.searchParams.get(key);
+            if (val && val.indexOf('/checkin') !== 0) return;
+          }
+          route.searchParams.delete(key);
+        });
+        history.replaceState(history.state, '', route.pathname + route.search + route.hash);
+      } catch (_) {}
+      window.dispatchEvent(new Event('tl-checkin-return-cleared'));
+    }
+    window.tlClearCheckinReturn = clearReturn;
+
+    function goBack() { clearReturn(); location.assign(back); }
     window.tlGoBackToCheckin = goBack;
 
     function openTarget() {
+      if (cleared) return true;
       if (view === 'subscribe') {
         if (typeof window.qq499Open === 'function') { window.qq499Open(); return true; }
         return false;
@@ -40543,7 +40579,7 @@ html[lang^="th"] [data-pw1-entry] .t2::after{content:"สำหรับสม�
     }
 
     function addBar() {
-      if (document.getElementById('tlCheckinReturnBar')) return;
+      if (cleared || document.getElementById('tlCheckinReturnBar')) return;
       var a = document.createElement('a');
       a.id = 'tlCheckinReturnBar';
       a.href = back;
@@ -40554,6 +40590,7 @@ html[lang^="th"] [data-pw1-entry] .t2::after{content:"สำหรับสม�
         a.style.bottom = 'calc(16px + env(safe-area-inset-bottom))';
       }
       document.body.appendChild(a);
+      document.body.classList.add('tl-checkin-return-active');
       var sub = document.querySelector('#qq499Box .qq499-card');
       if (view === 'subscribe' && sub) {
         var s = document.createElement('a');
@@ -40591,9 +40628,54 @@ html[lang^="th"] [data-pw1-entry] .t2::after{content:"สำหรับสม�
       }, true);
     }
 
+    document.addEventListener('click', function (e) {
+      if (cleared || !e.target || !e.target.closest) return;
+      if (e.target.closest('[data-tl69-tab]')) { clearReturn(); return; }
+      var link = e.target.closest('a[href]');
+      if (link) {
+        try {
+          var dest = new URL(link.getAttribute('href'), location.href);
+          if (dest.origin === location.origin && (dest.pathname === '/checkin' || dest.pathname.indexOf('/checkin/') === 0)) {
+            // Let the link finish navigating before removing it.
+            setTimeout(clearReturn, 0);
+          }
+        } catch (_) {}
+      }
+    }, true);
+
+    function checkRoute() {
+      if (cleared) return;
+      var now = new URLSearchParams(location.search);
+      if (now.get('fromCheckin') !== view || now.get('next') !== raw || location.pathname !== initialPath) clearReturn();
+    }
+    ['pushState', 'replaceState'].forEach(function (method) {
+      var original = history[method];
+      history[method] = function () {
+        var result = original.apply(this, arguments);
+        checkRoute();
+        return result;
+      };
+    });
+    window.addEventListener('popstate', checkRoute);
+    window.addEventListener('pageshow', function (e) { if (e.persisted) checkRoute(); });
+
+    // Leaving the initially opened town scene for the main site ends this check-in visit.
+    var sawTown = false;
+    var townClosedObserver = new MutationObserver(function () {
+      if (cleared) { townClosedObserver.disconnect(); return; }
+      var on = document.body && document.body.classList.contains('tltown-on');
+      if (on && (view === 'town' || q.get('town'))) sawTown = true;
+      else if (!on && sawTown) clearReturn();
+    });
+    function watchTown() {
+      if (document.body) townClosedObserver.observe(document.body, { attributes: true, attributeFilter: ['class'] });
+      else document.addEventListener('DOMContentLoaded', watchTown, { once: true });
+    }
+    if (view === 'town' || q.get('town')) watchTown();
+
     var opened = false, tries = 0, initialFinished = false;
     function init() {
-      if (!document.body) return;
+      if (cleared || !document.body) return;
       addBar();
       tries++;
       if (!opened && openTarget()) opened = true;

@@ -8199,6 +8199,7 @@ $("arrangeList").addEventListener("click", () => {
 
 /* ---------------- 底部栏（小镇 / 家园 / 室内三套单行栏） ---------------- */
 const NAV_ICONS = {
+  pet: '<circle cx="5.5" cy="10" r="2"/><circle cx="9.5" cy="5.5" r="2"/><circle cx="14.5" cy="5.5" r="2"/><circle cx="18.5" cy="10" r="2"/><path d="M8 17c0-3 2-6 4-6s4 3 4 6c0 3-3 2-4 1-1 1-4 2-4-1Z"/>',
   zone: '<path d="M9 4 3.5 6v14L9 18l6 2 5.5-2V4L15 6 9 4Z"/><path d="M9 4v14M15 6v14"/>',
   home: '<path d="m4 11 8-7 8 7"/><path d="M6.5 9.5V20h11V9.5"/><path d="M10 20v-5h4v5"/>',
   friends: '<circle cx="9" cy="8.5" r="3.2"/><path d="M3.5 20c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><path d="M15.5 5.8a3.2 3.2 0 0 1 0 5.9M17.8 15.4c1.6.7 2.5 2.2 2.9 4.6"/>',
@@ -8215,7 +8216,7 @@ const NAV_ICONS = {
 };
 const NAV_SETS = {
   town: [["zone", "街区"], ["home", "我家"], ["friends", "好友"], ["study", "学习"]],
-  home: [["decorate", "布置"], ["shop", "商店"], ["farm", "菜地"], ["cottage", "小屋"], ["visitors", "访客"], ["town", "回小镇"]],
+  home: [["decorate", "布置"], ["shop", "商店"], ["farm", "菜地"], ["pet", "宠物"], ["town", "回小镇"]],
   cottage: [["yard", "回院子"], ["decorate", "布置"], ["shop", "商店"], ["floor", "二楼"], ["town", "回小镇"]],
   visitHome: [["cottage", "小屋"], ["mine", "回我家"]],
   visitCottage: [["yard", "回院子"], ["floor", "二楼"], ["mine", "回我家"]]
@@ -8300,6 +8301,7 @@ function setBottomNav(setKey, activeKey) {
           openDecorate("arrange");
         } else openSeedPanel(null);
       }
+      else if (tab === "pet") { const petBtn = document.getElementById("tlPetEntryBtn"); if (petBtn) petBtn.click(); }
       else if (tab === "cottage") enterCottage();
       else if (tab === "visitors") openVisitors("visitors");
       else if (tab === "town") exitHome();
@@ -10383,17 +10385,242 @@ function t254WaterFriend() {
   }).catch(() => { body.innerHTML = "<p>浇水信息加载失败，请稍后再试</p>"; });
 }
 
+/* ================= t255: 精简院子按钮 ================= */
+const t255Daily = { sign: null, orders: null, contest: null };
+let t255FetchedAt = 0, t255FetchedDay = "", t255Loading = false, t255User = "";
+function t255Day() {
+  try { return new Intl.DateTimeFormat("en-CA", { timeZone: "Pacific/Auckland", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date()); }
+  catch (_) { return new Date().toDateString(); }
+}
+let t255InitialScene = "", t255SeenInitialScene = false;
+let t255Return = (() => {
+  if (window.tlCheckinReturn) return window.tlCheckinReturn;
+  try {
+    const q = new URLSearchParams(location.search);
+    for (const key of ["next", "return", "returnTo", "return_to"]) {
+      const raw = q.get(key);
+      if (!raw || raw[0] !== "/" || raw[1] === "/" || raw.includes("\\")) continue;
+      const u = new URL(raw, location.origin);
+      if (u.origin === location.origin && (u.pathname === "/checkin" || u.pathname.startsWith("/checkin/")))
+        return u.pathname + u.search + u.hash;
+    }
+  } catch (_) {}
+  return "";
+})();
+
+function t255Track(name, d) {
+  if (!d || d.ok === false) return;
+  if (name === "town_yard_signin_status") t255Daily.sign = !d.signed_today;
+  else if (name === "town_neighbor_orders") t255Daily.orders = (d.orders || []).some(o => !o.fulfilled);
+  else if (name === "town_yard_contest_status") {
+    const rank = +d.prev_rank || 0;
+    t255Daily.contest = (!d.claimed_prev && rank >= 1 && rank <= 3);
+  } else return;
+  t255RenderDot();
+}
+function t255Fetch(force) {
+  if (!t252LoggedIn() || state.scene !== "home" || visitState) return;
+  const user = String(window.appState.currentUser.id);
+  const day = t255Day();
+  if (t255Loading && user === t255User) return;
+  if (!force && user === t255User && day === t255FetchedDay && Date.now() - t255FetchedAt < 60000) return;
+  if (user !== t255User || day !== t255FetchedDay) {
+    t255Daily.sign = t255Daily.orders = t255Daily.contest = null;
+  }
+  t255User = user; t255FetchedDay = day; t255FetchedAt = Date.now(); t255Loading = true;
+  Promise.allSettled([
+    t252Rpc("town_yard_signin_status"),
+    t252Rpc("town_neighbor_orders"),
+    t252Rpc("town_yard_contest_status")
+  ]).finally(() => { t255Loading = false; t255RenderDot(); });
+}
+function t255RenderDot() {
+  const dot = $("t255TodayDot");
+  if (!dot) return;
+  let todo = false;
+  try { todo = state.scene === "home" && !visitState && todayTasks().some(t => !t.done); } catch (_) {}
+  const logged = t252LoggedIn();
+  const pending = todo || (logged && !!(t255Daily.sign || t255Daily.orders || t255Daily.contest));
+  dot.hidden = !pending;
+  const button = $("t255TodayBtn");
+  if (button) button.setAttribute("aria-label", pending ? "今日，还有未完成事项" : "今日");
+}
+function t255CloseMenus() {
+  const today = $("t255TodayOverlay"), more = $("t255MoreMenu"), btn = $("t255MoreBtn");
+  if (today) today.classList.remove("open");
+  if (more) more.hidden = true;
+  if (btn) btn.setAttribute("aria-expanded", "false");
+}
+function t255SyncBack() {
+  const back = $("backHomeBtn");
+  if (!back) return;
+  const townVisible = !rootEl.hidden && rootEl.getClientRects().length > 0 &&
+    getComputedStyle(rootEl).display !== "none" && getComputedStyle(rootEl).visibility !== "hidden";
+  const enabled = !!t255Return;
+  const active = enabled && townVisible;
+  const span = back.querySelector("span");
+  if (enabled) {
+    back.classList.add("t255CheckinBack");
+    if (span && span.textContent !== "返回组队打卡") span.textContent = "返回组队打卡";
+    if (back.title !== "返回组队打卡") back.title = "返回组队打卡";
+    if (back.getAttribute("aria-label") !== "返回组队打卡") back.setAttribute("aria-label", "返回组队打卡");
+  } else if (back.classList.contains("t255CheckinBack")) {
+    back.classList.remove("t255CheckinBack");
+    if (span) span.textContent = visitState ? "返回小镇" : "首页";
+    back.title = "返回 TeamLingua 首页";
+    back.setAttribute("aria-label", "返回首页");
+  }
+  if (document.body.classList.contains("t255-integrated-return") !== active)
+    document.body.classList.toggle("t255-integrated-return", active);
+}
+function t255ClearReturn() {
+  t255Return = "";
+  if (typeof window.tlClearCheckinReturn === "function") window.tlClearCheckinReturn();
+  try {
+    const u = new URL(location.href);
+    ["next", "return", "returnTo", "return_to"].forEach(k => {
+      const v = u.searchParams.get(k);
+      if (v && v.indexOf("/checkin") === 0) u.searchParams.delete(k);
+    });
+    u.searchParams.delete("fromCheckin");
+    history.replaceState(history.state, "", u.pathname + u.search + u.hash);
+  } catch (_) {}
+  t255SyncBack();
+}
+function t255Ensure() {
+  if ($("t255TodayBtn")) return;
+  const stage = $("stage"), topbar = $("topbar"), resources = $("homeResources");
+
+  const todayBtn = document.createElement("button");
+  todayBtn.type = "button"; todayBtn.id = "t255TodayBtn"; todayBtn.hidden = true;
+  todayBtn.setAttribute("aria-haspopup", "dialog");
+  todayBtn.innerHTML = '<span>今日</span><span id="t255TodayDot" hidden aria-hidden="true"></span>';
+  topbar.appendChild(todayBtn);
+
+  const moreBtn = document.createElement("button");
+  moreBtn.type = "button"; moreBtn.id = "t255MoreBtn"; moreBtn.className = "glass"; moreBtn.hidden = true;
+  moreBtn.textContent = "≡ 更多";
+  moreBtn.setAttribute("aria-haspopup", "menu");
+  moreBtn.setAttribute("aria-expanded", "false");
+  moreBtn.setAttribute("aria-controls", "t255MoreMenu");
+  resources.appendChild(moreBtn);
+
+  const panel = t252Panel("t255TodayOverlay", "今日");
+  panel.classList.add("t255TodayOverlay");
+  const body = panel.querySelector(".t252Body");
+  const grid = document.createElement("div"); grid.className = "t255DailyGrid";
+  body.appendChild(grid);
+  const card = $("todayCard");
+  body.appendChild(card);
+
+  const more = document.createElement("div");
+  more.id = "t255MoreMenu"; more.hidden = true; more.className = "glass";
+  more.setAttribute("role", "menu"); more.setAttribute("aria-label", "更多");
+  stage.appendChild(more);
+
+  // Reuse the original buttons and their click handlers.
+  const old = $("t253YardEntries");
+  [...old.querySelectorAll("button")].forEach(b => {
+    b.removeAttribute("style");
+    b.className = "t255Item";
+    if (["邻居订单", "院子签到", "院子评选"].includes(b.textContent)) grid.appendChild(b);
+    else { b.setAttribute("role", "menuitem"); more.appendChild(b); }
+  });
+  // Daily order: sign-in, neighbor orders, contest.
+  ["院子签到", "邻居订单", "院子评选"].forEach(label => {
+    const b = [...grid.children].find(x => x.textContent === label);
+    if (b) grid.appendChild(b);
+  });
+  const visitors = document.createElement("button");
+  visitors.type = "button"; visitors.id = "t255VisitorsBtn"; visitors.className = "t255Item";
+  visitors.textContent = "访客"; visitors.setAttribute("role", "menuitem");
+  visitors.addEventListener("click", () => {
+    rootEl.querySelectorAll(".overlay.open").forEach(o => o.classList.remove("open"));
+    exitPaveMode(false);
+    window.TownApp.onNavTab("visitors");
+    openVisitors("visitors");
+  });
+  more.appendChild(visitors);
+
+  const fx = document.createElement("button");
+  fx.type = "button"; fx.id = "t255LowFxBtn"; fx.className = "t255Item";
+  fx.setAttribute("role", "menuitemcheckbox");
+  const syncFx = () => {
+    fx.textContent = "⚡ 低特效省电模式：" + (lowFx ? "开" : "关");
+    fx.setAttribute("aria-checked", String(!!lowFx));
+    fx.classList.toggle("on", !!lowFx);
+  };
+  fx.addEventListener("click", () => { $("lowFxBtn").click(); syncFx(); });
+  more.appendChild(fx);
+
+  [grid, more].forEach(container => container.addEventListener("click", e => {
+    const b = e.target.closest("button");
+    if (!b) return;
+    t255CloseMenus();
+  }, true));
+  panel.addEventListener("click", e => {
+    if (e.target.closest("#todayAction")) t255CloseMenus();
+  });
+
+  todayBtn.addEventListener("click", () => {
+    t255CloseMenus();
+    state.home.todayMobileCollapsed = false;
+    renderToday();
+    panel.classList.add("open");
+    t255Fetch(false);
+  });
+  moreBtn.addEventListener("click", e => {
+    e.stopPropagation();
+    const open = more.hidden;
+    t255CloseMenus();
+    if (open) {
+      syncFx();
+      const r = moreBtn.getBoundingClientRect(), sr = stage.getBoundingClientRect();
+      more.style.top = Math.round(r.bottom - sr.top + 8) + "px";
+      more.style.right = Math.max(8, Math.round(sr.right - r.right)) + "px";
+      more.hidden = false;
+      moreBtn.setAttribute("aria-expanded", "true");
+    }
+  });
+  document.addEventListener("pointerdown", e => {
+    if (!more.hidden && !more.contains(e.target) && !moreBtn.contains(e.target)) {
+      more.hidden = true; moreBtn.setAttribute("aria-expanded", "false");
+    }
+  });
+  window.addEventListener("keydown", e => { if (e.key === "Escape") t255CloseMenus(); });
+
+  if (t255Return) {
+    const back = $("backHomeBtn");
+    back.addEventListener("click", e => {
+      // Pet park uses a programmatic click to leave the town; preserve that behavior.
+      if (!e.isTrusted || !t255Return) return;
+      e.preventDefault(); e.stopImmediatePropagation();
+      if (typeof window.tlGoBackToCheckin === "function") { window.tlGoBackToCheckin(); return; }
+      const dest = t255Return;
+      t255Return = "";
+      location.assign(dest);
+    }, true);
+    window.addEventListener("tl-checkin-return-cleared", () => {
+      t255Return = "";
+      t255SyncBack();
+    });
+    const observer = new MutationObserver(() => t255SyncBack());
+    observer.observe(rootEl, { attributes: true, attributeFilter: ["hidden", "class", "style"] });
+    observer.observe(document.body, { attributes: true, attributeFilter: ["class", "data-scene"] });
+    observer.observe(back, { childList: true, subtree: true, characterData: true });
+  }
+}
+
 function t253YardEntries() {
   let box = document.getElementById("t253YardEntries");
   if (!box) {
     box = document.createElement("div");
     box.id = "t253YardEntries";
-    box.style.cssText = "position:absolute;right:68px;bottom:78px;z-index:22;display:none;flex-direction:column;gap:6px;align-items:flex-end";
+    box.style.display = "none";
     const mk = (label, fn) => {
       const b = document.createElement("button");
       b.type = "button";
       b.textContent = label;
-      b.style.cssText = "border:0;border-radius:999px;padding:7px 12px;background:#fff8ea;color:#6a4a22;font-weight:800;box-shadow:0 2px 0 rgba(140,100,50,.25);cursor:pointer";
       b.addEventListener("click", fn);
       box.appendChild(b);
     };
@@ -10422,16 +10649,58 @@ function t253YardEntries() {
     mk2("给这个院子投票", openYardContest);
     (rootEl || document.body).appendChild(visitBox);
   }
-  const show = state.scene === "home" && t252LoggedIn() && !visitState;
-  box.style.display = show ? "flex" : "none";
+  t255Ensure();
+  const home = state.scene === "home" && !visitState;
+  const show = home && t252LoggedIn();
+  const wasHome = document.body.classList.contains("t255-yard");
+  document.body.classList.toggle("t255-yard", home);
+  // The check-in return belongs to the page initially opened from check-in.
+  if (t255Return) {
+    if (!t255InitialScene) {
+      const initialTown = new URLSearchParams(location.search).get("town");
+      t255InitialScene = initialTown === "yard" ? "home" : initialTown === "1" ? "town" : state.scene;
+    }
+    if (t255InitialScene === "home" || t255InitialScene === "cottage") {
+      if (state.scene === "home" || state.scene === "cottage") t255SeenInitialScene = true;
+      else if (t255SeenInitialScene && state.scene === "town") t255ClearReturn();
+    } else if (t255InitialScene === "town" && state.scene !== "town") {
+      t255ClearReturn();
+    }
+  }
+  box.style.display = "none";
+  $("t255TodayBtn").hidden = !home || !!state.home.decorateMode || !!state.home.paveMode;
+  $("t255MoreBtn").hidden = !home;
+  document.querySelectorAll("#t255TodayOverlay .t255DailyGrid, #t255MoreMenu > .t255Item").forEach(el => {
+    if (el.id === "t255VisitorsBtn" || el.id === "t255LowFxBtn") return;
+    el.hidden = !show;
+  });
+  if (wasHome && !home) t255CloseMenus();
   visitBox.style.display = (state.scene === "home" && t252LoggedIn() && visitState && visitState.ownerId) ? "flex" : "none";
+  t255SyncBack();
+  if (show) t255Fetch(home && !wasHome);
+  t255RenderDot();
 }
 const _t253RefreshZoneUI = refreshZoneUI;
 refreshZoneUI = function () {
   const r = _t253RefreshZoneUI.apply(this, arguments);
-  try { t253YardEntries(); } catch (_) {}
+  try { t253YardEntries(); } catch (e) { console.error(e); }
   return r;
 };
+const _t255RefreshHomeUI = refreshHomeUI;
+refreshHomeUI = function () {
+  const r = _t255RefreshHomeUI.apply(this, arguments);
+  try { if ($("t255TodayBtn")) t253YardEntries(); } catch (e) { console.error(e); }
+  return r;
+};
+const _t252RpcForDailyStatus = t252Rpc;
+t252Rpc = function (name, args) {
+  return _t252RpcForDailyStatus(name, args).then(d => { t255Track(name, d); return d; });
+};
+setInterval(() => {
+  if (document.hidden || state.scene !== "home" || visitState || !$("t255TodayBtn")) return;
+  t255Fetch(false); t255RenderDot();
+}, 30000);
+t253YardEntries();
 
 function t252LoadDecor() {
   if (!t252LoggedIn()) return;
