@@ -9637,7 +9637,7 @@ function renderNeighborOrders(d) {
     }
     body.appendChild(card);
     const prac = card.querySelector(".t253Practice");
-    if (prac) prac.addEventListener("click", t253OpenWrongReview);
+    if (prac) prac.addEventListener("click", () => t254OpenWordPractice(o.wrongWord));
     if (o.wrongWord) {
       t252WordMeaning(o.wrongWord).then(m => {
         const s = card.querySelector(".t252Meaning");
@@ -9678,8 +9678,9 @@ function fulfilNeighborOrder(slot, btn) {
 function t252MemberCardPos() {
   // t253: hang on the east wall between the stairs and the window (window is .68–.9)
   const room = roomRect();
-  const q = project(room.x + room.w * .52, room.y);
-  return { x: q.x, y: q.y - 118 * view.zoom };
+  // t254: hang on the west wall, above the door and clear of the east-wall word notes
+  const q = project(room.x, room.y + room.h * .34);
+  return { x: q.x, y: q.y - 96 * view.zoom };
 }
 function drawMemberCardOnWall() {
   if (state.scene !== "cottage" || state.home.floor === 2) return;
@@ -9826,6 +9827,53 @@ function t253NextMidnightLabel() {
   const y = next.getUTCFullYear(), m = String(next.getUTCMonth() + 1).padStart(2, "0"), d = String(next.getUTCDate()).padStart(2, "0");
   return y + "-" + m + "-" + d + " 00:00";
 }
+function t254OpenWordPractice(word) {
+  const w = String(word || "").trim();
+  const ov = t252Panel("t254PracticeOverlay", "练一下这个词");
+  ov.querySelector(".sub").textContent = "只练这一个词，不奖励金币";
+  const body = ov.querySelector(".t252Body");
+  ov.classList.add("open");
+  if (!w) { body.innerHTML = "<p>没有要练的词</p>"; return; }
+  body.innerHTML = "<p>加载中…</p>";
+  t252WordMeaning(w).then(m => {
+    const meaning = m || "（暂无释义）";
+    const pool = Object.keys(T252_ZH).filter(k => k !== w.toLowerCase() && T252_ZH[k] && T252_ZH[k] !== meaning);
+    const picks = [];
+    while (picks.length < 2 && pool.length) {
+      const i = Math.floor(Math.random() * pool.length);
+      picks.push(pool.splice(i, 1)[0]);
+    }
+    const opts = [meaning].concat(picks.map(k => T252_ZH[k]));
+    for (let i = opts.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const t = opts[i]; opts[i] = opts[j]; opts[j] = t;
+    }
+    body.innerHTML = '<p style="font-size:28px;font-weight:900;margin:8px 0">' + t252Esc(w) + '</p>' +
+      '<p>意思：<b>' + t252Esc(meaning) + '</b></p>' +
+      '<p style="margin-top:10px">选出这个词的意思</p>' +
+      '<div class="t254Choices" style="display:flex;flex-direction:column;gap:6px;margin:8px 0"></div>' +
+      '<p style="margin-top:8px">再拼写这个词</p>' +
+      '<input class="t254Spell" type="text" autocomplete="off" style="width:100%;box-sizing:border-box;padding:8px 10px;border-radius:10px;border:1.5px solid rgba(190,160,105,.7)">' +
+      '<button type="button" class="t254SpellBtn" style="margin-top:8px">检查拼写</button>' +
+      '<p class="t254PracticeMsg" style="min-height:1.4em;margin-top:8px"></p>';
+    const box = body.querySelector(".t254Choices");
+    const msg = body.querySelector(".t254PracticeMsg");
+    opts.forEach(opt => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.textContent = opt;
+      b.style.cssText = "border:1.5px solid rgba(190,160,105,.7);border-radius:12px;padding:8px 10px;background:#fffaf0;text-align:left;cursor:pointer";
+      b.addEventListener("click", () => {
+        msg.textContent = opt === meaning ? "选对了：" + w + " 是「" + meaning + "」" : "再看看，正确意思是「" + meaning + "」";
+      });
+      box.appendChild(b);
+    });
+    body.querySelector(".t254SpellBtn").addEventListener("click", () => {
+      const typed = String(body.querySelector(".t254Spell").value || "").trim().toLowerCase();
+      msg.textContent = typed === w.toLowerCase() ? "拼写正确" : "拼写不对，正确拼写是 " + w;
+    });
+  }).catch(() => { body.innerHTML = "<p>练习加载失败，请稍后再试</p>"; });
+}
 function t253OpenWrongReview() {
   try { if (window.tlTown && typeof window.tlTown.close === "function") window.tlTown.close(); } catch (_) {}
   try {
@@ -9835,6 +9883,9 @@ function t253OpenWrongReview() {
 }
 const T253_SOURCE = {
   neighbor_order: "邻居订单",
+  seed_buy: "购买种子",
+  basket_sale: "卖菜篮",
+  yard_water: "好友浇水",
   farm_sell: "卖菜",
   question: "答题",
   question_review: "复习",
@@ -9870,12 +9921,12 @@ function openCoinHistory() {
     if (!d || d.ok === false) { body.innerHTML = "<p>请先登录</p>"; return; }
     const rows = d.rows || [];
     if (!rows.length) { body.innerHTML = "<p>暂无金币记录</p>"; return; }
-    let html = '<p style="font-size:12px;opacity:.8">当前金币 ' + (+d.points || 0) + '。余额按当前金币和已记录的变动回推，没有留下记录的变动不在列表里。</p>';
+    let html = '<p style="font-size:12px;opacity:.8">当前金币 ' + (+d.points || 0) + '。只有当时记下变动后余额的记录才显示余额，其余留空。</p>';
     html += '<div style="display:grid;grid-template-columns:1.1fr 1.2fr .7fr .7fr;gap:4px 8px;font-size:13px">';
     html += '<b>时间</b><b>来源</b><b>数量</b><b>余额</b>';
     rows.forEach(r => {
       const amt = +r.amount || 0;
-      html += '<span>' + t252Esc(t253FmtTime(r.at)) + '</span><span>' + t252Esc(t253SourceName(r.source)) + '</span><span>' + (amt > 0 ? '+' : '') + amt + '</span><span>' + (+r.balance || 0) + '</span>';
+      html += '<span>' + t252Esc(t253FmtTime(r.at)) + '</span><span>' + t252Esc(t253SourceName(r.source)) + '</span><span>' + (amt > 0 ? '+' : '') + amt + '</span><span>' + (r.balance == null ? "" : String(r.balance)) + '</span>';
     });
     html += '</div>';
     body.innerHTML = html;
@@ -10012,7 +10063,7 @@ function t253YardEntries() {
   if (!box) {
     box = document.createElement("div");
     box.id = "t253YardEntries";
-    box.style.cssText = "position:absolute;left:10px;bottom:78px;z-index:6;display:none;flex-direction:column;gap:6px";
+    box.style.cssText = "position:absolute;right:68px;bottom:78px;z-index:22;display:none;flex-direction:column;gap:6px;align-items:flex-end";
     const mk = (label, fn) => {
       const b = document.createElement("button");
       b.type = "button";
@@ -10033,7 +10084,7 @@ function t253YardEntries() {
   if (!visitBox) {
     visitBox = document.createElement("div");
     visitBox.id = "t254VisitEntries";
-    visitBox.style.cssText = "position:absolute;left:10px;bottom:78px;z-index:6;display:none;flex-direction:column;gap:6px";
+    visitBox.style.cssText = "position:absolute;right:68px;bottom:78px;z-index:22;display:none;flex-direction:column;gap:6px;align-items:flex-end";
     const mk2 = (label, fn) => {
       const b = document.createElement("button");
       b.type = "button";

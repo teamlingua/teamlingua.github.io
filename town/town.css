@@ -754,3 +754,20 @@ body.tl-visiting #tlTown #bottomNav { bottom: max(20px, env(safe-area-inset-bott
   opacity: 1 !important;
   filter: grayscale(.35);
 }
+
+
+/* t254 retest: coin history stays opaque and below the yard title at high zoom */
+#tlTown #t253HistoryOverlay { padding-top: 72px; align-items: start; }
+#tlTown #t253HistoryOverlay .sheet {
+  background-color: #fff8ea;
+  background-image: none;
+  max-height: calc(100% - 84px);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+#tlTown #t253HistoryOverlay .sheetHead { position: sticky; top: 0; background: #fff8ea; z-index: 1; }
+#tlTown #t253HistoryOverlay .t252Body { overflow: auto; min-height: 0; }
+@media (max-width: 430px) {
+  #tlTown #t253YardEntries, #tlTown #t254VisitEntries { bottom: 148px !important; right: 8px !important; }
+}
