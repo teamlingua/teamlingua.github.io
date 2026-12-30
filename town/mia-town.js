@@ -9773,6 +9773,8 @@ function renderMemberCard(m, st) {
     b.textContent = "成为会员";
     b.addEventListener("click", () => {
       ov.classList.remove("open");
+      if (typeof window.qq499Open === "function") { window.qq499Open(); return; }
+      if (typeof window.r99OpenSub === "function") { window.r99OpenSub(); return; }
       if (window.TownApp && typeof window.TownApp.onOpenMembership === "function") window.TownApp.onOpenMembership("member-card");
     });
     body.appendChild(b);
