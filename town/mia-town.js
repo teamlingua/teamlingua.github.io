@@ -1,7 +1,7 @@
 /* TeamLingua Town + Home v3 — Mia 3D Clay Isometric Engine (wrapped for TeamLingua) */
 (function () {
   "use strict";
-  const STAGE_HTML = "<div id=\"stage\">\n  <canvas id=\"game\" aria-label=\"小镇场景，点击小路走动\"></canvas>\n\n  <div id=\"topbar\">\n    <div id=\"topLeftWrap\" class=\"glass\">\n      <button type=\"button\" id=\"backHomeBtn\" title=\"返回 TeamLingua 首页\" aria-label=\"返回首页\">\n        <svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M15 18l-6-6 6-6\"/></svg>\n        <span>首页</span>\n      </button>\n      <span class=\"topSep\" aria-hidden=\"true\"></span>\n      <div id=\"zoneCapsule\">\n      <span id=\"zoneName\">小镇中心</span>\n      <button class=\"iconBtn\" id=\"mapBtn\" title=\"小地图\" aria-label=\"小地图\">\n        <svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M9 4 3.5 6v14L9 18l6 2 5.5-2V4L15 6 9 4Z\"/><path d=\"M9 4v14M15 6v14\"/></svg>\n      </button>\n      <button class=\"iconBtn\" id=\"themeBtn\" title=\"庭院风格\" aria-label=\"庭院风格\">\n        <svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 3a9 9 0 1 0 0 18c1.4 0 2-.9 2-1.8 0-.8-.6-1.3-.6-2.1 0-1 .8-1.6 2-1.6H18a3.5 3.5 0 0 0 3.5-3.4C21.3 7.4 17.1 3 12 3Z\"/><circle cx=\"7.5\" cy=\"10\" r=\"1.15\"/><circle cx=\"11\" cy=\"6.8\" r=\"1.15\"/><circle cx=\"15.5\" cy=\"9\" r=\"1.15\"/></svg>\n      </button>\n      <button class=\"iconBtn\" id=\"outfitBtn\" title=\"换装\" aria-label=\"换装\">\n        <svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M8.5 4.5 3 8l2.5 3L8 9.5V20h8V9.5l2.5 1.5L21 8l-5.5-3.5a3.5 3.5 0 0 1-7 0Z\"/></svg>\n      </button>\n      </div>\n    </div>\n    <div id=\"coinCapsule\" class=\"glass\"><span class=\"coinDot\">金</span><span id=\"coinNum\">12,580</span></div>\n    <div id=\"homeResources\" aria-label=\"家园资源\">\n      <button class=\"resPill star glass\" id=\"starPill\" title=\"星星：收获和学习可获得\"><span class=\"ric\">★</span><span id=\"starNum\">18</span></button>\n      <button class=\"resPill coin glass\" id=\"homeCoinPill\" title=\"金币\"><span class=\"ric\">金</span><span id=\"homeCoinNum\">12,580</span></button>\n      <button class=\"resPill basket glass\" id=\"basketPill\" title=\"菜篮\"><span class=\"ric\"><img src=\"town/assets/clay-kit/prop-basket.webp\" alt=\"\"></span><span id=\"basketNum\">1</span></button>\n    </div>\n  </div>\n\n  <div id=\"unhomedBanner\" class=\"glass\" hidden>\n    <span class=\"uhText\"><span class=\"uhFull\">🏠 还没安家？免费选一块空地吧</span><span class=\"uhShort\">🏠 还没安家？</span></span>\n    <button type=\"button\" id=\"uhPickBtn\">选空地</button>\n    <button type=\"button\" id=\"uhCloseBtn\" aria-label=\"关闭\">×</button>\n  </div>\n\n  <section id=\"todayCard\" class=\"glass\" aria-label=\"今天的家园待办\">\n    <h2>今天 <span class=\"todayBadge\">家园待办</span></h2>\n    <button id=\"todayClose\" aria-label=\"收起今天卡\">✕</button>\n    <div id=\"todayList\"></div>\n    <button id=\"todayAction\">开始处理</button>\n  </section>\n\n  <div id=\"yardToggle\" class=\"glass tl-hide-preview\" role=\"group\" aria-label=\"院子规格预览\">\n    <button data-yard=\"normal\">普通地基<span class=\"tag\">34×34 · 锁半区</span></button>\n    <button data-yard=\"member\">会员地基<span class=\"tag\">34×34 · 全开</span></button>\n  </div>\n\n  <div id=\"arrangeBar\" class=\"glass\" role=\"toolbar\" aria-label=\"布置工具\">\n    <span class=\"selName\" id=\"arrangeSelName\">布置模式</span>\n    <button id=\"arrangeRotate\">旋转</button>\n    <span class=\"sep\"></span>\n    <button id=\"arrangeStore\">收回仓库</button>\n    <span class=\"sep\"></span>\n    <button id=\"arrangeList\">上架市场</button>\n    <span class=\"sep\"></span>\n    <button id=\"arrangePave\">铺路</button>\n    <span class=\"sep\"></span>\n    <button id=\"arrangeDone\" class=\"primary\">完成</button>\n  </div>\n\n  <div id=\"paveBar\" class=\"glass\" role=\"toolbar\" aria-label=\"铺路工具\">\n    <span class=\"selName\">铺石头路</span>\n    <button data-pave=\"slab\">青石板</button>\n    <button data-pave=\"stepping\">汀步</button>\n    <button data-pave=\"boardwalk\">木栈道</button>\n    <button data-pave=\"erase\">擦除</button>\n    <span class=\"sep\"></span>\n    <button id=\"paveDone\" class=\"primary\">完成</button>\n  </div>\n\n  <div id=\"sideTools\">\n    <button class=\"glass\" id=\"zoomIn\" aria-label=\"放大\">+</button>\n    <button class=\"glass\" id=\"zoomOut\" aria-label=\"缩小\">−</button>\n    <button class=\"glass\" id=\"recenter\" aria-label=\"回到我身边\" title=\"回到我身边\">\n      <svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\"><circle cx=\"12\" cy=\"12\" r=\"3.2\"/><path d=\"M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3\"/></svg>\n    </button>\n    <button class=\"glass\" id=\"lowFxBtn\" aria-label=\"低特效省电模式\" title=\"低特效省电模式\">⚡</button>\n  </div>\n\n  <div id=\"toast\" class=\"glass\" role=\"status\"></div>\n  <div id=\"hint\" class=\"glass\">点车站去各街区 · 点小路走动 · 拖动逛小镇</div>\n\n  <div id=\"quick\" class=\"glass\">\n    <button id=\"qGreet\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M7 11.5V21H4a1 1 0 0 1-1-1v-7.5A1.5 1.5 0 0 1 4.5 11H7Zm0 0 4.2-6.6A1.8 1.8 0 0 1 14.6 6L13.4 9.5H19a2 2 0 0 1 2 2.4l-1.2 6A2 2 0 0 1 17.8 19.5H7\"/></svg>打招呼</button>\n    <span class=\"sep\"></span>\n    <button id=\"qSay\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M21 12a8 8 0 0 1-8 8H4l2.3-2.9A8 8 0 1 1 21 12Z\"/><path d=\"M8.5 11h.01M12 11h.01M15.5 11h.01\"/></svg>说话</button>\n    <span class=\"sep\"></span>\n    <button id=\"qEnter\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M14 4h5a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-5\"/><path d=\"M3 12h11M10.5 7.5 15 12l-4.5 4.5\"/></svg><span id=\"qEnterText\">进院</span></button>\n  </div>\n\n  <form id=\"sayBar\" class=\"glass\">\n    <input id=\"sayInput\" maxlength=\"40\" placeholder=\"说点什么…\" autocomplete=\"off\" aria-label=\"说话内容\">\n    <button id=\"saySend\" type=\"submit\">发送</button>\n  </form>\n\n  <nav id=\"bottomNav\" class=\"glass\" aria-label=\"小镇菜单\">\n    <button data-tab=\"zone\" class=\"active\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M9 4 3.5 6v14L9 18l6 2 5.5-2V4L15 6 9 4Z\"/><path d=\"M9 4v14M15 6v14\"/></svg>街区</button>\n    <button data-tab=\"home\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m4 11 8-7 8 7\"/><path d=\"M6.5 9.5V20h11V9.5\"/><path d=\"M10 20v-5h4v5\"/></svg>我家</button>\n    <button data-tab=\"friends\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"9\" cy=\"8.5\" r=\"3.2\"/><path d=\"M3.5 20c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5\"/><path d=\"M15.5 5.8a3.2 3.2 0 0 1 0 5.9M17.8 15.4c1.6.7 2.5 2.2 2.9 4.6\"/></svg>好友</button>\n    <button data-tab=\"study\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5Z\"/><path d=\"M4 18V5.5M20 18H6.5A2.5 2.5 0 0 0 4 20.5\"/></svg>学习</button>\n  </nav>\n\n  <!-- minimap -->\n  <div class=\"overlay\" id=\"mapOverlay\">\n    <div class=\"sheet glass\" role=\"dialog\" aria-label=\"小地图\">\n      <div class=\"sheetHead\"><div><h2>小镇地图</h2><p class=\"sub\">小镇中心在中间，点任意街区直接过去逛逛</p></div>\n      <button class=\"closeBtn\" data-close=\"mapOverlay\" aria-label=\"关闭\">✕</button></div>\n      <div id=\"mapGrid\"></div>\n      <div class=\"mapLegend\">\n        <span><i style=\"background:#ffc93c\"></i>VIP 庄园</span>\n        <span><i style=\"background:#9b6dd6\"></i>公共场所</span>\n        <span><i style=\"background:#f4a259\"></i>住宅地</span>\n        <span><i style=\"background:#e63946;border-radius:50%\"></i>我在这里</span>\n      </div>\n    </div>\n  </div>\n\n  <!-- station travel panel -->\n  <div class=\"overlay\" id=\"stationOverlay\">\n    <div class=\"sheet glass\" id=\"stationSheet\" role=\"dialog\" aria-label=\"小镇车站\">\n      <div class=\"sheetHead\"><div><h2>小镇车站</h2><p class=\"sub\">回家，或者直达四个街区</p></div>\n      <button class=\"closeBtn\" data-close=\"stationOverlay\" aria-label=\"关闭\">✕</button></div>\n      <div id=\"stationBody\"></div>\n    </div>\n  </div>\n\n  <!-- outfit -->\n  <div class=\"overlay\" id=\"outfitOverlay\">\n    <div class=\"sheet glass\" role=\"dialog\" aria-label=\"换装\">\n      <div class=\"sheetHead\"><div><h2>换装</h2><p class=\"sub\">挑一套今天逛小镇的衣服</p></div>\n      <button class=\"closeBtn\" data-close=\"outfitOverlay\" aria-label=\"关闭\">✕</button></div>\n      <p class=\"sub\" style=\"margin-bottom:6px;font-weight:700;color:#33586b\">上衣颜色</p>\n      <div class=\"swatches\" id=\"outfitSwatches\"></div>\n      <p class=\"sub\" style=\"margin:16px 0 6px;font-weight:700;color:#33586b\">发型</p>\n      <div class=\"hairRow\" id=\"hairRow\"></div>\n    </div>\n  </div>\n\n  <!-- generic list sheet (friends / study) -->\n  <div class=\"overlay\" id=\"listOverlay\">\n    <div class=\"sheet glass\" role=\"dialog\">\n      <div class=\"sheetHead\"><div><h2 id=\"listTitle\"></h2><p class=\"sub\" id=\"listSub\"></p></div>\n      <button class=\"closeBtn\" data-close=\"listOverlay\" aria-label=\"关闭\">✕</button></div>\n      <div id=\"listBody\"></div>\n    </div>\n  </div>\n\n  <!-- plot / venue info -->\n  <div class=\"overlay\" id=\"infoOverlay\">\n    <div class=\"sheet glass\" id=\"infoSheet\" role=\"dialog\">\n      <div class=\"sheetHead\"><div><h2 id=\"infoTitle\"></h2><p class=\"sub\" id=\"infoSub\" style=\"margin-bottom:0\"></p></div>\n      <button class=\"closeBtn\" data-close=\"infoOverlay\" aria-label=\"关闭\">✕</button></div>\n      <button class=\"bigBtn\" id=\"infoAction\">进去看看</button>\n    </div>\n  </div>\n\n  <!-- home: seeds + basket (seed shop merged into planting flow) -->\n  <div class=\"overlay\" id=\"seedOverlay\">\n    <div class=\"sheet glass\" role=\"dialog\" aria-label=\"选种子\">\n      <div class=\"sheetHead\"><div><h2 id=\"seedTitle\">选一颗单词种子</h2><p class=\"sub\">种子就是单词，种下后边长边记；点喇叭听发音</p></div>\n      <button class=\"closeBtn\" data-close=\"seedOverlay\" aria-label=\"关闭\">✕</button></div>\n      <div id=\"basketBar\"></div>\n      <div class=\"seedGrid\" id=\"seedGrid\"></div>\n      <p class=\"ruleNote\">卖出规则：按每份标价结算；菜篮满 3 份时额外 +10% 新鲜奖励。收获 +1 星，星星累计达到要求即可解锁新菜地。</p>\n    </div>\n  </div>\n\n  <!-- home: visitors + friends -->\n  <div class=\"overlay\" id=\"visitorOverlay\">\n    <div class=\"sheet glass\" role=\"dialog\" aria-label=\"访客\">\n      <div class=\"sheetHead\"><div><h2>访客</h2><p class=\"sub\">谁来逛过、留了什么话，都收在这里</p></div>\n      <button class=\"closeBtn\" data-close=\"visitorOverlay\" aria-label=\"关闭\">✕</button></div>\n      <div class=\"panelTabs\" id=\"visitorTabs\">\n        <button data-vtab=\"visitors\" class=\"active\">访客动态</button>\n        <button data-vtab=\"friends\">好友</button>\n      </div>\n      <div id=\"visitorBody\"></div>\n    </div>\n  </div>\n\n  <!-- 布置 + 商店（院子商店 / 家具店 / 市场） -->\n  <div class=\"overlay\" id=\"decorateOverlay\">\n    <div class=\"sheet glass\" role=\"dialog\" aria-label=\"布置与商店\">\n      <div class=\"sheetHead\"><div><h2 id=\"decorateTitle\">布置与商店</h2><p class=\"sub\" id=\"decorateSub\">院子设施和家具都能自己布置、买卖</p></div>\n      <button class=\"closeBtn\" data-close=\"decorateOverlay\" aria-label=\"关闭\">✕</button></div>\n      <div id=\"homeValueBox\"></div>\n      <div class=\"panelTabs\" id=\"decorateTabs\">\n        <button data-dtab=\"arrange\" class=\"active\">布置</button>\n        <button data-dtab=\"yardShop\">院子商店</button>\n        <button data-dtab=\"furnitureShop\">家具店</button>\n        <button data-dtab=\"market\">市场</button>\n      </div>\n      <div id=\"decorateBody\"></div>\n    </div>\n  </div>\n\n  <!-- 邀请好友扩建菜地 -->\n  <div class=\"overlay\" id=\"inviteOverlay\">\n    <div class=\"sheet glass\" role=\"dialog\" aria-label=\"邀请好友\">\n      <div class=\"sheetHead\"><div><h2>邀请好友 · 开菜地</h2><p class=\"sub\">好友来小镇安家，你们各得一块新菜地</p></div>\n      <button class=\"closeBtn\" data-close=\"inviteOverlay\" aria-label=\"关闭\">✕</button></div>\n      <div id=\"inviteBody\"></div>\n    </div>\n  </div>\n\n  <!-- home: courtyard settings (yard size + theme) -->\n  <div class=\"overlay\" id=\"themeOverlay\">\n    <div class=\"sheet glass\" role=\"dialog\" aria-label=\"庭院设置\">\n      <div class=\"sheetHead\"><div><h2>庭院设置</h2><p class=\"sub\">同尺寸地基与庭院风格，风格装饰会整套落进院子里</p></div>\n      <button class=\"closeBtn\" data-close=\"themeOverlay\" aria-label=\"关闭\">✕</button></div>\n      <div id=\"yardSpecBox\"></div>\n      <div class=\"themeGrid\" id=\"themeGrid\"></div>\n    </div>\n  </div>\n\n  <!-- 会员权益（院子锁定半区 / 室内锁定半区 / 会员风格共用） -->\n  <div class=\"overlay\" id=\"membershipOverlay\">\n    <div class=\"sheet glass\" role=\"dialog\" aria-label=\"开通会员\">\n      <div class=\"sheetHead\"><div><h2>开通会员</h2><p class=\"sub\" id=\"membershipSub\">解锁更大的家园</p></div>\n      <button class=\"closeBtn\" data-close=\"membershipOverlay\" aria-label=\"关闭\">✕</button></div>\n      <div id=\"membershipBody\"></div>\n    </div>\n  </div>\n\n  <div id=\"fade\"></div>\n  <div id=\"loading\" aria-hidden=\"true\"><div><div class=\"spin\"></div>小镇加载中…</div></div>\n</div>";
+  const STAGE_HTML = "<div id=\"stage\">\n  <canvas id=\"game\" aria-label=\"小镇场景，点击小路走动\"></canvas>\n\n  <div id=\"topbar\">\n    <div id=\"topLeftWrap\" class=\"glass\">\n      <button type=\"button\" id=\"backHomeBtn\" title=\"返回 TeamLingua 首页\" aria-label=\"返回首页\">\n        <svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M15 18l-6-6 6-6\"/></svg>\n        <span>首页</span>\n      </button>\n      <span class=\"topSep\" aria-hidden=\"true\"></span>\n      <div id=\"zoneCapsule\">\n      <span id=\"zoneName\">小镇中心</span>\n      <button class=\"iconBtn\" id=\"mapBtn\" title=\"小地图\" aria-label=\"小地图\">\n        <svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M9 4 3.5 6v14L9 18l6 2 5.5-2V4L15 6 9 4Z\"/><path d=\"M9 4v14M15 6v14\"/></svg>\n      </button>\n      <button class=\"iconBtn\" id=\"outfitBtn\" title=\"换装\" aria-label=\"换装\">\n        <svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M8.5 4.5 3 8l2.5 3L8 9.5V20h8V9.5l2.5 1.5L21 8l-5.5-3.5a3.5 3.5 0 0 1-7 0Z\"/></svg>\n      </button>\n      </div>\n    </div>\n    <div id=\"coinCapsule\" class=\"glass\"><span class=\"coinDot\">金</span><span id=\"coinNum\">12,580</span></div>\n    <div id=\"homeResources\" aria-label=\"家园资源\">\n      <button class=\"resPill star glass\" id=\"starPill\" title=\"星星：收获和学习可获得\"><span class=\"ric\">★</span><span id=\"starNum\">18</span></button>\n      <button class=\"resPill coin glass\" id=\"homeCoinPill\" title=\"金币\"><span class=\"ric\">金</span><span id=\"homeCoinNum\">12,580</span></button>\n      <button class=\"resPill basket glass\" id=\"basketPill\" title=\"菜篮\"><span class=\"ric\"><img src=\"town/assets/clay-kit/prop-basket.webp\" alt=\"\"></span><span id=\"basketNum\">1</span></button>\n    </div>\n  </div>\n\n  <div id=\"unhomedBanner\" class=\"glass\" hidden>\n    <span class=\"uhText\"><span class=\"uhFull\">🏠 还没安家？免费选一块空地吧</span><span class=\"uhShort\">🏠 还没安家？</span></span>\n    <button type=\"button\" id=\"uhPickBtn\">选空地</button>\n    <button type=\"button\" id=\"uhCloseBtn\" aria-label=\"关闭\">×</button>\n  </div>\n\n  <section id=\"todayCard\" class=\"glass\" aria-label=\"今天的家园待办\">\n    <h2>今天 <span class=\"todayBadge\">家园待办</span></h2>\n    <button id=\"todayClose\" aria-label=\"收起今天卡\">✕</button>\n    <div id=\"todayList\"></div>\n    <button id=\"todayAction\">开始处理</button>\n  </section>\n\n  <div id=\"yardToggle\" class=\"glass tl-hide-preview\" role=\"group\" aria-label=\"院子规格预览\">\n    <button data-yard=\"normal\">普通地基<span class=\"tag\">34×34 · 锁半区</span></button>\n    <button data-yard=\"member\">会员地基<span class=\"tag\">34×34 · 全开</span></button>\n  </div>\n\n  <div id=\"arrangeBar\" class=\"glass\" role=\"toolbar\" aria-label=\"布置工具\">\n    <span class=\"selName\" id=\"arrangeSelName\">布置模式</span>\n    <button id=\"arrangeRotate\">旋转</button>\n    <span class=\"sep\"></span>\n    <button id=\"arrangeStore\">收回仓库</button>\n    <span class=\"sep\"></span>\n    <button id=\"arrangeList\">上架市场</button>\n    <span class=\"sep\"></span>\n    <button id=\"arrangePave\">铺路</button>\n    <span class=\"sep\"></span>\n    <button id=\"arrangeDone\" class=\"primary\">完成</button>\n  </div>\n\n  <div id=\"paveBar\" class=\"glass\" role=\"toolbar\" aria-label=\"铺路工具\">\n    <span class=\"selName\">铺石头路</span>\n    <button data-pave=\"slab\">青石板</button>\n    <button data-pave=\"stepping\">汀步</button>\n    <button data-pave=\"boardwalk\">木栈道</button>\n    <button data-pave=\"erase\">擦除</button>\n    <span class=\"sep\"></span>\n    <button id=\"paveDone\" class=\"primary\">完成</button>\n  </div>\n\n  <div id=\"sideTools\">\n    <button class=\"glass\" id=\"zoomIn\" aria-label=\"放大\">+</button>\n    <button class=\"glass\" id=\"zoomOut\" aria-label=\"缩小\">−</button>\n    <button class=\"glass\" id=\"recenter\" aria-label=\"回到我身边\" title=\"回到我身边\">\n      <svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\"><circle cx=\"12\" cy=\"12\" r=\"3.2\"/><path d=\"M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3\"/></svg>\n    </button>\n    <button class=\"glass\" id=\"lowFxBtn\" aria-label=\"低特效省电模式\" title=\"低特效省电模式\">⚡</button>\n  </div>\n\n  <div id=\"toast\" class=\"glass\" role=\"status\"></div>\n  <div id=\"hint\" class=\"glass\">点车站去各街区 · 点小路走动 · 拖动逛小镇</div>\n\n  <div id=\"quick\" class=\"glass\">\n    <button id=\"qGreet\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M7 11.5V21H4a1 1 0 0 1-1-1v-7.5A1.5 1.5 0 0 1 4.5 11H7Zm0 0 4.2-6.6A1.8 1.8 0 0 1 14.6 6L13.4 9.5H19a2 2 0 0 1 2 2.4l-1.2 6A2 2 0 0 1 17.8 19.5H7\"/></svg>打招呼</button>\n    <span class=\"sep\"></span>\n    <button id=\"qSay\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M21 12a8 8 0 0 1-8 8H4l2.3-2.9A8 8 0 1 1 21 12Z\"/><path d=\"M8.5 11h.01M12 11h.01M15.5 11h.01\"/></svg>说话</button>\n    <span class=\"sep\"></span>\n    <button id=\"qEnter\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M14 4h5a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-5\"/><path d=\"M3 12h11M10.5 7.5 15 12l-4.5 4.5\"/></svg><span id=\"qEnterText\">进院</span></button>\n  </div>\n\n  <form id=\"sayBar\" class=\"glass\">\n    <input id=\"sayInput\" maxlength=\"40\" placeholder=\"说点什么…\" autocomplete=\"off\" aria-label=\"说话内容\">\n    <button id=\"saySend\" type=\"submit\">发送</button>\n  </form>\n\n  <nav id=\"bottomNav\" class=\"glass\" aria-label=\"小镇菜单\">\n    <button data-tab=\"zone\" class=\"active\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M9 4 3.5 6v14L9 18l6 2 5.5-2V4L15 6 9 4Z\"/><path d=\"M9 4v14M15 6v14\"/></svg>街区</button>\n    <button data-tab=\"home\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m4 11 8-7 8 7\"/><path d=\"M6.5 9.5V20h11V9.5\"/><path d=\"M10 20v-5h4v5\"/></svg>我家</button>\n    <button data-tab=\"friends\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"9\" cy=\"8.5\" r=\"3.2\"/><path d=\"M3.5 20c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5\"/><path d=\"M15.5 5.8a3.2 3.2 0 0 1 0 5.9M17.8 15.4c1.6.7 2.5 2.2 2.9 4.6\"/></svg>好友</button>\n    <button data-tab=\"study\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5Z\"/><path d=\"M4 18V5.5M20 18H6.5A2.5 2.5 0 0 0 4 20.5\"/></svg>学习</button>\n  </nav>\n\n  <!-- minimap -->\n  <div class=\"overlay\" id=\"mapOverlay\">\n    <div class=\"sheet glass\" role=\"dialog\" aria-label=\"小地图\">\n      <div class=\"sheetHead\"><div><h2>小镇地图</h2><p class=\"sub\">小镇中心在中间，点任意街区直接过去逛逛</p></div>\n      <button class=\"closeBtn\" data-close=\"mapOverlay\" aria-label=\"关闭\">✕</button></div>\n      <div id=\"mapGrid\"></div>\n      <div class=\"mapLegend\">\n        <span><i style=\"background:#ffc93c\"></i>VIP 庄园</span>\n        <span><i style=\"background:#9b6dd6\"></i>公共场所</span>\n        <span><i style=\"background:#f4a259\"></i>住宅地</span>\n        <span><i style=\"background:#e63946;border-radius:50%\"></i>我在这里</span>\n      </div>\n    </div>\n  </div>\n\n  <!-- station travel panel -->\n  <div class=\"overlay\" id=\"stationOverlay\">\n    <div class=\"sheet glass\" id=\"stationSheet\" role=\"dialog\" aria-label=\"小镇车站\">\n      <div class=\"sheetHead\"><div><h2>小镇车站</h2><p class=\"sub\">回家，或者直达四个街区</p></div>\n      <button class=\"closeBtn\" data-close=\"stationOverlay\" aria-label=\"关闭\">✕</button></div>\n      <div id=\"stationBody\"></div>\n    </div>\n  </div>\n\n  <!-- outfit -->\n  <div class=\"overlay\" id=\"outfitOverlay\">\n    <div class=\"sheet glass\" role=\"dialog\" aria-label=\"换装\">\n      <div class=\"sheetHead\"><div><h2>换装</h2><p class=\"sub\">挑一套今天逛小镇的衣服</p></div>\n      <button class=\"closeBtn\" data-close=\"outfitOverlay\" aria-label=\"关闭\">✕</button></div>\n      <p class=\"sub\" style=\"margin-bottom:6px;font-weight:700;color:#33586b\">上衣颜色</p>\n      <div class=\"swatches\" id=\"outfitSwatches\"></div>\n      <p class=\"sub\" style=\"margin:16px 0 6px;font-weight:700;color:#33586b\">发型</p>\n      <div class=\"hairRow\" id=\"hairRow\"></div>\n    </div>\n  </div>\n\n  <!-- generic list sheet (friends / study) -->\n  <div class=\"overlay\" id=\"listOverlay\">\n    <div class=\"sheet glass\" role=\"dialog\">\n      <div class=\"sheetHead\"><div><h2 id=\"listTitle\"></h2><p class=\"sub\" id=\"listSub\"></p></div>\n      <button class=\"closeBtn\" data-close=\"listOverlay\" aria-label=\"关闭\">✕</button></div>\n      <div id=\"listBody\"></div>\n    </div>\n  </div>\n\n  <!-- plot / venue info -->\n  <div class=\"overlay\" id=\"infoOverlay\">\n    <div class=\"sheet glass\" id=\"infoSheet\" role=\"dialog\">\n      <div class=\"sheetHead\"><div><h2 id=\"infoTitle\"></h2><p class=\"sub\" id=\"infoSub\" style=\"margin-bottom:0\"></p></div>\n      <button class=\"closeBtn\" data-close=\"infoOverlay\" aria-label=\"关闭\">✕</button></div>\n      <button class=\"bigBtn\" id=\"infoAction\">进去看看</button>\n    </div>\n  </div>\n\n  <!-- home: seeds + basket (seed shop merged into planting flow) -->\n  <div class=\"overlay\" id=\"seedOverlay\">\n    <div class=\"sheet glass\" role=\"dialog\" aria-label=\"选种子\">\n      <div class=\"sheetHead\"><div><h2 id=\"seedTitle\">选一颗单词种子</h2><p class=\"sub\">种子就是单词，种下后边长边记；点喇叭听发音</p></div>\n      <button class=\"closeBtn\" data-close=\"seedOverlay\" aria-label=\"关闭\">✕</button></div>\n      <div id=\"basketBar\"></div>\n      <div class=\"seedGrid\" id=\"seedGrid\"></div>\n      <p class=\"ruleNote\">卖出规则：按每份标价结算；菜篮满 3 份时额外 +10% 新鲜奖励。收获 +1 星，星星累计达到要求即可解锁新菜地。</p>\n    </div>\n  </div>\n\n  <!-- home: visitors + friends -->\n  <div class=\"overlay\" id=\"visitorOverlay\">\n    <div class=\"sheet glass\" role=\"dialog\" aria-label=\"访客\">\n      <div class=\"sheetHead\"><div><h2>访客</h2><p class=\"sub\">谁来逛过、留了什么话，都收在这里</p></div>\n      <button class=\"closeBtn\" data-close=\"visitorOverlay\" aria-label=\"关闭\">✕</button></div>\n      <div class=\"panelTabs\" id=\"visitorTabs\">\n        <button data-vtab=\"visitors\" class=\"active\">访客动态</button>\n        <button data-vtab=\"friends\">好友</button>\n      </div>\n      <div id=\"visitorBody\"></div>\n    </div>\n  </div>\n\n  <!-- 布置 + 商店（院子商店 / 家具店 / 市场） -->\n  <div class=\"overlay\" id=\"decorateOverlay\">\n    <div class=\"sheet glass\" role=\"dialog\" aria-label=\"布置与商店\">\n      <div class=\"sheetHead\"><div><h2 id=\"decorateTitle\">布置与商店</h2><p class=\"sub\" id=\"decorateSub\">院子设施和家具都能自己布置、买卖</p></div>\n      <button class=\"closeBtn\" data-close=\"decorateOverlay\" aria-label=\"关闭\">✕</button></div>\n      <div id=\"homeValueBox\"></div>\n      <div class=\"panelTabs\" id=\"decorateTabs\">\n        <button data-dtab=\"arrange\" class=\"active\">布置</button>\n        <button data-dtab=\"yardShop\">院子商店</button>\n        <button data-dtab=\"furnitureShop\">家具店</button>\n        <button data-dtab=\"market\">市场</button>\n      </div>\n      <div id=\"decorateBody\"></div>\n    </div>\n  </div>\n\n  <!-- 邀请好友扩建菜地 -->\n  <div class=\"overlay\" id=\"inviteOverlay\">\n    <div class=\"sheet glass\" role=\"dialog\" aria-label=\"邀请好友\">\n      <div class=\"sheetHead\"><div><h2>邀请好友 · 开菜地</h2><p class=\"sub\">好友来小镇安家，你们各得一块新菜地</p></div>\n      <button class=\"closeBtn\" data-close=\"inviteOverlay\" aria-label=\"关闭\">✕</button></div>\n      <div id=\"inviteBody\"></div>\n    </div>\n  </div>\n\n  <!-- 会员权益（院子锁定半区 / 室内锁定半区 / 会员风格共用） -->\n  <div class=\"overlay\" id=\"membershipOverlay\">\n    <div class=\"sheet glass\" role=\"dialog\" aria-label=\"开通会员\">\n      <div class=\"sheetHead\"><div><h2>开通会员</h2><p class=\"sub\" id=\"membershipSub\">解锁更大的家园</p></div>\n      <button class=\"closeBtn\" data-close=\"membershipOverlay\" aria-label=\"关闭\">✕</button></div>\n      <div id=\"membershipBody\"></div>\n    </div>\n  </div>\n\n  <div id=\"fade\"></div>\n  <div id=\"loading\" aria-hidden=\"true\"><div><div class=\"spin\"></div>小镇加载中…</div></div>\n</div>";
 
   function mount(rootEl) {
     if (!rootEl) return null;
@@ -534,22 +534,10 @@ const SEEDS = {
   moonmelon:  { word: "moonmelon",  cn: "月瓜", growSec: 28800, price: 30, sell: 45, yield: 1, color: "#c9b36a", leaf: "#3f9e4d", sprite: "pumpkin", overnight: true }
 };
 const HOME_THEMES = {
-  chinese: { name: "田园小院", desc: "青石小径、绿树繁花与暖光庭院灯，非会员默认", tree: "pine", tree2: "round",
+  chinese: { name: "田园小院", desc: "青石小径、绿树繁花与暖光庭院灯", tree: "pine", tree2: "round",
              memberOnly: false, tint: "rgba(72,128,92,.10)", path: "#9db8a4",
              fence: ["#6d4a2f", "#8a5a3b", "#c94f3d"],
              swatch: "linear-gradient(160deg,#e8dcc2 0 30%,#9db8a4 30% 55%,#5da843 55%)" },
-  seaside: { name: "海边庭院", desc: "棕榈、木栈道、贝壳海星与水景，会员专享", tree: "palm", tree2: "round",
-             memberOnly: true, tint: "rgba(80,190,220,.10)", path: "#c08d58",
-             fence: ["#fff3dc", "#7fc8bc", "#ffb03a"],
-             swatch: "linear-gradient(160deg,#8fd8f2 0 34%,#f2dfae 34% 52%,#7cc24e 52%)" },
-  sakura:  { name: "樱花庭院", desc: "樱花树、落樱小路、野餐垫与花拱门，会员专享", tree: "cherry", tree2: "cherry",
-             memberOnly: true, tint: "rgba(255,160,195,.11)", path: "#ead9c8",
-             fence: ["#e8c8a8", "#c98d9a", "#ff8fab"],
-             swatch: "linear-gradient(160deg,#ffd9e8 0 38%,#fff3f8 38% 55%,#8fd45e 55%)" },
-  forest:  { name: "森林小院", desc: "松林、木头小路、蘑菇木桩与溪边水景，会员专享", tree: "pine", tree2: "pine",
-             memberOnly: true, tint: "rgba(45,110,62,.13)", path: "#a8743f",
-             fence: ["#5d4028", "#7a5230", "#58b368"],
-             swatch: "linear-gradient(160deg,#2f8a4c 0 42%,#c99a63 42% 58%,#65ad42 58%)" }
 };
 /* 家具目录：分类购买 -> 进仓库 -> 布置到一楼/二楼；value 为家园值加成 */
 const FURNITURE_CATALOG = [
@@ -6709,7 +6697,7 @@ function showFloor2Locked() {
   const f2 = floor2State();
   showInfo("二楼还差 " + f2.need + " 家园值",
     "家园值 " + f2.points.toLocaleString("en-NZ") + " / " + f2.required.toLocaleString("en-NZ") +
-    "。买家具和院子设施、解锁菜地、换庭院风格都能涨家园值，达标后二楼自动开放。",
+    "。买家具和院子设施、解锁菜地都能涨家园值，达标后二楼自动开放。",
     "去商店涨家园值", () => openDecorate(state.scene === "cottage" ? "furnitureShop" : "yardShop"));
   window.TownApp.onEnterFloor(2);
 }
@@ -6745,7 +6733,6 @@ function switchMembership(membership) {
   }
   const apply = () => {
     state.home.membership = membership;
-    if (membership === "normal") state.home.theme = "chinese";   // 非会员默认田园小院
     state.home.decorateMode = false; state.home.paveMode = false; selectOwnedItem(null, null);
     normalizeOwnedItems();               // 同步当前规格的院子/家具布局
     syncFarmOnSwitch();                  // 已摆菜地在另一规格也有一份位置
@@ -6768,7 +6755,6 @@ function switchMembership(membership) {
       snapCamera();
     }
     refreshZoneUI();
-    if ($("themeOverlay").classList.contains("open")) buildTheme();
     toast(membership === "member"
       ? "会员地基全开，室内面积×2全部开放"
       : "普通地基同为 34×34，另一半锁定，屋里可用一半、另一半锁定");
@@ -8006,14 +7992,11 @@ function openDecorate(tab) {
 /* ---- 会员权益面板：院子锁定半区 / 室内锁定半区 / 会员风格 / 会员设施共用 ---- */
 function openMembership(reason) {
   reason = reason || "yard";
-  const themeKey = reason.startsWith("theme:") ? reason.slice(6) : null;
   $("membershipSub").textContent =
     reason === "yard" ? "普通地基另一半已锁定，开通会员整块解锁"
     : reason === "house-expansion" || reason === "cottage"
       ? "屋里另一半已锁定，开通会员解锁更大面积，室内扩大一倍"
-    : themeKey && HOME_THEMES[themeKey]
-      ? "「" + HOME_THEMES[themeKey].name + "」是会员专享风格，非会员默认田园小院"
-      : "会员专享内容，开通后立即解锁";
+    : "会员专享内容，开通后立即解锁";
   const body = $("membershipBody"); body.innerHTML = "";
   const hero = el("div", "memberHero");
   const img = document.createElement("img");
@@ -8024,7 +8007,6 @@ function openMembership(reason) {
   const grid = el("div", "benefitGrid");
   [["地基另一半解锁", "34×34 整院都能布置、走动和铺路，房子想摆哪就摆哪"],
    ["室内扩大一倍", "普通可用一半不变、另一半锁定，会员一楼二楼整间全开，多出餐厨/阅读/宠物分区"],
-   ["四种庭院风格", "田园小院之外，海边、樱花、森林整套装饰落进院子"],
    ["会员设施", "泳池、喷泉、凉亭、许愿树都能摆进院子"]].forEach(([t, d]) => {
     const card = el("div", "benefitCard");
     card.append(el("b", null, t), el("span", null, d));
@@ -8096,61 +8078,7 @@ function paintPathAt(gx, gy, stroke) {
   if (stroke) stroke.cells.push({ x, y, material: tool === "erase" ? null : tool });
   return true;
 }
-function buildTheme() {
-  const specBox = $("yardSpecBox"); specBox.innerHTML = "";
-  const seg = el("div", "segRow");
-  [["normal", "普通地基 34×34 · 锁半区"], ["member", "会员地基 34×34 · 全开"]].forEach(([key, label]) => {
-    const btn = el("button", state.home.membership === key ? "active" : "", label);
-    btn.addEventListener("click", () => switchMembership(key));
-    seg.appendChild(btn);
-  });
-  specBox.appendChild(seg);
-  const note = el("p", "ruleNote",
-    isMemberYard()
-      ? "会员地基 34×34 整块全开，室内面积是普通 2 倍且全部开放；四种庭院风格都能换。房子、菜地、设施可移动，石头路可自铺。"
-      : "普通地基同为 34×34，可用一半、另一半锁定；房子外面和会员一样，进屋后可用一半不变、另一半锁定，开通会员解锁更大面积。非会员默认田园小院。");
-  note.style.margin = "0 2px 13px";
-  specBox.appendChild(note);
-  const grid = $("themeGrid"); grid.innerHTML = "";
-  Object.entries(HOME_THEMES).forEach(([key, theme]) => {
-    const locked = theme.memberOnly && !isMemberYard();
-    const card = document.createElement("button");
-    card.className = "themeCard" + (state.home.theme === key ? " sel" : "") + (locked ? " locked" : "");
-    const sw = document.createElement("div"); sw.className = "themeSwatch";
-    sw.style.background = theme.swatch;
-    const themeImg = document.createElement("img");
-    themeImg.src = "town/assets/clay/tree-" + theme.tree + ".webp";
-    themeImg.alt = theme.name; themeImg.loading = "lazy";
-    sw.appendChild(themeImg);
-    const tag = el("span", locked ? "lockTag" : "freeTag",
-      locked ? "会员专享" : key === "chinese" ? "非会员默认" : "会员已解锁");
-    const b = document.createElement("b");
-    b.textContent = theme.name + (state.home.theme === key ? " · 使用中" : locked ? " · 已锁定" : "");
-    const s = document.createElement("span"); s.textContent = theme.desc;
-    card.append(tag, sw, b, s);
-    card.addEventListener("click", () => applyHomeTheme(key));
-    grid.appendChild(card);
-  });
-}
-function applyHomeTheme(key) {
-  if (!HOME_THEMES[key]) return;
-  if (HOME_THEMES[key].memberOnly && !isMemberYard()) {
-    openMembership("theme:" + key); return;
-  }
-  state.home.theme = key;
-  HOME_ZONE = makeHomeZone();
-  buildTheme(); refreshZoneUI();
-  const detail = {
-    chinese: "青石板边框、松树红花、石灯笼、红灯笼和荷叶池都落进院子啦",
-    seaside: "棕榈、木栈道、沙滩、贝壳海星和水景都落进院子啦",
-    sakura: "樱花树、落樱小路、野餐垫、花拱门和花瓣池都落进院子啦",
-    forest: "松林、木头小路、蘑菇木桩和溪边水景都落进院子啦"
-  }[key];
-  toast("庭院换成「" + HOME_THEMES[key].name + "」：" + detail);
-  window.TownApp.onChangeTheme(key);
-}
 $("todayClose").addEventListener("click", () => { state.home.todayDismissed = true; renderToday(); });
-$("themeBtn").addEventListener("click", () => { buildTheme(); openOverlay("themeOverlay"); });
 $("starPill").addEventListener("click", () => {
   const nextIdx = state.home.plots.findIndex(p => p.status === "locked");
   const next = nextIdx >= 0 ? state.home.plots[nextIdx] : null;
@@ -8907,15 +8835,12 @@ function handleClick(sx, sy) {
 
 /* ---------------- T233 参观别人的新版家园（只读） ---------------- */
 const cloneJson = v => JSON.parse(JSON.stringify(v));
-function visitZoneTheme(zone) {
-  return zone === "bay" ? "seaside" : zone === "forest" ? "forest" : zone === "hill" ? "sakura" : "chinese";
-}
 function defaultVisitHome(info) {
   /* T244c: 别人的院子默认也只有草地、房子和一圈栏杆，不预置摆件、菜地和石头路 */
   const h = cloneJson(DEFAULT_HOME_T233);
   const member = info.membership === "member";
   h.membership = member ? "member" : "normal";
-  h.theme = member ? visitZoneTheme(info.zone) : "chinese";
+  h.theme = "chinese";
   h.visitors = [];
   h.stars = 0;
   h.floor2Unlocked = null;
@@ -8993,6 +8918,7 @@ function visitHome(info) {
   } else {
     home = defaultVisitHome({ membership: info.membership, zone });
   }
+  home.theme = "chinese";
   home.visitors = [];
   home.floor = 1;
   delete home.furniture;            // 初始 furniture 是空数组，传进去会把当前规格的室内家具清空
@@ -9138,7 +9064,6 @@ window.TownApp = {
   onEnterFloor(floor) { console.log("[TownApp] onEnterFloor", floor); },
   onUnlockFloor2(points) { console.log("[TownApp] onUnlockFloor2", points); },
   onFeedPet(satiety) { console.log("[TownApp] onFeedPet", satiety); },
-  onChangeTheme(themeKey) { console.log("[TownApp] onChangeTheme", themeKey); },
   /* 自铺石头路：一次点按/拖刷松手后调用，cells=[{x,y,material|null(擦除)}]，
      material='slab'|'stepping'|'boardwalk'|'erase'，paths 为当前规格全部自铺路 */
   onPavePath(cells, material, paths) {
@@ -9243,8 +9168,7 @@ window.TownApp = {
       if (["normal", "member"].includes(h.membership)) state.home.membership = h.membership;
       else if (h.membership === "vip" || h.membership === "svip") state.home.membership = "member";
       const memChanged = prevMem !== state.home.membership;
-      if (h.theme && HOME_THEMES[h.theme]) state.home.theme = h.theme;
-      if (state.home.membership === "normal") state.home.theme = "chinese";
+      state.home.theme = "chinese";
       if (Number.isFinite(+h.stars)) state.home.stars = Math.max(0, +h.stars);
       if (Number.isFinite(+h.invitedFriends))
         state.home.invitedFriends = Math.max(0, Math.floor(+h.invitedFriends));
@@ -9515,7 +9439,7 @@ window.TownApp = {
   },
   openVisitors, openSeedPanel, openDecorate, openInvite, sellBasket,
   harvestPlot, waterPlot, plantSeed, unlockPlot, claimInvitePlot,
-  feedPet, feedPetWith, clearToast, applyHomeTheme, homeValue, floor2State,
+  feedPet, feedPetWith, clearToast, homeValue, floor2State,
   openMembership, enterPaveMode, exitPaveMode,
   toast, sayBubble, pickFreePlot,
   closeOverlays() { rootEl.querySelectorAll(".overlay.open").forEach(o => o.classList.remove("open")); wakeLoop(); },
@@ -9612,9 +9536,7 @@ if (backHomeBtn) backHomeBtn.addEventListener("click", () => {
   }
   const yardQ = q.get("yard");
   if (yardQ === "normal" || yardQ === "member") state.home.membership = yardQ;
-  const themeQ = q.get("theme");
-  if (themeQ && HOME_THEMES[themeQ]) state.home.theme = themeQ;
-  if (state.home.membership === "normal") state.home.theme = "chinese";
+  state.home.theme = "chinese";
   normalizeOwnedItems();
   HOME_ZONE = makeHomeZone();
   const sceneQ = q.get("scene");
@@ -9649,7 +9571,6 @@ if (backHomeBtn) backHomeBtn.addEventListener("click", () => {
     openDecorate(panelQ);
   else if (panelQ === "pave" && state.scene === "home")
     enterPaveMode(q.get("tool") || "slab");
-  else if (panelQ === "theme") { buildTheme(); openOverlay("themeOverlay"); }
   else if (panelQ === "membership") openMembership(q.get("reason") || "yard");
   if (q.get("preview") === "1") {
     const yt = $("yardToggle");
@@ -9920,7 +9841,6 @@ function renderMemberCard(m, st) {
   const perks = [
     "地基另一半解锁，整块院子都能布置",
     "室内扩大一倍，一楼二楼整间全开",
-    "海边、樱花、森林会员庭院风格",
     "泳池、喷泉、凉亭等会员设施",
     "每月免费领取 1 件会员专属装饰"
   ];

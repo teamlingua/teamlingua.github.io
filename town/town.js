@@ -170,7 +170,6 @@
       if (!st || !st.home) return;
       var h = st.home;
       lsSet(homeStorageKey(), {
-        theme: h.theme,
         stars: h.stars,
         invitedFriends: h.invitedFriends,
         floor: h.floor,
@@ -521,18 +520,11 @@
       var savedHome = loadLocalHome();
       if (savedHome) {
         Object.keys(savedHome).forEach(function (k) {
-          if (k === "market" || k === "basket") return; // server-authoritative via town_yard_state
+          if (k === "market" || k === "basket" || k === "theme") return; // server-authoritative via town_yard_state
           if (savedHome[k] != null) homePayload[k] = savedHome[k];
         });
       }
       homePayload.membership = isVip() ? "member" : "normal";
-      if (!isVip() && (!uid() || S.tierLoaded)) homePayload.theme = "chinese";
-    } else if (S.tierLoaded && isVip()) {
-      var savedAfterTier = loadLocalHome();
-      if (savedAfterTier && savedAfterTier.theme && savedAfterTier.theme !== "chinese" && !S.themeRestoredAfterTier) {
-        S.themeRestoredAfterTier = true;
-        homePayload.theme = savedAfterTier.theme;
-      }
     }
     if (S.yardState && S.yardState.ok) {
       homePayload.basket = Array.isArray(S.yardState.basket) ? S.yardState.basket : [];
@@ -1964,7 +1956,7 @@
     };
 
     [
-      "onMoveItem", "onPavePath", "onChangeTheme",
+      "onMoveItem", "onPavePath",
       "onPlant", "onWater", "onHarvest", "onSellBasket",
       "onUnlockPlot", "onClaimInvitePlot", "onInviteFriend",
       "onBuyYardItem", "onPlaceYardItem", "onRotateYardItem", "onStoreYardItem",
