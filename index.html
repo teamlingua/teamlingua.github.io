@@ -28597,6 +28597,18 @@ window.TL86_MANIFEST={"bed__wood":[371,341],"bed__cream":[371,331],"bed__mistblu
   function loadCatalog() {
     if (S.cat) return Promise.resolve(S.cat);
     return rpc('tl86_catalog').then(function (d) {
+      return rpc('town_shop_prices', {}).then(function (prices) {
+        if (!prices || !Array.isArray(prices.catalog)) throw new Error('商店价格读取失败，请稍后重试');
+        var shared = ['sofa', 'bed', 'wardrobe', 'bookshelf', 'rug', 'chair', 'plant', 'piano'];
+        (d.items || []).forEach(function (it) {
+          if (shared.indexOf(it.key) < 0) return;
+          var match = prices.catalog.filter(function (p) { return p.type === 'furniture' && p.key === it.key; })[0];
+          if (!match || !isFinite(Number(match.price)) || match.price == null) throw new Error('商店价格读取失败，请稍后重试');
+          it.price = Number(match.price);
+        });
+        return d;
+      });
+    }).then(function (d) {
       S.cat = d.items || []; S.cfg = d.config || {}; S.catMap = {};
       S.cat.forEach(function (it) { S.catMap[it.key] = it; });
       return S.cat;
@@ -39881,10 +39893,10 @@ html[lang^="th"] [data-pw1-entry] .t2::after{content:"สำหรับสม�
 <script src="farm/farm.js?v=t254" defer></script>
 <!-- town-home: walkable Sims-style town replaces the Home street; yards still use farm -->
 <link rel="stylesheet" href="town/town.css?v=t254d">
-<script src="town/shop-prices.js?v=t250shop" defer></script>
-<script src="town/mia-town.js?v=t250shop" defer></script>
+<script src="town/shop-prices.js?v=t250price2" defer></script>
+<script src="town/mia-town.js?v=t250price2" defer></script>
 <link rel="stylesheet" href="town/pet-park.css?v=t240">
-<script src="town/town.js?v=t250shop" defer></script>
+<script src="town/town.js?v=t250price2" defer></script>
 <script src="town/town-presence.js?v=t247" defer></script>
 <script src="town/pet-park.js?v=t223" defer></script>
 <script id="t205-shared-feed">/* t205: 搭档共享院里「喂食」喂的是共养宠物（partner_feed_pet，不扣积分），原来误走个人宠物买食物 buy_pet_food（扣积分、只加个人宠物饱食度） */
