@@ -772,7 +772,6 @@
         '<button type="button" class="tl212-qiqi-cta" data-tl212="open-pano">' +
           esc(mainDone ? '继续下一段主线 · 进入我的人生' : (ev.cardCta || '帮 Qiqi 处理 · 进入我的人生')) + ' ›' +
         '</button>' +
-        '<div class="tl212-qiqi-foot">一局 3 分钟 · 进入我的人生</div>' +
       '</div>'
     );
   }
@@ -802,7 +801,15 @@
     }
     return (
       '<div class="tl212-sec" id="tl253Tasks">' +
-        '<div class="tl212-sec-h"><b>今天的任务</b></div>' +
+        '<div class="tl212-sec-h tl253-task-head">' +
+          '<b>' + (en ? 'Today ' : '今日任务 ') + ds.count + '/5</b>' +
+          '<span class="tl253-task-sep">·</span>' +
+          (ds.allDone && !ds.claimed
+            ? '<button type="button" class="tl253-head-claim" data-tl212="claim-daily-bonus"' + (bonusClaimInFlight ? ' disabled' : '') + ' title="' + esc(bonusLastErr || '') + '">' +
+                (bonusClaimInFlight ? (en ? 'Claiming…' : '正在发放…') : (bonusLastErr ? (en ? 'Retry +50' : '重试领取 +50') : (en ? 'Claim +50' : '领取奖励 +50'))) +
+              '</button>'
+            : '<span class="tl253-task-bonus">' + (ds.claimed ? (en ? 'Bonus claimed +50' : '已领取奖励 +50') : (en ? 'Finish all +50' : '全部完成 +50')) + '</span>') +
+        '</div>' +
         '<button type="button" class="tl212-task' + (ds.eff.main ? ' done' : '') + '" data-tl212="open-pano">' +
           '<div class="tl212-ico">🏠</div>' +
           '<div class="tl212-t"><b>' + esc(ev.title) + '</b><small>' + esc(stage.name) + '章节 · 主线</small></div>' +
@@ -891,12 +898,24 @@
   function syncHomeTaskToggle(box) {
     var sec = box && box.querySelector('#tl253Tasks');
     if (!sec) return;
+    var tasks = Array.prototype.filter.call(sec.children, function (child) {
+      return child.matches('.tl212-task') && !child.matches('.tl213-more-entry');
+    });
+    function rank(el) {
+      if (el.classList.contains('done')) return 2;
+      return el.getAttribute('data-tl212') === 'open-pano' ? 0 : 1;
+    }
+    var sorted = tasks.slice().sort(function (a, b) { return rank(a) - rank(b); });
+    var changed = sorted.some(function (el, i) { return el !== tasks[i]; });
+    if (changed) {
+      var before = sec.querySelector(':scope > .tl212-bonus-bar') || sec.querySelector('#tlHomeTasksToggle');
+      sorted.forEach(function (el) { sec.insertBefore(el, before); });
+    }
     var count = 0;
-    Array.prototype.forEach.call(sec.children, function (child) {
-      if (child.matches('.tl212-task') && !child.matches('.tl213-more-entry')) {
-        count++;
-        child.classList.toggle('tl253-extra', count > 3);
-      }
+    sorted.forEach(function (child) {
+      var done = child.classList.contains('done');
+      if (!done) count++;
+      child.classList.toggle('tl253-extra', done || count > 3);
     });
     sec.classList.toggle('tl253-expanded', homeTasksExpanded);
     var toggle = sec.querySelector('#tlHomeTasksToggle');
