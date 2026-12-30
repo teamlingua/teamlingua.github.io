@@ -9606,10 +9606,12 @@ function renderNeighborOrders(d) {
     let html = '<div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><b>' + t252Esc(o.neighbor) + ' 的订单</b>' +
       '<span>' + (o.fulfilled ? "已交付" : "可获 " + pay + " 金币") + '</span></div>' +
       '<div style="margin-top:4px">需要 ' + t252Esc(cn) + ' ×' + o.qty + ' · 正常卖价 ' + base + ' 金币' +
-      (bonus < base * 0.5 ? ' · 额外奖励只剩 ' + bonus + ' 金币' : ' · 订单加价 +' + bonus + ' 金币') + '</div>' +
+      (o.fulfilled
+        ? ' · 实付 ' + (o.paid != null ? o.paid : pay) + ' 金币 · 额外奖励 ' + (o.paid != null ? Math.max(0, (+o.paid) - base) : bonus) + ' 金币'
+        : (bonus < base * 0.5 ? ' · 额外奖励只剩 ' + bonus + ' 金币' : ' · 订单加价 +' + bonus + ' 金币')) + '</div>' +
       '<div style="font-size:12px;opacity:.8">菜篮里有 ' + t252Esc(cn) + ' ×' + (+o.have || 0) + '</div>';
     if (o.wrongWord) {
-      html += '<div class="t252Word" style="margin-top:6px;padding:6px 8px;border-radius:10px;background:#eef7ff">📝 复习错词：<b>' + t252Esc(o.wrongWord) + '</b> <span class="t252Meaning"></span></div>';
+      html += '<div class="t252Word" style="margin-top:6px;padding:6px 8px;border-radius:10px;background:#eef7ff">📝 复习错词：<b>' + t252Esc(o.wrongWord) + '</b> <span class="t252Meaning"></span> <button type="button" class="t253Practice" style="margin-left:6px">练一下这个词</button></div>';
     }
     card.innerHTML = html;
     if (!o.fulfilled) {
@@ -9619,11 +9621,21 @@ function renderNeighborOrders(d) {
       btn.style.marginTop = "8px";
       btn.textContent = "交付订单";
       btn.disabled = (+o.have || 0) < o.qty || !!d.points_blocked;
-      if (d.points_blocked) btn.textContent = "该账号金币受限，暂时不能交付";
+      if (d.points_blocked) btn.textContent = "暂时不能获得金币";
+      else if ((+o.have || 0) < o.qty) btn.textContent = "菜篮还差 " + (o.qty - (+o.have || 0)) + " 份";
       btn.addEventListener("click", () => fulfilNeighborOrder(o.slot, btn));
       card.appendChild(btn);
     }
+    if (d.points_blocked && !o.fulfilled) {
+      const why = document.createElement("p");
+      why.className = "t253Blocked";
+      why.style.cssText = "font-size:12px;line-height:1.5;margin:6px 0 0;color:#8a4b12";
+      why.textContent = "这个账号暂时不能获得金币（同一设备多账号保护），交单不会扣菜。卖菜篮同样不能获得金币。如需处理，请联系客服微信 TeamLingua。";
+      card.appendChild(why);
+    }
     body.appendChild(card);
+    const prac = card.querySelector(".t253Practice");
+    if (prac) prac.addEventListener("click", t253OpenWrongReview);
     if (o.wrongWord) {
       t252WordMeaning(o.wrongWord).then(m => {
         const s = card.querySelector(".t252Meaning");
@@ -9631,16 +9643,24 @@ function renderNeighborOrders(d) {
       });
     }
   });
+  const orders = d.orders || [];
+  if (orders.length && orders.every(o => o.fulfilled)) {
+    const done = document.createElement("p");
+    done.className = "t253Done";
+    done.style.cssText = "margin:8px 0;padding:8px 10px;border-radius:12px;background:#fff3d6;font-weight:800";
+    done.textContent = "明天再来 · 订单将在新西兰时间明天 0:00 刷新（" + t253NextMidnightLabel() + "）";
+    body.appendChild(done);
+  }
 }
 function fulfilNeighborOrder(slot, btn) {
-  if (state.pointsBlocked) { toast("该账号金币受限，暂时不能使用金币"); return; }
+  if (state.pointsBlocked) { toast("这个账号暂时不能获得金币（同一设备多账号保护），交单不会扣菜。请联系客服微信 TeamLingua。"); return; }
   if (btn) btn.disabled = true;
   t252Rpc("town_neighbor_order_fulfil", { p_slot: slot }).then(r => {
     if (!r || r.ok === false) {
       const e = r && r.error;
       toast(e === "not_enough_crops" ? "菜篮里的作物不够交付这单" :
         e === "already_fulfilled" ? "这单已经交付过了" :
-        e === "points_blocked" ? "该账号金币受限，暂时不能使用金币" : "交付失败，请稍后再试");
+        e === "points_blocked" ? "这个账号暂时不能获得金币（同一设备多账号保护），交单不会扣菜。请联系客服微信 TeamLingua。" : "交付失败，请稍后再试");
       return t252Rpc("town_neighbor_orders").then(renderNeighborOrders);
     }
     t252ApplyPoints(r.points);
@@ -9654,8 +9674,9 @@ function fulfilNeighborOrder(slot, btn) {
 
 /* ---- 会员卡 ---- */
 function t252MemberCardPos() {
-  const U = roomRect().usable;
-  const q = project(U.x + U.w * .8, U.y);
+  // t253: hang on the east wall between the stairs and the window (window is .68–.9)
+  const room = roomRect();
+  const q = project(room.x + room.w * .52, room.y);
   return { x: q.x, y: q.y - 118 * view.zoom };
 }
 function drawMemberCardOnWall() {
@@ -9794,6 +9815,115 @@ function claimMemberDecor(kind) {
     });
   }).catch(() => toast("网络开小差了，请稍后再试"));
 }
+function t253NextMidnightLabel() {
+  const parts = new Intl.DateTimeFormat("en-CA", { timeZone: "Pacific/Auckland", year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(new Date());
+  const get = t => parts.find(x => x.type === t).value;
+  const today = get("year") + "-" + get("month") + "-" + get("day");
+  const next = new Date(today + "T00:00:00Z");
+  next.setUTCDate(next.getUTCDate() + 1);
+  const y = next.getUTCFullYear(), m = String(next.getUTCMonth() + 1).padStart(2, "0"), d = String(next.getUTCDate()).padStart(2, "0");
+  return y + "-" + m + "-" + d + " 00:00";
+}
+function t253OpenWrongReview() {
+  try { if (window.tlTown && typeof window.tlTown.close === "function") window.tlTown.close(); } catch (_) {}
+  try {
+    if (typeof window.openWrongBook === "function") window.openWrongBook();
+    else location.href = "./?src=yard-wrong";
+  } catch (_) {}
+}
+const T253_SOURCE = {
+  neighbor_order: "邻居订单",
+  farm_sell: "卖菜",
+  question: "答题",
+  question_review: "复习",
+  chat_msg: "聊天",
+  chat_topic: "聊天话题",
+  chat_like: "聊天点赞",
+  wordbook_daily: "单词本",
+  checkin_room: "打卡",
+  spend_shop: "商店消费",
+  spend_dress_outfit: "换装消费",
+  spend_farm_plot: "菜地消费",
+  spend_floor2: "二楼解锁",
+  yard_buy: "院子购买",
+  r98_welcome_back: "回归奖励",
+  daily_tasks_all_bonus: "每日任务",
+  more_practice_chest: "练习宝箱"
+};
+function t253SourceName(src) {
+  return T253_SOURCE[src] || src || "金币变动";
+}
+function t253FmtTime(iso) {
+  try {
+    return new Intl.DateTimeFormat("zh-CN", { timeZone: "Pacific/Auckland", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date(iso));
+  } catch (_) { return iso || ""; }
+}
+function openCoinHistory() {
+  const ov = t252Panel("t253HistoryOverlay", "金币记录");
+  ov.querySelector(".sub").textContent = "最近的金币变动：时间、来源、数量、余额";
+  const body = ov.querySelector(".t252Body");
+  body.innerHTML = "<p>加载中…</p>";
+  ov.classList.add("open");
+  t252Rpc("town_coin_history").then(d => {
+    if (!d || d.ok === false) { body.innerHTML = "<p>请先登录</p>"; return; }
+    const rows = d.rows || [];
+    if (!rows.length) { body.innerHTML = "<p>暂无金币记录</p>"; return; }
+    let html = '<p style="font-size:12px;opacity:.8">当前金币 ' + (+d.points || 0) + '。余额按当前金币和已记录的变动回推，没有留下记录的变动不在列表里。</p>';
+    html += '<div style="display:grid;grid-template-columns:1.1fr 1.2fr .7fr .7fr;gap:4px 8px;font-size:13px">';
+    html += '<b>时间</b><b>来源</b><b>数量</b><b>余额</b>';
+    rows.forEach(r => {
+      const amt = +r.amount || 0;
+      html += '<span>' + t252Esc(t253FmtTime(r.at)) + '</span><span>' + t252Esc(t253SourceName(r.source)) + '</span><span>' + (amt > 0 ? '+' : '') + amt + '</span><span>' + (+r.balance || 0) + '</span>';
+    });
+    html += '</div>';
+    body.innerHTML = html;
+  }).catch(() => { body.innerHTML = "<p>记录加载失败，请稍后再试</p>"; });
+}
+function openRewardMailbox() {
+  const ov = t252Panel("t253MailboxOverlay", "奖励邮箱");
+  ov.querySelector(".sub").textContent = "没有送到的奖励";
+  const body = ov.querySelector(".t252Body");
+  body.innerHTML = "<p>加载中…</p>";
+  ov.classList.add("open");
+  t252Rpc("town_reward_mailbox").then(d => {
+    const pending = d && Array.isArray(d.pending) ? d.pending : [];
+    if (!pending.length) {
+      body.innerHTML = '<p>暂无待领奖励</p><p style="font-size:12px;opacity:.8">这里只放服务器确认仍欠玩家、可以补领的奖励。目前没有这类待领记录。</p>';
+      return;
+    }
+    body.innerHTML = "<p>暂无待领奖励</p>";
+  }).catch(() => { body.innerHTML = "<p>邮箱加载失败，请稍后再试</p>"; });
+}
+function t253YardEntries() {
+  let box = document.getElementById("t253YardEntries");
+  if (!box) {
+    box = document.createElement("div");
+    box.id = "t253YardEntries";
+    box.style.cssText = "position:absolute;left:10px;bottom:78px;z-index:6;display:none;flex-direction:column;gap:6px";
+    const mk = (label, fn) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.textContent = label;
+      b.style.cssText = "border:0;border-radius:999px;padding:7px 12px;background:#fff8ea;color:#6a4a22;font-weight:800;box-shadow:0 2px 0 rgba(140,100,50,.25);cursor:pointer";
+      b.addEventListener("click", fn);
+      box.appendChild(b);
+    };
+    mk("邻居订单", openNeighborOrders);
+    mk("会员卡", openMemberCard);
+    mk("金币记录", openCoinHistory);
+    mk("奖励邮箱", openRewardMailbox);
+    (rootEl || document.body).appendChild(box);
+  }
+  const show = state.scene === "home" && t252LoggedIn() && !visitState;
+  box.style.display = show ? "flex" : "none";
+}
+const _t253RefreshZoneUI = refreshZoneUI;
+refreshZoneUI = function () {
+  const r = _t253RefreshZoneUI.apply(this, arguments);
+  try { t253YardEntries(); } catch (_) {}
+  return r;
+};
+
 function t252LoadDecor() {
   if (!t252LoggedIn()) return;
   t252Rpc("town_member_decor_status").then(st => { t252Decor = st; t252SyncDecor(st); }).catch(() => {});

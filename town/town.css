@@ -743,3 +743,14 @@ body.tl-visiting #tlTown #bottomNav { bottom: max(20px, env(safe-area-inset-bott
   #tlTown #zoneName .znShort { display: none !important; }
   #tlTown #zoneName { flex: 1 1 auto !important; min-width: 0 !important; max-width: calc(100vw - 150px) !important; overflow: hidden !important; text-overflow: ellipsis !important; }
 }
+
+/* t253 disabled */
+#t252OrdersOverlay button:disabled,
+#t252MemberOverlay button:disabled {
+  background: #d9d4cc !important;
+  color: #7a746c !important;
+  box-shadow: none !important;
+  cursor: not-allowed !important;
+  opacity: 1 !important;
+  filter: grayscale(.35);
+}
