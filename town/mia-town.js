@@ -531,7 +531,13 @@ const SEEDS = {
   sunflower:  { word: "sunflower",  cn: "向日葵", growSec: 900, price: 12, sell: 12, yield: 2, color: "#ffc93c", leaf: "#4e9e52" },
   pumpkin:    { word: "pumpkin",    cn: "南瓜", growSec: 3600, price: 16, sell: 16, yield: 2, color: "#e8762d", leaf: "#3f9e4d" },
   nightpea:   { word: "nightpea",   cn: "夜豌豆", growSec: 14400, price: 20, sell: 35, yield: 1, color: "#6d8f4e", leaf: "#3f9e4d", sprite: "tomato", overnight: true },
-  moonmelon:  { word: "moonmelon",  cn: "月瓜", growSec: 28800, price: 30, sell: 45, yield: 1, color: "#c9b36a", leaf: "#3f9e4d", sprite: "pumpkin", overnight: true }
+  moonmelon:  { word: "moonmelon",  cn: "月瓜", growSec: 28800, price: 30, sell: 45, yield: 1, color: "#c9b36a", leaf: "#3f9e4d", sprite: "pumpkin", overnight: true },
+  lettuce: { word: "lettuce", cn: "生菜", growSec: 120, price: 7, sell: 6, yield: 3, color: "#a6cf4b", leaf: "#65a644", customArt: true },
+  corn: { word: "corn", cn: "玉米", growSec: 600, price: 11, sell: 12, yield: 2, color: "#ffd34e", leaf: "#73ad43", customArt: true },
+  grape: { word: "grape", cn: "葡萄", growSec: 2700, price: 15, sell: 11, yield: 3, color: "#9b72cc", leaf: "#729f50", customArt: true },
+  watermelon: { word: "watermelon", cn: "西瓜", growSec: 7200, price: 18, sell: 17, yield: 2, color: "#68b954", leaf: "#519e52", customArt: true },
+  cherry: { word: "cherry", cn: "樱桃", growSec: 21600, price: 25, sell: 40, yield: 1, color: "#e95862", leaf: "#6da94f", customArt: true, overnight: true },
+  starberry: { word: "starberry", cn: "星光莓", growSec: 43200, price: 40, sell: 58, yield: 1, color: "#a68de5", leaf: "#4d9d88", customArt: true, overnight: true }
 };
 const HOME_THEMES = {
   chinese: { name: "田园小院", desc: "青石小径、绿树繁花与暖光庭院灯", tree: "pine", tree2: "round",
@@ -1110,7 +1116,7 @@ const KIT_NAMES = [
   "prop-cat","prop-scarecrow","prop-message","prop-mailbox","prop-boat","prop-duck","prop-kite",
   "prop-signpost","prop-photoarch","prop-planter","prop-umbrella","prop-crate","prop-clothesline",
   "prop-veggiebed","prop-lock","prop-invite","prop-watering","prop-basket",
-  "crop-strawberry","crop-tomato","crop-carrot","crop-blueberry","crop-sunflower","crop-pumpkin","crop-seedling",
+  "crop-strawberry","crop-tomato","crop-carrot","crop-blueberry","crop-sunflower","crop-pumpkin","crop-seedling","crop-lettuce","crop-lettuce-stage0","crop-lettuce-stage1","crop-corn","crop-corn-stage0","crop-corn-stage1","crop-grape","crop-grape-stage0","crop-grape-stage1","crop-watermelon","crop-watermelon-stage0","crop-watermelon-stage1","crop-cherry","crop-cherry-stage0","crop-cherry-stage1","crop-starberry","crop-starberry-stage0","crop-starberry-stage1",
   "tex-grass","tex-lawn","tex-plaza","tex-stepping","tex-sand","tex-sea","tex-boardwalk","tex-soil",
   "tex-floor","tex-wall","tex-wallpink","tex-roof","tex-hedge","tex-curb","tex-rug","tex-tile"
 ];
@@ -3454,7 +3460,7 @@ function fmtRemain(sec) {
   return sec >= 60 ? Math.floor(sec / 60) + "分" + String(sec % 60).padStart(2, "0") + "秒" : sec + "秒";
 }
 function drawCropPlant(c, gx, gy, seed, stage, idx) {
-  const sprite = stage === 0 ? "crop-seedling" : "crop-" + (seed.sprite || seed.word);
+  const sprite = seed.customArt ? "crop-" + seed.word + (stage === 2 ? "" : "-stage" + stage) : stage === 0 ? "crop-seedling" : "crop-" + (seed.sprite || seed.word);
   if (clayReady(sprite)) {
     const w = stage === 2 ? 46 : stage === 1 ? 38 : 29;
     drawSprite(c, sprite, gx, gy + .08, w,
@@ -7031,7 +7037,7 @@ function buildSeedPanel() {
   sell.className = "sellBtn"; sell.textContent = "一键卖出"; sell.disabled = !basketCount();
   sell.addEventListener("click", sellBasket);
   wrap.append(grow, sell); bar.appendChild(wrap);
-  const ownedSeeds = ["strawberry", "carrot", "tomato", "blueberry", "sunflower", "pumpkin", "nightpea", "moonmelon"].filter(k => t259OwnedSeed(k) > 0);
+  const ownedSeeds = Object.keys(SEEDS).filter(k => t259OwnedSeed(k) > 0);
   if (ownedSeeds.length && window.appState && window.appState.currentUser) {
     const seedBag = document.createElement("div");
     seedBag.id = "t259SeedBag";
@@ -7050,7 +7056,7 @@ function buildSeedPanel() {
     pron.addEventListener("click", e => { e.stopPropagation(); speakWord(seed.word); });
     const fruit = document.createElement("div"); fruit.className = "seedFruit";
     const fruitImg = document.createElement("img");
-    fruitImg.src = kitSrc("crop-" + (seed.sprite || key)); fruitImg.alt = seed.cn; fruitImg.loading = "lazy";
+    fruitImg.src = kitSrc("crop-" + (seed.sprite || key) + (seed.customArt ? "-seed" : "")); fruitImg.alt = seed.cn; fruitImg.loading = "lazy";
     fruit.appendChild(fruitImg);
     const word = document.createElement("span"); word.className = "word"; word.textContent = seed.word;
     const cn = document.createElement("span"); cn.className = "cn"; cn.textContent = seed.cn;
@@ -9647,7 +9653,7 @@ const T252_DECOR = {
   memberwreath:  { kind: "memberwreath",  name: "会员玫瑰花环座", cat: "会员", price: 0, value: 120, color: "#ffb7d5", w: 1.5, d: 1.5, memberOnly: true }
 };
 Object.assign(SPECIAL_YARD, T252_DECOR);
-const T252_CROP_CN = { strawberry: "草莓", tomato: "番茄", carrot: "胡萝卜", blueberry: "蓝莓", sunflower: "向日葵", pumpkin: "南瓜" };
+const T252_CROP_CN = { strawberry: "草莓", tomato: "番茄", carrot: "胡萝卜", blueberry: "蓝莓", sunflower: "向日葵", pumpkin: "南瓜", lettuce: "生菜", corn: "玉米", grape: "葡萄", watermelon: "西瓜", cherry: "樱桃", starberry: "星光莓" };
 let t252Lookup = null;
 const T252_ZH = { send: "发送；寄", half: "一半", warm: "温暖的", ratios: "比例", buses: "公交车", not: "不；没有", weekly: "每周的", cereal: "麦片", screen: "屏幕", team: "团队", outdoor: "户外的", your: "你的", customer: "顾客", thursday: "星期四", use: "使用", pool: "游泳池", write: "写", easier: "更容易的", "i'm": "我是", public: "公共的", my: "我的", closed: "关闭的", optometrist: "验光师", just: "刚刚；只是", brief: "简短的", weather: "天气", here: "这里", city: "城市", road: "道路", tuesday: "星期二", unless: "除非", doctor: "医生", book: "书；预订", recommends: "推荐", "check-out": "退房；结账", numbers: "数字", would: "会；愿意", if: "如果", our: "我们的", be: "是；在", track: "轨道；追踪", at: "在", to: "到；向", online: "在线的", wearing: "穿着", revised: "修订的", closes: "关闭", of: "……的", will: "将要", appointment: "预约", rural: "乡村的", walk: "步行", today: "今天", do: "做", mailbox: "邮箱", dairy: "乳制品", on: "在……上", and: "和", the: "这；那", stays: "停留", new: "新的", "thank you": "谢谢", could: "可以；能够", it: "它", frequent: "频繁的", hello: "你好", facilities: "设施", "i'll": "我将", apple: "苹果", share: "分享", contrast: "对比", this: "这个" };
 function t252WordMeaning(word) {

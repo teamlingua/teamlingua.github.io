@@ -1195,7 +1195,7 @@
         updateShopBalanceUi();
         if (k === "furniture" && r && r.granted && r.granted.name) toast(t("购买成功：" + it.zh + "，获得" + r.granted.name + "，已放进小屋背包", "Purchased"));
         else if (k === "seeds") {
-          var seedNames = { strawberry: "草莓", tomato: "番茄", carrot: "胡萝卜", blueberry: "蓝莓", sunflower: "向日葵", pumpkin: "南瓜", nightpea: "夜豌豆", moonmelon: "月瓜" };
+          var seedNames = { strawberry: "草莓", tomato: "番茄", carrot: "胡萝卜", blueberry: "蓝莓", sunflower: "向日葵", pumpkin: "南瓜", nightpea: "夜豌豆", moonmelon: "月瓜", lettuce: "生菜", corn: "玉米", grape: "葡萄", watermelon: "西瓜", cherry: "樱桃", starberry: "星光莓" };
           var gotSeed = r && r.granted && Object.keys(r.granted)[0];
           if (gotSeed && seedNames[gotSeed]) toast(t("获得：" + seedNames[gotSeed] + "种子 ×1", "Received: " + gotSeed + " seed ×1"));
           else toast(t("购买成功：" + it.zh + "，种子已放进菜地种子袋", "Purchased"));
