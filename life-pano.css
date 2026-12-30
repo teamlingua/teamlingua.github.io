@@ -1022,3 +1022,8 @@ body.tl69.tl69-tab-learn:not(.tl69-focus) #tl212Home > .tl253-duo {
 #tl212Home #tl253Tasks > .tl212-sec-h.tl253-task-head {
   justify-content: flex-start !important;
 }
+
+/* Keep completed daily tasks hidden until the task card is expanded. */
+#tl212Home #tl253Tasks:not(.tl253-expanded) > .tl212-task.done:not(.tl213-more-entry) {
+  display: none !important;
+}

@@ -800,7 +800,7 @@
           '<span>' + ds.count + '/5</span>' +
         '</div>';
     }
-    return (
+    var html = (
       '<div class="tl212-sec" id="tl253Tasks">' +
         '<div class="tl212-sec-h tl253-task-head">' +
           '<b>' + (en ? 'Today ' : '今日任务 ') + ds.count + '/5</b>' +
@@ -840,6 +840,10 @@
         '<button type="button" class="tl253-tasks-toggle" id="tlHomeTasksToggle" aria-expanded="false" aria-controls="tl253Tasks">查看全部</button>' +
       '</div>'
     );
+    var template = document.createElement('template');
+    template.innerHTML = html;
+    syncHomeTaskToggle(template.content);
+    return template.innerHTML;
   }
 
   function buildInterviewHTML() {
@@ -896,36 +900,81 @@
     homeModesMarker = null;
   }
 
+  var HOME_TASK_KEYS = {
+    'open-pano': 'main', 'go-farm': 'farm', 'go-pet': 'pet', 'go-wrong': 'wrong', 'go-town': 'town'
+  };
   function syncHomeTaskToggle(box) {
     var sec = box && box.querySelector('#tl253Tasks');
     if (!sec) return;
+    var original = ['open-pano', 'go-farm', 'go-pet', 'go-wrong', 'go-town'];
+    var eff = getEffectiveDailyState().eff;
     var tasks = Array.prototype.filter.call(sec.children, function (child) {
-      return child.matches('.tl212-task') && !child.matches('.tl213-more-entry');
+      return child.matches('.tl212-task') && !child.matches('.tl213-more-entry, .tl212-iv-link');
     });
-    function rank(el) {
-      if (el.classList.contains('done')) return 2;
-      return el.getAttribute('data-tl212') === 'open-pano' ? 0 : 1;
+    function isDone(el) {
+      var key = HOME_TASK_KEYS[el.getAttribute('data-tl212')];
+      if (key) return !!eff[key];
+      return el.classList.contains('done') || !!el.querySelector('.tl212-tag.done');
     }
-    var sorted = tasks.slice().sort(function (a, b) { return rank(a) - rank(b); });
-    var changed = sorted.some(function (el, i) { return el !== tasks[i]; });
-    if (changed) {
-      var before = sec.querySelector(':scope > .tl212-bonus-bar') || sec.querySelector('#tlHomeTasksToggle');
-      sorted.forEach(function (el) { sec.insertBefore(el, before); });
-    }
-    var count = 0;
-    sorted.forEach(function (child) {
-      var done = child.classList.contains('done');
-      if (!done) count++;
-      child.classList.toggle('tl253-extra', done || count > 3);
+    tasks.forEach(function (el, i) {
+      el._tlTaskDone = isDone(el);
+      var idx = original.indexOf(el.getAttribute('data-tl212'));
+      el._tlTaskIndex = idx >= 0 ? idx : original.length + i;
+      if (el.classList.contains('done') !== el._tlTaskDone) el.classList.toggle('done', el._tlTaskDone);
     });
-    sec.classList.toggle('tl253-expanded', homeTasksExpanded);
+    var sorted = tasks.slice().sort(function (a, b) {
+      if (a._tlTaskDone !== b._tlTaskDone) return a._tlTaskDone ? 1 : -1;
+      return a._tlTaskIndex - b._tlTaskIndex;
+    });
+    var bonus = sec.querySelector(':scope > .tl212-bonus-bar');
     var toggle = sec.querySelector('#tlHomeTasksToggle');
+    var unfinished = sorted.filter(function (el) { return !el._tlTaskDone; });
+    var completed = sorted.filter(function (el) { return el._tlTaskDone; });
+    var middle = Array.prototype.filter.call(sec.children, function (el) {
+      return !el.matches('.tl253-task-head, .tl212-bonus-bar') && el !== toggle && tasks.indexOf(el) < 0;
+    });
+    var head = sec.querySelector(':scope > .tl253-task-head');
+    var desired = [];
+    if (head) desired.push(head);
+    desired = desired.concat(unfinished);
+    if (bonus) desired.push(bonus);
+    desired = desired.concat(middle, completed);
+    if (toggle) desired.push(toggle);
+    desired.forEach(function (el, i) {
+      if (sec.children[i] !== el) sec.insertBefore(el, sec.children[i] || null);
+    });
+    sorted.forEach(function (child) {
+      var hide = child._tlTaskDone || unfinished.indexOf(child) >= 3;
+      if (child.classList.contains('tl253-extra') !== hide) child.classList.toggle('tl253-extra', hide);
+    });
+    if (sec.classList.contains('tl253-expanded') !== homeTasksExpanded) sec.classList.toggle('tl253-expanded', homeTasksExpanded);
     if (toggle) {
       var en = tl212IsEn();
       var label = homeTasksExpanded ? (en ? 'Show less' : '收起') : (en ? 'View all' : '查看全部');
-      toggle.setAttribute('aria-expanded', homeTasksExpanded ? 'true' : 'false');
+      var expanded = homeTasksExpanded ? 'true' : 'false';
+      if (toggle.getAttribute('aria-expanded') !== expanded) toggle.setAttribute('aria-expanded', expanded);
       if (toggle.textContent !== label) toggle.textContent = label;
     }
+  }
+
+  var homeTaskObserver = null;
+  var homeTaskObservedBox = null;
+  function watchHomeTasks(box) {
+    if (!window.MutationObserver || homeTaskObservedBox === box) return;
+    if (homeTaskObserver) homeTaskObserver.disconnect();
+    homeTaskObservedBox = box;
+    homeTaskObserver = new MutationObserver(function (mutations) {
+      var relevant = mutations.some(function (m) {
+        var el = m.target.nodeType === 1 ? m.target : m.target.parentElement;
+        if (!el) return false;
+        if (el.closest && el.closest('#tl253Tasks')) return true;
+        return Array.prototype.some.call(m.addedNodes || [], function (n) {
+          return n.nodeType === 1 && (n.id === 'tl253Tasks' || (n.querySelector && n.querySelector('#tl253Tasks')));
+        });
+      });
+      if (relevant) syncHomeTaskToggle(box);
+    });
+    homeTaskObserver.observe(box, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
   }
 
   function placeHomeModes(homeHost, box) {
@@ -988,8 +1037,12 @@
       restoreHomeModes();
       box.innerHTML = homeHtml;
     }
-    placeHomeModes(homeHost, box);
-    syncHomeTaskToggle(box);
+    try {
+      placeHomeModes(homeHost, box);
+    } finally {
+      watchHomeTasks(box);
+      syncHomeTaskToggle(box);
+    }
 
     var railHost = $('tl69Rail');
     if (railHost) {
