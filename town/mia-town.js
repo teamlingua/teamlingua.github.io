@@ -524,14 +524,14 @@ const ALL_PLOTS = Object.values(ZONES).flatMap(z => z.plots);
 /* ---------------- 玩家（Mock，可由 setState 注入） ---------------- */
 /* ---------------- 家园 Mock 数据（可由 setState.home 注入） ---------------- */
 const SEEDS = {
-  strawberry: { word: "strawberry", cn: "草莓", growSec: 30, price: 8, sell: 6, yield: 3, color: "#e63950", leaf: "#3f9e4d" },
-  tomato:     { word: "tomato",     cn: "番茄", growSec: 60, price: 10, sell: 8, yield: 3, color: "#e85d4a", leaf: "#4e9e52" },
-  carrot:     { word: "carrot",     cn: "胡萝卜", growSec: 45, price: 7, sell: 5, yield: 4, color: "#f28c28", leaf: "#58b368" },
-  blueberry:  { word: "blueberry",  cn: "蓝莓", growSec: 90, price: 14, sell: 11, yield: 3, color: "#5b6dd6", leaf: "#3d8a4c" },
-  sunflower:  { word: "sunflower",  cn: "向日葵", growSec: 75, price: 12, sell: 12, yield: 2, color: "#ffc93c", leaf: "#4e9e52" },
-  pumpkin:    { word: "pumpkin",    cn: "南瓜", growSec: 120, price: 16, sell: 16, yield: 2, color: "#e8762d", leaf: "#3f9e4d" },
-  nightpea:   { word: "nightpea",   cn: "夜豌豆", growSec: 28800, price: 20, sell: 35, yield: 1, color: "#6d8f4e", leaf: "#3f9e4d", sprite: "tomato", overnight: true },
-  moonmelon:  { word: "moonmelon",  cn: "月瓜", growSec: 43200, price: 30, sell: 45, yield: 1, color: "#c9b36a", leaf: "#3f9e4d", sprite: "pumpkin", overnight: true }
+  strawberry: { word: "strawberry", cn: "草莓", growSec: 60, price: 8, sell: 6, yield: 3, color: "#e63950", leaf: "#3f9e4d" },
+  tomato:     { word: "tomato",     cn: "番茄", growSec: 300, price: 10, sell: 8, yield: 3, color: "#e85d4a", leaf: "#4e9e52" },
+  carrot:     { word: "carrot",     cn: "胡萝卜", growSec: 180, price: 7, sell: 5, yield: 4, color: "#f28c28", leaf: "#58b368" },
+  blueberry:  { word: "blueberry",  cn: "蓝莓", growSec: 1800, price: 14, sell: 11, yield: 3, color: "#5b6dd6", leaf: "#3d8a4c" },
+  sunflower:  { word: "sunflower",  cn: "向日葵", growSec: 900, price: 12, sell: 12, yield: 2, color: "#ffc93c", leaf: "#4e9e52" },
+  pumpkin:    { word: "pumpkin",    cn: "南瓜", growSec: 3600, price: 16, sell: 16, yield: 2, color: "#e8762d", leaf: "#3f9e4d" },
+  nightpea:   { word: "nightpea",   cn: "夜豌豆", growSec: 14400, price: 20, sell: 35, yield: 1, color: "#6d8f4e", leaf: "#3f9e4d", sprite: "tomato", overnight: true },
+  moonmelon:  { word: "moonmelon",  cn: "月瓜", growSec: 28800, price: 30, sell: 45, yield: 1, color: "#c9b36a", leaf: "#3f9e4d", sprite: "pumpkin", overnight: true }
 };
 const HOME_THEMES = {
   chinese: { name: "田园小院", desc: "青石小径、绿树繁花与暖光庭院灯，非会员默认", tree: "pine", tree2: "round",
