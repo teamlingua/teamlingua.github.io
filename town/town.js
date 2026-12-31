@@ -1195,7 +1195,7 @@
         updateShopBalanceUi();
         if (k === "furniture" && r && r.granted && r.granted.name) toast(t("购买成功：" + it.zh + "，获得" + r.granted.name + "，已放进小屋背包", "Purchased"));
         else if (k === "seeds") {
-          var seedNames = { strawberry: "草莓", tomato: "番茄", carrot: "胡萝卜", blueberry: "蓝莓", sunflower: "向日葵", pumpkin: "南瓜", nightpea: "夜豌豆", moonmelon: "月瓜", lettuce: "生菜", corn: "玉米", grape: "葡萄", watermelon: "西瓜", cherry: "樱桃", starberry: "星光莓" };
+          var seedNames = { strawberry: "草莓", lettuce: "生菜", carrot: "胡萝卜", tomato: "番茄", corn: "玉米", sunflower: "向日葵", pea: "豌豆", onion: "洋葱", blueberry: "蓝莓", potato: "土豆", cucumber: "黄瓜", grape: "葡萄", eggplant: "茄子", pumpkin: "南瓜", chili: "辣椒", cabbage: "白菜", watermelon: "西瓜", mushroom: "蘑菇", nightpea: "夜豌豆", pineapple: "菠萝", cherry: "樱桃", peach: "桃子", moonmelon: "月瓜", starberry: "星光莓", kumquat: "金桔", dragonfruit: "火龙果", crystalberry: "水晶莓", rainbowfruit: "彩虹果", auroralotus: "星辉莲" };
           var gotSeed = r && r.granted && Object.keys(r.granted)[0];
           if (gotSeed && seedNames[gotSeed]) toast(t("获得：" + seedNames[gotSeed] + "种子 ×1", "Received: " + gotSeed + " seed ×1"));
           else toast(t("购买成功：" + it.zh + "，种子已放进菜地种子袋", "Purchased"));
@@ -1894,6 +1894,7 @@
       if (err === "points_blocked") { S.pointsBlocked = true; toast(t(COINS_BLOCKED_ZH, COINS_BLOCKED_EN)); }
       else if (err === "not_enough_points") toast(t("金币不够啦，先卖菜篮或去学习赚金币", "Not enough coins"));
       else if (err === "empty_basket") toast(t("菜篮里还没有已收获的作物哦", "No harvested crops in basket"));
+      else if (err === "member_required") toast(t("会员作物仅限会员种植，开通会员即可解锁", "Member crops require membership"));
       else if (err === "not_ready") toast(t("作物还没成熟，再等一下哦", "Crop isn't ready yet"));
       else if (err === "not_owned") toast(t("仓库/菜篮里没有这件可上架的物品", "Item not found in server inventory"));
       else if (err === "cannot_buy_own") toast(t("不能买自己上架的物品哦", "Cannot buy your own listing"));

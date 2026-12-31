@@ -1022,3 +1022,10 @@ body.t255-yard #tlTown #toast { top: calc(env(safe-area-inset-top, 0px) + 60px) 
   body.t255-yard.t255-integrated-return #tlTown #topbar { gap: 2px; }
   body.t255-yard.t255-integrated-return #tlTown #backHomeBtn { font-size: 10px; }
 }
+
+#tlTown .seedSection {grid-column:1/-1;font-size:14px;font-weight:900;color:#5a4632;padding:6px 2px 0}
+#tlTown .seedSection.member {color:#9a6a00;border-top:1px dashed rgba(190,150,60,.45);margin-top:4px;padding-top:10px}
+#tlTown .seedCard .memberBadge {display:inline-block;margin-left:5px;padding:1px 7px;border-radius:999px;font-size:11px;font-weight:900;color:#6b4700;background:linear-gradient(135deg,#ffe39a,#f2bf4a);vertical-align:1px}
+#tlTown .seedCard.memberSeed {background:linear-gradient(155deg,rgba(255,250,232,.9),rgba(255,236,190,.72));box-shadow:inset 0 0 0 1.5px rgba(226,178,70,.55)}
+#tlTown .seedCard.locked .seedFruit img {filter:grayscale(.75) brightness(.95);opacity:.75}
+#tlTown .seedCard.locked .price {color:#8a6a2a}

@@ -524,20 +524,35 @@ const ALL_PLOTS = Object.values(ZONES).flatMap(z => z.plots);
 /* ---------------- 玩家（Mock，可由 setState 注入） ---------------- */
 /* ---------------- 家园 Mock 数据（可由 setState.home 注入） ---------------- */
 const SEEDS = {
-  strawberry: { word: "strawberry", cn: "草莓", growSec: 60, price: 8, sell: 6, yield: 3, color: "#e63950", leaf: "#3f9e4d" },
-  tomato:     { word: "tomato",     cn: "番茄", growSec: 300, price: 10, sell: 8, yield: 3, color: "#e85d4a", leaf: "#4e9e52" },
-  carrot:     { word: "carrot",     cn: "胡萝卜", growSec: 180, price: 7, sell: 5, yield: 4, color: "#f28c28", leaf: "#58b368" },
-  blueberry:  { word: "blueberry",  cn: "蓝莓", growSec: 1800, price: 14, sell: 11, yield: 3, color: "#5b6dd6", leaf: "#3d8a4c" },
-  sunflower:  { word: "sunflower",  cn: "向日葵", growSec: 900, price: 12, sell: 12, yield: 2, color: "#ffc93c", leaf: "#4e9e52" },
-  pumpkin:    { word: "pumpkin",    cn: "南瓜", growSec: 3600, price: 16, sell: 16, yield: 2, color: "#e8762d", leaf: "#3f9e4d" },
-  nightpea:   { word: "nightpea",   cn: "夜豌豆", growSec: 14400, price: 20, sell: 35, yield: 1, color: "#6d8f4e", leaf: "#3f9e4d", sprite: "tomato", overnight: true },
-  moonmelon:  { word: "moonmelon",  cn: "月瓜", growSec: 28800, price: 30, sell: 45, yield: 1, color: "#c9b36a", leaf: "#3f9e4d", sprite: "pumpkin", overnight: true },
-  lettuce: { word: "lettuce", cn: "生菜", growSec: 120, price: 7, sell: 6, yield: 3, color: "#a6cf4b", leaf: "#65a644", customArt: true },
-  corn: { word: "corn", cn: "玉米", growSec: 600, price: 11, sell: 12, yield: 2, color: "#ffd34e", leaf: "#73ad43", customArt: true },
-  grape: { word: "grape", cn: "葡萄", growSec: 2700, price: 15, sell: 11, yield: 3, color: "#9b72cc", leaf: "#729f50", customArt: true },
-  watermelon: { word: "watermelon", cn: "西瓜", growSec: 7200, price: 18, sell: 17, yield: 2, color: "#68b954", leaf: "#519e52", customArt: true },
-  cherry: { word: "cherry", cn: "樱桃", growSec: 21600, price: 25, sell: 40, yield: 1, color: "#e95862", leaf: "#6da94f", customArt: true, overnight: true },
-  starberry: { word: "starberry", cn: "星光莓", growSec: 43200, price: 40, sell: 58, yield: 1, color: "#a68de5", leaf: "#4d9d88", customArt: true, overnight: true }
+  strawberry: { word: "strawberry", cn: "草莓", growSec: 1200, price: 5, sell: 5, yield: 3, color: "#e63950", leaf: "#3f9e4d" },
+  lettuce: { word: "lettuce", cn: "生菜", growSec: 1500, price: 6, sell: 6, yield: 3, color: "#a6cf4b", leaf: "#65a644", customArt: true },
+  carrot: { word: "carrot", cn: "胡萝卜", growSec: 1800, price: 6, sell: 5, yield: 4, color: "#f28c28", leaf: "#58b368" },
+  tomato: { word: "tomato", cn: "番茄", growSec: 2400, price: 6, sell: 7, yield: 3, color: "#e85d4a", leaf: "#4e9e52" },
+  corn: { word: "corn", cn: "玉米", growSec: 3000, price: 7, sell: 12, yield: 2, color: "#ffd34e", leaf: "#73ad43", customArt: true },
+  sunflower: { word: "sunflower", cn: "向日葵", growSec: 3600, price: 8, sell: 13, yield: 2, color: "#ffc93c", leaf: "#4e9e52" },
+  pea: { word: "pea", cn: "豌豆", growSec: 4500, price: 8, sell: 9, yield: 3, color: "#7fb33e", leaf: "#5d9a3a", customArt: true },
+  onion: { word: "onion", cn: "洋葱", growSec: 5400, price: 9, sell: 10, yield: 3, color: "#e0a24a", leaf: "#6aa84f", customArt: true },
+  blueberry: { word: "blueberry", cn: "蓝莓", growSec: 7200, price: 10, sell: 11, yield: 3, color: "#5b6dd6", leaf: "#3d8a4c" },
+  potato: { word: "potato", cn: "土豆", growSec: 9000, price: 11, sell: 12, yield: 3, color: "#c9a063", leaf: "#6f9e45", customArt: true },
+  cucumber: { word: "cucumber", cn: "黄瓜", growSec: 10800, price: 12, sell: 13, yield: 3, color: "#4f8f3a", leaf: "#5d9a3a", customArt: true },
+  grape: { word: "grape", cn: "葡萄", growSec: 14400, price: 13, sell: 14, yield: 3, color: "#9b72cc", leaf: "#729f50", customArt: true, overnight: true },
+  eggplant: { word: "eggplant", cn: "茄子", growSec: 18000, price: 14, sell: 22, yield: 2, color: "#5b2d82", leaf: "#6f9e45", customArt: true, overnight: true },
+  pumpkin: { word: "pumpkin", cn: "南瓜", growSec: 21600, price: 15, sell: 24, yield: 2, color: "#e8762d", leaf: "#3f9e4d", overnight: true },
+  chili: { word: "chili", cn: "辣椒", growSec: 25200, price: 16, sell: 17, yield: 3, color: "#d9362b", leaf: "#5d9a3a", customArt: true, overnight: true },
+  cabbage: { word: "cabbage", cn: "白菜", growSec: 28800, price: 17, sell: 28, yield: 2, color: "#9ccb5a", leaf: "#6fae45", customArt: true, overnight: true },
+  watermelon: { word: "watermelon", cn: "西瓜", growSec: 36000, price: 19, sell: 31, yield: 2, color: "#68b954", leaf: "#519e52", customArt: true, overnight: true },
+  mushroom: { word: "mushroom", cn: "蘑菇", growSec: 43200, price: 21, sell: 33, yield: 2, color: "#b98a5a", leaf: "#8a6a45", customArt: true, overnight: true },
+  nightpea: { word: "nightpea", cn: "夜豌豆", growSec: 50400, price: 22, sell: 71, yield: 1, color: "#6d8f4e", leaf: "#3f9e4d", sprite: "tomato", overnight: true },
+  pineapple: { word: "pineapple", cn: "菠萝", growSec: 57600, price: 23, sell: 75, yield: 1, color: "#e0a526", leaf: "#5d9a3a", customArt: true, overnight: true },
+  cherry: { word: "cherry", cn: "樱桃", growSec: 64800, price: 24, sell: 79, yield: 1, color: "#e95862", leaf: "#6da94f", customArt: true, overnight: true },
+  peach: { word: "peach", cn: "桃子", growSec: 72000, price: 25, sell: 83, yield: 1, color: "#f4a07a", leaf: "#6da94f", customArt: true, overnight: true },
+  moonmelon: { word: "moonmelon", cn: "月瓜", growSec: 79200, price: 26, sell: 86, yield: 1, color: "#c9b36a", leaf: "#3f9e4d", sprite: "pumpkin", overnight: true },
+  starberry: { word: "starberry", cn: "星光莓", growSec: 86400, price: 28, sell: 91, yield: 1, color: "#a68de5", leaf: "#4d9d88", customArt: true, overnight: true },
+  kumquat: { word: "kumquat", cn: "金桔", growSec: 2700, price: 13, sell: 41, yield: 1, color: "#f2a12b", leaf: "#6da94f", customArt: true, member: true },
+  dragonfruit: { word: "dragonfruit", cn: "火龙果", growSec: 10800, price: 21, sell: 68, yield: 1, color: "#e0357f", leaf: "#6f9e45", customArt: true, member: true },
+  crystalberry: { word: "crystalberry", cn: "水晶莓", growSec: 28800, price: 31, sell: 99, yield: 1, color: "#4fc3e8", leaf: "#6f9e45", customArt: true, overnight: true, member: true },
+  rainbowfruit: { word: "rainbowfruit", cn: "彩虹果", growSec: 57600, price: 41, sell: 132, yield: 1, color: "#e86ab0", leaf: "#6f9e45", customArt: true, overnight: true, member: true },
+  auroralotus: { word: "auroralotus", cn: "星辉莲", growSec: 86400, price: 50, sell: 160, yield: 1, color: "#f29ac2", leaf: "#6f9e45", customArt: true, overnight: true, member: true }
 };
 const HOME_THEMES = {
   chinese: { name: "田园小院", desc: "青石小径、绿树繁花与暖光庭院灯", tree: "pine", tree2: "round",
@@ -1116,7 +1131,7 @@ const KIT_NAMES = [
   "prop-cat","prop-scarecrow","prop-message","prop-mailbox","prop-boat","prop-duck","prop-kite",
   "prop-signpost","prop-photoarch","prop-planter","prop-umbrella","prop-crate","prop-clothesline",
   "prop-veggiebed","prop-lock","prop-invite","prop-watering","prop-basket",
-  "crop-strawberry","crop-tomato","crop-carrot","crop-blueberry","crop-sunflower","crop-pumpkin","crop-seedling","crop-lettuce","crop-lettuce-stage0","crop-lettuce-stage1","crop-corn","crop-corn-stage0","crop-corn-stage1","crop-grape","crop-grape-stage0","crop-grape-stage1","crop-watermelon","crop-watermelon-stage0","crop-watermelon-stage1","crop-cherry","crop-cherry-stage0","crop-cherry-stage1","crop-starberry","crop-starberry-stage0","crop-starberry-stage1",
+  "crop-strawberry","crop-tomato","crop-carrot","crop-blueberry","crop-sunflower","crop-pumpkin","crop-seedling","crop-lettuce","crop-lettuce-stage0","crop-lettuce-stage1","crop-corn","crop-corn-stage0","crop-corn-stage1","crop-grape","crop-grape-stage0","crop-grape-stage1","crop-watermelon","crop-watermelon-stage0","crop-watermelon-stage1","crop-cherry","crop-cherry-stage0","crop-cherry-stage1","crop-starberry","crop-starberry-stage0","crop-starberry-stage1","crop-pea","crop-pea-stage0","crop-pea-stage1","crop-onion","crop-onion-stage0","crop-onion-stage1","crop-potato","crop-potato-stage0","crop-potato-stage1","crop-cucumber","crop-cucumber-stage0","crop-cucumber-stage1","crop-eggplant","crop-eggplant-stage0","crop-eggplant-stage1","crop-chili","crop-chili-stage0","crop-chili-stage1","crop-cabbage","crop-cabbage-stage0","crop-cabbage-stage1","crop-mushroom","crop-mushroom-stage0","crop-mushroom-stage1","crop-pineapple","crop-pineapple-stage0","crop-pineapple-stage1","crop-peach","crop-peach-stage0","crop-peach-stage1","crop-kumquat","crop-kumquat-stage0","crop-kumquat-stage1","crop-dragonfruit","crop-dragonfruit-stage0","crop-dragonfruit-stage1","crop-crystalberry","crop-crystalberry-stage0","crop-crystalberry-stage1","crop-rainbowfruit","crop-rainbowfruit-stage0","crop-rainbowfruit-stage1","crop-auroralotus","crop-auroralotus-stage0","crop-auroralotus-stage1",
   "tex-grass","tex-lawn","tex-plaza","tex-stepping","tex-sand","tex-sea","tex-boardwalk","tex-soil",
   "tex-floor","tex-wall","tex-wallpink","tex-roof","tex-hedge","tex-curb","tex-rug","tex-tile"
 ];
@@ -6909,7 +6924,9 @@ function plantSeed(seedKey) {
     toast("先点一块空地，再选种子种下"); return;
   }
   if (!checkCoinsNotBlocked()) return;
-  if (state.coins < seed.price && !((t254bFreeSeeds > 0 || t259OwnedSeed(seedKey) > 0) && typeof window.TownApp.onYardPlant === "function")) { toast("金币不够啦，先卖菜篮或去学习赚金币"); return; }
+  if (seed.member && !isMemberYard()) { openMembership("member-crop"); return; }
+  const freeUsable = !seed.member && t254bFreeSeeds > 0;
+  if (state.coins < seed.price && !((freeUsable || t259OwnedSeed(seedKey) > 0) && typeof window.TownApp.onYardPlant === "function")) { toast("金币不够啦，先卖菜篮或去学习赚金币"); return; }
   const finish = r => {
     t254bSetFreeSeeds(r);
     if (r && r.points != null && Number.isFinite(+r.points)) state.coins = +r.points;
@@ -7046,8 +7063,14 @@ function buildSeedPanel() {
     bar.appendChild(seedBag);
   }
   const grid = $("seedGrid"); grid.innerHTML = "";
-  Object.entries(SEEDS).forEach(([key, seed]) => {
-    const card = document.createElement("div"); card.className = "seedCard";
+  const seedEntries = Object.entries(SEEDS).sort((x, y) => (x[1].member ? 1 : 0) - (y[1].member ? 1 : 0) || x[1].growSec - y[1].growSec);
+  const seedSection = (text, cls) => { const h = document.createElement("div"); h.className = "seedSection " + cls; h.textContent = text; grid.appendChild(h); };
+  seedSection("普通作物", "regular");
+  seedEntries.forEach(([key, seed], idx) => {
+    if (seed.member && idx > 0 && !seedEntries[idx - 1][1].member) seedSection("会员作物 · 会员专享，收获金币更高", "member");
+    const locked = !!seed.member && !isMemberYard();
+    const card = document.createElement("div"); card.className = "seedCard" + (seed.member ? " memberSeed" : "") + (locked ? " locked" : "");
+    card.dataset.seed = key;
     card.setAttribute("role", "button"); card.tabIndex = 0;
     const pron = document.createElement("button");
     pron.className = "pronBtn"; pron.title = "听发音";
@@ -7060,18 +7083,21 @@ function buildSeedPanel() {
     fruit.appendChild(fruitImg);
     const word = document.createElement("span"); word.className = "word"; word.textContent = seed.word;
     const cn = document.createElement("span"); cn.className = "cn"; cn.textContent = seed.cn;
+    if (seed.member) { const badge = document.createElement("span"); badge.className = "memberBadge"; badge.textContent = "会员"; cn.after(badge); }
     const meta = document.createElement("div"); meta.className = "meta";
     meta.textContent = "生长 " + t254cRemain(seed.growSec) + " · 收获 ×" + seed.yield + " · 卖价 " + seed.sell + "/份" + (seed.overnight ? " · 隔夜作物，晚收也不枯萎" : "");
     const price = document.createElement("div"); price.className = "price";
-    const costText = t259OwnedSeed(key) > 0 && typeof window.TownApp.onYardPlant === "function"
+    const freeOk = !seed.member && t254bFreeSeeds > 0;
+    const costText = locked ? "🔒 会员作物 · 开通会员解锁"
+      : t259OwnedSeed(key) > 0 && typeof window.TownApp.onYardPlant === "function"
       ? "使用种子袋 · 已有 " + t259OwnedSeed(key) + " 颗"
-      : t254bFreeSeeds > 0 && typeof window.TownApp.onYardPlant === "function"
+      : freeOk && typeof window.TownApp.onYardPlant === "function"
       ? "免费 · 种子包剩 " + t254bFreeSeeds + " 次" : (t250Price("seed", key) == null ? "价格读取中…" : t250Price("seed", key) + " 金币");
     price.textContent = state.home.seedPlotIndex == null ? "点空地后选种 · " + costText
       : "种下 · " + costText;
     card.append(pron, fruit, word, cn, meta, price);
-    card.addEventListener("click", () => plantSeed(key));
-    card.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") plantSeed(key); });
+    card.addEventListener("click", () => locked ? openMembership("member-crop") : plantSeed(key));
+    card.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") (locked ? openMembership("member-crop") : plantSeed(key)); });
     grid.appendChild(card);
   });
 }
@@ -8059,7 +8085,7 @@ function openMembership(reason) {
     reason === "yard" ? "普通地基另一半已锁定，开通会员整块解锁"
     : reason === "house-expansion" || reason === "cottage"
       ? "屋里另一半已锁定，开通会员解锁更大面积，室内扩大一倍"
-    : "会员专享内容，开通后立即解锁";
+    : reason === "member-crop" ? "会员作物仅限会员种植，开通会员即可解锁" : "会员专享内容，开通后立即解锁";
   const body = $("membershipBody"); body.innerHTML = "";
   const hero = el("div", "memberHero");
   const img = document.createElement("img");
@@ -9653,7 +9679,7 @@ const T252_DECOR = {
   memberwreath:  { kind: "memberwreath",  name: "会员玫瑰花环座", cat: "会员", price: 0, value: 120, color: "#ffb7d5", w: 1.5, d: 1.5, memberOnly: true }
 };
 Object.assign(SPECIAL_YARD, T252_DECOR);
-const T252_CROP_CN = { strawberry: "草莓", tomato: "番茄", carrot: "胡萝卜", blueberry: "蓝莓", sunflower: "向日葵", pumpkin: "南瓜", lettuce: "生菜", corn: "玉米", grape: "葡萄", watermelon: "西瓜", cherry: "樱桃", starberry: "星光莓" };
+const T252_CROP_CN = { strawberry: "草莓", lettuce: "生菜", carrot: "胡萝卜", tomato: "番茄", corn: "玉米", sunflower: "向日葵", pea: "豌豆", onion: "洋葱", blueberry: "蓝莓", potato: "土豆", cucumber: "黄瓜", grape: "葡萄", eggplant: "茄子", pumpkin: "南瓜", chili: "辣椒", cabbage: "白菜", watermelon: "西瓜", mushroom: "蘑菇", nightpea: "夜豌豆", pineapple: "菠萝", cherry: "樱桃", peach: "桃子", moonmelon: "月瓜", starberry: "星光莓", kumquat: "金桔", dragonfruit: "火龙果", crystalberry: "水晶莓", rainbowfruit: "彩虹果", auroralotus: "星辉莲" };
 let t252Lookup = null;
 const T252_ZH = { send: "发送；寄", half: "一半", warm: "温暖的", ratios: "比例", buses: "公交车", not: "不；没有", weekly: "每周的", cereal: "麦片", screen: "屏幕", team: "团队", outdoor: "户外的", your: "你的", customer: "顾客", thursday: "星期四", use: "使用", pool: "游泳池", write: "写", easier: "更容易的", "i'm": "我是", public: "公共的", my: "我的", closed: "关闭的", optometrist: "验光师", just: "刚刚；只是", brief: "简短的", weather: "天气", here: "这里", city: "城市", road: "道路", tuesday: "星期二", unless: "除非", doctor: "医生", book: "书；预订", recommends: "推荐", "check-out": "退房；结账", numbers: "数字", would: "会；愿意", if: "如果", our: "我们的", be: "是；在", track: "轨道；追踪", at: "在", to: "到；向", online: "在线的", wearing: "穿着", revised: "修订的", closes: "关闭", of: "……的", will: "将要", appointment: "预约", rural: "乡村的", walk: "步行", today: "今天", do: "做", mailbox: "邮箱", dairy: "乳制品", on: "在……上", and: "和", the: "这；那", stays: "停留", new: "新的", "thank you": "谢谢", could: "可以；能够", it: "它", frequent: "频繁的", hello: "你好", facilities: "设施", "i'll": "我将", apple: "苹果", share: "分享", contrast: "对比", this: "这个" };
 function t252WordMeaning(word) {
