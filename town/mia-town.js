@@ -3301,7 +3301,10 @@ function drawCharacter(c, pl, time) {
   if (!actorAnim.has(pl.id)) actorAnim.set(pl.id, a);
   drawTrailingPet(c, pl, a, time);
 
-  const fallbackOutfit = pl.chatOutfit || { gender: "f", hair: "bob", top: "dr_plaid", bot: "dshorts", shoe: "white" };
+  let fallbackOutfit = pl.chatOutfit || { gender: "f", hair: "bob", top: "dr_plaid", bot: "jeans", shoe: "white" };
+  if (fallbackOutfit && fallbackOutfit.gender === "f" && fallbackOutfit.top === "tee" && (fallbackOutfit.bot === "khaki" || fallbackOutfit.bot === "dshorts")) {
+    fallbackOutfit = Object.assign({}, fallbackOutfit, { top: "dr_plaid", bot: "jeans", shoe: fallbackOutfit.shoe && fallbackOutfit.shoe !== "none" ? fallbackOutfit.shoe : "white" });
+  }
   const chatUrls = chatLayerUrls(fallbackOutfit);
   if (chatUrls && chatUrls.length) {
     const recs = chatUrls.map(getExtImg);
@@ -7066,6 +7069,7 @@ function t259OwnedSeed(key) {
   const u = window.appState && window.appState.currentUser;
   return u && t259SeedUser === u.id ? Math.max(0, +t259Seeds[key] || 0) : 0;
 }
+window.t254bSetFreeSeeds = t254bSetFreeSeeds;
 function t254bSetFreeSeeds(d) {
   if (d && d.ok !== false && d.free_seeds != null) t254bFreeSeeds = Math.max(0, +d.free_seeds || 0);
   if (d && d.ok !== false && d.seed_inventory) {
@@ -9775,6 +9779,7 @@ function t252ApplyPoints(pts) {
   const fmt = (+pts).toLocaleString("en-NZ");
   ["coinNum", "homeCoinNum"].forEach(id => { const e = $(id); if (e) e.textContent = fmt; });
 }
+window.t252ApplyPoints = t252ApplyPoints;
 
 /* ---- 邻居订单 ---- */
 function t252AddOrderButton() {
@@ -10839,3 +10844,6 @@ setTimeout(t252LoadDecor, 9000);
 
   window.TLMiaTown = { mount };
 })();
+
+try { if (window.TownApp) window.TownApp.refreshSeedPanel = function () { try { buildSeedPanel(); } catch (_) {} }; } catch (_) {}
+window.t254bSetFreeSeeds = t254bSetFreeSeeds;

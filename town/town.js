@@ -1186,6 +1186,12 @@
         if (!r || r.ok === false) { applyCafeRewardLocal(); return; }
         if (r.points != null && window.appState && window.appState.currentUser) window.appState.currentUser.points = r.points;
         if (r.seeds != null) S.seeds = r.seeds;
+        try {
+          rpc("town_yard_signin_status").then(function (st) {
+            if (st && typeof window.t254bSetFreeSeeds === "function") window.t254bSetFreeSeeds(st);
+            try { if (window.TownApp && typeof window.TownApp.refreshSeedPanel === "function") window.TownApp.refreshSeedPanel(); } catch (_) {}
+          }).catch(function () {});
+        } catch (_) {}
         lsSet("tl_town_daily_done_" + aucklandDay(), true);
         syncToTownApp({ silent: true });
         try { if (window.tlLifePano && window.tlLifePano.refreshDaily) window.tlLifePano.refreshDaily(); } catch (_) {}
@@ -2029,6 +2035,10 @@
     window.TownApp.onFeedPet = function (satiety) {
       saveLocalHome();
       try { if (window.tlLifePano && typeof window.tlLifePano.markDaily === "function") window.tlLifePano.markDaily("pet"); } catch (_) {}
+      try {
+        var satNow = Math.max(0, Math.min(100, Math.round(+satiety || 0)));
+        if (uid() && S.backend) rpc("town_record_pet_feed", { p_satiety: satNow }).then(function () {}).catch(function () {});
+      } catch (_) {}
       try {
         var sat = Math.max(0, Math.min(100, Math.round(+satiety || 0)));
         var rec = (typeof window.currentPetRecord === "function" ? window.currentPetRecord() : null) ||

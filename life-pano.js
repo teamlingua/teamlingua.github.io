@@ -405,6 +405,16 @@
     return { st: st, stage: s, event: e };
   }
 
+  function refreshWallet(pts) {
+    try {
+      if (typeof pts === 'number' && typeof window.t252ApplyPoints === 'function') window.t252ApplyPoints(pts);
+      var el = document.getElementById('tl69Pts');
+      var uu = getUser();
+      if (el && uu && typeof uu.points === 'number') el.textContent = '⭐ ' + uu.points + '分';
+      if (typeof window.syncCurrentUserToUI === 'function') window.syncCurrentUserToUI();
+    } catch (_) {}
+  }
+
   function getCoins() {
     var a = getApp(), u = getUser();
     if (u && typeof u.points === 'number') return u.points;
@@ -650,11 +660,17 @@
           if (u) u.points = data.points;
           if (a) a.userPoints = data.points;
         }
-        if (data.ok && typeof window.showToast === 'function') {
+        if (typeof data.points === 'number') refreshWallet(data.points);
+        if (data.ok && data.awarded === 0) {
+          bonusLastErr = '奖励这次没有入账，金币没有增加';
+        } else if (data.ok && typeof window.showToast === 'function') {
           window.showToast('🎉 今日任务全部完成，额外奖励 +50 金币！', 'success');
         }
       } else if (data.reason === 'tasks_incomplete') {
-        bonusLastErr = '请先实际完成全部 4 项今日任务后再领取';
+        var miss = Array.isArray(data.missing) ? data.missing : [];
+        var names = { main: '主线剧情', farm: '农场种植', pet: '喂宠物', wrong: '错题复习', town: '小镇咖啡馆' };
+        var labels = miss.map(function (k) { return names[k] || k; }).filter(Boolean);
+        bonusLastErr = labels.length ? ('还差：' + labels.join('、')) : '请先完成全部今日任务后再领取';
         refreshServerDailyStatus(true);
       } else {
         bonusLastErr = '领取失败，请稍后重试';
@@ -1453,9 +1469,19 @@
     var choices = Array.isArray(P.roundChoices) ? P.roundChoices.slice(0, 3) : [];
     P.roundId = null;
     if (choices.length !== 3) return;
+    var earned = Math.max(1, Math.min(3, P.pendingStoryCoins || P.lastEarnedCoins || 1));
     window.sb.rpc('complete_life_main_round', { p_round_id: rid, p_choices: choices }).then(function (res) {
       if (res && !res.error && res.data && res.data.ok) {
         refreshServerDailyStatus(true);
+        return window.sb.rpc('award_life_main_round_coins', { p_round_id: rid, p_earned: earned });
+      }
+    }).then(function (res) {
+      var data = res && res.data;
+      if (data && typeof data.points === 'number') {
+        var u = getUser(), a = getApp();
+        if (u) u.points = data.points;
+        if (a) a.userPoints = data.points;
+        refreshWallet(data.points);
       }
     }).catch(function () {});
   }
@@ -1574,9 +1600,10 @@
     P.lastEarnedCoins = earned;
     try {
       var u = getUser(), a = getApp();
+      P.pendingStoryCoins = earned;
       if (u && typeof u.points === 'number') u.points += earned;
       if (a && typeof a.userPoints === 'number') a.userPoints += earned;
-      if (typeof window.syncCurrentUserToUI === 'function') window.syncCurrentUserToUI();
+      refreshWallet();
     } catch (_) {}
     try {
       var st = loadState();

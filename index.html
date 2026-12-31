@@ -14412,12 +14412,20 @@ body.theme-b.tl-theme-mint #tl69Rail { background: rgba(240, 253, 244, .78) !imp
                 ctxEl.style.lineHeight = q.bigContext ? '1.25' : '';
                 ctxEl.style.textAlign = q.bigContext ? 'center' : '';
                 ctxEl.style.whiteSpace = zeroQ ? 'pre-line' : '';
-                if (q.context) {
+                if (q.skill === 'listening' && (q.context || q.audioText)) {
+                    ctxEl.textContent = '';
+                    ctxEl.classList.add('hidden');
+                    ctxEl.dataset.tl272Listen = '1';
+                } else if (q.context) {
                     ctxEl.textContent = t(q.context);
                     ctxEl.classList.remove('hidden');
+                    delete ctxEl.dataset.tl272Listen;
                 } else {
                     ctxEl.classList.add('hidden');
+                    delete ctxEl.dataset.tl272Listen;
                 }
+                var staleTx = document.getElementById('listeningTranscriptBox');
+                if (staleTx) { staleTx.classList.add('hidden'); staleTx.innerHTML = ''; }
             }
             if (promptEl) promptEl.textContent = t(q.prompt || '');
             renderPrinceBountyBar();
@@ -14460,6 +14468,7 @@ body.theme-b.tl-theme-mint #tl69Rail { background: rgba(240, 253, 244, .78) !imp
                                 1.25x
                             </button>
                         </div>
+                        <button type="button" id="tl272ShowTx" class="px-3 py-1.5 rounded-xl bg-white border border-indigo-200 text-indigo-700 text-xs font-semibold cursor-pointer">显示原文</button>
                     </div>
                 ` : '';
 
@@ -14472,6 +14481,17 @@ body.theme-b.tl-theme-mint #tl69Rail { background: rgba(240, 253, 244, .78) !imp
                 `).join('');
 
                 area.innerHTML = audioBar + optionsHTML;
+                var txBtn = document.getElementById('tl272ShowTx');
+                if (txBtn) txBtn.onclick = function () {
+                    var box = document.getElementById('questionContextText');
+                    if (!box) return;
+                    var text = q.audioText || q.context || '';
+                    if (!box.classList.contains('hidden') && box.dataset.tl272Shown === '1') {
+                        box.classList.add('hidden'); box.textContent = ''; box.dataset.tl272Shown = '0'; txBtn.textContent = '显示原文';
+                    } else {
+                        box.textContent = text; box.classList.remove('hidden'); box.dataset.tl272Shown = '1'; txBtn.textContent = '收起原文';
+                    }
+                };
             } else if (q.skill === 'speaking') {
                 area.innerHTML = `
                     <div class="p-4 rounded-2xl bg-sky-50/70 border border-sky-200/80 space-y-3">
@@ -18759,7 +18779,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 
   /* ---------------- state ---------------- */
   var tab = 'learn', seg = 'rank', isMobile = function () { return window.matchMedia('(max-width: 768px)').matches; };
-  function solved() { return num('mySolvedCount'); }
+  function solved() { try { if (typeof window.tl81TodayCount === 'function') return Math.max(0, Number(window.tl81TodayCount(me())) || 0); } catch (_) {} return num('mySolvedCount'); }
   function points() { var u = me(); return u ? (u.points || 0) : num('myTotalPointsText'); }
   function streak() { var u = me(); try { if (u && window.tlStudyStreak) return window.tlStudyStreak(u) || 0; } catch (_) {} return num('myStreakDays'); }
   function word() { try { var u = me(); var w = window.petWordOfTheDay && window.petWordOfTheDay(u && u.id); return (w && w.word) || 'deadline'; } catch (_) { return 'deadline'; } }
@@ -33929,7 +33949,18 @@ window.CR_ASSET_BASE = window.CR_ASSET_BASE || "cr/";
   function setOffset(iso) { var t = Date.parse(iso); if (!isNaN(t)) S.offset = t - Date.now(); }
   function future(iso) { var t = Date.parse(iso || ''); return !isNaN(t) && t > now() ? t : 0; }
   function hms(ms) { var s = Math.max(0, Math.round(ms / 1000)), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60); s = s % 60; return [h, m, s].map(function (x) { return ('0' + x).slice(-2); }).join(':'); }
-  function hm(iso) { var d = new Date(iso || Date.now()); if (isNaN(d)) return ''; return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); }
+  function hm(iso) {
+    var raw = iso;
+    if (typeof raw === 'string' && /^\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}/.test(raw) && !/[zZ]|[+-]\d{2}:?\d{2}$/.test(raw.trim())) raw = raw.trim().replace(' ', 'T') + 'Z';
+    var d = new Date(raw || now());
+    if (isNaN(d)) return '';
+    if (raw && d.getTime() > now() + 60000) d = new Date(now());
+    try {
+      return new Intl.DateTimeFormat('en-GB', { timeZone: 'Pacific/Auckland', hour: '2-digit', minute: '2-digit', hour12: false }).format(d);
+    } catch (_) {
+      return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2);
+    }
+  }
   function clamp01(v) { v = +v; return isNaN(v) ? 0.5 : Math.max(0, Math.min(1, v)); }
   function toast(msg) {
     var t = $('crToast'); if (!t) return;
@@ -34789,7 +34820,7 @@ window.CR_ASSET_BASE = window.CR_ASSET_BASE || "cr/";
     rpc('cr_chat_points_today').then(function (r) { if (r && r.ok) { S.pts = r; renderPts(); } }).catch(function () {});
   }
   function renderPts() {
-    var p = S.pts || { points: 0, cap: 20 }, pct = Math.min(100, Math.round((+p.points || 0) * 100 / Math.max(1, +p.cap || 20)));
+    var p = S.pts || { points: 0, cap: (S.lobbyData && S.lobbyData.member) ? 40 : 20 }, pct = Math.min(100, Math.round((+p.points || 0) * 100 / Math.max(1, +p.cap || 20)));
     var pill = $('crPtsPill');
     if (pill) pill.innerHTML = '<span>💬 ' + esc(LZ('今日聊天积分', "Today's chat points")) + ' <b>' + (+p.points || 0) + '</b>/' + (+p.cap || 20) + '</span><i class="bar"><i style="width:' + pct + '%"></i></i><button type="button" data-cr-act="rules">' + esc(LZ('规则', 'Rules')) + ' ›</button>';
     var lb = $('crLbPts');
@@ -36631,7 +36662,7 @@ window.CR_ASSET_BASE = window.CR_ASSET_BASE || "cr/";
     g2: { zh: '达成 {n} 连对', en: 'Reach a {n}-combo', es: "Consigue un combo de {n}", vi: "Đạt combo {n}", ja: "{n} 連続正解を達成", ko: "{n}연속 정답 달성", th: "ทำคอมโบ {n}" },
     g3r: { zh: '复习 {n} 道错题', en: 'Review {n} mistakes', es: "Repasa {n} errores", vi: "Ôn {n} câu sai", ja: "間違えた問題を {n} 問復習", ko: "틀린 문제 {n}개 복습", th: "ทบทวนข้อที่ผิด {n} ข้อ" },
     g3v: { zh: '练习 {n} 种不同题型', en: 'Try {n} different question types', es: "Prueba {n} tipos de pregunta distintos", vi: "Thử {n} dạng câu khác nhau", ja: "{n} 種類の問題に挑戦", ko: "서로 다른 문제 유형 {n}가지 풀기", th: "ลองโจทย์ {n} ประเภทที่ต่างกัน" },
-    lock: { zh: '完成 3 个任务，开启今日宝箱（{d}/3）', en: 'Finish all 3 quests to open today\u2019s chest ({d}/3)', es: "Completa las 3 misiones para abrir el cofre de hoy ({d}/3)", vi: "Hoàn thành 3 nhiệm vụ để mở rương hôm nay ({d}/3)", ja: "3つのミッションを達成して今日の宝箱を開けよう（{d}/3）", ko: "퀘스트 3개를 완료하면 오늘의 상자를 열 수 있어요 ({d}/3)", th: "ทำภารกิจครบ 3 ข้อเพื่อเปิดหีบวันนี้ ({d}/3)" },
+    lock: { zh: '完成 3 个任务，开启每日任务宝箱（{d}/3）', en: 'Finish all 3 quests to open today\u2019s chest ({d}/3)', es: "Completa las 3 misiones para abrir el cofre de hoy ({d}/3)", vi: "Hoàn thành 3 nhiệm vụ để mở rương hôm nay ({d}/3)", ja: "3つのミッションを達成して今日の宝箱を開けよう（{d}/3）", ko: "퀘스트 3개를 완료하면 오늘의 상자를 열 수 있어요 ({d}/3)", th: "ทำภารกิจครบ 3 ข้อเพื่อเปิดหีบวันนี้ ({d}/3)" },
     open: { zh: '🎁 开宝箱', en: '🎁 Open chest', es: "🎁 Abrir cofre", vi: "🎁 Mở rương", ja: "🎁 宝箱を開ける", ko: "🎁 상자 열기", th: "🎁 เปิดหีบ" },
     opened: { zh: '今日宝箱已领取 ✔', en: 'Today\u2019s chest opened ✔', es: "Cofre de hoy abierto ✔", vi: "Đã mở rương hôm nay ✔", ja: "今日の宝箱は受け取り済み ✔", ko: "오늘의 상자 받음 ✔", th: "เปิดหีบวันนี้แล้ว ✔" },
     got: { zh: '今日奖励：{x}', en: 'Today\u2019s reward: {x}', es: "Recompensa de hoy: {x}", vi: "Phần thưởng hôm nay: {x}", ja: "今日の報酬：{x}", ko: "오늘의 보상: {x}", th: "รางวัลวันนี้: {x}" },
@@ -36648,7 +36679,7 @@ window.CR_ASSET_BASE = window.CR_ASSET_BASE || "cr/";
     r107c: { zh: '连对', en: 'Combo', es: "Combo", vi: "Combo", ja: "連続正解", ko: "연속 정답", th: "คอมโบ" },
     r107t: { zh: '题型', en: 'Types', es: "Tipos", vi: "Dạng câu", ja: "問題の種類", ko: "문제 유형", th: "ประเภทโจทย์" },
     r107r: { zh: '复习错题', en: 'Review mistakes', es: "Repasar errores", vi: "Ôn câu sai", ja: "間違えた問題の復習", ko: "틀린 문제 복습", th: "ทบทวนข้อผิด" },
-    r107lock: { zh: '🔒 今日宝箱未解锁（{d}/3）· 点我看还差什么', en: '🔒 Today\u2019s chest locked ({d}/3) · tap to see what\u2019s left', es: "🔒 Cofre de hoy bloqueado ({d}/3) · toca para ver qué falta", vi: "🔒 Rương hôm nay chưa mở khóa ({d}/3) · chạm để xem còn thiếu gì", ja: "🔒 今日の宝箱は未解放（{d}/3）· タップして残りを確認", ko: "🔒 오늘의 상자 잠김 ({d}/3) · 눌러서 남은 것 보기", th: "🔒 หีบวันนี้ยังไม่ปลดล็อก ({d}/3) · แตะเพื่อดูสิ่งที่ยังขาด" },
+    r107lock: { zh: '🔒 每日任务宝箱未解锁（{d}/3）· 点我看还差什么', en: '🔒 Today\u2019s chest locked ({d}/3) · tap to see what\u2019s left', es: "🔒 Cofre de hoy bloqueado ({d}/3) · toca para ver qué falta", vi: "🔒 Rương hôm nay chưa mở khóa ({d}/3) · chạm để xem còn thiếu gì", ja: "🔒 今日の宝箱は未解放（{d}/3）· タップして残りを確認", ko: "🔒 오늘의 상자 잠김 ({d}/3) · 눌러서 남은 것 보기", th: "🔒 หีบวันนี้ยังไม่ปลดล็อก ({d}/3) · แตะเพื่อดูสิ่งที่ยังขาด" },
     r107need: { zh: '还差：{x}', en: 'Still to do: {x}', es: "Falta: {x}", vi: "Còn thiếu: {x}", ja: "あと：{x}", ko: "남은 것: {x}", th: "ยังขาด: {x}" },
     r107nq: { zh: '再做 {n} 题', en: '{n} more questions', es: "{n} preguntas más", vi: "Thêm {n} câu", ja: "あと {n} 問", ko: "{n}문제 더", th: "อีก {n} ข้อ" },
     r107nc: { zh: '连对再多 {n} 题', en: '{n} more correct in a row', es: "{n} correctas seguidas más", vi: "Thêm {n} câu đúng liên tiếp", ja: "連続正解あと {n} 問", ko: "연속 정답 {n}문제 더", th: "ตอบถูกติดกันอีก {n} ข้อ" },
@@ -40144,9 +40175,9 @@ html[lang^="th"] [data-pw1-entry] .t2::after{content:"สำหรับสม�
 <!-- town-home: walkable Sims-style town replaces the Home street; yards still use farm -->
 <link rel="stylesheet" href="town/town.css?v=t269">
 <script src="town/shop-prices.js?v=t250qa3" defer></script>
-<script src="town/mia-town.js?v=t269b" defer></script>
+<script src="town/mia-town.js?v=t272" defer></script>
 <link rel="stylesheet" href="town/pet-park.css?v=t240">
-<script src="town/town.js?v=t269b" defer></script>
+<script src="town/town.js?v=t272" defer></script>
 <script src="town/town-presence.js?v=t268" defer></script>
 <script src="town/pet-park.js?v=t223" defer></script>
 <script id="t205-shared-feed">/* t205: 搭档共享院里「喂食」喂的是共养宠物（partner_feed_pet，不扣积分），原来误走个人宠物买食物 buy_pet_food（扣积分、只加个人宠物饱食度） */
@@ -40287,13 +40318,14 @@ html[lang^="th"] [data-pw1-entry] .t2::after{content:"สำหรับสม�
     return Promise.resolve(sb.rpc(fn, args || {})).then(function (r) { if (r && r.error) throw r.error; return r ? r.data : null; });
   }
   /* chatroom character: same layers as the lobby figure (cr/layers) */
-  var CR_DEF = { m: { gender: 'm', hair: 'buzz', top: 'tee', bot: 'khaki', shoe: 'none' }, f: { gender: 'f', hair: 'bob', top: 'tee', bot: 'dshorts', shoe: 'none' } };
+  var CR_DEF = { m: { gender: 'm', hair: 'buzz', top: 'tee', bot: 'khaki', shoe: 'none' }, f: { gender: 'f', hair: 'bob', top: 'dr_plaid', bot: 'jeans', shoe: 'white' } };
   var OKID = /^[a-z0-9_]{1,30}$/;
   function figHTML(o) {
     if (!o || typeof o !== 'object') return '';
     var g = (o.gender === 'f' || o.gender === 'm') ? o.gender : 'm', d = CR_DEF[g];
     var v = function (k) { return (typeof o[k] === 'string' && OKID.test(o[k])) ? o[k] : d[k]; };
     var top = v('top'), bot = v('bot'), shoe = v('shoe'), hair = v('hair');
+    if (g === 'f' && top === 'tee' && (bot === 'khaki' || bot === 'dshorts')) { top = 'dr_plaid'; if (shoe === 'none') shoe = 'white'; }
     var L = function (slot, id) { return 'cr/layers/' + g + '_' + slot + '_' + id + '.webp'; };
     var a = ['cr/layers/' + g + '_body.webp'];
     if (top.indexOf('dr_') !== 0) a.push(L('bot', bot));
@@ -40693,8 +40725,8 @@ html[lang^="th"] [data-pw1-entry] .t2::after{content:"สำหรับสม�
 
 <!-- t212-life-panorama -->
 <link rel="stylesheet" href="life-pano.css?v=t260tasks">
-<script src="life-pano.js?v=t269b" defer></script>
-<script src="life-extra.js?v=t266" defer></script>
+<script src="life-pano.js?v=t272" defer></script>
+<script src="life-extra.js?v=t272" defer></script>
 <script src="t215.js?v=t269b" defer></script>
 <script id="t256YardThemeCleanup">(function(){
   try {

@@ -899,7 +899,7 @@
     var unopened = st && st.chests_unopened > 0 ? st.chests_unopened : 0;
     var html =
       '<span class="tl213-tier-mark" style="--tc:' + tier.color + '" aria-hidden="true"></span>' +
-      '<span class="tl213-tier-name">' + esc(chestName(setNo)) + '</span>' +
+      '<span class="tl213-tier-name">答题' + esc(chestName(setNo)) + '</span>' +
       '<span class="tl213-tier-track"><i style="width:' + pct + '%;background:' + tier.color + '"></i></span>' +
       '<span class="tl213-tier-count">' + prog + '/' + SET_SIZE + ' 题</span>' +
       (unopened ? '<span class="tl213-tier-unopened">待开 ' + unopened + '</span>' : '');
