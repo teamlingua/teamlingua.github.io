@@ -5796,8 +5796,8 @@ function render(time) {
     }
     if (hasYardPet()) {
       const pet = state.home.pet, pq = project(pet.x, pet.y, 3.35);
-      addLabel(pq.x, pq.y, [{ text: pet.name + (pet.satiety < 50 ? " · 饿了" : ""), color: "#17323e" }],
-        { bg: "rgba(255,248,234,.96)", border: "#ffb7c9", size: 11.5 }, 3);
+      addLabel(pq.x, pq.y - 18, [{ text: pet.name + (pet.satiety < 50 ? " · 饿了" : ""), color: "#17323e" }],
+        { bg: "rgba(255,248,234,.96)", border: "#ffb7c9", size: 11.5 }, 4);
     }
   }
   const nameJobs = [];
@@ -5815,6 +5815,16 @@ function render(time) {
   addName(me);
   labelJobs.sort((a, b) => b.prio - a.prio);
   const placed = [];
+  /* t269b F11: the mobile action bar covers plot labels such as 溪#18 */
+  try {
+    const quick = document.getElementById("quick");
+    const canvas = document.querySelector("#tlTown canvas");
+    if (quick && canvas && quick.classList.contains("show")) {
+      const qr = quick.getBoundingClientRect(), cr = canvas.getBoundingClientRect();
+      if (qr.width > 0 && qr.height > 0) placed.push({ x: qr.left - cr.left, y: qr.top - cr.top, w: qr.width, h: qr.height });
+    }
+  } catch (_) {}
+
   const placedByTag = new Map();
   const CANDS = [[0, 0], [0, -22], [0, 22], [-44, -14], [44, -14], [-44, 14], [44, 14],
                  [0, -44], [0, 44], [-72, 0], [72, 0], [0, -66], [0, 66]];
@@ -8311,7 +8321,7 @@ function t254cOpenFarm() {
     row.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid #e5d6bd";
     const info = document.createElement("span");
     const mature = pl.status === "mature" || (pl.status === "growing" && pl.readyAt && pl.readyAt <= Date.now());
-    info.textContent = "菜地 " + (i + 1) + "：" + (mature ? (SEEDS[pl.seedKey] || SEEDS.strawberry).cn + " · 已成熟" : t254cRipe(pl));
+    info.textContent = "菜地 " + (i + 1) + "：" + (pl.status === "empty" ? "空地，可以种植" : mature ? (SEEDS[pl.seedKey] || SEEDS.strawberry).cn + " · 已成熟" : t254cRipe(pl));
     const b = document.createElement("button");
     b.type = "button";
     b.className = "bigAction";
@@ -9321,6 +9331,9 @@ window.TownApp = {
           if (status === "growing") {
             out.remainingSec = Math.max(1, +pl.remainingSec || 30);
             out.thirsty = !!pl.thirsty;
+            /* t269b N3: keep the absolute ripen time so reloads and later setState calls do not restart the countdown */
+            var t269ready = typeof pl.readyAt === "number" ? pl.readyAt : (typeof pl.readyAt === "string" ? Date.parse(pl.readyAt) : NaN);
+            if (Number.isFinite(t269ready) && t269ready > 0) out.readyAt = t269ready;
           }
           if (status === "locked") out.requiredStars = Math.max(0, +pl.requiredStars || 20);
           if (status === "invite") out.requiredInvites = Math.max(1, +pl.requiredInvites || 1);
@@ -10181,6 +10194,7 @@ const T253_SOURCE = {
   chat_topic: "聊天话题",
   chat_like: "聊天点赞",
   wordbook_daily: "单词本",
+  daily_surprise: "每日惊喜",
   checkin_room: "打卡",
   spend_shop: "商店消费",
   spend_dress_outfit: "换装消费",

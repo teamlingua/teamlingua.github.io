@@ -714,6 +714,39 @@
         }
       }
     }).catch(function () {});
+    /* t269b N3: crop timers follow the server ready_at, so time spent away from the yard still counts */
+    (function () {
+      var sb = sbClient();
+      var me = uid();
+      if (!sb || !me || typeof sb.from !== "function") return;
+      Promise.resolve(sb.from("town_yard_plots").select("plot_idx,seed_key,ready_at").eq("user_id", me)).then(function (res) {
+        if (!res || res.error || !Array.isArray(res.data)) return;
+        if (!window.TownApp || typeof window.TownApp.getState !== "function" || typeof window.TownApp.setState !== "function") return;
+        if (typeof window.TownApp.isVisiting === "function" && window.TownApp.isVisiting()) return;
+        var st = window.TownApp.getState();
+        var plots = st && st.home && Array.isArray(st.home.plots) ? st.home.plots.map(function (pl) { return Object.assign({}, pl); }) : null;
+        if (!plots) return;
+        var byIdx = {};
+        res.data.forEach(function (r) { byIdx[+r.plot_idx] = r; });
+        var changed = false;
+        plots.forEach(function (pl, i) {
+          var r = byIdx[i];
+          if (r && r.ready_at) {
+            var ready = Date.parse(r.ready_at);
+            if (!Number.isFinite(ready)) return;
+            var status = ready <= Date.now() ? "mature" : "growing";
+            if (pl.status !== status || pl.seedKey !== r.seed_key || pl.readyAt !== ready) changed = true;
+            pl.status = status; pl.seedKey = r.seed_key; pl.readyAt = ready;
+          } else if ((pl.status === "growing" || pl.status === "mature") && pl.seedKey) {
+            pl.status = "empty"; delete pl.seedKey; delete pl.readyAt; delete pl.remainingSec; changed = true;
+          }
+        });
+        if (changed) {
+          window.TownApp.setState({ silent: true, home: { plots: plots } });
+          saveLocalHome();
+        }
+      }).catch(function () {});
+    })();
     rpc("town_yard_state").then(function (ys) {
       if (ys && ys.ok) {
         S.yardState = ys;
@@ -2384,8 +2417,31 @@
     petEntrySync();
     scheduleTownLang();
   }
+  window.t269bRefreshOwnPet = t269bRefreshOwnPet;
+  function t269bRefreshOwnPet(done) {
+    /* t269b N4: a pet adopted after the yard loaded should show without a reload */
+    var me = uid();
+    if (!me) { if (done) done(); return; }
+    rpc("town_owner_pet", { p_owner_id: me }).then(function (pr) {
+      if (window.TownApp && typeof window.TownApp.setState === "function" && !(typeof window.TownApp.isVisiting === "function" && window.TownApp.isVisiting())) {
+        if (pr && pr.adopted && pr.name) {
+          var psrc = pr.species ? ("pets3d/pet-" + pr.species + "-" + (pr.stage || "baby") + ".webp") : "";
+          S.myPet = { name: pr.name, src: psrc, satiety: pr.fullness != null ? +pr.fullness : 80 };
+          window.TownApp.setState({ silent: true, home: { pet: { adopted: true, name: pr.name, src: psrc, satiety: S.myPet.satiety } } });
+        }
+      }
+    }).catch(function () {}).then(function () { if (done) done(); });
+  }
   function openPetEntry() {
     if (document.body.classList.contains("tl-visiting")) return;
+    var t269st = null;
+    try { t269st = window.TownApp && window.TownApp.getState ? window.TownApp.getState() : null; } catch (_) {}
+    var t269has = !!(t269st && t269st.home && t269st.home.pet && t269st.home.pet.adopted && t269st.home.pet.name);
+    if (!t269has && !openPetEntry.t269bChecking && uid()) {
+      openPetEntry.t269bChecking = true;
+      t269bRefreshOwnPet(function () { openPetEntry.t269bChecking = false; openPetEntry(); });
+      return;
+    }
     var st = null;
     try { st = window.TownApp && window.TownApp.getState ? window.TownApp.getState() : null; } catch (_) {}
     if (st && (st.scene === "home" || st.scene === "cottage") && st.home && st.home.pet && st.home.pet.adopted && st.home.pet.name) {
@@ -2582,3 +2638,29 @@
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", watch);
   else watch();
 })();
+
+/* t269b N4: refresh the yard pet right after adoption */
+(function t269bAdoptWrap() {
+  function hook() {
+    var f = window.adoptPet;
+    if (typeof f !== "function" || f.__t269b) return;
+    var wrapped = async function () {
+      var r = await f.apply(this, arguments);
+      try { if (typeof window.t269bRefreshOwnPet === "function") window.t269bRefreshOwnPet(); } catch (_) {}
+      return r;
+    };
+    wrapped.__t269b = true;
+    window.adoptPet = wrapped;
+  }
+  hook();
+  var n = 0;
+  var timer = setInterval(function () { hook(); if (++n > 15) clearInterval(timer); }, 2000);
+})();
+
+/* t269b N4: adoption buttons may replace window.adoptPet later, so refresh the yard pet after the adopt click */
+document.addEventListener("click", function (e) {
+  var t = e.target && e.target.closest ? e.target.closest("#petAdoptBtn, #petAdoptMoreBtn, [onclick*=adoptPet]") : null;
+  if (!t) return;
+  setTimeout(function () { if (typeof window.t269bRefreshOwnPet === "function") window.t269bRefreshOwnPet(); }, 1200);
+  setTimeout(function () { if (typeof window.t269bRefreshOwnPet === "function") window.t269bRefreshOwnPet(); }, 3000);
+}, true);

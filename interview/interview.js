@@ -282,7 +282,7 @@
     var counter = $('wordCount');
     if (!input || !counter) return;
     var txt = (input.value || '').trim();
-    var words = txt ? txt.split(/s+/).length : 0;
+    var words = txt ? txt.split(/\s+/).length : 0;
     counter.textContent = words + ' 词';
   }
 

@@ -844,13 +844,27 @@
     return template.innerHTML;
   }
 
+  function ivCopy() {
+    var l = 'zh';
+    try { l = String((window.getLang && window.getLang()) || localStorage.getItem('tl_lang') || 'zh').slice(0, 2).toLowerCase(); } catch (_) {}
+    return ({
+      zh: ['AI 英语面试官', '免费试练 1 题'],
+      en: ['AI English Interviewer', 'Try 1 question free'],
+      ja: ['AI 英語面接官', '1問無料で体験'],
+      es: ['Entrevistador de inglés con IA', 'Prueba 1 pregunta gratis'],
+      vi: ['Người phỏng vấn tiếng Anh AI', 'Thử miễn phí 1 câu'],
+      ko: ['AI 영어 면접관', '1문제 무료 체험'],
+      th: ['ผู้สัมภาษณ์ภาษาอังกฤษ AI', 'ลองฟรี 1 ข้อ']
+    })[l] || ['AI English Interviewer', 'Try 1 question free'];
+  }
+
   function buildInterviewHTML() {
     return (
       '<div class="tl212-sec tl212-iv-sec">' +
         '<a class="tl212-task tl212-iv-link" href="https://teamlingua.app/interview/?src=home_app_mid" title="已上线 · 真实英文面试模拟">' +
           '<div class="tl212-ico">🎙️</div>' +
-          '<div class="tl212-t"><b>AI 英语面试官</b></div>' +
-          '<span class="tl212-tag main">免费试练 1 题</span>' +
+          '<div class="tl212-t"><b>' + ivCopy()[0] + '</b></div>' +
+          '<span class="tl212-tag main">' + ivCopy()[1] + '</span>' +
         '</a>' +
       '</div>'
     );
@@ -1867,17 +1881,26 @@
     var isMem = isUserMemberCached();
     var coins = getCoins();
     var en = tl212IsEn();
+    var tl = 'zh';
+    try { tl = String((window.getLang && window.getLang()) || localStorage.getItem('tl_lang') || 'zh').slice(0, 2).toLowerCase(); } catch (_) {}
+    var TR = {
+      ja: { t: '300コインで3日間のお試し会員', s: '月1回まで · 3日間のお試しのみ（自動更新なし） · 会員は交換できません', m: 'すでに会員のため、交換は不要です（現在 ' + coins + ' コイン）', n: 'コインが足りません。あと ' + (300 - coins) + ' コイン（現在 ' + coins + ' / 300）', r: '今すぐ交換（現在 ' + coins + ' コイン）' },
+      es: { t: 'Canjea 300 monedas por 3 días de membresía de prueba', s: '1 vez al mes · solo 3 días de prueba (sin renovación automática) · no disponible para miembros activos', m: 'Ya eres miembro · no hace falta canjear (' + coins + ' monedas)', n: 'Faltan ' + (300 - coins) + ' monedas (' + coins + ' / 300)', r: 'Canjear ahora (' + coins + ' monedas)' },
+      vi: { t: 'Đổi 300 xu lấy 3 ngày hội viên dùng thử', s: 'Mỗi tháng 1 lần · chỉ dùng thử 3 ngày (không tự gia hạn) · hội viên hiện tại không đổi được', m: 'Bạn đã là hội viên · không cần đổi (hiện có ' + coins + ' xu)', n: 'Còn thiếu ' + (300 - coins) + ' xu (' + coins + ' / 300)', r: 'Đổi ngay (' + coins + ' xu)' },
+      ko: { t: '코인 300개로 3일 체험 멤버십 교환', s: '월 1회 · 3일 체험만 (자동 갱신 없음) · 기존 회원은 교환 불가', m: '이미 회원이라 교환이 필요 없습니다 (현재 ' + coins + ' 코인)', n: '코인이 부족합니다. ' + (300 - coins) + ' 코인 더 필요 (현재 ' + coins + ' / 300)', r: '지금 교환 (현재 ' + coins + ' 코인)' },
+      th: { t: 'แลก 300 เหรียญเป็นสมาชิกทดลอง 3 วัน', s: 'เดือนละ 1 ครั้ง · ทดลอง 3 วันเท่านั้น (ไม่ต่ออายุอัตโนมัติ) · สมาชิกปัจจุบันแลกไม่ได้', m: 'คุณเป็นสมาชิกอยู่แล้ว ไม่ต้องแลก (ตอนนี้ ' + coins + ' เหรียญ)', n: 'เหรียญไม่พอ ขาดอีก ' + (300 - coins) + ' เหรียญ (ตอนนี้ ' + coins + ' / 300)', r: 'แลกเลย (ตอนนี้ ' + coins + ' เหรียญ)' }
+    }[tl];
     var wrap = document.createElement('div');
     wrap.className = 'tl212-trial-box' + (isMem ? ' is-member' : '');
     wrap.innerHTML =
-      '<div class="th" style="display:inline-flex;align-items:center;gap:6px"><span>🪙</span><span>' + (en ? 'Redeem 300 Coins for 3-Day Trial VIP' : '300 金币兑换 3 天体验会员') + '</span></div>' +
-      '<div class="ts">' + (en ? 'Limit 1×/month · 3-day trial only (no auto-renewal) · Not available to active members' : '每人每月限 1 次 · 仅 3 天体验（非整月，不自动续费）· 现有会员不可兑换') + '</div>' +
+      '<div class="th" style="display:inline-flex;align-items:center;gap:6px"><span>🪙</span><span>' + (TR ? TR.t : en ? 'Redeem 300 Coins for 3-Day Trial VIP' : '300 金币兑换 3 天体验会员') + '</span></div>' +
+      '<div class="ts">' + (TR ? TR.s : en ? 'Limit 1×/month · 3-day trial only (no auto-renewal) · Not available to active members' : '每人每月限 1 次 · 仅 3 天体验（非整月，不自动续费）· 现有会员不可兑换') + '</div>' +
       '<button type="button" class="tb"' + (isMem || coins < 300 ? ' style="opacity:.52;cursor:not-allowed;filter:grayscale(.6)"' : '') + (isMem ? ' disabled' : '') + '>' +
         (isMem
-          ? (en ? 'Active member · No redemption needed (' + coins + ' coins)' : '已是会员，暂无需兑换（当前 ' + coins + ' 金币）')
+          ? (TR ? TR.m : en ? 'Active member · No redemption needed (' + coins + ' coins)' : '已是会员，暂无需兑换（当前 ' + coins + ' 金币）')
           : coins < 300
-          ? (en ? 'Need ' + (300 - coins) + ' more coins (' + coins + ' / 300)' : '金币不足，还差 ' + (300 - coins) + ' 金币（当前 ' + coins + ' / 300）')
-          : (en ? 'Redeem now (' + coins + ' coins)' : '立即兑换（当前 ' + coins + ' 金币）')) +
+          ? (TR ? TR.n : en ? 'Need ' + (300 - coins) + ' more coins (' + coins + ' / 300)' : '金币不足，还差 ' + (300 - coins) + ' 金币（当前 ' + coins + ' / 300）')
+          : (TR ? TR.r : en ? 'Redeem now (' + coins + ' coins)' : '立即兑换（当前 ' + coins + ' 金币）')) +
       '</button>' +
       '<div class="ts tl212-trial-msg"></div>';
     var btn = wrap.querySelector('.tb');

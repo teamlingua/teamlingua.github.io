@@ -69,10 +69,40 @@
       ],
       more: 'Full rules (titles, skills)',
       close: 'Close'
+    },
+    ja: {
+      title: '使い方とコインの説明',
+      how: '使い方',
+      howL: [
+        'ホームの「今日のタスク」の下にある「もっと練習」をタップすると、リスニング・スピーキング・リーディング・ライティング・ディクテーションで絞り込めます。選ばない場合はミックスで、問題数に制限はありません。Qiqi のカードから「マイライフ」を開き、ストーリーに沿って練習することもできます。',
+        'どれか 1 問を終えると、連続学習 🔥 が続きます。',
+        '同じレベルで 15 問解き、直近 15 問の正答率が 80% 以上なら昇格、40% 未満なら降格します（同じ日の再解答と苦手帳の復習は含みません）。通常練習は 5 レベル、各レベル 3 段階です：Lv.1 (A1) から Lv.5 (C1)。',
+        'スピーキングは先に声に出し、そのあと「練習済みにする」をタップするとコインがもらえます。マイクがない場合は自己評価の音読が使えますが、スピーキング統計にもコインにも入りません。',
+        '英語の基礎に不安がある場合は、先に「🌱 ゼロから」を終えてから通常練習へ進んでください。',
+        '間違えた問題は自動で苦手帳に入り、すぐに解き直すか、1/3/7/14 日の計画で復習できます。'
+      ],
+      coin: 'コインの貯め方',
+      coinL: [
+        '正解 1 問につき +1 コイン。同じ問題を同じ日（ニュージーランド時間）にもう一度解いてもコインは増えません。解答で得られるコインは 1 日最大 300 です。',
+        '今日のタスクは 4 つ：メイン、収穫、ペットのごはん、苦手の復習。4 つすべて終えると、1 日 1 回 +50 コイン。',
+        '「もっと練習」で 5 問ごとにコインの宝箱が出て、ランダムに 3〜10 コイン。宝箱は 5 問の組ごとに、1 回目は鉄、2 回目は銅、3 回目は銀、4 回目は金、5 回目以降はプラチナです。',
+        '1 日の学習が 20 分に達すると、さらに +10 コイン。',
+        '連続学習：7 日ごとに +20 コイン、30 日ごとにさらに +100 コイン。各マイルストーンの報酬は 1 回だけです。',
+        'チャットルーム：5 語以上の英語の発言で +1、話題への回答で +5、いいねされると +1。1 日の上限は非会員 20 コイン、会員 40 コイン。',
+        '友だち招待：友だちがあなたのリンクで登録し、最初の練習を終えると、双方に +50 コイン。友だちが有料登録すると、双方に AI 会員 1 か月。'
+      ],
+      use: 'コインの使い方',
+      useL: [
+        '300 コインで 3 日間のお試し会員：1 人につき月 1 回まで。すでに会員の方は交換できません。期限後に自動更新はされません。',
+        'ペット：3 問の完了、初回チェックイン、またはコイン 30 で、最初の 1 匹を無料で迎えられます。2 匹目からは 1 匹 100 コイン、最大 6 匹。',
+        'ペットショップではコインでごはんを買えます。ホームではコインで畑を開いたり、家具を買ったりできます。'
+      ],
+      more: '称号・スキルなどの詳しいルール',
+      close: '閉じる'
     }
   };
   function guideHtml() {
-    var g = lang() === 'zh' ? G.zh : G.en;
+    var g = G[lang()] || (lang() === 'zh' ? G.zh : G.en);
     function sec(h, arr) { return '<h4 style="margin:12px 0 4px;font-size:14px;font-weight:800;color:#7C3AED">' + esc(h) + '</h4><ul style="margin:0;padding-left:18px;list-style:disc">' + arr.map(function (x) { return '<li style="margin:3px 0">' + esc(x) + '</li>'; }).join('') + '</ul>'; }
     return '<h3>' + esc(g.title) + '</h3><div class="sub t215-guide" style="line-height:1.55;max-height:62vh;overflow-y:auto">' +
       sec(g.how, g.howL) + sec(g.coin, g.coinL) + sec(g.use, g.useL) +
@@ -143,11 +173,16 @@
   /* ---------- 2. invite card: membership rules ---------- */
   var INV = {
     zh: ['🎁 邀请奖励细则', '好友用你的链接注册并完成第一次练习后，双方各得 +50 金币。', '好友付费订阅后，双方各送 1 个月 AI 会员。'],
-    en: ['🎁 Invite rewards', 'When a friend signs up with your link and finishes a first practice, you each get +50 coins.', 'When a friend pays for a subscription, you each get 1 month of AI membership.']
+    en: ['🎁 Invite rewards', 'When a friend signs up with your link and finishes a first practice, you each get +50 coins.', 'When a friend pays for a subscription, you each get 1 month of AI membership.'],
+    ja: ['🎁 招待特典', '友だちがあなたのリンクで登録し、最初の練習を終えると、双方に +50 コイン。', '友だちが有料登録すると、双方に AI 会員 1 か月。'],
+    es: ['🎁 Recompensas por invitar', 'Cuando un amigo se registra con tu enlace y termina su primera práctica, cada uno recibe +50 monedas.', 'Cuando un amigo paga una suscripción, cada uno recibe 1 mes de membresía AI.'],
+    vi: ['🎁 Phần thưởng mời bạn', 'Khi bạn bè đăng ký bằng liên kết của bạn và hoàn thành bài luyện đầu tiên, mỗi người nhận +50 xu.', 'Khi bạn bè trả phí đăng ký, mỗi người nhận 1 tháng hội viên AI.'],
+    ko: ['🎁 초대 보상', '친구가 내 링크로 가입하고 첫 연습을 마치면 서로 +50 코인을 받습니다.', '친구가 유료 구독하면 서로 AI 멤버십 1개월을 받습니다.'],
+    th: ['🎁 รางวัลเชิญเพื่อน', 'เมื่อเพื่อนสมัครด้วยลิงก์ของคุณและฝึกครั้งแรกเสร็จ ทั้งสองฝ่ายได้ +50 เหรียญ', 'เมื่อเพื่อนชำระค่าสมาชิก ทั้งสองฝ่ายได้สมาชิก AI 1 เดือน']
   };
   function inviteRules() {
     var card = document.getElementById('r97Invite'); if (!card) return;
-    var L = lang() === 'zh' ? INV.zh : INV.en;
+    var L = INV[lang()] || INV.en;
     var box = document.getElementById('t215InvRules');
     var html = '<b style="display:block;font-size:13.5px;margin-bottom:3px">' + esc(L[0]) + '</b><span style="display:block">① ' + esc(L[1]) + '</span><span style="display:block;font-weight:900">② ' + esc(L[2]) + '</span>';
     if (!box) {
@@ -159,7 +194,7 @@
     if (box.innerHTML !== html) box.innerHTML = html;
     /* the old headline repeats rule ① with 积分; the rules box replaces it */
     var h = card.querySelector('.r100-h'), s = card.querySelector('.r100-s');
-    var title = lang() === 'zh' ? '邀请好友，一起得金币和会员' : 'Invite friends — earn coins & membership together';
+    var title = ({ zh: '邀请好友，一起得金币和会员', en: 'Invite friends — earn coins & membership together', ja: '友だちを招待して、一緒にコインと会員をゲット', es: 'Invita a amigos y ganen monedas y membresía juntos', vi: 'Mời bạn bè, cùng nhận xu và hội viên', ko: '친구를 초대하고 함께 코인과 멤버십 받기', th: 'ชวนเพื่อน รับเหรียญและสมาชิกด้วยกัน' })[lang()] || 'Invite friends — earn coins & membership together';
     if (h && h.textContent !== title) h.textContent = title;
     if (s && s.style.display !== 'none') s.style.display = 'none';
   }
@@ -213,7 +248,20 @@
     });
   }
   var pending = false;
-  function schedule() { if (pending) return; pending = true; setTimeout(function () { pending = false; try { coins(document.body); otherLangPoints(); inviteRules(); } catch (_) {} }, 60); }
+  function helpLabel() {
+    var map = { en: 'How it works & coin rules', ja: '使い方とコインの説明', es: 'Cómo funciona y reglas de monedas', vi: 'Cách dùng và quy tắc xu', ko: '이용 방법과 코인 안내', th: 'วิธีใช้และกฎเหรียญ' };
+    var L = lang();
+    var want = L === 'zh' ? '使用说明与金币说明' : (map[L] || map.en);
+    var known = ['使用说明与金币说明'].concat(Object.keys(map).map(function (k) { return map[k]; }));
+    document.querySelectorAll('#tl69MeView .tl69-item').forEach(function (el) {
+      var w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null), n;
+      while ((n = w.nextNode())) {
+        var v = (n.nodeValue || '').trim();
+        if (known.indexOf(v) >= 0 && v !== want) n.nodeValue = n.nodeValue.replace(v, want);
+      }
+    });
+  }
+  function schedule() { if (pending) return; pending = true; setTimeout(function () { pending = false; try { coins(document.body); otherLangPoints(); inviteRules(); helpLabel(); } catch (_) {} }, 60); }
   function start() {
     coins(document.body); inviteRules();
     new MutationObserver(function (muts) {
