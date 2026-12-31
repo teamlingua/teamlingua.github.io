@@ -35237,13 +35237,13 @@ window.CR_ASSET_BASE = window.CR_ASSET_BASE || "cr/";
     el.querySelectorAll('.cr-gseg button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-g') === g); });
     $('crPts').textContent = T('🪙 {n} 金币', { n: d.points });
     $('crDTabs').innerHTML = SLOTS.map(function (s) { return '<button type="button" role="tab" data-cr-act="dtab" data-t="' + s[0] + '" class="' + (d.tab === s[0] ? 'on' : '') + '">' + T(s[1]) + '<span class="n">' + dList(g, s[0]).length + '</span></button>'; }).join('');
-    t268AccTab(d, g);
     $('crDItems').innerHTML = (d.tab === 'bot' && isDress(d.sel.top) ? '<div class="cr-dnote">' + T('穿着连衣裙时下装是看不到的。选一件下装，会自动脱下连衣裙、换回上衣。') + '</div>' : '') + dList(g, d.tab).map(function (it) {
       var on = d.sel[d.tab] === it.id, own = dOwned(it), price = +it.price || 0;
       return '<button type="button" class="cr-it' + (on ? ' on' : '') + '" data-cr-act="ditem" data-id="' + esc(it.id) + '" aria-pressed="' + on + '"><div class="th"><img alt="" src="' + esc(ASSET + 'thumbs/' + g + '_' + it.slot + '_' + it.id + '.webp') + '" onerror="if(!this.dataset.r){this.dataset.r=1;this.src=this.src+(this.src.indexOf(\'?\')<0?\'?r=1\':\'&r=1\');}"></div>' +
         '<span class="gb ' + esc(it.gender) + '">' + esc(T(GB[it.gender] || '')) + '</span>' + (price ? (own ? '<span class="own">' + T('已拥有') + '</span>' : '<span class="lk">' + T('🔒 {n} 积分', { n: price }) + '</span>') : '') +
         '<span class="ck">✓</span><span class="nm">' + esc(T(it.name)) + '</span></button>';
     }).join('');
+    t268AccTab(d, g);
     drawDressFig();
   }
   function drawDressFig(pop) {
