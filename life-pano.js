@@ -1872,9 +1872,11 @@
     wrap.innerHTML =
       '<div class="th" style="display:inline-flex;align-items:center;gap:6px"><span>🪙</span><span>' + (en ? 'Redeem 300 Coins for 3-Day Trial VIP' : '300 金币兑换 3 天体验会员') + '</span></div>' +
       '<div class="ts">' + (en ? 'Limit 1×/month · 3-day trial only (no auto-renewal) · Not available to active members' : '每人每月限 1 次 · 仅 3 天体验（非整月，不自动续费）· 现有会员不可兑换') + '</div>' +
-      '<button type="button" class="tb"' + (isMem ? ' disabled style="opacity:.52;cursor:not-allowed;filter:grayscale(.6)"' : '') + '>' +
+      '<button type="button" class="tb"' + (isMem || coins < 300 ? ' style="opacity:.52;cursor:not-allowed;filter:grayscale(.6)"' : '') + (isMem ? ' disabled' : '') + '>' +
         (isMem
           ? (en ? 'Active member · No redemption needed (' + coins + ' coins)' : '已是会员，暂无需兑换（当前 ' + coins + ' 金币）')
+          : coins < 300
+          ? (en ? 'Need ' + (300 - coins) + ' more coins (' + coins + ' / 300)' : '金币不足，还差 ' + (300 - coins) + ' 金币（当前 ' + coins + ' / 300）')
           : (en ? 'Redeem now (' + coins + ' coins)' : '立即兑换（当前 ' + coins + ' 金币）')) +
       '</button>' +
       '<div class="ts tl212-trial-msg"></div>';

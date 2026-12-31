@@ -171,7 +171,7 @@
     var o = v;
     if (v.indexOf('积分') >= 0) v = v.replace(/积分/g, '金币');
     /* 「分」 used as the points unit, e.g. 「0分」, 「再获得 20 分」, 「20 - 74 分」 (not 分钟/分享/分数) */
-    if (/\d\s*分/.test(v)) v = v.replace(/(\d)(\s*)分(?![钟享析类配额数之辨明\d秒半])/g, '$1$2金币');
+    if (lang() !== 'ja' && /\d\s*分/.test(v)) v = v.replace(/(\d)(\s*)分(?![钟享析类配额数之辨明\d秒半])/g, '$1$2金币'); /* t269: Japanese 分 means minutes */
     if (v.indexOf('分') >= 0) v = v.replace(/偷不到分/g, '偷不到金币').replace(/不会重复计分/g, '不会重复计金币').replace(/重复计分/g, '重复计金币').replace(/计分规则/g, '金币规则').replace(/不计分/g, '不计金币').replace(/不会得分/g, '不会得金币').replace(/不再加分/g, '不再加金币');
     return v;
   }

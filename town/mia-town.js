@@ -5780,7 +5780,7 @@ function render(time) {
         bg = "#ffe3ee"; ink = "#a83a63";
       }
       addLabel(q.x, q.y + ((i % 4) % 2 ? 11 : -11), [{ text, color: ink }],
-        { bg, border: "rgba(220,190,145,.8)", size: 9.5, noAvoid: pl.status !== "growing" }, pl.status === "mature" ? 2 : 1);
+        { bg, border: "rgba(220,190,145,.8)", size: 9.5 }, pl.status === "mature" ? 2 : 1);
     });
     const lockedR = lockedYardRect();
     if (lockedR) {
@@ -5807,7 +5807,7 @@ function render(time) {
     const segs = pl.remote ? [{ onlineDot: true }, { text: pl.name, color: "#17323e" }] : [{ text: pl.name, color: pl.id === "me" ? "#0d5575" : "#17323e" }];
     const bTier = normTier(pl.tier || pl.badge);
     if (bTier) { segs.push({ text: " ", color: "#17323e" }); segs.push({ badgeTier: bTier }); }
-    addLabel(q.x, q.y, segs, { size: 12, weight: 800, noBg: true, noAvoid: true }, 5, "pl:" + pl.id);
+    addLabel(q.x, q.y, segs, { size: 12, weight: 800, noBg: true }, 5, "pl:" + pl.id);
     nameJobs.push({ pl, x: q.x, y: q.y });
   };
   if (state.scene === "town") state.players.filter(pl => pl.zone === state.zone && !liveNpcHidden(pl)).forEach(addName);
@@ -8017,7 +8017,7 @@ function buildDecorate() {
     });
     body.appendChild(el("div", "sectionTitle", "我的上架"));
     if (!state.home.market.myListings.length)
-      body.appendChild(el("p", "ruleNote", "还没有上架的物品，从下面挑一件卖吧。"));
+      body.appendChild(el("p", "ruleNote", "还没有上架的物品，从上面挑一件卖吧。"));
     state.home.market.myListings.forEach(listing => {
       const lname = listing.name || (listing.type === "crop" && SEEDS[listing.seedKey] ? SEEDS[listing.seedKey].cn + " ×" + (listing.count || 1) : listing.kind);
       body.appendChild(listRow((lname || "物")[0], listing.color || "#58b368", lname, "",
@@ -8343,11 +8343,7 @@ function setBottomNav(setKey, activeKey) {
       else if (tab === "friends") { if (window.TownApp.onOpenFriends && window.TownApp.onOpenFriends.__tl) window.TownApp.onOpenFriends(); else openFriends(); }
       else if (tab === "study") openStudy();
       else if (tab === "farm") {
-        const emptyPlaced = state.home.plots.findIndex((p, i) => p.status === "empty" && farmPlotItem(i));
-        if (emptyPlaced >= 0) {
-          const c = farmCenter(); focusHome(c[0], c[1]);
-          openSeedPanel(emptyPlaced);
-        } else if (state.home.plots.some((p, i) => p && farmPlotItem(i))) {
+        if (state.home.plots.some((p, i) => p && farmPlotItem(i))) {
           const c = farmCenter(); focusHome(c[0], c[1]);
           t254cOpenFarm();
         } else if (state.home.yardWarehouse.some(it => it.kind === "farmplot")) {
@@ -9778,7 +9774,11 @@ function t252AddOrderButton() {
   b.className = "sellBtn t252OrderBtn";
   b.textContent = "邻居订单";
   b.style.marginLeft = "6px";
-  b.addEventListener("click", openNeighborOrders);
+  b.addEventListener("click", () => {
+    const seed = $("seedOverlay");
+    if (seed) seed.classList.remove("open");
+    openNeighborOrders();
+  });
   wrap.appendChild(b);
 }
 const _t252BuildSeedPanel = buildSeedPanel;
@@ -10327,7 +10327,7 @@ function openYardSignin() {
     body.innerHTML = "";
     t254bSetFreeSeeds(d);
     const p = document.createElement("p");
-    p.textContent = "连续签到 " + (+d.streak || 0) + " 天" + (d.signed_today ? " · 今天已签到" : "");
+    p.textContent = "院子连续签到 " + (+d.streak || 0) + " 天" + (d.signed_today ? " · 今天已签到" : "") + "（和主站、打卡站的连续学习天数分开计算）";
     body.appendChild(p);
     const free = document.createElement("p");
     free.className = "t254bFreeSeeds";
@@ -10462,7 +10462,7 @@ function t254WaterFriend() {
   ov.classList.add("open");
   t252Rpc("town_yard_water_status", { p_owner: owner }).then(d => {
     if (!d || d.ok === false) { body.innerHTML = "<p>" + t252Esc(t254Err(d && d.error)) + "</p>"; return; }
-    body.innerHTML = '<p>好友浇水奖励：<b>你 +2 金币，好友 +2 金币</b></p>' +
+    body.innerHTML =
       '<p class="t254cWaterRemaining">今天还剩 <b>' + (+d.remaining || 0) + '</b> 次浇水（每天最多 5 次，已用 ' + (+d.watered_today || 0) + ' 次）</p>' +
       '<p style="font-size:12px">每人每天浇水最多获得 10 金币。你今天已获得 ' + (+d.earned_today || 0) + ' 金币。</p>' +
       '<p>本次预计获得：你 +' + (+d.waterer_coins || 0) + ' 金币，好友 +' + (+d.owner_coins || 0) + ' 金币</p>';

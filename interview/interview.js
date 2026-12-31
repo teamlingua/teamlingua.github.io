@@ -90,9 +90,56 @@
     renderPassUI();
   }
 
+  // t269: practice history is kept per TeamLingua account, so switching accounts never shows another account's records
+  function siteUser() {
+    try {
+      var raw = localStorage.getItem('sb-abcwiryhsqenehhrvojs-auth-token');
+      if (!raw) {
+        for (var i = 0; i < localStorage.length; i++) {
+          var k = localStorage.key(i);
+          if (k && /^sb-.*-auth-token$/.test(k)) { raw = localStorage.getItem(k); break; }
+        }
+      }
+      if (!raw) return null;
+      if (raw.indexOf('base64-') === 0) {
+        try { raw = decodeURIComponent(escape(atob(raw.slice(7)))); } catch (e2) { raw = atob(raw.slice(7)); }
+      }
+      var obj = JSON.parse(raw);
+      if (obj && obj.currentSession) obj = obj.currentSession;
+      if (Array.isArray(obj)) obj = obj[0];
+      var tok = obj && obj.access_token;
+      if (!tok) return null;
+      var part = tok.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+      var claims = JSON.parse(decodeURIComponent(escape(atob(part))));
+      var meta = claims.user_metadata || {};
+      var name = meta.username || meta.display_name || (obj.user && obj.user.user_metadata && (obj.user.user_metadata.username || obj.user.user_metadata.display_name)) || '';
+      if (!name && claims.email) name = String(claims.email).split('@')[0];
+      return claims.sub ? { id: claims.sub, name: name } : null;
+    } catch (e) { return null; }
+  }
+
+  function historyKey() {
+    var u = siteUser();
+    return HISTORY_STORAGE_KEY + ':' + (u ? u.id : 'guest');
+  }
+
+  function renderSiteAccount() {
+    var pill = $('siteAccount');
+    if (!pill) {
+      var right = document.querySelector('.top-right');
+      if (!right) return;
+      pill = document.createElement('span');
+      pill.id = 'siteAccount';
+      pill.className = 'pass-pill';
+      right.insertBefore(pill, right.firstChild);
+    }
+    var u = siteUser();
+    pill.textContent = u ? ('当前账号：' + (u.name || '已登录')) : '未登录';
+  }
+
   function loadHistory() {
     try {
-      var raw = localStorage.getItem(HISTORY_STORAGE_KEY);
+      var raw = localStorage.getItem(historyKey());
       var arr = raw ? JSON.parse(raw) : [];
       return Array.isArray(arr) ? arr : [];
     } catch (e) { return []; }
@@ -102,7 +149,7 @@
     var list = loadHistory();
     list.unshift(item);
     if (list.length > 20) list = list.slice(0, 20);
-    try { localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(list)); } catch (e) {}
+    try { localStorage.setItem(historyKey(), JSON.stringify(list)); } catch (e) {}
     renderHistory();
   }
 
@@ -713,7 +760,12 @@
   function init() {
     renderJobs();
     renderPassUI();
+    renderSiteAccount();
     renderHistory();
+    window.addEventListener('storage', function (e) {
+      if (!e.key || /^sb-.*-auth-token$/.test(e.key)) { renderSiteAccount(); renderHistory(); }
+    });
+    window.addEventListener('pageshow', function () { renderSiteAccount(); renderHistory(); });
     initPassFromUrlOrStorage();
     logVisit();
 

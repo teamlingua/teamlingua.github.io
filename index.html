@@ -14033,7 +14033,8 @@ body.theme-b.tl-theme-mint #tl69Rail { background: rgba(240, 253, 244, .78) !imp
             if (code === 'no-speech') return t("没有听到声音，请靠近麦克风后再录一次。");
             if (code === 'aborted') return '';
             if (code === 'not-supported') return (window.r110Desk ? window.r110Desk(t("当前浏览器不支持语音识别。已改用本地录音，可试听后标记练习；自动打分请用 Chrome 或桌面版 Safari 打开。")) : t("当前浏览器不支持语音识别。已改用本地录音，可试听后标记练习；自动打分请用 Chrome 或桌面版 Safari 打开。"));
-            return t("语音识别遇到问题（") + code + t("）。你可以重新录音，或先试听再标记练习。");
+            var t269c = (!code || code === "Error" || code === "error") ? "" : "（" + code + "）"; /* t269 F7: do not show a bare "Error"; say it is recognition, not the mic */
+            return t("语音识别没有成功") + t269c + t("，这不是麦克风权限的问题。请再点一次「开始录音」重试；也可以先试听录音，或在下方输入你说的句子来打分。");
         }
         const MIC_REQUEST_TIMEOUT_MS = 5000;
         // Returns a Chinese reason when this browser cannot record at all (no mic API and no speech recognition), else ''.
@@ -25046,7 +25047,9 @@ body.tl69-tab-partner #tl77PlazaLbHost #colLeaderboard,
     var ids = (Array.isArray(comments) ? comments : []).map(function (c) { return c && c.id; }).join(',');
     var vis = Array.isArray(A().petVisitors) ? A().petVisitors.length : 0;
     var seg = document.body.getAttribute('data-seg') || '';
-    return seg + '#' + comments.length + '#' + ids + '#' + vis + '#' + (window.getLang ? window.getLang() : '');  /* r90: language is part of the memo key */
+    var t269u = A().currentUser ? (A().currentUser.id || 'u') : 'guest';
+    var t269ov = (window.tlPartnerAPI && window.tlPartnerAPI.ov()) ? 'ov' : 'noov';
+    return seg + '#' + comments.length + '#' + ids + '#' + vis + '#' + (window.getLang ? window.getLang() : '') + '#' + t269u + '#' + t269ov;  /* r90 + t269: login and partner overview are part of the memo key */
   }
   function parkSafe() {
     var el = $('colLeaderboard');
@@ -40062,11 +40065,11 @@ html[lang^="th"] [data-pw1-entry] .t2::after{content:"สำหรับสม�
 <link rel="stylesheet" href="farm/farm.css?v=f14">
 <script src="farm/farm.js?v=t254" defer></script>
 <!-- town-home: walkable Sims-style town replaces the Home street; yards still use farm -->
-<link rel="stylesheet" href="town/town.css?v=t268">
+<link rel="stylesheet" href="town/town.css?v=t269">
 <script src="town/shop-prices.js?v=t250qa3" defer></script>
-<script src="town/mia-town.js?v=t268b" defer></script>
+<script src="town/mia-town.js?v=t269" defer></script>
 <link rel="stylesheet" href="town/pet-park.css?v=t240">
-<script src="town/town.js?v=t268" defer></script>
+<script src="town/town.js?v=t269" defer></script>
 <script src="town/town-presence.js?v=t268" defer></script>
 <script src="town/pet-park.js?v=t223" defer></script>
 <script id="t205-shared-feed">/* t205: 搭档共享院里「喂食」喂的是共养宠物（partner_feed_pet，不扣积分），原来误走个人宠物买食物 buy_pet_food（扣积分、只加个人宠物饱食度） */
@@ -40524,6 +40527,25 @@ html[lang^="th"] [data-pw1-entry] .t2::after{content:"สำหรับสม�
       var a = document.getElementById(id); if (!a) return;
       var sp = a.querySelector('span'); if (sp) setText(sp, tr(IV));
     });
+    /* t269: landing interview hero and practice label follow the UI language */
+    var RP = {
+      pill: ['为在新西兰、澳洲找工作的华人准备', { en: 'For Chinese speakers job hunting in NZ and Australia', ja: 'ニュージーランド・オーストラリアで就職を目指す中国語話者の方へ', es: 'Para quienes buscan trabajo en NZ y Australia', vi: 'Dành cho người tìm việc tại NZ và Úc', ko: '뉴질랜드·호주에서 취업을 준비하는 분들을 위해', th: 'สำหรับผู้หางานในนิวซีแลนด์และออสเตรเลีย' }],
+      h: ['AI 英文面试教练', { en: 'AI English Interview Coach', ja: 'AI 英語面接コーチ', es: 'Coach de entrevistas en inglés con IA', vi: 'Huấn luyện viên phỏng vấn tiếng Anh AI', ko: 'AI 영어 면접 코치', th: 'โค้ชสัมภาษณ์ภาษาอังกฤษ AI' }],
+      p: ['AI 扮演新西兰招聘经理，语音模拟面试，按岗位出题，每题答完马上给中文点评。', { en: 'AI plays a New Zealand hiring manager: voice mock interviews, questions for your role, and feedback right after each answer.', ja: 'AI がニュージーランドの採用担当者になり、音声で模擬面接。職種に合わせた質問で、回答ごとにすぐフィードバック。', es: 'La IA hace de responsable de selección en Nueva Zelanda: entrevistas simuladas por voz, preguntas según el puesto y comentarios tras cada respuesta.', vi: 'AI đóng vai nhà tuyển dụng New Zealand: phỏng vấn thử bằng giọng nói, câu hỏi theo vị trí và nhận xét ngay sau mỗi câu.', ko: 'AI가 뉴질랜드 채용 담당자가 되어 음성 모의 면접을 진행하고, 직무별 질문에 답할 때마다 바로 피드백을 줍니다.', th: 'AI สวมบทผู้จัดการฝ่ายสรรหาในนิวซีแลนด์ สัมภาษณ์จำลองด้วยเสียง ตั้งคำถามตามตำแหน่ง และให้คำติชมทันทีหลังตอบแต่ละข้อ' }],
+      lab: ['日常英语练习 · 免费入口', { en: 'Everyday English practice · free', ja: '日常英語練習 · 無料入口', es: 'Práctica diaria de inglés · gratis', vi: 'Luyện tiếng Anh hằng ngày · miễn phí', ko: '일상 영어 연습 · 무료', th: 'ฝึกภาษาอังกฤษประจำวัน · ฟรี' }]
+    };
+    function rpText(el, item) {
+      if (!el) return;
+      var v = l === 'zh' ? item[0] : (item[1][l] || item[1].en);
+      setText(el, v);
+    }
+    var heroEl = document.getElementById('rpIvHero');
+    if (heroEl) {
+      rpText(heroEl.querySelector('.rp-pill'), RP.pill);
+      rpText(heroEl.querySelector('h2'), RP.h);
+      rpText(heroEl.querySelector('p'), RP.p);
+    }
+    rpText(document.querySelector('.rp-practice-label'), RP.lab);
     var c = document.getElementById('tlPkCard');
     if (c) {
       setText(c.querySelector('.h'), tr(PK.h));
@@ -40594,9 +40616,9 @@ html[lang^="th"] [data-pw1-entry] .t2::after{content:"สำหรับสม�
 
 <!-- t212-life-panorama -->
 <link rel="stylesheet" href="life-pano.css?v=t260tasks">
-<script src="life-pano.js?v=t261d" defer></script>
+<script src="life-pano.js?v=t269" defer></script>
 <script src="life-extra.js?v=t266" defer></script>
-<script src="t215.js?v=t251" defer></script>
+<script src="t215.js?v=t269" defer></script>
 <script id="t256YardThemeCleanup">(function(){
   try {
     for (var i = 0; i < localStorage.length; i++) {
