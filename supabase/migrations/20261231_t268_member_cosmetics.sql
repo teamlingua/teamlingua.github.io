@@ -225,7 +225,7 @@ BEGIN
         END IF;
         v_after := private.tl86_debit(v_me, v_cost, 'dress_item', coalesce(p_request_id, gen_random_uuid()));
         INSERT INTO public.cr_wardrobe (user_id, slot, item_id, price_paid, request_id)
-        VALUES (v_me, 'acc', p_item, v_cost, p_request_id) ON CONFLICT DO NOTHING;
+        VALUES (v_me, 'acc', p_item, v_cost, coalesce(p_request_id, gen_random_uuid())) ON CONFLICT DO NOTHING;
       END IF;
     END IF;
   END IF;
