@@ -3987,6 +3987,7 @@ body.theme-b.tl-theme-mint, body.theme-b.tl69.tl-theme-mint {
 body.theme-b.tl-theme-mint #tl69Side,
 body.theme-b.tl-theme-mint #tl69Rail { background: rgba(240, 253, 244, .78) !important; border-color: #C7E8D4 !important; }
 </style>
+<style id="t268-css">.cr-it .t268badge{position:absolute;z-index:3;top:4px;left:4px;padding:1px 5px;border-radius:999px;font-size:9px;font-weight:900;color:#fff;background:linear-gradient(135deg,#f6c453,#d99a1e)}.cr-it.t268locked .th img{filter:grayscale(.4) opacity(.8)}.cr-it .t268none{display:flex;align-items:center;justify-content:center;font-size:26px;color:#b0a090}.cr-it .t268badge+*{}.t268accnote{font-size:12px}</style>
 </head>
 <body class="theme-b min-h-screen flex flex-col antialiased selection:bg-indigo-100 selection:text-indigo-700">
     
@@ -33942,6 +33943,7 @@ window.CR_ASSET_BASE = window.CR_ASSET_BASE || "cr/";
   function normOutfit(o) {
     var g = o && (o.gender === 'f' || o.gender === 'm') ? o.gender : 'm', r = { gender: g };
     SLOTS.forEach(function (s) { var id = o && o[s[0]]; r[s[0]] = okFor(g, s[0], id) ? id : DEF[g][s[0]]; });
+    r.acc = (o && typeof o.acc === 'string' && /^[a-z0-9_]{1,30}$/.test(o.acc)) ? o.acc : 'none'; /* t268 */
     return r;
   }
   /* r94-dress: slot=top items with id dr_* are one-piece dresses; while worn the bot layer is not drawn (the chosen bot is kept and returns when another top is picked) */
@@ -33954,6 +33956,7 @@ window.CR_ASSET_BASE = window.CR_ASSET_BASE || "cr/";
   function figImgs(o, small) {
     o = normOutfit(o);
     var a = [ASSET + (small ? 'layers_s/' : 'layers/') + o.gender + '_body.webp', (isDress(o.top) ? '' : layer(o.gender, 'bot', o.bot, small)), layer(o.gender, 'shoe', o.shoe, small), layer(o.gender, 'top', o.top, small), layer(o.gender, 'hair', o.hair, small)];
+    if (o.acc && o.acc !== 'none') { var accSrc = ASSET + (small ? 'layers_s/' : 'layers/') + o.gender + '_acc_' + o.acc + '.webp'; if (o.acc === 'angelwings' || o.acc === 'butterflywings' || o.acc === 'royalcape') a.unshift(accSrc); else a.push(accSrc); } /* t268 accessory */
     return a.filter(Boolean).map(function (s) { return '<img alt="" src="' + esc(s) + '">'; }).join('');
   }
   function avHTML(o, cls) { return '<span class="cr-av ' + (cls || '') + '">' + (cls === 'host' ? '<img alt="" src="' + esc(petSrc('kiwi')) + '">' : figImgs(o, true)) + '</span>'; }
@@ -35147,6 +35150,75 @@ window.CR_ASSET_BASE = window.CR_ASSET_BASE || "cr/";
   function dOwned(it) { return !it || !(+it.price) || !!S.dress.owned[it.slot + ':' + it.id]; }
   function dCost() { var d = S.dress, c = 0; SLOTS.forEach(function (s) { if (s[0] === 'bot' && isDress(d.sel.top)) return; var it = dItem(s[0], d.sel[s[0]]); if (it && !dOwned(it)) c += +it.price || 0; }); return c; }
   function dSame(a, b) { return !!a && !!b && a.gender === b.gender && SLOTS.every(function (s) { return a[s[0]] === b[s[0]]; }); }
+  /* t268: 会员装扮（配饰：帽子 / 皇冠 / 翅膀 / 披风），购买并穿戴后保存到形象 */
+  var T268_ACC = [['none', '不戴配饰', 0], ['crown', '金色皇冠', 480], ['flowercrown', '粉色花环', 320], ['wizardhat', '星星巫师帽', 380], ['beret', '蝴蝶结贝雷帽', 300], ['halo', '金色光环', 420], ['angelwings', '天使翅膀', 680], ['butterflywings', '蝴蝶翅膀', 620], ['royalcape', '皇家披风', 560]];
+  var t268Member = null, t268MemberAt = 0;
+  function t268CheckMember() {
+    if (t268Member !== null && Date.now() - t268MemberAt < 60000) return Promise.resolve(t268Member);
+    return rpc('is_member').then(function (v) { t268Member = v === true; t268MemberAt = Date.now(); return t268Member; }, function () { return false; });
+  }
+  function t268AccOwned(id) { return id === 'none' || !!S.dress.owned['acc:' + id]; }
+  function t268AccTab(d, g) {
+    var tabs = $('crDTabs'); if (!tabs) return;
+    var btn = document.createElement('button');
+    btn.type = 'button'; btn.setAttribute('role', 'tab'); btn.setAttribute('data-t', 'acc'); btn.className = 't268acctab' + (d.tab === 'acc' ? ' on' : '');
+    btn.innerHTML = '\uD83D\uDC51 ' + esc(T('会员装扮')) + '<span class="n">' + (T268_ACC.length - 1) + '</span>';
+    btn.addEventListener('click', function () { d.tab = 'acc'; renderDress(); });
+    tabs.appendChild(btn);
+    if (d.tab !== 'acc') return;
+    var savedAcc = (d.saved && d.saved.acc) || 'none';
+    var box = $('crDItems');
+    box.innerHTML = '<div class="cr-dnote t268accnote">' + esc(T('会员专属装扮：开通会员后可用金币购买，买过的会员到期后也保留。点一件即可穿上或购买并穿上。')) + '</div>' + T268_ACC.map(function (a) {
+      var id = a[0], own = t268AccOwned(id), on = savedAcc === id;
+      var pic = id === 'none' ? '<div class="th t268none">✕</div>' : '<div class="th"><img alt="" src="' + esc(ASSET + 'thumbs/' + g + '_acc_' + id + '.webp') + '"></div>';
+      var tag = id === 'none' ? '' : (own ? '<span class="own">' + esc(T('已拥有')) + '</span>' : '<span class="lk">\uD83D\uDD12 ' + a[2] + ' ' + esc(T('金币')) + '</span>');
+      var badge = id === 'none' ? '' : '<span class="t268badge">会员专属</span>';
+      return '<button type="button" class="cr-it t268acc' + (on ? ' on' : '') + '" data-acc="' + id + '" aria-pressed="' + on + '">' + pic + tag + badge + '<span class="ck">✓</span><span class="nm">' + esc(T(a[1])) + '</span></button>';
+    }).join('');
+    box.querySelectorAll('[data-acc]').forEach(function (b) { b.addEventListener('click', function () { t268PickAcc(b.getAttribute('data-acc')); }); });
+    t268CheckMember().then(function (m) {
+      if (m || !S.dress || S.dress.tab !== 'acc') return;
+      box.querySelectorAll('[data-acc]').forEach(function (b) { var id = b.getAttribute('data-acc'); if (id !== 'none' && !t268AccOwned(id)) b.classList.add('t268locked'); });
+    });
+  }
+  function t268PickAcc(id) {
+    var d = S.dress; if (!d) return;
+    var a = T268_ACC.filter(function (x) { return x[0] === id; })[0]; if (!a) return;
+    var go = function () {
+      rpc('dress_equip_acc', { p_item: id, p_request_id: uuid() }).then(function (r) {
+        if (!r || r.ok === false) {
+          var why = r && r.reason;
+          toast(why === 'members_only' ? T('这是会员专属装扮，开通会员后可用金币购买') : why === 'not_enough_points' ? T('金币不够啦，先去学习赚金币') : T('操作未完成，请稍后再试'));
+          return;
+        }
+        if (id !== 'none') d.owned['acc:' + id] = true;
+        if (r.points != null) { d.points = +r.points; try { $('crPts').textContent = T('\U0001FA99 {n} 金币', { n: d.points }); } catch (_) {} try { if (window.appState && window.appState.currentUser) window.appState.currentUser.points = +r.points; } catch (_) {} }
+        var o = normOutfit(Object.assign({}, d.saved, r.outfit || {}, { acc: (r.outfit && r.outfit.acc) || id }));
+        d.saved = Object.assign({}, d.saved, { acc: o.acc });
+        d.sel = Object.assign({}, d.sel, { acc: o.acc });
+        renderDress();
+        toast(id === 'none' ? T('已卸下配饰') : (r.spent ? T('已购买并穿上「{name}」，花了 {n} 金币', { name: T(a[1]), n: r.spent }) : T('已穿上「{name}」', { name: T(a[1]) })));
+        try {
+          var full = Object.assign({}, d.saved);
+          window.__tlSavedChatOutfit = full;
+          var uid0 = (S.me && S.me.id) || (me() && me().id) || 'guest';
+          localStorage.setItem('tl_chat_outfit_v1_' + uid0, JSON.stringify(full));
+          localStorage.setItem('tl_chat_outfit_v1_last', JSON.stringify(full));
+          localStorage.setItem('tl_town_chat_outfit_' + uid0, JSON.stringify(full));
+        } catch (_) {}
+        if (S.me) { S.me.outfit = Object.assign({}, d.saved); try { drawPerson(S.me.id); } catch (_) {} }
+        try { window.dispatchEvent(new CustomEvent('tl-dress-saved', { detail: { outfit: Object.assign({}, d.saved), points: d.points } })); } catch (_) {}
+      }).catch(function () { toast(T('网络开小差了，请稍后再试')); });
+    };
+    if (id !== 'none' && !t268AccOwned(id)) {
+      t268CheckMember().then(function (m) {
+        if (!m) { toast(T('这是会员专属装扮，开通会员后可用金币购买')); return; }
+        go();
+      });
+      return;
+    }
+    go();
+  }
   function renderDress(full) {
     var d = S.dress, g = d.sel.gender, el = $('crDress');
     if (full || !el.querySelector('#crDFig')) {
@@ -35164,6 +35236,7 @@ window.CR_ASSET_BASE = window.CR_ASSET_BASE || "cr/";
     }
     el.querySelectorAll('.cr-gseg button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-g') === g); });
     $('crPts').textContent = T('🪙 {n} 金币', { n: d.points });
+    t268AccTab(d, g);
     $('crDTabs').innerHTML = SLOTS.map(function (s) { return '<button type="button" role="tab" data-cr-act="dtab" data-t="' + s[0] + '" class="' + (d.tab === s[0] ? 'on' : '') + '">' + T(s[1]) + '<span class="n">' + dList(g, s[0]).length + '</span></button>'; }).join('');
     $('crDItems').innerHTML = (d.tab === 'bot' && isDress(d.sel.top) ? '<div class="cr-dnote">' + T('穿着连衣裙时下装是看不到的。选一件下装，会自动脱下连衣裙、换回上衣。') + '</div>' : '') + dList(g, d.tab).map(function (it) {
       var on = d.sel[d.tab] === it.id, own = dOwned(it), price = +it.price || 0;
@@ -39989,12 +40062,12 @@ html[lang^="th"] [data-pw1-entry] .t2::after{content:"สำหรับสม�
 <link rel="stylesheet" href="farm/farm.css?v=f14">
 <script src="farm/farm.js?v=t254" defer></script>
 <!-- town-home: walkable Sims-style town replaces the Home street; yards still use farm -->
-<link rel="stylesheet" href="town/town.css?v=t267">
+<link rel="stylesheet" href="town/town.css?v=t268">
 <script src="town/shop-prices.js?v=t250qa3" defer></script>
-<script src="town/mia-town.js?v=t267" defer></script>
+<script src="town/mia-town.js?v=t268" defer></script>
 <link rel="stylesheet" href="town/pet-park.css?v=t240">
-<script src="town/town.js?v=t267" defer></script>
-<script src="town/town-presence.js?v=t247" defer></script>
+<script src="town/town.js?v=t268" defer></script>
+<script src="town/town-presence.js?v=t268" defer></script>
 <script src="town/pet-park.js?v=t223" defer></script>
 <script id="t205-shared-feed">/* t205: 搭档共享院里「喂食」喂的是共养宠物（partner_feed_pet，不扣积分），原来误走个人宠物买食物 buy_pet_food（扣积分、只加个人宠物饱食度） */
 (function () {
@@ -40147,6 +40220,8 @@ html[lang^="th"] [data-pw1-entry] .t2::after{content:"สำหรับสม�
     if (shoe !== 'none') a.push(L('shoe', shoe));
     a.push(L('top', top));
     if (!(g === 'm' && hair === 'buzz')) a.push(L('hair', hair));
+    var acc = (typeof o.acc === 'string' && OKID.test(o.acc)) ? o.acc : 'none';
+    if (acc !== 'none') { if (acc === 'angelwings' || acc === 'butterflywings' || acc === 'royalcape') a.unshift('cr/layers/' + g + '_acc_' + acc + '.webp'); else a.push('cr/layers/' + g + '_acc_' + acc + '.webp'); }
     return a.map(function (s) { return '<img alt="" src="' + esc(s) + '" onerror="this.style.visibility=\'hidden\'">'; }).join('');
   }
   function loadFarmInfo(id) {

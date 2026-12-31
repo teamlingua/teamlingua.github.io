@@ -1029,3 +1029,9 @@ body.t255-yard #tlTown #toast { top: calc(env(safe-area-inset-top, 0px) + 60px) 
 #tlTown .seedCard.memberSeed {background:linear-gradient(155deg,rgba(255,250,232,.9),rgba(255,236,190,.72));box-shadow:inset 0 0 0 1.5px rgba(226,178,70,.55)}
 #tlTown .seedCard.locked .seedFruit img {filter:grayscale(.75) brightness(.95);opacity:.75}
 #tlTown .seedCard.locked .price {color:#8a6a2a}
+/* t268: member-only furniture / yard decor in shops */
+#tlTown .shopCard .itemStage { position: relative; }
+#tlTown .shopCard .t268Lock { position:absolute; right:6px; bottom:6px; width:26px; height:26px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:14px; background:rgba(255,255,255,.92); box-shadow:0 1px 4px rgba(0,0,0,.18); }
+#tlTown .shopCard.t268Locked .itemStage img { filter: grayscale(.35) opacity(.82); }
+#tlTown .shopCard .t268Hint { margin-top:4px; font-size:11px; line-height:1.3; color:#9a6a00; font-weight:700; }
+#tlTown .shopCard.t268Locked .price { color:#9a6a00; }

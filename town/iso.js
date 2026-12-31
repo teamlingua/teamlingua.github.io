@@ -2167,6 +2167,8 @@
     if (shoe && shoe !== 'none') parts.push('cr/layers_s/' + g + '_shoe_' + shoe + '.webp');
     if (top) parts.push('cr/layers_s/' + g + '_top_' + top + '.webp');
     if (!(g === 'm' && hair === 'buzz') && hair) parts.push('cr/layers_s/' + g + '_hair_' + hair + '.webp');
+    var acc = o.acc;
+    if (acc && acc !== 'none' && /^[a-z0-9_]{1,30}$/.test(acc)) { if (acc === 'angelwings' || acc === 'butterflywings' || acc === 'royalcape') parts.unshift('cr/layers_s/' + g + '_acc_' + acc + '.webp'); else parts.push('cr/layers_s/' + g + '_acc_' + acc + '.webp'); }
     return parts;
   }
 

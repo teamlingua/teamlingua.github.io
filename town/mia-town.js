@@ -578,9 +578,18 @@ const FURNITURE_CATALOG = [
   { kind: "plant", name: "龟背竹", cat: "装饰", price: 45, value: 60, color: "#3f9e4d" },
   { kind: "lamp", name: "暖光落地灯", cat: "装饰", price: 70, value: 75, color: "#ffc93c" },
   { kind: "cattree", name: "宠物爬架", cat: "宠物", price: 110, value: 95, color: "#e8b4c8" },
-  { kind: "toybox", name: "宠物玩具箱", cat: "宠物", price: 55, value: 65, color: "#ffb03a" }
+  { kind: "toybox", name: "宠物玩具箱", cat: "宠物", price: 55, value: 65, color: "#ffb03a" },
+  /* t268: 会员家具（会员才能购买；买过后会员到期也保留、可继续摆放） */
+  { kind: "canopybed", name: "公主帷幔大床", cat: "会员", price: 880, value: 360, color: "#e8a0b0", memberOnly: true },
+  { kind: "fireplace", name: "大理石壁炉", cat: "会员", price: 720, value: 320, color: "#e6e2dc", memberOnly: true },
+  { kind: "aquarium", name: "景观鱼缸", cat: "会员", price: 640, value: 300, color: "#7fc6d9", memberOnly: true },
+  { kind: "harp", name: "金色竖琴", cat: "会员", price: 860, value: 350, color: "#d4af37", memberOnly: true },
+  { kind: "grandbookcase", name: "典藏大书柜", cat: "会员", price: 780, value: 340, color: "#6b4430", memberOnly: true },
+  { kind: "chandelier", name: "水晶吊灯", cat: "会员", price: 690, value: 310, color: "#d4af37", memberOnly: true },
+  { kind: "gamingdesk", name: "电竞桌", cat: "会员", price: 960, value: 380, color: "#3a3a44", memberOnly: true },
+  { kind: "throne", name: "皇家丝绒宝座", cat: "会员", price: 1100, value: 420, color: "#6d3fa0", memberOnly: true }
 ];
-const FURNITURE_CATS = ["全部", "客厅", "卧室", "学习", "装饰", "宠物"];
+const FURNITURE_CATS = ["全部", "客厅", "卧室", "学习", "装饰", "宠物", "会员"];
 /* 院子物品目录：分类购买 -> 进仓库 -> 布置进院子（网格吸附/旋转/收回）。
    memberOnly 物品只能摆进会员院子；w/d 为占地（格），与地面对齐。 */
 const YARD_CATALOG = [
@@ -616,9 +625,17 @@ const YARD_CATALOG = [
   { kind: "marblefountain", name: "天使雕像喷泉", cat: "景观", price: 580, value: 280, color: "#f3e6cf", w: 2.8, d: 2.8, memberOnly: true },
   { kind: "gardenbar", name: "庭院香槟吧台", cat: "休闲", price: 520, value: 250, color: "#e8c9a0", w: 3.2, d: 2.2, memberOnly: true },
   { kind: "cabana", name: "度假纱幔躺床", cat: "休闲", price: 480, value: 230, color: "#f6efe2", w: 3.0, d: 2.6, memberOnly: true },
-  { kind: "goldlamp", name: "欧式镀金双头灯", cat: "灯光", price: 360, value: 180, color: "#d4a84b", w: 1.2, d: 1.2, memberOnly: true }
+  { kind: "goldlamp", name: "欧式镀金双头灯", cat: "灯光", price: 360, value: 180, color: "#d4a84b", w: 1.2, d: 1.2, memberOnly: true },
+  /* t268: 新会员庭院装饰 */
+  { kind: "sakurabench", name: "樱花树下长椅", cat: "会员", price: 560, value: 260, color: "#ffb7d5", w: 2.6, d: 2.4, memberOnly: true },
+  { kind: "carousel", name: "梦幻旋转木马", cat: "会员", price: 1180, value: 460, color: "#ffb7d5", w: 3.6, d: 3.6, memberOnly: true },
+  { kind: "lanternpath", name: "灯笼小径", cat: "会员", price: 480, value: 230, color: "#ffc93c", w: 3.6, d: 2.4, memberOnly: true },
+  { kind: "wishingwell", name: "花园许愿井", cat: "会员", price: 520, value: 240, color: "#b98a58", w: 2.2, d: 2.2, memberOnly: true },
+  { kind: "koipond", name: "锦鲤池", cat: "会员", price: 740, value: 330, color: "#63cdf0", w: 3.2, d: 2.8, memberOnly: true },
+  { kind: "parasolset", name: "阳伞花园茶座", cat: "会员", price: 620, value: 290, color: "#f6efe2", w: 3.0, d: 2.6, memberOnly: true },
+  { kind: "roseswing", name: "玫瑰秋千", cat: "会员", price: 680, value: 310, color: "#ff8fab", w: 3.0, d: 2.4, memberOnly: true }
 ];
-const YARD_CATS = ["全部", "休闲", "景观", "灯光", "宠物", "季节"];
+const YARD_CATS = ["全部", "休闲", "景观", "灯光", "宠物", "季节", "会员"];
 const yardCatalogItem = kind => YARD_CATALOG.find(i => i.kind === kind);
 const furnitureCatalogItem = kind => FURNITURE_CATALOG.find(i => i.kind === kind);
 const state = {
@@ -702,7 +719,7 @@ const DEFAULT_HOME_T233 = JSON.parse(JSON.stringify(state.home));   // T233 参�
    普通与会员同为 34×34 整个岛面地基：普通可用一半、另一半锁定，会员全开；
    外圈木栏杆围合、院门临路。房子/菜地/设施/树木全部可拖动布置，
    石头路可自铺；房子精灵/地基与街区里同一套对齐规则。 */
-const FURNITURE_SIZE = { sofa: [3.2, 1.5], tv: [3, .9], bookshelf: [2.7, 1], table: [1.7, 1.7],
+const FURNITURE_SIZE = { canopybed: [3.4, 2.2], fireplace: [2.4, 1.0], aquarium: [2.2, 1.1], harp: [1.5, 1.2], grandbookcase: [2.8, 1.0], chandelier: [1.3, 1.3], gamingdesk: [2.8, 1.8], throne: [1.6, 1.5], sofa: [3.2, 1.5], tv: [3, .9], bookshelf: [2.7, 1], table: [1.7, 1.7],
   plant: [1.1, 1.1], lamp: [.9, .9], desk: [2.4, 1.3], cattree: [1.5, 1.5], bed: [3.4, 2.1],
   rug: [4.8, 3.8], dining: [2.6, 2.2], kitchen: [1.4, 3.8], wardrobe: [3, 1.1],
   mirror: [1, 2], chair: [1.2, 1.2], piano: [3.4, 2.4], toybox: [1.6, 1.2] };
@@ -1125,6 +1142,8 @@ const KIT_NAMES = [
   "yard-windmill","yard-stonelantern",
   "yard-greenhouse","yard-hottub","yard-hottub-rot","yard-marblefountain","yard-gardenbar","yard-cabana","yard-goldlamp",
   "yard-membermailbox","yard-memberwreath",
+  "yard-sakurabench","yard-carousel","yard-lanternpath","yard-wishingwell","yard-koipond","yard-parasolset","yard-roseswing",
+  "furn-canopybed","furn-fireplace","furn-aquarium","furn-harp","furn-grandbookcase","furn-chandelier","furn-gamingdesk","furn-throne",
   "furn-sofa","furn-tv","furn-table","furn-rug","furn-dining","furn-kitchen","furn-bed",
   "furn-wardrobe","furn-mirror","furn-bookshelf","furn-desk","furn-chair","furn-piano",
   "furn-plant","furn-lamp","furn-cattree","furn-toybox","furn-cushion","furn-sidetable","furn-shelf",
@@ -3243,6 +3262,8 @@ function chatLayerUrls(o) {
   if (o.shoe && o.shoe !== "none") urls.push(base + g + "_shoe_" + o.shoe + ".webp");
   if (o.top) urls.push(base + g + "_top_" + o.top + ".webp");
   if (o.hair && !(g === "m" && o.hair === "buzz")) urls.push(base + g + "_hair_" + o.hair + ".webp");
+  const acc = o.acc;
+  if (acc && acc !== "none" && /^[a-z0-9_]{1,30}$/.test(acc)) { if (acc === 'angelwings' || acc === 'butterflywings' || acc === 'royalcape') urls.unshift(base + g + "_acc_" + acc + ".webp"); else urls.push(base + g + "_acc_" + acc + ".webp"); }
   return urls;
 }
 function drawTrailingPet(c, pl, a, time) {
@@ -3538,7 +3559,10 @@ function drawYardItem(c, it, time) {
     firepit:["yard-firepit",160], flowercart:["yard-flowercart",140], birdbath:["yard-birdbath",90],
     windmill:["yard-windmill",120], stonelantern:["yard-stonelantern",70],
     greenhouse:["yard-greenhouse",210], hottub:["yard-hottub",175], marblefountain:["yard-marblefountain",165],
-    gardenbar:["yard-gardenbar",175], cabana:["yard-cabana",175], goldlamp:["yard-goldlamp",85] }[it.kind];
+    gardenbar:["yard-gardenbar",175], cabana:["yard-cabana",175], goldlamp:["yard-goldlamp",85],
+    sakurabench:["yard-sakurabench",170], carousel:["yard-carousel",230], lanternpath:["yard-lanternpath",200],
+    wishingwell:["yard-wishingwell",140], koipond:["yard-koipond",190], parasolset:["yard-parasolset",185],
+    roseswing:["yard-roseswing",190] }[it.kind];
   if (kitKind && clayReady(kitKind[0])) {
     const stoneKinds = ["gazebo","bbq","pethouse","bench","arch","firepit","stonelantern",
       "marblefountain","hottub","goldlamp"];
@@ -4269,7 +4293,9 @@ function drawFurniture(c, f, time) {
     desk:["furn-desk",122], chair:["furn-chair",82], piano:["furn-piano",190],
     plant:["furn-plant",76], lamp:["furn-lamp",60], cattree:["furn-cattree",100],
     toybox:["furn-toybox",94], cushion:["furn-cushion",92], sidetable:["furn-sidetable",82],
-    shelf:["furn-shelf",122] }[f.kind];
+    shelf:["furn-shelf",122], canopybed:["furn-canopybed",190], fireplace:["furn-fireplace",140],
+    aquarium:["furn-aquarium",130], harp:["furn-harp",96], grandbookcase:["furn-grandbookcase",150],
+    chandelier:["furn-chandelier",90], gamingdesk:["furn-gamingdesk",170], throne:["furn-throne",100] }[f.kind];
   if (furnKit && clayReady(furnKit[0])) {
     shadow(c, cx, cy, Math.max(26, (f.w + f.d) * 13), Math.max(11, (f.w + f.d) * 5.5), .18);
     drawKitItem(c, furnKit[0], cx, cy, f.w, f.d, furnKit[1],
@@ -7443,9 +7469,14 @@ function storeSelected() {
   toast("「" + item.name + "」收回仓库啦");
   window.TownApp.onDecorate("store", item);
 }
+function t268Price(type, item) {
+  const p = t250Price(type, item.kind);
+  return p == null && item.memberOnly ? item.price : p;
+}
 function buyYardItem(catItem) {
+  if (catItem.memberOnly && !isMemberYard()) { openMembership("yard-item:" + catItem.kind); return; }
   if (!checkCoinsNotBlocked()) return;
-  const currentPrice = t250Price("yard", catItem.kind);
+  const currentPrice = t268Price("yard", catItem);
   if (currentPrice == null) { toast("商店价格尚未读取，请稍后重试"); t250LoadAndRender(); return; }
   catItem.price = currentPrice;
   if (state.coins < catItem.price) { toast("金币不够啦，先卖菜篮或去市场卖点东西"); return; }
@@ -7466,8 +7497,9 @@ function buyYardItem(catItem) {
   finish(null);
 }
 function buyFurniture(catItem) {
+  if (catItem.memberOnly && !isMemberYard()) { openMembership("furniture-item:" + catItem.kind); return; }
   if (!checkCoinsNotBlocked()) return;
-  const currentPrice = t250Price("furniture", catItem.kind);
+  const currentPrice = t268Price("furniture", catItem);
   if (currentPrice == null) { toast("商店价格尚未读取，请稍后重试"); t250LoadAndRender(); return; }
   catItem.price = currentPrice;
   if (state.coins < catItem.price) { toast("金币不够啦，先卖菜篮或去市场卖点东西"); return; }
@@ -7498,9 +7530,6 @@ function placeYardFromWarehouse(id) {
   }
   if (item.kind === "farmplot" && farmPlotItem(item.plotIndex)) {
     toast("这块菜地已经摆在院子里啦"); return;
-  }
-  if (item.memberOnly && !isMemberYard()) {
-    openMembership("yard-item:" + item.kind); return;
   }
   if (state.scene !== "home") { toast("先回院子再摆放院子设施"); return; }
   const spot = findYardSpot(item);
@@ -7766,9 +7795,15 @@ function shopCard(item, metaText, btnText, onClick) {
   img.src = itemSpriteSrc(item); img.alt = item.name; img.loading = "lazy";
   stage.appendChild(img);
   const b = el("b", null, item.name);
-  if (item.memberOnly) b.appendChild(el("span", "memberTag", "会员院子"));
+  if (item.memberOnly) b.appendChild(el("span", "memberTag", "👑 会员专属"));
+  const t268Locked = !!item.memberOnly && !isMemberYard();
+  if (t268Locked) {
+    card.classList.add("t268Locked");
+    stage.appendChild(el("span", "t268Lock", "🔒"));
+  }
   card.append(stage, b, el("div", "meta", metaText),
-              el("div", "price", btnText));
+              el("div", "price", t268Locked ? "🔒 开通会员解锁" : btnText));
+  if (t268Locked) card.appendChild(el("div", "t268Hint", "会员专属 · 开通会员后可用金币购买"));
   card.addEventListener("click", onClick);
   return card;
 }
@@ -7900,8 +7935,9 @@ function buildDecorate() {
     YARD_CATALOG.filter(it => state.home.yardCat === "全部" || it.cat === state.home.yardCat)
       .forEach(item => grid.appendChild(shopCard(item,
         item.cat + " · 占地 " + item.w + "×" + item.d + " · 家园值 +" + item.value,
-        (t250Price("yard", item.kind) == null ? "价格读取中…" : "买下 · " + t250Price("yard", item.kind) + " 金币"), () => {
-          const price = t250Price("yard", item.kind);
+        (t268Price("yard", item) == null ? "价格读取中…" : "买下 · " + t268Price("yard", item) + " 金币"), () => {
+          if (item.memberOnly && !isMemberYard()) { openMembership("yard-item:" + item.kind); return; }
+          const price = t268Price("yard", item);
           if (price == null) { toast("商店价格尚未读取，请稍后重试"); t250LoadAndRender(); return; }
           showInfo("确认购买「" + item.name + "」？",
           "将花费 " + price + " 金币，买下后进入院子仓库（家园值 +" + item.value + "）。",
@@ -7918,8 +7954,9 @@ function buildDecorate() {
     FURNITURE_CATALOG.filter(it => state.home.furnitureCat === "全部" || it.cat === state.home.furnitureCat)
       .forEach(item => grid.appendChild(shopCard(item,
         item.cat + " · 家园值 +" + item.value,
-        (t250Price("furniture", item.kind) == null ? "价格读取中…" : "买下 · " + t250Price("furniture", item.kind) + " 金币"), () => {
-          const price = t250Price("furniture", item.kind);
+        (t268Price("furniture", item) == null ? "价格读取中…" : "买下 · " + t268Price("furniture", item) + " 金币"), () => {
+          if (item.memberOnly && !isMemberYard()) { openMembership("furniture-item:" + item.kind); return; }
+          const price = t268Price("furniture", item);
           if (price == null) { toast("商店价格尚未读取，请稍后重试"); t250LoadAndRender(); return; }
           showInfo("确认购买「" + item.name + "」？",
           "将花费 " + price + " 金币，买下后进入家具仓库（家园值 +" + item.value + "）。",

@@ -271,6 +271,8 @@
     if (o.shoe && o.shoe !== "none") urls.push(base + g + "_shoe_" + o.shoe + ".webp");
     if (o.top) urls.push(base + g + "_top_" + o.top + ".webp");
     if (o.hair && !(g === "m" && o.hair === "buzz")) urls.push(base + g + "_hair_" + o.hair + ".webp");
+    var acc = o.acc;
+    if (acc && acc !== "none" && /^[a-z0-9_]{1,30}$/.test(acc)) { if (acc === 'angelwings' || acc === 'butterflywings' || acc === 'royalcape') urls.unshift(base + g + "_acc_" + acc + ".webp"); else urls.push(base + g + "_acc_" + acc + ".webp"); }
     return '<span class="tt-fig ' + (cls || "") + '">' + urls.map(function (u) { return '<img alt="" src="' + esc(u) + '" onerror="this.style.visibility=\'hidden\'">'; }).join("") + "</span>";
   }
   function zoneNameOf(n) {
@@ -327,7 +329,8 @@
       hair: okSlug(o.hair) ? o.hair : (g === "f" ? "bob" : "buzz"),
       top: okSlug(o.top) ? o.top : (g === "f" ? "dr_plaid" : "tee_yellow"),
       bot: okSlug(o.bot) ? o.bot : (g === "f" ? "dshorts" : "khaki"),
-      shoe: okSlug(o.shoe) ? o.shoe : "white"
+      shoe: okSlug(o.shoe) ? o.shoe : "white",
+      acc: okSlug(o.acc) ? o.acc : "none"
     };
   }
   function defaultChatOutfit() {
@@ -1900,6 +1903,7 @@
       else if (err === "cannot_buy_own") toast(t("不能买自己上架的物品哦", "Cannot buy your own listing"));
       else if (err === "not_found") toast(t("这笔挂单已经卖掉或下架了", "Listing no longer available"));
       else if (err === "invalid_price") toast(t("请输入 1 到 100,000 之间的有效价格", "Invalid price"));
+      else if (err === "members_only") toast(t("这是会员专属，开通会员后可用金币购买", "Members only — join membership to buy it with coins"));
       else toast(t("操作未完成，请稍后再试", "Action failed, please try again"));
       if (r && r.points != null) applyServerPoints(r.points);
       syncToTownApp({ silent: true });

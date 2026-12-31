@@ -32,7 +32,7 @@
   function cleanLook(o) {
     if (!o || typeof o !== "object") return null;
     var out = {};
-    ["gender", "hair", "top", "bot", "shoe"].forEach(function (k) {
+    ["gender", "hair", "top", "bot", "shoe", "acc"].forEach(function (k) {
       if (typeof o[k] === "string") out[k] = o[k].replace(/[^a-z0-9_]/gi, "").slice(0, 32);
     });
     return (out.gender === "f" || out.gender === "m") ? out : null;
@@ -239,6 +239,8 @@
         if (o.shoe && o.shoe !== "none") urls.push(base + g + "_shoe_" + o.shoe + ".webp");
         if (o.top) urls.push(base + g + "_top_" + o.top + ".webp");
         if (o.hair && !(g === "m" && o.hair === "buzz")) urls.push(base + g + "_hair_" + o.hair + ".webp");
+        var acc = o.acc;
+        if (acc && acc !== "none" && /^[a-z0-9_]{1,30}$/.test(acc)) { if (acc === 'angelwings' || acc === 'butterflywings' || acc === 'royalcape') urls.unshift(base + g + "_acc_" + acc + ".webp"); else urls.push(base + g + "_acc_" + acc + ".webp"); }
         fig = '<span class="tt-fig">' + urls.map(function (u) { return '<img alt="" src="' + u + '" onerror="this.style.visibility=\'hidden\'">'; }).join("") + "</span>";
       } else if (r.avatar) {
         fig = '<img class="tlp-av" alt="" src="' + String(r.avatar).replace(/"/g, "") + '">';
