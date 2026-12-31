@@ -3476,7 +3476,7 @@ function t254cRemain(sec) {
   sec = Math.max(0, Math.ceil(+sec || 0));
   if (sec >= 3600) {
     const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60);
-    return h + "小时" + (m ? m + "分" : "");
+    return h + "小时" + (m ? m + "分钟" : "");
   }
   return fmtRemain(sec);
 }
