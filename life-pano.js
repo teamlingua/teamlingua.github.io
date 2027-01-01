@@ -402,6 +402,18 @@
     var st = loadState();
     var s = STAGES[st.stageIdx] || STAGES[0];
     var e = s.events[st.eventIdx] || s.events[0];
+    var done = Array.isArray(st.completed) ? st.completed : [];
+    var guard = 0;
+    while (e && done.indexOf(e.id) >= 0 && guard < 40) {
+      guard++;
+      var nextEv = (st.eventIdx || 0) + 1;
+      var nextSt = st.stageIdx || 0;
+      if (nextEv >= s.events.length) { nextSt = (nextSt + 1) % STAGES.length; nextEv = 0; }
+      st.stageIdx = nextSt; st.eventIdx = nextEv;
+      s = STAGES[st.stageIdx] || STAGES[0];
+      e = s.events[st.eventIdx] || s.events[0];
+    }
+    if (guard) saveState(st);
     return { st: st, stage: s, event: e };
   }
 
@@ -440,6 +452,14 @@
     }
     return 0;
   }
+  function wrongTaskLabel(wrong) {
+    var reviewed = serverDailyState && typeof serverDailyState.wrong_reviewed === 'number' ? serverDailyState.wrong_reviewed : 0;
+    var need = serverDailyState && typeof serverDailyState.wrong_need === 'number' ? serverDailyState.wrong_need : Math.min(5, Math.max(wrong, 0));
+    if (!need && wrong <= 0) return '今日暂无待复习错题';
+    if (!need) need = Math.min(5, wrong);
+    return '复习 ' + need + ' 道错题（已复习 ' + reviewed + '/' + need + '）';
+  }
+
   function getWrongCount() {
     var b = $('wrongBookDueBadge');
     if (b && !b.classList.contains('hidden')) {
@@ -592,7 +612,7 @@
         main: !!serverDailyState.main || !!ld.main,
         farm: !!serverDailyState.farm || !!ld.farm,
         pet: !!serverDailyState.pet || !!ld.pet,
-        wrong: !!serverDailyState.wrong || !!ld.wrong || wrong === 0,
+        wrong: !!serverDailyState.wrong,
         town: !!serverDailyState.town || townLocal
       };
       var count = (eff.main ? 1 : 0) + (eff.farm ? 1 : 0) + (eff.pet ? 1 : 0) + (eff.wrong ? 1 : 0) + (eff.town ? 1 : 0);
@@ -607,7 +627,7 @@
       main: !!ld.main,
       farm: !!ld.farm,
       pet: !!ld.pet,
-      wrong: !!ld.wrong || wrong === 0,
+      wrong: !!ld.wrong && wrong === 0,
       town: townLocal
     };
     var count0 = (eff0.main ? 1 : 0) + (eff0.farm ? 1 : 0) + (eff0.pet ? 1 : 0) + (eff0.wrong ? 1 : 0) + (eff0.town ? 1 : 0);
@@ -689,6 +709,12 @@
   }
 
   function getTodayExpr() {
+    try {
+      if (typeof window.tlTodayExpr === 'function') {
+        var it = window.tlTodayExpr();
+        if (it && it.en) return it;
+      }
+    } catch (_) {}
     var idx = new Date().getDate() % DAILY_EXPRS.length;
     return DAILY_EXPRS[idx];
   }
@@ -842,7 +868,7 @@
         '</button>' +
         '<button type="button" class="tl212-task' + (ds.eff.wrong ? ' done' : '') + '" data-tl212="go-wrong">' +
           '<div class="tl212-ico">📒</div>' +
-          '<div class="tl212-t"><b>' + (wrong > 0 ? ('复习 ' + wrong + ' 道错题') : '今日暂无待复习错题') + '</b><small>错题复习</small></div>' +
+          '<div class="tl212-t"><b>' + wrongTaskLabel(wrong) + '</b><small>错题复习</small></div>' +
           (ds.eff.wrong ? '<span class="tl212-tag done">✓ 已完成</span>' : '<span class="tl212-tag side">支线</span>') +
         '</button>' +
         '<button type="button" class="tl212-task' + (ds.eff.town ? ' done' : '') + '" data-tl212="go-town">' +

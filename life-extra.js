@@ -309,11 +309,11 @@
     return steps;
   }
 
-  var X = { active: false, steps: [], idx: 0, n: 0, answered: false, result: null, heard: false, typed: false, listening: false, said: '' };
+  var X = { active: false, steps: [], idx: 0, n: 0, answered: false, result: null, heard: false, showText: false, typed: false, listening: false, said: '' };
   window.__tl213 = X;
 
   function resetStepUi() {
-    X.answered = false; X.result = null; X.heard = false; X.typed = false; X.said = '';
+    X.answered = false; X.result = null; X.heard = false; X.showText = false; X.typed = false; X.said = '';
     stopRec();
   }
 
@@ -363,7 +363,7 @@
   }
 
   function listenHTML(q) {
-    var shown = X.heard || X.answered;
+    var shown = !!X.showText || X.answered;
     var transcript = q.scene ? q.lead : q.audio;
     return (
       '<div class="tlx-listen">' +
@@ -459,7 +459,7 @@
         '<div class="tlp-say">这一轮练了 ' + X.n + ' 题<small>答对 ' + X.correct + ' 题</small></div>' +
         '<div class="tlp-rows">' +
           '<button type="button" class="tlp-row" data-tlx="extra-more"><div class="em">🔁</div><div class="t"><b>继续练</b><small>还是这个场景，换听说读写的题</small></div><div class="go">继续 ›</div></button>' +
-          '<button type="button" class="tlp-row" data-tlx="extra-back"><div class="em">🏠</div><div class="t"><b>回到主线结果</b><small>收菜、喂奇奇或继续主线</small></div><div class="go">返回 ›</div></button>' +
+          '<button type="button" class="tlp-row" data-tlx="extra-back"><div class="em">🏠</div><div class="t"><b>回到主线结果</b><small>收菜、喂宠物或继续主线</small></div><div class="go">返回 ›</div></button>' +
         '</div>';
       return;
     }
@@ -694,7 +694,7 @@
     var a = b.getAttribute('data-tlx');
     var q = curStep() || {};
     if (a === 'play') { X.heard = true; speak(q.audio); rerenderKeepHeard(); return; }
-    if (a === 'show-text') { X.heard = true; rerender(); return; }
+    if (a === 'show-text') { X.showText = true; rerender(); return; }
     if (a === 'play-target') { speak(q.target); return; }
     if (a === 'mic') { startRec(); return; }
     if (a === 'type-toggle') { X.typed = !X.typed; rerender(); return; }

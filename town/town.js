@@ -265,6 +265,7 @@
   function figHtml(o, cls) {
     if (!o || (o.gender !== "f" && o.gender !== "m")) return "";
     var g = o.gender, base = (window.CR_ASSET_BASE || "cr/") + "layers_s/";
+    if (g === "f" && o.top === "tee" && (o.bot === "khaki" || o.bot === "dshorts")) o = Object.assign({}, o, { top: "dr_plaid", shoe: o.shoe && o.shoe !== "none" ? o.shoe : "white" });
     var dress = typeof o.top === "string" && o.top.indexOf("dr_") === 0;
     var urls = [base + g + "_body.webp"];
     if (!dress && o.bot) urls.push(base + g + "_bot_" + o.bot + ".webp");
@@ -1097,9 +1098,9 @@
     if (!d || !dlg) return;
     if (!d.started) {
       dlg.innerHTML =
-        "<p><b>Qiqi 语言咖啡馆 · 3 分钟新西兰生活口语</b></p>" +
+        "<p><b>Qiqi 语言咖啡馆 · 3 句新西兰生活口语</b></p>" +
         "<p>" + t("点开始后和 Qiqi 练一轮日常英语对话，完成可领 +15 金币和 +1 种子。", "Complete a short English chat with Qiqi for +15 coins and +1 seed.") + "</p>" +
-        '<div class="row"><button type="button" class="tt-btn pri" data-tt="startchat">开始 3 分钟练习</button>' +
+        '<div class="row"><button type="button" class="tt-btn pri" data-tt="startchat">开始 3 句练习</button>' +
         '<button type="button" class="tt-btn" data-tt="leavecafe">离开</button></div>';
       return;
     }
@@ -2073,7 +2074,7 @@
     "出题失败，请稍后再试": "Couldn't load a question. Please try again.", "请先选一句英文问候，或写一句英文留言": "Pick an English greeting or write a short English message first",
     "留言请控制在 80 个字符以内": "Please keep your message within 80 characters", "留言请用简短英文（字母、数字和常见标点）": "Please write a short English message (letters, numbers and common punctuation)",
     "金币不够，买不了这份小零食": "Not enough coins for this snack",
-    "Qiqi 语言咖啡馆 · 3 分钟新西兰生活口语": "Qiqi's Language Café · 3-minute NZ life English", "再练一次": "Try again", "用金币兑换种子、家具和搬家券。": "Trade coins for seeds, furniture and relocation vouchers.",
+    "Qiqi 语言咖啡馆 · 3 句新西兰生活口语": "Qiqi's Language Café · 3-line NZ life English", "再练一次": "Try again", "用金币兑换种子、家具和搬家券。": "Trade coins for seeds, furniture and relocation vouchers.",
     "临海庄园 · 木栈道 · VIP": "Seaside estates · boardwalk · VIP", "樱花大道 · 山顶庄园 · VIP": "Cherry blossom lane · hilltop estates · VIP", "庄园": "estates",
     "当前金币：": "Coins: ", "临海庄园": "Seaside estates", "木栈道": "boardwalk", "樱花大道": "hilltop estates", "山顶庄园": "hilltop estates", "广场喷泉": "Plaza fountain", "松林": "Pine woods", "小溪木桥": "creek bridge",
     "🐾 宠物公园": "🐾 Pet Park", "← 返回": "← Back", "· 用金币兑换种子、家具和搬家券。": "· Trade coins for seeds, furniture and relocation vouchers.", "樱花大道": "Cherry blossom lane",
@@ -2124,7 +2125,7 @@
     "敬请期待": "Coming soon", "筹备中，敬请期待": "Coming soon", "返回大厅": "Back to Lobby", "返回小镇": "Back to Town",
     "← 返回小镇": "← Back to Town", "← 返回街道": "← Back to street", "返回": "Back",
     "喂宠物": "Feed pet", "帮浇水": "Water plants", "❤️ 点赞": "❤️ Like", "关闭": "Close", "了解会员": "See membership", "离开": "Leave",
-    "发送并继续": "Send & continue", "开始 3 分钟练习": "Start 3-minute practice", "面试英语": "Interview English", "我的人生主线": "My life story",
+    "发送并继续": "Send & continue", "开始 3 句练习": "Start 3-line practice", "面试英语": "Interview English", "我的人生主线": "My life story",
     "种子礼包": "Seed pack", "随机家具": "Random furniture", "家具礼包": "Furniture pack", "随机掉落1颗种子": "1 random seed", "随机1件：盆栽/椅子/地毯/书架": "1 random item: plant/chair/rug/bookshelf", "搬家券": "Relocation voucher", "确认搬家": "Confirm move", "取消": "Cancel",
     "小镇场景，点击小路走动": "Town scene, tap a path to walk", "返回 TeamLingua 首页": "Back to TeamLingua home", "返回首页": "Back to home", "小地图": "Mini map",
     "放大": "Zoom in", "缩小": "Zoom out", "回到我身边": "Recenter on me", "说点什么…": "Say something…", "说话内容": "Message", "小镇菜单": "Town menu",
