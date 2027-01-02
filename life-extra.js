@@ -234,19 +234,19 @@
 
   function bankStep(q) {
     if (q.skill === 'listening') {
-      return { kind: 'listen', bank: true, audio: q.audioText || '', lead: '听录音，选出正确答案。', sub: q.prompt || '',
+      return { qid: q.id, kind: 'listen', bank: true, audio: q.audioText || '', lead: '听录音，选出正确答案。', sub: q.prompt || '',
         choices: (q.options || []).map(function (o, i) { return { k: letter(i), text: o, ok: i === q.answerIndex }; }),
         explain: q.explanation || '' };
     }
     if (q.skill === 'reading') {
-      return { kind: 'read', context: q.context || '', sub: q.prompt || '读一读，选出正确答案。',
+      return { qid: q.id, kind: 'read', context: q.context || '', sub: q.prompt || '读一读，选出正确答案。',
         choices: (q.options || []).map(function (o, i) { return { k: letter(i), text: o, ok: i === q.answerIndex }; }),
         explain: q.explanation || '' };
     }
     if (q.skill === 'speaking') {
-      return { kind: 'speak', choices: [], situation: q.prompt || '', prompt: '', target: q.targetSpeech || '', explain: q.explanation || '' };
+      return { qid: q.id, kind: 'speak', choices: [], situation: q.prompt || '', prompt: '', target: q.targetSpeech || '', explain: q.explanation || '' };
     }
-    return { kind: 'write', choices: [], prompt: q.prompt || '', minWords: Number(q.minWords) || 5, keywords: q.keywords || [],
+    return { qid: q.id, kind: 'write', choices: [], prompt: q.prompt || '', minWords: Number(q.minWords) || 5, keywords: q.keywords || [],
       sample: q.sampleAnswer || '', explain: q.explanation || '' };
   }
 
@@ -479,7 +479,13 @@
     EXTRA_ORDER.forEach(function (skill, i) {
       var ids = [];
       evIds.forEach(function (id) { ((EVENT_BANK[id] || {})[skill] || []).forEach(function (x) { if (ids.indexOf(x) < 0) ids.push(x); }); });
-      var q = pickFrom(ids, lv, X.n + X.rounds);
+      var used = {};
+      try {
+        var rq = (P() && P().roundQuestions) || [];
+        rq.forEach(function (st) { if (st && st.qid) used[st.qid] = true; });
+      } catch (_) {}
+      var fresh = ids.filter(function (id) { return !used[id]; });
+      var q = pickFrom(fresh.length ? fresh : ids, lv, X.n + X.rounds);
       if (q) steps.push(bankStep(q));
     });
     return steps;
@@ -509,7 +515,7 @@
     var q = curStep();
     if (!q || !q.choices || !q.choices[i]) return;
     var c = q.choices[i];
-    X.answered = true;
+    X.answered = true; try { if (typeof window.tl81BumpToday === "function") window.tl81BumpToday(); } catch (_) {}
     var msg;
     if (q.kind === 'listen' && q.scene) msg = (!c.ok && c.soft ? '可以，但还有更好的说法。' : '') + (c.tip || (c.ok ? '很自然，接住了对方的话。' : ''));
     else msg = (c.ok ? '答对了。' : '正确答案：' + (q.choices.filter(function (x) { return x.ok; })[0] || {}).text) + (q.explain ? ' ' + q.explain : '');
@@ -532,12 +538,12 @@
     var score = overlap(q.target, said);
     X.said = said;
     if (score >= 0.5) {
-      X.answered = true;
+      X.answered = true; try { if (typeof window.tl81BumpToday === "function") window.tl81BumpToday(); } catch (_) {}
       X.result = { ok: true, msg: '说得不错，意思很自然！' + (typed ? '（打字代替）' : '') + (q.explain ? ' ' + q.explain : '') };
     } else {
       X.tries = (X.tries || 0) + 1;
       if (X.tries >= 2 || typed) {
-        X.answered = true;
+        X.answered = true; try { if (typeof window.tl81BumpToday === "function") window.tl81BumpToday(); } catch (_) {}
         X.result = { ok: false, msg: '这次没太对上。参考说法：' + q.target, detail: said ? ('识别到：' + said) : '' };
       } else {
         X.result = { retry: true, msg: '没太听清或和原句差别较大，再试一次。' + (said ? '（识别到：' + said + '）' : '') };
@@ -620,7 +626,7 @@
       rerender();
       return;
     }
-    X.answered = true;
+    X.answered = true; try { if (typeof window.tl81BumpToday === "function") window.tl81BumpToday(); } catch (_) {}
     X.result = {
       ok: kwHit,
       msg: (kwHit ? '写好了。' : '写好了，可以对照参考答案看看有没有漏掉要点。') + (q.sample ? ' 参考：' + q.sample : '')

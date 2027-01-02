@@ -4913,7 +4913,7 @@ function renderCottage(time) {
   }  if (!member)
     label(room.x + U.w / 2, U.y + U.h + (room.h - U.h) / 2, 3.2,
           "开通会员解锁更大面积", "#ffe9a3");
-  if (hasYardPet()) label(pet.x, pet.y, 3.25, pet.name + (pet.satiety < 50 ? " · 饿了" : ""));
+  if (hasYardPet()) label(pet.x, pet.y, 3.25, pet.name + (pet.satiety < 30 ? " · 饿了" : ""));
   const mq = project(me.x, me.y, 2.48);
   pill(ctx, mq.x, mq.y, [{ text: me.name, color: "#17323e" }],
        { size: 12, weight: 800, bg: "rgba(255,248,234,.96)", border: "#3db6e8" });
@@ -5799,7 +5799,7 @@ function render(time) {
     }
     if (hasYardPet()) {
       const pet = state.home.pet, pq = project(pet.x, pet.y, 3.35);
-      addLabel(pq.x, pq.y - 18, [{ text: pet.name + (pet.satiety < 50 ? " · 饿了" : ""), color: "#17323e" }],
+      addLabel(pq.x, pq.y - 18, [{ text: pet.name + (pet.satiety < 30 ? " · 饿了" : ""), color: "#17323e" }],
         { bg: "rgba(255,248,234,.96)", border: "#ffb7c9", size: 11.5 }, 4);
     }
   }
@@ -6550,7 +6550,7 @@ function todayTasks() {
       text: unread ? unread + " 位访客来过，留了话给你" : "访客留言都看完了",
       action: unread ? "看访客留言" : "", run: () => openVisitors("visitors") },
     ...(hasYardPet() ? [{ key: "pet", done: pet.satiety >= 50, icon: "宠",
-      text: pet.satiety < 50 ? pet.name + "饿了，饱食度 " + pet.satiety + "%" : pet.name + "吃饱了，正在院里玩",
+      text: pet.satiety < 30 ? pet.name + "饿了，饱食度 " + pet.satiety + "%" : pet.name + "吃饱了，正在院里玩",
       action: pet.satiety < 50 ? "喂" + pet.name : "",
       run: () => { focusHome(pet.x, pet.y); feedPet(); } }] : [])
   ];

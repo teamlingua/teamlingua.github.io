@@ -2459,7 +2459,7 @@
       var pet = st.home.pet;
       var pname = pet.name || "宠物";
       var sat = Math.max(0, Math.min(100, Math.round(+pet.satiety || 0)));
-      var statusTxt = sat < 50 ? t("有点饿了，快喂点吃的吧", "Hungry — time for a snack!") : t("精神满满，正在院子里撒欢", "Happy and full of energy");
+      var statusTxt = sat < 30 ? t("有点饿了，快喂点吃的吧", "Hungry — time for a snack!") : t("精神满满，正在院子里撒欢", "Happy and full of energy");
       openSheet(
         '<h3>🐾 ' + esc(pname) + '</h3>' +
         '<p>' + esc(t("饱食度：", "Fullness: ")) + '<b>' + sat + '%</b> · ' + esc(statusTxt) + '</p>' +

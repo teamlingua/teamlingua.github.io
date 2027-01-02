@@ -9529,7 +9529,7 @@ body.theme-b.tl-theme-mint #tl69Rail { background: rgba(240, 253, 244, .78) !imp
         }
         function petDisplayMood(pet) {
             if (!pet) return 'normal';
-            if (pet.fullness != null && pet.fullness < 50) return 'hungry';
+            if (pet.fullness != null && pet.fullness < 30) return 'hungry';
             if (pet.mood === 'hungry' && (pet.fullness == null || pet.fullness < 50)) return 'hungry';
             if (petDaysSinceFed(pet) >= 1) return 'missing';
             const h = aucklandHour();
@@ -10792,6 +10792,7 @@ body.theme-b.tl-theme-mint #tl69Rail { background: rgba(240, 253, 244, .78) !imp
         function renderPetCareShop(pet, points) {
             return '<div id="petShop" class="mt-3 p-3 rounded-2xl border border-slate-200 bg-slate-50 min-w-0">'
                 + '<div class="text-xs font-bold text-slate-800 mb-2">' + t("喂食 & 道具") + '</div>'
+                + '<div class="text-[11px] text-slate-500 mb-2">' + t("院子里可以免费喂宠物；这里的小零食和营养餐才用金币购买。") + '</div>'
                 + '<div id="petCareGrid" class="grid grid-cols-2 gap-2">'
                 + renderPetFoodButtons(points)
                 + renderPetItemButtons(pet, points)
@@ -13305,7 +13306,8 @@ body.theme-b.tl-theme-mint #tl69Rail { background: rgba(240, 253, 244, .78) !imp
 
         function dictationMetaOf(q) {
             if (!q || !q.id || !DICTATION_AUDIO_MAP) return null;
-            const rec = DICTATION_AUDIO_MAP[q.id];
+            const qid = String(q.id || '').replace(/^review:/, '');
+            const rec = DICTATION_AUDIO_MAP[qid] || DICTATION_AUDIO_MAP[q.id];
             return rec && typeof rec.s === 'number' && typeof rec.e === 'number' ? rec : null;
         }
 
@@ -18153,7 +18155,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   window.tlStudyQualifiedToday = function (m) {
     if (!m) return false;
     var d = today();
-    return m.lastCheckinDate === d || (m.todayDate === d && Number(m.todayMinutes || 0) >= goal());
+    var practiced = false;
+    try { practiced = typeof window.tl81TodayCount === 'function' && Number(window.tl81TodayCount(m)) > 0; } catch (_) {}
+    return m.lastCheckinDate === d || (m.todayDate === d && Number(m.todayMinutes || 0) > 0) || practiced;
   };
   window.tlStudyStreak = function (m) {
     if (!m) return 0;
@@ -18787,7 +18791,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   function others() { var u = me(); return members().filter(function (m) { return m && m.name && !(u && ((u.id && m.id === u.id) || String(m.name).toLowerCase() === String(u.name || '').toLowerCase())); }); }
   function studied(m) { return (m.todayMinutes || 0) > 0 || (m.todayCount || 0) > 0; }
   function petInfo() { var st = A().petStatus; return st && st.pet ? st.pet : null; }
-  var STAGE = { baby: ['幼年', 1], young: ['成长中', 2], adult: ['成年', 3] };
+  var STAGE = { baby: ['幼崽', 1], young: ['少年', 2], adult: ['成年', 3] };
   function petImg(p) { try { if (p && window.petImageSrc) return window.petImageSrc(p.species, p.stage) || CAT; } catch (_) {} return CAT; }
 
   /* ---------------- builders ---------------- */
@@ -20520,7 +20524,7 @@ body.tl69 #tl72PetSheet{z-index:90 !important}
     var lab = h.querySelector('[data-tl71-house-lab]'); if (lab) lab.textContent = open ? T('收起 ▴') : T('展开小屋 ▾');
     if (open) fillHouse();
   }
-  function stageLabel(s) { return T({ baby: '幼年', young: '成长中', adult: '成年' }[s] || s || ''); }
+  function stageLabel(s) { return T({ baby: '幼崽', young: '少年', adult: '成年' }[s] || s || ''); }
   function petImgSrc(p) { try { return window.petImageSrc ? window.petImageSrc(p.species, p.stage) : ''; } catch (_) { return ''; } }
   function fillHouse() {
     var h = $('tl71House'); if (!h) return;
@@ -22140,7 +22144,7 @@ body.tl73-ar-open{overflow:hidden}
   function toast(msg, type) { try { if (typeof window.showToast === 'function') window.showToast(msg, type || 'info'); } catch (_) {} }
   function petSrc(p) { try { if (!p) return ''; var T = window.TL74; if (T && T.pets && T.pets[p.species || 'cat']) return T.pets[p.species || 'cat']; return window.petImageSrc ? window.petImageSrc(p.species || 'cat', p.stage || 'baby') : ''; } catch (_) { return ''; } }
   function spLabel(sp) { try { return window.petSpeciesLabel ? window.petSpeciesLabel(sp) : sp; } catch (_) { return sp; } }
-  var STAGE = { baby: ['幼年', 'Baby'], young: ['成长中', 'Young'], adult: ['成年', 'Adult'] };
+  var STAGE = { baby: ['幼崽', 'Baby'], young: ['少年', 'Young'], adult: ['成年', 'Adult'] };
   var MAX_PETS = 6, SITE = 'https://teamlingua.app/';
 
   /* =================== 我的宠物 (N/6) =================== */
@@ -34089,7 +34093,14 @@ window.CR_ASSET_BASE = window.CR_ASSET_BASE || "cr/";
       if ((x = t.closest('#crScene'))) { closeCard(); floorClick(e, x); return; }
     });
     camBind();
-    $('crForm').addEventListener('submit', function (e) { e.preventDefault(); sendLobby(); });
+    $('crForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (!S.userSendGesture) return;
+      S.userSendGesture = false;
+      sendLobby();
+    });
+    $('crForm').addEventListener('pointerdown', function () { S.userSendGesture = true; });
+    $('crForm').addEventListener('keydown', function (e) { if (e.key === 'Enter') S.userSendGesture = true; });
     $('crInput').addEventListener('input', typing);
     mentionBind();
     $('crMsgs').addEventListener('contextmenu', function (e) { var b = e.target.closest('.cr-m[data-mid]:not(.mine):not(.host)'); if (b) { e.preventDefault(); msgMenu(b, e.clientX, e.clientY); } });
@@ -34822,6 +34833,13 @@ window.CR_ASSET_BASE = window.CR_ASSET_BASE || "cr/";
     rpc('cr_chat_points_today').then(function (r) { if (r && r.ok) { S.pts = r; renderPts(); } }).catch(function () {});
   }
   function renderPts() {
+    if (!S.pts) {
+      var pill0 = $('crPtsPill'), lb0 = $('crLbPts');
+      var wait = '<span>💬 ' + esc(LZ('今日聊天积分', "Today's chat points")) + ' …</span>';
+      if (pill0) pill0.innerHTML = wait;
+      if (lb0) lb0.innerHTML = wait;
+      return;
+    }
     var memberCap = !!((S.pts && S.pts.member) || (S.lobbyData && S.lobbyData.member)); var p = S.pts ? { points: S.pts.points, cap: (S.pts.member || memberCap) ? 40 : (S.pts.cap || 20), member: S.pts.member } : { points: 0, cap: memberCap ? 40 : 20 }, pct = Math.min(100, Math.round((+p.points || 0) * 100 / Math.max(1, +p.cap || 20)));
     var pill = $('crPtsPill');
     if (pill) pill.innerHTML = '<span>💬 ' + esc(LZ('今日聊天积分', "Today's chat points")) + ' <b>' + (+p.points || 0) + '</b>/' + (+p.cap || (memberCap ? 40 : 20)) + '</span><i class="bar"><i style="width:' + pct + '%"></i></i><button type="button" data-cr-act="rules">' + esc(LZ('规则', 'Rules')) + ' ›</button>';
@@ -40177,9 +40195,9 @@ html[lang^="th"] [data-pw1-entry] .t2::after{content:"สำหรับสม�
 <!-- town-home: walkable Sims-style town replaces the Home street; yards still use farm -->
 <link rel="stylesheet" href="town/town.css?v=t269">
 <script src="town/shop-prices.js?v=t250qa3" defer></script>
-<script src="town/mia-town.js?v=t273" defer></script>
+<script src="town/mia-town.js?v=t274" defer></script>
 <link rel="stylesheet" href="town/pet-park.css?v=t240">
-<script src="town/town.js?v=t273" defer></script>
+<script src="town/town.js?v=t274" defer></script>
 <script src="town/town-presence.js?v=t268" defer></script>
 <script src="town/pet-park.js?v=t223" defer></script>
 <script id="t205-shared-feed">/* t205: 搭档共享院里「喂食」喂的是共养宠物（partner_feed_pet，不扣积分），原来误走个人宠物买食物 buy_pet_food（扣积分、只加个人宠物饱食度） */
@@ -40727,8 +40745,8 @@ html[lang^="th"] [data-pw1-entry] .t2::after{content:"สำหรับสม�
 
 <!-- t212-life-panorama -->
 <link rel="stylesheet" href="life-pano.css?v=t260tasks">
-<script src="life-pano.js?v=t273" defer></script>
-<script src="life-extra.js?v=t273" defer></script>
+<script src="life-pano.js?v=t274" defer></script>
+<script src="life-extra.js?v=t274" defer></script>
 <script src="t215.js?v=t269b" defer></script>
 <script id="t256YardThemeCleanup">(function(){
   try {
